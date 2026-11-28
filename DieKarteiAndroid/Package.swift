@@ -93,6 +93,8 @@ let package = Package(
         .testTarget(
             name: "KarteiStoreTests",
             dependencies: ["KarteiStore"],
+            // Read by path, here and by iOS's AndroidGoldenTests.
+            exclude: ["android_golden.json"],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(

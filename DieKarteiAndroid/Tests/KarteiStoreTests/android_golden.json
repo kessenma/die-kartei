@@ -1,0 +1,1912 @@
+{
+  "records" : [
+    {
+      "kind" : "SavedDeck",
+      "known" : {
+        "courseIDRaw" : null,
+        "createdAt" : 816900000,
+        "generationTimeSeconds" : 0,
+        "generatorRaw" : "gemma-4-e4b",
+        "id" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "includeConjugations" : false,
+        "includeExamples" : true,
+        "includeGender" : true,
+        "macPictureRequest" : null,
+        "macPictureResult" : null,
+        "selectedTenses" : [
+          "Präsens"
+        ],
+        "sourceFile" : null,
+        "sourceText" : null,
+        "topic" : "Im Café",
+        "wordCount" : 3,
+        "wordTypeFilterRaw" : "All"
+      },
+      "name" : "SavedDeck:A0D1E5C0-0000-4000-8000-00000000CAFE",
+      "payload" : {
+        "createdAt" : 816900000,
+        "generationTimeSeconds" : 0,
+        "generatorRaw" : "gemma-4-e4b",
+        "id" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "includeConjugations" : false,
+        "includeExamples" : true,
+        "includeGender" : true,
+        "selectedTenses" : [
+          "Präsens"
+        ],
+        "topic" : "Im Café",
+        "wordCount" : 3,
+        "wordTypeFilterRaw" : "All"
+      }
+    },
+    {
+      "kind" : "SavedDeck",
+      "known" : {
+        "courseIDRaw" : null,
+        "createdAt" : 817000000,
+        "generationTimeSeconds" : 0,
+        "generatorRaw" : "goethe-srs",
+        "id" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "includeConjugations" : false,
+        "includeExamples" : true,
+        "includeGender" : true,
+        "macPictureRequest" : null,
+        "macPictureResult" : null,
+        "selectedTenses" : [
+
+        ],
+        "sourceFile" : null,
+        "sourceText" : null,
+        "topic" : "Goethe Vocabulary",
+        "wordCount" : 2825,
+        "wordTypeFilterRaw" : "All"
+      },
+      "name" : "SavedDeck:57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+      "payload" : {
+        "createdAt" : 817000000,
+        "generationTimeSeconds" : 0,
+        "generatorRaw" : "goethe-srs",
+        "id" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "includeConjugations" : false,
+        "includeExamples" : true,
+        "includeGender" : true,
+        "selectedTenses" : [
+
+        ],
+        "topic" : "Goethe Vocabulary",
+        "wordCount" : 2825,
+        "wordTypeFilterRaw" : "All"
+      }
+    },
+    {
+      "kind" : "SavedCard",
+      "known" : {
+        "article" : null,
+        "conjugations" : null,
+        "deck" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "easeFactor" : 2.3,
+        "englishTranslation" : "you (formal)",
+        "exampleSentence" : null,
+        "firstReviewedAt" : 817000070,
+        "formsLine" : null,
+        "germanWord" : "Sie",
+        "id" : "9102E734-9976-59D6-9F94-4C6CB56B50E2",
+        "imageFileName" : null,
+        "interval" : 1,
+        "lapses" : 1,
+        "lastReviewWasCorrect" : false,
+        "lastReviewedAt" : 817000070,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086470,
+        "repetitions" : 0,
+        "sortOrder" : 7,
+        "totalReviews" : 1,
+        "wordType" : null
+      },
+      "name" : "SavedCard:9102E734-9976-59D6-9F94-4C6CB56B50E2",
+      "payload" : {
+        "deck" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "easeFactor" : 2.3,
+        "englishTranslation" : "you (formal)",
+        "firstReviewedAt" : 817000070,
+        "germanWord" : "Sie",
+        "id" : "9102E734-9976-59D6-9F94-4C6CB56B50E2",
+        "interval" : 1,
+        "lapses" : 1,
+        "lastReviewWasCorrect" : false,
+        "lastReviewedAt" : 817000070,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086470,
+        "repetitions" : 0,
+        "sortOrder" : 7,
+        "totalReviews" : 1
+      }
+    },
+    {
+      "kind" : "SavedCard",
+      "known" : {
+        "article" : "der",
+        "conjugations" : null,
+        "deck" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "easeFactor" : 2.5,
+        "englishTranslation" : "the dog",
+        "exampleSentence" : "Der Hund bellt.",
+        "firstReviewedAt" : 817000060,
+        "formsLine" : null,
+        "germanWord" : "der Hund",
+        "id" : "C937D662-06ED-5CD5-9B64-01D3586A0F93",
+        "imageFileName" : null,
+        "interval" : 1,
+        "lapses" : 0,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817000060,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086460,
+        "repetitions" : 1,
+        "sortOrder" : 41,
+        "totalReviews" : 1,
+        "wordType" : "noun"
+      },
+      "name" : "SavedCard:C937D662-06ED-5CD5-9B64-01D3586A0F93",
+      "payload" : {
+        "article" : "der",
+        "deck" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "easeFactor" : 2.5,
+        "englishTranslation" : "the dog",
+        "exampleSentence" : "Der Hund bellt.",
+        "firstReviewedAt" : 817000060,
+        "germanWord" : "der Hund",
+        "id" : "C937D662-06ED-5CD5-9B64-01D3586A0F93",
+        "interval" : 1,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817000060,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086460,
+        "repetitions" : 1,
+        "sortOrder" : 41,
+        "totalReviews" : 1,
+        "wordType" : "noun"
+      }
+    },
+    {
+      "kind" : "SavedCard",
+      "known" : {
+        "article" : "der",
+        "conjugations" : null,
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "easeFactor" : 2.3,
+        "englishTranslation" : "the coffee",
+        "exampleSentence" : "Einen Kaffee, bitte.",
+        "firstReviewedAt" : 817000200,
+        "formsLine" : null,
+        "germanWord" : "der Kaffee",
+        "id" : "ECCD955C-E8CA-4504-8BCD-4331D790C095",
+        "imageFileName" : null,
+        "interval" : 1,
+        "lapses" : 1,
+        "lastReviewWasCorrect" : false,
+        "lastReviewedAt" : 817000200,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086600,
+        "repetitions" : 0,
+        "sortOrder" : 0,
+        "totalReviews" : 1,
+        "wordType" : "noun"
+      },
+      "name" : "SavedCard:ECCD955C-E8CA-4504-8BCD-4331D790C095",
+      "payload" : {
+        "article" : "der",
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "easeFactor" : 2.3,
+        "englishTranslation" : "the coffee",
+        "exampleSentence" : "Einen Kaffee, bitte.",
+        "firstReviewedAt" : 817000200,
+        "germanWord" : "der Kaffee",
+        "id" : "ECCD955C-E8CA-4504-8BCD-4331D790C095",
+        "interval" : 1,
+        "lapses" : 1,
+        "lastReviewWasCorrect" : false,
+        "lastReviewedAt" : 817000200,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086600,
+        "repetitions" : 0,
+        "sortOrder" : 0,
+        "totalReviews" : 1,
+        "wordType" : "noun"
+      }
+    },
+    {
+      "kind" : "SavedCard",
+      "known" : {
+        "article" : null,
+        "conjugations" : null,
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "easeFactor" : 2.5,
+        "englishTranslation" : "to order",
+        "exampleSentence" : null,
+        "firstReviewedAt" : 817000200,
+        "formsLine" : null,
+        "germanWord" : "bestellen",
+        "id" : "F7D04DF2-54CB-4AA3-BEB6-23DFA8A75CEC",
+        "imageFileName" : null,
+        "interval" : 1,
+        "lapses" : 0,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817000200,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086600,
+        "repetitions" : 1,
+        "sortOrder" : 1,
+        "totalReviews" : 1,
+        "wordType" : "verb"
+      },
+      "name" : "SavedCard:F7D04DF2-54CB-4AA3-BEB6-23DFA8A75CEC",
+      "payload" : {
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "easeFactor" : 2.5,
+        "englishTranslation" : "to order",
+        "firstReviewedAt" : 817000200,
+        "germanWord" : "bestellen",
+        "id" : "F7D04DF2-54CB-4AA3-BEB6-23DFA8A75CEC",
+        "interval" : 1,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817000200,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817086600,
+        "repetitions" : 1,
+        "sortOrder" : 1,
+        "totalReviews" : 1,
+        "wordType" : "verb"
+      }
+    },
+    {
+      "kind" : "SavedCard",
+      "known" : {
+        "article" : "die",
+        "conjugations" : null,
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "easeFactor" : 2.65,
+        "englishTranslation" : "the bill",
+        "exampleSentence" : null,
+        "firstReviewedAt" : 817000200,
+        "formsLine" : null,
+        "germanWord" : "die Rechnung",
+        "id" : "C7074A5E-76EA-49D2-A895-215A3DFCAC02",
+        "imageFileName" : null,
+        "interval" : 4,
+        "lapses" : 0,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817000200,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817345800,
+        "repetitions" : 1,
+        "sortOrder" : 2,
+        "totalReviews" : 1,
+        "wordType" : "noun"
+      },
+      "name" : "SavedCard:C7074A5E-76EA-49D2-A895-215A3DFCAC02",
+      "payload" : {
+        "article" : "die",
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "easeFactor" : 2.65,
+        "englishTranslation" : "the bill",
+        "firstReviewedAt" : 817000200,
+        "germanWord" : "die Rechnung",
+        "id" : "C7074A5E-76EA-49D2-A895-215A3DFCAC02",
+        "interval" : 4,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817000200,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817345800,
+        "repetitions" : 1,
+        "sortOrder" : 2,
+        "totalReviews" : 1,
+        "wordType" : "noun"
+      }
+    },
+    {
+      "kind" : "QuizResult",
+      "known" : {
+        "ankiRatings" : {
+          "0" : 1,
+          "1" : 3,
+          "2" : 4
+        },
+        "correctCount" : 2,
+        "date" : 817000230,
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "durationSeconds" : 130,
+        "id" : "0B5E5510-0000-4000-8000-000000000001",
+        "incorrectCardIndices" : [
+          0
+        ],
+        "studyModeRaw" : "Anki",
+        "subDeckLabel" : null,
+        "totalCards" : 3
+      },
+      "name" : "QuizResult:0B5E5510-0000-4000-8000-000000000001",
+      "payload" : {
+        "ankiRatings" : {
+          "0" : 1,
+          "1" : 3,
+          "2" : 4
+        },
+        "correctCount" : 2,
+        "date" : 817000230,
+        "deck" : "A0D1E5C0-0000-4000-8000-00000000CAFE",
+        "durationSeconds" : 130,
+        "id" : "0B5E5510-0000-4000-8000-000000000001",
+        "incorrectCardIndices" : [
+          0
+        ],
+        "studyModeRaw" : "Anki",
+        "totalCards" : 3
+      }
+    },
+    {
+      "kind" : "StudyDay",
+      "known" : {
+        "cardSeconds" : 175,
+        "cardsReviewed" : 5,
+        "conversationSeconds" : 240,
+        "conversations" : 1,
+        "day" : "2026-11-22",
+        "drawingSeconds" : 0,
+        "gameSeconds" : 0,
+        "gameWordsSolved" : 0,
+        "grammarExercises" : 0,
+        "grammarSeconds" : 95,
+        "hoerenItems" : 0,
+        "hoerenSeconds" : 0,
+        "lastActivityAt" : 817000700,
+        "newWordsBonus" : 0,
+        "newWordsIntroduced" : 2,
+        "sheetWordsWritten" : 0,
+        "storyQuestions" : 0,
+        "storyQuizSeconds" : 0,
+        "storySeconds" : 0,
+        "wordsDrawn" : 0,
+        "wordsWritten" : 0,
+        "writingSeconds" : 0
+      },
+      "name" : "StudyDay:7CCD892D-AB61-5135-A5F9-2849D489C7C8",
+      "payload" : {
+        "cardSeconds" : 175,
+        "cardsReviewed" : 5,
+        "conversationSeconds" : 240,
+        "conversations" : 1,
+        "day" : "2026-11-22",
+        "grammarSeconds" : 95,
+        "lastActivityAt" : 817000700,
+        "newWordsIntroduced" : 2
+      }
+    },
+    {
+      "kind" : "StudyDay",
+      "known" : {
+        "cardSeconds" : 15,
+        "cardsReviewed" : 1,
+        "conversationSeconds" : 0,
+        "conversations" : 0,
+        "day" : "2026-11-23",
+        "drawingSeconds" : 0,
+        "gameSeconds" : 0,
+        "gameWordsSolved" : 0,
+        "grammarExercises" : 0,
+        "grammarSeconds" : 0,
+        "hoerenItems" : 0,
+        "hoerenSeconds" : 0,
+        "lastActivityAt" : 817090000,
+        "newWordsBonus" : 0,
+        "newWordsIntroduced" : 0,
+        "sheetWordsWritten" : 0,
+        "storyQuestions" : 0,
+        "storyQuizSeconds" : 0,
+        "storySeconds" : 0,
+        "wordsDrawn" : 0,
+        "wordsWritten" : 0,
+        "writingSeconds" : 0
+      },
+      "name" : "StudyDay:FA9E8F3D-C3B6-5750-AAA1-4264DA4C34FD",
+      "payload" : {
+        "cardSeconds" : 15,
+        "cardsReviewed" : 1,
+        "day" : "2026-11-23",
+        "lastActivityAt" : 817090000
+      }
+    },
+    {
+      "kind" : "LearnerProfile",
+      "known" : {
+        "foerderplan" : null,
+        "grammar" : {
+          "akkusativ" : {
+            "lastSeen" : 817000600,
+            "samples" : [
+              "Ich möchte ein Kaffee. → Ich möchte einen Kaffee."
+            ],
+            "struggle" : 0.3
+          }
+        },
+        "lastSessionAt" : 817000600,
+        "selfReports" : null,
+        "sessionCount" : 1,
+        "slips" : [
+          {
+            "blankIndex" : 2,
+            "id" : "ein→einen",
+            "lastSeen" : 817000600,
+            "note" : "",
+            "pinned" : false,
+            "right" : "einen",
+            "sentence" : "Ich möchte einen Kaffee.",
+            "timesSeen" : 1,
+            "wrong" : "ein"
+          }
+        ],
+        "vocab" : [
+          {
+            "english" : "the bill",
+            "german" : "die Rechnung",
+            "lastSeen" : 817000600,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Kaffee",
+            "lastSeen" : 817000600,
+            "pinned" : false,
+            "timesUsed" : 1
+          }
+        ]
+      },
+      "name" : "LearnerProfile:1F3C8F95-B429-52FA-B9E6-1AB24850101C",
+      "payload" : {
+        "grammar" : {
+          "akkusativ" : {
+            "lastSeen" : 817000600,
+            "samples" : [
+              "Ich möchte ein Kaffee. → Ich möchte einen Kaffee."
+            ],
+            "struggle" : 0.3
+          }
+        },
+        "lastSessionAt" : 817000600,
+        "sessionCount" : 1,
+        "slips" : [
+          {
+            "blankIndex" : 2,
+            "id" : "ein→einen",
+            "lastSeen" : 817000600,
+            "note" : "",
+            "pinned" : false,
+            "right" : "einen",
+            "sentence" : "Ich möchte einen Kaffee.",
+            "timesSeen" : 1,
+            "wrong" : "ein"
+          }
+        ],
+        "vocab" : [
+          {
+            "english" : "the bill",
+            "german" : "die Rechnung",
+            "lastSeen" : 817000600,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Kaffee",
+            "lastSeen" : 817000600,
+            "pinned" : false,
+            "timesUsed" : 1
+          }
+        ]
+      }
+    },
+    {
+      "kind" : "ChatConversation",
+      "known" : {
+        "autoPlay" : true,
+        "correctionsEnabled" : true,
+        "createdAt" : 817000000,
+        "customScenario" : null,
+        "deckIDsRaw" : [
+
+        ],
+        "deckLabel" : "",
+        "durationSeconds" : 240,
+        "feedbackStyleRaw" : "Tell me",
+        "focusRaw" : [
+
+        ],
+        "formalityRaw" : "du",
+        "id" : "C4A70000-0000-4000-8000-000000000001",
+        "inputModeRaw" : "Speak",
+        "interviewFormatRaw" : null,
+        "interviewRoundRaw" : null,
+        "jobCompany" : null,
+        "jobContext" : null,
+        "jobLocation" : null,
+        "jobPostingIDRaw" : null,
+        "jobSnapshotFile" : null,
+        "jobTitle" : null,
+        "jobURL" : null,
+        "levelRaw" : "A2",
+        "modeRaw" : "Scenario",
+        "modelRaw" : "Apple Intelligence",
+        "paperContext" : null,
+        "paperTitle" : null,
+        "savedVocab" : [
+          {
+            "english" : "the bill",
+            "german" : "die Rechnung"
+          }
+        ],
+        "scenarioRaw" : "restaurant",
+        "stammtisch" : null,
+        "strictnessRaw" : "Balanced",
+        "summary" : null,
+        "title" : "Im Restaurant",
+        "updatedAt" : 817000000,
+        "usesResume" : false
+      },
+      "name" : "ChatConversation:C4A70000-0000-4000-8000-000000000001",
+      "payload" : {
+        "autoPlay" : true,
+        "correctionsEnabled" : true,
+        "createdAt" : 817000000,
+        "deckIDsRaw" : [
+
+        ],
+        "deckLabel" : "",
+        "durationSeconds" : 240,
+        "feedbackStyleRaw" : "Tell me",
+        "focusRaw" : [
+
+        ],
+        "formalityRaw" : "du",
+        "id" : "C4A70000-0000-4000-8000-000000000001",
+        "inputModeRaw" : "Speak",
+        "levelRaw" : "A2",
+        "modeRaw" : "Scenario",
+        "modelRaw" : "Apple Intelligence",
+        "savedVocab" : [
+          {
+            "english" : "the bill",
+            "german" : "die Rechnung"
+          }
+        ],
+        "scenarioRaw" : "restaurant",
+        "strictnessRaw" : "Balanced",
+        "title" : "Im Restaurant",
+        "updatedAt" : 817000000,
+        "usesResume" : false
+      }
+    },
+    {
+      "kind" : "ChatMessage",
+      "known" : {
+        "confirmedClean" : false,
+        "conversation" : "C4A70000-0000-4000-8000-000000000001",
+        "correctedText" : null,
+        "correctionHint" : null,
+        "correctionNote" : null,
+        "correctionTranslationText" : null,
+        "createdAt" : 817000000,
+        "id" : "C4A70000-0000-4000-8000-0000000000A1",
+        "reviewedWords" : [
+
+        ],
+        "roleRaw" : "assistant",
+        "selfCorrected" : false,
+        "sortOrder" : 0,
+        "targetWordsUsed" : [
+
+        ],
+        "text" : "Hallo! Was darf es sein?",
+        "translationText" : null,
+        "translationViewed" : false,
+        "usedHint" : false,
+        "usedPhraseHelper" : false
+      },
+      "name" : "ChatMessage:C4A70000-0000-4000-8000-0000000000A1",
+      "payload" : {
+        "confirmedClean" : false,
+        "conversation" : "C4A70000-0000-4000-8000-000000000001",
+        "createdAt" : 817000000,
+        "id" : "C4A70000-0000-4000-8000-0000000000A1",
+        "reviewedWords" : [
+
+        ],
+        "roleRaw" : "assistant",
+        "selfCorrected" : false,
+        "sortOrder" : 0,
+        "targetWordsUsed" : [
+
+        ],
+        "text" : "Hallo! Was darf es sein?",
+        "translationViewed" : false,
+        "usedHint" : false,
+        "usedPhraseHelper" : false
+      }
+    },
+    {
+      "kind" : "ChatMessage",
+      "known" : {
+        "confirmedClean" : false,
+        "conversation" : "C4A70000-0000-4000-8000-000000000001",
+        "correctedText" : "Ich möchte einen Kaffee.",
+        "correctionHint" : null,
+        "correctionNote" : "der Kaffee → einen (Akkusativ)",
+        "correctionTranslationText" : null,
+        "createdAt" : 817000020,
+        "id" : "C4A70000-0000-4000-8000-0000000000B1",
+        "reviewedWords" : [
+
+        ],
+        "roleRaw" : "user",
+        "selfCorrected" : false,
+        "sortOrder" : 1,
+        "targetWordsUsed" : [
+
+        ],
+        "text" : "Ich möchte ein Kaffee.",
+        "translationText" : null,
+        "translationViewed" : false,
+        "usedHint" : false,
+        "usedPhraseHelper" : false
+      },
+      "name" : "ChatMessage:C4A70000-0000-4000-8000-0000000000B1",
+      "payload" : {
+        "confirmedClean" : false,
+        "conversation" : "C4A70000-0000-4000-8000-000000000001",
+        "correctedText" : "Ich möchte einen Kaffee.",
+        "correctionNote" : "der Kaffee → einen (Akkusativ)",
+        "createdAt" : 817000020,
+        "id" : "C4A70000-0000-4000-8000-0000000000B1",
+        "reviewedWords" : [
+
+        ],
+        "roleRaw" : "user",
+        "selfCorrected" : false,
+        "sortOrder" : 1,
+        "targetWordsUsed" : [
+
+        ],
+        "text" : "Ich möchte ein Kaffee.",
+        "translationViewed" : false,
+        "usedHint" : false,
+        "usedPhraseHelper" : false
+      }
+    },
+    {
+      "kind" : "ChatMessage",
+      "known" : {
+        "confirmedClean" : false,
+        "conversation" : "C4A70000-0000-4000-8000-000000000001",
+        "correctedText" : null,
+        "correctionHint" : null,
+        "correctionNote" : null,
+        "correctionTranslationText" : null,
+        "createdAt" : 817090000,
+        "id" : "C4A70000-0000-4000-8000-0000000000A2",
+        "reviewedWords" : [
+
+        ],
+        "roleRaw" : "assistant",
+        "selfCorrected" : false,
+        "sortOrder" : 2,
+        "targetWordsUsed" : [
+
+        ],
+        "text" : "Sonst noch etwas?",
+        "translationText" : null,
+        "translationViewed" : false,
+        "usedHint" : false,
+        "usedPhraseHelper" : false
+      },
+      "name" : "ChatMessage:C4A70000-0000-4000-8000-0000000000A2",
+      "payload" : {
+        "confirmedClean" : false,
+        "conversation" : "C4A70000-0000-4000-8000-000000000001",
+        "createdAt" : 817090000,
+        "id" : "C4A70000-0000-4000-8000-0000000000A2",
+        "reviewedWords" : [
+
+        ],
+        "roleRaw" : "assistant",
+        "selfCorrected" : false,
+        "sortOrder" : 2,
+        "targetWordsUsed" : [
+
+        ],
+        "text" : "Sonst noch etwas?",
+        "translationViewed" : false,
+        "usedHint" : false,
+        "usedPhraseHelper" : false
+      }
+    },
+    {
+      "kind" : "LearnedPhrase",
+      "known" : {
+        "createdAt" : 817000650,
+        "creatorModelRaw" : "",
+        "english" : "Anything else?",
+        "focusAreasRaw" : [
+
+        ],
+        "german" : "Sonst noch etwas?",
+        "id" : "F4A5E000-0000-4000-8000-000000000001",
+        "isActive" : true,
+        "lastSurfacedAt" : null,
+        "note" : null,
+        "scenarioTagsRaw" : [
+
+        ],
+        "surfacedCount" : 0
+      },
+      "name" : "LearnedPhrase:F4A5E000-0000-4000-8000-000000000001",
+      "payload" : {
+        "createdAt" : 817000650,
+        "creatorModelRaw" : "",
+        "english" : "Anything else?",
+        "focusAreasRaw" : [
+
+        ],
+        "german" : "Sonst noch etwas?",
+        "id" : "F4A5E000-0000-4000-8000-000000000001",
+        "isActive" : true,
+        "scenarioTagsRaw" : [
+
+        ],
+        "surfacedCount" : 0
+      }
+    },
+    {
+      "kind" : "KasusRound",
+      "known" : {
+        "askedCount" : 0,
+        "date" : 817000700,
+        "durationSeconds" : 95,
+        "feedbackModeRaw" : "",
+        "firstTryCount" : 0,
+        "hintLevelRaw" : "",
+        "items" : null,
+        "key" : "FE0F975A-C94E-4F4F-B302-D33C9804D8DB",
+        "markCaseRaw" : "",
+        "perCase" : {
+
+        },
+        "revealedAnswers" : false,
+        "roundKey" : "FE0F975A-C94E-4F4F-B302-D33C9804D8DB",
+        "stepRaw" : "lesson",
+        "storyID" : "concept-akkusativ-lesson",
+        "unitRaw" : "akkusativ",
+        "wrongCount" : 0
+      },
+      "name" : "KasusRound:ED611BC7-69D3-5A58-9894-C8DA5418094B",
+      "payload" : {
+        "askedCount" : 0,
+        "date" : 817000700,
+        "durationSeconds" : 95,
+        "feedbackModeRaw" : "",
+        "firstTryCount" : 0,
+        "hintLevelRaw" : "",
+        "key" : "FE0F975A-C94E-4F4F-B302-D33C9804D8DB",
+        "markCaseRaw" : "",
+        "perCase" : {
+
+        },
+        "revealedAnswers" : false,
+        "roundKey" : "FE0F975A-C94E-4F4F-B302-D33C9804D8DB",
+        "stepRaw" : "lesson",
+        "storyID" : "concept-akkusativ-lesson",
+        "unitRaw" : "akkusativ",
+        "wrongCount" : 0
+      }
+    },
+    {
+      "kind" : "ArchivedMemoryItem",
+      "known" : {
+        "archivedAt" : 817090010,
+        "id" : "8D839479-0353-47AC-8412-CB4FD84405CD",
+        "kindRaw" : "vocab",
+        "payload" : {
+          "english" : "",
+          "german" : "Wort0",
+          "lastSeen" : 816000000,
+          "pinned" : false,
+          "timesUsed" : 1
+        },
+        "reasonRaw" : "replacedByLRU",
+        "subtitle" : "",
+        "title" : "Wort0"
+      },
+      "name" : "ArchivedMemoryItem:B3CF3FB0-0A43-5AFB-9FB3-4B68CFFA621E",
+      "payload" : {
+        "archivedAt" : 817090010,
+        "id" : "8D839479-0353-47AC-8412-CB4FD84405CD",
+        "kindRaw" : "vocab",
+        "payload" : {
+          "english" : "",
+          "german" : "Wort0",
+          "lastSeen" : 816000000,
+          "pinned" : false,
+          "timesUsed" : 1
+        },
+        "reasonRaw" : "replacedByLRU",
+        "subtitle" : "",
+        "title" : "Wort0"
+      }
+    }
+  ],
+  "updates" : [
+    {
+      "kind" : "SavedCard",
+      "known" : {
+        "article" : "der",
+        "conjugations" : null,
+        "deck" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "easeFactor" : 2.5,
+        "englishTranslation" : "the dog",
+        "exampleSentence" : "Der Hund bellt.",
+        "firstReviewedAt" : 817000060,
+        "formsLine" : null,
+        "germanWord" : "der Hund",
+        "id" : "C937D662-06ED-5CD5-9B64-01D3586A0F93",
+        "imageFileName" : null,
+        "interval" : 6,
+        "lapses" : 0,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817090000,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817608400,
+        "repetitions" : 2,
+        "sortOrder" : 41,
+        "totalReviews" : 2,
+        "wordType" : "noun"
+      },
+      "name" : "SavedCard:C937D662-06ED-5CD5-9B64-01D3586A0F93",
+      "payload" : {
+        "article" : "der",
+        "deck" : "57008407-D4C8-5F7B-A3C9-25B3CF29C607",
+        "easeFactor" : 2.5,
+        "englishTranslation" : "the dog",
+        "exampleSentence" : "Der Hund bellt.",
+        "firstReviewedAt" : 817000060,
+        "germanWord" : "der Hund",
+        "id" : "C937D662-06ED-5CD5-9B64-01D3586A0F93",
+        "interval" : 6,
+        "lastReviewWasCorrect" : true,
+        "lastReviewedAt" : 817090000,
+        "leitnerBox" : 0,
+        "nextReviewDate" : 817608400,
+        "repetitions" : 2,
+        "sortOrder" : 41,
+        "totalReviews" : 2,
+        "wordType" : "noun"
+      }
+    },
+    {
+      "kind" : "LearnerProfile",
+      "known" : {
+        "foerderplan" : null,
+        "grammar" : {
+          "akkusativ" : {
+            "lastSeen" : 817000600,
+            "samples" : [
+              "Ich möchte ein Kaffee. → Ich möchte einen Kaffee."
+            ],
+            "struggle" : 0.3
+          }
+        },
+        "lastSessionAt" : 817000600,
+        "selfReports" : null,
+        "sessionCount" : 1,
+        "slips" : [
+          {
+            "blankIndex" : 2,
+            "id" : "ein→einen",
+            "lastSeen" : 817000600,
+            "note" : "",
+            "pinned" : false,
+            "right" : "einen",
+            "sentence" : "Ich möchte einen Kaffee.",
+            "timesSeen" : 1,
+            "wrong" : "ein"
+          }
+        ],
+        "vocab" : [
+          {
+            "english" : "",
+            "german" : "Wort1",
+            "lastSeen" : 816000001,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort2",
+            "lastSeen" : 816000002,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort3",
+            "lastSeen" : 816000003,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort4",
+            "lastSeen" : 816000004,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort5",
+            "lastSeen" : 816000005,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort6",
+            "lastSeen" : 816000006,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort7",
+            "lastSeen" : 816000007,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort8",
+            "lastSeen" : 816000008,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort9",
+            "lastSeen" : 816000009,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort10",
+            "lastSeen" : 816000010,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort11",
+            "lastSeen" : 816000011,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort12",
+            "lastSeen" : 816000012,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort13",
+            "lastSeen" : 816000013,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort14",
+            "lastSeen" : 816000014,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort15",
+            "lastSeen" : 816000015,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort16",
+            "lastSeen" : 816000016,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort17",
+            "lastSeen" : 816000017,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort18",
+            "lastSeen" : 816000018,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort19",
+            "lastSeen" : 816000019,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort20",
+            "lastSeen" : 816000020,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort21",
+            "lastSeen" : 816000021,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort22",
+            "lastSeen" : 816000022,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort23",
+            "lastSeen" : 816000023,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort24",
+            "lastSeen" : 816000024,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort25",
+            "lastSeen" : 816000025,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort26",
+            "lastSeen" : 816000026,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort27",
+            "lastSeen" : 816000027,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort28",
+            "lastSeen" : 816000028,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort29",
+            "lastSeen" : 816000029,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort30",
+            "lastSeen" : 816000030,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort31",
+            "lastSeen" : 816000031,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort32",
+            "lastSeen" : 816000032,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort33",
+            "lastSeen" : 816000033,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort34",
+            "lastSeen" : 816000034,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort35",
+            "lastSeen" : 816000035,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort36",
+            "lastSeen" : 816000036,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort37",
+            "lastSeen" : 816000037,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort38",
+            "lastSeen" : 816000038,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort39",
+            "lastSeen" : 816000039,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort40",
+            "lastSeen" : 816000040,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort41",
+            "lastSeen" : 816000041,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort42",
+            "lastSeen" : 816000042,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort43",
+            "lastSeen" : 816000043,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort44",
+            "lastSeen" : 816000044,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort45",
+            "lastSeen" : 816000045,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort46",
+            "lastSeen" : 816000046,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort47",
+            "lastSeen" : 816000047,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort48",
+            "lastSeen" : 816000048,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort49",
+            "lastSeen" : 816000049,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort50",
+            "lastSeen" : 816000050,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort51",
+            "lastSeen" : 816000051,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort52",
+            "lastSeen" : 816000052,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort53",
+            "lastSeen" : 816000053,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort54",
+            "lastSeen" : 816000054,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort55",
+            "lastSeen" : 816000055,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort56",
+            "lastSeen" : 816000056,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort57",
+            "lastSeen" : 816000057,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort58",
+            "lastSeen" : 816000058,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort59",
+            "lastSeen" : 816000059,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "cat",
+            "german" : "Katze",
+            "lastSeen" : 817090010,
+            "pinned" : false,
+            "timesUsed" : 1
+          }
+        ]
+      },
+      "name" : "LearnerProfile:1F3C8F95-B429-52FA-B9E6-1AB24850101C",
+      "payload" : {
+        "grammar" : {
+          "akkusativ" : {
+            "lastSeen" : 817000600,
+            "samples" : [
+              "Ich möchte ein Kaffee. → Ich möchte einen Kaffee."
+            ],
+            "struggle" : 0.3
+          }
+        },
+        "lastSessionAt" : 817000600,
+        "sessionCount" : 1,
+        "slips" : [
+          {
+            "blankIndex" : 2,
+            "id" : "ein→einen",
+            "lastSeen" : 817000600,
+            "note" : "",
+            "pinned" : false,
+            "right" : "einen",
+            "sentence" : "Ich möchte einen Kaffee.",
+            "timesSeen" : 1,
+            "wrong" : "ein"
+          }
+        ],
+        "vocab" : [
+          {
+            "english" : "",
+            "german" : "Wort1",
+            "lastSeen" : 816000001,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort2",
+            "lastSeen" : 816000002,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort3",
+            "lastSeen" : 816000003,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort4",
+            "lastSeen" : 816000004,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort5",
+            "lastSeen" : 816000005,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort6",
+            "lastSeen" : 816000006,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort7",
+            "lastSeen" : 816000007,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort8",
+            "lastSeen" : 816000008,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort9",
+            "lastSeen" : 816000009,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort10",
+            "lastSeen" : 816000010,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort11",
+            "lastSeen" : 816000011,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort12",
+            "lastSeen" : 816000012,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort13",
+            "lastSeen" : 816000013,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort14",
+            "lastSeen" : 816000014,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort15",
+            "lastSeen" : 816000015,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort16",
+            "lastSeen" : 816000016,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort17",
+            "lastSeen" : 816000017,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort18",
+            "lastSeen" : 816000018,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort19",
+            "lastSeen" : 816000019,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort20",
+            "lastSeen" : 816000020,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort21",
+            "lastSeen" : 816000021,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort22",
+            "lastSeen" : 816000022,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort23",
+            "lastSeen" : 816000023,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort24",
+            "lastSeen" : 816000024,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort25",
+            "lastSeen" : 816000025,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort26",
+            "lastSeen" : 816000026,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort27",
+            "lastSeen" : 816000027,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort28",
+            "lastSeen" : 816000028,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort29",
+            "lastSeen" : 816000029,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort30",
+            "lastSeen" : 816000030,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort31",
+            "lastSeen" : 816000031,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort32",
+            "lastSeen" : 816000032,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort33",
+            "lastSeen" : 816000033,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort34",
+            "lastSeen" : 816000034,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort35",
+            "lastSeen" : 816000035,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort36",
+            "lastSeen" : 816000036,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort37",
+            "lastSeen" : 816000037,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort38",
+            "lastSeen" : 816000038,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort39",
+            "lastSeen" : 816000039,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort40",
+            "lastSeen" : 816000040,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort41",
+            "lastSeen" : 816000041,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort42",
+            "lastSeen" : 816000042,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort43",
+            "lastSeen" : 816000043,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort44",
+            "lastSeen" : 816000044,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort45",
+            "lastSeen" : 816000045,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort46",
+            "lastSeen" : 816000046,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort47",
+            "lastSeen" : 816000047,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort48",
+            "lastSeen" : 816000048,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort49",
+            "lastSeen" : 816000049,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort50",
+            "lastSeen" : 816000050,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort51",
+            "lastSeen" : 816000051,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort52",
+            "lastSeen" : 816000052,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort53",
+            "lastSeen" : 816000053,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort54",
+            "lastSeen" : 816000054,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort55",
+            "lastSeen" : 816000055,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort56",
+            "lastSeen" : 816000056,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort57",
+            "lastSeen" : 816000057,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort58",
+            "lastSeen" : 816000058,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "",
+            "german" : "Wort59",
+            "lastSeen" : 816000059,
+            "pinned" : false,
+            "timesUsed" : 1
+          },
+          {
+            "english" : "cat",
+            "german" : "Katze",
+            "lastSeen" : 817090010,
+            "pinned" : false,
+            "timesUsed" : 1
+          }
+        ]
+      }
+    },
+    {
+      "kind" : "ChatConversation",
+      "known" : {
+        "autoPlay" : true,
+        "correctionsEnabled" : true,
+        "createdAt" : 817000000,
+        "customScenario" : null,
+        "deckIDsRaw" : [
+
+        ],
+        "deckLabel" : "",
+        "durationSeconds" : 300,
+        "feedbackStyleRaw" : "Tell me",
+        "focusRaw" : [
+
+        ],
+        "formalityRaw" : "du",
+        "id" : "C4A70000-0000-4000-8000-000000000001",
+        "inputModeRaw" : "Speak",
+        "interviewFormatRaw" : null,
+        "interviewRoundRaw" : null,
+        "jobCompany" : null,
+        "jobContext" : null,
+        "jobLocation" : null,
+        "jobPostingIDRaw" : null,
+        "jobSnapshotFile" : null,
+        "jobTitle" : null,
+        "jobURL" : null,
+        "levelRaw" : "A2",
+        "modeRaw" : "Scenario",
+        "modelRaw" : "Apple Intelligence",
+        "paperContext" : null,
+        "paperTitle" : null,
+        "savedVocab" : [
+          {
+            "english" : "the bill",
+            "german" : "die Rechnung"
+          }
+        ],
+        "scenarioRaw" : "restaurant",
+        "stammtisch" : null,
+        "strictnessRaw" : "Balanced",
+        "summary" : null,
+        "title" : "Im Restaurant",
+        "updatedAt" : 817090000,
+        "usesResume" : false
+      },
+      "name" : "ChatConversation:C4A70000-0000-4000-8000-000000000001",
+      "payload" : {
+        "autoPlay" : true,
+        "correctionsEnabled" : true,
+        "createdAt" : 817000000,
+        "deckIDsRaw" : [
+
+        ],
+        "deckLabel" : "",
+        "durationSeconds" : 300,
+        "feedbackStyleRaw" : "Tell me",
+        "focusRaw" : [
+
+        ],
+        "formalityRaw" : "du",
+        "id" : "C4A70000-0000-4000-8000-000000000001",
+        "inputModeRaw" : "Speak",
+        "levelRaw" : "A2",
+        "modeRaw" : "Scenario",
+        "modelRaw" : "Apple Intelligence",
+        "savedVocab" : [
+          {
+            "english" : "the bill",
+            "german" : "die Rechnung"
+          }
+        ],
+        "scenarioRaw" : "restaurant",
+        "strictnessRaw" : "Balanced",
+        "title" : "Im Restaurant",
+        "updatedAt" : 817090000,
+        "usesResume" : false
+      }
+    },
+    {
+      "kind" : "LearnedPhrase",
+      "known" : {
+        "createdAt" : 817000650,
+        "creatorModelRaw" : "",
+        "english" : "Anything else?",
+        "focusAreasRaw" : [
+
+        ],
+        "german" : "Sonst noch etwas?",
+        "id" : "F4A5E000-0000-4000-8000-000000000001",
+        "isActive" : true,
+        "lastSurfacedAt" : 817090000,
+        "note" : null,
+        "scenarioTagsRaw" : [
+
+        ],
+        "surfacedCount" : 1
+      },
+      "name" : "LearnedPhrase:F4A5E000-0000-4000-8000-000000000001",
+      "payload" : {
+        "createdAt" : 817000650,
+        "creatorModelRaw" : "",
+        "english" : "Anything else?",
+        "focusAreasRaw" : [
+
+        ],
+        "german" : "Sonst noch etwas?",
+        "id" : "F4A5E000-0000-4000-8000-000000000001",
+        "isActive" : true,
+        "lastSurfacedAt" : 817090000,
+        "scenarioTagsRaw" : [
+
+        ],
+        "surfacedCount" : 1
+      }
+    }
+  ]
+}

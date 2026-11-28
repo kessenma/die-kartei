@@ -66,10 +66,12 @@ enum SRSScheduling {
     /// The top Leitner box (5, "mastered"); `LeitnerService.maxBox` reads it.
     static let leitnerMaxBox = 5
 
-    /// Apply a rating to a card and update its SRS fields in-place.
-    static func apply(rating: AnkiRating, to card: some SRSCardState) {
+    /// Apply a rating to a card and update its SRS fields in-place. `now` and `calendar` are for
+    /// tests (Android's golden records); the app always passes the defaults.
+    static func apply(rating: AnkiRating, to card: some SRSCardState, now: Date = .now,
+                      calendar: Calendar = .current) {
         card.totalReviews += 1
-        card.noteReview(correct: rating != .again, at: .now)
+        card.noteReview(correct: rating != .again, at: now)
 
         switch rating {
         case .again:
@@ -119,7 +121,7 @@ enum SRSScheduling {
         card.interval = min(card.interval, 365)
 
         // Schedule next review
-        card.nextReviewDate = Calendar.current.date(byAdding: .day, value: card.interval, to: .now)
+        card.nextReviewDate = calendar.date(byAdding: .day, value: card.interval, to: now)
     }
 
     /// Describes the next interval for each rating option, given the card's current state.
