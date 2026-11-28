@@ -37,3 +37,15 @@ installs the current build.
   the emulator only with the app closed.)
 - [ ] **Classic and Anki on a phone.** Library ▸ a deck, switch Classic/Anki in the top bar, run
   a session. *Expect:* Anki brings a "Didn't know" card back three cards later; ⓘ shows the result.
+
+## Backup and restore (step 9, emulator-checked with the local transport)
+
+- [ ] **Google backup on a phone.** On a phone signed in to Google with backup on: study a few
+  cards, then Settings ▸ System ▸ Backup ▸ Back up now. Uninstall Die Kartei, install it again.
+  *Expect:* decks, chats, phrases, the streak and settings are back; the tutor model needs
+  downloading again (that's on purpose: it's too big for Android's backup).
+- [ ] **A new phone.** Set up a second phone (or a reset one) from the first phone's backup or a
+  cable/phone-to-phone transfer, then install Die Kartei. *Expect:* the same as above.
+- [ ] **Backup size.** Settings ▸ Google ▸ Backup ▸ App data (or Storage ▸ Backup) lists Die
+  Kartei at well under 1 MB, not GBs.
+

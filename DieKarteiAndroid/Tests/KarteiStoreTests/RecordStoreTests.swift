@@ -175,6 +175,45 @@ struct RecordStoreTests {
         #expect(store.records(DeckRecord.self).count == 2)
     }
 
+    @Test("A phone restored from a backup counts under its new id: nothing from either phone is lost when they merge")
+    func restoredPhoneKeepsCounting() throws {
+        let oldDir = tempDir()
+        let old = try open(oldDir, replica: "old-phone")
+        var card = WortschatzRecordsFixture.sie
+        card.totalReviews = 4
+        try old.put(card, now: Self.t(10))
+
+        // Auto Backup copies the database (folded in on pause), never no_backup/ with the id.
+        old.database.checkpoint()
+        let newDir = tempDir()
+        try FileManager.default.createDirectory(at: newDir, withIntermediateDirectories: true)
+        for file in ["kartei.sqlite", "kartei.sqlite-wal"] {
+            let from = oldDir.appendingPathComponent(file)
+            if FileManager.default.fileExists(atPath: from.path) {
+                try FileManager.default.copyItem(at: from, to: newDir.appendingPathComponent(file))
+            }
+        }
+        let restored = try open(newDir, replica: try ReplicaID.load(directory: newDir))
+        #expect(restored.replica != "old-phone")
+        #expect(restored.record(CardRecord.self, id: card.id)?.totalReviews == 4)
+
+        var onNew = try #require(restored.record(CardRecord.self, id: card.id))
+        onNew.totalReviews = 6                                    // two reviews on the new phone
+        try restored.put(onNew, now: Self.t(20))
+        let newCopy = try #require(restored.copies(of: card.name)?.pending)
+        #expect(SyncCounter(json: newCopy["totalReviews"]).p == ["old-phone": 4, restored.replica: 2])
+
+        card.totalReviews = 5                                     // one more on the old phone
+        try old.put(card, now: Self.t(30))
+        let oldCopy = try #require(old.copies(of: card.name)?.pending)
+
+        // 4 before the backup + 1 on the old phone + 2 on the new one. Had the restored phone
+        // kept the old id, both would write the "old-phone" slot and the merge (per-slot max)
+        // would say 6.
+        let merged = SyncMerge.merge(ancestor: nil, local: newCopy, remote: oldCopy, spec: SyncKinds.savedCard)
+        #expect(CardRecord(payload: SyncMerge.flatten(merged, spec: SyncKinds.savedCard)).totalReviews == 7)
+    }
+
     @Test("The replica id is made once and kept outside the database")
     func replicaID() throws {
         let dir = tempDir()

@@ -103,6 +103,21 @@ Built and tested; the rest of this document is the design it follows.
   count); a half-done session is logged on leave (as for Wortschatz, no pause yet); Android's
   file says no app version.
 
+- **Sync-shaped writes and backup (step 9):** every `RecordStore.put` already ran through
+  `SyncRecordLogic.noteLocal` with this install's slot (step 3), and the slot already lived in
+  `no_backup/sync-replica-id`. New: Auto Backup rules (`res/xml/data_extraction_rules.xml` for
+  Android 12+, `backup_rules.xml` for older) that carry only `files/kartei.sqlite` (+ `-wal`) and
+  `shared_prefs/defaults.xml`, for cloud backup and phone-to-phone transfer alike. Without them
+  the app had `allowBackup` and no rules, so the tutor models (3.8 GB in `files/models`) put it
+  over the 25 MB quota and **nothing** was backed up ("Size quota exceeded" on the emulator).
+  Models download again after a restore; the tutor screen already offers it when the chosen
+  model's file is missing. Checked on the emulator with the local transport: backup 230 KB;
+  uninstall, reinstall, and the automatic restore brought back every record (same counts per
+  kind, same review counts), the settings and the launch counter, with a new device id; the old
+  phone's reviews stay under its old slot. Host test `restoredPhoneKeepsCounting`: a restored
+  copy and the old phone both keep counting, and the merge loses neither (7, not 6). The
+  two-device merge test (`twoDevicesMerge`) was already there from step 3.
+
 Next: Android writes for the new kinds (steps 6–7: `TutorStore` saving chats and messages,
 `sessionSummarized` into the profile, saved phrases); Auto Backup rules (sync.mdx step 2); a
 transport. Android code that adds a slip or self-report to the profile must write the

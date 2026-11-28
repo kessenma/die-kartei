@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same as data_extraction_rules.xml. -->
+<full-backup-content>
+    <!-- The synced records (KarteiStore). The WAL is folded in when the app pauses
+             (AppDatabase.checkpoint) and the app is stopped while a backup runs; the -wal copy
+             is a belt for the case it isn't. -shm is rebuilt on open. -->
+    <include domain="file" path="kartei.sqlite" />
+    <include domain="file" path="kartei.sqlite-wal" />
+    <!-- Settings, under iOS's keys (Skip's UserDefaults). -->
+    <include domain="sharedpref" path="defaults.xml" />
+</full-backup-content>
