@@ -69,6 +69,7 @@ private struct SchreibblattSheetPage: View {
     @AppStorage("schreibblatt.fit") private var fit: SchreibblattFit = .width
     @AppStorage("schreibblatt.paper") private var paper: SchreibblattPaperStyle = .white
     @AppStorage(SchreibblattCrib.shownKey) private var cribShown = true
+    @AppStorage(SchreibblattCanvasSettings.snapKey) private var snap = false
 
     /// Full screen, and the hand-off that keeps two canvases off one sheet (`PencilFullScreen`).
     @State private var fullScreen = PencilHandOff()
@@ -88,6 +89,8 @@ private struct SchreibblattSheetPage: View {
     @State private var nextPart: SchreibblattSheet?
     /// The flashcard cover this page opened, so the page notices it close and offers the way on.
     @State private var practiceActivityID: String?
+    /// The cards that round held: back from it, the checkpoint offers more of their decks.
+    @State private var practisedIDs: [UUID] = []
     /// What the player's way on asked for (`StudyOnward`), done once its cover is down.
     @State private var onwardChoice: Onward?
     /// The finish screen: the set (or sheet) done, die Figur cheering.
@@ -116,6 +119,11 @@ private struct SchreibblattSheetPage: View {
     var body: some View {
         content
             .navigationTitle(sheet.title)
+            #if os(iOS)
+            // Inline: a large title collapses as the canvas first scrolls, which grows the page
+            // under the pen by a bar's height and refits it mid-scroll.
+            .navigationBarTitleDisplayMode(hasCanvas ? .inline : .automatic)
+            #endif
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !sheet.isFinished {
@@ -215,12 +223,13 @@ private struct SchreibblattSheetPage: View {
                 if !fullScreen.inlineShown {
                     Color(.secondarySystemBackground)
                 } else {
-                    SchreibblattCanvas(layout: layout, ink: ink, fit: fit, lines: sheet.notebookLines,
-                                       paper: paper, pencil: pencil) { data, strokes in
-                        save(data, strokes: strokes)
-                    }
+                    SchreibblattCanvas(layout: layout, ink: ink, fit: sheet.arrangement.isSingle ? .page : fit,
+                                       lines: sheet.notebookLines, paper: paper, pencil: pencil,
+                                       onChange: { data, strokes in save(data, strokes: strokes) },
+                                       snap: snap, single: sheet.arrangement.isSingle)
                     .id(fullScreen.token)
-                    .schreibblattNextTable(layout: layout, board: pencil, onFinish: finish)
+                    .schreibblattNextTable(layout: layout, board: pencil, single: sheet.arrangement.isSingle,
+                                           onFinish: finish)
                     .schreibblattCribSheet(layout: layout, board: pencil)
                     .pencilRail(pencil, accent: SchreibblattTile.tint,
                                 canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
@@ -365,7 +374,8 @@ private struct SchreibblattSheetPage: View {
             Section {
                 LabeledContent("Wörter", value: "\(layout.wordCount)")
                 LabeledContent("Wiederholungen", value: "\(sheet.repetitions)")
-                LabeledContent("Seiten", value: sheet.canExport ? "\(layout.pageCount)" : "Endlos")
+                LabeledContent("Seiten", value: sheet.canExport ? "\(layout.pageCount)"
+                               : sheet.arrangement.isSingle ? "Einzeln" : "Endlos")
                 LabeledContent("Format", value: sheet.format.title)
                 if sheet.isPart {
                     LabeledContent("Teil", value: "\(sheet.partIndex + 1) von \(sheet.partCount)")
@@ -374,7 +384,9 @@ private struct SchreibblattSheetPage: View {
                 Text("Das Blatt").themedSectionHeader()
             } footer: {
                 if !sheet.canExport {
-                    Text("An endless sheet is written on the iPad with the Apple Pencil; it is not printed or shared.")
+                    Text(sheet.arrangement.isSingle
+                         ? "A one-table-at-a-time sheet is written on the iPad with the Apple Pencil; it is not printed or shared."
+                         : "An endless sheet is written on the iPad with the Apple Pencil; it is not printed or shared.")
                 } else {
                     Text(ThisDevice.kind == .mac
                          ? "Writing on the sheet needs an iPad and an Apple Pencil. Share it as a PDF and write on paper."
@@ -526,12 +538,13 @@ private struct SchreibblattSheetPage: View {
         let next = SchreibblattParts.nextPart(parts: facts, after: sheet.partIndex)
             .flatMap { index in parts.first { $0.partIndex == index } }
         let stats = SchreibblattStats.load(in: modelContext)
+        let more = practised && router != nil ? moreCards(parts: parts) : nil
 
         guard sheet.isPart else {
             return SchreibblattCheckpoint(
                 title: practised ? "Karten geübt" : "Fertig",
                 subtitle: "\(SchreibblattParts.words(sheet.writtenWords.count)) written",
-                progress: nil, options: options, next: nil, practised: practised, stats: stats)
+                progress: nil, options: options, next: nil, practised: practised, stats: stats, more: more)
         }
         let done = parts.filter(\.isFinished)
         let wordsDone = done.reduce(0) { $0 + $1.writtenWords.count }
@@ -543,7 +556,29 @@ private struct SchreibblattSheetPage: View {
             title: title,
             subtitle: "\(wordsDone) of \(wordsAll) words written · \(done.count) of \(parts.count) parts",
             progress: parts.isEmpty ? nil : Double(done.count) / Double(parts.count),
-            options: options, next: next, practised: practised, stats: stats)
+            options: options, next: next, practised: practised, stats: stats, more: more)
+    }
+
+    /// The rest of the decks the words came from, beyond the round just practised. Decks that only
+    /// hold words for a review box (`isBrowsableContent` false) are left out.
+    private func moreCards(parts: [SchreibblattSheet]) -> SchreibblattParts.MoreCards? {
+        let base = practisedIDs.isEmpty ? practiceIDs : practisedIDs
+        var seen = Set<UUID>()
+        let deckIDs = parts.flatMap(\.sourceDeckIDs).filter { seen.insert($0).inserted }
+        guard !base.isEmpty, !deckIDs.isEmpty else { return nil }
+        let wanted = Set(deckIDs)
+        let found = (try? modelContext.fetch(FetchDescriptor<SavedDeck>(
+            predicate: #Predicate { wanted.contains($0.id) }))) ?? []
+        let byID = Dictionary(found.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let decks = deckIDs.compactMap { byID[$0] }.filter(\.isBrowsableContent).map { deck in
+            SchreibblattParts.DeckCards(
+                title: deck.topic,
+                cards: deck.cards.sorted { $0.sortOrder < $1.sortOrder }.map { card in
+                    .init(id: card.id, german: card.germanWord.withArticle(card.article),
+                          english: card.englishTranslation, deckTitle: deck.topic)
+                })
+        }
+        return SchreibblattParts.moreCards(base: base, decks: decks)
     }
 
     /// A sheet on its own goes straight to its cards; a part asks how much of the set.
@@ -560,6 +595,7 @@ private struct SchreibblattSheetPage: View {
         checkpointChoice = nil
         switch choice {
         case .practice(let option): practice(option.wordIDs, count: option.wordIDs.count)
+        case .practiceCards(let ids): practice(ids, count: ids.count)
         case .next(let part): openPart(part)
         case .finish: celebrate()
         }
@@ -585,6 +621,7 @@ private struct SchreibblattSheetPage: View {
             }
         }
         onwardChoice = nil
+        practisedIDs = ids
         practiceActivityID = Activity.cardDeck(session).id
         router.launch(.cardDeck(session))
     }
@@ -646,6 +683,7 @@ struct SchreibblattFullScreen: View {
     @AppStorage("schreibblatt.fit") private var fit: SchreibblattFit = .width
     @AppStorage("schreibblatt.paper") private var paper: SchreibblattPaperStyle = .white
     @AppStorage(SchreibblattCrib.shownKey) private var cribShown = true
+    @AppStorage(SchreibblattCanvasSettings.snapKey) private var snap = false
     @State private var ink: Data?
     @State private var pencil = PencilBoard()
 
@@ -671,12 +709,14 @@ struct SchreibblattFullScreen: View {
                     .buttonStyle(.bordered)
             }
         } canvas: {
-            SchreibblattCanvas(layout: sheet.layout, ink: ink, fit: fit, lines: sheet.notebookLines,
-                               paper: paper, pencil: pencil) { data, strokes in
-                sheet.saveInk(data, strokeCount: strokes)
-                try? modelContext.save()
-            }
-            .schreibblattNextTable(layout: sheet.layout, board: pencil)
+            SchreibblattCanvas(layout: sheet.layout, ink: ink, fit: sheet.arrangement.isSingle ? .page : fit,
+                               lines: sheet.notebookLines, paper: paper, pencil: pencil,
+                               onChange: { data, strokes in
+                                   sheet.saveInk(data, strokeCount: strokes)
+                                   try? modelContext.save()
+                               },
+                               snap: snap, single: sheet.arrangement.isSingle)
+            .schreibblattNextTable(layout: sheet.layout, board: pencil, single: sheet.arrangement.isSingle)
             .schreibblattCribSheet(layout: sheet.layout, board: pencil)
             .pencilRail(pencil, accent: SchreibblattTile.tint,
                         canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
@@ -787,11 +827,15 @@ private struct SchreibblattFormatSheet: View {
 /// Paper, ruling and fit: what changes how the sheet looks while writing, next to the writing.
 /// The paper and the fit are screen preferences; the ruling belongs to the sheet (and its PDF).
 struct SchreibblattCanvasSettings: View {
+    /// Snapping to the tables: a let-go scroll comes to rest at the top of a row of tables.
+    static let snapKey = "schreibblatt.snap"
+
     @Bindable var sheet: SchreibblattSheet
     @Environment(\.modelContext) private var modelContext
     @AppStorage("schreibblatt.fit") private var fit: SchreibblattFit = .width
     @AppStorage("schreibblatt.paper") private var paper: SchreibblattPaperStyle = .white
     @AppStorage(SchreibblattCrib.shownKey) private var cribShown = true
+    @AppStorage(SchreibblattCanvasSettings.snapKey) private var snap = false
 
     var body: some View {
         Toggle(isOn: $cribShown) {
@@ -810,12 +854,21 @@ struct SchreibblattCanvasSettings: View {
         })) {
             PencilSettingsLabel("Heftlinien · Notebook lines", caption: "Ruled like an exercise book, in line with the tables' rows.")
         }
-        PencilSettingsRow("Ansicht · View", caption: "Seitenbreite fits the page's width; Ganze Seite shows a whole page.") {
-            Picker("View", selection: $fit) {
-                ForEach(SchreibblattFit.allCases) { Text($0.title).tag($0) }
+        if sheet.arrangement.isSingle {
+            PencilSettingsLabel("Einzeln · One at a time",
+                                caption: "One table on the screen at a time, fitted whole. Weiter on the dock, or a two-finger swipe, brings the next.")
+        } else {
+            PencilSettingsRow("Ansicht · View", caption: "Seitenbreite fits the page's width; Ganze Seite shows a whole page.") {
+                Picker("View", selection: $fit) {
+                    ForEach(SchreibblattFit.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+            Toggle(isOn: $snap) {
+                PencilSettingsLabel("Einrasten · Snap to tables",
+                                    caption: "A scroll comes to rest at the top of a table, not halfway down one. Off while a table is taller than the screen.")
+            }
         }
     }
 }

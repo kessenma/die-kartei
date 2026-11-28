@@ -140,4 +140,37 @@ import Testing
         #expect(Parts.partList([set[0], set[2]]) == "1, 3")
         #expect(Parts.partList([set[4]]) == "5")
     }
+
+    // MARK: More from the deck
+
+    private func card(_ n: Int, deck: String = "Möbel") -> SchreibblattParts.MoreCards.Card {
+        .init(id: UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", n))!,
+              german: "Wort \(n)", english: "word \(n)", deckTitle: deck)
+    }
+
+    @Test func moreCardsAreTheRestOfTheDeck() {
+        let cards = (1...6).map { card($0) }
+        let base = [cards[1].id, cards[3].id]
+        let more = SchreibblattParts.moreCards(base: base, decks: [.init(title: "Möbel", cards: cards)])
+        #expect(more?.others.map(\.id) == [cards[0], cards[2], cards[4], cards[5]].map(\.id))
+        #expect(more?.deckLabel == "Möbel")
+        // The next round: what was practised first, then what is added, once each.
+        #expect(more?.round(adding: [cards[5].id, cards[1].id]) == base + [cards[5].id])
+    }
+
+    @Test func noMoreCardsWhenEveryCardWasPractised() {
+        let cards = (1...3).map { card($0) }
+        #expect(SchreibblattParts.moreCards(base: cards.map(\.id), decks: [.init(title: "Möbel", cards: cards)]) == nil)
+        #expect(SchreibblattParts.moreCards(base: [], decks: [.init(title: "Möbel", cards: cards)]) == nil)
+    }
+
+    @Test func moreCardsFromSeveralDecksCountThem() {
+        let a = (1...2).map { card($0, deck: "Möbel") }
+        let b = (3...4).map { card($0, deck: "Küche") }
+        let more = SchreibblattParts.moreCards(base: [a[0].id], decks: [.init(title: "Möbel", cards: a),
+                                                                         .init(title: "Küche", cards: b)])
+        #expect(more?.others.count == 3)
+        #expect(more?.deckLabel == "2 Decks")
+    }
 }
+

@@ -25,7 +25,7 @@ import PencilKit
 
 // MARK: - Which screen to open
 
-/// `-schreibblatt.debugOpen hub|wahl|blatt|fertig`
+/// `-schreibblatt.debugOpen hub|wahl|blatt|fertig|mehr`
 enum SchreibblattDebugOpen: String, Identifiable, CaseIterable {
     case hub
     case wahl
@@ -35,6 +35,8 @@ enum SchreibblattDebugOpen: String, Identifiable, CaseIterable {
     /// The finish screen (die Figur cheering, the writing numbers), which otherwise sits at the
     /// end of a whole set.
     case fertig
+    /// The checkpoint back from the cards, with "Mehr Karten" (the rest of the deck) offered.
+    case mehr
 
     var id: String { rawValue }
 
@@ -46,6 +48,24 @@ enum SchreibblattDebugOpen: String, Identifiable, CaseIterable {
 // MARK: - Seeding
 
 enum SchreibblattDebugSeeder {
+
+    /// `-schreibblatt.debugOpen mehr`: the checkpoint as it comes back from the cards, five words
+    /// practised and a made-up deck of twelve more to add.
+    @MainActor
+    static func moreCheckpoint(in context: ModelContext) -> SchreibblattCheckpoint {
+        let written = ["das Haus", "der Hund", "die Stadt", "das Buch", "der Löffel"].map { _ in UUID() }
+        let others = [("der Tisch", "the table"), ("der Stuhl", "the chair"), ("das Bett", "the bed"),
+                      ("der Schrank", "the wardrobe"), ("die Lampe", "the lamp"), ("das Sofa", "the sofa"),
+                      ("der Teppich", "the rug"), ("das Regal", "the shelf"), ("der Spiegel", "the mirror"),
+                      ("die Kommode", "the dresser"), ("der Sessel", "the armchair"), ("das Kissen", "the cushion")]
+            .map { SchreibblattParts.MoreCards.Card(id: UUID(), german: $0.0, english: $0.1, deckTitle: "Möbel") }
+        let option = SchreibblattParts.PracticeOption(kind: .thisPart, title: "Diese Wörter",
+                                                      detail: SchreibblattParts.words(written.count), wordIDs: written)
+        return SchreibblattCheckpoint(
+            title: "Karten geübt", subtitle: "5 words written", progress: nil, options: [option], next: nil,
+            practised: true, stats: finishStats(in: context),
+            more: SchreibblattParts.moreCards(base: written, decks: [.init(title: "Möbel", cards: others)]))
+    }
 
     /// The finish screen's numbers: the store's, or a made-up week of writing when this device
     /// has none yet, so `-schreibblatt.debugOpen fertig` always shows the card.
@@ -80,8 +100,12 @@ enum SchreibblattDebugSeeder {
         // `-schreibblatt.debugLandscape 1` seeds it on its side, the tables two by two.
         let orientation: SchreibblattOrientation =
             UserDefaults.standard.bool(forKey: "schreibblatt.debugLandscape") ? .landscape : .portrait
+        // `-schreibblatt.debugArrangement single` (or any `SchreibblattArrangement`) seeds that format.
+        let arrangement = UserDefaults.standard.string(forKey: "schreibblatt.debugArrangement")
+            .flatMap(SchreibblattArrangement.init(rawValue:)) ?? .pages
         let sheet = SchreibblattSheet(title: "Probeblatt", words: words,
-                                      repetitions: 5, prefillEnglish: true, orientation: orientation)
+                                      repetitions: 5, prefillEnglish: true, orientation: orientation,
+                                      arrangement: arrangement)
         context.insert(sheet)
 
         #if canImport(PencilKit)

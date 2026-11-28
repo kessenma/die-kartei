@@ -141,6 +141,30 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                 height: base.margin * 2 + unit * CGFloat(down + 1) + paper.tableGap * CGFloat(down) + 0.5)
             return paper
         }
+
+        /// Einzeln: one Vorlage and one writing table to a page, written one table at a time on
+        /// the screen. `beside` puts the Vorlage on the left and the table on the right; else the
+        /// Vorlage sits above it. No header (it is never printed); tables are A4-upright wide, so
+        /// a row writes the same as on paper. The pages are far apart (`pageGap`), so with a page
+        /// fitted to the screen the next one never shows: Weiter brings it in, nothing scrolls past.
+        static func single(words: Int, beside: Bool, base: Paper = .a4) -> Paper {
+            var paper = base
+            let unit = base.tableHeight(rows: max(1, words))
+            paper.headerHeight = 0
+            paper.tableGap = 32
+            paper.columns = beside ? 2 : 1
+            paper.columnGap = 32
+            let width = beside ? base.margin * 2 + base.tableWidth * 2 + paper.columnGap : base.size.width
+            // +0.5 so float noise can never round the second table off the page.
+            let height = base.margin * 2 + (beside ? unit : unit * 2 + paper.tableGap) + 0.5
+            paper.size = CGSize(width: width, height: height)
+            paper.pageGap = max(singleMinimumGap, height * 3)
+            return paper
+        }
+
+        /// How far apart Einzeln pages sit at least: more than any iPad screen shows around a
+        /// fitted page.
+        static let singleMinimumGap: CGFloat = 1600
     }
 
     // MARK: - Output
@@ -445,9 +469,9 @@ nonisolated enum SchreibblattOrientation: String, CaseIterable, Identifiable, Se
 
 // MARK: - Arrangement
 
-/// How the tables sit: on A4 pages (which way up is `SchreibblattOrientation`), or on one endless
-/// sheet in a grid of the learner's choosing. Endless sheets are written on the iPad only; they are
-/// not exported or printed.
+/// How the tables sit: on A4 pages (which way up is `SchreibblattOrientation`), on one endless
+/// sheet in a grid of the learner's choosing, or one table at a time (Einzeln). Endless and
+/// Einzeln sheets are written on the iPad only; they are not exported or printed.
 nonisolated enum SchreibblattArrangement: String, CaseIterable, Identifiable, Sendable {
     case pages
     /// One under another.
@@ -455,18 +479,26 @@ nonisolated enum SchreibblattArrangement: String, CaseIterable, Identifiable, Se
     case two, three, four
     /// Every table in one row, scrolled sideways.
     case row
+    /// Einzeln: one table on the screen at a time, the Vorlage above it.
+    case single
+    /// Einzeln with the Vorlage on the left and the table on the right.
+    case singleBeside
 
     var id: String { rawValue }
 
-    var isEndless: Bool { self != .pages }
+    var isEndless: Bool { Self.endless.contains(self) }
+    var isSingle: Bool { self == .single || self == .singleBeside }
+    /// Written on the iPad only, never printed or shared.
+    var isScreenOnly: Bool { self != .pages }
 
     static let endless: [SchreibblattArrangement] = [.list, .two, .three, .four, .row]
+    static let singles: [SchreibblattArrangement] = [.single, .singleBeside]
 
     /// Tables across, for a sheet of `tables` tables.
     func columns(tables: Int) -> Int {
         switch self {
-        case .pages, .list: 1
-        case .two: 2
+        case .pages, .list, .single: 1
+        case .two, .singleBeside: 2
         case .three: 3
         case .four: 4
         case .row: max(1, tables)
@@ -481,6 +513,8 @@ nonisolated enum SchreibblattArrangement: String, CaseIterable, Identifiable, Se
         case .three: "3 nebeneinander"
         case .four: "4 nebeneinander"
         case .row: "Eine Reihe"
+        case .single: "Untereinander"
+        case .singleBeside: "Nebeneinander"
         }
     }
 }
@@ -495,20 +529,25 @@ nonisolated struct SchreibblattFormat: Hashable, Sendable {
     static let endlessMaxRepetitions = 20
 
     func paper(wordCount: Int, repetitions: Int) -> SchreibblattLayout.Paper {
-        guard arrangement.isEndless else { return orientation.paper }
+        guard arrangement.isScreenOnly else { return orientation.paper }
         let tables = max(1, repetitions) + 1
-        // The picker caps a selection at the upright limit; an endless sheet keeps to it too.
+        // The picker caps a selection at the upright limit; endless and Einzeln sheets keep to it too.
         let rows = min(max(1, wordCount), SchreibblattLayout.maxWordCount())
+        if arrangement.isSingle {
+            return .single(words: rows, beside: arrangement == .singleBeside)
+        }
         return .endless(columns: arrangement.columns(tables: tables), tables: tables, words: rows)
     }
 
     func maxRepetitions(wordCount: Int) -> Int {
-        arrangement.isEndless
+        arrangement.isScreenOnly
             ? Self.endlessMaxRepetitions
             : SchreibblattLayout.maxRepetitions(wordCount: wordCount, paper: orientation.paper)
     }
 
     var title: String {
-        arrangement.isEndless ? "Endlos · \(arrangement.title)" : orientation.title
+        if arrangement.isEndless { return "Endlos · \(arrangement.title)" }
+        if arrangement.isSingle { return "Einzeln · \(arrangement.title)" }
+        return orientation.title
     }
 }

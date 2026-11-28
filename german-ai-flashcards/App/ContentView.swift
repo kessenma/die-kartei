@@ -338,6 +338,10 @@ struct ContentView: View {
                                                        subtitle: "52 words in 6 parts, each written 5 times",
                                                        stats: SchreibblattDebugSeeder.finishStats(in: modelContext)),
                             onDone: { schreibblattDebug = nil })
+                    case .mehr:
+                        SchreibblattCheckpointSheet(checkpoint: SchreibblattDebugSeeder.moreCheckpoint(in: modelContext)) {
+                            print("[schreibblatt] checkpoint chose \($0)")
+                        }
                     }
                 }
                 .toolbar {

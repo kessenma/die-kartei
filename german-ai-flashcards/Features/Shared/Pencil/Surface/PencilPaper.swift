@@ -36,6 +36,9 @@ protocol PencilPaper: AnyObject {
     var appearance: UIUserInterfaceStyle { get }
     /// What shows around the sheet.
     var gutterColor: UIColor { get }
+    /// One page at a time (a Schreibblatt's Einzeln sheet): the first and last pages can come
+    /// to the middle of the screen too, so there is room above and below the sheet for them.
+    var centresPages: Bool { get }
 
     /// The views behind the ink, bottom first. Made fresh each time: the surface replaces them
     /// whenever the paper changes, never mutates them.
@@ -56,6 +59,7 @@ extension PencilPaper {
     var fitWidth: CGFloat { sheetSize.width }
     var appearance: UIUserInterfaceStyle { .light }
     var gutterColor: UIColor { .secondarySystemBackground }
+    var centresPages: Bool { false }
     func toSheet(_ ink: PKDrawing) -> PKDrawing { ink }
     func toStore(_ ink: PKDrawing) -> PKDrawing { ink }
     func zoomDidSettle(_ zoom: CGFloat, displayScale: CGFloat) {}

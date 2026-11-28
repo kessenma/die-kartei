@@ -118,6 +118,49 @@ nonisolated enum SchreibblattParts {
         return open.first { $0 > current } ?? open.first
     }
 
+    // MARK: - More from the deck
+
+    /// After the written words have been practised: the rest of their decks, to add to the next
+    /// round, all at once or picked. `base` is what was just practised (it comes first again);
+    /// `others` is every other card of those decks, deck by deck in each deck's own order.
+    struct MoreCards: Equatable, Sendable {
+        struct Card: Identifiable, Hashable, Sendable {
+            var id: UUID
+            var german: String
+            var english: String
+            var deckTitle: String
+        }
+
+        var base: [UUID]
+        var others: [Card]
+        /// "Möbel", or "3 Decks".
+        var deckLabel: String
+
+        /// The next round: what was practised, then `added`, each card once.
+        func round(adding added: [UUID]) -> [UUID] {
+            var seen = Set<UUID>()
+            return (base + added).filter { seen.insert($0).inserted }
+        }
+    }
+
+    /// One deck's cards as `moreCards` reads them: its title and its cards in its own order.
+    struct DeckCards: Sendable {
+        var title: String
+        var cards: [MoreCards.Card]
+    }
+
+    /// The rest of `decks` beyond `base`; nil when there is nothing more (every card is in it,
+    /// or no deck is left).
+    static func moreCards(base: [UUID], decks: [DeckCards]) -> MoreCards? {
+        let practised = Set(base)
+        var seen = practised
+        let others = decks.flatMap(\.cards).filter { seen.insert($0.id).inserted }
+        guard !base.isEmpty, !others.isEmpty else { return nil }
+        let titles = decks.filter { deck in deck.cards.contains { !practised.contains($0.id) } }.map(\.title)
+        return MoreCards(base: base, others: others,
+                         deckLabel: titles.count == 1 ? titles[0] : "\(titles.count) Decks")
+    }
+
     // MARK: - Labels
 
     static func words(_ count: Int) -> String { count == 1 ? "1 word" : "\(count) words" }

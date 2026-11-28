@@ -62,7 +62,10 @@ final class PencilCanvasView: PKCanvasView, UIPencilInteractionDelegate {
     /// Off: a finger writes too, and PencilKit scrolls with two anyway.
     var wristGuard = false {
         didSet {
-            drawingPolicy = wristGuard ? .pencilOnly : .anyInput
+            // The board pushes every setting on every change; only a real change touches the
+            // policy, since PencilKit reconfigures its gestures when it is assigned.
+            let policy: PKCanvasViewDrawingPolicy = wristGuard ? .pencilOnly : .anyInput
+            if drawingPolicy != policy { drawingPolicy = policy }
             holdScrollingToTwoFingers()
         }
     }
@@ -97,10 +100,10 @@ final class PencilCanvasView: PKCanvasView, UIPencilInteractionDelegate {
     /// The eraser's path in drawing space, while it is down.
     private var eraserPath: [CGPoint] = []
 
-    /// The Pencil is on the glass.
-    private(set) var pencilDown = false
+    /// The Pencil is on the glass, as `PencilWatcher` last heard.
+    fileprivate(set) var pencilDown = false
     /// When it last left the glass.
-    private(set) var pencilLifted = Date.distantPast
+    fileprivate(set) var pencilLifted = Date.distantPast
     private var pencilEverSeen = false
     private let palmGuard = PalmGuardRecognizer()
     private var guardsPinch = false
@@ -229,11 +232,23 @@ final class PencilCanvasView: PKCanvasView, UIPencilInteractionDelegate {
         }
     }
 
-    /// Whether a finger touch should be kept from scrolling, zooming and tapping.
-    fileprivate func guards(_ touch: UITouch) -> Bool {
-        PalmGuard.blocks(guarding: wristGuard, pencilDown: pencilDown,
-                         sincePencil: Date().timeIntervalSince(pencilLifted), radius: touch.majorRadius,
-                         pause: prefs.guardPause)
+    /// Whether a finger touch should be kept from scrolling, zooming and tapping. Whether the
+    /// Pencil is on the glass is read from the event itself, not only from `PencilWatcher`: a
+    /// watcher that missed the Pencil lifting (PencilKit's drawing recognizer used to fail it
+    /// mid-stroke, so it never heard the lift) left every finger touch blocked for good, and two
+    /// fingers never scrolled again.
+    fileprivate func guards(_ touch: UITouch, in event: UIEvent?) -> Bool {
+        let pencilOnGlass = event?.allTouches?.contains { other in
+            other.type == .pencil && other.phase != .ended && other.phase != .cancelled
+        } ?? pencilDown
+        if pencilDown && !pencilOnGlass {
+            // The watcher missed the lift: the Pencil left at the latest now.
+            pencilDown = false
+            pencilLifted = Date()
+        }
+        return PalmGuard.blocks(guarding: wristGuard, pencilDown: pencilOnGlass,
+                                sincePencil: Date().timeIntervalSince(pencilLifted), radius: touch.majorRadius,
+                                pause: prefs.guardPause)
     }
 
     // MARK: Undo
@@ -319,8 +334,10 @@ final class PencilCanvasView: PKCanvasView, UIPencilInteractionDelegate {
 // MARK: - The wrist guard
 
 
-/// Never recognizes; tells the canvas when the Pencil is on the glass.
-private final class PencilWatcher: UIGestureRecognizer {
+/// Never recognizes; tells the canvas when the Pencil is on the glass. It must hear the Pencil
+/// lift, so nothing may fail it on the way: PencilKit's drawing recognizer, beginning, would fail
+/// every other recognizer still deciding, and a failed recognizer is told nothing more.
+private final class PencilWatcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
     weak var canvas: PencilCanvasView?
 
     override init(target: Any?, action: Selector?) {
@@ -329,11 +346,16 @@ private final class PencilWatcher: UIGestureRecognizer {
         cancelsTouchesInView = false
         delaysTouchesBegan = false
         delaysTouchesEnded = false
+        delegate = self
     }
 
     convenience init() { self.init(target: nil, action: nil) }
 
     override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         canvas?.pencil(isDown: true)
@@ -372,19 +394,19 @@ private final class PalmGuardRecognizer: UIGestureRecognizer {
             return
         }
         if state == .began || state == .changed { return }
-        if touches.contains(where: canvas.guards) {
+        if touches.contains(where: { canvas.guards($0, in: event) }) {
             state = .began
             return
         }
         decision?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.decide(touches) }
+        let work = DispatchWorkItem { [weak self, weak event] in self?.decide(touches, in: event) }
         decision = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08, execute: work)
     }
 
-    private func decide(_ touches: Set<UITouch>) {
+    private func decide(_ touches: Set<UITouch>, in event: UIEvent?) {
         guard state == .possible, let canvas else { return }
-        state = touches.contains(where: canvas.guards) ? .began : .failed
+        state = touches.contains(where: { canvas.guards($0, in: event) }) ? .began : .failed
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
