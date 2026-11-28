@@ -118,6 +118,22 @@ Built and tested; the rest of this document is the design it follows.
   copy and the old phone both keep counting, and the merge loses neither (7, not 6). The
   two-device merge test (`twoDevicesMerge`) was already there from step 3.
 
+- **iOS reads Android (step 10):** `KarteiStoreTests/AndroidGoldenTests` runs two days of
+  study through the Android stores (Wortschatz ratings with the shared scheduler, a `.kartei`
+  import and an Anki session with its result, study time, a chat with corrections, the coach's
+  memory filling up and archiving a word, a saved phrase, a grammar lesson) and pins what they
+  leave in `android_golden.json`: 18 records across all 10 kinds Android writes, plus the 4 that
+  changed on day 2. Each holds the copy a transport hands iOS's applier (flattened, empty fields
+  left out) and Android's full record. The test fails if Android starts writing something else
+  (ids made fresh per run are compared as placeholders). iOS's `AndroidGoldenTests` applies the
+  file as sync does (`insert` parents first, then `find` + `update`) and checks every row reads
+  back as Android's record, and that it hangs together: Wortschatz cards on the one Wortschatz
+  deck with iOS's ids, the imported deck's cards and result, the chat's messages and correction,
+  two study days, the archive entry. Proven to fail when a field is renamed. `SRSScheduling.apply`
+  gained `now:`/`calendar:` parameters (defaulting to the clock) so the session is repeatable.
+  **The database plan (steps 0–10) is complete.** Next on sync: Google Drive (sync.mdx step 3),
+  which needs a Google Cloud project; card pictures would travel there, not in Auto Backup.
+
 Next: Android writes for the new kinds (steps 6–7: `TutorStore` saving chats and messages,
 `sessionSummarized` into the profile, saved phrases); Auto Backup rules (sync.mdx step 2); a
 transport. Android code that adds a slip or self-report to the profile must write the

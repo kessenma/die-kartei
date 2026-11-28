@@ -110,7 +110,11 @@ The Android app (`DieKarteiAndroid/`, Skip Fuse) runs the iOS app's own Swift wh
   own file instead. `python3 scripts/core_sync.py --check` names any listed file that broke.
 - **Synced data has one format.** Adding a field to a synced model: the codec, the record in
   `Services/Sync/Core/Records/`, and `sync_golden.json` (docs/ICLOUD_SYNC.md says how). The study
-  day: `StudyDayParityTests` on iOS.
+  day: `StudyDayParityTests` on iOS. What Android's stores write is pinned too:
+  `DieKarteiAndroid/Tests/KarteiStoreTests/android_golden.json`, which iOS's
+  `AndroidGoldenTests` applies through the codecs. If the Android test says Android writes
+  something else now, regenerate it (`ANDROID_GOLDEN_WRITE=1`, see the test's header), review the
+  diff, and run the iOS test before pushing.
 - **Settings use the iOS keys and defaults** (`wortschatz.newPerDay`, …); put them in a
   Foundation-only file when Android needs them.
 - **Check before pushing:** `scripts/check_android.sh` (about 20 s; `--full` adds the Android
