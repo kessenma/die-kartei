@@ -1,12 +1,16 @@
 {
-  "title": "Funktionen \u00b7 Features",
+  "title": "Funktionen · Features",
   "pages": [
     "karten",
     "grammatik",
-    "spiele",
-    "lesen-sprechen",
+    "lesen",
+    "sprechen",
     "schreiben",
+    "tastatur",
     "hoeren",
-    "beruf-kurs"
+    "spiele",
+    "beruf",
+    "deutschkurs",
+    "fortschritt"
   ]
 }

@@ -1,0 +1,98 @@
+---
+title: Erste Schritte · Getting started
+description: The welcome, the optional tutor download, a three-minute placement check, and your level.
+---
+
+The first time you open Die Kartei, a short wizard explains what works right away, offers the German
+tutor download, and asks a few questions to find your level. Close leaves at any step. Nothing here
+needs an AI model.
+
+## Willkommen · Welcome
+
+The first screen says what you get now and what the download adds. Drills, der · die · das,
+prepositions, matching and the check work with no download and no signal.
+
+<Shot
+  id="start-01-welcome"
+  where="sim"
+  alt="Willkommen: Your German teacher lives on this iPhone, with what works right now, what the teacher download adds, and optional pictures"
+  marks={[
+    { title: 'Works right now', text: 'The built-in grammar games and the placement check. No download, no signal needed.' },
+    { title: 'With the teacher download', text: 'Stories, and conversation practice that explains what you got wrong. One download, about 5 GB.' },
+    { title: 'Optional', text: 'A picture model for your cards and stories, a separate smaller download you can add later.' },
+  ]}
+>
+  Step 1 of 3 with all three rows visible. `-onboarding.resetWizard 1` (no screenshot fill; it wipes level and placement).
+</Shot>
+
+## Dein Tutor · Your tutor
+
+Next comes the offer of the German tutor. The size depends on your device: Gemma 4 E4B (about 5 GB)
+where it fits, a smaller tutor on devices with less memory. A device no tutor fits skips this step.
+
+<Shot id="start-02-tutor-offer" where="sim" alt="Dein Tutor: the Gemma 4 E4B German Tutor pitch with Download (~5.0 GB) and Maybe later">
+  Step 2 of 3: the tutor pitch with the Download button and "Maybe later" at the bottom. Continue from start-01. Don't tap Download.
+</Shot>
+
+- **Download** starts it in the background and moves straight on to the check, so the wait happens while you answer questions.
+- **Maybe later** is fine. The app tells you where the tutor lives: Settings ▸ Model & Downloads. See [Das Modell](/modelle/).
+
+## Wo stehst du? · The placement check
+
+About three minutes of quick questions: words, der · die · das, cases, a few structures, and one
+short paragraph with gaps to fill. It runs offline, from questions bundled with the app.
+
+<Shots>
+  <Shot id="start-03-placement-intro" where="sim" alt="Where are you starting? with Start the check, I'm starting from zero, and I already know my level">
+    Step 3 of 3 before starting: the intro with its three buttons. Tap "Maybe later" on start-02.
+  </Shot>
+  <Shot id="start-04-placement-question" where="sim" alt="A placement question asking which article, with the progress bar and the Answers on switch">
+    Mid-check: a "Which article?" or "What does this mean?" question, progress bar about a third full. Start the check from start-03.
+  </Shot>
+</Shots>
+
+- There's no score to fail and nothing is shared. **Skip this one** moves on if you don't know.
+- **Answers on · off** shows right or wrong after each answer, or hides it until the end.
+- **I'm starting from zero** skips the questions and starts you at A1.
+
+## Einstufung · Your result
+
+The result is a level from A1 to B2. Stories and conversations start there. The check also draws a
+dashed outline on your [Lernpyramide](/features/fortschritt/): a blueprint, which turns solid only
+as you prove it by practising.
+
+<Shots>
+  <Shot id="start-05-placement-result" where="sim" alt="Einstufung: Level B1 with Dein Bauplan, vocabulary percentages per level, and Set my level myself">
+    Result screen at B1 with the blueprint card and per-level vocabulary rows. Answer through the check (idb), or open it after a seeded run.
+  </Shot>
+  <Shot id="start-06-set-level" where="sim" alt="Dein Niveau: Which one sounds like you? with the levels to pick from">
+    The "I already know my level" door: the level list with one picked and "Set my level to …". `-placement.debugOpenDeclare 1`, then open the check from Settings ▸ Your Level.
+  </Shot>
+</Shots>
+
+If you know your level, **I already know my level** (or **Set my level myself** on the result) lets
+you pick it outright. That sets the level but draws no blueprint.
+
+## Später · Later
+
+You can change the level any time, and retake the check as often as you like.
+
+<Shot id="start-07-your-level" where="sim" alt="Settings, Your Level: the level list, Your check said B1, and Take the check again">
+  Settings ▸ Your Level with a stored check. `-level.debugOpenLevel 1 -placement.debugLevel B1`.
+</Shot>
+
+- **Settings ▸ Your Level** picks the level stories, conversations and queued jobs start from. Inside any single story or conversation you can still pick another.
+- **Take the check again** adds a new check. Older ones are kept.
+- **Use my check's estimate** goes back to what the check said after you've picked something else.
+
+Every check you take is listed under **Your answers**, with each question, what you chose and the
+explanation. Open it from the Lernpyramide (Einstufung), or Settings ▸ Gamification ▸ Your checks.
+
+<Shot id="start-08-placement-review" where="sim" alt="Your answers: Checks you've taken, with the one in use marked Now in use, and the Checks and Questions switch">
+  The review list with three checks. `-placement.debugAttempts 3 -placement.debugAccuracy 0.6 -placement.debugOpenReview 1`.
+</Shot>
+
+- Swipe an older check and choose **Use this** to switch back to its level and blueprint.
+- **Send to the coach** passes the words and grammar you missed to the coach, who works them into conversations. Your level is never sent.
+
+<Callout title="For builders">Design notes: [GAMIFICATION](https://github.com/kessenma/die-kartei/blob/main/docs/GAMIFICATION.md), [LEARNER_MEMORY](https://github.com/kessenma/die-kartei/blob/main/docs/LEARNER_MEMORY.md).</Callout>

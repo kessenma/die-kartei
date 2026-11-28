@@ -1,0 +1,82 @@
+---
+title: Tastatur & Schreibhilfe · Keyboard and writing helper
+description: Write German in any app. A keyboard for iPhone and iPad, and the Schreibhilfe on the Mac.
+---
+
+Die Kartei comes with a keyboard that turns what you write into German in any app: an email in
+Mail, a message, a form. On the Mac, where apps can't add keyboards, the Schreibhilfe does the
+same job. Both run on Apple Intelligence, on your device. They need a device with Apple
+Intelligence switched on, and no download.
+
+## Die Tastatur · The keyboard (iPhone, iPad)
+
+Type your draft in English, tap **Auf Deutsch**, and the keyboard rewrites it as German in place.
+
+<Shot
+  id="tastatur-01-mail"
+  where="device"
+  alt="The Die Kartei keyboard in Mail, after Auf Deutsch: the English draft rewritten as a German message"
+  marks={[
+    { title: 'Auf Deutsch · Korrigieren', text: 'Rewrite English as German, or correct your own German.' },
+    { title: 'Anrede', text: 'Sie or du, for who you\'re writing to.' },
+    { title: 'Undo', text: 'Puts back what you wrote.' },
+    { title: 'Deutsch · English', text: 'Which dictionary the spelling suggestions use. Long-press to turn them off.' },
+  ]}
+>
+  iPhone with the keyboard on: Mail ▸ new message, type "Hi Anna, can we move our call to
+  Thursday? I have a doctor's appointment on Wednesday." ▸ Anrede Sie ▸ Auf Deutsch. Shoot with
+  the German in the message and the keyboard showing.
+</Shot>
+
+<Shot id="tastatur-02-korrigieren" where="device" alt="Korrigieren in Notes: German with mistakes, corrected in place">
+  iPhone, Notes: type "Ich habe gestern mit meine Freundin in die Stadt gegangen." ▸ Korrigieren.
+  Shoot after, with the corrected sentence in the note and the keyboard showing.
+</Shot>
+
+- It works on the text you selected, or on what you typed. If you keep typing while it works,
+  nothing is replaced.
+- **Korrigieren** gives back corrected German, not an explanation, and it can miss things. For a
+  check sentence by sentence, write in [Schreiben](/features/schreiben/schreiben/).
+- The keys are QWERTY. Hold a for ä, o for ö, u for ü, s for ß, and the quote key for „ and “.
+- **It never asks for Full Access.** It has no network access and shares nothing with the rest of
+  the app.
+- Password and other secure fields always use the built-in keyboard, and a few apps turn
+  third-party keyboards off.
+
+## Einschalten · Turn it on
+
+iOS lets you switch on a keyboard only in the Settings app. Settings ▸ App ▸ Tastatur · Keyboard
+in Die Kartei shows the steps and whether it's on yet.
+
+<Shot id="tastatur-03-settings" where="sim" alt="Tastatur · Keyboard in Settings: the status and four illustrated steps">
+  Settings tab ▸ App ▸ Tastatur · Keyboard. The status row ("Not set up") and the four Turn it on
+  steps with their pictures. No launch argument; tap there.
+</Shot>
+
+1. Settings app ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard…
+2. Under Third-Party Keyboards, tap Die Kartei.
+3. In any app, press and hold the globe key and choose Die Kartei.
+
+## Schreibhilfe · Writing helper (Mac)
+
+On the Mac, select text in any app and choose a Die Kartei item from the Services menu. The
+German replaces your selection; ⌘Z puts your text back.
+
+<Shot id="tastatur-04-services" where="mac" alt="The Services menu in TextEdit with Auf Deutsch (Sie), Auf Deutsch (du), Deutsch korrigieren and In der Schreibhilfe öffnen">
+  Mac, TextEdit: select an English sentence ▸ Control-click ▸ Services. The four Die Kartei items
+  visible.
+</Shot>
+
+<Shot id="tastatur-05-schreibhilfe" where="mac" alt="The Schreibhilfe window: English in the editor, the German reply below, Kopieren & schließen">
+  Mac: Edit ▸ Schreibhilfe… (⌥⌘D), paste the same English sentence as the keyboard shot ▸ Auf
+  Deutsch, Anrede Sie. Shoot after the German has arrived, over another app's window.
+</Shot>
+
+- **Services**: Auf Deutsch (Sie), Auf Deutsch (du), Deutsch korrigieren, and In der Schreibhilfe
+  öffnen. Give one a shortcut in System Settings ▸ Keyboard ▸ Keyboard Shortcuts ▸ Services ▸ Text.
+- **The Schreibhilfe window** stays on top of the app you're in: paste, watch the German arrive,
+  then Kopieren & schließen. Longer text, or anything that can't finish cleanly in place, opens
+  here, so your text is never lost.
+- Settings ▸ App ▸ Schreibhilfe · Writing helper has the same steps.
+
+<Callout title="For builders">Design notes: [MACOS](https://github.com/kessenma/die-kartei/blob/main/docs/MACOS.md#schreibhilfe-the-german-writing-helper) (Schreibhilfe section). The keyboard has no design note yet; its code is in `KeyboardExtension/`, and the prompts it shares with the Mac are in `Services/GermanWriter.swift`.</Callout>

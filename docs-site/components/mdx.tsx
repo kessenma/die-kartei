@@ -8,10 +8,11 @@ import { KarteiIllustration } from './illustrations/KarteiIllustration';
 import { RoadmapIllustration } from './illustrations/RoadmapIllustration';
 import { SyncIllustration } from './illustrations/SyncIllustration';
 import { Annotated, Screen, Screens } from './screens';
+import { Shot, Shots } from './shot';
 
 /**
  * Components available in every MDX page without importing, including the illustrations and the
- * app screenshots (Screen, Screens, Annotated).
+ * app screenshots (Shot/Shots: placeholder until the image exists; Screen, Screens, Annotated: older).
  * Defaults include Callout, Card/Cards, code blocks (with copy button) and tables.
  */
 export function getMDXComponents(components?: MDXComponents) {
@@ -29,6 +30,8 @@ export function getMDXComponents(components?: MDXComponents) {
     Annotated,
     Screen,
     Screens,
+    Shot,
+    Shots,
     ...components,
   } satisfies MDXComponents;
 }

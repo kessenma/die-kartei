@@ -1,0 +1,115 @@
+---
+title: Fortschritt · Progress
+description: XP and levels, the daily goal, badges, the Lernpyramide, your streak, and what to do next.
+---
+
+Progress comes from doing: reviewing cards, finishing drills, reading, writing, listening, talking.
+Opening the app earns nothing. It all lives on Home ▸ For You, needs no AI model, and you can turn
+most of it down.
+
+<Shot
+  id="fortschritt-01-home-progress"
+  where="sim"
+  was="home-progress"
+  alt="Home, For You: the Fortschritt card with Level 14, the daily goal ring, Deine Pyramide 75% built, and Your Streak"
+  marks={[
+    { title: 'Level', text: 'Your level and rank, in German and English, and the XP earned today.' },
+    { title: 'Tagesziel · Daily Goal', text: 'Minutes studied today against your goal. Any activity counts.' },
+    { title: 'Deine Pyramide', text: 'How much of your Lernpyramide is built. Tap to open it.' },
+    { title: 'Your Streak', text: 'Days in a row with some practice.' },
+  ]}
+>
+  Home ▸ For You with the demo data, top of the list. `-screenshots.debugFill 1 -onboarding.debugTier apple`.
+</Shot>
+
+- XP: 1 per card, 2 per grammar item, 5 per story question, 10 per finished conversation, plus 1 for every minute of study.
+- The daily goal is 5, 10, 15, 20 or 30 minutes. When the ring closes it says **Geschafft!**
+
+## Dein Level · Your level
+
+Tap the level card for the **Fortschritt** screen: your XP, the badges, and the way to the pyramid
+and your journey.
+
+<Shots>
+  <Shot id="fortschritt-02-fortschritt" where="sim" alt="Fortschritt: Dein Level with the XP bar, the Abzeichen badge grid, and Der Weg with Lernpyramide and Gespräche">
+    Fortschritt screen: XP bar, badges (some earned in colour, some grey), Der Weg rows. Base fill, tap the Level row on Home.
+  </Shot>
+  <Shot id="fortschritt-03-pyramide" where="sim" alt="Lernpyramide: the 3D stack of six layers, percent built, and the list of layers">
+    Lernpyramide with the 3D stack, "% gebaut · built" and the Ebenen list. From fortschritt-02 tap Lernpyramide. If the 3D doesn't render in the simulator, take it on a device.
+  </Shot>
+</Shots>
+
+- **Abzeichen · Badges**: 16, for real milestones such as streaks, words mastered and perfect rounds. Earned ones are in colour; tap one for the date.
+- **Lernpyramide**: six layers, from Fundament (prepositions) up to Spitze (conversation). A layer is built only by what you prove here. Tap a layer and **Hier weiterbauen** to practise it.
+- The [placement check](/start/) draws a dashed blueprint on the pyramid. It never counts as built.
+
+## Wo du stehst · Where you stand
+
+Below the pyramid, the coach gives a short verdict for words, articles, cases, structures and
+slip-ups, with links to the drills that help.
+
+<Shot id="fortschritt-04-coach" where="sim" alt="Wo du stehst: a verdict per skill, What the check saw, and The coach's full notes">
+  Lernpyramide scrolled down to Wo du stehst with seeded verdicts. From fortschritt-03, swipe up.
+</Shot>
+
+**The coach's full notes** opens Coach's Notes, described under [Sprechen](/features/sprechen/).
+
+## Dein Weg · Your journey
+
+Where you started, what you've done since, and the words you forgot once and won back.
+
+<Shot id="fortschritt-05-dein-weg" where="sim" alt="Dein Weg: the Figur on the path, Damals & heute, and the milestones by month">
+  Dein Weg with the header, Damals & heute and a few milestones. From fortschritt-02 tap Dein Weg. Check that the 3D Figur renders.
+</Shot>
+
+- **Weißt du es noch? · Still know it?** now and then asks one question about something you mastered months ago.
+
+## Your Streak
+
+A calendar of the days you studied, by week, month, three months or year, counted in items or time.
+Tap a day to see what you did.
+
+<Shots>
+  <Shot id="fortschritt-06-streak" where="sim" alt="Your Streak in Month view: a heat grid of studied days with the Items and Time switch">
+    Home ▸ For You scrolled to Your Streak, Month selected. Base fill (ten months of seeded days).
+  </Shot>
+  <Shot id="fortschritt-07-streak-day" where="sim" alt="One day's detail: time on task and the activities done that day">
+    The day sheet: Time on task and the activity list. From fortschritt-06 tap a dark day.
+  </Shot>
+</Shots>
+
+## Diese Woche · This week, and what's next
+
+Further down For You: this week against last week, a note on your month, and **Up Next**, one
+thing to do now picked from what's due, what's shaky and your streak.
+
+<Shot id="fortschritt-08-up-next" where="sim" alt="This Week tiles with changes from last week, Monatsbericht, and Up Next with a picked task and Also good right now">
+  Home ▸ For You scrolled to the bottom: This Week tiles, Monatsbericht, Up Next with "Also good right now". Base fill, swipe up twice.
+</Shot>
+
+- **This Week**: active days, cards reviewed, grammar drills and words retained. **Weekly recap** opens one chat with your shakiest grammar and recent words (it needs a [model](/modelle/)).
+- **Monatsbericht · Your month**: what got better and what to do next, from your weekly numbers only.
+- **Up Next** can also be an easy round after a hard session, a listening check, or a day of your Förderplan.
+
+## Förderplan · Your ten days
+
+When one grammar point keeps slipping, start a ten-day plan from Coach's Notes. Each day is one
+short task in Up Next. Day 10 is a re-check, and past plans keep their before and after scores.
+
+<Shot id="fortschritt-09-foerderplan" where="sim" alt="Förderplan: ten day circles, today's task, and past plans">
+  Förderplan with a few days done and today's task. Base fill plus `-today.debugFoerderplan akkusativ`, then tap "Tag 1" in Up Next.
+</Shot>
+
+## Weniger davon · Turning it down
+
+Settings ▸ Gamification has the switches. Turning Gamification off hides the level card, goal,
+badges and pyramid; your progress keeps counting underneath.
+
+<Shot id="fortschritt-10-gamification-settings" where="sim" alt="Gamification settings: the main switch, Daily goal, Celebrations, Badges, Learning pyramid, Weißt du es noch? and Your checks">
+  Settings ▸ Gamification with everything on and the daily goal at 10 min.
+</Shot>
+
+- **Celebrations** off keeps the numbers and badges and drops the confetti.
+- **Einstufung · Placement ▸ Your checks** lists every placement check you've taken.
+
+<Callout title="For builders">Design notes: [GAMIFICATION](https://github.com/kessenma/die-kartei/blob/main/docs/GAMIFICATION.md) (the Fortschritt screen is `Features/Progress/FortschrittView.swift`), [LEARNER_MEMORY](https://github.com/kessenma/die-kartei/blob/main/docs/LEARNER_MEMORY.md), [FSI_DLI_ROADMAP](https://github.com/kessenma/die-kartei/blob/main/docs/FSI_DLI_ROADMAP.md).</Callout>

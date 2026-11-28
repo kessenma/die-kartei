@@ -1,0 +1,111 @@
+---
+title: Sprechen · Speaking
+description: Talk or type with the tutor. It corrects you as you go and remembers what you get wrong.
+---
+
+Have a German conversation, out loud or typed. The AI plays the other person, corrects each of your
+sentences, and helps when you're stuck.
+
+<Shot
+  id="sprechen-01-chat"
+  where="sim-ai"
+  alt="A café scenario chat: the AI's German reply with its translation, the learner's sentence with a suggested correction, and the hint buttons"
+  marks={[
+    { title: 'The reply', text: 'Hear it, slow it down, or show the English.' },
+    { title: 'Your sentence, corrected', text: 'A suggested correction, with Hear it and a button to ask why.' },
+    { title: 'Help', text: 'Hint suggests what you could say. Say it in German turns your English into German.' },
+    { title: 'Speak or type', text: 'Tap to record, or type. You can switch mid-chat.' },
+  ]}
+>
+  `-conversation.debugOpenSetup 1` ▸ Scenario „Im Café“ ▸ Type ▸ Apple Intelligence ▸ Start. Send 2 or 3 lines, one with a mistake („Ich möchte ein Kaffee“), so a correction card and the hint chips show.
+</Shot>
+
+- **Works with Apple Intelligence** or any downloaded model. The German tutor corrects more accurately; Apple Intelligence sometimes flags a sentence that was fine.
+- Speaking uses the device's speech recognition. Typing keeps the chat silent unless you tap play.
+
+## Gespräch einrichten · Set up a conversation
+
+Home ▸ Speaking ▸ New Conversation. Choose what to talk about, how hard, and how.
+
+<Shots>
+  <Shot id="sprechen-02-conversation-setup" where="sim" alt="The New Conversation screen: conversation type, level and formality, speak or type, and the model">
+    `-conversation.debugOpenSetup 1`. Conversation type, Level & formality and Speak or type in view.
+  </Shot>
+  <Shot id="sprechen-03-scenarios" where="sim" alt="The scenario list in five groups, from Essen & Trinken to Reisen, and Your own">
+    Setup ▸ Scenario ▸ Browse all scenarios. The group headings and the first scenarios.
+  </Shot>
+</Shots>
+
+- **Freestyle**, **From Decks** (uses your words), **Scenario**, or **Interview** (see [Beruf](/features/beruf/)). A paper's chat starts from the paper, see [Lesen](/features/lesen/).
+- 23 scenarios in five groups (café, Apotheke, Wohnungsbesichtigung …), or write your own.
+- Pick the level, a grammar focus, and how it addresses you: „Kyle“ for du, „Herr Essenmacher“ for Sie.
+- **Hint every turn** shows a „you could say“ suggestion after each reply.
+
+## Stammtisch
+
+A harder Freestyle chat, like a table of friends: short turns and a new topic every three turns.
+
+<Shots>
+  <Shot id="sprechen-04-stammtisch-setup" where="sim" alt="Stammtisch turned on in the setup, with Reply timer, Background noise and the listener phrases button">
+    Setup ▸ Freestyle ▸ Stammtisch on, Reply timer on (seconds stepper visible), Background noise off.
+  </Shot>
+  <Shot id="sprechen-05-stammtisch-chat" where="sim-ai" alt="A Stammtisch chat with the reply countdown and quick reply chips like Ach so!">
+    Start a Stammtisch chat with the timer on, Apple Intelligence. Capture right after the reply is read aloud, when the countdown and the „Ach so!“ chips show.
+  </Shot>
+</Shots>
+
+- Only in Freestyle.
+- A reply timer (10 to 60 seconds) and background noise are both optional and start off.
+- One tap sends a quick listener reply like „Ach so!“ or „Genau“. You can add those to your Phrasen deck.
+
+## Dein Bericht · Your report
+
+End a chat to get a short report. Your saved chats are listed on the Speaking page.
+
+<Shots>
+  <Shot id="sprechen-06-conversation-report" where="sim" alt="Your report: what you did well, room to improve, pattern noticed, vocabulary used, and Build a flashcard deck from this chat">
+    `-screenshots.debugFill 1` ▸ Home ▸ Speaking ▸ swipe left on „Im Café“ ▸ Report (tapping the row opens an empty chat). Scroll so Pattern noticed shows.
+  </Shot>
+  <Shot id="sprechen-07-conversation-list" where="sim" was="sprechen" alt="Conversation Practice with New Conversation, Phrase library and saved scenario chats">
+    `-screenshots.debugFill 1` ▸ Home ▸ Speaking. Saved conversations with durations and the filter.
+  </Shot>
+</Shots>
+
+- What you did well, room to improve, a pattern it noticed, and the words you used and saved.
+- **Build a flashcard deck from this chat**: pick the words, then start a new deck or merge into one you have.
+- Due flashcard words you use correctly in a chat count as a review.
+
+## Phrasen · Phrases
+
+Phrases you hear out in the wild, like a clerk asking „Sonst noch etwas?“. Save them here and the AI
+works them into matching scenario chats, so you get used to hearing them.
+
+<Shots>
+  <Shot id="sprechen-08-phrase-library" where="sim-ai" was="phrasen" retake alt="The phrase library with several checked phrases, each with its places and an Active toggle">
+    Home ▸ Phrasen ▸ + ▸ add „Sonst noch etwas?“, „Mit Karte, bitte.“, „Zum Mitnehmen?“, „Haben Sie eine Payback-Karte?“ ▸ Check each with Apple Intelligence ▸ Save. 4 to 6 phrases, Active toggles on.
+  </Shot>
+  <Shot id="sprechen-09-phrase-to-deck" where="sim" alt="Add to flashcards: phrases picked, with a new deck or an existing one as the destination">
+    After sprechen-08: Phrasen ▸ Add to flashcards. Phrases selected, Destination visible.
+  </Shot>
+</Shots>
+
+- A model checks the German before it's saved, and can suggest where you'd hear it. Apple Intelligence works for this.
+- Turn a phrase off to take it out of rotation. Before a scenario chat, the app lists the phrases it will try to work in, and you can drop any.
+- Phrases also come from **Save phrase** in [stories](/features/lesen/) and chats.
+- **Add to flashcards** makes each phrase one card.
+
+## Coach's Notes
+
+The coach remembers across chats: your grammar, the words you're building, and the slip-ups you
+repeat. Settings ▸ Conversation ▸ Coach's Notes.
+
+<Shot id="sprechen-10-coach-notes" where="sim" alt="Coach's Notes with grammar bars, Words you're building and Slip-ups it's watching">
+  `-screenshots.debugFill 1` ▸ Settings tab ▸ Conversation ▸ Coach's Notes. Grammar bars (Solid / Getting there / Needs work) and the word and slip-up lists.
+</Shot>
+
+- It fills in from chat reports, and also from stories, flashcards you keep missing, Diktat and your journal.
+- Chats use it to pick words and watch for your slips. A slip-up drops off once you get it right.
+- **Build a drill deck** or **Fix your sentences** to practise them. Archive, restore, or reset everything.
+- Everything stays on your device. Settings ▸ Conversation ▸ Personalized coaching turns it off; Use my class notes adds what your [Deutschkurs](/features/deutschkurs/) covered.
+
+<Callout title="For builders">Design notes: [STAMMTISCH](https://github.com/kessenma/die-kartei/blob/main/docs/STAMMTISCH.md), [LEARNER_MEMORY](https://github.com/kessenma/die-kartei/blob/main/docs/LEARNER_MEMORY.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md).</Callout>

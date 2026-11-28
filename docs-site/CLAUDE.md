@@ -13,6 +13,8 @@ illustration style.
 | `content/docs/**/meta.json` | Sidebar order; the root uses `---Label---` separators and `...folder` |
 | `components/illustrations/` | One Bauhaus picture per page, in the app's gender colours (`shared.tsx`) |
 | `components/mdx.tsx` | Components available in MDX without imports (Callout, Steps, Cards, the illustrations) |
+| `components/shot.tsx` | `<Shot>` / `<Shots>`: screenshot slots, a placeholder until the image exists |
+| `scripts/shots.mjs` | `npm run shots`: every slot and whether its image is in (`-- --md` writes `SHOTS.md`) |
 | `app/global.css` | Theme: the app icon's blue, Geist, DM Serif headings |
 | `lib/shared.ts` | Site name, URL, GitHub repo for "Edit on GitHub" |
 
@@ -29,15 +31,56 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
 
 - **Static only**: every route prerenders; no server features.
 - **Internal links end with a slash** (`/android/sync/`), because `trailingSlash: true`.
-- **Feature pages are screenshots first.** A sentence or two, then `<Screen>`, `<Screens>` or
-  `<Annotated>` (numbered markers, positions in iPhone points on a 402 × 874 screen). Images are
-  600px-wide JPEGs in `public/screens/`, taken on the iPhone simulator with
-  `-screenshots.debugFill 1` (demo data) and the status bar set to 9:41. Bullets over paragraphs;
-  a page should read in a minute. Each ends with a "For builders" callout linking `../docs/*.md`.
+- **Feature pages are screenshots first.** A sentence or two, then shots. Bullets over
+  paragraphs; a page should read in a minute. Each ends with a "For builders" callout linking
+  `../docs/*.md`.
+- **Screenshots are `<Shot>` slots** (`components/shot.tsx`). A page is written first with
+  placeholders; the slot renders its image once `public/screens/<id>.jpg` exists, with no edit.
+  Group 2–3 with `<Shots>`. Don't use the older `Screen` / `Screens` / `Annotated` in new copy.
+
+  ```mdx
+  <Shot id="karten-03-review-front" where="sim" alt="A German card front asking der, die or das"
+    caption="One line, optional." marks={[{ title: 'Rate it', text: 'Only Nicht gewusst counts as a miss.' }]}>
+    What the screen must show and how to get there, for the capture pass.
+  </Shot>
+  ```
+
+  - **id** = `<page code>-<NN>-<slug>`. Page codes below. `NN` numbers the page's shots in
+    reading order, from 01. Numbers are IDs: never renumber; a shot added later takes the next
+    free number. The slug says what's on it (`wortschatz`, `review-front`). Each id is used once:
+    one image per slot, no image on two pages (link to the other page instead).
+  - **where** = where it can be captured: `sim` (iPhone simulator), `sim-ipad`, `sim-ai` (iPhone
+    simulator generating with Apple Intelligence, which works there), `mac` (the Mac app),
+    `phone-tutor` (a real device with the MLX German tutor), `ipad-pencil` (real iPad + Pencil
+    ink), `device` (iCloud, keyboard extension, mic, camera).
+  - **children** = the capture note: what must be on screen, demo data or launch arguments.
+  - **marks** = numbered notes, plain strings (`title`, `text`). Add `x`/`y` once the image is in
+    (iPhone points 402 × 874, iPad 834 × 1210); place a mark beside what it labels, not on it.
+  - **was** = an older image to show until the new one exists; add `retake` if that image is
+    outdated (then the placeholder shows).
+  - Images: 600px-wide JPEG (Mac up to 1280px), status bar 9:41, demo data
+    (`-screenshots.debugFill 1`), no "[debug]" names on screen.
+
+| Code | Page | Code | Page |
+| --- | --- | --- | --- |
+| `home` | index | `zeichnen` | features/schreiben/zeichnen |
+| `start` | start | `tastatur` | features/tastatur |
+| `modell` | modelle | `hoeren` | features/hoeren |
+| `karten` | features/karten | `spiele` | features/spiele |
+| `faelle` | features/grammatik/index | `beruf` | features/beruf |
+| `praep` | features/grammatik/praepositionen | `kurs` | features/deutschkurs/index |
+| `artikel` | features/grammatik/artikel-verben | `uebung` | features/deutschkurs/uebungen |
+| `lesen` | features/lesen | `fortschritt` | features/fortschritt |
+| `sprechen` | features/sprechen | `settings` | einstellungen |
+| `schreib` | features/schreiben/index | `mac` | mac |
+| `journal` | features/schreiben/schreiben | `blatt` | features/schreiben/schreibblatt |
+
 - **Builder pages** (Android, roadmap) get a Bauhaus illustration from `components/illustrations/`
   in the gender colours, without a caption. Prefix CSS classes `dk-<page>-` and keep the
   reduced-motion off switch.
 - **Voice**: short and humble. No hype, no dates on plans, no "beta" or "free for now".
+- **Say what each feature needs**, plainly: nothing, Apple Intelligence or any model, the German
+  tutor (MLX download), a picture model or your own OpenRouter account, an iPad and Pencil.
 - Describe what's built as built and what's planned as planned; say what's not done.
 - The developer notes in `../docs/*.md` stay the source of truth for each subsystem; pages here
   summarise and link to them rather than copying them.

@@ -1,43 +1,211 @@
 ---
 title: Karten · Flashcards
-description: The Goethe word lists, your own decks, and how a review works.
+description: The Goethe word box, your own decks, how a review works, and pictures on cards.
 ---
 
-The core of the app is a card box. **Wortschatz** holds the Goethe-Institut A1–B1 word lists
-(about 2,800 words) as one box. Your own decks sit next to it in the Library.
+Flashcards live in the **Vocabulary** room on Home. It holds the Goethe word box, two ways to make
+your own decks, and [Card Matching](/features/spiele/). Studying a deck needs no AI model.
 
-<Annotated
-  src="wortschatz"
-  alt="The Wortschatz screen: 15 due today, a Start button, level and word-type chips"
+<Shot id="karten-01-vocabulary" where="sim" was="vocabulary" alt="The Vocabulary room: Generate Flashcards, Flashcards from a Document, Wortschatz · Goethe and Card Matching">
+  Home ▸ Vocabulary tile, with `-screenshots.debugFill 1`. All four rows visible.
+</Shot>
+
+## Wortschatz · Goethe
+
+The Goethe-Institut A1–B1 lists, 2,825 words, as one box. Each day you get the reviews that are due,
+then a few new words. It isn't in the Library: open it from Vocabulary ▸ Wortschatz · Goethe.
+
+<Shot
+  id="karten-02-wortschatz"
+  where="sim"
+  was="wortschatz"
+  retake
+  alt="The Wortschatz screen: reviews and new words due today, a Start button, scope chips and the Karteikasten chart"
   marks={[
-    { x: 30, y: 340, text: <><b>Fällig heute.</b> One number for today: reviews first, then up to 15 new words.</> },
-    { x: 345, y: 410, text: <><b>Start.</b> Every rating saves as you go, so stopping early is fine.</> },
-    { x: 50, y: 557, text: <><b>Scope.</b> Pick levels and word types. Switching one off keeps its progress.</> },
-    { x: 40, y: 682, text: <><b>Der Karteikasten.</b> A chart of how many words sit in each box.</> },
+    { title: 'Fällig heute · Due today', text: 'Reviews first, then up to 15 new words a day. You can set 5 to 50, and "Learn 10 more new words" adds a batch.' },
+    { title: 'Start', text: 'Every rating saves as you go, so stopping early is fine.' },
+    { title: 'Scope', text: 'Pick levels and word types. A level you switch off keeps its progress.' },
+    { title: 'Der Karteikasten · Your word box', text: 'How many words wait in each box, and how many you know.' },
   ]}
-/>
+>
+  Hub with reviews due and new words, chips, and the chart with a spread of boxes, scrolled so the
+  chart is fully in view. `-wortschatz.debugSeed 1 -wortschatz.debugOpen 1` (undo with `-wortschatz.debugRestore 1`), swipe up a little.
+</Shot>
 
-## A review
+- **More** on the same screen: Browse all words (each word with its status), Vorschau · Preview (flip
+  through without scoring), [Perfekt Verbs](/features/grammatik/artikel-verben/), Card Matching and Der · Die · Das.
+- **Heute · Today** lists every word you rated today, missed ones first.
 
-<Annotated
-  src="card"
-  alt="A flashcard showing the English side, with Didn't know, Hard, Good and Easy buttons"
+## Eine Wiederholung · A review
+
+Tap a card to turn it over. On a German front a noun hides its article, so each noun is also a
+gender check. The back shows the article in its gender colour, the plural and an example.
+
+<Shots>
+  <Shot
+    id="karten-03-review-front"
+    where="sim"
+    was="card"
+    retake
+    alt="A German card front showing a noun without its article and the prompt der · die · das?"
+    marks={[
+      { title: 'der · die · das?', text: 'Say the article before you flip. Ask der / die / das first is on by default.' },
+      { title: 'Rate it', text: 'In Anki, only Didn\'t know counts as a miss. Each button shows when the card comes back.' },
+      { title: 'Text size', text: 'Full screen and pause are here too.' },
+    ]}
+  >
+    A Wortschatz session on a **noun**, German front, style Anki. `-wortschatz.debugSeed 1 -wortschatz.debugOpenSession 1`.
+  </Shot>
+  <Shot id="karten-04-review-back" where="sim" alt="The same card flipped: the article in its gender colour, the plural line and an example sentence, with the four Anki buttons">
+    Same card, tapped once: gender-coloured article, "Plural: …" line, example, Didn't know / Hard / Good / Easy.
+  </Shot>
+</Shots>
+
+Every deck can be studied three ways (Wortschatz uses Anki or Leitner):
+
+- **Default**: flip cards, mark ✓ or ✗, and get a score at the end.
+- **Anki**: Didn't know, Hard, Good, Easy. Cards come back on a spaced schedule.
+- **Leitner**: Correct moves a card up a box, Wrong sends it back to Box 1.
+- A card you mark Didn't know comes back a few cards later in the same session (Settings ▸ Flashcards ▸ Repeat missed cards).
+- Pause keeps your place. The deck offers Continue or Start Fresh next time.
+- On iPad, a miss can open a lined page to write the word by hand. See [Schreib es](/features/schreiben/schreibblatt/).
+
+## Wortgruppen · Phrase cards
+
+A card can hold a phrase as well as a word. With Gaps on phrase cards on, a phrase shows with one
+word missing (the verb or the preposition) and four to choose from. Phrases never get an article.
+
+<Shot id="karten-05-phrase-gap" where="sim" alt="A phrase card with one word missing and four choices to pick from">
+  After a pick, so the right answer shows. `-classNotes.debugSeed 1`; Library ▸ "Hänsel und Gretel Vokabelliste" ▸ Start, advance to "in aller Frühe" or "gräme dich nicht".
+</Shot>
+
+- Phrases come from highlighting a document, from **Save phrase** in a story, a job ad or a chat, and
+  from **Make this sentence a card** next to a card's example (that one needs Apple Intelligence or the German tutor).
+
+## Eigene Decks · Make a deck
+
+Type a topic, or tap Surprise me or Browse 100 topics. The model writes the cards, the dictionary
+checks them, and you keep the ones you want. This needs Apple Intelligence or the German tutor ([Modelle](/modelle/)).
+
+<Shots>
+  <Shot id="karten-06-create" where="sim" alt="The Create screen: a topic field, Surprise me, Browse 100 topics, and options for word type, number of cards and examples">
+    Home ▸ Vocabulary ▸ Generate Flashcards. Show the topic field, both topic buttons and the Options (word type, number of cards, example sentences, gender, conjugation tables).
+  </Shot>
+  <Shot id="karten-07-pick-cards" where="sim-ai" alt="Keep Which Cards?: a list of generated cards with check marks and a count of how many are selected">
+    Create ▸ type "Küche" ▸ Generate 10 Flashcards with Apple Intelligence, then the "Keep Which Cards?" list with "N of 10 selected".
+  </Shot>
+</Shots>
+
+- Options: word type, number of cards, example sentences, gender (der/die/das), conjugation tables and their tenses.
+- While it runs, **Stop & Keep Cards** saves what's written so far.
+
+## Aus einem Dokument · From a document
+
+Bring in a PDF, a photo, a link or pasted text. A word list (German · English) is paired into cards
+for you. In a story or handout, highlight what you want, and each highlight becomes one card.
+
+<Shot
+  id="karten-08-document-builder"
+  where="sim"
+  alt="The document builder: a strip of page thumbnails, the paired rows with word-class tags, and a Make the deck button"
   marks={[
-    { x: 201, y: 226, text: <>Tap the card to turn it over. On German fronts the article is hidden, so you recall it too.</> },
-    { x: 56, y: 644, text: <><b>Rate it.</b> Only <i>Didn't know</i> counts as a miss. Each button shows when the card comes back.</> },
-    { x: 255, y: 725, text: <>Move on to the next card.</> },
-    { x: 362, y: 84, text: <>Text size. Full screen and pause are on the left.</> },
+    { title: 'Seiten · Pages', text: 'The pages that read as a word table are on. Tap one to add or drop it, or type a range.' },
+    { title: 'Rows', text: 'Each row is a card. Tap a word-class tag to correct it; an orange dot marks a guessed split.' },
+    { title: 'Make the deck', text: 'Says how many cards it will make.' },
   ]}
-/>
+>
+  Builder over the seeded slide module "Vokabeltraining · Modul 01" with its page strip. `-classNotes.debugSeed 1 -classNotes.debugOpen slides`.
+</Shot>
 
-## Your own decks
+- A complete word list needs no model. Rows without English, and highlights, are translated by Apple Intelligence or the German tutor.
+- **Only marked rows (✓)** keeps just the words your teacher ticked. **Hide repeats** drops words already on another page.
+- The deck keeps the document: **Open the original** on its start screen. A deck can belong to a [course](/features/deutschkurs/).
+- Take a photo needs a real camera.
 
-<Screens>
-  <Screen src="vocabulary" alt="The Vocabulary room" caption="Make cards on a topic, or from a document." />
-  <Screen src="library" alt="The Library tab with decks" caption="Library: every deck. Mix decks to study several at once." />
-</Screens>
+## Der Deckbildschirm · Deck start
 
-A deck can come from a topic you type, a vocab sheet or handout (each row becomes a card), or a
-phrase you save while reading. Cards can hold phrases as well as single words.
+Opening a deck shows its start screen: how to study it, which side comes first, and what's in it.
 
-<Callout title="For builders">Design notes: [WORTSCHATZ](https://github.com/kessenma/die-kartei/blob/main/docs/WORTSCHATZ.md), [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md).</Callout>
+<Shot
+  id="karten-09-deck-start"
+  where="sim"
+  alt="A deck's start screen: study mode, front side, phrase gaps, picture style and the dictionary check line"
+  marks={[
+    { title: 'Study mode', text: 'Default, Anki or Leitner, per deck.' },
+    { title: 'Front side', text: 'German or English first, plus shuffle and gaps on phrase cards.' },
+    { title: 'Dictionary check', text: 'N of M checked against the dictionary. Tap it to see what was fixed.' },
+    { title: 'See all words', text: 'Opens the Wortliste.' },
+  ]}
+>
+  `-classNotes.debugSeed 1`; Library ▸ "Hänsel und Gretel Vokabelliste". The seeded deck has phrases, so the phrase-gap toggle shows.
+</Shot>
+
+- **Dictionary Check**: a Wiktionary dictionary ships with the app and works offline. It fixes a wrong
+  article before you see the card ("Corrected for you") and flags words it can't find.
+
+<Shot id="karten-10-wortliste" where="sim-ipad" alt="The Wortliste: every word in a deck as a table with gender, progress and missed-last-time columns">
+  `-classNotes.debugSeed 1 -classNotes.debugOpen wordlist`. Some rows "Missed last time", the gender counts at the top.
+</Shot>
+
+- The Wortliste can be shared as a PDF table, a spreadsheet (CSV) or text, with or without your progress.
+
+## Bilder · Pictures
+
+A card can carry a picture. **Illustrate this deck** on the start screen draws one for each card
+without one. Pick the look under Picture style (Flat Icon, Cartoon, Watercolor, Photo and more).
+
+<Shot id="karten-11-card-picture" where="mac" alt="A flashcard with a drawn picture of a kitchen word on its front">
+  A real picture drawn on the Mac, never the `-cards.debugSeedPictures` stand-ins. `-macPictures.debugModel klein -macPictures.debugDownload 1 -macPictures.debugFakeOrder 1 -macPictures.debugDrawNow 1`, open the kitchen deck, keep the "Mac-Bilder test" name out of frame.
+</Shot>
+
+Pictures come from one of three places:
+
+- **On the device**: a picture model you download in Settings ▸ Model (iPhone and iPad). Slow, about a minute or two a picture.
+- **Your OpenRouter account**: a few seconds and 1–4¢ a picture, billed to you. Setup is on [Modelle](/modelle/).
+- **Your Mac**: with iCloud Sync on, a deck on your iPhone or iPad shows **Draw on my Mac**. The Mac
+  draws with Z-Image Turbo or FLUX.2 klein the next time you open the app there, and the pictures sync back.
+
+<Shots>
+  <Shot id="karten-12-draw-on-mac" where="sim" alt="A deck screen on iPhone with the Draw on my Mac button">
+    `-macPictures.debugFakeMac 1`; Library ▸ any deck. Show "Draw on my Mac" (a second shot after tapping shows "Waiting for your Mac").
+  </Shot>
+  <Shot id="karten-13-mac-inbox" where="mac" alt="The Mac app's banner saying decks from your iPhone are waiting for pictures, with Draw Now">
+    Mac app with `-macPictures.debugFakeOrder 1`: the banner "… from your iPhone are waiting for pictures · Draw Now".
+  </Shot>
+</Shots>
+
+- A run keeps going in the background. A **Bilder · Drawing pictures** pill shows the count, with Stop.
+
+## Bibliothek · Library
+
+Every deck you've made is in the Library tab, with its last score.
+
+<Shot
+  id="karten-14-library"
+  where="sim"
+  was="library"
+  retake
+  alt="The Library tab with a list of decks, each with its card count and last score"
+  marks={[
+    { title: 'Mix decks', text: 'Study several decks as one session. Each deck keeps its own progress.' },
+    { title: 'Swipe a deck', text: 'Share sends it as a .kartei file. Course puts it on a course page.' },
+  ]}
+>
+  Decks list with real decks: Goethe A1/A2, a document deck on a course, a deck with pictures, a paused badge.
+  `-screenshots.debugFill 1 -classNotes.debugSeed 1`. **Fix the seeder first**: `ScreenshotDataSeeder.seedVocabulary` leaves "Neu dazugelernt · Just added" at 0 cards.
+</Shot>
+
+- Opening a **.kartei** file shows what's in it, then Add to my decks (or Replace my copy / Keep both if you have it already). On the Mac: File ▸ Import Deck… (⌘O).
+
+## Batch · Overnight
+
+The Batch tile on Home queues flashcard decks, short stories and card pictures, then runs them one
+after another. **Plan It for Me** fills the queue from a few questions.
+
+<Shot id="karten-15-batch-queue" where="sim" alt="The Batch Queue with three jobs under Up Next and the Plan It for Me button">
+  Home ▸ Batch ▸ Add a Flashcard Deck twice, Add Pictures for Existing Decks once. Don't press Run.
+</Shot>
+
+- Decks need Apple Intelligence or the German tutor. Stories need the German tutor downloaded. Pictures need one of the picture sources above.
+
+<Callout title="For builders">Design notes: [WORTSCHATZ](https://github.com/kessenma/die-kartei/blob/main/docs/WORTSCHATZ.md), [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md), [MAC_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/MAC_PICTURES.md).</Callout>

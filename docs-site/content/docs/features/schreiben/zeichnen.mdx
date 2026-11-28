@@ -1,0 +1,106 @@
+---
+title: Zeichnen · Draw
+description: Draw your words to remember them. Quick sketches, slow studies, paint by number, and a folder of pictures for every word.
+---
+
+Drawing a word fixes it in memory better than writing it out. Zeichnen has three ways to draw
+a word, and gives every word a folder of its pictures. You draw on iPad or iPhone, with the
+Apple Pencil or a finger. The Mac shows your pictures and runs Malen nach Zahlen, but has no
+drawing canvas. The room's hub is on [Schreiben & Zeichnen](/features/schreiben/).
+
+## Schnellskizze · Quick Draw
+
+A timed run of 5, 10 or 20 words, 20, 40 or 60 seconds each.
+
+<Shot id="zeichnen-01-quick-setup" where="sim" alt="Schnellskizze setup: Coach, Decks or Sets, the round size, seconds a word, and the mode">
+  `-screenshots.debugFill 1 -zeichnen.debugOpen quick`. Welche Wörter on Decks with one ticked,
+  Runde · Round, Seconds a word, Mode and Keep my sketches visible.
+</Shot>
+
+- **Aus dem Kopf · Recall**: draw from the German word, then Aufdecken and say Wusste ich or
+  Nicht gewusst. **Abzeichnen · Copy**: sketch from a reference picture.
+- Words come from the **Coach** (the words that need practice most), your **Decks**, or **Sets**
+  you saved.
+
+<Shot
+  id="zeichnen-02-run"
+  where="ipad-pencil"
+  alt="A copy run on iPad: the reference beside the page, the ring clock, and a quick sketch"
+  marks={[
+    { title: 'The word', text: 'In the top bar.' },
+    { title: 'Ring clock', text: 'Turns red in the last five seconds.' },
+    { title: 'Das Bild · The picture', text: 'Copy runs only. Above the page on iPhone.' },
+  ]}
+>
+  iPad, `-screenshots.debugFill 1 -zeichnen.debugSeedArt 1 -zeichnen.debugOpen run`. Sketch the
+  shown reference in about 15 seconds (outline plus two details) and shoot with the ring under 10 s.
+</Shot>
+
+<Shot id="zeichnen-03-review" where="sim" alt="Geschafft: the run's sketches to keep, You knew 3 of 5, and Save words as a set">
+  `-screenshots.debugFill 1 -zeichnen.debugOpen review`. Seeded scribbles; retake with real
+  sketches after the run shot.
+</Shot>
+
+- Tap a sketch to keep it or let it go. Kept sketches go to the word's Bildermappe; Keep my
+  sketches is off by default.
+- **Save words as a set** saves the words you missed, to draw again.
+
+## Atelier · Studio
+
+Unhurried drawing from one of the word's pictures, with more brushes.
+
+<Shot
+  id="zeichnen-04-atelier"
+  where="ipad-pencil"
+  alt="The Atelier on black paper: a traced outline in white, two shapes in watercolour, a dots finish"
+  marks={[
+    { title: 'Inks', text: 'Pen, pencil, fineliner, fountain pen, marker, watercolour and crayon, any colour, with Deckkraft (opacity).' },
+    { title: 'Vorlage · Reference', text: 'A picture of the word under your ink, as faint as you like.' },
+    { title: 'Finish', text: 'Raster, Farbraster, Linien or Schraffur on the saved picture. The ink stays as drawn.' },
+  ]}
+>
+  iPad, `-zeichnen.debugSeedArt 1 -zeichnen.debugOpen studio`. Schwarzes Blatt on, reference at
+  about 30 %. Trace its outline in white fineliner, fill two shapes in yellow and red watercolour,
+  Sichern with the Raster · Dots finish.
+</Shot>
+
+## Malen nach Zahlen · Paint by number
+
+A calm one. A picture of the word becomes numbered regions to fill, and the key teaches German
+colour names.
+
+<Shot
+  id="zeichnen-05-pbn"
+  where="sim-ipad"
+  alt="Malen nach Zahlen half filled: numbered regions, swatches with German colour names, and the count"
+  marks={[
+    { title: 'Swatches', text: 'Each colour with its German name. Long-press to hear it.' },
+    { title: 'Zeig mir', text: 'Shows the regions the chosen colour still needs.' },
+  ]}
+>
+  `-zeichnen.debugSeedArt 1 -zeichnen.debugOpen paint`, tap about ten regions for swatches 1 and 2
+  so the count reads n / N.
+</Shot>
+
+- Wie fein · How fine: Leicht, Mittel or Schwer (8, 14 or 20 colours at most).
+- Tap to fill, with a finger, the Pencil or a Mac pointer. A wrong region shakes; there's no
+  penalty.
+
+## Bildermappe · Picture folders
+
+Every picture of a word in one place: your sketches, Atelier pieces, paintings, and pictures drawn
+in a style you pick (Kontur, Anime, Bauhaus, Malvorlage and more).
+
+<Shot id="zeichnen-06-bildermappe" where="sim" alt="The Bildermappe for one word: a Kontur and a Malvorlage picture, with Use as card picture">
+  `-zeichnen.debugSeedArt 1 -zeichnen.debugOpen gallery`, open the first word. Seeded pictures are
+  flat shapes; retake with real styles once drawn through OpenRouter.
+</Shot>
+
+- **Pictures in a style need your own OpenRouter account** (Settings ▸ Model), on any device.
+  Without it the folder holds what you draw, and copy runs use the card's picture or just the word.
+- **Use as card picture** puts a picture on the card. Wortschatz cards keep the Goethe list's own
+  content, so their pictures stay in the folder.
+- Pictures sync to your other devices through iCloud. Drawing counts toward your day, but never
+  moves a card's review schedule.
+
+<Callout title="For builders">Design notes: [ZEICHNEN](https://github.com/kessenma/die-kartei/blob/main/docs/ZEICHNEN.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md).</Callout>

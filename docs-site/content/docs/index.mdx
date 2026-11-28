@@ -3,31 +3,57 @@ title: Die Kartei
 description: A German tutor for iPhone, iPad and Mac. What's in it, and how it works.
 ---
 
-Die Kartei is a German tutor that runs on your own devices. It has flashcards, grammar, stories,
-conversation, writing and listening practice, all with an on-device language model. There's no
-account and no server.
+Die Kartei is a German tutor for iPhone, iPad and Mac. It has flashcards, grammar, stories,
+conversation, writing and listening practice. Most of it works offline with no AI model at all. The
+rest uses Apple Intelligence or the German tutor, a model you download once. Both run on your
+device.
 
-<Annotated
-  src="home"
+There's no sign-up and no server of ours. Progress syncs through your own iCloud. If you want cloud
+pictures, they use your own OpenRouter account.
+
+<Shot
+  id="home-01-all-activities"
+  where="sim"
+  was="home"
   alt="The Home screen with All Activities selected: a tile for each area of the app"
   marks={[
-    { x: 376, y: 192, text: <><b>For You · All Activities.</b> For You suggests what to do next; All Activities lists every room.</> },
-    { x: 40, y: 244, text: <><b>The model in use.</b> Apple Intelligence works out of the box. The German teacher model (a one-time download) is needed for stories and better conversations.</> },
-    { x: 54, y: 381, text: <><b>One tile per room.</b> Vocabulary, Grammar, Reading, Speaking, Phrasen, Spiele, and below them Job prep, Deutschkurs, Schreibblatt, Zeichnen, Schreiben and Hören.</> },
-    { x: 249, y: 815, text: <><b>Tabs.</b> Grammar and your Library (decks, chats, readings, phrases) also have tabs of their own.</> },
+    { title: 'For You · All Activities', text: 'For You suggests what to do next. All Activities lists every room.', x: 376, y: 192 },
+    { title: 'Your teacher', text: 'Which model you have. It shows until the German tutor is downloaded, then it goes away.', x: 40, y: 244 },
+    { title: 'One tile per room', text: 'Vocabulary, Grammar, Reading, Speaking, Phrasen, Spiele, and below them Job prep, Deutschkurs, Schreibblatt, Zeichnen, Schreiben and Hören.', x: 54, y: 381 },
+    { title: 'Tabs', text: 'Home, Grammar, Library and Settings. On the Mac they are a sidebar.', x: 249, y: 815 },
   ]}
-/>
+>
+  Home on All Activities with the demo data: the tutor card ("Du nutzt Apple Intelligence"), all tiles, the tab bar.
+</Shot>
+
+## Erste Schritte · Start
+
+<Cards>
+  <Card title="Erste Schritte · Getting started" href="/start/">The welcome, a three-minute placement check, and your level.</Card>
+  <Card title="Das Modell · The AI models" href="/modelle/">What works with no model, with Apple Intelligence, and with the German tutor.</Card>
+</Cards>
 
 ## Funktionen · Features
 
 <Cards>
-  <Card title="Karten · Flashcards" href="/features/karten/">The Goethe word lists and your own decks, with spaced repetition.</Card>
-  <Card title="Grammatik · Grammar" href="/features/grammatik/">The four cases, one unit at a time.</Card>
-  <Card title="Spiele · Games" href="/features/spiele/">Der · Die · Das, Galgenmännchen, Card Matching.</Card>
-  <Card title="Lesen & Sprechen" href="/features/lesen-sprechen/">Stories, documents, scans and conversation practice.</Card>
+  <Card title="Karten · Flashcards" href="/features/karten/">The Goethe word lists, your own decks, pictures.</Card>
+  <Card title="Grammatik · Grammar" href="/features/grammatik/">The four cases, prepositions, articles and verbs.</Card>
+  <Card title="Lesen · Reading" href="/features/lesen/">Stories at your level, papers and links, photos of text.</Card>
+  <Card title="Sprechen · Speaking" href="/features/sprechen/">Conversation practice, Stammtisch, phrases, Coach's Notes.</Card>
   <Card title="Schreiben & Zeichnen" href="/features/schreiben/">Journal and essays, the Schreibblatt, drawing your words.</Card>
+  <Card title="Tastatur · Keyboard" href="/features/tastatur/">Write German in any app, and the Mac's Schreibhilfe.</Card>
   <Card title="Hören · Listening" href="/features/hoeren/">Numbers, dictation, and the gist of a story.</Card>
-  <Card title="Beruf & Kurs" href="/features/beruf-kurs/">Job prep and your German class.</Card>
+  <Card title="Spiele · Games" href="/features/spiele/">Galgenmännchen and Card Matching.</Card>
+  <Card title="Beruf · Job prep" href="/features/beruf/">Job ads, the words they share, interview practice.</Card>
+  <Card title="Deutschkurs · Your class" href="/features/deutschkurs/">Courses, handouts, and homework worksheets.</Card>
+  <Card title="Fortschritt · Progress" href="/features/fortschritt/">Level, daily goal, the pyramid, your streak.</Card>
+</Cards>
+
+## Die App · The app
+
+<Cards>
+  <Card title="Einstellungen & Sync" href="/einstellungen/">Settings, themes, reminders, and iCloud Sync.</Card>
+  <Card title="Mac" href="/mac/">The same app with a sidebar, plus a few things only the Mac does.</Card>
 </Cards>
 
 ## Entwicklung · Building

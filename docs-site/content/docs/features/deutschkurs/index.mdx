@@ -1,0 +1,102 @@
+---
+title: Deutschkurs · Your German class
+description: Courses, class notes, handouts, and the loop around each lesson.
+---
+
+Deutschkurs is a companion to a class you take somewhere else: a university course, a private
+tutor, an evening class. The app keeps what the class produced, so the words and grammar you meet
+in class are the ones you practise here. None of this needs an AI model, except where a section
+says so.
+
+<Shot
+  id="kurs-01-hub"
+  where="sim"
+  alt="The Deutschkurs hub: the Erste Schritte checklist half done, courses, homework and class decks"
+  marks={[
+    { title: 'Erste Schritte', text: 'A checklist that ticks itself off from what you have done.' },
+    { title: 'Kurse · Courses', text: 'One per class you attend.' },
+    { title: 'Nach dem Unterricht', text: 'Log a class, or add a handout.' },
+    { title: 'Hausaufgaben', text: 'Open homework across courses, until you tick it off.' },
+  ]}
+>
+  The hub with the Erste Schritte checklist half done, courses, After class and Homework. `-classNotes.debugOpen guide`. Crop or avoid "[debug]" course names.
+</Shot>
+
+## Erste Schritte · Getting started
+
+The first visit opens a short intro: what kind of class it is, its basics, and what it hands
+out. It sets up the real course. "I'm not taking a class" is an answer too. The ? menu has
+How it works and Take the tour.
+
+<Shot id="kurs-02-intro" where="sim" alt="The intro's first step: university, evening class, tutor, on my own, or not taking a class">
+  The intro on its "kind" step. Run `-classNotes.debugRemove 1` once, then `-classNotes.debugOpen intro -classNotes.debugIntroStep kind`.
+</Shot>
+
+## Kurse und Stunden · Courses and classes
+
+A course with dates labels its entries by week ("Woche 7"); a tutor is a string of sessions with
+a goal. Each class gets an entry: the grammar covered, topics, new words (or "Paste a list"),
+notes and homework.
+
+<Shots>
+  <Shot id="kurs-03-course" where="sim" alt="A course page: the week, Rund um die Stunde, homework, entries and decks">
+    A course page showing the week, Rund um die Stunde, entries and decks. `-classNotes.debugOpen course`. Crop the "[debug]" name from the title.
+  </Shot>
+  <Shot id="kurs-04-entry" where="sim" alt="A class entry: Behandelt pills, Neue Wörter and the Hausaufgabe">
+    An entry with grammar pills, Neue Wörter and a Hausaufgabe. `-classNotes.debugOpen entry`.
+  </Shot>
+</Shots>
+
+- A course can hold several decks: its own word deck, decks made from vocab sheets and handouts,
+  and decks you link from the Library. Each has a Wortliste, a table of every word.
+- A grammar pill opens a short lesson on that topic.
+
+## Handouts
+
+Add a handout as a PDF (scans are read on the device), a photo, pasted text, or a text already in
+the app: a short story, a paper, or a vocab sheet you made cards from. Read it word by word, as
+with a [job ad](/features/beruf/).
+
+<Shot id="kurs-05-handout" where="sim" alt="A handout in the reader: the text, Unbekannte Wörter and the course deck below">
+  A handout in the reader with its text, Unbekannte Wörter and Flashcards. `-classNotes.debugOpen handout`. Don't use `story` until the seeded "Hänsel und Gretel Vokabelliste" is confirmed not to be a teacher's real sheet.
+</Shot>
+
+- Words from the handout's vocab list are answered with no model. Double-tapping any other word
+  needs the German tutor.
+- **Translate the whole text** puts German and English sentence by sentence, side by side on an
+  iPad. Translating needs a model on your device (Apple Intelligence or a downloaded tutor);
+  reading a saved translation doesn't.
+
+<Shot id="kurs-06-translation" where="sim-ipad" alt="The translation reader on Beide: German beside English, sentence by sentence">
+  The translation reader on Beide, German beside English. `-classNotes.debugOpen translation` (the opening is seeded in English, so frame the top). Keep the vocab deck's name out of frame.
+</Shot>
+
+Homework from a lesson PDF has its own page: [Übungen](/features/deutschkurs/uebungen/).
+
+## Rund um die Stunde · Around a session
+
+Set the days a course meets, and Today offers **Vor der Stunde** (the questions for your teacher,
+the lesson's words, its handouts) the day before, and **Nach der Stunde** (three things from
+memory, then the day's words) after.
+
+<Shots>
+  <Shot id="kurs-07-before" where="sim" alt="Vor der Stunde: questions for the teacher, the lesson's words and handouts">
+    Vor der Stunde with an open question, the words and a handout. `-classNotes.debugOpen before`.
+  </Shot>
+  <Shot id="kurs-08-report" where="sim" alt="Bericht für die Lehrerin: a German report of what you practised since the last session">
+    The report text with practice time, words, grammar and questions, and the Share buttons. `-classNotes.debugOpen report`. Crop or avoid "[debug]" in the course name.
+  </Shot>
+</Shots>
+
+- **Bericht für die Lehrerin**: a page in German of what you practised since the last session.
+  Edit it, then share it as a PDF or text. Nothing is sent for you.
+- **Ask my teacher** parks a question on the course, from a word, a correction or a worksheet.
+- **Korrekturen der Lehrerin**: what you said and what she said. Each becomes a card on the
+  course deck.
+- **Sprechen vorbereiten**: an outline, then a rehearsal chat with your chat model.
+
+Your conversation tutor also reads your last two weeks of class notes, so it uses their words and
+grammar (Settings ▸ Conversation ▸ Use my class notes). Today gives the course's due words their
+own step.
+
+<Callout title="For builders">Design notes: [CLASS_NOTES](https://github.com/kessenma/die-kartei/blob/main/docs/CLASS_NOTES.md), [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md).</Callout>

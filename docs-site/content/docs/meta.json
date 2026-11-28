@@ -1,9 +1,15 @@
 {
   "pages": [
     "index",
-    "---Funktionen \u00b7 Features---",
+    "---Erste Schritte · Start---",
+    "start",
+    "modelle",
+    "---Funktionen · Features---",
     "...features",
-    "---Entwicklung \u00b7 Building---",
+    "---Die App · The app---",
+    "einstellungen",
+    "mac",
+    "---Entwicklung · Building---",
     "roadmap",
     "...android"
   ]
