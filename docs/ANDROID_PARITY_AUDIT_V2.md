@@ -12,6 +12,7 @@ Detail per area, with one entry per docs section (status, iOS vs Android differe
 - [`v2/learning.md`](android-parity/v2/learning.md): cards, Wortschatz, decks, grammar, 3D
 - [`v2/tutor-skills.md`](android-parity/v2/tutor-skills.md): Hören, Spiele, Sprechen, Lesen, Tastatur, tutor infrastructure
 - [`v2/making-work.md`](android-parity/v2/making-work.md): Schreiben, Schreibblatt, Zeichnen, Deutschkurs, worksheets, Job prep, and the foundations still missing
+- [`icons.md`](android-parity/icons.md) + [`icon-map.csv`](android-parity/icon-map.csv): the icon audit (every SF Symbol, its Android-legal match, the symbolset pipeline); its status now is in [Icons](#icons) below
 
 iOS and Android side by side: `android-parity/shots/v2-*.jpg` (Home, Karten, Grammatik, Hören,
 Spiele, Gespräch, Settings, Library).
@@ -109,6 +110,62 @@ Ranked by how much they make Android feel like the same app:
 8. Grammar: Lückensätze under Präpositionen ▸ Fill in the Blank; lesson pager dots and the
    „Lektion · <Fall>“ title; tab title „Grammatik · Grammar“.
 9. Re-tapping a tab pops to its root. Settings footer names the rooms that aren't on Android yet.
+
+## Icons
+
+The icon audit ([`android-parity/icons.md`](android-parity/icons.md)) is mostly shipped. What's
+left is small.
+
+**Done**
+- **463 symbolsets ship:** Material 423, Phosphor 16, Lucide 14, Tabler 10. They're generated
+  from `icon-map.csv` by `scripts/android_symbols.py`, and add +1.05 MB to the APK.
+- **Android views use the iOS SF Symbol names unchanged.** The tab bar and Home rows render with
+  no "Unable to find system image" lines in logcat.
+- **`python3 scripts/android_symbols.py --check` passes today:** every symbol literal in the
+  Android UI module and the core has a symbolset.
+- **No SF Symbol artwork ships on Android:** Apple's licence doesn't allow it.
+
+**Open**
+1. **TalkBack reads icon names** ("speaker.wave.2.fill"). The icons render, but SkipUI uses the
+   name as the spoken description. This is bug 5 under "Fix first": `.accessibilityHidden(true)`
+   on decorative icons and `.accessibilityLabel` on icon-only buttons. S.
+2. **Licence notices aren't shown.** `Resources/ICON_LICENSES.txt` ships, but Settings ▸ Sources &
+   Credits doesn't display it. Apache-2.0, MIT and ISC all require the notice. S.
+3. **The guard doesn't run automatically.** `--check` isn't in `scripts/check_android.sh` or the
+   pre-push hook, so a new icon only fails at runtime as a warning triangle. Add it to the check. S.
+4. **Two iOS names have appeared since the inventory with no symbolset:**
+   `plus.square.on.square` and `square.and.arrow.down.on.square`.
+   - After merging main, add their rows to `icon-map.csv` and regenerate.
+   - Once iOS view files are shared (next section), widen `--check` to the shared view files too.
+     Today it scans only the Android module and the core. S.
+5. **The custom Bauhaus drawings (8–10) aren't made yet.** Library glyphs stand in for them:
+   - `rectangle.stack` (Phosphor `cards-three`, the deck mark);
+   - `brain.head.profile` (Material `psychology`, the Library tab);
+   - `figure.stairs`, `pyramid.fill`, `hare.fill`, the three WordArt geometry marks and the two
+     3×3 game grids.
+   Drawing them is Kyle's call on style. M for the set.
+6. **None of the app's own images are on Android yet** (0 imagesets in the Android
+   `Module.xcassets`):
+   - the 37 `pyramid-icon-*` Lernpyramide pieces;
+   - the model and source logos (`logo-gemma`, `logo-ibm`, `logo-goethe`, …), which Model &
+     Downloads and Sources & Credits use;
+   - `figur-still`.
+   Copy the imagesets and load them with `Image(name, bundle: .module)`. The 7 `voice-guide-*`
+   screenshots show iOS Settings, so Android needs its own if it gets a voice guide. S.
+7. **Icon drift on existing screens.** On Home, Hören uses `ear.badge.waveform` (iOS's Listening
+   category icon). iOS's own Hören tile uses `headphones` in ochre (`HoerenTile.swift:14`). It's
+   on the cheap UI list above.
+8. **Rendering limits, unchanged from the icon audit:**
+   - SkipUI draws every icon in one tint, so multicolour, hierarchical and palette modes don't
+     carry over.
+   - `.symbolEffect`, `.contentTransition(.symbolEffect)`, `.symbolRenderingMode` and
+     `.imageScale` don't compile under Skip. They need the no-op shims from `icons.md` §6, the
+     same shim the shared screens need.
+   - Dark mode hasn't been checked on a device.
+
+**Why this matters for sharing screens:** symbolsets are keyed by the SF name, so iOS view files
+need no icon changes to compile and render on Android. Icons are the one part of the
+shared-screens plan that's already solved. Items 3 and 4 keep it that way.
 
 ## Top gaps by user impact
 
@@ -226,7 +283,8 @@ data onto the store first; write an Android-only view only where an Apple framew
   (`PX_SERIAL` picks the device; type ASCII only, umlauts drop the whole string). The E2B tutor is
   already downloaded on the phone.
 - Things only a person can check: `android-parity/manual-tests.md`.
-- Suggested order: bugs 1–9 above → accessibility rule → the one-set-of-screens first test → if it
+- Suggested order: bugs 1–9 above → accessibility rule → icon items 2–4 (licences, guard, two
+  new names) → the one-set-of-screens first test → if it
   works, the four unlocking splits, and share iOS files instead of polishing Android copies on the
   cheap UI list → onboarding/placement → Kasus split → Home For You → the rest of the top gaps.
 
