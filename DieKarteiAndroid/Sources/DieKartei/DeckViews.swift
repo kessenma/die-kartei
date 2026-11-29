@@ -174,6 +174,7 @@ struct DeckSessionView: View {
                 StudyCardFace(word: cards[index].germanWord, article: cards[index].article,
                               translation: cards[index].englishTranslation, example: cards[index].exampleSentence,
                               flipped: flipped)
+                    .id(cards[index].id)
                     .onTapGesture { flipped.toggle() }
                 if !flipped {
                     Button("Umdrehen") { flipped = true }.buttonStyle(.borderedProminent)
@@ -314,7 +315,10 @@ struct DeckResultsView: View {
 }
 
 /// A card's face: the word (with its gender colour), read aloud on tap of the speaker, the
-/// translation and example once flipped.
+/// translation and example once flipped. With Settings ▸ Flashcards ▸ Ask der / die / das first
+/// on (iOS `FlashCardView`), a noun's front shows the bare word under „der · die · das?“, with no
+/// gender colour, and the speaker reads the bare word; the flip shows the article in its colour.
+/// Callers give each card its own `.id` so `revealed` starts over per card.
 struct StudyCardFace: View {
     let word: String
     let article: String?
@@ -322,17 +326,44 @@ struct StudyCardFace: View {
     let example: String?
     let flipped: Bool
     @Environment(\.colorScheme) var scheme
+    @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
+    /// Set on the first flip, so turning the card back shows the article just checked.
+    @State var revealed = false
+
+    var gender: Gender? { article.flatMap { Gender(article: $0) } }
+
+    /// Android cards are German side up (no English-first yet).
+    var articleHidden: Bool {
+        ArticleQuiz.withholds(quizOn: articleQuiz, germanSideUp: true, flipped: flipped, revealed: revealed,
+                              hasGender: gender != nil)
+    }
 
     var tint: Color {
-        guard let article, let gender = Gender(article: article) else { return Color.gray }
+        guard !articleHidden, let gender else { return Color.gray }
         return AndroidPalette.gender(gender, dark: scheme == .dark)
+    }
+
+    var spoken: String {
+        articleHidden ? ArticleQuiz.bareNoun(word) : [article, word].compactMap { $0 }.joined(separator: " ")
     }
 
     var body: some View {
         VStack(spacing: 12) {
-            GenderedWord(word: word, article: article).font(.largeTitle)
+            if articleHidden {
+                Text("der · die · das?")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(Color.secondary.opacity(0.12)))
+                    .accessibilityLabel("Which article?")
+                Text(ArticleQuiz.bareNoun(word)).font(.largeTitle)
+            } else {
+                GenderedWord(word: word, article: article).font(.largeTitle)
+            }
             Button {
-                GermanVoice.shared.speak([article, word].compactMap { $0 }.joined(separator: " "), slow: false)
+                GermanVoice.shared.speak(spoken, slow: false)
             } label: {
                 Image(systemName: "speaker.wave.2.fill")
             }
@@ -353,6 +384,9 @@ struct StudyCardFace: View {
         .frame(maxWidth: .infinity, minHeight: 240)
         .background(RoundedRectangle(cornerRadius: 16).fill(tint.opacity(0.12)))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(tint, lineWidth: 2))
+        .onChange(of: flipped) { _, isFlipped in
+            if isFlipped { revealed = true }
+        }
     }
 }
 

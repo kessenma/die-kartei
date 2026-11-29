@@ -107,6 +107,7 @@ struct VoiceSettingsView: View {
 struct FlashcardsSettingsView: View {
     @AppStorage(WortschatzPrefs.newPerDayKey) var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) var sessionCap = WortschatzPrefs.sessionCapDefault
+    @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     @State var store = StudyStore.shared
     /// Kept apart from the alert's flag: Compose clears the flag before the button's action
     /// runs, so the level has to outlive it.
@@ -115,6 +116,11 @@ struct FlashcardsSettingsView: View {
 
     var body: some View {
         List {
+            Section {
+                Toggle("Ask der / die / das first", isOn: $articleQuiz)
+            } footer: {
+                Text("Nouns hide their article on the German side until you flip, so every noun is a small gender check.")
+            }
             Section {
                 Picker("New words per day", selection: $newPerDay) {
                     ForEach(WortschatzPrefs.newPerDayOptions, id: \.self) { n in

@@ -136,7 +136,8 @@ struct FlashCardView: View {
     /// The article is being withheld right now: quiz on, German side up, not yet flipped on this
     /// card, and there is an article to withhold.
     private var articleHidden: Bool {
-        hidesArticleUntilFlipped && showGermanFirst && !isFlipped && !revealed && hasGender
+        ArticleQuiz.withholds(quizOn: hidesArticleUntilFlipped, germanSideUp: showGermanFirst,
+                              flipped: isFlipped, revealed: revealed, hasGender: hasGender)
     }
 
     /// The English side of a quizzed noun carries the answer, since with German first the flip is
@@ -151,13 +152,7 @@ struct FlashCardView: View {
 
     /// The noun without any article, including one baked into the word by an older deck
     /// ("der Absender" stored as the word), so the question never contains its own answer.
-    private var bareGerman: String {
-        let trimmed = germanWord.trimmingCharacters(in: .whitespaces)
-        for candidate in ["der ", "die ", "das "] where trimmed.lowercased().hasPrefix(candidate) {
-            return String(trimmed.dropFirst(candidate.count))
-        }
-        return trimmed
-    }
+    private var bareGerman: String { ArticleQuiz.bareNoun(germanWord) }
 
     /// What the card says out loud and captions with: the bare noun while the article is withheld.
     private var spokenGerman: String { articleHidden ? bareGerman : germanDisplay }

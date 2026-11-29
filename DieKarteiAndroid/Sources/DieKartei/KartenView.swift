@@ -40,6 +40,7 @@ struct KartenView: View {
                 let entry = deck[index]
                 StudyCardFace(word: entry.word, article: entry.article, translation: entry.translation,
                               example: entry.example, flipped: flipped)
+                    .id(index)
                     .onTapGesture { withAnimation { flipped.toggle() } }
 
                 Text("Karte \(min(counted.count + 1, round.dueCount)) von \(round.dueCount)")

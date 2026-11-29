@@ -2,6 +2,7 @@ Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
 Models/AnkiRound.swift
 Models/CardImageTiming.swift
+Models/CardStudyPrefs.swift
 Models/ChatPrefs.swift
 Models/ChatRole.swift
 Models/ChatSetup.swift
