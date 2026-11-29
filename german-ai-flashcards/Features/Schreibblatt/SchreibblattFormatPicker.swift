@@ -2,8 +2,9 @@
 //  SchreibblattFormatPicker.swift
 //  german-ai-flashcards
 //
-//  A sheet's shape, chosen with a picture of it: Hochformat, Querformat or Endlos, and for an
-//  endless sheet how the tables sit (a list, two to four across, or one long row). The setup
+//  A sheet's shape, chosen with a picture of it: Hochformat, Querformat, Endlos or Einzeln; for an
+//  endless sheet how the tables sit (a list, two to four across, or one long row), and for
+//  Einzeln (one table at a time) whether the Vorlage sits above the table or beside it. The setup
 //  screen uses it for a new sheet; a sheet's Format screen uses it to turn or rearrange one.
 //
 //  The pictures are drawn from a real `SchreibblattLayout` of the same word count and passes, so
@@ -19,12 +20,13 @@ struct SchreibblattFormatPicker: View {
     var accent: Color = SchreibblattTile.tint
 
     private enum Kind: Hashable {
-        case portrait, landscape, endless
+        case portrait, landscape, endless, single
     }
 
     private var kind: Binding<Kind> {
         Binding {
             if format.arrangement.isEndless { return .endless }
+            if format.arrangement.isSingle { return .single }
             return format.orientation == .portrait ? .portrait : .landscape
         } set: { kind in
             switch kind {
@@ -32,6 +34,8 @@ struct SchreibblattFormatPicker: View {
             case .landscape: format = SchreibblattFormat(orientation: .landscape, arrangement: .pages)
             case .endless:
                 if !format.arrangement.isEndless { format.arrangement = .list }
+            case .single:
+                if !format.arrangement.isSingle { format.arrangement = .single }
             }
         }
     }
@@ -42,14 +46,16 @@ struct SchreibblattFormatPicker: View {
                 Label("Hochformat", systemImage: "rectangle.portrait").tag(Kind.portrait)
                 Label("Querformat", systemImage: "rectangle").tag(Kind.landscape)
                 Label("Endlos", systemImage: "infinity").tag(Kind.endless)
+                Label("Einzeln", systemImage: "square.stack").tag(Kind.single)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
 
-            if format.arrangement.isEndless {
+            if format.arrangement.isScreenOnly {
                 ScrollView(.horizontal) {
                     HStack(spacing: 10) {
-                        ForEach(SchreibblattArrangement.endless) { arrangement in
+                        ForEach(format.arrangement.isSingle ? SchreibblattArrangement.singles
+                                                            : SchreibblattArrangement.endless) { arrangement in
                             arrangementOption(arrangement)
                         }
                     }
@@ -109,6 +115,12 @@ struct SchreibblattFormatPicker: View {
         if format.arrangement.isEndless {
             return "One endless sheet, \(tables) tables \(format.arrangement == .row ? "in a row" : "in a grid"). "
                 + "Written on the iPad only: endless sheets are not printed or shared."
+        }
+        if format.arrangement.isSingle {
+            let passes = sheet.writingTables.count
+            return "One table at a time, \(passes == 1 ? "1 table" : "\(passes) tables"), the Vorlage "
+                + (format.arrangement == .singleBeside ? "beside it" : "above it")
+                + ". Weiter brings the next. Written on the iPad only: not printed or shared."
         }
         let pages = sheet.pageCount == 1 ? "1 page" : "\(sheet.pageCount) pages"
         return format.orientation == .portrait

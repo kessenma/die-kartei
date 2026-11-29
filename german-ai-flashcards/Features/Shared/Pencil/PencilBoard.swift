@@ -296,7 +296,7 @@ enum PalmGuard {
 struct PencilPrefs: Equatable {
     /// What a squeeze does (`PencilBoard.perform`).
     enum Action: String, CaseIterable, Identifiable {
-        case undo, redo, eraser, nextColour, nextWidth, penPicker, off
+        case undo, redo, eraser, nextColour, nextWidth, penPicker, nextTable, off
 
         var id: String { rawValue }
 
@@ -308,6 +308,7 @@ struct PencilPrefs: Equatable {
             case .nextColour: "Farbe wechseln"
             case .nextWidth: "Stärke wechseln"
             case .penPicker: "Stiftauswahl"
+            case .nextTable: "Nächste Tabelle"
             case .off: "Aus"
             }
         }
@@ -320,6 +321,7 @@ struct PencilPrefs: Equatable {
             case .nextColour: "Next colour"
             case .nextWidth: "Next thickness"
             case .penPicker: "Pen picker"
+            case .nextTable: "Next table"
             case .off: "Off"
             }
         }
@@ -334,6 +336,9 @@ struct PencilPrefs: Equatable {
     var squeeze: Action = .eraser
     /// Two fingers tap to undo, three to redo.
     var fingerTaps = true
+    /// Zurück and Weiter on the dock, on a screen with more than one place to write (the
+    /// Schreibblatt's tables). Off saves the dock's room on a small screen.
+    var pageButtons = true
 
     static let guardPauseRange: ClosedRange<Double> = 0...1
 
@@ -341,6 +346,7 @@ struct PencilPrefs: Equatable {
     private static let twoFingerKey = "pencil.twoFingerScroll"
     private static let squeezeKey = "pencil.squeeze"
     private static let fingerTapsKey = "pencil.fingerTaps"
+    private static let pageButtonsKey = "pencil.pageButtons"
 
     static var stored: PencilPrefs {
         let defaults = UserDefaults.standard
@@ -351,6 +357,7 @@ struct PencilPrefs: Equatable {
         if let two = defaults.object(forKey: twoFingerKey) as? Bool { prefs.twoFingerScroll = two }
         if let squeeze = defaults.string(forKey: squeezeKey).flatMap(Action.init(rawValue:)) { prefs.squeeze = squeeze }
         if let taps = defaults.object(forKey: fingerTapsKey) as? Bool { prefs.fingerTaps = taps }
+        if let pages = defaults.object(forKey: pageButtonsKey) as? Bool { prefs.pageButtons = pages }
         return prefs
     }
 
@@ -360,6 +367,7 @@ struct PencilPrefs: Equatable {
         defaults.set(twoFingerScroll, forKey: Self.twoFingerKey)
         defaults.set(squeeze.rawValue, forKey: Self.squeezeKey)
         defaults.set(fingerTaps, forKey: Self.fingerTapsKey)
+        defaults.set(pageButtons, forKey: Self.pageButtonsKey)
     }
 }
 
@@ -498,6 +506,13 @@ final class PencilBoard {
         case .penPicker:
             if tool != .pen { tool = .pen }
             penPickerRequest += 1
+        case .nextTable:
+            guard let pages else { break }
+            if pages.canGoOn {
+                turnPage(1)
+            } else {
+                announce("Letzte Tabelle · Last table", symbol: "flag.checkered")
+            }
         case .off:
             break
         }
@@ -523,6 +538,37 @@ final class PencilBoard {
     /// writing from it: the Schreibblatt's crib sheet marks that row. Highlighter strokes and
     /// erasing leave it alone.
     private(set) var lastStroke: CGRect?
+
+    /// A screen with more than one place to write offers Zurück and Weiter on the dock (and a
+    /// squeeze set to Nächste Tabelle): the Schreibblatt's writing tables. Nil: no such buttons.
+    struct Pages: Equatable {
+        /// The place being written, 1-based; nil when none is on screen.
+        var current: Int?
+        var count: Int
+        var canGoBack: Bool
+        var canGoOn: Bool
+    }
+
+    private(set) var pages: Pages?
+    /// What Zurück (-1) and Weiter (+1) do; the screen that offered the pages sets it.
+    @ObservationIgnored private var pageTurn: ((Int) -> Void)?
+
+    /// Bumped whenever a scroll or zoom comes to rest (or the sheet is fitted again), so a screen
+    /// that reads `visibleSheetRect` knows when to look again. Scrolling itself is not observed.
+    private(set) var viewSettles = 0
+
+    func offerPages(_ pages: Pages?, turn: ((Int) -> Void)?) {
+        if self.pages != pages { self.pages = pages }
+        pageTurn = turn
+    }
+
+    /// Zurück (-1) or Weiter (+1). Nothing on a finished page.
+    func turnPage(_ step: Int) {
+        guard !isLocked else { return }
+        pageTurn?(step)
+    }
+
+    func viewSettled() { viewSettles &+= 1 }
 
     init() {
         pen = PencilPen.stored
@@ -613,35 +659,32 @@ final class PencilBoard {
     func clear() { canvas?.clear() }
 
     /// The part of the paper on screen, in sheet space (the paper's own points, unzoomed); nil
-    /// with no canvas attached. Read when asked, never observed: scrolling does not redraw a view.
+    /// with no canvas attached. Read when asked, never observed: scrolling does not redraw a view
+    /// (`viewSettles` says when to read it again).
     var visibleSheetRect: CGRect? {
-        guard let canvas, canvas.zoomScale > 0, canvas.bounds.width > 0 else { return nil }
-        let zoom = canvas.zoomScale
-        return CGRect(x: canvas.contentOffset.x / zoom, y: canvas.contentOffset.y / zoom,
-                      width: canvas.bounds.width / zoom, height: canvas.bounds.height / zoom)
+        canvas.flatMap(PencilScroll.visibleSheetRect(of:))
     }
 
-    /// Scrolls a sheet-space rect into view at the current zoom: its top `padding` below the top
-    /// of the screen, and sideways only when it is not already all in view. The zoom is the
-    /// learner's and stays. What the Schreibblatt's "Nächste Tabelle" does, so a hand on the glass
-    /// with the wrist guard on never has to scroll.
-    func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, animated: Bool = true) {
-        guard let canvas, canvas.zoomScale > 0, !rect.isNull else { return }
-        let zoom = canvas.zoomScale
-        let inset = canvas.contentInset
-        let size = canvas.bounds.size
-        let lowestY = max(-inset.top, canvas.contentSize.height + inset.bottom - size.height)
-        let farthestX = max(-inset.left, canvas.contentSize.width + inset.right - size.width)
-
-        var x = canvas.contentOffset.x
-        let shownMinX = x / zoom
-        let shownMaxX = shownMinX + size.width / zoom
-        if rect.minX < shownMinX || rect.maxX > shownMaxX {
-            x = (rect.minX - padding) * zoom
-        }
-        let y = (rect.minY - padding) * zoom
-        let target = CGPoint(x: min(max(-inset.left, x), farthestX), y: min(max(-inset.top, y), lowestY))
+    /// Scrolls a sheet-space rect into view at the current zoom (`PencilScroll.offset`): its top
+    /// `padding` below the top of the screen, or `centred` in the middle of it. The zoom is the
+    /// learner's and stays. What the Schreibblatt's Weiter does, so a hand on the glass with the
+    /// wrist guard on never has to scroll.
+    func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, centred: Bool = false, animated: Bool = true) {
+        guard let canvas,
+              let target = PencilScroll.offset(revealing: rect, in: canvas, padding: padding, centred: centred)
+        else { return }
         canvas.setContentOffset(target, animated: animated)
+    }
+
+    /// The bounds of the pen's strokes that touch `rect` (sheet space), highlighter marks left
+    /// out: what the Schreibblatt reads to tell a written table.
+    func inkBounds(in rect: CGRect) -> [CGRect] {
+        guard let canvas else { return [] }
+        return canvas.drawing.strokes.compactMap { stroke in
+            guard stroke.ink.inkType != .marker else { return nil }
+            let bounds = stroke.renderBounds
+            return bounds.intersects(rect) ? bounds : nil
+        }
     }
 
     private func push() {
@@ -660,7 +703,61 @@ final class PencilBoard {
     func redo() {}
     func clear() {}
     var visibleSheetRect: CGRect? { nil }
-    func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, animated: Bool = true) {}
+    func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, centred: Bool = false, animated: Bool = true) {}
+    func inkBounds(in rect: CGRect) -> [CGRect] { [] }
     private func push() {}
     #endif
 }
+
+#if canImport(UIKit)
+/// Scroll arithmetic in sheet space (the paper's own points, unzoomed), shared by the board's
+/// reveal and the surface's snapping and refit.
+@MainActor
+enum PencilScroll {
+    static func visibleSheetRect(of scroll: UIScrollView) -> CGRect? {
+        guard scroll.zoomScale > 0, scroll.bounds.width > 0 else { return nil }
+        let zoom = scroll.zoomScale
+        return CGRect(x: scroll.contentOffset.x / zoom, y: scroll.contentOffset.y / zoom,
+                      width: scroll.bounds.width / zoom, height: scroll.bounds.height / zoom)
+    }
+
+    /// The content offset that shows `rect`: its top `padding` below the top of the screen and,
+    /// sideways, its left edge `padding` in only when it is not already all in view; or `centred`
+    /// in the middle of the screen (sideways too when it fits across). Within the content.
+    static func offset(revealing rect: CGRect, in scroll: UIScrollView, padding: CGFloat = 20,
+                       centred: Bool = false) -> CGPoint? {
+        guard scroll.zoomScale > 0, !rect.isNull else { return nil }
+        let zoom = scroll.zoomScale
+        let size = scroll.bounds.size
+        var x = scroll.contentOffset.x
+        let y: CGFloat
+        let shownMinX = x / zoom
+        let shownMaxX = shownMinX + size.width / zoom
+        if centred {
+            y = rect.midY * zoom - size.height / 2
+            if rect.width * zoom <= size.width {
+                x = rect.midX * zoom - size.width / 2
+            } else if rect.minX < shownMinX || rect.maxX > shownMaxX {
+                x = (rect.minX - padding) * zoom
+            }
+        } else {
+            y = (rect.minY - padding) * zoom
+            if rect.minX < shownMinX || rect.maxX > shownMaxX {
+                x = (rect.minX - padding) * zoom
+            }
+        }
+        return clamped(CGPoint(x: x, y: y), in: scroll)
+    }
+
+    /// A content offset kept within what the scroll view can show.
+    static func clamped(_ offset: CGPoint, in scroll: UIScrollView) -> CGPoint? {
+        guard scroll.bounds.width > 0 else { return nil }
+        let inset = scroll.contentInset
+        let size = scroll.bounds.size
+        let lowestY = max(-inset.top, scroll.contentSize.height + inset.bottom - size.height)
+        let farthestX = max(-inset.left, scroll.contentSize.width + inset.right - size.width)
+        return CGPoint(x: min(max(-inset.left, offset.x), farthestX),
+                       y: min(max(-inset.top, offset.y), lowestY))
+    }
+}
+#endif

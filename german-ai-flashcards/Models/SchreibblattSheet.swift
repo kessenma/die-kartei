@@ -160,8 +160,8 @@ extension SchreibblattSheet {
         format.paper(wordCount: words.count, repetitions: repetitions)
     }
 
-    /// Endless sheets are written on the iPad only: there is no paper to print them on.
-    var canExport: Bool { !arrangement.isEndless }
+    /// Endless and Einzeln sheets are written on the iPad only: there is no paper to print them on.
+    var canExport: Bool { !arrangement.isScreenOnly }
 
     /// The geometry for this sheet. Rebuilt rather than stored, and deterministic from the frozen
     /// knobs — that is what lets the ink keep sitting where it was written.

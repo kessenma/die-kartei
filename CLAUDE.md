@@ -34,11 +34,12 @@ German for identity words and headings, plain English for explanation.
   (Save phrase → deck, the answer key's Wortgruppen, German-explanation tables, sentence cards).
 - `docs/SCHREIBBLATT.md` — Schreibblatt: the handwriting sheet (Vorlage + writing tables), the one
   renderer behind the Pencil canvas and the printable PDF, the four-lens word picker, the
-  PencilKit traps, formats (Hochformat, Querformat 2×2, endless grids), paper styles, the shared
+  PencilKit traps, formats (Hochformat, Querformat 2×2, endless grids, Einzeln), paper styles, the shared
   Pencil controls (the dock in place of the system tool picker, pens and colours, the wrist
   guard, circle to erase), the Spickzettel (the words floating over the sheet, following the pen),
-  Nächste Tabelle (the next table into view with the wrist guard on), the flashcard checkpoints and
-  the way on after them, Abschließen (die Figur cheering, the writing numbers),
+  Weiter/Zurück on the dock and the nudge after a written table (wrist guard on), snapping to
+  tables, the Einzeln format (one table at a time), the flashcard checkpoints, adding more of the
+  deck after them, and the way on, Abschließen (die Figur cheering, the writing numbers),
   Schreib es (write a missed flashcard by hand, iPad only), and the reusable Pencil surface every drawing screen runs on
   (`PencilPaper`/`PencilSurface`/`PencilPad`, full-screen hand-off, drawing mode hiding the tab bar).
 - `docs/WORTSCHATZ.md` — the Goethe word box: merged index, one SRS deck, sessions, status, debug args.

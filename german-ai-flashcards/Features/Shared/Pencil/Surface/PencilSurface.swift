@@ -12,7 +12,9 @@
 //     `contentSize` is held at sheet × zoom (the canvas grows it to keep stray ink reachable);
 //   • saving: debounced (PencilKit reports each stroke and again when late pressure lands), the
 //     ink moved back to its stored space (`PencilPaper.toStore`), flushed on the way out;
-//   • the dock's board: attached, told the stroke count, detached.
+//   • the dock's board: attached, told the stroke count and when a scroll comes to rest, detached;
+//   • snapping (`snap`): a screen can say where a let-go scroll comes to rest (the Schreibblatt's
+//     tables, or one page at a time), and what to keep in the middle through a refit (`focus`).
 //
 //  A screen's `UIViewRepresentable` makes one in `makeUIView`, hands its `container` to SwiftUI,
 //  and calls `flush()` and `detach()` in `dismantleUIView`. `PencilPadCanvas` is the plainest one.
@@ -47,6 +49,14 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
     private var saveTask: Task<Void, Never>?
 
     private(set) weak var board: PencilBoard?
+
+    /// Where a let-go scroll comes to rest instead of where it would: given the visible rect as
+    /// the fingers lift, the one it would come to rest at, and UIKit's velocity, the visible
+    /// rect's new origin, all in sheet space. Nil (or returning nil) rests where it would.
+    var snap: ((_ now: CGRect, _ proposed: CGRect, _ velocity: CGPoint) -> CGPoint?)?
+    /// A screen showing one part at a time: what to keep in the middle of the screen when the
+    /// sheet is fitted again (rotation, full screen, the dock moving), instead of the top line.
+    var focus: ((_ visible: CGRect) -> CGRect?)?
     /// Strokes on the canvas at the last change, so a new one (appended last) can be told apart
     /// from the second report PencilKit sends when late pressure data lands.
     private var knownStrokes = 0
@@ -174,10 +184,25 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
         }
         fittedFor = size
         let top = topSheetY()
+        let kept = visibleSheetRect.flatMap { focus?($0) }
         canvas.setZoomScale(fit == .width ? width : whole, animated: false)
         zoomChanged()
         center()
-        scroll(toSheetY: top)
+        if let kept {
+            show(kept, centred: true, animated: false)
+        } else {
+            scroll(toSheetY: top)
+        }
+        board?.viewSettled()
+    }
+
+    /// The part of the paper on screen, in sheet space.
+    var visibleSheetRect: CGRect? { PencilScroll.visibleSheetRect(of: canvas) }
+
+    /// Scroll a sheet-space rect into view at the current zoom (`PencilScroll.offset`).
+    func show(_ rect: CGRect, centred: Bool, animated: Bool) {
+        guard let offset = PencilScroll.offset(revealing: rect, in: canvas, centred: centred) else { return }
+        canvas.setContentOffset(offset, animated: animated)
     }
 
     /// Fit again now, as the fit asks: the learner chose it, or the paper changed.
@@ -202,7 +227,8 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
         let zoom = canvas.zoomScale
         let sheet = paper.sheetSize
         let x = max(0, (canvas.bounds.width - sheet.width * zoom) / 2)
-        let y = max(0, (canvas.bounds.height - sheet.height * zoom) / 2)
+        var y = max(0, (canvas.bounds.height - sheet.height * zoom) / 2)
+        if paper.centresPages { y = max(y, (canvas.bounds.height - paper.pageSize.height * zoom) / 2) }
         let inset = UIEdgeInsets(top: y, left: x, bottom: y, right: x)
         if canvas.contentInset != inset { canvas.contentInset = inset }
     }
@@ -240,6 +266,38 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
 
     func scrollViewDidEndZooming(_ scrollView: UIScrollView, with view: UIView?, atScale scale: CGFloat) {
         settle()
+        board?.viewSettled()
+    }
+
+    func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+                                   targetContentOffset: UnsafeMutablePointer<CGPoint>) {
+        guard let snap, !scrollView.isZooming, let now = visibleSheetRect else { return }
+        let zoom = scrollView.zoomScale
+        let target = targetContentOffset.pointee
+        let proposed = CGRect(x: target.x / zoom, y: target.y / zoom, width: now.width, height: now.height)
+        guard let origin = snap(now, proposed, velocity),
+              let offset = PencilScroll.clamped(CGPoint(x: origin.x * zoom, y: origin.y * zoom), in: scrollView)
+        else { return }
+        if abs(velocity.y) < 0.05 && abs(velocity.x) < 0.05 {
+            // Let go without a flick: a scroll view does not glide to a new target from rest, it
+            // jumps. Stop it where it is and animate there instead.
+            targetContentOffset.pointee = scrollView.contentOffset
+            DispatchQueue.main.async { scrollView.setContentOffset(offset, animated: true) }
+        } else {
+            targetContentOffset.pointee = offset
+        }
+    }
+
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate { board?.viewSettled() }
+    }
+
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        board?.viewSettled()
+    }
+
+    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+        board?.viewSettled()
     }
 
     // MARK: Ink

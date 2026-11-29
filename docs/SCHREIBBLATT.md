@@ -27,7 +27,7 @@ VORLAGE                          1
 |---|---|---|
 | `Wiederholungen` | 5 | writing tables — how many times each word gets written |
 | `Englisch vorgedruckt` | on | off = the English column is blank too, so you write both |
-| `Format` | Hochformat | Querformat = A4 on its side, the tables two by two (`Paper.columns = 2`), filled row by row. Endlos = one endless sheet, tables in a list, 2/3/4 across, or one long row (`SchreibblattArrangement`) |
+| `Format` | Hochformat | Querformat = A4 on its side, the tables two by two (`Paper.columns = 2`), filled row by row. Endlos = one endless sheet, tables in a list, 2/3/4 across, or one long row (`SchreibblattArrangement`). Einzeln = one table at a time on the screen, the Vorlage above it or beside it (below) |
 | `Heftlinien` | on | exercise-book ruling on the paper around the tables; looks only, so it can change any time. Each line beside a table is one of its row lines carried out to the paper's edge (and across between tables side by side); none in the strip between rows of tables; the free paper below continues the last rows' spacing |
 
 **Endless sheets** (`Paper.endless`): one "page" as big as its tables, the Vorlage once, no
@@ -37,6 +37,17 @@ Written on the iPad only: never exported or printed (`SchreibblattSheet.canExpor
 width" fits two tables when three or more sit across (`Paper.fitWidth`). The format picker
 (`SchreibblattFormatPicker`) draws its pictures from a real layout of the same word count, so
 the picture is what gets built.
+
+**Einzeln sheets** (`Paper.single`, arrangements `.single` and `.singleBeside`): the digital way
+to write the drill. Each page is one Vorlage and one writing table (above each other, or side by
+side), no header, tables as wide as on A4. The pages sit at least 1,600 pt apart
+(`Paper.singleMinimumGap`, or three page heights), so with a page fitted whole (the fit is
+always Ganze Seite here) no other page shows. Weiter on the dock brings the next page to the
+middle of the screen; a two-finger swipe snaps page to page (`singleSnapOrigin`; zoomed in past a
+page it scrolls within it, and a flick at its edge goes on); a refit (rotation, full screen)
+keeps the page in the middle (`PencilSurface.focus`). It is still the one paged layout and one
+renderer, so nothing else had to learn about it. Like endless sheets: iPad only, never exported
+(`SchreibblattArrangement.isScreenOnly`), at most 20 tables.
 
 Rows per table **is the number of words selected**, up to a page (11 upright on A4); a bigger
 selection is split into parts (below), never cut.
@@ -102,6 +113,13 @@ finished parts count as written, apart from the one just finished, so a skipped 
 - **Closing the cards any other way** (×, or Done and then ×) brings the checkpoint back on a
   finished sheet (`practised`: "Karten geübt", going on leads, the offers stay below as "Nochmal
   üben"). A locked page with only a banner was the dead end.
+- **Mehr Karten · Add more cards.** Back from the cards, the checkpoint also offers the rest of the
+  words' decks (`SchreibblattParts.moreCards`, from every part's `sourceDeckIDs`; review-box decks
+  that are not `isBrowsableContent` are left out): "Alle dazu" (the round just practised, then
+  every other card of those decks) or "Karten auswählen" (`SchreibblattMoreCardsPicker`: tick
+  cards, searchable, grouped by deck when there are several). The words practised always come
+  first. So the written words are studied alone first, and the deck joins after. The next time
+  back, the round just practised is the base, so adding again offers only what is still left.
 - **At the end** (no part left, or a sheet on its own) the checkpoint leads with the last round
   ("Letzte Runde: Alle Teile", or "Karten üben · N words") and offers "Abschließen" beside it. The
   banner and the details offer Abschließen too.
@@ -140,17 +158,36 @@ the next in turn (`schreibblatt.lastStat`), a tap shows another.
 `StudyDay` syncs, so total, week, today and the streak include another device's sheets; the sheets
 are local, so the rest are this device's. A zero is left out rather than shown.
 
-## Nächste Tabelle · Next table
+## Weiter und Zurück · From table to table
 
-With the wrist guard on, a pill at the bottom of the canvas scrolls the next writing table into
-view, at the learner's zoom (`PencilBoard.reveal(sheetRect:)`, the table's top 20 pt under the top
-of the screen, sideways only when it is not all in view). Which table is next is pure
-(`Services/SchreibblattTableNav.swift`, `SchreibblattTableNavTests`): the current table is the one
-under the pen's newest stroke while that stroke is on screen, else the one showing most of itself;
-next is the following pass, across page breaks and columns. The pill remembers the table it just
-revealed until the pen writes, since a sliver of the previous table (and its stroke) can still
-show above. On the last pass it reads Fertig (inline) or steps aside (full screen). It hides with
-the guard off, where a finger scrolls anyway, and on a finished sheet.
+The wrist guard stays on while writing, so moving on never needs a finger to scroll. The
+navigator is `SchreibblattNextTableButton.swift`; which table is current, which is written and
+where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `SchreibblattTableNavTests`).
+
+- **Zurück and Weiter on the dock**, with "2/5" between them (`PencilBoard.pages`, offered by the
+  screen; a screen without pages shows none). Weiter brings the next pass in at the learner's
+  zoom (`PencilBoard.reveal`, the table's label 20 pt under the top of the screen, sideways only
+  when it is not all in view), across page breaks and columns; on an Einzeln sheet its page comes
+  to the middle. The current table is the one under the pen's newest stroke while that stroke is
+  on screen, else the one showing most of itself; the one just revealed counts until the pen
+  writes, since a sliver of the one before (and its stroke) can still show above. The gear's
+  Leiste · Dock ▸ "Zurück und Weiter" hides them for a small screen (`PencilPrefs.pageButtons`).
+- **Squeeze → Nächste Tabelle** (Apple Pencil Pro): a squeeze action (`PencilPrefs.Action.nextTable`),
+  never the default, listed only on a screen with tables. On the last table it says so.
+- **The nudge**: once every row of a table is written, a pill offers the next one ("Tabelle 3
+  geschafft · Weiter"), and after the last "Alle Tabellen geschrieben · Fertig" (inline; full
+  screen just says so for three seconds). A row is written when a stroke bigger than a dot
+  (`dotSize`, 7 pt) has its middle in the German cell, and the English cell too when the English
+  is not printed (`writtenRows`). The pill goes when tapped, when the pen writes in another table,
+  when the table scrolls away, or when erasing takes a row back. A sheet reopened on a written
+  table offers it at once. It never shows before a table is done: the old "Nächste Tabelle" pill
+  showed whenever the guard was on, which read as coming up at random.
+- **Einrasten · Snap to tables** (gear ▸ Blatt, `schreibblatt.snap`, off by default): a let-go
+  scroll comes to rest at the top of a row of tables, the nearest in the direction it was going
+  (`snapOrigin`). Nothing snaps while a table is taller than the screen, or its last rows would be
+  out of reach. The surface asks the screen through `PencilSurface.snap` in
+  `scrollViewWillEndDragging`; let go without a flick, it animates there itself, since a scroll
+  view at rest jumps to a new target.
 
 ## Written words · Geschrieben
 
@@ -209,8 +246,8 @@ the guard off, where a finger scrolls anyway, and on a finished sheet.
 | `Features/Schreibblatt/SchreibblattSheetView.swift` | the host (swaps parts in place) + the page: canvas on iPad, details + Share elsewhere; the "…" menu; full screen; Fertig → checkpoint |
 | `Features/Schreibblatt/SchreibblattCheckpointSheet.swift` | what Fertig opens, and what the cards come back to: practice offers, progress, a writing number, the next part or the last round and Abschließen |
 | `Features/Schreibblatt/SchreibblattCelebration.swift` | the finish screen (`SchreibblattJubelScene`, `BauhausConfetti`) and `SchreibblattStatCard` |
-| `Features/Schreibblatt/SchreibblattNextTableButton.swift` | the "Nächste Tabelle" pill |
-| `Services/SchreibblattTableNav.swift` | the current and next writing table, pure |
+| `Features/Schreibblatt/SchreibblattNextTableButton.swift` | Zurück/Weiter on the dock and the nudge after a written table |
+| `Services/SchreibblattTableNav.swift` | the current and next writing table, written rows, snapping, Einzeln pages; pure |
 | `Services/SchreibblattStats.swift` (+ `Features/Schreibblatt/SchreibblattStats+Store.swift`) | the writing numbers and their turn; reading them from the store |
 | `Features/Schreibblatt/SchreibblattSeriesView.swift` | a set of parts: progress, next part, practice, every part |
 | `Services/SchreibblattParts.swift` | the pure splitting, the practice offers, the next part |
@@ -370,8 +407,8 @@ the shared layer in `Features/Shared/Pencil/` instead, with Procreate's gestures
 | `PencilCanvasView` | the `PKCanvasView` subclass both wrappers build. The highlighter (`PencilHighlighter`: PencilKit's marker in yellow/green/pink/blue, its own tool beside the pen, so each keeps its colour; the eraser toggle goes back to whichever was in hand; colour and width cycling act on the tool in hand). The pen (`PencilPen`: Kugelschreiber/Füller/Bleistift/Fineliner = PencilKit's pen/fountainPen/pencil/monoline, black/blue/red (+ yellow on dark paper), three widths), bitmap eraser (rubs out only what it passes over; `fixedWidthBitmap`, the kind that takes a size: 16.4–80.4 pt, the plain `bitmap` one ignores a width; sizes in `PencilEraserSize`), squeeze (Pencil Pro) = pen ↔ eraser, two-finger tap = undo, three-finger tap = redo, the wrist guard. **No Pencil double-tap**: tried, dropped after device testing, and left alone |
 | `PencilEraseLoop` | circle to erase: an eraser loop around a word removes every stroke mostly inside it |
 | `PencilBoard` | the screen's `@State`: tool, pen, prefs, wrist guard, dark paper, lock, can-undo/redo. The canvas attaches in `makeUIView`, detaches in `dismantleUIView`. `perform(_:)` runs a squeeze action (nothing on a locked page); `notice` is the word shown beside the rail for a moment (what a squeeze switched to, the wrist guard changing) |
-| `PencilRail` | `.pencilRail(board, accent:) { canvas settings }`: the slim dock in its own strip on one edge (pen, highlighter, eraser, undo, redo, wrist guard, gear, ?). Upright on the left or right, lying flat along the top or bottom (`PencilRailEdge`); dragged by its handle it follows the finger, turns to match the nearest edge, and settles where it is let go (`pencil.railSide` + `pencil.railPosition`). Only the handle drags, so nothing in the dock or its popovers fights a drag. Tapping the pen, highlighter or eraser in hand opens its picker; the gear opens `PencilSettingsPanel`. Every German label keeps its English beside or under it |
-| `PencilPrefs` | the gear's settings, kept for every surface: the squeeze action (`Action`: undo, redo, eraser, next colour, next width, pen picker, off; default eraser), the wrist guard's scrolling (one or two fingers) and pause (0–1 s, default 0.25), the finger taps. Plus the bar's side, and a screen's own canvas settings under "Blatt" (a Schreibblatt's paper, ruling and fit: `SchreibblattCanvasSettings`) |
+| `PencilRail` | `.pencilRail(board, accent:) { canvas settings }`: the slim dock in its own strip on one edge (pen, highlighter, eraser, undo, redo, Zurück/Weiter on a screen that offers pages, wrist guard, gear, ?). Upright on the left or right, lying flat along the top or bottom (`PencilRailEdge`); dragged by its handle it follows the finger, turns to match the nearest edge, and settles where it is let go (`pencil.railSide` + `pencil.railPosition`). Only the handle drags, so nothing in the dock or its popovers fights a drag. Tapping the pen, highlighter or eraser in hand opens its picker; the gear opens `PencilSettingsPanel`. Every German label keeps its English beside or under it |
+| `PencilPrefs` | the gear's settings, kept for every surface: the squeeze action (`Action`: undo, redo, eraser, next colour, next width, pen picker, Nächste Tabelle (only offered where there are tables), off; default eraser), the wrist guard's scrolling (one or two fingers) and pause (0–1 s, default 0.25), the finger taps. Plus the bar's side, and a screen's own canvas settings under "Blatt" (a Schreibblatt's paper, ruling and fit: `SchreibblattCanvasSettings`) |
 | `PencilHelpSheet` | the ? sheet: every gesture, the two eraser ones as loops |
 
 Invariants:
@@ -397,7 +434,12 @@ Invariants:
   fingertip pressed flat at up to ~42 pt (`majorRadius` comes in ~10.4 pt steps), so the hand
   threshold is 50; at 30, two fingers scrolling or tapping to undo were swallowed with the guard on (the pinch only exists once zoom is allowed, hence
   `layoutSubviews`). A touch it lets through waits 0.08 s first, since a resting hand lands small
-  and spreads. `PencilWatcher` sees Pencil touches without taking them. Default: the old
+  and spreads. `PencilWatcher` sees Pencil touches without taking them; **nothing may fail it**
+  (`canBePrevented` false, simultaneous with everything): PencilKit's drawing recognizer used to
+  fail it as a stroke began, so it never heard the Pencil lift, `pencilDown` stayed true, and
+  every finger touch after the first stroke was taken for the hand: two-finger scrolling and the
+  undo tap did nothing on a device (the simulator has no Pencil, so it never showed). The guard
+  also reads the Pencil from the event's own touches (`guards(_:in:)`), which corrects a missed lift. Default: the old
   `pencil.fingerDraws` turned around, else the system's "Only Draw with Apple Pencil"; the first
   Pencil touch turns it on if nobody has chosen. The rule is `PalmGuard.blocks`, tested. Turning
   it on or off (by hand or by itself) shows a note beside the rail for a moment.
@@ -450,8 +492,9 @@ extracts perfectly well, so only the reading-order check catches a botched flip.
 
 | Launch argument | What it does |
 |---|---|
-| `-schreibblatt.debugOpen hub\|wahl\|blatt\|fertig` | opens a screen (one presenting argument per launch); `fertig` is the finish screen |
-| `-schreibblatt.debugNextTable <n>` | with `blatt` and the wrist guard on (`-pencil.wristGuard '<true/>'`): taps "Nächste Tabelle" n times, a second and a half apart, and logs where it went |
+| `-schreibblatt.debugOpen hub\|wahl\|blatt\|fertig\|mehr` | opens a screen (one presenting argument per launch); `fertig` is the finish screen, `mehr` the checkpoint back from the cards with Mehr Karten |
+| `-schreibblatt.debugNextTable <n>` | with `blatt`: Weiter n times, a second and a half apart, and logs where it went and the dock's count |
+| `-schreibblatt.debugArrangement <raw>` | with `debugSeed`: seeds that `SchreibblattArrangement` (`single`, `singleBeside`, `list`, …) |
 | `-schreibblatt.debugSeed 1` | a sheet with synthetic ink, so the canvas is reachable without a Pencil |
 | `-schreibblatt.debugLandscape 1` | with `debugSeed`: the seeded sheet on its side, two by two |
 | `-schreibblatt.debugVerifyPDF 1` | the PDF round trip — **run this on the Mac**, which the test target cannot reach |

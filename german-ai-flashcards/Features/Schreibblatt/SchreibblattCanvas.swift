@@ -41,11 +41,14 @@ final class SchreibblattPaper: PencilPaper {
     let layout: SchreibblattLayout
     let lines: Bool
     let style: SchreibblattPaperStyle
+    /// An Einzeln sheet: each page comes to the middle of the screen, the first and last too.
+    let single: Bool
 
-    init(layout: SchreibblattLayout, lines: Bool, style: SchreibblattPaperStyle) {
+    init(layout: SchreibblattLayout, lines: Bool, style: SchreibblattPaperStyle, single: Bool = false) {
         self.layout = layout
         self.lines = lines
         self.style = style
+        self.single = single
     }
 
     var sheetSize: CGSize { layout.canvasSize }
@@ -53,6 +56,7 @@ final class SchreibblattPaper: PencilPaper {
     var fitWidth: CGFloat { layout.paper.fitWidth }
     var appearance: UIUserInterfaceStyle { style.isDark ? .dark : .light }
     var gutterColor: UIColor { SchreibblattCanvas.gutter(for: style) }
+    var centresPages: Bool { single }
 
     func makeLayers() -> [PencilPaperLayer] {
         [PencilPaperLayer(view: SchreibblattRulesView(layout: layout, lines: lines, palette: style.palette))]
@@ -94,11 +98,18 @@ struct SchreibblattCanvas: UIViewRepresentable {
     let pencil: PencilBoard
     /// Called with debounced bytes and the stroke count. The screen owns the save.
     let onChange: (Data, Int) -> Void
+    /// A let-go scroll comes to rest at the top of a row of tables (`schreibblatt.snap`).
+    var snap = false
+    /// An Einzeln sheet: one page in the middle of the screen, always; a scroll goes page to page.
+    var single = false
 
     typealias Container = PencilSurface.Container
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(layout: layout, fit: fit, lines: lines, paper: paper, onChange: onChange)
+        let coordinator = Coordinator(layout: layout, fit: fit, lines: lines, paper: paper, onChange: onChange)
+        coordinator.snap = snap
+        coordinator.single = single
+        return coordinator
     }
 
     func makeUIView(context: Context) -> Container {
@@ -114,12 +125,16 @@ struct SchreibblattCanvas: UIViewRepresentable {
                       lines: Bool = false, paper: SchreibblattPaperStyle = .white) -> Container {
         let save = coordinator.onChange
         let surface = PencilSurface(
-            paper: SchreibblattPaper(layout: layout, lines: lines, style: paper),
+            paper: SchreibblattPaper(layout: layout, lines: lines, style: paper, single: coordinator.single),
             ink: ink.flatMap { try? PKDrawing(data: $0) },
             fit: coordinator.fit,
             onSave: { drawing in save(drawing.dataRepresentation(), drawing.strokes.count) }
         )
         coordinator.surface = surface
+        surface.snap = { [weak coordinator] now, proposed, velocity in
+            coordinator?.snapOrigin(now: now, proposed: proposed, velocity: velocity)
+        }
+        surface.focus = { [weak coordinator] visible in coordinator?.focus(visible) }
         return surface.container
     }
 
@@ -134,6 +149,8 @@ struct SchreibblattCanvas: UIViewRepresentable {
             coordinator.fit = fit
             coordinator.refit()
         }
+        coordinator.snap = snap
+        coordinator.single = single
     }
 
     /// Between the pages: the screen's grey, or near black around dark paper.
@@ -158,6 +175,8 @@ struct SchreibblattCanvas: UIViewRepresentable {
         private(set) var paper: SchreibblattPaperStyle
         let onChange: (Data, Int) -> Void
         var surface: PencilSurface?
+        var snap = false
+        var single = false
 
         init(layout: SchreibblattLayout, fit: SchreibblattFit, lines: Bool = false,
              paper: SchreibblattPaperStyle = .white, onChange: @escaping (Data, Int) -> Void) {
@@ -174,17 +193,30 @@ struct SchreibblattCanvas: UIViewRepresentable {
         /// Fit again now, as the fit asks.
         func refit() { surface?.refit() }
 
+        /// Where a let-go scroll comes to rest: on an Einzeln sheet always a page in the middle;
+        /// else at the top of a row of tables when snapping is on.
+        func snapOrigin(now: CGRect, proposed: CGRect, velocity: CGPoint) -> CGPoint? {
+            if single { return layout.singleSnapOrigin(now: now, proposed: proposed, velocityY: velocity.y) }
+            return snap ? layout.snapOrigin(now: now, proposed: proposed, velocityY: velocity.y) : nil
+        }
+
+        /// What a refit keeps in the middle: an Einzeln sheet's page.
+        func focus(_ visible: CGRect) -> CGRect? {
+            single && layout.pageCount > 0 ? layout.pageRect(layout.shownPage(visible: visible)) : nil
+        }
+
         /// A blank sheet turned or rearranged: new paper under the (empty) ink, fitted from the top.
         func relayout(_ layout: SchreibblattLayout) {
             self.layout = layout
-            surface?.replace(with: SchreibblattPaper(layout: layout, lines: lines, style: paper), scrollToTop: true)
+            surface?.replace(with: SchreibblattPaper(layout: layout, lines: lines, style: paper, single: single),
+                             scrollToTop: true)
         }
 
         /// The ruling or the paper changed: the same sheet, drawn again. Geometry does not move.
         func restyle(lines: Bool, paper: SchreibblattPaperStyle) {
             self.lines = lines
             self.paper = paper
-            surface?.restyle(SchreibblattPaper(layout: layout, lines: lines, style: paper))
+            surface?.restyle(SchreibblattPaper(layout: layout, lines: lines, style: paper, single: single))
         }
     }
 }
@@ -204,6 +236,8 @@ struct SchreibblattCanvas: View {
     var paper: SchreibblattPaperStyle = .white
     let pencil: PencilBoard
     let onChange: (Data, Int) -> Void
+    var snap = false
+    var single = false
 
     var body: some View {
         ContentUnavailableView(

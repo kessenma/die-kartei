@@ -3,7 +3,8 @@
 //  german-ai-flashcards
 //
 //  The slim dock beside a Pencil canvas, in place of the system tool picker: pen, highlighter,
-//  eraser, undo, redo, the wrist guard, settings and the tips. Tapping the pen or the highlighter
+//  eraser, undo, redo, Zurück and Weiter (on a screen with more than one place to write, such as
+//  the Schreibblatt's tables; the gear can hide them), the wrist guard, settings and the tips. Tapping the pen or the highlighter
 //  while it is in hand opens its picker (ink, colour, thickness); the gear opens the settings that
 //  would clutter the dock (the wrist guard's scrolling and pause, the squeeze, the finger taps, the
 //  dock's edge, and the screen's own canvas settings, such as a Schreibblatt's paper).
@@ -257,6 +258,11 @@ struct PencilRail<Settings: View>: View {
                 .accessibilityLabel("Redo")
             separator
 
+            if let pages = board.pages, board.prefs.pageButtons {
+                pageButtons(pages)
+                separator
+            }
+
             Button {
                 board.wristGuard.toggle()
             } label: {
@@ -375,6 +381,30 @@ struct PencilRail<Settings: View>: View {
         }
     }
 
+    /// Zurück and Weiter, with where the learner is between them ("2/5").
+    @ViewBuilder
+    private func pageButtons(_ pages: PencilBoard.Pages) -> some View {
+        Button { board.turnPage(-1) } label: {
+            Image(systemName: upright ? "chevron.up" : "chevron.backward")
+        }
+        .buttonStyle(RailButtonStyle(accent: accent))
+        .disabled(!pages.canGoBack)
+        .accessibilityLabel("Previous table")
+        Text(pages.current.map { "\($0)/\(pages.count)" } ?? "–/\(pages.count)")
+            .font(.caption2.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .fixedSize()
+            .frame(width: upright ? 44 : nil, height: upright ? nil : 44)
+            .accessibilityLabel(pages.current.map { "Table \($0) of \(pages.count)" } ?? "\(pages.count) tables")
+        Button { board.turnPage(1) } label: {
+            Image(systemName: upright ? "chevron.down" : "chevron.forward")
+        }
+        .buttonStyle(RailButtonStyle(accent: accent))
+        .disabled(!pages.canGoOn)
+        .accessibilityLabel("Next table")
+    }
+
     private var separator: some View {
         Rectangle()
             .fill(Color.primary.opacity(0.12))
@@ -429,7 +459,7 @@ private struct PencilSettingsPanel<Canvas: View>: View {
                 group("Stift · Pencil") {
                     PencilSettingsRow("Drücken · Squeeze", caption: "What squeezing Apple Pencil Pro does.") {
                         Picker("Squeeze", selection: $board.prefs.squeeze) {
-                            ForEach(PencilPrefs.Action.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
+                            ForEach(squeezeActions) { Text("\($0.title) · \($0.english)").tag($0) }
                         }
                         .pickerStyle(.menu)
                         .labelsHidden()
@@ -447,6 +477,12 @@ private struct PencilSettingsPanel<Canvas: View>: View {
                         .pickerStyle(.segmented)
                         .labelsHidden()
                     }
+                    if board.pages != nil {
+                        Toggle(isOn: $board.prefs.pageButtons) {
+                            PencilSettingsLabel("Zurück und Weiter · Back and next",
+                                                caption: "Arrows on the dock to the previous or next table. Off saves room on a small screen.")
+                        }
+                    }
                 }
 
                 if Canvas.self != EmptyView.self {
@@ -458,6 +494,11 @@ private struct PencilSettingsPanel<Canvas: View>: View {
         .frame(width: 360)
         .frame(minHeight: 300, idealHeight: Canvas.self == EmptyView.self ? 520 : 720, maxHeight: 760)
         .tint(accent)
+    }
+
+    /// Nächste Tabelle only where there are tables to go on to (or when it is already chosen).
+    private var squeezeActions: [PencilPrefs.Action] {
+        PencilPrefs.Action.allCases.filter { $0 != .nextTable || board.pages != nil || board.prefs.squeeze == .nextTable }
     }
 
     private var pause: String {
