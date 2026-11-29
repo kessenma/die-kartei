@@ -11,15 +11,14 @@ Reading, collecting and counting need no AI model.
   id="beruf-01-hub"
   where="sim"
   was="job-prep"
-  retake
-  alt="The Job prep hub: four Practice rows, job postings, job decks and past interviews"
+  alt="The Job prep hub scrolled down: the last Practice rows, job postings and a job deck"
   marks={[
-    { title: 'Practice', text: 'Interview practice, Study a job ad, Häufige Wörter and Lebenslauf.' },
-    { title: 'Job postings', text: 'Every ad you brought in, with its word count and saved words.' },
-    { title: 'Job decks', text: 'Words saved while reading. Also under Library ▸ Decks.' },
+    { title: 'Practice', text: 'Interview practice, Study a job ad, Häufige Wörter and Lebenslauf.', x: 14, y: 211 },
+    { title: 'Job postings', text: 'Every ad you brought in, with its word count and saved words.', x: 16, y: 326 },
+    { title: 'Job decks', text: 'Words saved while reading. Also under Library ▸ Decks.', x: 16, y: 644 },
   ]}
 >
-  Job prep hub with the four Practice rows (Häufige Wörter included), postings and decks. `-jobPrep.debugOpen hub`. Crop or avoid the "[debug]" posting titles.
+  Job prep hub scrolled so the postings and a job deck show (the four Practice rows don't fit with them on an iPhone). Taken with the seeded postings renamed in the sim's store (`ZJOBPOSTING.ZTITLE`, no "[debug]"), one job deck saved, then Home ▸ Job prep. `-jobPrep.debugOpen hub` re-seeds "[debug]" copies when none are left.
 </Shot>
 
 ## Eine Anzeige lesen · Study a job ad
@@ -33,14 +32,14 @@ so the ad stays readable if it goes offline.
 <Shot
   id="beruf-02-posting"
   where="sim"
-  alt="A job posting: the text with job-ad phrases dotted, the Formeln section and the coverage bar"
+  alt="A job posting: the Text · PDF picker and the text with job-ad phrases dotted"
   marks={[
-    { title: 'Text · PDF · Seite', text: 'The plain text, the saved copy, or the live page.' },
-    { title: 'Formeln', text: 'The set phrases job ads are written in, dotted in the text.' },
+    { title: 'Text · PDF · Seite', text: 'The plain text, the saved copy, or the live page.', x: 14, y: 331 },
+    { title: 'Formeln', text: 'The set phrases job ads are written in, dotted in the text.', x: 14, y: 533 },
     { title: 'Coverage', text: 'How much of the ad your decks already cover.' },
   ]}
 >
-  A posting on the text surface: dotted Formeln, the Formeln section, "Your decks cover N% of this ad". `-jobPrep.debugOpen posting`. Crop the "[debug]" title.
+  A posting on the text surface with the dotted Formeln (the Formeln section and "Your decks cover N% of this ad" are further down, so the Coverage mark has no spot). `-jobPrep.debugOpen posting` titles it "[debug] …": rename the seeded postings in the store, open `-jobPrep.debugOpen hub`, swipe-delete the three re-seeded "[debug]" copies, then tap the posting inside that sheet. Opening a posting from Home ▸ Job prep hangs the app on the iPhone sim.
 </Shot>
 
 - **Double-tap** a word to translate it, or select a phrase to translate or save it. This
@@ -66,11 +65,11 @@ words instead.
     where="sim"
     alt="Collect mode: picked words washed yellow and a tray reading 4 picked, Add to deck"
     marks={[
-      { title: 'Tap to pick', text: 'Picked words are washed yellow.' },
-      { title: 'The tray', text: 'Add them all to a deck in one go.' },
+      { title: 'Tap to pick', text: 'Picked words are washed yellow.', x: 14, y: 393 },
+      { title: 'The tray', text: 'Add them all to a deck in one go.', x: 201, y: 814 },
     ]}
   >
-    Collect mode with four yellow picks and the tray. `-jobPrep.debugOpen collect`.
+    Collect mode with four yellow picks and the tray. `-jobPrep.debugOpen collect` shows a "[debug]" title: taken on the renamed posting (see beruf-02), the list button, then tapping eigenverantwortlich, Studium, Kenntnisse, Zuverlässigkeit.
   </Shot>
   <Shot id="beruf-05-pencil" where="ipad-pencil" alt="An Apple Pencil circling and underlining words in a job ad">
     On the posting's text (or PDF) surface, circle one word, underline two side by side, tap a third, so the picks and the phrase question show. iPad + Pencil.
@@ -81,7 +80,7 @@ words instead.
 phrase into cards. The sentence from the ad goes on each card as its example.
 
 <Shot id="beruf-06-save" where="sim" alt="Add to a deck: the deck picker and rows with German, English and the sentence from the ad">
-  The save sheet with the deck and four rows filled in. `-jobPrep.debugOpen save`. If the English is blank on the sim, fill the rows by hand or take it on the Mac with a tutor.
+  The save sheet with the deck and four rows filled in: Add to deck from the Collect shot above (`-jobPrep.debugOpen save` names the deck "Job: [debug] …"). Kenntnisse has no English on the sim: typed "knowledge" by hand.
 </Shot>
 
 - English the app already knows (your lookups, your decks, Formeln, the Goethe lists) needs no
@@ -136,7 +135,7 @@ and single facts from it, so the recruiter can ask about your own career. In an 
 recruiter reads only the Kurzprofil and one fact per question.
 
 <Shot id="beruf-11-lebenslauf" where="sim-ai" alt="Lebenslauf: the Kurzprofil and single facts">
-  Lebenslauf with a Kurzprofil and three or four facts. Paste a fictional CV (never a real person's), then "Write it with the tutor" and "Split the facts with the tutor", with Apple Intelligence as the chat model.
+  Lebenslauf with a Kurzprofil and three or four facts. Paste a fictional CV (never a real person's), then "Write it with the tutor" and "Split the facts with the tutor", with Apple Intelligence as the chat model. `idb ui text` drops characters in this editor: put the CV on the sim pasteboard (`xcrun simctl pbcopy`) and long-press ▸ Paste. Give the years of experience in the CV (Apple Intelligence counted "seit 2021" as 3 years).
 </Shot>
 
 - Your résumé stays on this device. It isn't synced, and the coach never sees it.

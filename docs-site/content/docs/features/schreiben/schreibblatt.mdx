@@ -38,13 +38,14 @@ Neues Blatt starts with every word on the device, from every deck. Tick the ones
   where="sim"
   alt="Wörter wählen on the Braucht Übung lens: ticked words, reasons, and the written-on counts"
   marks={[
-    { title: 'Lenses', text: 'Neu, Deck, A–Z and Braucht Übung sort the same list. Switching never loses a tick.' },
-    { title: 'Braucht Übung', text: 'Words you miss or are overdue come first, with the reason.' },
+    { title: 'Lenses', text: 'Neu, Deck, A–Z and Braucht Übung sort the same list. Switching never loses a tick.', x: 16, y: 214 },
+    { title: 'Braucht Übung', text: 'Words you miss or are overdue come first, with the reason.', x: 258, y: 346 },
     { title: 'Written count', text: 'How many finished sheets a word was already on.' },
   ]}
 >
   `-screenshots.debugFill 1 -schreibblatt.debugOpen wahl`, switch to Braucht Übung, tick about six
-  rows. A row with a pencil count needs a finished sheet first (or skip that mark).
+  rows. A row with a pencil count needs a finished sheet first (or skip that mark). Taken with five
+  ticked and no finished sheet, so mark 3 has no circle yet.
 </Shot>
 
 - The Decks pill narrows the list to some decks. Like search, it narrows what you see, not what's
@@ -104,8 +105,9 @@ practise just the words you wrote as flashcards.
 
 <Shots>
   <Shot id="blatt-06-checkpoint" where="sim" alt="Karten geübt: practice offers, Mehr Karten and a writing number">
-    The checkpoint back from the cards: practice offers, Weiter: Teil N, Mehr Karten · Add more
-    cards, a Schreibzahl card. `-schreibblatt.debugOpen mehr`
+    The checkpoint back from the cards: practice offers, Mehr Karten · Add more cards, a
+    Schreibzahl card. `-schreibblatt.debugOpen mehr`, then drag the grabber up to full height. The
+    seeded sheet isn't in parts, so no Weiter: Teil N.
   </Shot>
   <Shot id="blatt-07-fertig" where="sim" alt="Abschließen: die Figur cheering beside a gold trophy, with confetti and a writing number">
     The finish screen. `-schreibblatt.debugOpen fertig`, wait for the cheer and the confetti.

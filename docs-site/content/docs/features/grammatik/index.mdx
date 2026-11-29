@@ -14,10 +14,10 @@ stories, sentences and explanations are built into the app.
   alt="The Grammatik tab: Weiter with the next step, then the four cases"
   caption="Weiter shows the next step, not just the next unit."
   marks={[
-    { title: 'Üben · Fortschritt', text: 'Practice, or your grammar days, time and accuracy per case.' },
-    { title: 'Weiter · Up next', text: 'The next step: a story (Lesen, Markieren, Endungen), a Lektion, or Wiederholen when a case is due.' },
-    { title: 'Coach', text: 'The flame marks a case that needs practice.' },
-    { title: 'Die vier Fälle', text: 'Go top to bottom or jump in anywhere. The levels are a guide, not a gate. The dots show how much of each unit you have done.' },
+    { title: 'Üben · Fortschritt', text: 'Practice, or your grammar days, time and accuracy per case.', x: 14, y: 177 },
+    { title: 'Weiter · Up next', text: 'The next step: a story (Lesen, Markieren, Endungen), a Lektion, or Wiederholen when a case is due.', x: 24, y: 272 },
+    { title: 'Coach', text: 'The flame marks a case that needs practice.', x: 82, y: 363 },
+    { title: 'Die vier Fälle', text: 'Go top to bottom or jump in anywhere. The levels are a guide, not a gate. The dots show how much of each unit you have done.', x: 24, y: 455 },
   ]}
 >
   Grammar tab root, Üben selected, the Weiter card with the coach flame. Tap the Grammar tab (the `-kasus.debugOpen hub` sheet has no tab bar).
@@ -45,17 +45,17 @@ Each case is a unit: **Die Regel** (the rule), **Verstehen** (what the case is f
   was="akkusativ"
   alt="The Akkusativ unit: the rule and a table of articles"
   marks={[
-    { title: 'Die Regel', text: 'The rule in four lines, with the case colours.' },
-    { title: 'Gender colours', text: 'Articles wear their gender colour everywhere in the app: blue der, red die, green das, yellow plural.' },
-    { title: 'Nom, then Akk', text: 'The Nominativ row stays greyed above for comparison, so you can see what changes. Only the masculine does.' },
-    { title: 'Code words', text: 'rese and nese are the last letters of the articles, m · f · n · pl. Four such words hold the whole table.' },
+    { title: 'Die Regel', text: 'The rule in four lines, with the case colours.', x: 38, y: 348 },
+    { title: 'Gender colours', text: 'Articles wear their gender colour everywhere in the app: blue der, red die, green das, yellow plural.', x: 102, y: 627 },
+    { title: 'Nom, then Akk', text: 'The Nominativ row stays greyed above for comparison, so you can see what changes. Only the masculine does.', x: 28, y: 663 },
+    { title: 'Code words', text: 'rese and nese are the last letters of the articles, m · f · n · pl. Four such words hold the whole table.', x: 30, y: 740 },
   ]}
 >
   Grammar tab, tap „② Akkusativ“. Die Regel open, the Nom row and the Akk row of the table visible.
 </Shot>
 
-<Shot id="faelle-04-unit-ueben" where="sim" alt="The Akkusativ unit scrolled: Verstehen rows with checkmarks, Geschichten, Üben">
-  Same unit, swipe up: Verstehen with a few rows ticked, Geschichten, Üben. Add `-kasus.debugSeedRounds 1` so some ticks show.
+<Shot id="faelle-04-unit-ueben" where="sim" alt="The Akkusativ unit scrolled: Geschichten with their Markieren and Endungen circles, then the Üben drills">
+  Same unit, swipe up past Verstehen: Geschichten and Üben. Launch with `-kasus.aiStories 0` so the DEBUG-only „Deine KI-Geschichten“ section stays hidden.
 </Shot>
 
 At the bottom, **Deine Runden** lists your rounds for that case, and **Mehr dazu** links to the
@@ -69,8 +69,8 @@ Start with the Lektion: four to six cards on what the case does, with the Englis
 a 3D scene. The other Verstehen exercises check the idea without asking for endings.
 
 <Shots>
-  <Shot id="faelle-05-lektion" where="sim" alt="A Lektion card: Englisch zuerst, the English sentence coloured by case, with a 3D scene">
-    The „Englisch zuerst“ card with its scene playing. `-kasus.debugOpen lesson:akkusativ -kasus.debugLessonPage 1 -kasus.debugPlayScene 1` (try pages 0 to 2).
+  <Shot id="faelle-05-lektion" where="sim" alt="A Lektion card: Warum überhaupt?, the German and English sentence coloured by case, with a 3D scene">
+    The „Warum überhaupt?“ card with its scene playing (the „Englisch zuerst“ card has no scene). `-kasus.debugOpen lesson:akkusativ -kasus.debugLessonPage 2 -kasus.debugPlayScene 1`.
   </Shot>
   <Shot id="faelle-06-rollen" where="sim" alt="Rollen in Schritt für Schritt mode: a Ja/Nein walk through the Kasus-Check">
     Rollen, Schritt für Schritt, a few answers in. `-kasus.debugOpen roles:akkusativ -kasus.debugAnswers mixed -kasus.debugRolesMode schritt`
@@ -161,11 +161,11 @@ tries per case. **Verlauf · Your rounds** lists every round by day, and each ro
 answer, misses first. Your overall streak and calendar are on [Fortschritt](/features/fortschritt/).
 
 <Shots>
-  <Shot id="faelle-14-fortschritt" where="sim" alt="Fortschritt: Grammatik-Tage, Zeit pro Übung, Pro Fall">
+  <Shot id="faelle-14-fortschritt" where="sim" alt="Fortschritt: Grammatik-Tage and Zeit pro Übung">
     `-kasus.debugSeedRounds 1`, Grammar tab, tap Fortschritt.
   </Shot>
   <Shot id="faelle-15-verwechslungs-paar" where="sim" alt="The hub with the Dein Verwechslungs-Paar card">
-    The mix-up card on the hub. `-kasus.debugSeedRounds 1 -kasus.debugConfusion 1`, Grammar tab.
+    The mix-up card on the hub. `-kasus.debugSeedRounds 1 -kasus.debugConfusion 1`, Grammar tab, Üben. If rounds were seeded before, launch once with `-kasus.debugSeedRounds remove` first (the seeder doesn't add to existing rows).
   </Shot>
 </Shots>
 

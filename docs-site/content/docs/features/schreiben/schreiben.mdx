@@ -17,7 +17,9 @@ German is counts too. Start with Heute schreiben · Write today, or Neuer Eintra
 
 <Shot id="journal-01-timeline" where="sim" alt="Alle Einträge: entries and essays by month, one marked Handwritten">
   Alle Einträge · All entries with the seeded journal entry and essay; the Handwritten badge
-  shows on the entry. `-schreiben.debugSeed 1 -schreiben.debugOpen timeline`
+  shows on the entry. `-schreiben.debugSeed 1` seeds "[debug] …" titles: strip the prefix in
+  ZJOURNALENTRY.ZTITLE of `default.store` (app terminated), then `-schreiben.debugOpen hub` ▸ Alle
+  Einträge.
 </Shot>
 
 - The editor has an umlaut strip. Autocorrect is off by default, so an English autocorrect
@@ -34,11 +36,13 @@ Neuer Aufsatz · New essay asks for a prompt, and the prompt stays with the essa
 <Shots>
   <Shot id="journal-02-prompts" where="sim" alt="The Neuer Aufsatz picker on Vorschlag, with the level and the target word count">
     Neuer Aufsatz picker on Vorschlag · Suggested, showing a prompt, its level and "Ziel … Wörter".
-    `-schreiben.debugOpen prompts`. Don't tap Vom Tutor.
+    `-schreiben.debugOpen hub` ▸ Neuer Aufsatz (`debugOpen prompts` adds a debug Close beside
+    Cancel). Don't tap Vom Tutor.
   </Shot>
   <Shot id="journal-03-essay" where="sim" alt="An essay in the editor: the prompt card, the word count against the target, the umlaut strip">
     The seeded essay open: prompt card at the top, word count "· Ziel …", umlaut strip above the
-    keyboard. `-schreiben.debugSeed 1 -schreiben.debugOpen essay`, tap into the text.
+    keyboard. Seeded essay (titles cleaned as for the timeline) opened from the hub's Zuletzt list
+    ▸ Mein Wochenende, tap into the text.
   </Shot>
 </Shots>
 
@@ -120,8 +124,9 @@ Look up a word while you write, from the ⋯ menu or by selecting it. It uses th
 dictionary, never the tutor, and can save the word to the room's writing deck.
 
 <Shot id="journal-07-lookup" where="sim" alt="Nachschlagen: Freundin found, with In den Deck to save it to the writing deck">
-  `-schreiben.debugSeed 1 -schreiben.debugOpen entry`, ⋯ ▸ Nachschlagen · Look up a word, type
-  "Freundin". Gefunden · Found and "In den Deck · Save to the writing deck" visible.
+  Seeded journal entry (titles cleaned, opened from the hub's Zuletzt list ▸ Montag nach dem
+  Kurs), ⋯ ▸ Nachschlagen · Look up a word, type "Freundin", return to drop the keyboard.
+  Gefunden · Found and "In den Deck · Save to the writing deck" visible.
 </Shot>
 
 ## Mit dem Coach teilen · Share with the coach
@@ -130,9 +135,9 @@ dictionary, never the tutor, and can save the word to the room's writing deck.
 
 Nothing in your journal reaches the coach until you tap Share. Then you choose, item by item.
 
-<Shot id="journal-08-share" where="sim" alt="Mit dem Coach teilen: Ausrutscher, Nachgeschlagen and Selbstbericht, each with toggles">
-  `-schreiben.debugSeed 1 -schreiben.debugOpen share` after one lookup (as above), so
-  Nachgeschlagen has a row. Scroll so the footer "What never travels" shows if it fits.
+<Shot id="journal-08-share" where="sim" alt="Mit dem Coach teilen: Ausrutscher, a looked-up word with its toggle under Nachgeschlagen, Selbstbericht, and what never travels">
+  Same entry after one lookup (as above): ⋯ ▸ Mit dem Coach teilen, so Nachgeschlagen has a row
+  and the footer "What never travels" shows. Ausrutscher stays empty until the entry is checked.
 </Shot>
 
 - **Ausrutscher · Slips**: the check's one-word fixes. **Nachgeschlagen · Looked up**: words you

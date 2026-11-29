@@ -11,12 +11,13 @@ write by hand; you can draw on iPad or iPhone.
     id="schreib-01-schreiben"
     where="sim"
     was="schreiben"
-    retake
-    alt="The Schreiben room: Heute schreiben, Neuer Eintrag, Neuer Aufsatz and the Zuletzt list"
+    alt="The Schreiben room: Weiterschreiben (today's page), Neuer Eintrag, Neuer Aufsatz and the Zuletzt list"
     caption="Schreiben: a journal and essays."
   >
     Schreiben hub with Zuletzt · Recent filled in (a journal entry and an essay).
-    `-schreiben.debugSeed 1 -schreiben.debugOpen hub`
+    `-schreiben.debugSeed 1 -schreiben.debugOpen hub` seeds rows titled "[debug] …": terminate the
+    app, strip the prefix in ZJOURNALENTRY.ZTITLE of `default.store`, relaunch with only
+    `-schreiben.debugOpen hub`. With today's page seeded the first row reads Weiterschreiben.
   </Shot>
   <Shot
     id="schreib-02-schreibblatt"
