@@ -189,7 +189,7 @@ struct OnboardingWizardView: View {
                             symbol: "arrow.down.circle.fill",
                             tint: hero.theme.accent,
                             title: "With the teacher download (~\(hero.approximateSizeLabel), once): ",
-                            detail: "AI-generated stories, and conversation practice with AI"
+                            detail: "AI-generated stories, and conversation practice with AI "
                                   + "coaching that explains what you got wrong."
                         )
                     }
@@ -197,7 +197,7 @@ struct OnboardingWizardView: View {
                         symbol: "photo.circle.fill",
                         tint: .secondary,
                         title: "Optional:",
-                        detail: "There is a secondary \"image generation\" model you can download later that enhances the app further with AI-generated pictures drawn for your flashcards cards and stories. A separate, smaller download "
+                        detail: "There is a secondary \"image generation\" model you can download later that enhances the app further with AI-generated pictures drawn for your flashcards and stories. A separate, smaller download "
                               + "you can add any time."
                     )
                 }
