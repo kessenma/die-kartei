@@ -51,7 +51,7 @@ their own sub-steps; take one sub-step per session.
 | 0.2 | Guardrails: icon check and accessibility in `check_android.sh` | S | 0.1 | 7113a7f |
 | 0.3 | Icon licences, two new names, app images | S | 0.1 | 0d77d99 |
 | 1.1 | Model download survives the screen lock | S | – | |
-| 1.2 | Card fronts don't show the gender | S | – | |
+| 1.2 | Card fronts don't show the gender | S | – | e0ed7e0 |
 | 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | |
 | 1.4 | The voice reports when it really finishes | S | – | |
 | 1.5 | Accessibility pass on every Android screen | S | 0.2 | |
@@ -153,6 +153,10 @@ their own sub-steps; take one sub-step per session.
   (`TutorViews.swift:284`).
 - **Reviews:** pass the review tracker into the session, so due words used in a chat count as
   reviews (`TutorViews.swift:299`).
+  - Found in the 1.2 session: iOS's tracker (`ConversationReviewTracker`,
+    `Services/SpacedReviewService.swift`) holds SwiftData `SavedCard`s, so Android has none yet.
+    Move its pending/match/credit logic into the core behind a closure that advances a card, then
+    back it on Android with `StudyStore`'s due words (and add the due words to the config).
 - **Correction English:** show it when the setting is on.
 - **Done when:** with Auto-play on, replies are read aloud; using a due word moves its due date;
   corrections show the English when the setting is on.
