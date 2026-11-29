@@ -8,11 +8,14 @@
 #   1. every file in DieKarteiCore/core_files.txt is still Foundation-only (core_sync.py --check),
 #      and reads settings through SharedDefaults.store (on Android the package's own
 #      UserDefaults.standard is a separate file the app never writes)
-#   2. DieKarteiCore cross-compiles for Android
-#   3. DieKarteiCore tests on the Mac: the sync golden contract (SyncRecordTests), the study-day
+#   2. every SF Symbol name in the core and the Android UI has a symbolset (android_symbols.py
+#      --check), and the Android icons carry words for TalkBack (android_a11y_lint.py; a warning
+#      until every screen is labelled, then an error: ANDROID_A11Y_STRICT=1 makes it one now)
+#   3. DieKarteiCore cross-compiles for Android
+#   4. DieKarteiCore tests on the Mac: the sync golden contract (SyncRecordTests), the study-day
 #      rules, the tutor session
-#   4. KarteiSyncCore tests (the merge engine)
-#   5. with --full: KarteiStore tests (records in SQLite, the study log)
+#   5. KarteiSyncCore tests (the merge engine)
+#   6. with --full: KarteiStore tests (records in SQLite, the study log)
 # The iOS side of the contract (SyncGoldenTests, StudyDayParityTests) runs with the iOS tests.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,6 +57,17 @@ shared_defaults() {  # no UserDefaults.standard in shared code but SharedDefault
   fi
 }
 step "shared settings go through SharedDefaults" shared_defaults
+step "every icon name has an Android symbolset" python3 scripts/android_symbols.py --check
+if [ "${ANDROID_A11Y_STRICT:-0}" = "1" ]; then
+  step "Android icons have words for TalkBack" python3 scripts/android_a11y_lint.py --strict
+else
+  a11y_warnings=$(python3 scripts/android_a11y_lint.py | grep -c '^warning:')
+  if [ "$a11y_warnings" -gt 0 ]; then
+    echo "  warn  $a11y_warnings Android icons have no words for TalkBack (python3 scripts/android_a11y_lint.py)"
+  else
+    echo "  ok    Android icons have words for TalkBack"
+  fi
+fi
 step "core builds for Android" swift build --package-path DieKarteiCore --swift-sdk "$SDK" --triple "$TRIPLE" --static-swift-stdlib
 step "core tests (golden contract, study days, tutor)" swift test --package-path DieKarteiCore
 step "sync engine tests" swift test --package-path KarteiSyncCore
