@@ -43,6 +43,19 @@ struct HoerenHubView: View {
             }
             .themedListRow()
 
+            Section {
+                NavigationLink {
+                    SongListView(modelManager: modelManager, mlxService: mlxService)
+                } label: {
+                    SongsEntryRow()
+                }
+            } header: {
+                Text("Lieder · Songs").themedSectionHeader()
+            } footer: {
+                Text("The songs you listen to anyway: their lyrics, the words you don't know yet, and each line's English.")
+            }
+            .themedListRow()
+
             if !recent.isEmpty {
                 Section {
                     ForEach(recent) { round in

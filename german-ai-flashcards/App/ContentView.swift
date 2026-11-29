@@ -86,6 +86,7 @@ struct ContentView: View {
     @State private var spieleDebug: SpieleDebugOpen?
     /// `-jobPrep.debugOpen hub|count|phrases|formulas|posting|collect|pdf|save`: the job-ad word count and Collect mode.
     @State private var jobVocabDebug: JobVocabDebugOpen?
+    @State private var songsDebug: SongDebugOpen?
     #endif
     @Environment(\.modelContext) private var modelContext
 
@@ -289,6 +290,18 @@ struct ContentView: View {
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Close") { jobVocabDebug = nil }
+                        }
+                    }
+            }
+            .environment(router)
+            .environment(settingsRouter)
+        }
+        .sheet(item: $songsDebug) { open in
+            NavigationStack {
+                SongDebugScreen(open: open, modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { songsDebug = nil }
                         }
                     }
             }
@@ -686,6 +699,12 @@ struct ContentView: View {
             if let raw = UserDefaults.standard.string(forKey: "jobPrep.debugOpen") {
                 jobVocabDebug = JobVocabDebugOpen(argument: raw)
                 print("[jobPrep] open \(raw): \(jobVocabDebug == nil ? "no such screen" : "ok")")
+            }
+            // `-songs.debugOpen list|song|collect|line|save|import`: a seeded song in the reader
+            // (docs/SONGS.md); the Lieder list sits inside the Hören room.
+            if let raw = UserDefaults.standard.string(forKey: "songs.debugOpen") {
+                songsDebug = SongDebugOpen(argument: raw)
+                print("[songs] open \(raw): \(songsDebug == nil ? "no such screen" : "ok")")
             }
             // `-spiele.debugOpen hangman|hangmanPlay|hangmanWin|hangmanLose`: the Spiele room.
             // The simulator can't drag or run a tutor, so every screen needs a way in that isn't

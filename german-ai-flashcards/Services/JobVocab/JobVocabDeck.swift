@@ -73,7 +73,7 @@ enum JobVocabKnown {
     /// Everything known, by `CardKind.matchKey`. Looked-up words win over deck cards, which win
     /// over the job-ad formulas (`JobAdGlossary`), which win over the Goethe lists: the nearer to
     /// this learner and these ads, the better the answer.
-    static func index(postings: [JobPosting], decks: [SavedDeck]) -> [String: Entry] {
+    static func index(postings: [JobPosting], decks: [SavedDeck], extraLookups: [GlossaryEntry] = []) -> [String: Entry] {
         var known: [String: Entry] = [:]
         for word in GoetheVocabService.orderedWords {
             guard let english = word.translation?.trimmingCharacters(in: .whitespaces), !english.isEmpty else { continue }
@@ -89,8 +89,8 @@ enum JobVocabKnown {
                 known[CardKind.matchKey(card.germanWord)] = Entry(german: german, english: card.englishTranslation, origin: .deck)
             }
         }
-        for posting in postings {
-            for entry in posting.lookups.reversed() where !entry.english.isEmpty {
+        for entries in postings.map(\.lookups) + [extraLookups] {
+            for entry in entries.reversed() where !entry.english.isEmpty {
                 known[CardKind.matchKey(entry.german)] = Entry(german: entry.german, english: entry.english, origin: .lookup)
             }
         }
@@ -270,7 +270,8 @@ enum JobVocabSaver {
     /// The rows that make a card, into `deck`. Returns how many were added (a word already in the
     /// deck is not added twice).
     @discardableResult
-    static func save(_ rows: [JobVocabRow], into deck: SavedDeck, feedsCoach: Bool, context: ModelContext) -> Int {
+    static func save(_ rows: [JobVocabRow], into deck: SavedDeck, feedsCoach: Bool, source: String = "job",
+                     context: ModelContext) -> Int {
         var added: [(german: String, english: String)] = []
         for row in rows where row.include && row.makesCard {
             let german = row.german.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -284,18 +285,18 @@ enum JobVocabSaver {
         if rows.contains(where: { $0.include && $0.example != nil }) { deck.includeExamples = true }
         try? context.save()
         if feedsCoach {
-            LearnerMemoryService.noteVocabEncounters(added, source: "job", in: context)
+            LearnerMemoryService.noteVocabEncounters(added, source: source, in: context)
         }
         return added.count
     }
 
-    /// A new deck for words gathered across ads. A job deck, so it sits under Job prep ▸ Job
-    /// decks and wears the briefcase in the Library.
-    static func makeDeck(named name: String, context: ModelContext) -> SavedDeck {
+    /// A new deck for words gathered across ads. A job deck by default, so it sits under Job
+    /// prep ▸ Job decks and wears the briefcase in the Library; the song reader makes song decks.
+    static func makeDeck(named name: String, generatorRaw: String = JobDeckStore.generatorRaw, context: ModelContext) -> SavedDeck {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let deck = SavedDeck(topic: trimmed.isEmpty ? "Job-Wortschatz" : String(trimmed.prefix(90)),
                              wordCount: 0, includeExamples: true, includeGender: true)
-        deck.generatorRaw = JobDeckStore.generatorRaw
+        deck.generatorRaw = generatorRaw
         context.insert(deck)
         return deck
     }

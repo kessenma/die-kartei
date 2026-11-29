@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "unreleased",
+      "highlights": [
+        {
+          "title": "Lieder · Songs",
+          "detail": "Read a song's lyrics line by line from a Spotify, YouTube or Apple Music link, with English under each line.",
+          "symbol": "music.note.list"
+        }
+      ]
+    },
+    {
       "version": "1.7",
       "date": "2026-11-08",
       "highlights": [

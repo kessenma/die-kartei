@@ -132,6 +132,7 @@ final class SavedDeck {
     var kindSymbol: String? {
         switch kind {
         case .job: "briefcase.fill"
+        case .song: "music.note"
         case .classNotes: "graduationcap.fill"
         case .document: "doc.plaintext"
         case .story: "book.pages"
