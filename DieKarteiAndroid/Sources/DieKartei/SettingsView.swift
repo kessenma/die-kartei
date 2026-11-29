@@ -166,9 +166,18 @@ struct SourcesView: View {
     var body: some View {
         List {
             Section("Goethe-Institut Word Lists") {
-                Text("The A1, A2 and B1 decks are built from the official word lists the Goethe-Institut publishes for its exams.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    Image("logo-goethe", bundle: .module)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .accessibilityHidden(true)
+                    Text("The A1, A2 and B1 decks are built from the official word lists the Goethe-Institut publishes for its exams.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 4)
                 Link("A1 · Start Deutsch 1", destination: URL(string: "https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortliste_02.pdf")!)
                 Link("A2 · Goethe-Zertifikat A2", destination: URL(string: "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf")!)
                 Link("B1 · Goethe-Zertifikat B1", destination: URL(string: "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_B1_Wortliste.pdf")!)
@@ -185,7 +194,36 @@ struct SourcesView: View {
                     .foregroundStyle(.secondary)
                 Link("Tatoeba", destination: URL(string: "https://tatoeba.org")!)
             }
+            Section("Icons") {
+                Text("The icons on Android come from Material Symbols (Apache 2.0), Phosphor (MIT), Lucide (ISC) and Tabler (MIT).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                NavigationLink { IconLicensesView() } label: {
+                    Text("Icon licences")
+                }
+            }
         }
         .navigationTitle("Sources & Credits")
+    }
+}
+
+/// Settings ▸ Sources & Credits ▸ Icon licences: the notices the icon sets' licences ask for
+/// (Resources/ICON_LICENSES.txt, written by scripts/android_symbols.py's sources).
+struct IconLicensesView: View {
+    @State var text = ""
+
+    var body: some View {
+        ScrollView {
+            Text(text)
+                .font(.system(size: 11, design: .monospaced))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .navigationTitle("Icon licences")
+        .onAppear {
+            if text.isEmpty, let url = Bundle.module.url(forResource: "ICON_LICENSES", withExtension: "txt") {
+                text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            }
+        }
     }
 }

@@ -47,7 +47,13 @@ struct TutorModelView: View {
     func row(_ model: MLXModel) -> some View {
         let onPhone = store.isOnDevice(model)
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            HStack(spacing: 12) {
+                Image(model.logoName, bundle: .module)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.displayName)
                         .foregroundStyle(Color.primary)

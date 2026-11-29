@@ -462,3 +462,5 @@ triangle,1,WhatsNew(1),,change_history,Rounded,exact,,,
 tshirt,1,Conversation(1),,apparel,Rounded,exact,,,
 video.fill,1,Conversation(1),,videocam,Rounded FILL1,exact,,,
 wineglass.fill,1,Conversation(1),,wine_bar,Rounded FILL1,exact,,,
+plus.square.on.square,1,JobPrep(1),,library_add,Rounded,exact,,,added after the inventory (JobVocabSaveSheet)
+square.and.arrow.down.on.square,1,JobPrep(1),,place_item,Rounded,close,,,added after the inventory (JobPostingBulkImport)
