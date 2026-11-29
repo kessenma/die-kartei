@@ -181,7 +181,7 @@ screen converted once is fixed on both apps.
   (`CEFRLevelChip`), `WordClassBadge` (`WordClass`), `StammtischBar` (`ConversationEngine`),
   `MeasurementsView` (`WeakSpotHistory`), and the Hören / Schreiben / Zeichnen home tiles.
 - Almost all of these are leaf pieces (sheets, rows, keyboards, chips), not whole screens. The
-  hubs and game screens are among the 183 that use SwiftData. So the route is bottom-up: share
+  hubs and game screens are among the other 183, mostly because of SwiftData. So the route is bottom-up: share
   the pieces first, and the screens follow as their data moves onto the store protocols.
 
 **Four splits that unlock the most files:**
