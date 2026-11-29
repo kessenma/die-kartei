@@ -14,6 +14,7 @@ illustration style.
 | `components/illustrations/` | One Bauhaus picture per page, in the app's gender colours (`shared.tsx`) |
 | `components/mdx.tsx` | Components available in MDX without imports (Callout, Steps, Cards, the illustrations) |
 | `components/shot.tsx` | `<Shot>` / `<Shots>`: screenshot slots, a placeholder until the image exists |
+| `lib/tags.ts` | Tag ids, labels and rules; `scripts/tags.mjs` (`npm run tags`) checks the pages |
 | `scripts/shots.mjs` | `npm run shots`: every slot and whether its image is in (`-- --md` writes `SHOTS.md`) |
 | `app/global.css` | Theme: the app icon's blue, Geist, DM Serif headings |
 | `lib/shared.ts` | Site name, URL, GitHub repo for "Edit on GitHub" |
@@ -78,6 +79,25 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
 - **Builder pages** (Android, roadmap) get a Bauhaus illustration from `components/illustrations/`
   in the gender colours, without a caption. Prefix CSS classes `dk-<page>-` and keep the
   reduced-motion off switch.
+- **Tags** (`lib/tags.ts`, `components/tags.tsx`): every `##` section of a feature page (`features/**`,
+  `start.mdx`) gets `<Tags of="…" />` on the line after the heading, blank line between. The page
+  header and the Finden page (`finden.mdx`, `<TagFinder />`) are built from them. `npm run tags`
+  checks them (`-- --list` prints all).
+  - **Needs:** one of `no-ai`, `apple-ai` (Apple Intelligence or a German tutor), `tutor` (a
+    German tutor only): the least the section needs to work. `pictures` when it needs a picture
+    source (picture model, your Mac, OpenRouter): alone, or with `apple-ai`/`tutor`, never with
+    `no-ai`. A section that's mostly no-AI with one optional AI extra stays `no-ai` (say the extra
+    in the text).
+  - **Skill, any:** `lesen hoeren sprechen schreiben wortschatz grammatik`.
+  - **Level:** the fixed levels of built-in content (`a1 a2 b1`), or `your-level` when it's made at
+    the level you set. No level tag when it isn't tied to one (tools, settings, your own material).
+  - **Device:** only when not on iPhone, iPad and Mac (`ipad` alone = iPad only; `iphone ipad` = not
+    on Mac). `pencil` when it's made for Apple Pencil.
+  - **Other:** `own` (works on material you bring: PDF, photo, link, job ad, résumé), `leaves`
+    (sends something to a service other than your own iCloud, e.g. OpenRouter, fetching a link;
+    also when that's one of several options),
+    `wip` (not finished; say so in the text too).
+  - Verify each tag in code, like any other claim.
 - **Voice**: short and humble. No hype, no dates on plans, no "beta" or "free for now".
 - **Say what each feature needs**, plainly: nothing, Apple Intelligence or any model, the German
   tutor (MLX download), a picture model or your own OpenRouter account, an iPad and Pencil.

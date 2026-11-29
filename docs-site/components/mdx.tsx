@@ -9,6 +9,8 @@ import { RoadmapIllustration } from './illustrations/RoadmapIllustration';
 import { SyncIllustration } from './illustrations/SyncIllustration';
 import { Annotated, Screen, Screens } from './screens';
 import { Shot, Shots } from './shot';
+import { Tags } from './tags';
+import { TagFinder } from './tag-finder';
 
 /**
  * Components available in every MDX page without importing, including the illustrations and the
@@ -32,6 +34,8 @@ export function getMDXComponents(components?: MDXComponents) {
     Screens,
     Shot,
     Shots,
+    Tags,
+    TagFinder,
     ...components,
   } satisfies MDXComponents;
 }
