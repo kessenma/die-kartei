@@ -27,11 +27,12 @@ write by hand; you can draw on iPad or iPhone.
     caption="Schreibblatt: write your words out by hand."
   >
     Schreibblatt hub with a begun sheet under Deine Blätter and a sheet with deck chips.
-    `-schreibblatt.debugSeed 1 -schreibblatt.debugOpen hub` on the iPad Pro 11-inch sim gives the
-    begun Probeblatt (seeded, no decks, and seeded again on every launch with the flag). For the
-    chips, make a sheet from two decks (Neues Blatt ▸ Decks pill ▸ a few words from Goethe A1 and
-    A2 ▸ Weiter ▸ Schreiben), then relaunch with `-schreibblatt.debugOpen hub` and *without*
-    `-screenshots.debugFill 1`: each fill re-creates the demo decks, which orphans the sheet's decks.
+    Full screen through real navigation, not `-schreibblatt.debugOpen hub` (that floats the hub in
+    a small form sheet over Home on iPad). Launch with `-screenshots.debugFill 1
+    -schreibblatt.debugSeed 1` (the begun Probeblatt), Home ▸ All Activities ▸ Schreibblatt ▸
+    Neues Blatt ▸ deck filter: Goethe A1 and A2 ▸ tick about 12 words ▸ Weiter ▸ Schreiben. Then
+    relaunch with no arguments and go Home ▸ All Activities ▸ Schreibblatt: each fill re-creates
+    the demo decks, which orphans the sheet's deck chips.
   </Shot>
   <Shot
     id="schreib-03-zeichnen"
