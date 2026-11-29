@@ -47,9 +47,9 @@ their own sub-steps; take one sub-step per session.
 
 | Task | Title | Effort | Needs | Done |
 | --- | --- | --- | --- | --- |
-| 0.1 | Merge main | S | – | |
-| 0.2 | Guardrails: icon check and accessibility in `check_android.sh` | S | 0.1 | |
-| 0.3 | Icon licences, two new names, app images | S | 0.1 | |
+| 0.1 | Merge main | S | – | eaeec1b, 2f7047c |
+| 0.2 | Guardrails: icon check and accessibility in `check_android.sh` | S | 0.1 | 7113a7f |
+| 0.3 | Icon licences, two new names, app images | S | 0.1 | 0d77d99 |
 | 1.1 | Model download survives the screen lock | S | – | |
 | 1.2 | Card fronts don't show the gender | S | – | |
 | 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | |
@@ -101,6 +101,7 @@ their own sub-steps; take one sub-step per session.
 ### 0.1 Merge main
 - Merge `origin/main` into `android-port`; main has 3 Schreibblatt commits.
 - Run `python3 scripts/core_sync.py --prune` to see whether the portable set changed.
+  (Done: `ClozeSession`, `GermanBasicWords` and `GermanStem` joined; 119 core files.)
 - **Done when:** all gates pass and the app runs on the phone.
 
 ### 0.2 Guardrails
@@ -108,6 +109,10 @@ their own sub-steps; take one sub-step per session.
 - Add an accessibility lint to the same script: fail on an `Image(systemName:)` in
   `DieKarteiAndroid/Sources/DieKartei` that is neither decorative (`.accessibilityHidden(true)`)
   nor inside a labelled control. Start it as a warning, and make it an error after 1.5.
+  (Done: `scripts/android_a11y_lint.py`; `ANDROID_A11Y_STRICT=1` or `--strict` makes it an error.
+  It found 15 icons, the list for 1.5. `Label(_, systemImage:)` isn't linted, but TalkBack reads
+  its symbol name too, e.g. "tray.and.arrow.down" next to Import deck in Library: 1.5 should
+  cover Labels.)
 - **Done when:** both run in pre-push, and a deliberately broken icon name fails the check.
 - Detail: `icons` §6, audit v2 "Icons" items 3 and 1.
 
@@ -119,7 +124,7 @@ their own sub-steps; take one sub-step per session.
 - **App images:** copy into the Android `Module.xcassets`:
   - the model and source logos (`logo-*`, `github-mark`);
   - `figur-still`;
-  - the 37 `pyramid-icon-*` imagesets.
+  - the `pyramid-icon-*` imagesets (34 in the iOS catalog, not 37).
 - **Done when:** the licences screen shows the notices, `--check` passes, and a logo renders in
   Settings ▸ Tutor Model.
 - Detail: audit v2 "Icons" items 2, 4 and 6.
