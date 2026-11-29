@@ -6,6 +6,7 @@ Models/ChatPrefs.swift
 Models/ChatRole.swift
 Models/ChatSetup.swift
 Models/CloudImageModel.swift
+Models/ClozeSession.swift
 Models/ConversationConfig.swift
 Models/ConversationListFilter.swift
 Models/ConversationSummary.swift
@@ -72,6 +73,8 @@ Services/Hoeren/HoerenNumberAnswer.swift
 Services/Hoeren/HoerenNumberGenerator.swift
 Services/JobPostingScripts.swift
 Services/JobReadingScripts.swift
+Services/JobVocab/GermanBasicWords.swift
+Services/JobVocab/GermanStem.swift
 Services/PastTenseVerbService.swift
 Services/PhraseGapPlanner.swift
 Services/Resume/ResumePrompts.swift
