@@ -54,16 +54,17 @@ Neues Blatt starts with every word on the device, from every deck. Tick the ones
 
 <Tags of="no-ai schreiben wortschatz" />
 
-Then choose how the sheet is made, and Blatt erstellen.
+Then choose how the sheet is made, and Blatt erstellen (on iPad: Schreiben).
 
 <Shots>
   <Shot id="blatt-03-setup" where="sim-ipad" alt="The setup: Wiederholungen, Englisch vorgedruckt, Heftlinien, Aufteilen and Format">
     From Wörter wählen (about 12 words ticked) ▸ Weiter. Wiederholungen, Englisch vorgedruckt,
     Heftlinien, Aufteilen · In parts and Format all visible.
   </Shot>
-  <Shot id="blatt-04-formats" where="sim-ipad" alt="The format picker: Hochformat, Querformat, Endlos and Einzeln, each drawn from the real layout">
-    From the setup, tap Format. All four pictures visible, with the Endlos/Einzeln "Written on the
-    iPad only" line.
+  <Shot id="blatt-04-formats" where="sim-ipad" alt="The format picker on Endlos: Hochformat, Querformat, Endlos and Einzeln, the endless layouts each drawn from the real layout, and the iPad-only line">
+    From the setup, scroll to Format and tap Endlos. The picker draws one preview at a time, so
+    Endlos shows the most: its layouts (Liste, 2/3/4 nebeneinander, Eine Reihe) as small pictures,
+    the preview, and the "Written on the iPad only" line.
   </Shot>
 </Shots>
 
@@ -81,10 +82,11 @@ Then choose how the sheet is made, and Blatt erstellen.
 Turn on Handballen-Schutz · Wrist guard (the hand on the dock) so only the Pencil writes. The
 dock and the pill then move you on, so you never need a finger to scroll.
 
-<Shot id="blatt-05-nudge" where="sim-ipad" alt="A sheet with the dock and the Tabelle 1 geschafft · Weiter pill">
-  `-schreibblatt.debugSeed 1 -schreibblatt.debugOpen blatt`. Wanted: the "Tabelle 1 geschafft ·
-  Weiter" pill over a written table (the seed may not fill every row; verify, else fill the rest
-  with the Pencil on a device and retake as ipad-pencil).
+<Shot id="blatt-05-nudge" where="ipad-pencil" alt="A sheet with the dock and the Tabelle 1 geschafft · Weiter pill">
+  The "Tabelle 1 geschafft · Weiter" pill over a table written by hand. Checked on the sim:
+  `-schreibblatt.debugSeed 1 -schreibblatt.debugOpen blatt` does fill every row of table 1 and the
+  pill shows, but the seeded ink is wavy lines, not words. On a device: open a sheet, write the
+  German in every row of table 1 with the Pencil (Spickzettel open), and the pill comes up.
 </Shot>
 
 - Once every row of a table is written, a pill offers the next: "Tabelle 3 geschafft · Weiter".

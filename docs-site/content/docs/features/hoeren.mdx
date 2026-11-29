@@ -11,12 +11,11 @@ need no AI model.
   id="hoeren-01-hub"
   where="sim"
   was="hoeren"
-  retake
   alt="The Hören hub: Zahlen-Diktat, Diktat and Worum geht's?, recent rounds, and Statistik"
   marks={[
-    { title: 'Three exercises', text: "Zahlen-Diktat, Diktat and Worum geht's?." },
-    { title: 'Zuletzt · Recent', text: 'Your last rounds and their scores.' },
-    { title: 'Statistik', text: 'What you hear well, and what keeps catching you.' },
+    { title: 'Three exercises', text: "Zahlen-Diktat, Diktat and Worum geht's?.", x: 22, y: 278 },
+    { title: 'Zuletzt · Recent', text: 'Your last rounds and their scores.', x: 185, y: 610 },
+    { title: 'Statistik', text: 'What you hear well, and what keeps catching you.', x: 22, y: 820 },
   ]}
 >
   Hören hub with the Zuletzt · Recent rows and the Statistik row. `-hoeren.debugSeed 1 -hoeren.debugOpen hub`.
@@ -30,8 +29,8 @@ You hear a number and type the digits. Pick the kinds (numbers to 100, hundreds 
 prices, clock times, dates, years, phone numbers), the level, and whether the number comes alone
 or in a sentence.
 
-<Shot id="hoeren-02-zahlen" where="sim" alt="A Zahlen-Diktat answer marked Nicht ganz: 42 typed for 24">
-  A wrong answer with its feedback ("You typed 42" for 24), or the round summary with "Was dich erwischt hat". `-hoeren.debugOpen zahlen`, Start, type 42 for 24.
+<Shot id="hoeren-02-zahlen" where="sim" alt="A Zahlen-Diktat answer marked Nicht ganz: 1984 typed for the year 2005, spelled zweitausendfünf">
+  A wrong answer with its feedback ("You typed …" struck through, the right number and how it's spelled). `-hoeren.debugOpen zahlen`, Start, type a wrong number, Prüfen. The kind is random (the shot got a year).
 </Shot>
 
 - **Single pass** plays once, as in the DLI test. A replay is allowed, and counted. **Study
@@ -49,14 +48,14 @@ your [Deutschkurs](/features/deutschkurs/).
 <Shot
   id="hoeren-03-diktat"
   where="sim"
-  alt="A checked Diktat sentence with an ending slip, an umlaut slip and a capital letter marked in colour"
+  alt="A checked Diktat sentence, 9 of 10 words: den typed for dem, marked as an ending slip with the legend under it"
   marks={[
-    { title: 'Ending only', text: 'You heard the word; the ending carries the grammar.' },
+    { title: 'Ending only', text: 'You heard the word; the ending carries the grammar.', x: 22, y: 441 },
     { title: 'Umlaut or ß', text: 'schon and schön are different words.' },
     { title: 'Capital letter', text: 'Counted as heard.' },
   ]}
 >
-  A checked sentence with an ending slip, an umlaut slip and a capital slip, and the legend under it. `-hoeren.debugOpen diktat`, Start, type with slips ("den Mann" for "dem Mann"), Prüfen.
+  A checked sentence with an ending slip and the legend under it (an umlaut or capital slip would add its own legend row). `-hoeren.debugOpen diktat`; the sentence is random, so the capture limited the sources to Goethe-Beispielsätze (11 sentences at B1), learned them by checking "x", then typed a known one with "den" for "dem".
 </Shot>
 
 - A missed word can go to the Hören deck.
@@ -72,10 +71,10 @@ Teilweise or Nein.
 
 <Shots>
   <Shot id="hoeren-04-predict" where="sim" alt="Erst raten: the words you expect to hear in a story">
-    The Erst raten card with two or three guessed words. `-hoeren.debugSeed 1 -hoeren.debugOpen story`, first screen. Crop or avoid the "[debug]" story title.
+    The Erst raten card with two or three guessed words. `-hoeren.debugSeed 1` seeds the story as "[debug] Der verpasste Zug" and the card prints that title: with the app terminated, rename it in the sim store (`update ZSTUDYSTORY set ZTITLE='Der verpasste Zug'` in `default.store`), then open it via Hören hub ▸ Worum geht's? (not `-hoeren.debugOpen story`, which looks for the "[debug]" title).
   </Shot>
   <Shot id="hoeren-05-gist" where="sim" alt="Vergleichen: your summary beside the story's key points, each ticked Ja, Teilweise or Nein">
-    The compare card: your summary, the guesses that came up, key points ticked. Same args; Überspringen, Fertig gehört, type a summary, Vergleichen. Keep the "Ask the tutor (debug)" button out of frame.
+    The compare card: your summary, the guesses that came up, key points ticked. Same story as above; Los, hören, Fertig gehört, type a summary, Vergleichen, tick each point, then scroll down a little so the "Ask the tutor (debug)" button is below the frame.
   </Shot>
 </Shots>
 

@@ -13,10 +13,10 @@ most of it down.
   was="home-progress"
   alt="Home, For You: the Fortschritt card with Level 14, the daily goal ring, Deine Pyramide 75% built, and Your Streak"
   marks={[
-    { title: 'Level', text: 'Your level and rank, in German and English, and the XP earned today.' },
-    { title: 'Tagesziel · Daily Goal', text: 'Minutes studied today against your goal. Any activity counts.' },
-    { title: 'Deine Pyramide', text: 'How much of your Lernpyramide is built. Tap to open it.' },
-    { title: 'Your Streak', text: 'Days in a row with some practice.' },
+    { title: 'Level', text: 'Your level and rank, in German and English, and the XP earned today.', x: 18, y: 457 },
+    { title: 'Tagesziel · Daily Goal', text: 'Minutes studied today against your goal. Any activity counts.', x: 18, y: 533 },
+    { title: 'Deine Pyramide', text: 'How much of your Lernpyramide is built. Tap to open it.', x: 18, y: 607 },
+    { title: 'Your Streak', text: 'Days in a row with some practice.', x: 150, y: 681 },
   ]}
 >
   Home ▸ For You with the demo data, top of the list. `-screenshots.debugFill 1 -onboarding.debugTier apple`.
@@ -33,11 +33,11 @@ Tap the level card for the **Fortschritt** screen: your XP, the badges, and the 
 and your journey.
 
 <Shots>
-  <Shot id="fortschritt-02-fortschritt" where="sim" alt="Fortschritt: Dein Level with the XP bar, the Abzeichen badge grid, and Der Weg with Lernpyramide and Gespräche">
-    Fortschritt screen: XP bar, badges (some earned in colour, some grey), Der Weg rows. Base fill, tap the Level row on Home.
+  <Shot id="fortschritt-02-fortschritt" where="sim" alt="Fortschritt: Dein Level with the XP bar, and the Abzeichen badge grid, earned in colour and the rest grey">
+    Fortschritt screen, top: XP bar, badges (some earned in colour, some grey). Der Weg (Lernpyramide, Gespräche, Dein Weg) is below the 16 badges and doesn't fit in the same shot. Base fill, tap the Level row on Home.
   </Shot>
-  <Shot id="fortschritt-03-pyramide" where="sim" alt="Lernpyramide: the 3D stack of six layers, percent built, and the list of layers">
-    Lernpyramide with the 3D stack, "% gebaut · built" and the Ebenen list. From fortschritt-02 tap Lernpyramide. If the 3D doesn't render in the simulator, take it on a device.
+  <Shot id="fortschritt-03-pyramide" where="sim" alt="Lernpyramide: the 3D stack of six layers and how much of it is built">
+    Lernpyramide, top: the 3D stack (it renders in the simulator) and "% gebaut · built". The Ebenen list is further down, below Wo du stehst. From fortschritt-02 tap Lernpyramide.
   </Shot>
 </Shots>
 
@@ -64,8 +64,8 @@ slip-ups, with links to the drills that help.
 
 Where you started, what you've done since, and the words you forgot once and won back.
 
-<Shot id="fortschritt-05-dein-weg" where="sim" alt="Dein Weg: the Figur on the path, Damals & heute, and the milestones by month">
-  Dein Weg with the header, Damals & heute and a few milestones. From fortschritt-02 tap Dein Weg. Check that the 3D Figur renders.
+<Shot id="fortschritt-05-dein-weg" where="sim" alt="Dein Weg: the Figur on the path, a Weißt du es noch? question, and Damals & heute">
+  Dein Weg, top: the Figur header (it renders in the simulator), Weißt du es noch? and Damals & heute. The milestones by month are further down. From fortschritt-02 swipe up and tap Dein Weg.
 </Shot>
 
 - **Weißt du es noch? · Still know it?** now and then asks one question about something you mastered months ago.
@@ -93,8 +93,8 @@ Tap a day to see what you did.
 Further down For You: this week against last week, a note on your month, and **Up Next**, one
 thing to do now picked from what's due, what's shaky and your streak.
 
-<Shot id="fortschritt-08-up-next" where="sim" alt="This Week tiles with changes from last week, Monatsbericht, and Up Next with a picked task and Also good right now">
-  Home ▸ For You scrolled to the bottom: This Week tiles, Monatsbericht, Up Next with "Also good right now". Base fill, swipe up twice.
+<Shot id="fortschritt-08-up-next" where="sim" alt="This Week tiles with changes from last week, the Weekly recap row, and Up Next with a picked task">
+  Home ▸ For You scrolled so the This Week tiles sit just under the nav bar, down to the Up Next hero ("Also good right now" is just below). Base fill, swipe up twice, then back down a little. The Monatsbericht card doesn't appear in the current build (`MonthlyNoteSection` hangs its `.task` on a Group that is empty until the task runs, so it never loads); retake once that's fixed.
 </Shot>
 
 - **This Week**: active days, cards reviewed, grammar drills and words retained. **Weekly recap** opens one chat with your shakiest grammar and recent words (it needs a [model](/modelle/)).
@@ -108,8 +108,8 @@ thing to do now picked from what's due, what's shaky and your streak.
 When one grammar point keeps slipping, start a ten-day plan from Coach's Notes. Each day is one
 short task in Up Next. Day 10 is a re-check, and past plans keep their before and after scores.
 
-<Shot id="fortschritt-09-foerderplan" where="sim" alt="Förderplan: ten day circles, today's task, and past plans">
-  Förderplan with a few days done and today's task. Base fill plus `-today.debugFoerderplan akkusativ`, then tap "Tag 1" in Up Next.
+<Shot id="fortschritt-09-foerderplan" where="sim" alt="Förderplan for Akkusativ: what the ten days hold, the ten day circles, and today's task">
+  Förderplan on day 1 with today's task (no launch argument seeds finished days or past plans). Base fill plus `-today.debugFoerderplan akkusativ`, then tap the "Förderplan · Akkusativ, Tag 1 von 10" card in Up Next.
 </Shot>
 
 ## Weniger davon · Turning it down
@@ -119,8 +119,8 @@ short task in Up Next. Day 10 is a re-check, and past plans keep their before an
 Settings ▸ Gamification has the switches. Turning Gamification off hides the level card, goal,
 badges and pyramid; your progress keeps counting underneath.
 
-<Shot id="fortschritt-10-gamification-settings" where="sim" alt="Gamification settings: the main switch, Daily goal, Celebrations, Badges, Learning pyramid, Weißt du es noch? and Your checks">
-  Settings ▸ Gamification with everything on and the daily goal at 10 min.
+<Shot id="fortschritt-10-gamification-settings" where="sim" alt="Gamification settings: the main switch, Daily goal, Celebrations, Badges, Learning pyramid and Weißt du es noch?">
+  Settings ▸ Gamification, top, with everything on and the daily goal at 10 min (Einstufung · Placement ▸ Your checks is just below).
 </Shot>
 
 - **Celebrations** off keeps the numbers and badges and drops the confetti.

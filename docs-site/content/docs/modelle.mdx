@@ -34,15 +34,14 @@ Intelligence.
 <Shot
   id="modell-02-model-settings"
   where="sim"
-  alt="Model & Downloads: This device with RAM, the Gemma 4 E4B German Tutor card with a one-time download, Other sizes, and Built in to iOS"
+  alt="Model & Downloads: the Gemma 4 E4B German Tutor card with a one-time download, Other sizes, and Built in to iOS"
   marks={[
-    { title: 'This device', text: 'Its memory, what the system lets the app use, and Memory Saver.' },
-    { title: 'Your German tutor', text: 'The best tutor for this device. Tap the card to download it.' },
-    { title: 'Other sizes', text: 'The smaller tutors. One marked May struggle needs more memory than this device gives an app.' },
-    { title: 'Built in to iOS', text: "Apple Intelligence. Nothing to download, but weaker at German than the tutors." },
+    { title: 'Your German tutor', text: 'The best tutor for this device. Tap the card to download it.', x: 22, y: 150 },
+    { title: 'Other sizes', text: 'The smaller tutors. One marked May struggle needs more memory than this device gives an app.', x: 22, y: 314 },
+    { title: 'Built in to iOS', text: "Apple Intelligence. Nothing to download, but weaker at German than the tutors.", x: 22, y: 754 },
   ]}
 >
-  Not-downloaded state, Other sizes expanded. `-settings.debugOpenModel 1 -onboarding.debugTier apple`.
+  Not-downloaded state, Other sizes expanded, scrolled so the tutor card, Other sizes and Built in to iOS are in view (This device sits above). `-settings.debugOpenModel 1 -onboarding.debugTier apple`, tap Other sizes.
 </Shot>
 
 | Tutor | Download | Device memory | Grammar test |
@@ -74,8 +73,8 @@ explains the numbers.
 
 Pictures for cards and stories are optional. Choose where they're drawn under **Image generation**.
 
-<Shot id="modell-05-pictures-on-device" where="sim" alt="Image generation set to On this iPhone: the BK-SDM Tiny model with Download, Picture quality, and Watch pictures being drawn">
-  Model & Downloads scrolled to Image generation, "On this iPhone" selected, not downloaded. `-settings.debugOpenModel 1`, swipe up.
+<Shot id="modell-05-pictures-on-device" where="sim" alt="Image generation set to On this iPhone: the BK-SDM Tiny model with its Download button, and Storage below">
+  Model & Downloads scrolled to Image generation, "On this iPhone" selected, not downloaded (Picture quality and Watch pictures being drawn only appear once the model is downloaded). `-settings.debugOpenModel 1`, swipe up.
 </Shot>
 
 - **On this iPhone, iPad or Mac:** BK-SDM Tiny (about 1 GB) or Stable Diffusion 2.1 (1.2 GB). About a minute or two a picture. Nothing is sent anywhere.
@@ -84,14 +83,14 @@ Pictures for cards and stories are optional. Choose where they're drawn under **
 
 <Shots>
   <Shot id="modell-06-cloud-consent" where="sim" alt="Draw pictures in the cloud? What's sent, Where it goes, Who pays, with Use cloud pictures and Not now">
-    The consent sheet on first switching to Cloud. Tap "Cloud" in Image generation on a fresh install. Tap Not now after.
+    The consent sheet on first switching to Cloud. Tap "Cloud" in Image generation on a fresh install (`idb ui tap … --duration 0.25`; a plain tap doesn't switch the segment). Tap Not now after.
   </Shot>
   <Shot id="modell-07-cloud-pictures" where="sim" alt="Image generation set to Cloud: the picture model picker, Sign in with OpenRouter and Paste a key instead">
     Cloud selected, not connected: picker (Muse Image ~1¢ / Nano Banana ~4¢), Sign in, Paste a key. `-openrouter.debugOpen 1 -pictures.debugSource cloud`, swipe up. Don't sign in.
   </Shot>
 </Shots>
 
-- What's sent: the English meaning of each card you illustrate, and the scene descriptions for a story's pictures. Your decks, chats and progress stay on your device.
+- What's sent: the English meaning of each card you illustrate, the scene descriptions for a story's pictures, and a story's first picture so the later ones match. Your decks, chats and progress stay on your device.
 - **Sign in with OpenRouter**, or **Paste a key instead**. The key is kept in your Keychain and reaches your other devices through iCloud Keychain.
 
 ## Speicher · Memory

@@ -11,14 +11,14 @@ Settings window (see [Mac](/mac/)).
   where="sim"
   alt="The Settings tab: Account, App, Learning, Model and About groups, with a short status at the end of some rows"
   marks={[
-    { title: 'Account', text: 'iCloud Sync, with On, Off or Not signed in.' },
-    { title: 'App', text: 'Appearance, Reminders, Voice, the keyboard and Gamification.' },
-    { title: 'Learning', text: 'Your Level, then Flashcards, Conversation and Stories, which start from it.' },
+    { title: 'Account', text: 'iCloud Sync, with On, Off or Not signed in.', x: 125, y: 190 },
+    { title: 'App', text: 'Appearance, Reminders, Voice, the keyboard and Gamification.', x: 85, y: 300 },
+    { title: 'Learning', text: 'Your Level, then Flashcards, Conversation and Stories, which start from it.', x: 125, y: 618 },
     { title: 'Model', text: 'Model & Downloads and Speicher · Memory. A badge shows while a model downloads.' },
     { title: 'About', text: "What's New, Sources & Credits, Send Feedback, Rate on the App Store." },
   ]}
 >
-  Settings tab with the demo data. Scroll or crop so the Developer section at the bottom isn't in the shot.
+  Settings tab with the demo data, top of the list (Account, App, Learning). Model and About sit below with the Developer section right after them, so they stay out of the shot; no crop.
 </Shot>
 
 ## Aussehen · Appearance
@@ -36,7 +36,7 @@ Four themes change the backgrounds, cards and type across the whole app. Nothing
   <Shot id="settings-04-theme-notebook" where="sim" alt="Home in the Notebook theme: ruled paper and hand-drawn lines">
     Home ▸ For You with base fill plus `-app.theme kritzel`.
   </Shot>
-  <Shot id="settings-05-theme-bauhaus" where="sim" alt="Home in the Bauhaus theme: geometric shapes and primary colours">
+  <Shot id="settings-05-theme-bauhaus" where="sim" alt="Home in the Bauhaus theme: geometric capitals and heavy outlines">
     Home ▸ For You with base fill plus `-app.theme grundform`.
   </Shot>
 </Shots>
@@ -47,7 +47,7 @@ Four themes change the backgrounds, cards and type across the whole app. Nothing
 
 <Shots>
   <Shot id="settings-06-reminders" where="sim" alt="Practice Reminders on, with Remind me if I haven't practiced in 1 day, 3 days, 1 week, 2 weeks, 1 month">
-    Settings ▸ Reminders, turned on, Allow tapped on the notification alert, two checkpoints on. If the alert can't be tapped in the simulator, take it on a device.
+    Settings ▸ Reminders, turned on (the switch needs `idb ui tap … --duration 0.1`), notifications allowed (the alert can be tapped in the simulator), default checkpoints 3 days, 1 week and 1 month on.
   </Shot>
   <Shot id="settings-07-voice" where="sim" alt="Voice: German Voice picker, Preview Voice, how to download natural German voices, and Dialogue Voices">
     Settings ▸ Voice: Pronunciation section and Dialogue Voices. The simulator has no premium voices, so the "No natural German voices" note shows.
@@ -101,8 +101,8 @@ The **Sync report** shows what's still waiting to go to iCloud and why, for when
 
 ## Neu · What's New, and feedback
 
-<Shot id="settings-10-whats-new" where="sim" alt="Neu · What's New: the current version's changes and Früher · Earlier versions">
-  The What's New sheet. `-whatsNew.debugForce 1`.
+<Shot id="settings-10-whats-new" where="sim" alt="Neu · What's New: the current version's changes, each with a German and English title">
+  The What's New sheet, top (Früher · Earlier versions is at the far end of the list). `-whatsNew.debugForce 1`.
 </Shot>
 
 - **What's New** opens by itself after an update, and lives under Settings ▸ About with earlier versions.

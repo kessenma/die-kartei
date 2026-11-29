@@ -70,11 +70,16 @@ with a [job ad](/features/beruf/).
 - Words from the handout's vocab list are answered with no model. Double-tapping any other word
   needs the German tutor.
 - **Translate the whole text** puts German and English sentence by sentence, side by side on an
-  iPad. Translating needs a model on your device (Apple Intelligence or a downloaded tutor);
-  reading a saved translation doesn't.
+  iPad. Translating needs a German tutor downloaded on your device (Apple Intelligence doesn't do
+  it); reading a saved translation doesn't.
 
-<Shot id="kurs-06-translation" where="sim-ipad" alt="The translation reader on Beide: German beside English, sentence by sentence">
-  The translation reader on Beide, German beside English. `-classNotes.debugOpen translation` (the opening is seeded in English, so frame the top). Keep the vocab deck's name out of frame.
+<Shot id="kurs-06-translation" where="phone-tutor" frame="ipad" alt="The translation reader on Beide: German beside English, sentence by sentence">
+  The translation reader on Beide, German beside English, on an iPad with a tutor downloaded:
+  open a handout ▸ Translate the whole text ▸ Translate N sentences, then Beide. Not from the sim:
+  `-classNotes.debugOpen translation` opens it in a narrow sheet (German over English, not beside),
+  and its seeded English is spread over the German by `HandoutTranslation.align`, so from the
+  second pair on each German sentence sits over the next one's English. Translating is MLX only.
+  Keep the vocab deck's name out of frame.
 </Shot>
 
 Homework from a lesson PDF has its own page: [Übungen](/features/deutschkurs/uebungen/).

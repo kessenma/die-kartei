@@ -19,9 +19,9 @@ prepositions, matching and the check work with no download and no signal.
   where="sim"
   alt="Willkommen: Your German teacher lives on this iPhone, with what works right now, what the teacher download adds, and optional pictures"
   marks={[
-    { title: 'Works right now', text: 'The built-in grammar games and the placement check. No download, no signal needed.' },
-    { title: 'With the teacher download', text: 'Stories, and conversation practice that explains what you got wrong. One download, about 5 GB.' },
-    { title: 'Optional', text: 'A picture model for your cards and stories, a separate smaller download you can add later.' },
+    { title: 'Works right now', text: 'The built-in grammar games and the placement check. No download, no signal needed.', x: 22, y: 406 },
+    { title: 'With the teacher download', text: 'Stories, and conversation practice that explains what you got wrong. One download, about 5 GB.', x: 22, y: 496 },
+    { title: 'Optional', text: 'A picture model for your cards and stories, a separate smaller download you can add later.', x: 22, y: 570 },
   ]}
 >
   Step 1 of 3 with all three rows visible. `-onboarding.resetWizard 1` (no screenshot fill; it wipes level and placement).
@@ -71,10 +71,10 @@ as you prove it by practising.
 
 <Shots>
   <Shot id="start-05-placement-result" where="sim" alt="Einstufung: Level B1 with Dein Bauplan, vocabulary percentages per level, and Set my level myself">
-    Result screen at B1 with the blueprint card and per-level vocabulary rows. Answer through the check (idb), or open it after a seeded run.
+    Result screen at B1 with the blueprint card and per-level vocabulary rows. Answer through the check (idb): everything right except the B2 grammar items lands on B1. There is no launch argument for this screen.
   </Shot>
   <Shot id="start-06-set-level" where="sim" alt="Dein Niveau: Which one sounds like you? with the levels to pick from">
-    The "I already know my level" door: the level list with one picked and "Set my level to …". `-placement.debugOpenDeclare 1`, then open the check from Settings ▸ Your Level.
+    The "I already know my level" door: the level list with one picked and "Set my level to …". Tap "Set my level myself" on the start-05 result screen (or `-placement.debugOpenDeclare 1`, then open the check from Settings ▸ Your Level).
   </Shot>
 </Shots>
 
@@ -88,7 +88,7 @@ you pick it outright. That sets the level but draws no blueprint.
 You can change the level any time, and retake the check as often as you like.
 
 <Shot id="start-07-your-level" where="sim" alt="Settings, Your Level: the level list, Your check said B1, and Take the check again">
-  Settings ▸ Your Level with a stored check. `-level.debugOpenLevel 1 -placement.debugLevel B1`.
+  Settings ▸ Your Level with a stored check, scrolled to the bottom. `-level.debugOpenLevel 1 -placement.debugLevel B1` without `-screenshots.debugFill` (the fill re-seeds its own A1 check over the B1).
 </Shot>
 
 - **Settings ▸ Your Level** picks the level stories, conversations and queued jobs start from. Inside any single story or conversation you can still pick another.
@@ -99,7 +99,7 @@ Every check you take is listed under **Your answers**, with each question, what 
 explanation. Open it from the Lernpyramide (Einstufung), or Settings ▸ Gamification ▸ Your checks.
 
 <Shot id="start-08-placement-review" where="sim" alt="Your answers: Checks you've taken, with the one in use marked Now in use, and the Checks and Questions switch">
-  The review list with three checks. `-placement.debugAttempts 3 -placement.debugAccuracy 0.6 -placement.debugOpenReview 1`.
+  The review list with three checks. `-screenshots.debugFill 1 -placement.debugOpenReview 1` (the fill seeds three checks; it replaces any `-placement.debugAttempts` ones).
 </Shot>
 
 - Swipe an older check and choose **Use this** to switch back to its level and blueprint.

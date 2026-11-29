@@ -7,7 +7,7 @@ Reading has three parts: short stories written for you, papers and web pages you
 of German text.
 
 <Shot id="lesen-01-hub" where="sim" was="lesen" alt="The Reading page with three rows: Read a Short Story, Study a Paper or Link, Scan a Photo">
-  Home ▸ Reading tile. The three rows. Base sim prep, no launch args.
+  Home ▸ All Activities ▸ Reading tile (or launch with `-home.showAllActivities 1`). The three rows.
 </Shot>
 
 ## Eine Geschichte · A story
@@ -59,7 +59,7 @@ Pick a topic, a style and a level, and the tutor writes the story, its glossary 
 
 <Shots>
   <Shot id="lesen-05-story-read-aloud" where="sim" alt="The read-aloud player with the current sentence highlighted and the play bar with Langsam">
-    `-stories.debugOpen 1` ▸ Vorlesen & mitlesen ▸ play, capture mid-sentence. The debug story has a „[debug]“ title and placeholder pictures: hide pictures from the toolbar and crop to the text and play bar.
+    `-stories.debugOpen 1` seeds „[debug] Ein Tag in Berlin“. In the sim store rename it (drop „[debug]“), set `ZGENERATIONCOMPLETE=1` and clear `ZIMAGESDATA`, then relaunch without `-stories.debugOpen` (it would seed a new copy) and open it from Reading ▸ Read a Short Story. Add `-storyReadAloudShowImages 0`. Vorlesen & mitlesen ▸ play, capture mid-sentence.
   </Shot>
   <Shot id="lesen-06-story-quiz" where="phone-tutor" alt="A multiple-choice question answered, with the right answer in green and an Im Text quote from the story">
     The story from lesen-02 ▸ Start Questions. Answer one multiple-choice question wrong so green, red and the „Im Text“ quote show, with the n / N counter.
@@ -80,10 +80,10 @@ Double-tap a word to translate it. Select a few words to translate them or save 
 
 <Shots>
   <Shot id="lesen-07-story-word" where="sim" alt="The word inspector for der Zug, with the glossary translation, Hear it and a save button">
-    `-stories.debugOpen 1 -storyReadingLayout kompakt`, double-tap „Zug“ in paragraph 1. Glossary hit, so no model loads. Crop below the „[debug]“ title.
+    The renamed debug story without pictures (see lesen-05), double-tap „Zug“ in paragraph 1 (two `idb ui tap` calls back to back). Glossary hit, so no model loads.
   </Shot>
   <Shot id="lesen-08-story-select" where="sim" alt="A selected phrase in the story with a menu offering Translate and Save phrase">
-    `-stories.debugOpen 1`, long-press and drag to select „eine Currywurst“ so the Translate · Save phrase menu shows. Crop below the title.
+    The renamed debug story without pictures (see lesen-05): long-press „Currywurst“, drag the start handle left over „eine“, so the Translate · Save phrase menu shows.
   </Shot>
 </Shots>
 
@@ -117,11 +117,11 @@ material from it.
   <Shot id="lesen-10-paper-clipper" where="sim" alt="The in-app browser on a German Wikipedia article, with a Use this page button">
     Reading ▸ Study a Paper or Link ▸ Import from a link ▸ Open in browser, load de.wikipedia.org/wiki/Berlin. „Use this page“ visible.
   </Shot>
-  <Shot id="lesen-11-paper-detail" where="sim-ai" alt="A studied paper with Zusammenfassung, Kernpunkte, Fragen zum Üben and What next">
-    From lesen-10: Use this page ▸ generate with Apple Intelligence. Show Zusammenfassung, Kernpunkte and Fragen zum Üben; scroll so What next? (Discuss this paper) is in view if it fits.
+  <Shot id="lesen-11-paper-detail" where="sim-ai" alt="A studied Wikipedia page on Berlin with its Zusammenfassung and the first Kernpunkte">
+    From lesen-10 with Apple Intelligence picked as Study model: Use this page ▸ Study this text ▸ Done ▸ open the paper. Scroll so Zusammenfassung sits under the nav bar (What next? is above it, Fragen zum Üben further down).
   </Shot>
   <Shot id="lesen-12-photo-scan" where="sim-ai" alt="A photo scan of a German page with the extracted text ready to study">
-    `xcrun simctl addmedia` a photo of a German sign or book page, then Scan a Photo ▸ Choose from library. Capture the review after OCR, or the finished scan.
+    `xcrun simctl addmedia` a photo of a German notice or book page, then Scan a Photo ▸ Choose from library. Capture the Scanned text review after OCR.
   </Shot>
 </Shots>
 

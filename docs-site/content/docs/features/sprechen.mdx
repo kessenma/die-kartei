@@ -11,16 +11,16 @@ sentences, and helps when you're stuck.
   where="sim-ai"
   alt="A café scenario chat: the AI's German reply with its translation, the learner's sentence with a suggested correction, and the hint buttons"
   marks={[
-    { title: 'The reply', text: 'Hear it, slow it down, or show the English.' },
-    { title: 'Your sentence, corrected', text: 'A suggested correction, with Hear it and a button to ask why.' },
-    { title: 'Help', text: 'Hint suggests what you could say. Say it in German turns your English into German.' },
-    { title: 'Speak or type', text: 'Tap to record, or type. You can switch mid-chat.' },
+    { title: 'The reply', text: 'Hear it, slow it down, or show the English.', x: 30, y: 540 },
+    { title: 'Your sentence, corrected', text: 'A suggested correction, with Hear it and a button to ask why.', x: 24, y: 296 },
+    { title: 'Help', text: 'Hint suggests what you could say. Say it in German turns your English into German.', x: 40, y: 642 },
+    { title: 'Speak or type', text: 'Tap to record, or type. You can switch mid-chat.', x: 33, y: 850 },
   ]}
 >
   `-conversation.debugOpenSetup 1` ▸ Scenario „Im Café“ ▸ Type ▸ Apple Intelligence ▸ Start. Send 2 or 3 lines, one with a mistake („Ich möchte ein Kaffee“), so a correction card and the hint chips show.
 </Shot>
 
-- **Works with Apple Intelligence** or any downloaded model. The German tutor corrects more accurately; Apple Intelligence sometimes flags a sentence that was fine.
+- **Works with Apple Intelligence** or any downloaded model. The German tutor corrects more accurately; Apple Intelligence sometimes flags a sentence that was fine, or explains a fix wrongly.
 - Speaking uses the device's speech recognition. Typing keeps the chat silent unless you tap play.
 
 ## Gespräch einrichten · Set up a conversation
@@ -30,10 +30,10 @@ sentences, and helps when you're stuck.
 Home ▸ Speaking ▸ New Conversation. Choose what to talk about, how hard, and how.
 
 <Shots>
-  <Shot id="sprechen-02-conversation-setup" where="sim" alt="The New Conversation screen: conversation type, level and formality, speak or type, and the model">
-    `-conversation.debugOpenSetup 1`. Conversation type, Level & formality and Speak or type in view.
+  <Shot id="sprechen-02-conversation-setup" where="sim" alt="The New Conversation screen: level and formality, how it addresses you, speak or type, and learning aids">
+    `-conversation.debugOpenSetup 1`, scrolled past Grammar focus so Level & formality and Speak or type are in view (the type picker is in sprechen-04).
   </Shot>
-  <Shot id="sprechen-03-scenarios" where="sim" alt="The scenario list in five groups, from Essen & Trinken to Reisen, and Your own">
+  <Shot id="sprechen-03-scenarios" where="sim" alt="The scenario list, grouped: Essen & Trinken first, then Unterwegs & Erledigungen">
     Setup ▸ Scenario ▸ Browse all scenarios. The group headings and the first scenarios.
   </Shot>
 </Shots>
@@ -89,11 +89,11 @@ Phrases you hear out in the wild, like a clerk asking „Sonst noch etwas?“. S
 works them into matching scenario chats, so you get used to hearing them.
 
 <Shots>
-  <Shot id="sprechen-08-phrase-library" where="sim-ai" was="phrasen" retake alt="The phrase library with several checked phrases, each with its places and an Active toggle">
-    Home ▸ Phrasen ▸ + ▸ add „Sonst noch etwas?“, „Mit Karte, bitte.“, „Zum Mitnehmen?“, „Haben Sie eine Payback-Karte?“ ▸ Check each with Apple Intelligence ▸ Save. 4 to 6 phrases, Active toggles on.
+  <Shot id="sprechen-08-phrase-library" where="sim-ai" was="phrasen" alt="The phrase library with several checked phrases, each with its places and an Active toggle">
+    Home ▸ Phrasen ▸ + ▸ add „Sonst noch etwas?“, „Mit Karte, bitte.“, „Zum Mitnehmen?“, „Haben Sie eine Payback-Karte?“ ▸ Check each with Apple Intelligence ▸ pick places under Where you might hear it (required; the AI's own picks can be odd) ▸ Save. 4 to 6 phrases, Active toggles on.
   </Shot>
   <Shot id="sprechen-09-phrase-to-deck" where="sim" alt="Add to flashcards: phrases picked, with a new deck or an existing one as the destination">
-    After sprechen-08: Phrasen ▸ Add to flashcards. Phrases selected, Destination visible.
+    After sprechen-08: Phrase library ▸ the deck button top right (Add to flashcards). Phrases selected, Destination visible.
   </Shot>
 </Shots>
 
@@ -109,8 +109,8 @@ works them into matching scenario chats, so you get used to hearing them.
 The coach remembers across chats: your grammar, the words you're building, and the slip-ups you
 repeat. Settings ▸ Conversation ▸ Coach's Notes.
 
-<Shot id="sprechen-10-coach-notes" where="sim" alt="Coach's Notes with grammar bars, Words you're building and Slip-ups it's watching">
-  `-screenshots.debugFill 1` ▸ Settings tab ▸ Conversation ▸ Coach's Notes. Grammar bars (Solid / Getting there / Needs work) and the word and slip-up lists.
+<Shot id="sprechen-10-coach-notes" where="sim" alt="Coach's Notes: grammar areas marked Needs work or Getting there, each with a slip it saw">
+  `-screenshots.debugFill 1` ▸ Settings tab ▸ Conversation ▸ Coach's Notes, scrolled to Grammar. The seeder gives every shaky area the same „auf der Bus“ sample: give each its own in the sim store first (or fix the seeder).
 </Shot>
 
 - It fills in from chat reports, and also from stories, flashcards you keep missing, Diktat and your journal.
