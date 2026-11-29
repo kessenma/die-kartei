@@ -1,0 +1,424 @@
+# Android parity: tasks
+
+The [v2 audit](ANDROID_PARITY_AUDIT_V2.md), split into tasks an agent can pick up one at a time.
+Phases are ordered by dependency. Within a phase, tasks can run in any order unless "Needs" says
+otherwise.
+
+Each task points at the audit section that has the detail, including `file:line` references:
+- `shell` = [`v2/shell.md`](android-parity/v2/shell.md)
+- `learning` = [`v2/learning.md`](android-parity/v2/learning.md)
+- `tutor` = [`v2/tutor-skills.md`](android-parity/v2/tutor-skills.md)
+- `making` = [`v2/making-work.md`](android-parity/v2/making-work.md)
+- `icons` = [`icons.md`](android-parity/icons.md)
+
+Effort: S ≈ a day or two, M ≈ a few days to two weeks, L ≈ three weeks or more. L tasks list
+their own sub-steps; take one sub-step per session.
+
+## How to work a task
+
+1. **Start.** Read this file, the audit section the task names, and the `swift-android-skip`
+   skill. Check that no other session is in the worktree (`git status --short`, file mtimes).
+2. **Branch and commits.** Work on `android-port` in `~/ws/die-kartei-android`. Kyle's docs-site
+   work is staged in the same index, so commit with
+   `git add <paths> && git commit --only <paths>`. Never use a bare `git commit`.
+3. **iOS behaviour doesn't change.** iOS-side edits are moves: types into Foundation-only files,
+   protocols with adapters. Shared logic goes into the core; don't copy an iOS flow into an Android
+   view.
+4. **Gates before every commit:**
+   - iOS build: `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild build …
+     -skipPackagePluginValidation -skipMacroValidation`
+   - the iOS tests that touch what you moved
+   - `scripts/check_android.sh` (also run by pre-push)
+   - the Android build
+   - the app on the phone or emulator
+5. **Check on a device.** Pixel 9a: `~/bin/hermes-android unlock`, raise the screen timeout,
+   drive it with `docs/android-parity/tools/device/px.py`, then `hermes-android done`.
+   - Take screenshots of what changed.
+   - Check logcat for FATAL.
+   - For anything that persists, restart the app and check it's still there.
+6. **Person-only checks.** Anything only a person can verify (real voice, a second device, a file
+   from iOS) goes into `android-parity/manual-tests.md` as a checklist entry.
+7. **Finish.**
+   - Tick the task in the table below with the commit hash.
+   - Push.
+   - Report to Kyle what runs, with screenshots, and anything left.
+
+## Progress
+
+| Task | Title | Effort | Needs | Done |
+| --- | --- | --- | --- | --- |
+| 0.1 | Merge main | S | – | |
+| 0.2 | Guardrails: icon check and accessibility in `check_android.sh` | S | 0.1 | |
+| 0.3 | Icon licences, two new names, app images | S | 0.1 | |
+| 1.1 | Model download survives the screen lock | S | – | |
+| 1.2 | Card fronts don't show the gender | S | – | |
+| 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | |
+| 1.4 | The voice reports when it really finishes | S | – | |
+| 1.5 | Accessibility pass on every Android screen | S | 0.2 | |
+| 1.6 | Small mismatches: Coach thresholds, Galgenmännchen colours, Library level rows | S | – | |
+| 2.1 | Shared-screens test: three iOS view files on Android | S | 0.1 | |
+| 2.2 | Shared theme tokens (`AppTheme`, `ThemedBackground`) | M | 2.1 | |
+| 2.3 | Tutor status behind a protocol (`MLXModelManager`, `MLXGenerationService`) | M | 2.1 | |
+| 2.4 | `SpeechPlayer` in the core | M | 1.4 | |
+| 2.5 | Skip shims and the shared-views prune step | S | 2.1 | |
+| 3.1 | Home: For You / All Activities, Up Next, the tutor card | M | 2.2 | |
+| 3.2 | Settings shell as iOS | S–M | 2.2 | |
+| 3.3 | Library as iOS | S–M | – | |
+| 3.4 | Drills: answer colours, auto-advance, titles, navigation | S | – | |
+| 3.5 | Cards: Default and Leitner, counter, deck start | S–M | 1.2 | |
+| 3.6 | Gespräch polish and an Interview option | S–M | 1.3 | |
+| 3.7 | Zahlen-Diktat feedback as iOS | S | – | |
+| 4.1 | Placement check in the core | S | 0.1 | |
+| 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | |
+| 5.1 | Kasus value-type split | M | 0.1 | |
+| 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | |
+| 5.3 | Wortschatz hub | M | – | |
+| 5.4 | Präpositionen depth | M | 5.1 | |
+| 5.5 | Endings reference and Die Tabelle | S–M | 5.1 | |
+| 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | |
+| 5.7 | 3D stills | S | – | |
+| 6.1 | XP, level card, goal ring | S–M | 3.1 | |
+| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | |
+| 6.3 | Reminders | S–M | – | |
+| 7.1 | Model download as a foreground service, plus a RAM check | M | 1.1 | |
+| 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | |
+| 7.3 | Conversation setup depth | S–M | 2.3 | |
+| 7.4 | Stammtisch | S | 1.4, 7.3 | |
+| 7.5 | Chat report depth | S–M | – | |
+| 7.6 | Diktat and Hören stats | M | – | |
+| 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | |
+| 8.1 | Stories (Lesen) | L | 2.4 | |
+| 8.2 | Schreiben typed | M | – | |
+| 8.3 | Schreibblatt on the phone | M | 0.1 | |
+| 8.4 | Deutschkurs basics | M | – | |
+| 8.5 | Job prep from pasted text, Lebenslauf | S → M | 3.6 | |
+| 9.x | Platform modules (text intake, ink, 3D, themes and fonts, Drive sync, pictures) | L | – | |
+
+---
+
+## Phase 0: line up
+
+### 0.1 Merge main
+- Merge `origin/main` into `android-port`; main has 3 Schreibblatt commits.
+- Run `python3 scripts/core_sync.py --prune` to see whether the portable set changed.
+- **Done when:** all gates pass and the app runs on the phone.
+
+### 0.2 Guardrails
+- Add `python3 scripts/android_symbols.py --check` to `scripts/check_android.sh`.
+- Add an accessibility lint to the same script: fail on an `Image(systemName:)` in
+  `DieKarteiAndroid/Sources/DieKartei` that is neither decorative (`.accessibilityHidden(true)`)
+  nor inside a labelled control. Start it as a warning, and make it an error after 1.5.
+- **Done when:** both run in pre-push, and a deliberately broken icon name fails the check.
+- Detail: `icons` §6, audit v2 "Icons" items 3 and 1.
+
+### 0.3 Icon licences, two new names, app images
+- **Licences:** show `Resources/ICON_LICENSES.txt` in Settings ▸ Sources & Credits (Apache-2.0
+  for Material, MIT/ISC for Phosphor, Lucide and Tabler).
+- **Two new names:** add `plus.square.on.square` and `square.and.arrow.down.on.square` to
+  `icon-map.csv` and regenerate.
+- **App images:** copy into the Android `Module.xcassets`:
+  - the model and source logos (`logo-*`, `github-mark`);
+  - `figur-still`;
+  - the 37 `pyramid-icon-*` imagesets.
+- **Done when:** the licences screen shows the notices, `--check` passes, and a logo renders in
+  Settings ▸ Tutor Model.
+- Detail: audit v2 "Icons" items 2, 4 and 6.
+
+## Phase 1: bugs (each S)
+
+### 1.1 Model download survives the screen lock
+- Auto-resume with backoff when the connection drops, instead of stopping at "Could not resolve
+  host".
+- Hold a wake lock / Wi-Fi lock while downloading.
+- Show the download state in the row (paused, how much is saved, tap to continue).
+- **Done when:** on the Pixel, a model download started and left to lock the screen finishes
+  without a tap.
+- Detail: `tutor` "Model download", `shell` "Model & Downloads"; `TutorStore.swift:70-89`,
+  `GGUFDownloader.swift:38`.
+
+### 1.2 Card fronts don't show the gender
+- Hide the article and the gender tint on the front, and speak the bare noun.
+- Keep iOS's „der · die · das?“ prompt behaviour (`FlashCardView.swift:163-179`).
+- **Done when:** a noun card front shows only the word, and the back shows the article in its
+  colour.
+- Detail: `learning` "A review"; `DeckViews.swift:326-335`.
+
+### 1.3 Chat fixes
+- **Auto-play:** pass `autoPlayReplies` from `ChatPrefs` into `MemoryConversationHost`
+  (`TutorViews.swift:284`).
+- **Reviews:** pass the review tracker into the session, so due words used in a chat count as
+  reviews (`TutorViews.swift:299`).
+- **Correction English:** show it when the setting is on.
+- **Done when:** with Auto-play on, replies are read aloud; using a due word moves its due date;
+  corrections show the English when the setting is on.
+- Detail: `tutor` "Gespräch", "Bericht".
+
+### 1.4 The voice reports when it really finishes
+- `GermanVoice` gets an `UtteranceProgressListener`: start, word ranges (`onRangeStart`) and done.
+- `AndroidSpeechOutput` calls `onFinish` and `onWord` from it instead of right away
+  (`TutorViews.swift:172-175`).
+- **Done when:** auto-play waits for one reply to finish before the next starts, and the speaking
+  state clears when the voice stops.
+- Detail: `tutor` "Speech out and voices".
+
+### 1.5 Accessibility pass
+- Label every icon-only button: speaker, mic and keyboard, pin and archive, ⓘ.
+- Mark decorative icons hidden.
+- Give the Galgenmännchen keys their letter as the label.
+- **Done when:** the lint from 0.2 is an error and passes. With TalkBack on the Pixel, Home,
+  Karten, Spiele and Gespräch read words, never symbol names.
+- Detail: audit v2 "Fix first" item 5, `shell` cheap fix 1, `tutor` cheap fix 2.
+
+### 1.6 Small mismatches
+- **Coach's Notes:** use iOS's thresholds and labels (0.15 / 0.4; "Solid / Getting there / Needs
+  work").
+- **Galgenmännchen keyboard:** no green for hits (the app's no-green/red rule).
+- **Library:** stop showing "gelernt" per Goethe level. The levels share words, so the counts
+  mislead. Move them to Vocabulary, as iOS does.
+- Detail: `tutor` "Coach's Notes", "Galgenmännchen"; `shell` "Library".
+
+## Phase 2: one set of screens
+
+Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't work out, skip
+2.5, port phase 3 as Android views, and record why in the audit.
+
+### 2.1 Shared-screens test
+- Symlink `FilterPill`, `HangmanKeyboardView` and `ArticleRulesSheet` from `german-ai-flashcards/`
+  into the Android `DieKartei` module.
+- Replace Android's own versions with them: the Library chat filters, the Galgenmännchen keys, and
+  the der/die/das rules sheet.
+- **Done when:** the three render on the Pixel and behave as on iOS, and iOS still builds
+  unchanged. Write the result, with screenshots, into the audit section.
+- Candidates: `v2/shared-views-ranked.md` (score 0).
+
+### 2.2 Shared theme tokens
+- Move `AppTheme` and `ThemedBackground` (used by 55 view files) into files both apps compile.
+- Only System, Light and Dark need to work on Android at first.
+- **Done when:** the score-1 views that only needed these compile on Android. Re-run
+  `tools/shared_views.py` and paste the new counts into the audit.
+
+### 2.3 Tutor status behind a protocol
+- Add a protocol for what views read from `MLXModelManager` and `MLXGenerationService`:
+  - the loaded model;
+  - the download state;
+  - "is a tutor available";
+  - the selected model id.
+- iOS adapts its managers to it, and Android's `TutorStore` adopts it.
+- **Done when:** a shared view that shows tutor state (e.g. `DocumentTutorPicker` or
+  `ModelLoadingIndicator`) runs on both apps.
+
+### 2.4 `SpeechPlayer` in the core
+- Put iOS's `SpeechService` behind a shared `SpeechPlayer` protocol, with no change for iOS users.
+- Android backs it with `GermanVoice` (after 1.4).
+- Detail: v1 audit "Voices", "How it works underneath".
+
+### 2.5 Skip shims and the prune step
+- **Shims:** `karteiPulse` and other no-op stand-ins for `symbolEffect`, `contentTransition` and
+  `sensoryFeedback` (pattern in `icons` §6). Adopt them in the iOS files with no visible change.
+- **List:** a `shared_views.txt` list.
+- **Prune step:** a `core_sync.py --views --prune` (or a sibling script) that links the listed
+  iOS view files, builds for Android and drops failures.
+- **Done when:** it runs in `check_android.sh`, and the score-0 and score-1 views are linked.
+
+## Phase 3: look like iOS
+
+Where an iOS file can be shared (phase 2), share it instead of editing the Android copy.
+Detail for each item: the audit's "Cheap UI differences" and the area files.
+
+### 3.1 Home
+- For You / All Activities picker and tile grid.
+- "Up Next" with Start, from `TodayPlanner`. Split its SwiftUI parts so the planner joins the core.
+- The "Kein Tutor geladen" card.
+- Icons and subtitles from `ActivityCategory` / `HoerenTile`.
+- Detail: `shell` "Home".
+
+### 3.2 Settings shell
+- Panes from `SettingsPane`: icons, grey summaries and groups, plus a Model group with "Model &
+  Downloads".
+- Your Level as a push screen (A1–C1).
+- A download badge on the tab.
+- What's New, Feedback and Rate.
+- Hide engine stats from learners.
+- Footer listing the rooms that aren't on Android yet.
+
+### 3.3 Library
+- Decks / Chats / Phrases segments.
+- iOS deck rows ("Last: c/t — % — time") and empty states.
+- Mix decks later (M).
+
+### 3.4 Drills
+- der/die/das and Präpositionen: fill the answer in its gender or case colour, and auto-advance on
+  a correct tap.
+- Titles: „Der · Die · Das“, „Grammatik · Grammar“.
+- Lückensätze under Präpositionen ▸ Fill in the Blank.
+- Lesson pager dots.
+- Re-tapping a tab pops to its root.
+
+### 3.5 Cards
+- "Default" in place of "Classic".
+- Leitner mode (session number = saved results count).
+- Tinted Anki buttons on user decks.
+- "N / M" counter with elapsed time.
+- Word-type pill.
+- English-first, pause and resume, summary, and a deck start screen.
+
+### 3.6 Gespräch polish and Interview
+- Scenario name as the title, and "End & get my report" as a confirm.
+- Slow replay and icon buttons on replies.
+- Hear it / Slow under a correction.
+- Umlaut key row.
+- An Interview option with pasted job text; the prompts are already in the core,
+  `ConversationPrompts.swift:26-60`.
+
+### 3.7 Zahlen-Diktat feedback
+- "Nicht ganz", your answer struck through, the big number, the spelling in italics, and
+  bilingual buttons, as iOS.
+
+## Phase 4: onboarding and placement
+
+### 4.1 Placement check in the core
+- Add the four Placement services to `DieKarteiCore/core_files.txt`.
+- Route `PlacementService`'s settings through `SharedDefaults.store`.
+- Add a core test.
+- **Done when:** `check_android.sh` passes with them in.
+
+### 4.2 Onboarding and placement UI
+- The three-minute check and its result, saved to the learner profile.
+- A two- or three-step wizard (welcome, tutor offer, check) on first launch.
+- "Take the three-minute check" in Settings ▸ Your Level.
+- Detail: `shell` "Erste Schritte".
+
+## Phase 5: grammar and vocabulary depth
+
+### 5.1 Kasus value-type split
+- Move the value types from `KasusService.swift` (from line 36: `KasusHintLevel`, `KasusStep`,
+  `KasusPrefill`, …) into Foundation-only files.
+- Add `GrammarArea`, `EndingBlocksState` and the 30-second lesson sheet to the core.
+- Run `core_sync.py --prune` and record what else joined.
+- Detail: `learning` "Grammatik", `ANDROID_PORT.md` "Kasus next".
+
+### 5.2 Kasus path (L)
+One sub-step per session:
+1. units hub;
+2. the drill types, a few at a time;
+3. Kasus stories;
+4. the case path;
+5. grammar progress and history.
+
+The data files already ship on Android.
+
+### 5.3 Wortschatz hub
+- Get `WortschatzService` off the iOS card model.
+- Then build scope chips, the Karteikasten chart, today, the paused session, and status in
+  Browse.
+
+### 5.4 Präpositionen depth
+- Hub, progress, variants, cards, rules sheet, and the Verb + Präposition track.
+
+### 5.5 Endings reference and Die Tabelle
+- ein-words, lenses, blocks, Werkstatt, the explainers, and Kasus-Check.
+- Check first whether SkipUI supports drag-and-drop for Die Tabelle.
+
+### 5.6 Der · Die · Das setup and stats; Card Matching
+- **der/die/das:** sources, tricky re-ask, timer, best score, and "Worth another look".
+- **Matching:** one portable view plus a Combine → Task swap.
+
+### 5.7 3D stills
+- Copy the 173 `*3d-*-dim.png` stills.
+- Show them where iOS shows a scene, as iOS's own "Stills only" path does.
+- Live 3D is 9.x.
+
+## Phase 6: progress and habit
+
+### 6.1 XP, level card, goal ring
+- Make `ExperienceService` generic over `StudyDayCounts` (already in the core).
+- Add the level card and the Tagesziel ring to Home.
+
+### 6.2 Badges, celebrations, streak calendar, Fortschritt
+- The 16 badges, celebrations, the month grid with the day sheet, and the Fortschritt screen.
+- The Lernpyramide uses the pyramid images from 0.3.
+
+### 6.3 Reminders
+- A notifications module: a bridged Kotlin module, using WorkManager.
+- The last-activity source is `StudyLog`.
+- Ask for the notification permission when it's needed, not at launch.
+
+## Phase 7: tutor and listening depth
+
+### 7.1 Download as a foreground service, plus a RAM check
+- A foreground service with a progress notification.
+- Read the phone's RAM (`ActivityManager.MemoryInfo`) and recommend a model as iOS does; warn
+  before a model that won't fit.
+
+### 7.2 Voices
+- Settings ▸ Voice lists Google's German voices with samples, picks one for the app, and starts
+  the download in the app.
+- The Kartei voices (Supertonic) come later, in the v1 voice plan.
+
+### 7.3 Conversation setup depth
+- Level, formality, grammar focus, From Decks, and hints per chat.
+- A Speaking page.
+
+### 7.4 Stammtisch
+- The logic is shared. It needs 1.4's finish callbacks for its timing.
+
+### 7.5 Chat report depth
+- A deck from the chat, and vocabulary sections.
+
+### 7.6 Diktat and Hören stats
+- Split Diktat's SwiftData dependency; its sentence data already ships.
+- Then saved rounds (a HoerenRound record), stats and Hör-Check.
+
+### 7.7 Galgenmännchen depth
+- Setup, sources, motifs, picture clue, and summary.
+- The iOS summary showed "13/19 gelöst" after a 20-word round during the docs capture; check the
+  count on both apps when porting it.
+
+## Phase 8: content rooms
+
+### 8.1 Stories (L)
+One sub-step per session:
+1. StudyStory records and the `StoryStudyService` split;
+2. the list and reader;
+3. read-aloud with word highlighting (needs 2.4);
+4. Worum geht's?;
+5. generating stories with the tutor.
+
+### 8.2 Schreiben typed
+- Split `JournalKind` and the writing-check types out of `JournalEntry.swift`.
+- Add a journal record.
+- Move `WritingTutor` into the core and have `TutorStore` adopt it.
+- Then build Tagebuch, Aufsatz and Prüfen. `writing_prompts.json` already ships.
+
+### 8.3 Schreibblatt on the phone
+- Pick, setup, PDF (Android `PdfDocument`), Fertig, then practise as cards.
+- No AI and no ink: it's iOS's iPhone flow.
+- `SchreibblattLayout` needs an import guard and a local-only record path.
+
+### 8.4 Deutschkurs basics
+- Courses, entries and homework, with no AI and no PDF. Then pasted handouts and the teacher
+  report.
+
+### 8.5 Job prep
+- Interview from pasted text (if 3.6 didn't already do it).
+- Lebenslauf from pasted text.
+- Posting reading with Collect and Häufige Wörter.
+
+## Phase 9: platform modules (each L, own plan)
+
+Bridged Kotlin modules, each started with a spike in a scratch app before it goes into the real
+app:
+- **Text intake:** OCR (ML Kit), PDF text with positions, URLs. This unlocks From a document,
+  Paper, photo scan, handouts and worksheets.
+- **`KarteiInk`** (Jetpack Ink): Write it → Schreibblatt on a tablet → journal ink → worksheets →
+  Quick Draw / Atelier. Plan: `android-parity/stylus.md`.
+- **`Kartei3D`** (SceneView + GLB): Figur, verb and Kasus scenes. Plan:
+  `android-parity/3d-android.md`.
+- **Themes and fonts:** the four iOS themes, with open-licence substitutes for Noteworthy, Marker
+  Felt and Futura.
+- **Google Drive sync:** the transport for the sync plan (`docs-site/content/docs/android/sync.mdx`).
+- **Pictures:** OpenRouter with keys in the Android Keystore, card pictures in `.kartei`, the
+  Bildermappe, Zeichnen.
+
+When a phase finishes, re-run `tools/shared_views.py`, update the counts in the audit's "Where
+things stand", and add anything new found on the phone to this file.

@@ -272,6 +272,9 @@ data onto the store first; write an Android-only view only where an Apple framew
 
 ## For the next thread
 
+- **The work is split into phased tasks in [`ANDROID_PARITY_TASKS.md`](ANDROID_PARITY_TASKS.md)**
+  (how to work a task, the gates, a progress table to tick). Start there.
+
 - Worktree `~/ws/die-kartei-android`, branch `android-port`. Merge main first (3 Schreibblatt
   commits). Kyle's own docs-site work is staged in the same index: commit with
   `git add <paths> && git commit --only <paths>`.
