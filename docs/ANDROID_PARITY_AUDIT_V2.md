@@ -139,21 +139,79 @@ Keystore for OpenRouter) → theme tokens and open-licence fonts → Google Driv
 
 ## The bigger lever: one set of screens
 
-Porting screen by screen keeps two versions of every screen that drift apart. The alternative:
-make the iOS screens themselves compile under Skip, so one fix lands on both apps.
+Porting screen by screen keeps two versions of every screen, and they drift apart with every iOS
+change. The alternative is to compile the iOS screens themselves into the Android app, so a
+screen converted once is fixed on both apps.
 
-- **Candidates:** 159 of the 342 iOS SwiftUI view files import nothing but SwiftUI / Foundation /
-  Observation and touch no SwiftData (`android-parity/v2/candidate-shared-views.txt`; Grammar 44,
-  Settings 18, Shared 15, Cards 15, Stories 9, Conversation 9, Home 7). UNVERIFIED upper bound:
-  they may still use SwiftUI that Skip lacks (`Canvas`, `TimelineView`, `symbolEffect`) or app
-  types outside the core.
-- **What it takes:** the store protocols the database work added (`DeckStoring` and co.) become
-  how iOS views read data too, in place of `@Query` in the view; Apple-only pieces sit behind small
-  protocols (speech, 3D, ink) the way the tutor already does; and a `#if SKIP` shim for the few
-  unsupported modifiers.
-- **Suggested first test:** take the Settings shell or the der/die/das game (small, mostly
-  value-typed) and compile the iOS file itself into the Android app. If that works, port the
-  remaining Partial screens this way instead of polishing the Android copies.
+**Why the iOS screens don't compile on Android today:**
+- **SwiftData in the view:** `@Query`, `@Environment(\.modelContext)` and `@Model` objects passed
+  around. With the Apple-only imports below, that rules out 183 of the 342 view files under
+  `Features/`.
+- **Apple-only services read straight from views:** `MLXModelManager`, `MLXGenerationService`,
+  `SpeechService`, `ThisDevice`, `UIImage`.
+- **SwiftUI that Skip doesn't map:** `Canvas`, `TimelineView`, `symbolEffect`,
+  `contentTransition`, `sensoryFeedback`, custom `Layout`, `ViewThatFits`.
+- **App types that aren't in the shared core yet:** theme tokens, the Kasus drill types, palettes.
+
+**How it would work, reusing what the core already does:**
+- **Same files, no copies:** iOS view files are symlinked into the Android app's `DieKartei`
+  module, the way `DieKarteiCore` links the portable logic. A list file (`shared_views.txt`) plus
+  a prune step like `scripts/core_sync.py --prune` builds for Android and drops whatever fails.
+  The iOS target keeps compiling the files in place, so iOS needs no `import` changes.
+- **Data through the store protocols:** the database work added `DeckStoring` and co. iOS
+  screens move from `@Query` to a small view model over those protocols; on iOS an adapter keeps
+  SwiftData underneath. This is the big refactor, done one screen at a time.
+- **Apple-only parts behind protocols,** as the tutor already is (`ConversationHost`,
+  `SpeechOutput`, `SpeechInput`): a `TutorStatus` / model-picker protocol for `MLXModelManager`,
+  `SpeechPlayer` for `SpeechService`, and an image type for `UIImage`.
+- **A small `#if SKIP` shim** for the unmapped modifiers: a no-op `symbolEffect`, and
+  `sensoryFeedback` mapped to Android haptics. `Canvas` drawings get redrawn with shapes, as v1
+  already says for the gallows and the pyramid.
+
+**What's closest** (a static pass, not a build; full table in
+[`v2/shared-views-ranked.md`](android-parity/v2/shared-views-ranked.md), regenerate with
+`docs/android-parity/tools/shared_views.py`):
+- 159 of the 342 view files have no SwiftData and no Apple-only imports.
+- **14 use nothing missing:** `FilterPill`, `HangmanKeyboardView`, `TappableText`,
+  `ArticleRulesSheet`, `PrepositionExampleRows`, `SeinHabenGuideView`, `FlashcardPreviewOptionsView`,
+  `ValidationInfoSheet`, `FlashcardTopicBrowseSheet`, `StoryStarterBrowseSheet`,
+  `ExtractedTextReviewView`, `ModelEmphasisUI`, `ModelLoadingIndicator`, `ModelLogoImage`.
+- **15 more need one type,** e.g. `ReflexivPronounTable` and `KarteikastenChart` (`AppTheme`),
+  `WortschatzInfoSheet` and `GestureHelpSheet` (`ThemedBackground`), `LevelChoiceList`
+  (`CEFRLevelChip`), `WordClassBadge` (`WordClass`), `StammtischBar` (`ConversationEngine`),
+  `MeasurementsView` (`WeakSpotHistory`), and the Hören / Schreiben / Zeichnen home tiles.
+- Almost all of these are leaf pieces (sheets, rows, keyboards, chips), not whole screens. The
+  hubs and game screens are among the 183 that use SwiftData. So the route is bottom-up: share
+  the pieces first, and the screens follow as their data moves onto the store protocols.
+
+**Four splits that unlock the most files:**
+1. **Theme tokens:** `AppTheme` (31 files) and `ThemedBackground` (24) into a Foundation + SwiftUI
+   file both apps compile. This is also the themes item in phase 2.
+2. **The tutor's status behind a protocol:** `MLXModelManager` (20) and `MLXGenerationService`
+   (17). Android's `TutorStore` adopts the same protocol.
+3. **The Kasus drill types:** `GrammarDrillSession`, `KasusDrillKind`, `KasusDrillRound`,
+   `KasusGradedAnswer` and friends, about 10 files each. This is the same `KasusService.swift`
+   split that the Kasus path needs anyway.
+4. **`SpeechService` → `SpeechPlayer`** (10 files): the voices plan's shared player.
+
+**Suggested first test (S):**
+- Symlink `FilterPill`, `HangmanKeyboardView` and `ArticleRulesSheet` into the Android module.
+- Swap Android's own versions for them: the Galgenmännchen keys, the Library chat filters, and
+  der/die/das's rules sheet.
+- Build, then check them on the Pixel. Galgenmännchen gets iOS's keyboard (no green, labelled
+  keys) for free.
+
+If that works, set the rule for every screen still to port: share the iOS file and move its
+data onto the store first; write an Android-only view only where an Apple framework forces it.
+
+**Costs and risks:**
+- iOS screens change shape (view models over store protocols), which is real refactoring on the
+  shipping app. It has to land on main in small, behaviour-neutral steps, with the iOS tests
+  passing.
+- Skip's SwiftUI coverage is the unknown. The score only catches the APIs in the list above.
+  Layout and animation details may still differ in Compose, so every shared screen needs a check
+  on the phone.
+- Build times on Android go up as more of the app compiles through Skip.
 
 ## For the next thread
 
@@ -168,14 +226,15 @@ make the iOS screens themselves compile under Skip, so one fix lands on both app
   (`PX_SERIAL` picks the device; type ASCII only, umlauts drop the whole string). The E2B tutor is
   already downloaded on the phone.
 - Things only a person can check: `android-parity/manual-tests.md`.
-- Suggested order: bugs 1–9 above → accessibility rule → cheap UI list → the one-set-of-screens
-  test → onboarding/placement → Kasus split → Home For You → the rest of the top gaps.
+- Suggested order: bugs 1–9 above → accessibility rule → the one-set-of-screens first test → if it
+  works, the four unlocking splits, and share iOS files instead of polishing Android copies on the
+  cheap UI list → onboarding/placement → Kasus split → Home For You → the rest of the top gaps.
 
 ## Still to verify
 
 - The placement services compile for Android unchanged.
 - Spoken Gespräch on the Pixel (today's run was typed); GPU speed on the Pixel.
-- Which of the 159 candidate views compile under Skip.
+- Which of the 159 candidate views compile under Skip (the score is static; only a build tells).
 - Whether SkipUI supports the drag-and-drop Die Tabelle needs; whether skip-web works under Fuse.
 - Everything v1 still lists: SceneView's Compose version against SkipUI, 3D frame rate on a
   low-end phone, Jetpack Ink from Skip, Supertonic on a real phone.
