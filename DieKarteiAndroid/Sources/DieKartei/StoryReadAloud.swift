@@ -1,0 +1,130 @@
+@testable import DieKarteiCore
+import SwiftUI
+
+/// Vorlesen & mitlesen, as iOS's `StoryReadAloudView`: the story read sentence by sentence by the
+/// app's voice, the spoken word marked as it's read, the current sentence tinted and kept in view,
+/// a tap on a sentence reads from there, and a bar with skip back, play/pause, skip on and
+/// Langsam. The player is the core's `StoryReadAloudPlayer`; Android's voice (`GermanVoice`)
+/// reports each word's range as Google's engine speaks it.
+///
+/// Not here (iOS has them): a voice per speaker in dialogues, the voice picker (Android's voice is
+/// chosen under Settings ▸ Voice), word lookups and saving phrases, pictures, the lock screen.
+struct StoryReadAloudView: View {
+    let title: String
+    let accent: Color
+    @State var player: StoryReadAloudPlayer
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
+
+    init(title: String, text: String, accent: Color) {
+        self.title = title
+        self.accent = accent
+        _player = State(initialValue: StoryReadAloudPlayer(text: text, voice: AppVoice.player))
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                storyScroll
+                Divider()
+                transportBar
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Fertig") { dismiss() }
+                }
+            }
+        }
+        .tint(accent)
+        .onDisappear { player.stop() }
+    }
+
+    // MARK: - Story text
+
+    var storyScroll: some View {
+        ScrollViewReader { proxy in
+            List {
+                ForEach(Array(player.segments.enumerated()), id: \.offset) { index, segment in
+                    Text(attributed(segment.text, highlight: player.highlight(for: index)))
+                        .font(.title3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: appTheme.innerRadius(12), style: .continuous)
+                                .fill(index == player.currentIndex && player.isPlaying ? accent.opacity(0.10) : Color.clear)
+                        )
+                        .contentShape(Rectangle())
+                        .onTapGesture { player.start(at: index) }
+                        .accessibilityAddTraits(.isButton)
+                        .id(index)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                }
+            }
+            .listStyle(.plain)
+            .onChange(of: player.currentIndex) { _, index in
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(index, anchor: .center)
+                }
+            }
+        }
+    }
+
+    /// The sentence with the spoken word in the accent colour, bold.
+    func attributed(_ text: String, highlight: NSRange?) -> AttributedString {
+        var attributed = AttributedString(text)
+        if let highlight, let range = Range(highlight, in: attributed) {
+            attributed[range].foregroundColor = accent
+            attributed[range].font = .title3.bold()
+        }
+        return attributed
+    }
+
+    // MARK: - Transport
+
+    var transportBar: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 40) {
+                Button { player.previous() } label: {
+                    Image(systemName: "backward.fill").font(.title2)
+                        .spokenAs("Previous sentence")
+                }
+                .disabled(player.segments.isEmpty)
+
+                Button { player.playPause() } label: {
+                    Image(systemName: playIcon)
+                        .font(.system(size: 30, weight: .semibold))
+                        .frame(width: 68, height: 68)
+                        .background(accent, in: Circle())
+                        .foregroundStyle(.white)
+                        .spokenAs(player.isPlaying && !player.isPaused ? "Pause" : "Play")
+                }
+                .disabled(player.segments.isEmpty)
+
+                Button { player.next() } label: {
+                    Image(systemName: "forward.fill").font(.title2)
+                        .spokenAs("Next sentence")
+                }
+                .disabled(player.segments.isEmpty)
+            }
+            .tint(.primary)
+
+            Toggle(isOn: Binding(get: { player.slow }, set: { player.setSlow($0) })) {
+                Label("Langsam", decorativeSystemImage: "tortoise.fill")
+                    .font(.subheadline)
+            }
+            .tint(accent)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
+        .padding(.bottom, 20)
+    }
+
+    var playIcon: String {
+        if !player.isPlaying { return "play.fill" }
+        return player.isPaused ? "play.fill" : "pause.fill"
+    }
+}

@@ -111,8 +111,9 @@ struct StoryListView: View {
 /// the time clock), the text in German or, when it has one, English, the glossary and the words
 /// looked up here. Time with the story is logged as iOS logs it (`StoryReadingTimer` →
 /// `StoryLibrary.recordReading`). Start Questions opens iOS's quiz (`StoryQuizView`, linked), with
-/// written answers graded by the phone's tutor. Not here yet: Hören mode and Worum geht's?,
-/// read-aloud, double-tap lookups and saving words, translating on demand, pictures.
+/// written answers graded by the phone's tutor. Vorlesen & mitlesen opens the read-aloud player
+/// (`StoryReadAloudView`). Not here yet: Hören mode and Worum geht's?, double-tap lookups and
+/// saving words, translating on demand, pictures.
 struct StoryDetailView: View {
     let storyID: UUID
 
@@ -128,6 +129,8 @@ struct StoryDetailView: View {
     /// The story whose questions are open (pushed, as iOS pushes them).
     @State var quizStory: StudyStoryRecord?
     @State var quizRun = UUID()
+    /// The full-screen read-aloud player (`StoryReadAloudView`).
+    @State var showReadAloud = false
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.appTheme) var appTheme
 
@@ -185,6 +188,9 @@ struct StoryDetailView: View {
             Section {
                 let text = language == .english ? (story.englishText ?? "") : story.storyText
                 VStack(alignment: .leading, spacing: 14) {
+                    if language == .german {
+                        readAloudButton(story)
+                    }
                     ForEach(Self.paragraphs(text), id: \.self) { paragraph in
                         Text(paragraph)
                             .font(.body)
@@ -224,9 +230,27 @@ struct StoryDetailView: View {
                     .id(quizRun)
             }
         }
+        .fullScreenCover(isPresented: $showReadAloud) {
+            StoryReadAloudView(title: story.title, text: story.storyText, accent: theme(story).accent)
+        }
         .themedListScreen()
         .navigationTitle(story.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Opens the full-screen read-aloud player (iOS's: follow-along highlight, auto-scroll, controls).
+    func readAloudButton(_ story: StudyStoryRecord) -> some View {
+        Button {
+            showReadAloud = true
+        } label: {
+            Label("Vorlesen & mitlesen", decorativeSystemImage: "play.circle.fill")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .foregroundStyle(.white)
+                .background(theme(story).linear, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(12), style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 
     /// The colours of the tutor that wrote the story, or the phone's tutor.
