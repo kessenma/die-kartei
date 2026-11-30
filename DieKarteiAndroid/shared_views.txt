@@ -29,11 +29,17 @@ Features/Library/LibraryRows.swift
 Features/ModelLoadingIndicator.swift
 Features/ModelLoadingPanel.swift
 Features/ModelLogoImage.swift
+Features/Onboarding/OnboardingWizardView.swift
+Features/Onboarding/PlacementQuizStages.swift
+Features/Onboarding/PlacementQuizView.swift
 Features/Paper/ExtractedTextReviewView.swift
 Features/PastTense/SeinHabenGuideView.swift
+Features/Progress/PlacementAttemptDetailView.swift
+Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
 Features/Schreiben/SchreibenTile.swift
 Features/Settings/FeedbackSection.swift
+Features/Settings/LevelSettingsView.swift
 Features/Settings/SettingsPaneLabel.swift
 Features/Settings/WhatsNewView.swift
 Features/Shared/DecorativeLabel.swift

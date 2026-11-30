@@ -404,6 +404,16 @@ its fields and the posting budget come from the core (`setInterview`, `JobContex
 posting sheet is iOS's file. The link clipper, the résumé and the warm-up overlay are iOS-only for
 now (`gespraech-*` in `android-parity/shared-views/`).
 
+Onboarding and placement after 4.1–4.2: the check's engine and what a result does to the level
+are in the core (`PlacementService.adopt` / `declare`); the wizard, the check's stages, the
+retake sheet, Your Level and the answer review are iOS's files, on two small protocols
+(`OnboardingHost.swift`: the learner's settings, the tutor runtime). What differs per platform
+sits in `+Platform` files: die Figur and the level climb (RealityKit), the Bauplan card (no
+Lernpyramide on Android yet), the tutor's pitch, and copy that names stories or the pyramid
+(`PlacementCopy`). Android decides "new user" itself (`Onboarding.swift`): no flag yet *and* no
+sign of earlier use, so phones that had the app before the wizard never see it
+(`onboarding-*`, `placement-*` in `android-parity/shared-views/`).
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 
@@ -439,7 +449,8 @@ data onto the store first; write an Android-only view only where an Apple framew
 
 ## Still to verify
 
-- The placement services compile for Android unchanged.
+- ~~The placement services compile for Android unchanged.~~ Nearly: the file path and a DEBUG
+  block had to move (4.1).
 - Spoken Gespräch on the Pixel (today's run was typed). (GPU speed on the Pixel: measured in
   task 0.5, see `platform-capabilities.md` § GPU: the CPU stays.)
 - Which of the 159 candidate views compile under Skip (the score is static; only a build tells).

@@ -245,3 +245,25 @@ installs the current build.
 - [ ] **A chat's row after a visit.** Library ▸ Chats, open a saved chat, send a line, go back.
   *Expect:* the chat at the top with its new time and counts, without restarting the app.
 
+## Onboarding and the placement check (4.1, 4.2)
+
+- [ ] **No wizard after the update.** Install the new build over the old one on the Pixel.
+  *Expect:* the app opens where it was (Home), no "Willkommen"; Settings ▸ Your Level still shows
+  your level, with "Take the three-minute check" under Nicht sicher?.
+- [ ] **A fresh install.** On a second phone (or after clearing the app's data): open the app.
+  *Expect:* Willkommen ▸ Dein Tutor (Download or Maybe later) ▸ Wo stehst du?; Close works on every
+  step; after Close, or a finished check, a restart opens Home, not the wizard.
+- [ ] **The check by hand.** Take it from Settings ▸ Your Level with Answers on. *Expect:* each
+  tap shows ✓ or ✗ for a moment (and the right answer on a miss), a short buzz; the last paragraph's
+  gaps show their marks on Finish; the result's level is now ticked in Your Level, and Flashcards,
+  Grammar and Hören open at it after a restart. See what you missed lists the answers.
+- [ ] **Download from the wizard.** Settings ▸ Developer ▸ Show onboarding again, then Download on
+  Dein Tutor. *Expect:* the download strip above the questions, the download carries on with the
+  screen locked, and the result page says the tutor is ready once it lands.
+- [ ] **TalkBack in the check.** *Expect:* choices read as their text, a mark reads Right / Wrong,
+  the switch reads "Show right or wrong after each answer"; no symbol names.
+- [ ] **iOS unchanged.** On the iPhone: a fresh install's wizard (all three steps), a retake from
+  Settings ▸ Your Level, Set my level myself, and the Your answers review. *Expect:* as before
+  (die Figur, the level climb, the Bauplan card, the share button on an attempt). The welcome
+  page's tutor line now has a space in "AI coaching".
+

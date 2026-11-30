@@ -91,6 +91,7 @@ Services/JobPostingScripts.swift
 Services/JobReadingScripts.swift
 Services/JobVocab/GermanBasicWords.swift
 Services/JobVocab/GermanStem.swift
+Services/OnboardingHost.swift
 Services/PastTenseVerbService.swift
 Services/PhraseGapPlanner.swift
 Services/PlacementAdoption.swift

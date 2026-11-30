@@ -38,6 +38,12 @@ struct SettingsView: View {
                 NavigationLink { SharedViewsCheckView() } label: {
                     Label("Shared views", decorativeSystemImage: "hammer")
                 }
+                // iOS's `-onboarding.resetWizard 1`: the wizard runs as on a fresh install.
+                Button {
+                    OnboardingGate.resetForDebug()
+                } label: {
+                    Label("Show onboarding again", decorativeSystemImage: "hammer")
+                }
             }
             .themedListRow()
             #endif
@@ -170,46 +176,8 @@ struct AppearanceSettingsView: View {
 
 // MARK: - Your Level
 
-/// Settings ▸ Your Level, as iOS's `LevelSettingsView`: the five CEFR levels (the shared
-/// `LevelChoiceList`). It sets iOS's `german.level`, and the level the Goethe screens and Hören
-/// open at, which stop at B1 and C1 respectively. iOS's "Not sure" section waits for the
-/// placement check (task 4.2).
-struct LevelSettingsView: View {
-    @AppStorage(ChatPrefs.levelKey) var levelRaw = CEFRLevel.a2.rawValue
-    /// iOS's flag for a level the learner chose rather than measured.
-    @AppStorage("german.level.declared") var declared = false
-    /// The Goethe screens' level (A1–B1) and Hören's.
-    @AppStorage("level") var goetheRaw = GoetheLevel.a1.rawValue
-    @AppStorage("hoerenLevel") var hoerenRaw = CEFRLevel.a1.rawValue
-
-    var body: some View {
-        Form {
-            SettingsHeader(icon: "figure.stairs", title: "Your Level")
-
-            Section {
-                LevelChoiceList(selection: Binding(
-                    get: { CEFRLevel(rawValue: levelRaw) ?? .a2 },
-                    set: { choose($0) }
-                ))
-            } header: {
-                Text("Wie gut sprichst du? · Your German").themedSectionHeader()
-            } footer: {
-                Text("Conversations start at this level, and Flashcards, Wortschatz, Grammar, Spiele and Hören open at it (the Goethe lists stop at B1). A level picked inside one of them leaves this alone. The placement check isn't on Android yet.")
-                    .font(.caption2)
-            }
-            .themedListRow()
-        }
-        .themedListScreen()
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    func choose(_ level: CEFRLevel) {
-        levelRaw = level.rawValue
-        declared = true
-        goetheRaw = (GoetheLevel(rawValue: level.rawValue) ?? .b1).rawValue
-        hoerenRaw = level.rawValue
-    }
-}
+// Settings ▸ Your Level is iOS's `LevelSettingsView` (shared), on `LearnerSettings`: the five
+// levels, and "Not sure" with the placement check.
 
 // MARK: - Feedback
 

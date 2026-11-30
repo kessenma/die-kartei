@@ -87,6 +87,12 @@ struct ContentView: View {
                 .badge(settingsBadge)
         }
         .preferredColorScheme(colorScheme)
+        // The first-launch wizard, once (Onboarding.swift). "Take me there" lands on Model &
+        // Downloads, as iOS's.
+        .onboardingCover(openModelSettings: {
+            tab = .settings
+            showTutorModel = true
+        })
         // As iOS's shell: the tutor's brand theme, for the screens whose tint follows it (the shared
         // themed views on Klar). iOS takes the loaded model; here the chosen one on the phone.
         .environment(\.modelTheme, tutors.available?.theme)

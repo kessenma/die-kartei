@@ -458,3 +458,20 @@ extension View {
     func toggleStyle(_ style: ButtonToggleStyleShim) -> some View { self }
 }
 #endif
+
+#if os(Android)
+extension View {
+    /// SkipFuseUI marks `safeAreaInset` unavailable. The placement check and the onboarding wizard
+    /// pin their buttons under a ScrollView with it: here the bar sits in a VStack below (or above)
+    /// the content instead, which takes the rest of the height. Same signature, so it shadows the
+    /// unavailable one.
+    func safeAreaInset(edge: VerticalEdge, alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> any View) -> some View {
+        let inset = AnyView(content())
+        return VStack(spacing: spacing ?? 0) {
+            if edge == .top { inset }
+            self.frame(maxHeight: .infinity)
+            if edge == .bottom { inset }
+        }
+    }
+}
+#endif

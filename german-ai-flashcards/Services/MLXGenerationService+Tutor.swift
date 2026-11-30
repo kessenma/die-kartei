@@ -33,3 +33,6 @@ extension MLXGenerationService: TutorGenerating {
 // What screens read about the runtime (shared views take `any TutorStatus`). MLXGenerationService
 // already has every member under these names.
 extension MLXGenerationService: TutorStatus {}
+
+/// The first-launch wizard starts the tutor through this (OnboardingHost.swift).
+extension MLXGenerationService: TutorLoading {}

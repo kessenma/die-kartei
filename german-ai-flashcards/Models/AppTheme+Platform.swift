@@ -23,12 +23,17 @@ nonisolated enum ThemeSystemColor {
     static var gray5: Color { Color(.systemGray5) }
     /// A card floating over a screen (the games' round summary): the regular material.
     static var overlayCard: some ShapeStyle { Material.regularMaterial }
+    /// A card on a plain screen that iOS draws in the regular material (the placement check's
+    /// question and choices, the onboarding wizard's panels).
+    static var materialCard: some ShapeStyle { Material.regularMaterial }
     /// A small pill's fill (the rules sheet's "formal" tag).
     static var tertiaryFill: Color { Color(.tertiarySystemFill) }
     /// A tile on a plain screen (the Tips sheet's demo cards).
     static var secondaryBackground: Color { Color(.secondarySystemBackground) }
     /// Hairlines and quiet outlines.
     static var separator: Color { Color(.separator) }
+    /// Third-level text and icons (an option nobody picked, in the placement review).
+    static var tertiaryLabel: Color { Color(.tertiaryLabel) }
 }
 
 // MARK: - Font resolution

@@ -40,7 +40,7 @@ extension SettingsPane {
         switch self {
         case .appearance: AppearanceSettingsView()
         case .voice: VoiceSettingsView()
-        case .level: LevelSettingsView()
+        case .level: LevelSettingsView(modelManager: LearnerSettings.shared)
         case .flashcards: FlashcardsSettingsView()
         case .conversation: ConversationSettingsView()
         case .model: TutorModelView()

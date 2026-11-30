@@ -24,11 +24,11 @@ struct PlacementIntroStage: View {
     /// spend three minutes proving it. Credits nothing — see `PlacementDeclareStage`.
     var onDeclareLevel: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     /// Bumped to replay the assembly. Not `.id()` — see `FigurSceneView.restartToken`.
-    @State private var figurReplay = 0
+    @State var figurReplay = 0
 
     var body: some View {
         ScrollView {
@@ -39,7 +39,7 @@ struct PlacementIntroStage: View {
                         .font(.title2)
                         .fontWeight(.bold)
                         .multilineTextAlignment(.center)
-                    Text("About three minutes of quick questions. It decides how much of your Lernpyramide is already standing, and sets the level for stories and conversations.")
+                    Text(Self.purposeText)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -49,17 +49,19 @@ struct PlacementIntroStage: View {
                 VStack(alignment: .leading, spacing: 14) {
                     point("questionmark.circle", "Words, der/die/das, cases, and a few structures.")
                     point("eye.slash", "No score to fail. Nothing is shared.")
-                    point("arrow.clockwise", "Retake it any time from the Lernpyramide.")
+                    point("arrow.clockwise", Self.retakeText)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16)))
+                .background(ThemeSystemColor.materialCard, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16)))
 
-                Text("What you already know becomes the pyramid's blueprint — a dashed outline that fills in solid once you prove it here.")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let blueprintText = Self.blueprintText {
+                    Text(blueprintText)
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding()
         }
@@ -83,47 +85,15 @@ struct PlacementIntroStage: View {
         }
     }
 
-    /// die Figur builds herself out of six parts that fall in from off-frame. This is the first
-    /// screen a new learner sees, and the assembly says the thing the copy underneath says: you
-    /// are not starting from an empty screen, you are starting from pieces that are about to add
-    /// up to something. It replaces a static `pyramid` glyph — the pyramid is already the subject
-    /// of the two paragraphs below it, and saying it twice bought nothing.
-    ///
-    /// Tapping replays it. That is the whole interaction budget of a stage whose real job is to
-    /// be read, and it is nearly free: `restartToken` re-runs the baked clip without tearing down
-    /// the RealityKit surface.
-    private var hasReplayableAssembly: Bool {
-        !reduceMotion && !LightweightGraphics.isActive
-    }
-
-    private var figurHero: some View {
-        FigurSceneView(
-            // Motion *is* the content here, so with it switched off we show the finished figure
-            // rather than a canvas that plays a clip nobody asked to see. Same trade the
-            // preposition canvas makes, and the rest pose is an asset we already ship.
-            asset: reduceMotion ? FigurScene.ruhe : FigurScene.aufbau,
-            restartToken: figurReplay,
-            distance: 5.6,
-            // This canvas loads while the sheet is still sliding up, and the opening beat is both
-            // legs inside the first second. Waiting out the slide costs nothing and buys the
-            // whole assembly.
-            settleDelay: .milliseconds(350)
-        )
-        .frame(height: 200)
-        .contentShape(Rectangle())
-        .onTapGesture { figurReplay += 1 }
-        .accessibilityElement()
-        .accessibilityLabel("Die Figur")
-        // Only promise a replay where one can actually happen. On a device drawing stills there
-        // is no clip to restart, and Reduce Motion asked for none.
-        .accessibilityHint(hasReplayableAssembly ? "Double tap to replay the assembly" : "")
-    }
+    // `figurHero` (die Figur assembling herself) and the copy above are per platform:
+    // PlacementQuizStages+Platform.swift.
 
     private func point(_ symbol: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .foregroundStyle(.secondary)
                 .frame(width: 22)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
@@ -155,12 +125,12 @@ struct PlacementDeclareStage<Footer: View>: View {
     var onDone: () -> Void
     @ViewBuilder var footer: Footer
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
-    @State private var level: CEFRLevel
+    @State var level: CEFRLevel
     /// Confirming swaps the body in place rather than pushing a stage, so the wizard's download
     /// panel keeps its slot on screen throughout.
-    @State private var confirmed = false
+    @State var confirmed = false
 
     init(
         initialLevel: CEFRLevel,
@@ -186,8 +156,7 @@ struct PlacementDeclareStage<Footer: View>: View {
                 // across the confirm means the RealityKit surface is never rebuilt (the thing
                 // these scenes exist to avoid), and it reads better — she simply stays standing
                 // on the step you chose while the words underneath settle.
-                LevelClimbScene(selection: level)
-                    .frame(height: 190)
+                climbScene
 
                 if confirmed { confirmation } else { chooser }
                 footer
@@ -206,7 +175,7 @@ struct PlacementDeclareStage<Footer: View>: View {
                     .font(.title2)
                     .fontWeight(.bold)
                     .multilineTextAlignment(.center)
-                Text("This sets how hard the German is in stories and conversations.")
+                Text(PlacementCopy.declareSubtitle)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -217,7 +186,7 @@ struct PlacementDeclareStage<Footer: View>: View {
                 LevelChoiceList(selection: $level)
             }
             .padding()
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16)))
+            .background(ThemeSystemColor.materialCard, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16)))
 
             Text(reassurance)
                 .font(.caption)
@@ -236,7 +205,7 @@ struct PlacementDeclareStage<Footer: View>: View {
             Text("Level \(level.rawValue)")
                 .font(.title2)
                 .fontWeight(.bold)
-            Text("\(level.englishLabel). Stories and conversations start here from now on.")
+            Text(PlacementCopy.declared(level))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -252,9 +221,7 @@ struct PlacementDeclareStage<Footer: View>: View {
 
     /// Said on both halves of the stage, because the thing that makes a hard-select feel safe is
     /// knowing it isn't final.
-    private var reassurance: String {
-        "Nothing is locked in. Change it any time in Settings ▸ Your Level, or pick a different level inside any single story or conversation as you go."
-    }
+    private var reassurance: String { PlacementCopy.reassurance }
 
     // MARK: Actions
 
@@ -328,25 +295,28 @@ enum PlacementFeedbackOption {
 
 /// The two states a revealed answer can be in, and how each draws. Shared so a marked gap in the
 /// finale looks like a marked choice in a question.
-private enum PlacementMark {
+enum PlacementMark {
     case correct, wrong
 
     var symbol: String { self == .correct ? "checkmark.circle.fill" : "xmark.circle.fill" }
     var tint: Color { self == .correct ? .green : .red }
+    /// What a screen reader says for the mark.
+    var spoken: String { self == .correct ? "Right" : "Wrong" }
 }
 
 /// Progress plus the marks switch: one strip, shared by the questions and the finale, so the
 /// switch is in the same place on every screen of the check.
-private struct PlacementQuizHeader: View {
+struct PlacementQuizHeader: View {
     var progress: Double
     @Binding var showsFeedback: Bool
 
     var body: some View {
         HStack(spacing: 12) {
             ProgressView(value: progress)
+                .frame(maxWidth: .infinity)
             Toggle(isOn: $showsFeedback.animation(.easeInOut(duration: 0.15))) {
                 Label(showsFeedback ? "Answers on" : "Answers off",
-                      systemImage: showsFeedback ? "eye" : "eye.slash")
+                      decorativeSystemImage: showsFeedback ? "eye" : "eye.slash")
                     .font(.caption)
             }
             .toggleStyle(.button)
@@ -367,14 +337,14 @@ struct PlacementQuestionStage: View {
     var hapticMode: HapticFeedbackMode = .all
     var onAnswer: (Int?) -> Void
 
-    @AppStorage(PlacementFeedbackOption.defaultsKey) private var showsFeedback = true
-    @Environment(\.appTheme) private var appTheme
+    @AppStorage(PlacementFeedbackOption.defaultsKey) var showsFeedback = true
+    @Environment(\.appTheme) var appTheme
 
     /// The mark on screen, and the pending advance behind it. Non-nil means mid-reveal: every tap
     /// is ignored until it clears, so an impatient double-tap can't answer the next question too.
-    @State private var verdict: Verdict?
+    @State var verdict: Verdict?
 
-    private struct Verdict: Equatable {
+    struct Verdict: Equatable {
         let id = UUID()
         let index: Int
         let isCorrect: Bool
@@ -409,7 +379,7 @@ struct PlacementQuestionStage: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 28)
                         .padding(.horizontal)
-                        .background(.regularMaterial,
+                        .background(ThemeSystemColor.materialCard,
                                     in: RoundedRectangle(cornerRadius: appTheme.innerRadius(18)))
 
                         VStack(spacing: 10) {
@@ -491,13 +461,14 @@ struct PlacementQuestionStage: View {
                     Image(systemName: mark.symbol)
                         .font(.headline)
                         .foregroundStyle(mark.tint)
+                        .spokenAs(mark.spoken)
                         .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            .background(.regularMaterial,
+            .background(ThemeSystemColor.materialCard,
                         in: RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
             .overlay(
                 RoundedRectangle(cornerRadius: appTheme.innerRadius(12))
@@ -538,13 +509,13 @@ struct PlacementClozeStage: View {
     var hapticMode: HapticFeedbackMode = .all
     var onSubmit: ([Int?]) -> Void
 
-    @AppStorage(PlacementFeedbackOption.defaultsKey) private var showsFeedback = true
-    @State private var picks: [Int?]
+    @AppStorage(PlacementFeedbackOption.defaultsKey) var showsFeedback = true
+    @State var picks: [Int?]
     /// Mid-reveal: the gaps are marked and the run is about to end. Also the tap guard — every
     /// control is dead while it's true, so a second tap can't submit the run twice.
-    @State private var revealed = false
+    @State var revealed = false
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     /// Long enough to read three marked gaps, where a single question only has one.
     private static let revealDuration = Duration.milliseconds(1400)
@@ -587,7 +558,7 @@ struct PlacementClozeStage: View {
                     }
                     .padding(.vertical, 22)
                     .padding(.horizontal)
-                    .background(.regularMaterial,
+                    .background(ThemeSystemColor.materialCard,
                                 in: RoundedRectangle(cornerRadius: appTheme.innerRadius(18)))
 
                     VStack(alignment: .leading, spacing: 16) {
@@ -700,6 +671,7 @@ struct PlacementClozeStage: View {
                     Image(systemName: mark.symbol)
                         .font(.caption)
                         .foregroundStyle(mark.tint)
+                        .spokenAs(mark.spoken)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -708,7 +680,7 @@ struct PlacementClozeStage: View {
                 RoundedRectangle(cornerRadius: appTheme.innerRadius(10))
                     .fill(mark.map { AnyShapeStyle($0.tint.opacity(0.18)) }
                           ?? (selected ? AnyShapeStyle(Color.accentColor.opacity(0.18))
-                                       : AnyShapeStyle(.regularMaterial)))
+                                       : AnyShapeStyle(ThemeSystemColor.materialCard)))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: appTheme.innerRadius(10))
@@ -726,7 +698,7 @@ struct PlacementResultStage<Footer: View>: View {
     var onDone: () -> Void
     @ViewBuilder var footer: Footer
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         ScrollView {
@@ -735,13 +707,14 @@ struct PlacementResultStage<Footer: View>: View {
                     Image(systemName: "checkmark.seal.fill")
                         .font(.system(size: 44))
                         .foregroundStyle(.green)
+                        .accessibilityHidden(true)
                         .padding(.top, 12)
                     Text(result.declaredBeginner ? "Starting fresh" : "Level \(result.estimatedLevel.rawValue)")
                         .font(.title2)
                         .fontWeight(.bold)
                     Text(result.declaredBeginner
-                         ? "Nothing assumed. Stories and conversations start at A1, and every layer of your pyramid fills from real work. You can change the level any time in Settings ▸ Your Level."
-                         : "\(result.estimatedLevel.englishLabel). Stories and conversations now start here, and you can change that any time in Settings ▸ Your Level.")
+                         ? PlacementCopy.beginnerResult
+                         : PlacementCopy.result(result.estimatedLevel))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -749,51 +722,8 @@ struct PlacementResultStage<Footer: View>: View {
                 }
 
                 if !result.declaredBeginner {
-                    VStack(alignment: .leading, spacing: 12) {
-                        // The quiz's payoff, visible the moment it's earned: the blueprint this
-                        // check just drew, rendered with the same glyph the pyramid uses. Built
-                        // from the result alone (empty stats), so it shows pure blueprint — the
-                        // real pyramid folds it into any earned progress the moment this closes.
-                        HStack(spacing: 14) {
-                            PyramidGlyph(layers: blueprintPreview)
-                                .frame(width: 64, height: 56)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Dein Bauplan · Your blueprint")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                Text("The dashed outline this check drew on your Lernpyramide.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        ForEach(GoetheLevel.allCases) { level in
-                            let known = result.vocabKnown(level)
-                            if known > 0.01 {
-                                HStack {
-                                    Text("\(level.rawValue) vocabulary")
-                                        .font(.subheadline)
-                                    Spacer()
-                                    Text("\(Int((known * 100).rounded()))%")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        if result.estimatedLevel == .b2 {
-                            Text("B2 comes from your grammar. Vocabulary credit tops out at the B1 list — the bundled word lists end there.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Text("A blueprint is drawn, not built: it stays a dashed outline until you prove it here, and building is what makes it solid. Stories and conversations are never on the blueprint.")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16)))
+                    // The Bauplan card (per platform: PlacementQuizStages+Platform.swift).
+                    blueprintCard
                 }
 
                 footer
@@ -814,17 +744,5 @@ struct PlacementResultStage<Footer: View>: View {
 extension PlacementResultStage where Footer == EmptyView {
     init(result: PlacementResult, onDone: @escaping () -> Void) {
         self.init(result: result, onDone: onDone) { EmptyView() }
-    }
-}
-
-private extension PlacementResultStage {
-    /// The pyramid as this result alone would outline it — the same credit math the real screen
-    /// runs, fed empty stats: no earned fill, no refuted items, just the fresh blueprint.
-    var blueprintPreview: [PyramidLayerState] {
-        PyramidService.layers(from: PyramidService.snapshot(
-            prepositionStats: [], cards: [], storyAttempts: [], profile: nil,
-            studyDays: [], articleStats: [], matchingStats: [],
-            placement: result, conversations: []
-        ))
     }
 }

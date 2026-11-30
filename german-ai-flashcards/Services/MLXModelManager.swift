@@ -516,6 +516,6 @@ class MLXModelManager {
     }
 }
 
-/// The placement check adopts its estimate through this (PlacementAdoption.swift, shared with
-/// the Android app).
-extension MLXModelManager: GermanLevelAnchor {}
+/// The placement check and the first-launch wizard read and set the learner's level, haptics and
+/// tutor through this (OnboardingHost.swift, shared with the Android app).
+extension MLXModelManager: OnboardingLearner {}

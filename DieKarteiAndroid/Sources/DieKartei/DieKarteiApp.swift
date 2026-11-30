@@ -17,6 +17,9 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
         // package's own separate UserDefaults file.
         SharedDefaults.store = UserDefaults.standard
         AppDatabase.open()
+        // Before anything below writes a setting: a phone that used the app before the wizard
+        // existed counts as onboarded (Onboarding.swift).
+        OnboardingGate.settleAtLaunch()
         // iOS keeps the learner's level under `german.level`; Android's level picker wrote only
         // its own key before, so carry that over once.
         if UserDefaults.standard.string(forKey: ChatPrefs.levelKey) == nil {

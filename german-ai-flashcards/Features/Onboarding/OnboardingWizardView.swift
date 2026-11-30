@@ -20,29 +20,31 @@
 import SwiftUI
 
 struct OnboardingWizardView: View {
-    var modelManager: MLXModelManager
-    var mlxService: MLXGenerationService
+    /// The learner's level, haptics and chosen tutor, and the tutor runtime (iOS: `MLXModelManager`
+    /// and `MLXGenerationService`; OnboardingHost.swift).
+    var modelManager: any OnboardingLearner
+    var mlxService: any TutorLoading
     /// Dismisses this flow and lands the learner on Settings ▸ Model & Downloads. Wired to the
     /// "Maybe later" follow-up, so declining the download points somewhere real.
     var onOpenModelSettings: () -> Void = {}
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     /// The steps, in order. `welcome` is the new one; the rest are what the flow always did.
-    private enum Step: Int { case welcome, offer, check }
-    @State private var step: Step = .welcome
+    enum Step: Int { case welcome, offer, check }
+    @State var step: Step = .welcome
 
     /// Whether this flow kicked off the tutor download, so the result page only talks about a
     /// download the learner actually chose.
-    @State private var startedDownload = false
+    @State var startedDownload = false
     /// Whether the learner said "Maybe later". Drives the note that tells them where to find a
     /// tutor afterwards — local only, since the Home card derives the same fact from readiness.
-    @State private var declinedDownload = false
-    @State private var session: PlacementSession?
-    @State private var result: PlacementResult?
+    @State var declinedDownload = false
+    @State var session: PlacementSession?
+    @State var result: PlacementResult?
     /// Showing the hard-select door instead of the check — from the intro, or from a result the
     /// learner disagrees with.
-    @State private var declaring = false
+    @State var declaring = false
 
     /// Readiness as of presentation. Captured once: a download finishing mid-flow must not
     /// renumber the steps under the learner.
@@ -67,7 +69,7 @@ struct OnboardingWizardView: View {
 
     /// The tutor this phone is pitched. Never the raw hero: a 6 GB phone gets the E2B tutor and a
     /// 4 GB phone a Granite one.
-    private var hero: MLXModel { readiness.fittingTutor ?? .hero }
+    var hero: MLXModel { readiness.fittingTutor ?? .hero }
 
     var body: some View {
         NavigationStack {
@@ -82,7 +84,7 @@ struct OnboardingWizardView: View {
                 }
             }
             .navigationTitle(navigationTitle)
-            #if os(iOS)
+            #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -189,20 +191,21 @@ struct OnboardingWizardView: View {
                             symbol: "arrow.down.circle.fill",
                             tint: hero.theme.accent,
                             title: "With the teacher download (~\(hero.approximateSizeLabel), once): ",
-                            detail: "AI-generated stories, and conversation practice with AI"
-                                  + "coaching that explains what you got wrong."
+                            detail: Self.tutorDetail
                         )
                     }
-                    capabilityRow(
-                        symbol: "photo.circle.fill",
-                        tint: .secondary,
-                        title: "Optional:",
-                        detail: "There is a secondary \"image generation\" model you can download later that enhances the app further with AI-generated pictures drawn for your flashcards cards and stories. A separate, smaller download "
-                              + "you can add any time."
-                    )
+                    if Self.offersPictureModel {
+                        capabilityRow(
+                            symbol: "photo.circle.fill",
+                            tint: .secondary,
+                            title: "Optional:",
+                            detail: "There is a secondary \"image generation\" model you can download later that enhances the app further with AI-generated pictures drawn for your flashcards cards and stories. A separate, smaller download "
+                                  + "you can add any time."
+                        )
+                    }
                 }
                 .padding()
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                .background(ThemeSystemColor.materialCard, in: RoundedRectangle(cornerRadius: 16))
             }
             .padding()
             .padding(.bottom, 8)
@@ -233,6 +236,7 @@ struct OnboardingWizardView: View {
             Image(systemName: symbol)
                 .foregroundStyle(tint)
                 .font(.body)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline)
@@ -249,17 +253,10 @@ struct OnboardingWizardView: View {
 
     // MARK: - Step 2: the tutor offer
 
-    private var pitchPage: some View {
-        ScrollView {
-            HeroModelPitchContent(model: hero)
-                .padding()
-                .padding(.bottom, 8)
-        }
-        .safeAreaInset(edge: .bottom) { pitchActionBar }
-        .background { ModelSheetBackground(model: hero) }
-    }
+    // `pitchPage` (the tutor's pitch above `pitchActionBar`) and `offersPictureModel` are per
+    // platform: OnboardingWizardView+Platform.swift.
 
-    private var pitchActionBar: some View {
+    var pitchActionBar: some View {
         VStack(spacing: 10) {
             Button {
                 startHeroAndContinue()
@@ -294,12 +291,12 @@ struct OnboardingWizardView: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "info.circle.fill")
                         .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("No teacher yet")
                             .font(.subheadline)
                             .fontWeight(.medium)
-                        Text("Stories and conversation practice need one. You'll find it in "
-                             + "Settings ▸ Model & Downloads, any time.")
+                        Text(PlacementCopy.noTeacher)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -319,7 +316,7 @@ struct OnboardingWizardView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .background(ThemeSystemColor.materialCard, in: RoundedRectangle(cornerRadius: 16))
         }
     }
 
@@ -393,6 +390,9 @@ struct OnboardingWizardView: View {
                 hapticMode: modelManager.hapticFeedbackMode,
                 onAnswer: advance
             )
+            // Own identities for the two stages: on Android the finale otherwise inherits the
+            // questions' haptics trigger (a different type) and crashes.
+            .id("questions")
         } else if let cloze = session.currentCloze {
             PlacementClozeStage(
                 cloze: cloze,
@@ -402,6 +402,7 @@ struct OnboardingWizardView: View {
                 session.answerCloze(picks)
                 finish(session)
             }
+            .id(cloze.id)
         } else {
             ProgressView().onAppear { finish(session) }
         }
@@ -419,18 +420,19 @@ struct OnboardingWizardView: View {
                 ModelLoadingPanel(mlxService: mlxService, showsHeader: true, headerModel: hero)
             }
             .padding()
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .background(ThemeSystemColor.materialCard, in: RoundedRectangle(cornerRadius: 16))
         } else if startedDownload, mlxService.isModelLoaded {
             HStack(spacing: 10) {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(.green)
-                Text("\(hero.rawValue) is ready. Stories and conversations now run on it.")
+                    .accessibilityHidden(true)
+                Text(PlacementCopy.tutorReady(hero))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+            .background(ThemeSystemColor.materialCard, in: RoundedRectangle(cornerRadius: 16))
         }
     }
 
@@ -475,7 +477,7 @@ struct OnboardingWizardView: View {
 /// bar when the fraction is real. No Cancel here — mid-quiz is the wrong moment to offer one;
 /// the result page's full panel has it.
 struct ModelDownloadStrip: View {
-    var mlxService: MLXGenerationService
+    var mlxService: any TutorStatus
     var model: MLXModel
 
     var body: some View {
@@ -495,12 +497,32 @@ struct ModelDownloadStrip: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.regularMaterial, in: Capsule())
+        .background(ThemeSystemColor.materialCard, in: Capsule())
         .padding(.horizontal)
         .padding(.top, 8)
     }
 }
 
+#if !os(Android)
 #Preview {
-    OnboardingWizardView(modelManager: MLXModelManager(), mlxService: MLXGenerationService())
+    OnboardingWizardView(modelManager: PreviewOnboardingHost(), mlxService: PreviewOnboardingHost())
 }
+
+/// A stand-in learner and tutor for the previews (the real ones are per app).
+final class PreviewOnboardingHost: OnboardingLearner, TutorLoading {
+    var germanLevel: CEFRLevel = .a2
+    var germanLevelIsDeclared = false
+    var hapticFeedbackMode: HapticFeedbackMode = .all
+    var selectedMLXModel: MLXModel = .gemma4_E4B_german
+    var loadedModel: MLXModel? { nil }
+    var isLoading: Bool { false }
+    var downloadProgress: Double? { nil }
+    var downloadInfo: String? { nil }
+    var downloadBytesInfo: String? { nil }
+    var loadStartTime: Date? { nil }
+    var loadError: String? { nil }
+    var isModelLoaded: Bool { false }
+    func cancelLoad() {}
+    func loadModel(_ model: MLXModel) async {}
+}
+#endif

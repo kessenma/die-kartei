@@ -16,14 +16,15 @@
 import SwiftUI
 
 struct LevelSettingsView: View {
-    @Bindable var modelManager: MLXModelManager
+    /// The level anchor (iOS: `MLXModelManager`; OnboardingHost.swift).
+    var modelManager: any PlacementLearner
 
-    @State private var showPlacement = false
+    @State var showPlacement = false
     /// The estimate lives in UserDefaults, which SwiftUI can't observe — bumping this re-reads it.
     /// Same manual invalidation `PyramidView` and `GamificationSettingsView` use.
-    @State private var placementRevision = 0
+    @State var placementRevision = 0
 
-    private var placement: PlacementResult? {
+    var placement: PlacementResult? {
         _ = placementRevision
         return PlacementService.current
     }
@@ -45,7 +46,7 @@ struct LevelSettingsView: View {
             } header: {
                 Text("Wie gut sprichst du? · Your German").themedSectionHeader()
             } footer: {
-                Text("Conversations, stories and queued jobs all start here. You can still pick a different level inside any of them — that applies to that one exercise and leaves this alone.")
+                Text(Self.levelFooter)
                     .font(.caption2)
             }
             .themedListRow()
@@ -97,19 +98,6 @@ struct LevelSettingsView: View {
         .accessibilityLabel("Your check said \(placement.estimatedLevel.rawValue), taken \(placement.takenAt.formatted(date: .abbreviated, time: .omitted))")
     }
 
-    private var checkFooter: String {
-        let level = modelManager.germanLevel.rawValue
-        guard let placement else {
-            return "Not sure which one you are? The check asks about words, der/die/das, cases and a few structures, and estimates a level for you. It also drafts a blueprint on your Lernpyramide — picking a level here never does that."
-        }
-        if placement.declaredBeginner {
-            return "You said you're starting from zero, so there's no blueprint. Take the check whenever that changes."
-        }
-        if modelManager.germanLevelIsDeclared && placement.estimatedLevel != modelManager.germanLevel {
-            return "You set \(level) yourself, and your check estimated \(placement.estimatedLevel.rawValue). Yours is what the app uses. The check's blueprint on the Lernpyramide is unaffected either way — a level you pick here is never counted as built."
-        }
-        return modelManager.germanLevelIsDeclared
-            ? "You set \(level) yourself. A level you pick here only sets how hard the German is — it's never counted as built on your Lernpyramide."
-            : "\(level) came from your check on \(placement.takenAt.formatted(date: .abbreviated, time: .omitted)). Change it above any time; the check's blueprint stays as it is."
-    }
+    // `levelFooter` and `checkFooter` are per platform (LevelSettingsView+Platform.swift): iOS's
+    // name stories, queued jobs and the Lernpyramide.
 }

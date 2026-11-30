@@ -23,6 +23,9 @@ enum ThemeSystemColor {
     /// A card floating over a screen (the games' round summary). iOS's regular material blurs what's
     /// under it; Android's draws see-through with no blur, so the card is the opaque surface.
     static var overlayCard: Color { Color(UIColor.systemBackground) }
+    /// A card on a plain screen that iOS draws in the regular material: Android's material draws
+    /// the screen's own colour, so the card vanished; a step off the ground, as the card fill.
+    static var materialCard: Color { Color.primary.opacity(0.06) }
     /// A small pill's fill: iOS's tertiarySystemFill is a grey at about 12 % (light) / 24 % (dark);
     /// the text colour at 10 % reads the same on either ground.
     static var tertiaryFill: Color { Color.primary.opacity(0.1) }
@@ -30,6 +33,8 @@ enum ThemeSystemColor {
     static var secondaryBackground: Color { Color.primary.opacity(0.06) }
     /// Hairlines and quiet outlines: iOS's separator is the text colour at about 30 %.
     static var separator: Color { Color.primary.opacity(0.3) }
+    /// Third-level text and icons: iOS's tertiaryLabel is the text colour at about 30 %.
+    static var tertiaryLabel: Color { Color.primary.opacity(0.3) }
 }
 
 // MARK: - Fonts
