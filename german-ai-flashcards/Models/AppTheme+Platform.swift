@@ -21,6 +21,8 @@ nonisolated enum ThemeSystemColor {
     static var gray2: Color { Color(.systemGray2) }
     /// The empty part of a progress bar (the games' round bar).
     static var gray5: Color { Color(.systemGray5) }
+    /// A wrong or close mark's badge (the Kasus chips' ✗ and half circle).
+    static var gray: Color { Color(.systemGray) }
     /// A card floating over a screen (the games' round summary): the regular material.
     static var overlayCard: some ShapeStyle { Material.regularMaterial }
     /// A card on a plain screen that iOS draws in the regular material (the placement check's

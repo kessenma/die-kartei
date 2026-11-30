@@ -38,7 +38,7 @@ nonisolated enum EnglishAnchorBucket: String, Hashable {
 
 /// One askable span: an item, one of its targets, and the question that target answers. Carries a
 /// `KasusConceptPlayable`, so it lives on the main actor like the rest of the Verstehen layer.
-struct EnglishAnchorItem: Identifiable {
+nonisolated struct EnglishAnchorItem: Identifiable {
     let playable: KasusConceptPlayable
     let targetIndex: Int
     /// The Kasus-Check step that decides the phrase, which is where the question comes from.

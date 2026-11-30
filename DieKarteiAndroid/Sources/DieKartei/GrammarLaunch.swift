@@ -2,12 +2,15 @@
 import SwiftUI
 
 /// A full-screen drill, as iOS's `ActivityRouter` launches them (`.articleGame`,
-/// `.prepositionCase`, `.grammarMultipleChoice`): iOS's own game views (linked into SharedViews),
-/// and what Android does with a finished round.
+/// `.prepositionCase`, `.grammarMultipleChoice`, `.grammarDrill`): iOS's own game views (linked
+/// into SharedViews), and what Android does with a finished round.
 enum GrammarLaunch: Identifiable {
     case articleGame(ArticleGameSession)
     case prepositionCase(PrepositionCaseSession)
     case multipleChoice(GrammarCategory, showHints: Bool)
+    /// A Kasus drill on iOS's drill shell (`KasusDrillKind.makeView`): the Schnellrunde, Bau das
+    /// Wort, Rollen …
+    case kasusDrill(GrammarDrillSession)
 
     /// As iOS's `Activity.id`.
     var id: String {
@@ -15,6 +18,7 @@ enum GrammarLaunch: Identifiable {
         case .articleGame(let session): "articleGame-\(session.id.uuidString)"
         case .prepositionCase(let session): "prepositionCase-\(session.id.uuidString)"
         case .multipleChoice(let category, _): "grammarMC-\(category.id)"
+        case .kasusDrill(let session): "grammarDrill-\(session.id.uuidString)"
         }
     }
 
@@ -105,6 +109,10 @@ struct GrammarLaunchCover: View {
             GrammarMultipleChoiceView(category: category, showHints: showHints, hapticMode: haptics,
                                       onComplete: { _, total, seconds in
                 StudyLog.shared.record(.grammar(total), seconds: seconds)
+            }, onDismiss: dismiss)
+        case .kasusDrill(let session):
+            session.kind.makeView(session, hapticMode: haptics, onComplete: { result in
+                KasusRounds.shared.record(result)
             }, onDismiss: dismiss)
         }
     }

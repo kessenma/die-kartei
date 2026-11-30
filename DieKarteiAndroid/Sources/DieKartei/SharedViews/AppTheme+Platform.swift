@@ -20,6 +20,9 @@ enum ThemeSystemColor {
     static var gray2: Color { Color(hex: 0xAEAEB2) }
     /// The empty part of a progress bar (the games' round bar): iOS's systemGray5, both modes.
     static var gray5: Color { Color(light: 0xE5E5EA, dark: 0x2C2C2E) }
+    /// A wrong or close mark's badge (the Kasus chips' ✗ and half circle): iOS's systemGray,
+    /// the same in both modes.
+    static var gray: Color { Color(hex: 0x8E8E93) }
     /// A card floating over a screen (the games' round summary). iOS's regular material blurs what's
     /// under it; Android's draws see-through with no blur, so the card is the opaque surface.
     static var overlayCard: Color { Color(UIColor.systemBackground) }

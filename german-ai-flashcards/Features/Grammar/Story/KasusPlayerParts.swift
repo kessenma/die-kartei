@@ -57,7 +57,7 @@ struct KasusTray<Content: View, Footer: View>: View {
     @ViewBuilder let content: () -> Content
     @ViewBuilder let footer: () -> Footer
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
@@ -100,10 +100,11 @@ struct KasusFooterLabel: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            Label(title, systemImage: systemImage)
+            Label(title, decorativeSystemImage: systemImage)
                 .lineLimit(1)
                 .fixedSize()
             Image(systemName: systemImage)
+                .spokenAs(title)
         }
         .frame(maxWidth: .infinity)
     }
@@ -118,6 +119,7 @@ struct KasusNoteLine: View {
             Text(kasusRich: text)
         } icon: {
             Image(systemName: "info.circle")
+                .accessibilityHidden(true)
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -181,7 +183,7 @@ struct KasusOptionsMenu: View {
     var onHint: (KasusHintLevel) -> Void = { _ in }
     let onMode: (KasusFeedbackMode) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Menu {
@@ -211,6 +213,7 @@ struct KasusOptionsMenu: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "slider.horizontal.3")
+                    .accessibilityHidden(true)
                     .font(.caption.weight(.semibold))
                 Text(summary)
                     .lineLimit(1)

@@ -169,15 +169,7 @@ final class KasusRound {
     /// sheet's points), whatever was stored, so its bars always agree with its score.
     var perCase: [GrammarCase: CaseTally] {
         get {
-            if let markScore, let markCase {
-                return [markCase: CaseTally(asked: markScore.caseWords, firstTry: markScore.points)]
-            }
-            guard let perCaseData,
-                  let raw = try? JSONDecoder().decode([String: CaseTally].self, from: perCaseData)
-            else { return [:] }
-            return Dictionary(uniqueKeysWithValues: raw.compactMap { key, tally in
-                GrammarCase(rawValue: key).map { ($0, tally) }
-            })
+            perCaseTally(stored: perCaseData.flatMap { try? JSONDecoder().decode([String: CaseTally].self, from: $0) })
         }
         set {
             let raw = Dictionary(uniqueKeysWithValues: newValue.map { ($0.key.rawValue, $0.value) })

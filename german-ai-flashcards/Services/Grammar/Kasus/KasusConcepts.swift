@@ -156,7 +156,7 @@ struct KasusProbeQuestion: Hashable {
 // MARK: - Picks and answers
 
 /// What the learner tapped.
-enum KasusConceptPick: Hashable {
+nonisolated enum KasusConceptPick: Hashable {
     /// Rollen, Direkt: a role chip.
     case role(KasusRole)
     /// Rollen, Schritt für Schritt: Ja or Nein to one Kasus-Check question.
@@ -196,7 +196,7 @@ struct KasusConceptStep: Hashable {
 }
 
 /// Schritt für Schritt: the Kasus-Check questions for one phrase, asked in order.
-struct KasusConceptWalk: Hashable {
+nonisolated struct KasusConceptWalk: Hashable {
     let questions: [KasusRole]
     /// The question being asked.
     var position = 0

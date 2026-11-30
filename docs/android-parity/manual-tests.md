@@ -267,3 +267,18 @@ installs the current build.
   (die Figur, the level climb, the Bauplan card, the share button on an attempt). The welcome
   page's tutor line now has a space in "AI coaching".
 
+
+## Kasus path, first slice (task 5.2)
+
+- [ ] **A round on the phone.** Grammar ▸ ② Akkusativ ▸ Schnellrunde, play all ten, tap
+  „Ergebnis · Results“. *Expect:* the summary; back on the unit, Deine Runden shows the round and
+  the Akkusativ row on the Grammar tab gains a filled dot; both still there after a restart.
+- [ ] **Bau das Wort and Rollen to the end.** *Expect:* the ending snaps on (flat, no 3D), the
+  word chips wrap inside the screen, Rollen's Ja/Nein steps lead to the phrase's role.
+- [ ] **The lesson.** Die Regel ▸ Lektion, page to the end, Üben. *Expect:* Rollen starts once
+  the sheet has gone; the Lektion row shows done.
+- [ ] **TalkBack on a drill.** *Expect:* the answer buttons read their word and „Your pick,
+  right“ / „The answer“; the dots read „n right of m answered“; no symbol names.
+- [ ] **iOS: does a Schnellrunde get recorded?** On the iPhone play a Schnellrunde to the end,
+  then look at the unit's Deine Runden. *Expect (if the code reading in 5.2's notes is right):*
+  no new row, and the last answer never shows its verdict. Tell Kyle's next thread either way.

@@ -620,6 +620,47 @@ One sub-step per session:
 
 The data files already ship on Android.
 
+- **Notes (part, step 1 and most of step 2):** The Grammar tab now opens on the case path as
+  iOS's hub has it: Weiter · Up next, Die vier Fälle ①–⑤ with their dots and levels, and
+  Nachschlagen (the endings table, Warum dieser Fall?). A unit screen has Die Regel (rules, the
+  endings table, Lektion, Kasus-Check), Verstehen, Üben and Deine Runden. The old
+  „Kasus-Lektionen“ list is gone; Android's lesson view is replaced by iOS's `KasusLessonView`.
+  - Shared, not copied: iOS's drill shell, every drill module and the lesson, Verstehen, the
+    explainers and the Merkhilfen are linked (24 more files in `shared_views.txt`). Android
+    launches drills as `GrammarLaunch.kasusDrill` through iOS's `KasusDrillKind.makeView`.
+  - The hub and unit screens are Android's (KasusPathViews.swift), laid out like iOS's and built
+    from the shared rows; iOS's `GrammarHubView`/`KasusUnitView` read SwiftData and launch
+    through iOS's router and tutor, so linking them needs a split first.
+  - Rounds: `KasusRoundRecord` now adopts `KasusRoundFacts` and has `init(result:)`, the row
+    iOS's `KasusService.round(for:)` stores (shared `KasusService.roundItems`; the record's raw
+    JSON fields are `perCaseJSON`/`itemsJSON` now). A golden sample („drill“) and the core test
+    `drillRoundMatchesIOS` hold the two to the same payload. `KasusRounds` saves a round, logs
+    it as grammar time and feeds the dots, „Weiter“ and Deine Runden.
+  - New shims (IOSViewShims+Layout.swift): a general `Layout` (measures each child, then places
+    it with offsets), `Canvas` (records fills and strokes, draws them as `Path`s; the task
+    drawings show), `keyframeAnimator` (no pop), NSRange→AttributedString ranges, an ignored
+    `backgroundColor` attribute, `Angle +`, `kerning`, `layoutPriority`, `.pickerStyle(.inline)`,
+    `UIImage(named:)` (nil), `dynamicTypeSize`. Android stand-ins: `EndingBlocksScene` (the flat
+    blocks, iOS's Stills Only look), `AskTeacherButton` (hidden: no class notes), the Werkstatt
+    row (`KasusExplainerView+Platform.swift`), `PrepositionScene.image/pose` (no stills yet).
+  - iOS edits are moves or invisible: `@MainActor` on three concept modules, `nonisolated` on
+    four value types, `.readableWidth` for `.frame(maxWidth: 640)`, a11y fixes, the dots' fixed
+    size and the capped scroll on Android only, previews without a SwiftData container.
+  - **For Kyle:** the drill shell shows the summary as soon as the last answer is in, so its
+    `record()` (on „Ergebnis“) never runs: on Android no round was saved until the shell kept
+    the last verdict up (`isPlaying`, Android only). The same code runs on iOS, so iOS likely
+    doesn't record Schnellrunde, Bau das Wort, Rollen … rounds either (read from the code, not
+    tried on the simulator; the Blitzrunde does record). Dropping the `#if` fixes both.
+  - Played on the emulator: Schnellrunde (to the summary, saved, restart: Akkusativ 1 of 4,
+    Deine Runden 3 / 10), Bau das Wort, the first step of Rollen. Looked at on the Pixel (no play).
+    Screens: `shared-views/emu-kasus-*.png`, `px-kasus-*.png`.
+  - Left: step 3 the stories (Lesen, Markieren, Endungen; the bank is left out of „Weiter“
+    until then, but the dots count them as iOS does), the tutor-written stories, step 5 Verlauf,
+    the round detail and the Fortschritt pane, the Verwechslungs-Paar card on the hub, „Mehr
+    dazu“, the coach's skill moves from Kasus rounds (no Android drill applies them yet), the
+    other drills played through (Rollen, Wer, Probe, Brücke, Fehler, Dativ-Verben, Blitz),
+    Weitere Bereiche, and sharing iOS's hub and unit screens themselves.
+
 ### 5.3 Wortschatz hub
 - Get `WortschatzService` off the iOS card model.
 - Then build scope chips, the Karteikasten chart, today, the paused session, and status in

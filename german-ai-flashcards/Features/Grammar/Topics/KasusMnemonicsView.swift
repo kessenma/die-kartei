@@ -11,7 +11,7 @@
 import SwiftUI
 
 struct KasusMnemonicsView: View {
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     /// The aids grouped: for every case, then per case in path order. An aid for two cases
     /// sits under the first of them.
@@ -97,6 +97,7 @@ struct KasusMnemonicsView: View {
     }
 }
 
+#if !os(Android)
 #Preview("Merkhilfen · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -106,3 +107,4 @@ struct KasusMnemonicsView: View {
         }
     }
 }
+#endif

@@ -124,6 +124,7 @@ Services/Grammar/Kasus/KasusEndings.swift
 Services/Grammar/Kasus/KasusExplanation.swift
 Services/Grammar/Kasus/KasusMarking.swift
 Services/Grammar/Kasus/KasusPath.swift
+Services/Grammar/Kasus/KasusRoundRecord+Facts.swift
 Services/Grammar/Kasus/KasusService+Rules.swift
 Services/Grammar/Kasus/KasusTypes.swift
 Services/Grammar/Kasus/KasusVerbPairs.swift

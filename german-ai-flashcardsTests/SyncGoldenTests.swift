@@ -39,6 +39,26 @@ import Testing
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
+    /// A Schnellrunde, as the drill shell hands it up: one right, one gender slip, one case miss.
+    /// The same result is built in DieKarteiCore's SyncRecordTests (`drillRoundMatchesIOS`).
+    static func drillResult() -> KasusRoundResult {
+        func item(_ sentence: String, _ phrase: String, _ answer: String, _ pick: String, _ genus: Gender,
+                  _ outcome: KasusItemOutcome) -> KasusItemResult {
+            let record = KasusRoundItem(sentence: sentence, phraseStart: 0, phrase: phrase, answer: answer, pick: pick,
+                                        kasus: .dativ, genus: genus, outcome: outcome, explanation: "{dat:Dativ} nach mit.")
+            return KasusItemResult(kasus: .dativ, genus: genus, firstTry: outcome == .right,
+                                   slip: outcome == .genderSlip, record: record)
+        }
+        var result = KasusRoundResult(
+            storyID: KasusRoundStep.quick.roundID(topicKey: "dativ"), topic: .kasus(.dativ), step: .quick,
+            items: [item("Mit dem Hund.", "dem Hund", "dem", "dem", .der, .right),
+                    item("Mit der Katze.", "der Katze", "der", "dem", .die, .genderSlip),
+                    item("Mit dem Kind.", "dem Kind", "dem", "das", .das, .caseMiss)],
+            durationSeconds: 42)
+        result.id = UUID(uuidString: "0F0F0F0F-0F0F-4F0F-8F0F-0F0F0F0F0F0F")!
+        return result
+    }
+
     /// Every spine kind twice: every field set, and only what the initializer sets. Parents first.
     static func samples(in context: ModelContext) -> [Sample] {
         let full = SavedDeck(topic: "Reise", wordCount: 12, includeExamples: true, includeGender: false,
@@ -223,7 +243,10 @@ import Testing
         // A row from before `roundKey`: named by date, story, unit and step.
         let legacy = KasusRound(storyID: "dat-markt-2", unitRaw: "dativ", stepRaw: "fill", askedCount: 4,
                                 firstTryCount: 4, durationSeconds: 60, date: t(816_700_200))
-        for r in [round, lesson, legacy] { context.insert(r) }
+        // A Schnellrunde as `KasusService.recordRound` stores it: Android's
+        // `KasusRoundRecord(result:)` writes the same payload.
+        let drill = KasusService.round(for: drillResult(), date: t(816_700_300))
+        for r in [round, lesson, legacy, drill] { context.insert(r) }
 
         let archivedWord = ArchivedMemoryItem(kind: .vocab, reason: .replacedByLRU, title: "der Park", subtitle: "the park",
                                               payload: try? JSONEncoder().encode(VocabTouch(german: "der Park", english: "the park",
@@ -263,6 +286,7 @@ import Testing
             Sample(kind: "KasusRound", label: "full", name: KasusRoundCodec.recordName(for: round), payload: KasusRoundCodec.known(round)),
             Sample(kind: "KasusRound", label: "lesson", name: KasusRoundCodec.recordName(for: lesson), payload: KasusRoundCodec.known(lesson)),
             Sample(kind: "KasusRound", label: "legacy", name: KasusRoundCodec.recordName(for: legacy), payload: KasusRoundCodec.known(legacy)),
+            Sample(kind: "KasusRound", label: "drill", name: KasusRoundCodec.recordName(for: drill), payload: KasusRoundCodec.known(drill)),
             Sample(kind: "ArchivedMemoryItem", label: "vocab", name: ArchivedMemoryItemCodec.recordName(for: archivedWord), payload: ArchivedMemoryItemCodec.known(archivedWord)),
             Sample(kind: "ArchivedMemoryItem", label: "slip", name: ArchivedMemoryItemCodec.recordName(for: archivedSlip), payload: ArchivedMemoryItemCodec.known(archivedSlip)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),

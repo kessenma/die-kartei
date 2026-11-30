@@ -145,6 +145,33 @@ import Testing
         #expect(KasusRoundRecord(payload: Self.golden("KasusRound", "legacy")).key == "816700200.0|dat-markt-2|dativ|fill")
     }
 
+    /// A drill round played on Android is the row iOS's `recordRound` inserts for the same result,
+    /// and reads back as the same facts (progress, Verlauf and Verwechslungs-Paare use them).
+    @Test func drillRoundMatchesIOS() {
+        func item(_ sentence: String, _ phrase: String, _ answer: String, _ pick: String, _ genus: Gender,
+                  _ outcome: KasusItemOutcome) -> KasusItemResult {
+            let record = KasusRoundItem(sentence: sentence, phraseStart: 0, phrase: phrase, answer: answer, pick: pick,
+                                        kasus: .dativ, genus: genus, outcome: outcome, explanation: "{dat:Dativ} nach mit.")
+            return KasusItemResult(kasus: .dativ, genus: genus, firstTry: outcome == .right,
+                                   slip: outcome == .genderSlip, record: record)
+        }
+        var result = KasusRoundResult(
+            storyID: KasusRoundStep.quick.roundID(topicKey: "dativ"), topic: .kasus(.dativ), step: .quick,
+            items: [item("Mit dem Hund.", "dem Hund", "dem", "dem", .der, .right),
+                    item("Mit der Katze.", "der Katze", "der", "dem", .die, .genderSlip),
+                    item("Mit dem Kind.", "dem Kind", "dem", "das", .das, .caseMiss)],
+            durationSeconds: 42)
+        result.id = UUID(uuidString: "0F0F0F0F-0F0F-4F0F-8F0F-0F0F0F0F0F0F")!
+        let record = KasusRoundRecord(result: result, date: Self.t(816_700_300))
+        #expect(record.payload == Self.golden("KasusRound", "drill"))
+
+        let read = KasusRoundRecord(payload: Self.golden("KasusRound", "drill"))
+        #expect(read.isQuickRound && read.isListed && read.unit == .dativ)
+        #expect(read.items.map(\.outcome) == [.right, .genderSlip, .caseMiss])
+        #expect(read.perCase == [.dativ: KasusCaseTally(asked: 3, firstTry: 1)])
+        #expect(KasusProgress(rounds: [read]).quickRoundDone(.dativ))
+    }
+
     /// The profile is one record on every device, whatever the row.
     @Test func learnerProfileIsASingleton() {
         let full = LearnerProfileRecord(payload: Self.golden("LearnerProfile", "full"))

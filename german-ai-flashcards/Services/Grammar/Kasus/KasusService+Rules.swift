@@ -388,6 +388,17 @@ extension KasusService {
         }
     }
 
+    /// A result's answers as the round history keeps them (`KasusRound.items`), each with
+    /// whether it counted toward the coach. iOS's `KasusService.round(for:)` and Android's
+    /// `KasusRoundRecord(result:)` store the same list.
+    static func roundItems(for result: KasusRoundResult) -> [KasusRoundItem] {
+        result.items.compactMap { item -> KasusRoundItem? in
+            guard var record = item.record else { return nil }
+            record.countsTowardSkill = countsTowardSkill(item, step: result.step, hint: result.hintLevel)
+            return record
+        }
+    }
+
     /// The `applyDrillResult` calls a result earns: one per case, over the answers that count,
     /// only for a case with at least `minItemsPerCase` of them. In table order.
     static func skillMoves(for result: KasusRoundResult) -> [KasusSkillMove] {

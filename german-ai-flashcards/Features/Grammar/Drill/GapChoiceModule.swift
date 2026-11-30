@@ -178,9 +178,9 @@ struct GapChoiceHero: View {
     @Binding var showEnglish: Bool
     let onPick: (String) -> Void
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @Environment(\.appTheme) private var appTheme
-    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 34
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @Environment(\.appTheme) var appTheme
+    @ScaledMetric(relativeTo: .largeTitle) var heroSize: CGFloat = 34
 
     private var gapIndex: Int { min(filled.count, item.gaps.count - 1) }
     private var heroFont: Font { .system(size: sizeClass == .regular ? heroSize * 1.4 : heroSize, weight: .semibold) }
@@ -278,6 +278,7 @@ struct GapChoiceHero: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Akkusativ oder Dativ? · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -287,7 +288,6 @@ struct GapChoiceHero: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
 
 #Preview("Die richtige Person · 4 themes") {
@@ -299,5 +299,5 @@ struct GapChoiceHero: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
+#endif

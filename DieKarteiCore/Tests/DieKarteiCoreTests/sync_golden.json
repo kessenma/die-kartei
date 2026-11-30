@@ -676,6 +676,71 @@
       }
     },
     {
+      "kind" : "KasusRound",
+      "label" : "drill",
+      "name" : "KasusRound:00A508A6-A7F3-56A1-B5DC-9A2ACB5BC3D0",
+      "payload" : {
+        "askedCount" : 3,
+        "date" : 816700300,
+        "durationSeconds" : 42,
+        "feedbackModeRaw" : "",
+        "firstTryCount" : 1,
+        "hintLevelRaw" : "",
+        "items" : [
+          {
+            "answer" : "dem",
+            "caseRaw" : "dativ",
+            "countsTowardSkill" : true,
+            "explanation" : "{dat:Dativ} nach mit.",
+            "genusRaw" : "der",
+            "outcomeRaw" : "right",
+            "phrase" : "dem Hund",
+            "phraseStart" : 0,
+            "pick" : "dem",
+            "sentence" : "Mit dem Hund."
+          },
+          {
+            "answer" : "der",
+            "caseRaw" : "dativ",
+            "countsTowardSkill" : false,
+            "explanation" : "{dat:Dativ} nach mit.",
+            "genusRaw" : "die",
+            "outcomeRaw" : "genderSlip",
+            "phrase" : "der Katze",
+            "phraseStart" : 0,
+            "pick" : "dem",
+            "sentence" : "Mit der Katze."
+          },
+          {
+            "answer" : "dem",
+            "caseRaw" : "dativ",
+            "countsTowardSkill" : true,
+            "explanation" : "{dat:Dativ} nach mit.",
+            "genusRaw" : "das",
+            "outcomeRaw" : "caseMiss",
+            "phrase" : "dem Kind",
+            "phraseStart" : 0,
+            "pick" : "das",
+            "sentence" : "Mit dem Kind."
+          }
+        ],
+        "key" : "0F0F0F0F-0F0F-4F0F-8F0F-0F0F0F0F0F0F",
+        "markCaseRaw" : "",
+        "perCase" : {
+          "dativ" : {
+            "asked" : 3,
+            "firstTry" : 1
+          }
+        },
+        "revealedAnswers" : false,
+        "roundKey" : "0F0F0F0F-0F0F-4F0F-8F0F-0F0F0F0F0F0F",
+        "stepRaw" : "quick",
+        "storyID" : "quick-dativ",
+        "unitRaw" : "dativ",
+        "wrongCount" : 0
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "vocab",
       "name" : "ArchivedMemoryItem:2F318732-65B6-5EE7-8917-020124D9A6F0",

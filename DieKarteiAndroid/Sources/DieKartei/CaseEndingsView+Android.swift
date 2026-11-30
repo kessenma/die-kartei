@@ -3,7 +3,9 @@ import SwiftUI
 
 /// The case-endings table: iOS's own `CaseEndingsTable` (linked from the iOS app, laid out by the
 /// Grid stand-in in IOSViewShims.swift), with the lens picker of iOS's Kasus reference screen.
-struct FaelleView: View {
+/// Named as iOS's `CaseEndingsView`, which the shared explainers' library opens; iOS's own screen
+/// (ein-words, code words, the 3D cells) comes with task 5.5.
+struct CaseEndingsView: View {
     @Environment(\.colorScheme) var scheme
     /// The same setting as iOS's reference screen: how the table reads.
     @AppStorage("kasus.tableLens") var lensRaw = CaseEndingsTable.Lens.plain.rawValue

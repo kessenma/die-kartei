@@ -84,5 +84,5 @@ protocol KasusDrillGrading {
 extension KasusDrillGrading {
     var meta: KasusDrillMeta { kind.meta }
 
-    var defersFeedback: Bool { false }
+    nonisolated var defersFeedback: Bool { false }
 }

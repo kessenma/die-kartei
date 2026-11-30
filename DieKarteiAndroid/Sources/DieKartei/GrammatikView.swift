@@ -1,19 +1,28 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// The grammar drills that need no language model: the iOS app's own content and rules. The
-/// der/die/das game and the Kasus drill are iOS's own views (linked), launched full screen as iOS
-/// launches them.
+/// The Grammar tab: the Kasus path as iOS's hub has it (KasusPathViews.swift), then the drills
+/// that need no language model and the look-up rows. The der/die/das game, the Kasus drills and
+/// the preposition drill are iOS's own views (linked), launched full screen as iOS launches them.
 struct GrammatikView: View {
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
     @State var launch: GrammarLaunch?
+    // The Kasus path's (KasusPathViews.swift).
+    @State var rounds = KasusRounds.shared
+    @State var settings = LearnerSettings.shared
+    @State var coach = CoachMemory.shared
+    /// The hero's „Lektion“, a sheet as on iOS.
+    @State var lessonUnit: KasusUnit?
+    /// The exercise the lesson's Üben asked for, launched once the sheet has gone.
+    @State var pendingConcept: GrammarDrillSession?
 
     var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
 
     var body: some View {
         List {
+            heroSection.themedListRow()
+            unitsSection.themedListRow()
             Section("Artikel & Fälle") {
-                NavigationLink("Kasus-Lektionen") { KasusLessonsView() }
                 Button {
                     launch = GrammarLaunch.articleRound(level: level)
                 } label: {
@@ -21,13 +30,16 @@ struct GrammatikView: View {
                 }
                 .buttonStyle(.plain)
                 NavigationLink("Präpositionen") { PraepositionenHubView() }
-                NavigationLink("Die vier Fälle") { FaelleView() }
             }
             Section("Verben") {
                 NavigationLink("Perfekt: haben oder sein?") { PerfektView() }
             }
+            nachschlagenSection.themedListRow()
         }
         .navigationTitle("Grammatik · Grammar")
+        .sheet(item: $lessonUnit, onDismiss: launchPendingConcept) { unit in
+            lessonSheet(unit)
+        }
         .grammarLaunchCover($launch)
     }
 }

@@ -426,6 +426,14 @@ flow), which SkipUI lacks, then the SwiftUI half of the drill module and the she
 behaviour difference: Android has no Wiktionary database yet, so its Kasus lexicon uses the
 Goethe lists and suffix rules; the bundled stories validate and grade the same.
 
+The Kasus path's first slice (task 5.2): with a general `Layout` and `Canvas` in the shims, the
+drill shell, every drill module, the lesson, Verstehen and the explainers link (92 view files
+now). Rounds are `KasusRoundRecord`s written as iOS writes `KasusRound` (a golden sample checks
+it) and read through `KasusRoundFacts`, so the dots and „Weiter“ are iOS's rules. The hub and
+unit screens are still Android's own, laid out as iOS's: those iOS files read SwiftData and
+launch through iOS's router. Found on the way: the shell's summary comes up before its
+`record()` can run, on iOS too by the code (see the task's notes).
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 

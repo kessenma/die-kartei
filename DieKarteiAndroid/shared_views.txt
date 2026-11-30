@@ -11,6 +11,20 @@ Features/Conversation/JobPostingSheet.swift
 Features/Conversation/ModelLoadingBanner.swift
 Features/Grammar/ArticleGame/ArticleGameView.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift
+Features/Grammar/Drill/ArticleTableBoardView.swift
+Features/Grammar/Drill/ArticleTableModule.swift
+Features/Grammar/Drill/BridgeModule.swift
+Features/Grammar/Drill/ConceptModules.swift
+Features/Grammar/Drill/EndingsModule.swift
+Features/Grammar/Drill/EnglishAnchorModules.swift
+Features/Grammar/Drill/EnglishAnchorPanels.swift
+Features/Grammar/Drill/FehlerModule.swift
+Features/Grammar/Drill/GapChoiceModule.swift
+Features/Grammar/Drill/GrammarDrillShell.swift
+Features/Grammar/Drill/KasusConceptPanels.swift
+Features/Grammar/Drill/KasusDrillKind+Shell.swift
+Features/Grammar/Drill/KasusDrillModule.swift
+Features/Grammar/EndingBlocks/EndingBlocksFlat.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
 Features/Grammar/Hub/KasusConfusionCard.swift
 Features/Grammar/Prepositions/PrepositionCaseGameView.swift
@@ -19,8 +33,18 @@ Features/Grammar/Prepositions/PrepositionRulesSheet.swift
 Features/Grammar/Quiz/GrammarMultipleChoiceView.swift
 Features/Grammar/Reference/CaseEndingsTable.swift
 Features/Grammar/Reference/ReflexivPronounTable.swift
+Features/Grammar/Shared/GrammarLauncherRow.swift
+Features/Grammar/Shared/GrammarTaskArtView.swift
+Features/Grammar/Shared/KasusFeedback.swift
+Features/Grammar/Shared/KasusReference.swift
 Features/Grammar/Shared/KasusRichText.swift
+Features/Grammar/Shared/KasusSentences.swift
 Features/Grammar/Story/KasusCheckSheet.swift
+Features/Grammar/Story/KasusPlayerParts.swift
+Features/Grammar/Topics/KasusExplainerView.swift
+Features/Grammar/Topics/KasusLessonView.swift
+Features/Grammar/Topics/KasusMnemonicsView.swift
+Features/Grammar/Topics/KasusVerstehenSection.swift
 Features/Hoeren/HoerenTile.swift
 Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Home/ActivityCategoryTile.swift
@@ -72,11 +96,4 @@ Models/ValidationResult.swift
 
 # Tried and dropped by the last --prune (first error):
 #   Features/Conversation/TappableText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 40)
-#   Features/Grammar/Drill/KasusDrillModule.swift: cannot find 'KasusConceptSentence' in scope (line 47)
-#   Features/Grammar/EndingBlocks/EndingBlocksFlat.swift: cannot find 'EndingBlocksInk' in scope (line 26)
-#   Features/Grammar/Shared/KasusFeedback.swift: cannot find type 'Subviews' in scope (line 334)
-#   Features/Grammar/Shared/KasusReference.swift: Private views cannot be bridged to Android. Consider making this view internal (line 5)
-#   Features/Grammar/Shared/KasusSentences.swift: cannot find type 'Subviews' in scope (line 69)
-#   Features/Grammar/Story/KasusPlayerParts.swift: cannot find 'KasusCappedScroll' in scope (line 65)
 #   Features/Grammar/Story/KasusText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 106)
-#   Features/Grammar/Topics/KasusMnemonicsView.swift: type 'PrepositionScene' has no member 'image' (line 75)

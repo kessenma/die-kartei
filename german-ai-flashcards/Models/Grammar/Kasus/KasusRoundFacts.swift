@@ -71,6 +71,19 @@ extension KasusRoundFacts {
         return step.germanLabel
     }
 
+    /// First tries per case from the stored tally (`[GrammarCase raw value: tally]`). A Markieren
+    /// round reads its one case from `markScore` (the class sheet's points), whatever was stored,
+    /// so its bars always agree with its score.
+    func perCaseTally(stored raw: [String: KasusCaseTally]?) -> [GrammarCase: KasusCaseTally] {
+        if let markScore, let markCase {
+            return [markCase: KasusCaseTally(asked: markScore.caseWords, firstTry: markScore.points)]
+        }
+        guard let raw else { return [:] }
+        return Dictionary(uniqueKeysWithValues: raw.compactMap { key, tally in
+            GrammarCase(rawValue: key).map { ($0, tally) }
+        })
+    }
+
     /// Markieren's score the class sheet's way: „6 / 10“, with the right, wrong and missed words.
     /// Nil for every other round.
     var markScore: KasusMarkScore? {

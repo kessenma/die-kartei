@@ -70,11 +70,7 @@ enum KasusService {
     /// The `KasusRound` a result is stored as, with each answer's history row and whether it
     /// counted toward the coach. Not inserted.
     static func round(for result: KasusRoundResult, date: Date = Date()) -> KasusRound {
-        let items = result.items.compactMap { item -> KasusRoundItem? in
-            guard var record = item.record else { return nil }
-            record.countsTowardSkill = countsTowardSkill(item, step: result.step, hint: result.hintLevel)
-            return record
-        }
+        let items = roundItems(for: result)
         return KasusRound(
             storyID: result.storyID,
             unitRaw: result.topic.key,
