@@ -93,3 +93,10 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     even after you turn notifications on. Refresh it when you come back (changes iOS too)?
     *My pick:* yes.
     **Answer:**
+
+16. **Voice ids across the apps** (7.2). Both apps save the chosen voice under the same key, but an
+    Android voice name means nothing on iOS (and the other way round). If Drive sync comes, the
+    other app would show "missing voice". Adopt the v1 voice plan's `system:` / `kartei:` ids
+    before sync?
+    *My pick:* yes, with the sync work.
+    **Answer:**
