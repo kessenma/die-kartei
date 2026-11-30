@@ -508,6 +508,10 @@ struct StreakGrid: View {
     let onSelect: (Date) -> Void
 
     @Environment(\.appTheme) var theme
+    #if os(Android)
+    /// Bumped a few times after the grid appears: the lazy row takes a moment before it scrolls.
+    @State var scrollTick = 0
+    #endif
 
     private let spacing: CGFloat = 3
     private let labelWidth: CGFloat = 26
@@ -524,12 +528,25 @@ struct StreakGrid: View {
             weekdayColumn
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
+                    #if os(Android)
+                    // SkipUI's ScrollViewReader only scrolls lazy stacks (a plain HStack stays at
+                    // the oldest week), so Android lays the weeks out in a LazyHStack. Compose can't
+                    // ask a lazy row for its intrinsic height, so it gets a fixed one.
+                    LazyHStack(alignment: .top, spacing: spacing) {
+                        ForEach(columns) { col in
+                            column(col).id(col.index)
+                        }
+                    }
+                    .padding(.trailing, 2)
+                    .frame(height: 11 + 7 * (cell + spacing))
+                    #else
                     HStack(alignment: .top, spacing: spacing) {
                         ForEach(columns) { col in
                             column(col).id(col.index)
                         }
                     }
                     .padding(.trailing, 2)
+                    #endif
                 }
                 .onAppear {
                     guard let last = columns.last?.index else { return }
@@ -537,6 +554,19 @@ struct StreakGrid: View {
                         proxy.scrollTo(last, anchor: .trailing)
                     }
                 }
+                #if os(Android)
+                // Keyed on the span: switching 3 Mo ↔ Year keeps this view (and its scroll) on Android.
+                .task(id: weeks) {
+                    for _ in 0..<3 {
+                        try? await Task.sleep(nanoseconds: 150_000_000)
+                        scrollTick += 1
+                    }
+                }
+                .onChange(of: scrollTick) { _, _ in
+                    guard let last = columns.last?.index else { return }
+                    proxy.scrollTo(last, anchor: .trailing)
+                }
+                #endif
             }
         }
     }
