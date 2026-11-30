@@ -42,7 +42,7 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
 
 7. **Wizard's tutor on 8 GB phones** (4.2). Following iOS, onboarding suggests E4B on 8 GB phones;
    you run E2B on the Pixel. Suggest E2B on Android unless the phone has 12 GB?
-   *My pick:* E2B below 12 GB.
+   *My pick:* E2B below 12 GB. Since 7.1 it's one number: `TutorAdvice.androidE4BFromRAMGB` (8 now).
    **Answer:**
 
 8. **Paused Wortschatz session** (5.3). iOS offers an old paused session even after Start has picked

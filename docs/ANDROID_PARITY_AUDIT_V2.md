@@ -172,7 +172,8 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
 
 ## Top gaps by user impact
 
-1. **Tutor download reliability + RAM check** (above). S–M.
+1. **Tutor download reliability + RAM check** (above). S–M. *Done: download in 1.1, the RAM check
+   and model advice in 7.1 (rules shared in the core's `TutorAdvice`, iOS's Memory Check sheet linked).*
 2. **Onboarding and the placement check.** The engine is Foundation-only and its JSON ships;
    add the four Placement services to the core, route `PlacementService` through
    `SharedDefaults.store`, build the quiz and a 2–3 step wizard. S + M.

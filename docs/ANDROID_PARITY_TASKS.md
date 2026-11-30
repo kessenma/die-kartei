@@ -84,7 +84,7 @@ their own sub-steps; take one sub-step per session.
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | 5286341 |
 | 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1, 60a3466, c461a3d |
 | 6.3 | Reminders | S–M | 0.4 | 0557359 |
-| 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | |
+| 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | 6eea561 |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | |
 | 7.3 | Conversation setup depth | S–M | 2.3 | |
 | 7.4 | Stammtisch | S | 1.4, 7.3 | |
@@ -940,6 +940,31 @@ The data files already ship on Android.
   equivalent and needs none (`caps`); the RAM check does that job.
 - Read the phone's RAM (`ActivityManager.MemoryInfo`) and recommend a model as iOS does; warn
   before a model that won't fit.
+- **Notes (done):** The rules are in the core now (`TutorAdvice.swift`, tests in
+  `TutorAdviceTests`): the tutor to suggest (iOS's `leadTutor` is a wrapper), tutors that fit
+  listed first, „May struggle“, when to show the memory check, when a load is refused. iOS calls
+  them where it had the same rules inline; nothing changes there. iOS's `MemoryCheckSheet` moved
+  to its own file and is linked; each app gives its numbers and copy in
+  `MemoryCheckSheet+Platform.swift` (iOS: the app's memory budget and Memory Saver; Android: the
+  phone's RAM against the tutor's tier, no Memory Saver line).
+  Android reads RAM from `ActivityManager.MemoryInfo.totalMem` (`DeviceFacts`, rounded up as iOS
+  does: the Pixel's 7.4 GiB reads 8 GB). Model & Downloads shows „This phone · 8 GB RAM“, lists the
+  Recommended tutor first, tags tutors over the tier and opens Memory Check before downloading,
+  using or loading one. `ensureLoaded` refuses such a tutor until „Use It Anyway“ (stored under
+  iOS's `allowsOversizedModels` key), with iOS's kind of message; onboarding and Home suggest
+  through the same rule. The live free memory (`availMem`) is only logged at each load and shown
+  in debug builds: on the Pixel it reads 3.3 GB free while E2B (3.4 GB) runs fine, so it would
+  make a poor gate.
+  Kyle's question #7 is open: E4B is suggested from `TutorAdvice.androidE4BFromRAMGB` = 8 (iOS's
+  rule). Answering „E2B below 12 GB“ means changing that one number to 12; an 8 GB phone could
+  still run E4B without a warning.
+  Left: iOS's „Which model should I use?“ guide (`ModelGuideSheet`) isn't on Android; its device
+  notes and the built-in-model section are iOS-only, so it needs a split first.
+  Checked on the emulator (8 GB, made to look like 6 and 4 GB with the debug „Pretend this phone
+  has“ in Settings ▸ About ▸ Background check): the tags and order, Memory Check from Download and
+  from Load, „Use It Anyway“ loading E2B on „4 GB“, Satz prüfen refusing before that with the
+  message, onboarding offering Granite 3B (~2.1 GB) on „4 GB“. On the Pixel (look only): 8 GB,
+  E4B Recommended, E2B in use, no tags. Screens: `shared-views/emu71-*.png`, `px71-model.png`.
 
 ### 7.2 Voices
 - Settings ▸ Voice lists Google's German voices with samples, picks one for the app, and starts
