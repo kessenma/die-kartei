@@ -82,8 +82,8 @@ their own sub-steps; take one sub-step per session.
 | 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | 678933e |
 | 5.7 | 3D stills | S | – | 217f197 |
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | 5286341 |
-| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1 |
-| 6.3 | Reminders | S–M | 0.4 | |
+| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1, 60a3466, c461a3d |
+| 6.3 | Reminders | S–M | 0.4 | 0557359 |
 | 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | |
 | 7.3 | Conversation setup depth | S–M | 2.3 | |
