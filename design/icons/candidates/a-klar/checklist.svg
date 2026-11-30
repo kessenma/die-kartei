@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-aliases="grammar">
+  <path d="M3 6L4.293 7.293A1 1 0 0 0 5.707 7.293L9 4"/>
+  <path d="M3 12L4.293 13.293A1 1 0 0 0 5.707 13.293L9 10"/>
+  <path d="M3 18L4.293 19.293A1 1 0 0 0 5.707 19.293L9 16"/>
+  <path d="M13 6h8"/>
+  <path d="M13 12h8"/>
+  <path d="M13 18h8"/>
+</svg>

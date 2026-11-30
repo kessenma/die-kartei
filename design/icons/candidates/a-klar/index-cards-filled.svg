@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-style="filled" data-aliases="vocabulary tile">
+  <path d="M12 9L19 9A2 2 0 0 1 21 11L21 19A2 2 0 0 1 19 21L5 21A2 2 0 0 1 3 19L3 11A2 2 0 0 1 5 9Z" data-role="silhouette"/>
+  <path d="M7 13h10" data-role="detail"/>
+  <path d="M5 5h14"/>
+</svg>

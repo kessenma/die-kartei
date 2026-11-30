@@ -99,6 +99,7 @@ struct NavBar: View {
     var onReselect: ((MenuTab) -> Void)? = nil
 
     @Environment(\.appTheme) private var theme
+    @AppStorage(AppSymbol.defaultsKey) private var customIcons = false
 
     var body: some View {
         HStack {
@@ -214,7 +215,7 @@ struct NavBar: View {
             }
         }) {
             VStack(spacing: 4) {
-                Image(systemName: isSelected ? selectedIcon : icon)
+                AppSymbol.image(isSelected ? selectedIcon : icon, custom: customIcons)
                     .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
                     .overlay(alignment: .topTrailing) {
                         badge()

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-style="filled" data-aliases="home selected" data-waive-gap="door is two strokes on purpose: they merge into one solid door cut">
+  <path d="M4 16L4 11L12 3L20 11L20 21L4 21Z" data-role="silhouette"/>
+  <path d="M11.5 21v-5h1v5" data-role="detail"/>
+</svg>

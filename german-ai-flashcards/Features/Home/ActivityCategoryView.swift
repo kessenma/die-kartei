@@ -309,6 +309,7 @@ struct ActivityCategoryTile: View {
     let category: ActivityCategory
 
     @Environment(\.appTheme) private var theme
+    @AppStorage(AppSymbol.defaultsKey) private var customIcons = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -345,7 +346,7 @@ struct ActivityCategoryTile: View {
                 .frame(width: 40, height: 40)
                 .background(category.tint)
         } else {
-            Image(systemName: category.systemImage)
+            AppSymbol.image(category.systemImage, custom: customIcons)
                 .font(.title3)
                 .foregroundStyle(category.tint)
                 .frame(width: 40, height: 40)
