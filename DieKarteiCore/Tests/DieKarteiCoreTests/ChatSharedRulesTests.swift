@@ -157,4 +157,97 @@ import Testing
         ChatPrefs.rememberSetup(choices, in: d)
         #expect(ChatPrefs.formality(in: d) == .sie)
     }
+
+    @Test("The report's deck builder: words per source, the tutor's lines, the suggestion, the cards")
+    func reviewDeck() {
+        let menu = UUID(), travel = UUID(), cafe = UUID()
+        let chat = ChatReportFacts(
+            title: "Im Café", createdAt: Date(timeIntervalSince1970: 0), durationSeconds: 125,
+            scenario: nil, deckIDs: [menu], modelRaw: MLXModel.gemma4_E2B_german.rawValue,
+            savedVocab: [SavedVocabItem(german: "die Gabel", english: "the fork")],
+            turns: [
+                .init(sortOrder: 1, isUser: true, text: "Ich möchte einen Kaffee.", targetWordsUsed: ["Kaffee", "bestellen"]),
+                .init(sortOrder: 0, isUser: false, text: "Was darf es sein?"),
+                .init(sortOrder: 2, isUser: true, text: "Und Kaffee.", targetWordsUsed: ["kaffee", "die Rechnung"]),
+            ])
+        #expect(chat.durationLabel == "2:05")
+        #expect(chat.transcript == "PARTNER: Was darf es sein?\nSTUDENT: Ich möchte einen Kaffee.\nSTUDENT: Und Kaffee.",
+                "sorted by turn")
+
+        #expect(ReviewWordSource.available(hasSavedWords: false) == [.aiReview, .saidPlusAI, .saidOnly])
+        #expect(ReviewWordSource.available(hasSavedWords: true).first == .saved)
+        #expect(ChatReviewDeck.savedWords(chat.savedVocab).map(\.german) == ["die Gabel"])
+
+        let said = ChatReviewDeck.saidWords(chat.turns, translations: ["kaffee": "coffee"])
+        #expect(said.map(\.german) == ["Kaffee", "bestellen", "die Rechnung"], "each once, in order")
+        #expect(said.map(\.english) == ["coffee", "", ""])
+
+        let ai = ChatReviewDeck.parsePairs("""
+            <think>hmm</think>
+            1. die Rechnung = the bill
+            - das Trinkgeld — the tip
+            * KAFFEE = coffee
+            nonsense line
+            x = too short
+            die Rechnung = again
+            """, limit: 10)
+        #expect(ai.map(\.german) == ["die Rechnung", "das Trinkgeld", "KAFFEE"])
+        #expect(ai.map(\.english) == ["the bill", "the tip", "coffee"])
+        #expect(ChatReviewDeck.parsePairs("a1 = b\nder Zug = the train\ndie Bahn = the railway", limit: 1).map(\.german) == ["der Zug"])
+        #expect(ChatReviewDeck.merged(said: said, ai: ai).map(\.german)
+                == ["Kaffee", "bestellen", "die Rechnung", "das Trinkgeld"])
+        #expect(ChatReviewDeck.extractionPrompt(count: 5).contains("up to 5"))
+        #expect(ChatReviewDeck.extractionTokens(count: 10) == 340)
+
+        // The chat's own deck first (the biggest), else a topic sharing a word with the title.
+        let decks = [ChatDeckChoice(id: travel, topic: "Reise", wordCount: 40),
+                     ChatDeckChoice(id: cafe, topic: "Café und Restaurant", wordCount: 3),
+                     ChatDeckChoice(id: menu, topic: "Speisekarte", wordCount: 12)]
+        #expect(ChatReviewDeck.suggestedDeck(among: decks, for: chat)?.id == menu)
+        var loose = chat
+        loose.deckIDs = []
+        #expect(ChatReviewDeck.suggestedDeck(among: decks, for: loose)?.id == cafe)
+        loose.title = "Am Bahnhof"
+        #expect(ChatReviewDeck.suggestedDeck(among: decks, for: loose) == nil)
+        #expect(ChatReviewDeck.deckName("  ", title: "Im Café") == "Gespräch: Im Café")
+        #expect(ChatReviewDeck.deckName(" Mein Café ", title: "x") == "Mein Café")
+
+        // Merging skips what the deck has and numbers after its last card; nouns keep the article apart.
+        let words = [ReviewWord(german: "die Rechnung", english: "the bill", selected: true),
+                     ReviewWord(german: "Kaffee", english: "coffee", selected: true),
+                     ReviewWord(german: "Wie viel kostet das?", english: "How much is it?", selected: true)]
+        let added = ChatReviewDeck.cards(words, mergingInto: ["der Kaffee"], lastOrder: 7)
+        #expect(added.map(\.german) == ["Rechnung", "Wie viel kostet das?"])
+        #expect(added.map(\.sortOrder) == [8, 9])
+        #expect(added.first?.article == "die" && added.last?.wordType == CardKind.phrase)
+        #expect(ChatReviewDeck.addedSummary(0, deck: "Café") == "Those words are already in “Café”.")
+        #expect(ChatReviewDeck.addedSummary(1, deck: "Café") == "Added 1 word to “Café”.")
+
+        let made = ChatReviewDeck.newDeckRecords(words, name: "Gespräch: Im Café")
+        #expect(made.deck.generatorRaw == "conversation" && DeckKind(generatorRaw: "conversation").isBrowsableContent)
+        #expect(made.deck.wordCount == 3 && made.deck.includeGender && !made.deck.includeExamples)
+        #expect(made.cards.map(\.sortOrder) == [0, 1, 2] && made.cards.allSatisfy { $0.deck == made.deck.id })
+        #expect(made.cards[0].germanWord == "Rechnung" && made.cards[0].article == "die")
+        #expect(ChatReviewDeck.createdSummary(3, deck: "X") == "Created “X” with 3 cards.")
+    }
+
+    @Test("A saved chat reads into the report's facts")
+    func reportFactsFromRecords() {
+        let id = UUID()
+        var chat = ChatConversationRecord(id: id, modelRaw: MLXModel.gemma4_E2B_german.rawValue)
+        chat.title = "Beim Bäcker"
+        chat.durationSeconds = 61
+        chat.scenarioRaw = ConversationScenario.bakery.rawValue
+        let deck = UUID()
+        chat.deckIDsRaw = [deck.uuidString, "not an id"]
+        chat.savedVocab = try? SyncJSON(data: JSONEncoder().encode([SavedVocabItem(german: "das Brötchen", english: "the roll")]))
+        var said = ChatMessageRecord(conversation: id, roleRaw: "user", text: "Zwei Brötchen, bitte.", sortOrder: 1)
+        said.targetWordsUsed = ["Brötchen"]
+        let asked = ChatMessageRecord(conversation: id, roleRaw: "assistant", text: "Was darf es sein?", sortOrder: 0)
+        let facts = ChatReportFacts(record: chat, messages: [said, asked])
+        #expect(facts.title == "Beim Bäcker" && facts.durationLabel == "1:01" && facts.scenario == .bakery)
+        #expect(facts.deckIDs == [deck])
+        #expect(facts.savedVocab.map(\.german) == ["das Brötchen"])
+        #expect(facts.turns.map(\.isUser) == [false, true] && facts.turns[1].targetWordsUsed == ["Brötchen"])
+    }
 }

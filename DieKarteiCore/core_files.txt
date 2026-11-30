@@ -13,6 +13,7 @@ Models/CardImageTiming.swift
 Models/CardStudyPrefs.swift
 Models/ChatPrefs.swift
 Models/ChatRole.swift
+Models/ChatReviewDeck.swift
 Models/ChatSetup.swift
 Models/CloudImageModel.swift
 Models/ClozeSession.swift

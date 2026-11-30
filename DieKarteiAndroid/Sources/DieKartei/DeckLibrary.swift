@@ -198,3 +198,58 @@ final class DeckLibrary {
         }
     }
 }
+
+/// The report's deck builder (shared `ReviewDeckView`) on the Library's decks.
+extension DeckLibrary: ReviewDeckStore {
+    /// Read from the store, not `decks`: refreshing `decks` here would redraw whatever shows them.
+    func reviewDeckChoices() -> [ChatDeckChoice] {
+        (records?.records(DeckRecord.self) ?? [])
+            .filter { DeckKind(generatorRaw: $0.generatorRaw).isBrowsableContent }
+            .sorted { $0.createdAt > $1.createdAt }
+            .map { ChatDeckChoice(id: $0.id, topic: $0.topic, wordCount: cards(of: $0).count) }
+    }
+
+    /// Every deck's cards, newest deck first, as iOS reads its decks.
+    func reviewDeckTranslations() -> [String: String] {
+        let all = (records?.records(DeckRecord.self) ?? []).sorted { $0.createdAt > $1.createdAt }
+        var dict: [String: String] = [:]
+        for deck in all {
+            for card in cards(of: deck) where dict[card.germanWord.lowercased()] == nil {
+                dict[card.germanWord.lowercased()] = card.englishTranslation
+            }
+        }
+        return dict
+    }
+
+    func addReviewWords(_ words: [ReviewWord], toDeck id: UUID) -> String? {
+        guard let records, var deck = records.record(DeckRecord.self, id: id) else { return nil }
+        let existing = cards(of: deck)
+        let made = ChatReviewDeck.cards(words, mergingInto: existing.map(\.germanWord),
+                                        lastOrder: existing.map(\.sortOrder).max())
+        deck.wordCount = existing.count + made.count
+        do {
+            try records.transaction {
+                try records.put(made.map { ChatReviewDeck.record($0, deck: id) })
+                try records.put(deck)
+            }
+        } catch {
+            logger.error("DeckLibrary: chat words not added: \(error)")
+        }
+        reload()
+        return ChatReviewDeck.addedSummary(made.count, deck: deck.topic)
+    }
+
+    func createReviewDeck(named topic: String, words: [ReviewWord]) -> String {
+        let made = ChatReviewDeck.newDeckRecords(words, name: topic)
+        do {
+            try records?.transaction {
+                try records?.put(made.deck)
+                try records?.put(made.cards)
+            }
+        } catch {
+            logger.error("DeckLibrary: chat deck not saved: \(error)")
+        }
+        reload()
+        return ChatReviewDeck.createdSummary(made.cards.count, deck: made.deck.topic)
+    }
+}

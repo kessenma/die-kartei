@@ -304,12 +304,12 @@ struct LibraryChatsList: View {
             }
         }
         .sheet(isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })) {
-            if let report, let summary = try? report.summary?.decoded(as: ConversationSummary.self) {
-                NavigationStack {
-                    List { SummaryCard(summary: summary) }
-                        .navigationTitle(report.title)
-                        .toolbar { Button("Done") { self.report = nil } }
-                }
+            // iOS's report (shared `ConversationSummaryView`), with its deck builder.
+            if let report, let summary = try? report.summary?.decoded(as: ConversationSummary.self),
+               let facts = history.reportFacts(report.id) {
+                ConversationSummaryView(conversation: facts, summary: summary,
+                                        deckBuilder: ReviewDeckDestination(conversation: facts),
+                                        onDone: { self.report = nil })
             }
         }
     }

@@ -71,6 +71,12 @@ final class ChatHistory {
         rows = Dictionary(chats.map { ($0.id, rowFacts($0)) }, uniquingKeysWith: { a, _ in a })
     }
 
+    /// A saved chat as its report and the deck builder read it (iOS reads the `ChatConversation`).
+    func reportFacts(_ id: UUID) -> ChatReportFacts? {
+        guard let records, let chat = records.chat(id) else { return nil }
+        return ChatReportFacts(record: chat, messages: records.messages(of: id))
+    }
+
     /// A chat's Library row (shared `ConversationRowFacts`). Without a report the hint and
     /// translation counts come from its messages, as on iOS.
     func rowFacts(_ chat: ChatConversationRecord) -> ConversationRowFacts {

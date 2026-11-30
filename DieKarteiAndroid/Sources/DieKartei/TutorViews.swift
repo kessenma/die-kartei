@@ -664,6 +664,9 @@ struct GespraechChat: View {
     @State var draft = ""
     @State var summary: ConversationSummary?
     @State var summarizing = false
+    /// The report sheet (iOS's `ConversationSummaryView`, shared) once the chat has ended.
+    @State var report: ChatReport?
+    @Environment(\.dismiss) var dismiss
     @State var elapsed = 0
     @State var scrollTick = 0
     @State var showEndConfirm = false
@@ -743,9 +746,14 @@ struct GespraechChat: View {
                     }
                     if summarizing {
                         Text("Preparing your report…").font(.footnote).foregroundStyle(.secondary)
-                    }
-                    if let summary = summary ?? session.conversation.summary {
-                        summaryCard(summary)
+                    } else if session.conversation.summary != nil {
+                        // A chat that has its report (reopened, or the sheet closed): the report
+                        // stays a tap away.
+                        Section {
+                            Button { showReport() } label: {
+                                Label("Your report", decorativeSystemImage: "doc.text.magnifyingglass")
+                            }
+                        }
                     }
                     // iOS keeps the newest turn in view. In a ForEach: SkipUI's List finds only
                     // ForEach rows by id.
@@ -801,6 +809,16 @@ struct GespraechChat: View {
         .onEverySecond { elapsed = session.elapsedSeconds() }
         .sheet(isPresented: $showPosting) {
             JobPostingSheet(config: session.config)
+        }
+        .sheet(isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })) {
+            if let report {
+                ConversationSummaryView(
+                    conversation: report.facts,
+                    summary: report.summary,
+                    deckBuilder: ReviewDeckDestination(conversation: report.facts),
+                    onDone: { closeReport(leaving: report.leavesChat) }
+                )
+            }
         }
         .confirmationDialog("End this conversation?", isPresented: $showEndConfirm, titleVisibility: .visible) {
             Button("End & get my report") { Task { await end() } }
@@ -1099,14 +1117,29 @@ struct GespraechChat: View {
         }
     }
 
-    func summaryCard(_ summary: ConversationSummary) -> some View {
-        SummaryCard(summary: summary)
-    }
-
     func end() async {
         summarizing = true
         summary = await session.endAndSummarize()
         summarizing = false
+        // As iOS: the report opens over the chat, and its Done leaves the chat.
+        if summary != nil { showReport(leavesChat: true) }
+    }
+
+    /// The report sheet, read from the saved chat (its words, time and decks).
+    func showReport(leavesChat: Bool = false) {
+        guard let summary = summary ?? session.conversation.summary,
+              let facts = ChatHistory.shared.reportFacts(session.conversation.id) else { return }
+        report = ChatReport(facts: facts, summary: summary, leavesChat: leavesChat)
+    }
+
+    func closeReport(leaving: Bool) {
+        report = nil
+        guard leaving else { return }
+        Task {
+            // After the sheet has gone, so the pop isn't lost under its dismissal.
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            dismiss()
+        }
     }
 
     func scrollToBottom(_ proxy: ScrollViewProxy) {
@@ -1227,19 +1260,10 @@ struct ChatCorrectionCard: View {
     }
 }
 
-/// A chat's coaching report (iOS `ConversationSummaryView`, in short).
-struct SummaryCard: View {
+/// A finished chat's report, as the sheet shows it.
+struct ChatReport {
+    let facts: ChatReportFacts
     let summary: ConversationSummary
-
-    var body: some View {
-        Section("Zusammenfassung") {
-            ForEach(summary.strengths, id: \.self) { Text("👍 \($0)") }
-            ForEach(summary.improvements, id: \.self) { Text("→ \($0)") }
-            if !summary.patternNote.isEmpty {
-                Text(summary.patternNote).font(.caption).foregroundStyle(.secondary)
-            }
-            Text("\(summary.turnCount) turns · \(summary.correctionCount) corrections")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-    }
+    /// Done leaves the chat too (right after ending it, as iOS); not when reopened from the chat.
+    var leavesChat = false
 }

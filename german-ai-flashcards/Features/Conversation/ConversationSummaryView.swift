@@ -1,17 +1,17 @@
 import SwiftUI
-import SwiftData
 
 /// The end-of-session coaching report: stats, strengths, areas to improve, a recurring
 /// pattern, vocabulary used, and a one-tap "build a flashcard deck" action.
+///
+/// Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews): the
+/// chat comes in as `ChatReportFacts`, and the deck builder as `ReviewDeckDestination`, which each
+/// app makes in its `ConversationSummaryView+Platform.swift` (iOS keeps its old initializer there).
 struct ConversationSummaryView: View {
-    let conversation: ChatConversation
+    let conversation: ChatReportFacts
     let summary: ConversationSummary
-    var mlxService: MLXGenerationService?
-    var modelManager: MLXModelManager?
+    /// The deck builder the last section opens.
+    var deckBuilder: ReviewDeckDestination
     var onDone: () -> Void
-
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -45,7 +45,7 @@ struct ConversationSummaryView: View {
                     Section {
                         FlowChips(items: reviews)
                     } header: {
-                        Label("Reviewed in conversation (\(reviews.count))", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Reviewed in conversation (\(reviews.count))", decorativeSystemImage: "arrow.triangle.2.circlepath")
                             .themedSectionHeader()
                     } footer: {
                         Text("You used these due words correctly, so their flashcard review has been pushed further out — spaced repetition, straight from the chat.")
@@ -74,7 +74,7 @@ struct ConversationSummaryView: View {
                             .font(.callout)
                         }
                     } header: {
-                        Label("Words you saved (\(conversation.savedVocab.count))", systemImage: "bookmark.fill")
+                        Label("Words you saved (\(conversation.savedVocab.count))", decorativeSystemImage: "bookmark.fill")
                             .themedSectionHeader()
                     } footer: {
                         Text("Add these to a deck below.")
@@ -119,14 +119,38 @@ struct ConversationSummaryView: View {
         return items
     }
 
+    #if os(Android)
+    /// `statItems` three to a row.
+    var statRows: [[(value: String, label: String)]] {
+        stride(from: 0, to: statItems.count, by: 3).map { Array(statItems[$0..<min($0 + 3, statItems.count)]) }
+    }
+    #endif
+
     private var statsSection: some View {
         Section {
+            #if os(Android)
+            // SkipUI draws nothing for a LazyVGrid in a List row: the same three columns as rows.
+            VStack(spacing: 16) {
+                ForEach(Array(statRows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 0) {
+                        ForEach(Array(row.enumerated()), id: \.offset) { _, item in
+                            stat(value: item.value, label: item.label)
+                        }
+                        ForEach(0..<(3 - row.count), id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+            #else
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 16) {
                 ForEach(Array(statItems.enumerated()), id: \.offset) { _, item in
                     stat(value: item.value, label: item.label)
                 }
             }
             .padding(.vertical, 4)
+            #endif
         } header: {
             Text(conversation.createdAt.formatted(date: .abbreviated, time: .shortened))
                 .themedSectionHeader()
@@ -148,10 +172,14 @@ struct ConversationSummaryView: View {
 
     private func section(_ title: String, systemImage: String, tint: Color, items: [String]) -> some View {
         Section {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+            // Keyed by section and place: SkipUI's List keys every row of the screen together, so
+            // two sections' rows numbered from 0 would clash on Android.
+            ForEach(Array(items.enumerated()).map { (key: "\(title)-\($0.offset)", item: $0.element) }, id: \.key) { row in
+                let item = row.item
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: systemImage).foregroundStyle(tint).font(.caption)
                         .padding(.top, 3)
+                        .accessibilityHidden(true)
                     Text(item).font(.callout).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -163,120 +191,14 @@ struct ConversationSummaryView: View {
     @ViewBuilder private var deckSection: some View {
         Section {
             NavigationLink {
-                ReviewDeckView(
-                    conversation: conversation,
-                    mlxService: mlxService,
-                    modelManager: modelManager
-                )
+                deckBuilder
             } label: {
-                Label("Build a flashcard deck from this chat", systemImage: "rectangle.stack.badge.plus")
+                Label("Build a flashcard deck from this chat", decorativeSystemImage: "rectangle.stack.badge.plus")
             }
-            .disabled(mlxService == nil)
+            .disabled(!deckBuilder.isAvailable)
         } footer: {
             Text("Pick which words to keep and how many, then start a new deck or merge them into one you already have.")
                 .font(.caption2)
         }
     }
-}
-
-// MARK: - Simple wrapping chips
-
-struct FlowChips: View {
-    let items: [String]
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        FlexibleWrap(items: items) { item in
-            Text(item)
-                .font(.caption)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Color(.secondarySystemBackground))
-                .clipShape(appTheme.pillShape)
-        }
-    }
-}
-
-/// Minimal flow layout that wraps chips onto multiple lines.
-struct FlexibleWrap<Item: Hashable, Content: View>: View {
-    let items: [Item]
-    let content: (Item) -> Content
-
-    var body: some View {
-        WrapLayout(spacing: 6) {
-            ForEach(items, id: \.self) { item in
-                content(item)
-            }
-        }
-    }
-}
-
-/// A tiny Layout that arranges subviews left-to-right and wraps to new rows.
-struct WrapLayout: Layout {
-    var spacing: CGFloat = 6
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > maxWidth, x > 0 {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return CGSize(width: maxWidth == .infinity ? x : maxWidth, height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x: CGFloat = bounds.minX
-        var y: CGFloat = bounds.minY
-        var rowHeight: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            subview.place(at: CGPoint(x: x, y: y), anchor: .topLeading, proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-    }
-}
-
-#Preview("Report · record streak") {
-    let config = ConversationConfig(model: .hero)
-    let summary = ConversationSummary(
-        strengths: ["Natural word order in main clauses", "Good use of scenario vocabulary"],
-        improvements: ["Watch the case after \"mit\""],
-        patternNote: "Dative endings slip when the sentence gets long.",
-        wordsPracticed: ["die Gabel", "bestellen"],
-        correctionCount: 2,
-        selfCorrections: 1,
-        hintsUsed: 1,
-        translationsUsed: 0,
-        phraseHelperUsed: 0,
-        spacedReviews: nil,
-        bestUnaidedStreak: 4,
-        unaidedStreakIsRecord: true,
-        turnCount: 9,
-        generatedAt: .now,
-        rawText: nil
-    )
-    return ConversationSummaryView(
-        conversation: ChatConversation(config: config),
-        summary: summary,
-        mlxService: nil,
-        modelManager: nil,
-        onDone: {}
-    )
-    .inMemoryModelContainer(for: [ChatConversation.self])
 }

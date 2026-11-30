@@ -8,9 +8,11 @@ Features/Cards/ValidationInfoSheet.swift
 Features/Conversation/ConversationListFilterBar.swift
 Features/Conversation/ConversationRowContent.swift
 Features/Conversation/ConversationSetupSections.swift
+Features/Conversation/ConversationSummaryView.swift
 Features/Conversation/JobPostingSheet.swift
 Features/Conversation/ModelLoadingBanner.swift
 Features/Conversation/RecruiterWarmupView.swift
+Features/Conversation/ReviewDeckView.swift
 Features/Conversation/ScenarioPickerView.swift
 Features/Grammar/ArticleGame/ArticleGameSetupSections.swift
 Features/Grammar/ArticleGame/ArticleGameView.swift
@@ -91,6 +93,7 @@ Features/Shared/CelebrationOverlay.swift
 Features/Shared/DecorativeLabel.swift
 Features/Shared/EverySecond.swift
 Features/Shared/FilterPill.swift
+Features/Shared/FlowChips.swift
 Features/Shared/GestureHelpSheet.swift
 Features/Shared/LevelChoiceList.swift
 Features/Shared/ModelNudgeBanner.swift
