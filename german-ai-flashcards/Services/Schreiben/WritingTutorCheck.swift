@@ -192,7 +192,7 @@ nonisolated enum WritingTutorCheck {
                                                 reason: "The tutor rewrote this sentence rather than correcting it. Ask your teacher.",
                                                 categoryRaw: category)
                 }
-                let strays = WorksheetTutorCheck.strayNouns(in: correction, context: [original] + context)
+                let strays = WorksheetStrayNouns.find(in: correction, context: [original] + context)
                 if !strays.isEmpty {
                     return WritingSentenceCheck(index: index, original: original, outcome: .unsure,
                                                 corrected: correction,

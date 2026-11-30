@@ -54,6 +54,7 @@ import Testing
         case "StudyStory": let r = StudyStoryRecord(payload: g.payload); return (r.name.description, r.payload)
         case "StoryReadingSession": let r = StoryReadingSessionRecord(payload: g.payload); return (r.name.description, r.payload)
         case "StoryQuizAttempt": let r = StoryQuizAttemptRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "JournalEntry": let r = JournalEntryRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -71,7 +72,8 @@ import Testing
                                                   "ChatConversation", "ChatMessage", "LearnedPhrase", "KasusRound",
                                                   "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound",
                                                   "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound",
-                                                  "HoerenRound", "StudyStory", "StoryReadingSession", "StoryQuizAttempt"])
+                                                  "HoerenRound", "StudyStory", "StoryReadingSession", "StoryQuizAttempt",
+                                                  "JournalEntry"])
     }
 
     @Test(arguments: records.indices)
@@ -250,6 +252,64 @@ import Testing
         let summary = StoryProgressService.summary(sessions: [reading], attempts: [quiz], asOf: Self.t(817_200_800))
         #expect(summary.totalSeconds == 95 && summary.quizCount == 1 && summary.questionsCorrect == 3)
         #expect(StoryReadingTotals.secondsByStory([reading, reading]) == [story.id: 190])
+    }
+
+    /// A checked essay's check; the same as iOS's SyncGoldenTests `journalCheck()`.
+    static func journalCheck() -> WritingCheck {
+        WritingCheck(
+            sentences: [
+                WritingSentenceCheck(index: 0, original: "Am Samstag bin ich früh aufgestanden.", outcome: .ok),
+                WritingSentenceCheck(index: 1, original: "Ich habe mit meine Eltern telefoniert.", outcome: .fix,
+                                     corrected: "Ich habe mit meinen Eltern telefoniert.", reason: "Dativ plural after mit",
+                                     categoryRaw: "dativ", applied: true),
+            ],
+            comment: "Clear and well ordered; watch the Dativ after mit.",
+            score: WritingScore(ok: 1, fix: 1, unsure: 0, skipped: 0, words: 12, targetMin: 110, targetMax: 180),
+            modelID: "test/model",
+            checkedAt: t(817_300_200)
+        )
+    }
+
+    /// An entry kept on Android is the row iOS's Schreiben room writes for the same writing, and
+    /// reads back as the same facts.
+    @MainActor @Test func journalMatchesIOS() throws {
+        var essay = JournalEntryRecord(kind: .aufsatz, level: .b1, day: Self.t(817_300_000), now: Self.t(817_300_000))
+        essay.id = try #require(UUID(uuidString: "6A6A6A6A-6A6A-4A6A-8A6A-6A6A6A6A6A6A"))
+        essay.updatedAt = Self.t(817_300_400)
+        essay.title = "Mein Wochenende"
+        essay.text = "Am Samstag bin ich früh aufgestanden. Ich habe mit meinen Eltern telefoniert."
+        essay.promptID = "b1-aufsatz-wochenende"
+        essay.promptDE = "Was hast du am Wochenende gemacht?"
+        essay.promptEN = "What did you do at the weekend?"
+        essay.promptSourceRaw = JournalPromptSource.bank.rawValue
+        essay.promptFocusRaw = GrammarFocus.perfekt.rawValue
+        essay.targetMin = 110
+        essay.targetMax = 180
+        essay.inkHeight = 1536
+        essay.inkStrokeCount = 42
+        essay.inkPaperRaw = "sepia"
+        essay.transcriptConfirmedAt = Self.t(817_300_100)
+        essay.record(Self.journalCheck(), checkedText: essay.text, now: Self.t(817_300_400))
+        essay.sharedWithCoachAt = Self.t(817_300_300)
+        essay.setLookups([JournalLookup(german: "telefonieren", english: "to phone", at: Self.t(817_300_050))])
+        essay.creditedWords = 12
+        #expect(essay.payload == Self.golden("JournalEntry", "essay"))
+
+        var page = JournalEntryRecord(kind: .tagebuch, level: .a2, day: Self.t(817_300_000), now: Self.t(817_300_500))
+        page.id = try #require(UUID(uuidString: "6B6B6B6B-6B6B-4B6B-8B6B-6B6B6B6B6B6B"))
+        #expect(page.payload == Self.golden("JournalEntry", "bare"))
+
+        let read = JournalEntryRecord(payload: Self.golden("JournalEntry", "essay"))
+        #expect(read.kind == .aufsatz && read.level == .b1 && read.promptFocus == .perfekt && read.promptSource == .bank)
+        #expect(read.check == Self.journalCheck() && read.hasCheck && !read.checkIsStale)
+        #expect(read.lookups.map(\.german) == ["telefonieren"])
+        #expect(read.hasPrompt && read.hasTarget && read.hasInk && read.wordCount == 12)
+        #expect(read.displayTitle == "Mein Wochenende")
+        #expect(read.day == Calendar.current.startOfDay(for: Self.t(817_300_000)))
+        var edited = read
+        edited.text += " Es war schön."
+        #expect(edited.checkIsStale)
+        #expect(JournalEntries.todayTagebuch(in: [read, page], now: Self.t(817_300_000))?.id == page.id)
     }
 
     /// Hören items as the drills record them; the same as iOS's SyncGoldenTests `hoerenItems()`.

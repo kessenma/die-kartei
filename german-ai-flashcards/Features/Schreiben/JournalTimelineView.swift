@@ -20,41 +20,12 @@ struct JournalTimelineView: View {
 
     @State private var filter: Filter = .all
 
-    enum Filter: String, CaseIterable, Identifiable {
-        case all, tagebuch, aufsatz
-        var id: String { rawValue }
-        var label: String {
-            switch self {
-            case .all: "Alle"
-            case .tagebuch: "Tagebuch"
-            case .aufsatz: "Aufsatz"
-            }
-        }
-    }
+    typealias Filter = JournalEntries.Filter
 
-    private var shown: [JournalEntry] {
-        switch filter {
-        case .all: entries
-        case .tagebuch: entries.filter { $0.kind == .tagebuch }
-        case .aufsatz: entries.filter { $0.kind == .aufsatz }
-        }
-    }
+    private var shown: [JournalEntry] { entries.filter { filter.includes($0) } }
 
-    /// (month label, entries) newest month first.
-    private var months: [(label: String, entries: [JournalEntry])] {
-        let cal = Calendar.current
-        var order: [DateComponents] = []
-        var groups: [DateComponents: [JournalEntry]] = [:]
-        for entry in shown {
-            let key = cal.dateComponents([.year, .month], from: entry.day)
-            if groups[key] == nil { order.append(key) }
-            groups[key, default: []].append(entry)
-        }
-        return order.map { key in
-            let date = cal.date(from: key) ?? .now
-            return (label: date.formatted(.dateTime.month(.wide).year()), entries: groups[key] ?? [])
-        }
-    }
+    /// (month label, entries) newest month first (`JournalEntries.months`, shared with Android).
+    private var months: [(label: String, entries: [JournalEntry])] { JournalEntries.months(shown) }
 
     var body: some View {
         List {
@@ -95,45 +66,5 @@ struct JournalTimelineView: View {
         }
         .themedListScreen()
         .navigationTitle("Alle Einträge")
-    }
-}
-
-// MARK: - Row
-
-/// One entry in a list: kind, title or first line, date, and what has happened to it.
-struct JournalEntryRow: View {
-    let entry: JournalEntry
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: entry.kind.systemImage)
-                .font(.title3)
-                .foregroundStyle(SchreibenTile.tint)
-                .frame(width: 28)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.displayTitle)
-                    .font(.body.weight(.medium))
-                    .lineLimit(2)
-                HStack(spacing: 6) {
-                    Text(entry.dateLine)
-                    Text("·")
-                    Text("\(entry.wordCount) \(entry.wordCount == 1 ? "word" : "words")")
-                    if entry.hasInk {
-                        Image(systemName: "pencil.tip").accessibilityLabel("Handwritten")
-                    }
-                    if entry.hasCheck {
-                        Image(systemName: entry.checkIsStale ? "checkmark.circle.trianglebadge.exclamationmark" : "checkmark.circle")
-                            .accessibilityLabel(entry.checkIsStale ? "Checked, edited since" : "Checked")
-                    }
-                    if entry.sharedWithCoachAt != nil {
-                        Image(systemName: "person.crop.circle.badge.checkmark").accessibilityLabel("Shared with the coach")
-                    }
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 2)
     }
 }

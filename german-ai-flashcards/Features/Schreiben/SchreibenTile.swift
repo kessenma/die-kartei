@@ -3,14 +3,14 @@
 //  german-ai-flashcards
 //
 //  The Schreiben room's wide card on Home, under Zeichnen. Styled like `ZeichnenTile`: same
-//  emblem logic, same title face, same card surface.
+//  emblem logic, same title face, same card surface. Shared with Android; the subtitle is each
+//  app's (SchreibenTile+Platform.swift).
 //
 
 import SwiftUI
 
 struct SchreibenTile: View {
     static let title = "Schreiben"
-    static let subtitle = "Keep a journal or write an essay, by keyboard or with the Pencil, and have it checked"
     static let systemImage = RoomSymbol.schreiben
     /// Grundform's mark: three rules, a page of writing.
     static let glyph = "≡"

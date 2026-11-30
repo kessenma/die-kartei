@@ -39,7 +39,8 @@ import Testing
                                                      PrepositionStat.self, PrepositionRound.self,
                                                      ArticleWordStat.self, ArticleRound.self,
                                                      MatchingPairStat.self, MatchingRound.self, HoerenRound.self,
-                                                     StudyStory.self, StoryReadingSession.self, StoryQuizAttempt.self]
+                                                     StudyStory.self, StoryReadingSession.self, StoryQuizAttempt.self,
+                                                     JournalEntry.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
@@ -74,6 +75,23 @@ import Testing
 
     /// A Schnellrunde, as the drill shell hands it up: one right, one gender slip, one case miss.
     /// The same result is built in DieKarteiCore's SyncRecordTests (`drillRoundMatchesIOS`).
+    /// A checked essay's check: one clean sentence, one fix, a comment and a score. The same check
+    /// is built in DieKarteiCore's SyncRecordTests (`journalMatchesIOS`).
+    static func journalCheck() -> WritingCheck {
+        WritingCheck(
+            sentences: [
+                WritingSentenceCheck(index: 0, original: "Am Samstag bin ich früh aufgestanden.", outcome: .ok),
+                WritingSentenceCheck(index: 1, original: "Ich habe mit meine Eltern telefoniert.", outcome: .fix,
+                                     corrected: "Ich habe mit meinen Eltern telefoniert.", reason: "Dativ plural after mit",
+                                     categoryRaw: "dativ", applied: true),
+            ],
+            comment: "Clear and well ordered; watch the Dativ after mit.",
+            score: WritingScore(ok: 1, fix: 1, unsure: 0, skipped: 0, words: 12, targetMin: 110, targetMax: 180),
+            modelID: "test/model",
+            checkedAt: t(817_300_200)
+        )
+    }
+
     /// One question of each kind, as `StoryStudyService` keeps them. The same questions are built
     /// in DieKarteiCore's SyncRecordTests (`storiesMatchIOS`).
     static func storyQuestions() -> [StoryQuestion] {
@@ -422,6 +440,39 @@ import Testing
         context.insert(reading)
         context.insert(quiz)
 
+        // A checked essay with a looked-up word, written on the iPad, and a bare Tagebuch page, as
+        // the Schreiben room keeps them. Android's journal records write the same payloads.
+        let essay = JournalEntry(kind: .aufsatz, day: t(817_300_000), level: .b1)
+        essay.id = UUID(uuidString: "6A6A6A6A-6A6A-4A6A-8A6A-6A6A6A6A6A6A")!
+        essay.createdAt = t(817_300_000)
+        essay.updatedAt = t(817_300_400)
+        essay.title = "Mein Wochenende"
+        essay.text = "Am Samstag bin ich früh aufgestanden. Ich habe mit meinen Eltern telefoniert."
+        essay.promptID = "b1-aufsatz-wochenende"
+        essay.promptDE = "Was hast du am Wochenende gemacht?"
+        essay.promptEN = "What did you do at the weekend?"
+        essay.promptSource = .bank
+        essay.promptFocus = .perfekt
+        essay.targetMin = 110
+        essay.targetMax = 180
+        essay.inkHeight = 1536
+        essay.inkStrokeCount = 42
+        essay.inkPaperRaw = "sepia"
+        essay.transcriptConfirmedAt = t(817_300_100)
+        essay.check = Self.journalCheck()
+        essay.checkedAt = t(817_300_200)
+        essay.checkedModelID = "test/model"
+        essay.checkedTextHash = WritingCheck.hash(of: essay.text)
+        essay.sharedWithCoachAt = t(817_300_300)
+        essay.lookups = [JournalLookup(german: "telefonieren", english: "to phone", at: t(817_300_050))]
+        essay.creditedWords = 12
+        let page = JournalEntry(kind: .tagebuch, day: t(817_300_000), level: .a2)
+        page.id = UUID(uuidString: "6B6B6B6B-6B6B-4B6B-8B6B-6B6B6B6B6B6B")!
+        page.createdAt = t(817_300_500)
+        page.updatedAt = t(817_300_500)
+        context.insert(essay)
+        context.insert(page)
+
         return [
             Sample(kind: "SavedDeck", label: "full", name: SavedDeckCodec.recordName(for: full), payload: SavedDeckCodec.known(full)),
             Sample(kind: "SavedDeck", label: "bare", name: SavedDeckCodec.recordName(for: bare), payload: SavedDeckCodec.known(bare)),
@@ -462,6 +513,8 @@ import Testing
             Sample(kind: "StudyStory", label: "bare", name: StudyStoryCodec.recordName(for: bareStory), payload: StudyStoryCodec.known(bareStory)),
             Sample(kind: "StoryReadingSession", label: "full", name: StoryReadingSessionCodec.recordName(for: reading), payload: StoryReadingSessionCodec.known(reading)),
             Sample(kind: "StoryQuizAttempt", label: "full", name: StoryQuizAttemptCodec.recordName(for: quiz), payload: StoryQuizAttemptCodec.known(quiz)),
+            Sample(kind: "JournalEntry", label: "essay", name: JournalEntryCodec.recordName(for: essay), payload: JournalEntryCodec.known(essay)),
+            Sample(kind: "JournalEntry", label: "bare", name: JournalEntryCodec.recordName(for: page), payload: JournalEntryCodec.known(page)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

@@ -71,6 +71,8 @@ Models/Hoeren/HoerenNumberKind.swift
 Models/Hoeren/HoerenRoundFacts.swift
 Models/JobContextBudget.swift
 Models/JobPostingCapture.swift
+Models/JournalEntryFacts.swift
+Models/JournalTypes.swift
 Models/LearnerLevel.swift
 Models/LearnerMemory.swift
 Models/LibraryRowFacts.swift
@@ -186,8 +188,14 @@ Services/Resume/ResumePrompts.swift
 Services/SRSScheduling.swift
 Services/SchreibblattParts.swift
 Services/SchreibblattStats.swift
+Services/Schreiben/JournalEntryRecord+Facts.swift
+Services/Schreiben/SchreibenHosts.swift
+Services/Schreiben/WritingCannedTutor.swift
 Services/Schreiben/WritingDiff.swift
+Services/Schreiben/WritingPromptBank.swift
 Services/Schreiben/WritingSentences.swift
+Services/Schreiben/WritingTutor.swift
+Services/Schreiben/WritingTutorCheck.swift
 Services/SharedDefaults.swift
 Services/SpeechPlayer.swift
 Services/SpeechTranscript.swift
@@ -215,6 +223,7 @@ Services/Sync/Core/FakeSyncServer.swift
 Services/Sync/Core/Records/ChatRecords.swift
 Services/Sync/Core/Records/DeckRecords.swift
 Services/Sync/Core/Records/HoerenRecords.swift
+Services/Sync/Core/Records/JournalRecords.swift
 Services/Sync/Core/Records/KarteiRecord.swift
 Services/Sync/Core/Records/KasusRecords.swift
 Services/Sync/Core/Records/LearnerRecords.swift
@@ -239,5 +248,6 @@ Services/Tutor/TutorStatus.swift
 Services/WhatsNewRelease.swift
 Services/WordArt/PaintByNumber/GermanColorName.swift
 Services/Worksheet/WorksheetReviewPlan.swift
+Services/Worksheet/WorksheetStrayNouns.swift
 Services/WortschatzRecords.swift
 Services/WortschatzService.swift

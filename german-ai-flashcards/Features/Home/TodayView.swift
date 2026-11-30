@@ -234,12 +234,7 @@ struct TodaySection: View {
 
     /// Whether today's page exists, how long since the last one, and today's bank prompt.
     private var writingInfo: TodaySnapshot.WritingInfo {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-        let wroteToday = journalEntries.contains { $0.day == today }
-        let days = journalEntries.first.map { cal.dateComponents([.day], from: $0.day, to: today).day ?? 0 }
-        let prompt = WritingPromptBank.daily(level: coordinator.modelManager.germanLevel, kind: .tagebuch, dayIndex: dayIndex)?.de
-        return .init(wroteToday: wroteToday, daysSinceLastEntry: days, prompt: prompt)
+        JournalEntries.writingInfo(journalEntries, level: coordinator.modelManager.germanLevel, dayIndex: dayIndex)
     }
 
     // MARK: - Wortschatz

@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// The Home tab, as iOS's `HomeHubView`: "For You" (the tutor card, then Up Next from the shared
-/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Hören card). The tiles,
+/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Schreiben and Hören cards). The tiles,
 /// rows, the Up Next card, the tutor card and the level card's rows are iOS's own views
 /// (SharedViews). Only the categories Android has are tiled; iOS's This Week and Monatsbericht
 /// aren't here yet.
@@ -28,7 +28,7 @@ struct HomeView: View {
     /// out above, then iOS's wide cards other than Hören (their tiles' titles).
     static var roomsNotOnAndroid: [String] {
         ActivityCategory.allCases.filter { !categories.contains($0) }.map(\.title)
-            + ["Job prep", "Deutschkurs", "Schreibblatt", "Zeichnen", "Schreiben"]
+            + ["Job prep", "Deutschkurs", "Schreibblatt", "Zeichnen"]
     }
 
     let tileColumns = [
@@ -109,6 +109,13 @@ struct HomeView: View {
                     }
 
                     NavigationLink {
+                        SchreibenHubView()
+                    } label: {
+                        SchreibenTile()
+                    }
+                    .buttonStyle(.plain)
+
+                    NavigationLink {
                         HoerenView()
                     } label: {
                         HoerenTile()
@@ -184,14 +191,14 @@ struct StreakCalendarSection: View {
 
 /// iOS's `TodaySection(style: .hero)`: the plan's first pick as the Up Next card with Start, the
 /// rest under "Also good right now". The plan is the shared `TodayPlanner`, fed from Android's
-/// stores; a pick whose screen Android doesn't have yet (a generated deck, the Tagebuch, a class)
-/// is left out.
+/// stores; a pick whose screen Android doesn't have yet (a generated deck, a class) is left out.
 struct TodaySection: View {
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
     @State var store = StudyStore.shared
     @State var log = StudyLog.shared
     @State var coach = CoachMemory.shared
     @State var hoeren = HoerenHistory.shared
+    @State var journal = JournalLibrary.shared
     /// Set to present the 30-second lesson for a weak spot with no drill on Android.
     @State var lessonFocus: GrammarFocus?
     /// Set to start a der/die/das round over everything, as iOS's Up Next does for Artikel.
@@ -269,6 +276,9 @@ struct TodaySection: View {
         case .hoerCheck:
             // As iOS: the four-weekly Hör-Check (iOS's `HoerenCheckView`, linked).
             NavigationLink { HoerenCheckView(modelManager: LearnerSettings.shared) } label: { rowLabel(rec, hero: hero) }
+        case .write(let prompt):
+            // As iOS: today's Tagebuch page, with the day's prompt on it while it's blank.
+            NavigationLink { JournalTodayWriteView(prompt: prompt) } label: { rowLabel(rec, hero: hero) }
         default:
             EmptyView()
         }
@@ -286,7 +296,7 @@ struct TodaySection: View {
     /// The intents with a screen on Android.
     static func opens(_ intent: TodayIntent) -> Bool {
         switch intent {
-        case .wortschatz, .chat, .grammar, .hoerCheck: true
+        case .wortschatz, .chat, .grammar, .hoerCheck, .write: true
         default: false
         }
     }
@@ -310,6 +320,8 @@ struct TodaySection: View {
                 || !store.cards.isEmpty,
             dayIndex: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0,
             wortschatz: .init(due: box.due, new: box.new),
+            writing: JournalEntries.writingInfo(journal.entries, level: LearnerSettings.shared.germanLevel,
+                                                dayIndex: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0),
             hoerCheckDue: hoeren.isCheckDue()
         )
         return TodayPlanner.plan(snapshot).filter { Self.opens($0.intent) }

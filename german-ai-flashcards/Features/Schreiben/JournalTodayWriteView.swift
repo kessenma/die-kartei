@@ -29,13 +29,12 @@ struct JournalTodayWriteView: View {
     private func open() {
         let page = JournalEntryStore.todayTagebuch(in: modelContext)
             ?? JournalEntryStore.make(kind: .tagebuch, level: modelManager.germanLevel, in: modelContext)
-        if let prompt, page.isEmpty, !page.hasPrompt {
-            let bank = WritingPromptBank.all.first { $0.de == prompt }
-            page.promptID = bank?.id
-            page.promptDE = prompt
-            page.promptEN = bank?.en
-            page.promptSource = .coach
-            page.promptFocus = bank?.grammarFocus
+        if let frozen = JournalEntries.todayPrompt(prompt, for: page) {
+            page.promptID = frozen.id
+            page.promptDE = frozen.de
+            page.promptEN = frozen.en
+            page.promptSource = frozen.source
+            page.promptFocus = frozen.focus
             page.touch()
             try? modelContext.save()
         }

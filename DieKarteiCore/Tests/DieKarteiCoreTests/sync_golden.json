@@ -1246,6 +1246,109 @@
       }
     },
     {
+      "kind" : "JournalEntry",
+      "label" : "essay",
+      "name" : "JournalEntry:6A6A6A6A-6A6A-4A6A-8A6A-6A6A6A6A6A6A",
+      "payload" : {
+        "check" : {
+          "checkedAt" : 817300200,
+          "comment" : "Clear and well ordered; watch the Dativ after mit.",
+          "commentIsFallback" : false,
+          "modelID" : "test/model",
+          "score" : {
+            "fix" : 1,
+            "ok" : 1,
+            "skipped" : 0,
+            "targetMax" : 180,
+            "targetMin" : 110,
+            "unsure" : 0,
+            "words" : 12
+          },
+          "sentences" : [
+            {
+              "applied" : false,
+              "index" : 0,
+              "original" : "Am Samstag bin ich früh aufgestanden.",
+              "outcome" : "ok"
+            },
+            {
+              "applied" : true,
+              "categoryRaw" : "dativ",
+              "corrected" : "Ich habe mit meinen Eltern telefoniert.",
+              "index" : 1,
+              "original" : "Ich habe mit meine Eltern telefoniert.",
+              "outcome" : "fix",
+              "reason" : "Dativ plural after mit"
+            }
+          ]
+        },
+        "checkedAt" : 817300200,
+        "checkedModelID" : "test/model",
+        "checkedTextHash" : "345fe5182adc2bd1",
+        "createdAt" : 817300000,
+        "creditedWords" : 12,
+        "day" : "2026-11-25",
+        "id" : "6A6A6A6A-6A6A-4A6A-8A6A-6A6A6A6A6A6A",
+        "inkHeight" : 1536,
+        "inkPaperRaw" : "sepia",
+        "inkStrokeCount" : 42,
+        "kindRaw" : "aufsatz",
+        "levelRaw" : "B1",
+        "lookups" : [
+          {
+            "at" : 817300050,
+            "english" : "to phone",
+            "german" : "telefonieren"
+          }
+        ],
+        "promptDE" : "Was hast du am Wochenende gemacht?",
+        "promptEN" : "What did you do at the weekend?",
+        "promptFocusRaw" : "perfekt",
+        "promptID" : "b1-aufsatz-wochenende",
+        "promptSourceRaw" : "bank",
+        "sharedWithCoachAt" : 817300300,
+        "targetMax" : 180,
+        "targetMin" : 110,
+        "text" : "Am Samstag bin ich früh aufgestanden. Ich habe mit meinen Eltern telefoniert.",
+        "title" : "Mein Wochenende",
+        "transcriptConfirmedAt" : 817300100,
+        "updatedAt" : 817300400
+      }
+    },
+    {
+      "kind" : "JournalEntry",
+      "label" : "bare",
+      "name" : "JournalEntry:6B6B6B6B-6B6B-4B6B-8B6B-6B6B6B6B6B6B",
+      "payload" : {
+        "check" : null,
+        "checkedAt" : null,
+        "checkedModelID" : null,
+        "checkedTextHash" : null,
+        "createdAt" : 817300500,
+        "creditedWords" : 0,
+        "day" : "2026-11-25",
+        "id" : "6B6B6B6B-6B6B-4B6B-8B6B-6B6B6B6B6B6B",
+        "inkHeight" : 0,
+        "inkPaperRaw" : "white",
+        "inkStrokeCount" : 0,
+        "kindRaw" : "tagebuch",
+        "levelRaw" : "A2",
+        "lookups" : null,
+        "promptDE" : null,
+        "promptEN" : null,
+        "promptFocusRaw" : null,
+        "promptID" : null,
+        "promptSourceRaw" : null,
+        "sharedWithCoachAt" : null,
+        "targetMax" : 0,
+        "targetMin" : 0,
+        "text" : "",
+        "title" : "",
+        "transcriptConfirmedAt" : null,
+        "updatedAt" : 817300500
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

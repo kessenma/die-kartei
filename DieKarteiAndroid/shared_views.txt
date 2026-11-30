@@ -88,6 +88,10 @@ Features/Progress/FortschrittSections.swift
 Features/Progress/PlacementAttemptDetailView.swift
 Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
+Features/Schreiben/JournalCheckView.swift
+Features/Schreiben/JournalEntryParts.swift
+Features/Schreiben/JournalEntryRow.swift
+Features/Schreiben/JournalPromptPickerView.swift
 Features/Schreiben/SchreibenTile.swift
 Features/Settings/FeedbackSection.swift
 Features/Settings/GamificationSettingsView.swift
