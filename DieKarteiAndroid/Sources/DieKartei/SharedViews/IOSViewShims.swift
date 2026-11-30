@@ -559,4 +559,11 @@ final class SpeechService {
     func speak(_ text: String, slow: Bool = false) {
         GermanVoicePlayer.shared.speak(text, slow: slow, onWord: { _ in }, onFinish: {})
     }
+
+    /// The story quiz's replay: `onFinish` when the voice really ends (or is stopped).
+    func speak(_ text: String, onFinish: @escaping () -> Void) {
+        GermanVoicePlayer.shared.speak(text, slow: false, onWord: { _ in }, onFinish: onFinish)
+    }
+
+    func stop() { GermanVoicePlayer.shared.stop() }
 }

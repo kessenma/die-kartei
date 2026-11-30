@@ -72,6 +72,13 @@ final class CoachMemory {
         update { $0.noteVocabEncounters(words, source: source) }
     }
 
+    /// "You wrote → better" pairs from graded written answers (iOS
+    /// `LearnerMemoryService.noteWrittenCorrections`; the story quiz's free responses).
+    func noteWrittenCorrections(_ pairs: [(original: String, corrected: String)]) {
+        guard !pairs.isEmpty else { return }
+        update { $0.noteWrittenCorrections(pairs) }
+    }
+
     /// Slips from a drill, cloze-ready (iOS `LearnerMemoryService.noteSlips`; Diktat's endings).
     func noteSlips(_ slips: [LexicalSlip]) {
         guard !slips.isEmpty else { return }

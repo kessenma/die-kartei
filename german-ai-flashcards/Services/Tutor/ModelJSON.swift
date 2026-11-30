@@ -41,42 +41,37 @@ nonisolated enum ModelJSON {
         // The model often inserts these inside or adjacent to quoted strings,
         // e.g. "filmen"打ち" → after removal becomes "filmen"" which is still broken.
         // So we also clean up resulting double-quote artifacts afterward.
-        s = s.replacingOccurrences(
+        s = s.replacingPattern(
             of: #"[\u{3000}-\u{303F}\u{3040}-\u{309F}\u{30A0}-\u{30FF}\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{AC00}-\u{D7AF}\u{F900}-\u{FAFF}]+"#,
-            with: "",
-            options: .regularExpression
+            with: ""
         )
 
         // Fix double-quote artifacts left after CJK removal: "value"" -> "value"
         // Pattern: a quote followed immediately by another quote where the second
         // is followed by a structural character (comma, brace, bracket, end)
-        s = s.replacingOccurrences(
+        s = s.replacingPattern(
             of: #"""([,\]\}\s])"#,
-            with: #""$1"#,
-            options: .regularExpression
+            with: #""$1"#
         )
 
         // Fix missing colon between key and value: "key" "value" -> "key": "value"
         // Pattern: quote-word-quote whitespace quote -> add colon
-        s = s.replacingOccurrences(
+        s = s.replacingPattern(
             of: #"("\w+")\s*("[^"]*")"#,
-            with: #"$1: $2"#,
-            options: .regularExpression
+            with: #"$1: $2"#
         )
 
         // Fix "key". "value" -> "key": "value" (period instead of colon)
-        s = s.replacingOccurrences(
+        s = s.replacingPattern(
             of: #"("\w+")\.\s*"#,
-            with: #"$1: "#,
-            options: .regularExpression
+            with: #"$1: "#
         )
 
         // Fix missing commas between key-value pairs: "value" "key" -> "value", "key"
         // Look for patterns like: "value" \n "nextKey"
-        s = s.replacingOccurrences(
+        s = s.replacingPattern(
             of: #"("(?:[^"\\]|\\.)*")\s*\n\s*""#,
-            with: #"$1, ""#,
-            options: .regularExpression
+            with: #"$1, ""#
         )
 
         return s
@@ -194,5 +189,16 @@ nonisolated enum ModelJSON {
 
         print("--- Repaired truncated JSON (kept cards up to index \(cardEnd)) ---")
         return repaired
+    }
+}
+
+private extension String {
+    /// `replacingOccurrences(of:with:options: .regularExpression)`, leaving the text as it is when
+    /// the pattern doesn't compile. That is what Apple's Foundation does; Android's returns an
+    /// empty string, which wiped every tutor answer there. (The CJK step's `\u{…}` pattern is one
+    /// that doesn't compile, so on both platforms that step changes nothing.)
+    func replacingPattern(of pattern: String, with template: String) -> String {
+        guard (try? NSRegularExpression(pattern: pattern)) != nil else { return self }
+        return replacingOccurrences(of: pattern, with: template, options: .regularExpression)
     }
 }

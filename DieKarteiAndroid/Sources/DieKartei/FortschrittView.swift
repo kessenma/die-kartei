@@ -38,8 +38,8 @@ struct FortschrittView: View {
             perfectMatchingRound: MatchingHistory.shared.rounds.contains(where: \.isPerfect),
             perfectArticleRound: ArticleHistory.shared.rounds.contains(where: \.isPerfect),
             perfectPrepositionRound: PrepositionHistory.shared.rounds.contains(where: \.isPerfect),
-            storyQuizzes: 0,
-            perfectStoryQuiz: false,
+            storyQuizzes: StoryLibrary.shared.attempts.count,
+            perfectStoryQuiz: StoryLibrary.shared.attempts.contains(where: \.isPerfect),
             solidGrammarSkills: AchievementSnapshot.solidGrammarSkills(CoachMemory.shared.memory.grammar),
             completedPyramidLayers: 0
         )

@@ -50,6 +50,9 @@ import Testing
         let grade = StoryStudyService.parseGrade(#"{"score": 1, "feedback": " Close. ", "korrektur": " "}"#)
         #expect(grade == StoryStudyService.FreeResponseGrade(score: 1, feedback: "Close.", correction: nil))
         #expect(StoryStudyService.parseGrade(#"{"score": 3}"#) == nil)
+        // A Gemma tutor's answer on the Android emulator, as logged.
+        let gemma = StoryStudyService.parseGrade(#"{"score": 2, "feedback": "Correct!", "korrektur": "Sie kommen aus dem Garten von Toms Oma."}"#)
+        #expect(gemma?.score == 2 && gemma?.correction == "Sie kommen aus dem Garten von Toms Oma.")
 
         #expect(StoryStudyService.parseTranslation("<think>x</think> Too short.") == nil)
         #expect(StoryStudyService.parseTranslation("Anna works as a doctor in the hospital.") != nil)

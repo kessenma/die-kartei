@@ -84,6 +84,31 @@ final class StoryLibrary {
         return session
     }
 
+    /// iOS's quiz finish (`StoryQuizBox.finishQuiz` → `StoryProgressService.recordQuiz`): the
+    /// story's best score and mode, the attempt, the day's questions and their time.
+    func recordQuiz(story: StudyStoryRecord, questionCount: Int, correctCount: Int, durationSeconds: Int,
+                    wasListening: Bool, writtenCount: Int) {
+        var updated = self.story(story.id) ?? story
+        updated.bestScore = max(updated.bestScore ?? 0, StoryQuizScore.percent(correct: correctCount, of: questionCount))
+        updated.lastStudiedAsListening = wasListening
+        do {
+            try records?.put(updated)
+            if questionCount > 0 {
+                try records?.put(StoryQuizAttemptRecord(
+                    storyID: story.id, storyTitle: updated.title, levelRaw: updated.levelRaw,
+                    questionCount: questionCount, correctCount: correctCount, durationSeconds: durationSeconds,
+                    wasListening: wasListening, writtenCount: writtenCount
+                ))
+            }
+        } catch {
+            logger.error("StoryLibrary: could not save the quiz: \(error)")
+        }
+        if questionCount > 0 {
+            StudyLog.shared.record(.storyQuestions(questionCount), seconds: durationSeconds)
+        }
+        reload()
+    }
+
     /// Seconds already logged against one story, the reader's running total.
     func secondsRead(storyID: UUID) -> Int {
         readings.filter { $0.storyID == storyID }.reduce(0) { $0 + $1.seconds }

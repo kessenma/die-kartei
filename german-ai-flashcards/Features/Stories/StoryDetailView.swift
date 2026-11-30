@@ -168,7 +168,8 @@ struct StoryDetailView: View {
         }
         .navigationDestination(isPresented: $showQuiz) {
             if let service {
-                StoryQuizView(story: story, service: service, modelManager: modelManager, isListening: mode == .listen)
+                StoryQuizView(story: story, service: service, modelManager: modelManager,
+                              context: modelContext, isListening: mode == .listen)
             }
         }
         .onAppear {

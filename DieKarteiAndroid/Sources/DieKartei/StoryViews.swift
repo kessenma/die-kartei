@@ -108,8 +108,9 @@ struct StoryListView: View {
 /// One story, as iOS's `StoryDetailView` in Lesen mode: the header (level, style, words, best score,
 /// the time clock), the text in German or, when it has one, English, the glossary and the words
 /// looked up here. Time with the story is logged as iOS logs it (`StoryReadingTimer` →
-/// `StoryLibrary.recordReading`). Not here yet: Hören mode and Worum geht's?, read-aloud, double-tap
-/// lookups and saving words, translating on demand, the questions, pictures.
+/// `StoryLibrary.recordReading`). Start Questions opens iOS's quiz (`StoryQuizView`, linked), with
+/// written answers graded by the phone's tutor. Not here yet: Hören mode and Worum geht's?,
+/// read-aloud, double-tap lookups and saving words, translating on demand, pictures.
 struct StoryDetailView: View {
     let storyID: UUID
 
@@ -122,6 +123,9 @@ struct StoryDetailView: View {
     @State var readingTimer = StoryReadingTimer()
     @State var previousSeconds = 0
     @State var language: StoryLanguage = .german
+    /// The story whose questions are open (pushed, as iOS pushes them).
+    @State var quizStory: StudyStoryRecord?
+    @State var quizRun = UUID()
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.appTheme) var appTheme
 
@@ -205,10 +209,27 @@ struct StoryDetailView: View {
                 updated.setLookups(entries)
                 library.save(updated)
             }
+            StoryQuestionsSection(count: story.questions.count, isListening: false,
+                                  background: theme(story).linear) {
+                quizRun = UUID()
+                quizStory = story
+            }
+        }
+        .navigationDestination(isPresented: Binding(get: { quizStory != nil }, set: { if !$0 { quizStory = nil } })) {
+            if let quizStory {
+                // Keyed per run: Skip keeps a pushed view's state between pushes.
+                StoryQuizView(host: AndroidStoryQuizHost(story: quizStory))
+                    .id(quizRun)
+            }
         }
         .themedListScreen()
         .navigationTitle(story.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The colours of the tutor that wrote the story, or the phone's tutor.
+    func theme(_ story: StudyStoryRecord) -> ModelTheme {
+        (story.modelRaw.flatMap { MLXModel(rawValue: $0) } ?? TutorStore.shared.available ?? .gemma4_E4B_german).theme
     }
 
     /// The text's paragraphs, as iOS splits it.
