@@ -242,4 +242,6 @@ installs the current build.
 - [ ] **iOS Zahlen-Diktat unchanged.** On the iPhone (and an iPad): a round, wrong and right
   answers, the summary, Another round, then Hören ▸ Statistik. *Expect:* as before; the round is in
   the stats and Verlauf; on the iPad the column is still capped in width.
+- [ ] **A chat's row after a visit.** Library ▸ Chats, open a saved chat, send a line, go back.
+  *Expect:* the chat at the top with its new time and counts, without restarting the app.
 

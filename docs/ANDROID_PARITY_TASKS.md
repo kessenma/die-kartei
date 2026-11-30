@@ -71,7 +71,7 @@ their own sub-steps; take one sub-step per session.
 | 3.4 | Drills: answer colours, auto-advance, titles, navigation | S | – | 194a417 |
 | 3.5 | Cards: Default and Leitner, counter, deck start | S–M | 1.2 | 9bac4a2 |
 | 3.6 | Gespräch polish and an Interview option | S–M | 1.3 | fe9dcb2 |
-| 3.7 | Zahlen-Diktat feedback as iOS | S | – | |
+| 3.7 | Zahlen-Diktat feedback as iOS | S | – | 5d2299f |
 | 4.1 | Placement check in the core | S | 0.1 | |
 | 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | |
 | 5.1 | Kasus value-type split | M | 0.1 | |
@@ -521,6 +521,10 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
   once, "In a sentence", the round size: `ZahlenSetupView` needs `MLXModelManager`), and saved
   rounds and stats (7.6). In dark mode the circle's white icon on the light ochre is iOS's own
   styling and still fairly light; changed on neither side.
+  Also fixed (431a34f): the 3.6 note's stale chat row. Library ▸ Chats built its rows' facts once
+  in `onAppear`, and a chat reopened from the list saves its last change after that, so the row
+  moved up but kept its old time until a restart. `ChatHistory` now keeps the rows and updates a
+  chat's row as it saves (`library-chats-after-visit`: 2:51 reopened, 3:17 at once after closing).
 
 ## Phase 4: onboarding and placement
 
