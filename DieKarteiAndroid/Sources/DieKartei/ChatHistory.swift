@@ -13,6 +13,9 @@ final class ChatHistory {
 
     /// Newest activity first.
     private(set) var chats: [ChatConversationRecord] = []
+    /// The Library rows' facts by chat: all of them when the list shows (`reloadRows`), and a
+    /// chat's own row again each time it saves, so a visit just closed shows its time at once.
+    private(set) var rows: [UUID: ConversationRowFacts] = [:]
     @ObservationIgnored private let records: RecordStore?
 
     init(records: RecordStore? = AppDatabase.records) {
@@ -38,7 +41,10 @@ final class ChatHistory {
     func save(_ chat: MemoryChatRecord, base: ChatConversationRecord) {
         guard let records else { return }
         do {
-            if try records.saveChat(chat, base: base) { reload() }
+            if try records.saveChat(chat, base: base) {
+                reload()
+                if let saved = chats.first(where: { $0.id == chat.id }) { rows[chat.id] = rowFacts(saved) }
+            }
         } catch {
             logger.error("ChatHistory: could not save: \(error)")
         }
@@ -51,11 +57,18 @@ final class ChatHistory {
         } catch {
             logger.error("ChatHistory: could not delete: \(error)")
         }
+        rows[id] = nil
         reload()
     }
 
     func reload() {
         chats = records?.chats() ?? []
+    }
+
+    /// The chats and every row's facts, for the Library list as it shows.
+    func reloadRows() {
+        reload()
+        rows = Dictionary(chats.map { ($0.id, rowFacts($0)) }, uniquingKeysWith: { a, _ in a })
     }
 
     /// A chat's Library row (shared `ConversationRowFacts`). Without a report the hint and

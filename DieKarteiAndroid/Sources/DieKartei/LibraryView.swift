@@ -183,9 +183,6 @@ struct LibraryChatsList: View {
     @State var filter = ConversationListFilter()
     @State var report: ChatConversationRecord?
     @State var opened: ChatConversationRecord?
-    /// The rows' facts, built when the list shows (they read each chat's messages for the hint
-    /// and translation counts, as iOS's rows do).
-    @State var rows: [UUID: ConversationRowFacts] = [:]
 
     var visibleChats: [ChatConversationRecord] { history.chats.filter { filter.matches($0) } }
 
@@ -220,7 +217,7 @@ struct LibraryChatsList: View {
                 Section {
                     ForEach(visibleChats, id: \.id) { chat in
                         Button { opened = chat } label: {
-                            ConversationRowContent(facts: rows[chat.id] ?? chat.rowFacts())
+                            ConversationRowContent(facts: history.rows[chat.id] ?? chat.rowFacts())
                         }
                         .buttonStyle(.plain)
                         .swipeActions(edge: .trailing) {
@@ -250,10 +247,10 @@ struct LibraryChatsList: View {
             }
         }
         .themedListScreen()
-        .onAppear {
-            history.reload()
-            rows = Dictionary(history.chats.map { ($0.id, history.rowFacts($0)) }, uniquingKeysWith: { a, _ in a })
-        }
+        // The rows' facts read each chat's messages for the hint and translation counts, as
+        // iOS's rows do; `ChatHistory` keeps them current as chats save, so a visit just closed
+        // doesn't wait for this list's next onAppear (the chat's last save can come after it).
+        .onAppear { history.reloadRows() }
         .navigationDestination(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) {
             if let opened { GespraechView(resume: opened) }
         }
