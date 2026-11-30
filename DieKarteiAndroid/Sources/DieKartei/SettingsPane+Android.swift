@@ -34,6 +34,7 @@ extension SettingsPane {
         case .reminders:
             PracticeReminderPlan.summary(enabled: LearnerSettings.shared.practiceRemindersEnabled,
                                          checkpoints: LearnerSettings.shared.practiceReminderCheckpoints)
+        case .voice: VoiceChoice.summary
         case .level: "\(level.rawValue) · \(level.englishLabel)"
         case .gamification:
             ExperienceService.settingsSummary(enabled: LearnerSettings.shared.gamificationEnabled,

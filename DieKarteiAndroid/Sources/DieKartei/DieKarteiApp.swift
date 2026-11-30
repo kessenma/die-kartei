@@ -17,6 +17,8 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
         // package's own separate UserDefaults file.
         SharedDefaults.store = UserDefaults.standard
         AppDatabase.open()
+        // The voice chosen in Settings ▸ Voice, before anything speaks.
+        VoiceChoice.applyAtLaunch()
         // Before anything below writes a setting: a phone that used the app before the wizard
         // existed counts as onboarded (Onboarding.swift).
         OnboardingGate.settleAtLaunch()

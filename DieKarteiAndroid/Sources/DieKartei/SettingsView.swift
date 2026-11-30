@@ -1,5 +1,4 @@
 @testable import DieKarteiCore
-import GermanVoice
 import SwiftUI
 
 /// The Settings tab, as iOS's `SettingsView`: a header, then the groups and rows of the shared
@@ -197,36 +196,7 @@ struct FeedbackScreen: View {
 
 // MARK: - Voice
 
-/// Settings ▸ Voice. The voice is Android's German text-to-speech, which is chosen and
-/// downloaded in Android's own settings, so this screen plays a sample and links there.
-struct VoiceSettingsView: View {
-    @State var couldNotOpen = false
-
-    static let sample = "Guten Tag! Ich lerne Deutsch mit der Kartei."
-
-    var body: some View {
-        List {
-            SettingsHeader(icon: "waveform", title: "Voice")
-            Section {
-                Button("Probehören") { GermanVoice.shared.speak(Self.sample, slow: false) }
-                Button("Langsam") { GermanVoice.shared.speak(Self.sample, slow: true) }
-            } footer: {
-                Text("Die Kartei speaks with Android's German voice.")
-            }
-            Section {
-                Button("Android voice settings") {
-                    couldNotOpen = !GermanVoice.shared.openSystemVoiceSettings()
-                }
-            } footer: {
-                Text(couldNotOpen
-                     ? "This device has no text-to-speech settings screen."
-                     : "Pick or download German voices there.")
-            }
-        }
-        .themedListScreen()
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
+// Settings ▸ Voice: VoiceSettingsView.swift.
 
 // MARK: - Flashcards
 
