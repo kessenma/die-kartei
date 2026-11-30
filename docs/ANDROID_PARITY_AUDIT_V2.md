@@ -193,6 +193,8 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    model. M.
 7. **Conversation setup depth** (level, formality, focus, From Decks, Stammtisch) and **speech out**
    (voice picker, word/finish callbacks). S–M each; Stammtisch is S after that.
+   *(7.2: Settings ▸ Voice picks one of Google's German voices for the whole app, plays samples and
+   downloads a missing one from the app. Dialogue voices wait for stories.)*
 8. **Schreiben typed** (journal, essay, Prüfen): `JournalKind` split, a record, `WritingTutor` into
    the core. M.
 9. **Schreibblatt on the phone** (pick, setup, PDF, Fertig, practise as cards): no AI, no ink. M.

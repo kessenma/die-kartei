@@ -85,7 +85,7 @@ their own sub-steps; take one sub-step per session.
 | 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1, 60a3466, c461a3d |
 | 6.3 | Reminders | S–M | 0.4 | 0557359 |
 | 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | 6eea561 |
-| 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | |
+| 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | 3d2c4c2, da8f557 |
 | 7.3 | Conversation setup depth | S–M | 2.3 | |
 | 7.4 | Stammtisch | S | 1.4, 7.3 | |
 | 7.5 | Chat report depth | S–M | – | |
@@ -970,6 +970,34 @@ The data files already ship on Android.
 - Settings ▸ Voice lists Google's German voices with samples, picks one for the app, and starts
   the download in the app.
 - The Kartei voices (Supertonic) come later, in the v1 voice plan.
+- **Notes (done):** Settings ▸ Voice lists the speech engine's German voices (`getVoices()`,
+  Google's engine bound when the phone has it) under iOS's „Pronunciation“: System Default, then
+  each voice with a plain name (Google gives only codes: dea/nfh „Woman 1/2“, deb/deg „Man 1/2“),
+  offline or online, quality, „Starts quickly“, „Not downloaded“. Each row plays a sample; a tap
+  picks it for the app under iOS's key `selectedVoiceIdentifier`; a voice that isn't on the phone
+  starts Google's download from the app (`setVoice` on a `notInstalled` voice), with a spinner
+  until the list shows it installed (Google fetches the whole de-DE pack, so every German row
+  spins). A chosen voice that isn't there gets iOS's „Download your voice“ card and the standard
+  German voice reads meanwhile; the choice stays, as on iOS. „More voice options“ opens Google's
+  voice-data screen (`ACTION_INSTALL_TTS_DATA`) as a fallback. `GermanVoice` sets the chosen voice
+  before each `speak`, so every speaker (cards, Hören, the tutor, the shared screens' `SpeechService`)
+  uses it. Names, details, the choice and which voices to list are in the core
+  (`Platform/SystemVoices+Android.swift`, `SystemVoiceCatalogTests`).
+  Found on the Pixel: Google also lists 8 newer German voices (`de-de-x-star02-local` …, „VoiceLM“)
+  as not installed, but setting one doesn't download it (Google logs „externally downloaded -
+  skipping“ and reads with a stand-in) and Google's own screen doesn't offer them. They're left off
+  the list with a footer line until they're on the phone.
+  Not shared: iOS's `VoiceSettingsView`, `DialogueVoicePickerSection` and `VoiceGuideSheet` are typed
+  on `AVSpeechSynthesisVoice`/`MLXModelManager`, and the guide is about iOS Settings, which the
+  in-app download replaces; the Android screen follows iOS's layout and labels. Left: Dialogue
+  Voices (they wait for the dialogue stories, 8.1), the slow sample button Android had (iOS has
+  none), and sync: if Drive sync comes, an Android voice name reaches iOS as a voice that isn't on
+  the phone (and the other way round); the v1 voice plan's `system:`/`kartei:` ids would fix that.
+  Checked on the emulator: picking, persistence over a restart, samples, Hören reading in the
+  chosen voice (logcat `GermanVoice: voice …`), and the download after deleting the German pack in
+  Google's screen (done in ~5 s, list and card updated by themselves). On the Pixel: the list,
+  samples (offline and online), picking, restart; then back to System Default as before. Screens:
+  `shared-views/emu72-*.png`, `px72-voice.png`.
 
 ### 7.3 Conversation setup depth
 - Level, formality, grammar focus, From Decks, and hints per chat.

@@ -395,3 +395,19 @@ installs the current build.
   „May struggle“), a tutor over the phone's tier (the Memory Check sheet, Use It Anyway, Use …
   Instead) and Stories' model picker. *Expect:* as before; the sheet's icons are no longer read by
   VoiceOver.
+
+## Voices (task 7.2)
+
+- [ ] **Hear the voices.** Settings ▸ Voice, play each sample. *Expect:* „Woman 1/2“ sound female,
+  „Man 1/2“ male; the online ones sound the same speaker, a little different.
+- [ ] **The voice everywhere.** Pick „Man 2“, then play a card, a Hören round and a tutor reply.
+  *Expect:* all in the same male voice; System Default brings the old voice back.
+- [ ] **A real download.** On a phone without German voice data (or after deleting it in Google's
+  voice screen), pick a voice. *Expect:* a spinner, then the voice plays within a minute or so;
+  the „Download your voice“ card goes away by itself.
+- [ ] **Google's newer voices.** On the Pixel, check now and then whether the footer still says
+  „8 newer German voices … can't download“. *Expect:* if Android installs them some day, they
+  appear as „New voice 2“ … and play.
+- [ ] **A Samsung phone.** Settings ▸ Voice with Samsung's engine as default. *Expect:* Google's
+  voices if Google's engine is installed; otherwise Samsung's, named by their codes.
+- [ ] **iOS unchanged.** On the iPhone: Settings ▸ Voice. *Expect:* as before.
