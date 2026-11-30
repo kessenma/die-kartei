@@ -132,3 +132,16 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     gives, or retry once asking for English?
     *My pick:* retry once, then keep what came back.
     **Answer:**
+
+22. **Gboard autocorrect in Schreiben** (8.2). On Android, Gboard still corrects German as you
+    type ("komme" became "kommen") even though the field asks it not to, which hides the mistakes
+    the check is for. A no-suggestions keyboard mode stops it, but the keyboard then shows no
+    suggestions at all. Use it in Schreiben?
+    *My pick:* yes, in Schreiben and Diktat only.
+    **Answer:**
+
+23. **"richtig" with a changed sentence** (8.2). The small tutor often marks a line "richtig" but
+    still writes a corrected version. Count that as "prüfen" (a change to look at)? The rule is
+    shared, so iOS would change too.
+    *My pick:* yes.
+    **Answer:**
