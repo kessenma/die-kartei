@@ -172,12 +172,14 @@ struct SatzPruefenView: View {
 
 // MARK: - Gespräch
 
-/// The voice host for Android chats: the system TTS voice. It reports no word ranges, so there's
-/// no read-along highlight; `onFinish` fires right away.
+/// The voice host for Android chats: the system TTS voice. `GermanVoice` reports each word as
+/// it's spoken (when the engine does; Google's does) and the real end, on the main thread, so the
+/// read-along highlight, the speaking state and auto-play's pacing follow the voice as on iOS.
 final class AndroidSpeechOutput: SpeechOutput {
     func speak(_ text: String, slow: Bool, onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void) {
-        GermanVoice.shared.speak(text, slow: slow)
-        onFinish()
+        GermanVoice.shared.speak(text, slow: slow, onWord: { location, length in
+            onWord(NSRange(location: location, length: length))
+        }, onFinish: onFinish)
     }
     func stop() { GermanVoice.shared.stop() }
     func startBackgroundNoise() {}
@@ -467,7 +469,13 @@ struct GespraechChat: View {
                 } else {
                     HStack(spacing: 16) {
                         Button("Übersetzen") { session.revealTranslation(message) }
-                        Button("Vorlesen") { session.play(message, slow: false) }
+                        // Stopp while this reply is being read: the voice now reports its real
+                        // end, so the label comes back when it stops talking.
+                        if session.speakingMessageID == message.id {
+                            Button("Stopp") { session.stopPlayback() }
+                        } else {
+                            Button("Vorlesen") { session.play(message, slow: false) }
+                        }
                     }
                     .font(.caption)
                     .buttonStyle(.borderless)
