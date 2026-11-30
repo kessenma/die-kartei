@@ -69,7 +69,7 @@ their own sub-steps; take one sub-step per session.
 | 3.2 | Settings shell as iOS | S–M | 2.2 | d036adf |
 | 3.3 | Library as iOS | S–M | – | cce767d |
 | 3.4 | Drills: answer colours, auto-advance, titles, navigation | S | – | 194a417 |
-| 3.5 | Cards: Default and Leitner, counter, deck start | S–M | 1.2 | |
+| 3.5 | Cards: Default and Leitner, counter, deck start | S–M | 1.2 | 9bac4a2 |
 | 3.6 | Gespräch polish and an Interview option | S–M | 1.3 | |
 | 3.7 | Zahlen-Diktat feedback as iOS | S | – | |
 | 4.1 | Placement check in the core | S | 0.1 | |
