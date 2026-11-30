@@ -422,3 +422,25 @@ installs the current build.
   conversation…“, then the first question; Cancel during the load stops it.
 - [ ] **iOS unchanged.** On the iPhone: New Conversation (every type, Browse all scenarios, the
   grammar info, the name field and its Done key) and an interview's warm-up. *Expect:* as before.
+
+## Stammtisch (task 7.4)
+
+- [ ] **Hear the noise.** New Conversation ▸ Freestyle ▸ Stammtisch with Background noise, Speak,
+  and let a few replies play. *Expect:* a soft, rising and falling murmur under the voice only,
+  quiet enough to follow the tutor; silence while you talk, no click every eight seconds or so.
+- [ ] **The timer with a real voice.** Same chat with Reply timer at 20 s. *Expect:* the
+  countdown starts when the voice stops, not when the text appears; turning to speak or typing
+  stops it; at 0 the tutor carries on with a new question.
+- [ ] **iOS unchanged.** On the iPhone: the Stammtisch section (timer, noise, listener phrases)
+  and a Stammtisch chat. *Expect:* as before.
+
+## Chat report (task 7.5)
+
+- [ ] **End a real chat on the phone.** A short chat with a word saved, then End & get my report.
+  *Expect:* the report, Words you saved, and the deck builder opening on „I saved“; a deck made
+  there shows up in the Library.
+- [ ] **Same deck on both apps.** Once decks sync: add words from a chat to a deck on one phone.
+  *Expect:* the words on the other device too, without doubles.
+- [ ] **iOS unchanged.** On the iPhone: a report after a chat and from the list, and Build a
+  flashcard deck (each source, new deck, merge). *Expect:* as before.
+

@@ -197,6 +197,9 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    downloads a missing one from the app. Dialogue voices wait for stories.)*
    *(7.3: the setup is iOS's sections with From Decks over the Library's decks, the rules in the
    core's `ConversationSetupChoices`; a Speaking page; the recruiter warm-up. Stammtisch is 7.4.)*
+   *(7.4: Stammtisch runs on iOS's bar and setup section, the timer on the voice's real end, the
+   noise made on the phone. 7.5: the report and its deck builder are iOS's view files, over the
+   core's `ChatReviewDeck` and a small deck-store protocol.)*
 8. **Schreiben typed** (journal, essay, Prüfen): `JournalKind` split, a record, `WritingTutor` into
    the core. M.
 9. **Schreibblatt on the phone** (pick, setup, PDF, Fertig, practise as cards): no AI, no ink. M.

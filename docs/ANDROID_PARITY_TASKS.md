@@ -87,8 +87,8 @@ their own sub-steps; take one sub-step per session.
 | 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | 6eea561 |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | 3d2c4c2, da8f557 |
 | 7.3 | Conversation setup depth | S–M | 2.3 | 7a39a53 |
-| 7.4 | Stammtisch | S | 1.4, 7.3 | |
-| 7.5 | Chat report depth | S–M | – | |
+| 7.4 | Stammtisch | S | 1.4, 7.3 | a15c799 |
+| 7.5 | Chat report depth | S–M | – | 5b019c4 |
 | 7.6 | Diktat and Hören stats | M | – | |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | |
 | 8.1 | Stories (Lesen) | L | 2.4 | |
@@ -1016,7 +1016,7 @@ The data files already ship on Android.
   Phrase library, the intro, filter, saved chats; the Library's Chats list with those on top). An
   interview opens on iOS's `RecruiterWarmupView` (linked; `StoryPhaseRail` moved to its own file)
   while the tutor loads and writes its first line. Left: the model picker (Android chats on the
-  tutor chosen in Settings ▸ Model & Downloads; the section names it), Stammtisch (7.4), the
+  tutor chosen in Settings ▸ Model & Downloads; the section names it), Stammtisch (7.4, done), the
   résumé (8.5) and the link clipper with its „already prepared for this posting“ check (WebKit);
   Android's phrase library doesn't pre-tag a new phrase to the scenario it was opened from. iOS's
   own copy is kept where it now reads a little off on Android („Generate a deck first“ for a phone
@@ -1030,9 +1030,51 @@ The data files already ship on Android.
 
 ### 7.4 Stammtisch
 - The logic is shared. It needs 1.4's finish callbacks for its timing.
+- **Notes (done):** New Conversation ▸ Freestyle has iOS's Stammtisch section (moved into the shared
+  `ConversationSetupSections.swift` as `StammtischSection`): the switch, Reply timer with its
+  10–60 s stepper, Background noise under the voice, and „Add listener phrases to my Phrasen
+  deck“. The choices and the options they make are the core's `ConversationSetupChoices`
+  (`stammtischOptions`), which iOS's setup now goes through too. In the chat, iOS's `StammtischBar`
+  is linked (Android names its chat `ConversationEngine` as iOS does): the countdown starts when
+  the tutor's voice really ends (1.4's callbacks), runs out into the shared `tutorMovesOn`, and the
+  listener chips send „Ach so!“ and the rest. Topic changes and the silent-turn note were already
+  in the shared session. The noise is `PubNoise` (GermanVoice, transpiled): iOS's brown noise with
+  its slow swell, made once on the phone (no recording) and looped by an `AudioTrack`, started and
+  stopped with the voice. The Phrasen deck has iOS's id, so the listener phrases land in the same
+  deck on both apps.
+  Not checked by ear: the noise's level next to the voice (see manual-tests). Checked on the
+  emulator: the section and its controls, a 10 s timer moving the tutor on (three times when left
+  alone), a chip sending „Ach so!“ and restarting the clock, the clock waiting while a reply is read
+  aloud, the noise track starting and pausing with the voice (`dumpsys audio`), the Phrasen deck
+  (10 cards) in the Library. On the Pixel (dark): the setup and a short Stammtisch chat with a 20 s
+  timer and noise (the track starts and pauses with the voice; left in his chats as „Freies
+  Gespräch“). Screens: `shared-views/emu74-*.png`, `px74-*.png`.
 
 ### 7.5 Chat report depth
 - A deck from the chat, and vocabulary sections.
+- **Notes (done):** The report is iOS's `ConversationSummaryView`, linked: date and stats (turns,
+  time, corrections, self-fixed, hints, translations, phrase helps, on your own, the best-yet
+  line), What you did well, Room to improve, Pattern noticed, Coach's notes (when the summary
+  didn't parse), Reviewed in conversation, Vocabulary you used, Words you saved and „Build a
+  flashcard deck from this chat“. The deck builder is iOS's `ReviewDeckView`, linked: I saved / AI
+  picks / Said + AI / I said, 5–20 suggestions, tick the words, then a new „Gespräch: …“ deck or
+  one already there (the chat's own deck first, else one whose topic shares a word with the chat),
+  skipping words the deck has. The rules are the core's `ChatReviewDeck` and `ChatReportFacts`; the
+  decks come through a small `ReviewDeckStore` (iOS SwiftData, Android `DeckLibrary`), the tutor
+  through `TutorGenerating`. iOS keeps its initializer in `ConversationSummaryView+Platform.swift`;
+  the chips moved to `Features/Shared/FlowChips.swift` (iOS's `WrapLayout` runs on the Layout
+  shim). On Android, ending a chat opens the report as a sheet and Done leaves the chat, as on
+  iOS; the Library's Report swipe opens the same view. Android only: a reopened chat that has a
+  report shows a „Your report“ row (the old inline card is gone). The stats are rows of three on
+  Android (SkipUI draws no LazyVGrid in a List row). Two crashes found and fixed on the way:
+  rows of two `ForEach`es keyed by offset clash in a SkipUI List, and a Picker whose `ForEach`
+  grew after its first draw ran out of range (the deck list is now read before the first draw,
+  on iOS too, instead of iOS's live query).
+  Checked on the emulator: ending a freestyle and a From Decks chat (report sheet, coach memory
+  folded in, Done back to the list), the Library's Report, AI picks, I said with English from the
+  deck, deselecting, a new deck (in the Library, still there after a restart), adding to an
+  existing deck and „Those words are already in …“. On the Pixel: no report to look at (none of
+  his chats has one, and ending one would change his data). Screens: `shared-views/emu75-*.png`.
 
 ### 7.6 Diktat and Hören stats
 - Split Diktat's SwiftData dependency; its sentence data already ships.
