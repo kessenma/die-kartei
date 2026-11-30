@@ -3,14 +3,15 @@ import SwiftUI
 import GermanVoice
 
 /// The Library tab (iOS `UnifiedLibraryView`): what the learner has made, to browse, under iOS's
-/// segments. Decks, Chats and Phrases are here; iOS's Reading segment (stories, papers, scans, job
-/// postings, handouts) isn't on Android yet. The Goethe word lists live under Home ▸ Vocabulary, as
+/// segments: Decks, Chats, Reading and Phrases. Reading holds Short Stories only so far (iOS's
+/// papers, scans, job postings and handouts aren't on Android yet). The Goethe word lists live under Home ▸ Vocabulary, as
 /// on iOS. The rows are iOS's own views (`LibraryDeckRow`, `ConversationRowContent`,
 /// `ConversationFilterBar`, shared), fed from Android's stores.
 struct LibraryView: View {
     enum Segment: String, CaseIterable, Identifiable {
         case decks = "Decks"
         case chats = "Chats"
+        case reading = "Reading"
         case phrases = "Phrases"
         var id: String { rawValue }
     }
@@ -24,6 +25,8 @@ struct LibraryView: View {
                 LibraryDecksList(segment: $segment)
             case .chats:
                 LibraryChatsList(segment: $segment)
+            case .reading:
+                LibraryReadingList(segment: $segment)
             case .phrases:
                 PhraseLibraryView(segment: $segment)
             }
@@ -48,6 +51,30 @@ struct LibrarySegmentPicker: View {
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
+    }
+}
+
+// MARK: - Reading
+
+/// Library ▸ Reading, as iOS's: what there is to read. Short Stories only on Android so far.
+struct LibraryReadingList: View {
+    @Binding var segment: LibraryView.Segment
+
+    var body: some View {
+        List {
+            LibrarySegmentPicker(segment: $segment)
+            Section {
+                NavigationLink {
+                    StoryListView()
+                } label: {
+                    Label("Short Stories", decorativeSystemImage: "book.pages")
+                }
+            } footer: {
+                Text("AI-written stories at your level. Open one to read it, hear it, and answer its questions.")
+            }
+            .themedListRow()
+        }
+        .themedListScreen()
     }
 }
 
