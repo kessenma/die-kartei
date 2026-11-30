@@ -13,6 +13,8 @@ enum GrammarLaunch: Identifiable {
     /// A Kasus drill on iOS's drill shell (`KasusDrillKind.makeView`): the Schnellrunde, Bau das
     /// Wort, Rollen …
     case grammarDrill(GrammarDrillSession)
+    /// A Galgenmännchen round (iOS's `HangmanPlayView`), started from its setup screen.
+    case hangman(HangmanSession)
 
     /// As iOS's `Activity.id`.
     var id: String {
@@ -22,6 +24,7 @@ enum GrammarLaunch: Identifiable {
         case .prepositionCase(let session): "prepositionCase-\(session.id.uuidString)"
         case .multipleChoice(let category, _): "grammarMC-\(category.id)"
         case .grammarDrill(let session): "grammarDrill-\(session.id.uuidString)"
+        case .hangman(let session): "hangman-\(session.id.uuidString)"
         }
     }
 
@@ -127,6 +130,11 @@ struct GrammarLaunchCover: View {
         case .grammarDrill(let session):
             session.kind.makeView(session, hapticMode: haptics, onComplete: { result in
                 KasusRounds.shared.record(result)
+            }, onDismiss: dismiss)
+        case .hangman(let session):
+            // The day's games time and the missed words, as iOS's SpieleScoringService.
+            HangmanPlayView(session: session, hapticMode: haptics, onFinish: { result in
+                SpieleScoring.record(result)
             }, onDismiss: dismiss)
         }
     }

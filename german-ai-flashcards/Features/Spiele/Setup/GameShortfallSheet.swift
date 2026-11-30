@@ -9,20 +9,25 @@
 //  the round's summary can say where they came from — the learner should never be told they
 //  practised their own deck when half the grid came from a Goethe list.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews): the
+//  owner reads its own decks and hands in the source's words and the decks that could join; the
+//  top-up itself is `GameSources` (DieKarteiCore).
+//
 
 import SwiftUI
-import SwiftData
 
 struct GameShortfallSheet: View {
     let kind: SpielKind
     let row: GameSourceSummary
-    let decks: [SavedDeck]
-    let courses: [ClassCourse]
+    /// The source's own words, as the owner resolved them.
+    let base: GameWordPool
+    /// Decks other than the one that fell short, that have something to contribute.
+    let otherDecks: [GameTopUpDeck]
     /// Called with a topped-up pool that is ready to play.
     let onStart: (GameWordPool) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
     private var requirements: GameWordRequirements { kind.requirements }
 
@@ -72,7 +77,7 @@ struct GameShortfallSheet: View {
 
                 if otherDecks.count > 0 {
                     Section {
-                        ForEach(otherDecks, id: \.id) { deck in
+                        ForEach(otherDecks) { deck in
                             Button {
                                 topUp(with: deck)
                             } label: {
@@ -99,41 +104,14 @@ struct GameShortfallSheet: View {
         }
     }
 
-    /// Decks other than the one that fell short, that have something to contribute.
-    private var otherDecks: [SavedDeck] {
-        guard case .deck(let picked) = row.source else { return [] }
-        return decks.filter { $0.isBrowsableContent && $0.id != picked && !$0.gameWords.isEmpty }
-    }
-
     // MARK: - Top-up
 
     private func topUp(from level: GoetheLevel) {
-        var pool = base()
-        let have = Set(pool.words.map(\.id))
-        let extra = GameWordFitter
-            .fit(GameWordResolver.goetheCandidates(level).filter { !have.contains($0.id) },
-                 to: requirements)
-            .usable
-            .shuffled()
-            .prefix(needed)
-        pool.words += extra
-        pool.toppedUp = .goethe(level)
-        finish(pool)
+        finish(GameSources.toppedUp(base, from: level, needed: needed, requirements: requirements))
     }
 
-    private func topUp(with deck: SavedDeck) {
-        var pool = base()
-        let have = Set(pool.words.map(\.id))
-        pool.words += deck.gameWords.filter { !have.contains($0.id) }
-        pool.toppedUp = .moreDecks
-        // Two decks are no longer one deck, so the result can't be credited to either.
-        pool.deckID = nil
-        pool.label = "\(pool.label) + \(deck.topic)"
-        finish(pool)
-    }
-
-    private func base() -> GameWordPool {
-        GameWordResolver.pool(for: row.source, decks: decks, courses: courses)
+    private func topUp(with deck: GameTopUpDeck) {
+        finish(GameSources.toppedUp(base, with: deck))
     }
 
     private func finish(_ pool: GameWordPool) {

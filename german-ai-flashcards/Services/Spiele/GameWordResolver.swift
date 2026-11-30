@@ -54,12 +54,9 @@ enum GameWordResolver {
         }
     }
 
-    /// A bundled Goethe list as game words, from the merged index so a word carries the article
-    /// and translation whichever list happened to have them.
+    /// A bundled Goethe list as game words (`GameSources`, shared with Android).
     static func goetheCandidates(_ level: GoetheLevel) -> [GameWord] {
-        GoetheVocabService.orderedWords
-            .filter { $0.levels.contains(level) }
-            .compactMap { GameWord($0) }
+        GameSources.goetheCandidates(level)
     }
 
     /// A course's deck: the one it names, or every deck filed under it.
@@ -74,55 +71,47 @@ enum GameWordResolver {
     // MARK: - Setup rows
 
     /// Every source worth offering, each already measured against the game's limits so a row can
-    /// say „6 Wörter · zu wenige“ without the screen doing the work twice.
+    /// say „6 Wörter · zu wenige“ without the screen doing the work twice. The rows themselves are
+    /// `GameSources`' (shared with Android).
     static func summaries(decks: [SavedDeck], courses: [ClassCourse],
                           requirements: GameWordRequirements) -> [GameSourceSummary] {
-        var rows: [GameSourceSummary] = []
-
-        for level in GoetheLevel.allCases {
-            let fit = GameWordFitter.fit(goetheCandidates(level), to: requirements)
-            rows.append(GameSourceSummary(
-                source: .goethe(level), title: "Goethe \(level.rawValue)",
-                subtitle: level.examName, usableCount: fit.usable.count,
-                isEnough: fit.isEnough, deckID: nil, generatorRaw: "goethe"))
-        }
+        var rows = GameSources.goetheRows(requirements: requirements)
 
         for deck in decks where deck.isBrowsableContent {
-            let fit = GameWordFitter.fit(deck.gameWords, to: requirements)
-            // A deck that can't field a single round isn't worth a row the learner can tap.
-            guard fit.usable.count > 0 else { continue }
-            rows.append(GameSourceSummary(
-                source: .deck(deck.id), title: deck.topic,
-                subtitle: subtitle(for: fit, requirements: requirements),
-                usableCount: fit.usable.count, isEnough: fit.isEnough,
-                deckID: deck.persistentModelID, generatorRaw: deck.generatorRaw))
+            if let row = GameSources.row(source: .deck(deck.id), title: deck.topic,
+                                         words: deck.gameWords, requirements: requirements,
+                                         deckID: deck.persistentModelID,
+                                         generatorRaw: deck.generatorRaw) {
+                rows.append(row)
+            }
         }
 
         for course in courses {
             let words = deduplicated(courseDecks(course.id, decks: decks, courses: courses)
                 .flatMap(\.gameWords))
             guard !words.isEmpty else { continue }
-            let fit = GameWordFitter.fit(words, to: requirements)
-            rows.append(GameSourceSummary(
-                source: .course(course.id), title: course.name,
-                subtitle: subtitle(for: fit, requirements: requirements),
-                usableCount: fit.usable.count, isEnough: fit.isEnough, deckID: nil))
+            if let row = GameSources.row(source: .course(course.id), title: course.name,
+                                         words: words, requirements: requirements,
+                                         keepsUnplayable: true) {
+                rows.append(row)
+            }
         }
 
         return rows
     }
 
-    /// „12 Wörter“, or the leading reason the rest didn't make it.
-    private static func subtitle(for fit: GameWordFitter.Fit,
-                                 requirements: GameWordRequirements) -> String {
-        let count = fit.usable.count
-        let words = count == 1 ? "1 Wort" : "\(count) Wörter"
-        guard !fit.isEnough, let leading = fit.reasonTally.first else { return words }
-        return "\(words) · \(leading.count) \(leading.kind.englishReason)"
+    /// The decks the shortfall sheet offers to play alongside a deck that fell short: the other
+    /// browsable decks that have words.
+    static func topUpDecks(for row: GameSourceSummary, decks: [SavedDeck]) -> [GameTopUpDeck] {
+        guard case .deck(let picked) = row.source else { return [] }
+        return decks.compactMap { deck in
+            guard deck.isBrowsableContent, deck.id != picked else { return nil }
+            let words = deck.gameWords
+            return words.isEmpty ? nil : GameTopUpDeck(id: deck.id, topic: deck.topic, words: words)
+        }
     }
 
     private static func deduplicated(_ words: [GameWord]) -> [GameWord] {
-        var seen: Set<String> = []
-        return words.filter { seen.insert($0.id).inserted }
+        GameSources.deduplicated(words)
     }
 }

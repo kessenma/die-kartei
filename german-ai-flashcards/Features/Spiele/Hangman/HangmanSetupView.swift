@@ -5,18 +5,22 @@
 //  Galgenmännchen's wrapper around the shared `GameSetupView`: the motif, the clue, and whether to
 //  offer a hint. Everything about picking a source lives in the shared screen.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews), whose
+//  `GameSetupView` reads its own decks; `modelManager` is any `GermanLevelAnchor` (iOS:
+//  `MLXModelManager`; Android: `LearnerSettings`).
+//
 
 import SwiftUI
 
 struct HangmanSetupView: View {
-    var modelManager: MLXModelManager
+    var modelManager: any GermanLevelAnchor
 
-    @Environment(ActivityRouter.self) private var router
-    @Environment(\.appTheme) private var appTheme
+    @Environment(ActivityRouter.self) var router
+    @Environment(\.appTheme) var appTheme
 
-    @AppStorage("spiele.hangman.motif") private var motifRaw = HangmanMotif.default.rawValue
-    @AppStorage("spiele.hangman.clue") private var clueRaw = HangmanClue.Mode.pictureFirst.rawValue
-    @AppStorage("spiele.hangman.wantsHint") private var wantsHint = false
+    @AppStorage("spiele.hangman.motif") var motifRaw = HangmanMotif.default.rawValue
+    @AppStorage("spiele.hangman.clue") var clueRaw = HangmanClue.Mode.pictureFirst.rawValue
+    @AppStorage("spiele.hangman.wantsHint") var wantsHint = false
 
     private var motif: HangmanMotif { HangmanMotif(rawValue: motifRaw) ?? .default }
     private var clueMode: HangmanClue.Mode { HangmanClue.Mode(rawValue: clueRaw) ?? .pictureFirst }

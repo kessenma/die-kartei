@@ -87,9 +87,12 @@ Models/RoomSymbol.swift
 Models/SeededGenerator.swift
 Models/Spiele/GameWord.swift
 Models/Spiele/GameWordRequirements.swift
+Models/Spiele/GameWordSource.swift
 Models/Spiele/GridPoint.swift
 Models/Spiele/HangmanMotif.swift
+Models/Spiele/HangmanSession.swift
 Models/Spiele/SpielKind.swift
+Models/Spiele/SpieleRoundResult.swift
 Models/Stammtisch.swift
 Models/StoryGenre.swift
 Models/TutorAdvice.swift
@@ -188,9 +191,11 @@ Services/SpeechTranscript.swift
 Services/Spiele/FillInGenerator.swift
 Services/Spiele/FillInJudge.swift
 Services/Spiele/GameLetters.swift
+Services/Spiele/GameSources.swift
 Services/Spiele/GameWordFitter.swift
 Services/Spiele/GermanLetterFrequency.swift
 Services/Spiele/HangmanClue.swift
+Services/Spiele/HangmanRun.swift
 Services/Spiele/HangmanState.swift
 Services/Spiele/WordSearchGenerator.swift
 Services/StoryReadingTimer.swift

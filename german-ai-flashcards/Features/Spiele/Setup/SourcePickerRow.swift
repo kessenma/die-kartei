@@ -8,6 +8,8 @@
 //  `ArticleGameSetupView.sourceRow`, `TabelleSetupView` — and the Spiele room needs it three more
 //  times. One row, so a change to how a source reads lands everywhere at once.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews).
+//
 
 import SwiftUI
 
@@ -19,7 +21,7 @@ struct SourcePickerRow: View {
     /// can top it up. Hiding it would leave them wondering where their deck went.
     var isEnough: Bool = true
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -31,6 +33,7 @@ struct SourcePickerRow: View {
                     (isEnough ? Color.accentColor : Color.secondary).opacity(0.12),
                     in: RoundedRectangle(cornerRadius: appTheme.innerRadius(8), style: .continuous)
                 )
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline)
@@ -44,6 +47,7 @@ struct SourcePickerRow: View {
             Image(systemName: isEnough ? "chevron.right" : "plus.circle")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())

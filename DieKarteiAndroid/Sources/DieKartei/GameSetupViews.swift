@@ -139,3 +139,159 @@ struct TrickyPairsView: View {
         )
     }
 }
+
+// MARK: - Spiele setup
+
+/// The Spiele setup screen, as iOS's `GameSetupView` (Features/Spiele/Setup): the game's own
+/// options, then where the words come from: the Goethe lists and the learner's decks (iOS's
+/// `GameSourceSection` rows, linked), a thin deck opening iOS's shortfall sheet. Android has no
+/// Deutschkurs courses yet (8.4), so that section stays hidden. The rows, the round's words and
+/// the top-ups are `GameSources` (DieKarteiCore); this view reads `DeckLibrary` for them.
+struct GameSetupView<Options: View>: View {
+    let kind: SpielKind
+    /// The game's own toggles, shown in their own section.
+    @ViewBuilder var options: () -> Options
+    /// Called with a pool already fitted to this game's limits.
+    let start: (GameWordPool) -> Void
+
+    @State var summaries: [GameSourceSummary] = []
+    @State var resolved = false
+    /// The source the learner tapped that didn't have enough words.
+    @State var shortfall: GameSourceSummary?
+    @State var errorMessage: String?
+
+    var requirements: GameWordRequirements { kind.requirements }
+
+    var body: some View {
+        List {
+            Section {
+                options()
+            } header: {
+                Text("Einstellungen · Options").themedSectionHeader()
+            }
+            .themedListRow()
+
+            GameSourceSection(rows: summaries.filter(\.isGoethe), header: "Goethe · Wortlisten",
+                              footer: "Works before you have built a single deck.", choose: choose)
+
+            if summaries.contains(where: \.isDeck) {
+                GameSourceSection(rows: summaries.filter(\.isDeck), header: "Deine Stapel · Your decks",
+                                  choose: choose)
+            }
+
+            if !resolved {
+                Section {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text("Wörter zählen …").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .themedListRow()
+            }
+
+            if let errorMessage {
+                Section {
+                    Text(errorMessage).font(.footnote).foregroundStyle(.secondary)
+                }
+                .themedListRow()
+            }
+        }
+        .themedListScreen()
+        .navigationTitle(kind.germanTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            // Rebuilt on every appearance: a deck may have gained cards since.
+            summaries = SpieleWords.summaries(requirements: requirements)
+            resolved = true
+        }
+        .sheet(item: $shortfall) { row in
+            GameShortfallSheet(kind: kind, row: row, base: SpieleWords.pool(for: row.source),
+                               otherDecks: SpieleWords.topUpDecks(for: row)) { pool in
+                launch(pool)
+            }
+        }
+    }
+
+    func choose(_ row: GameSourceSummary) {
+        guard row.isEnough else {
+            shortfall = row
+            return
+        }
+        launch(SpieleWords.pool(for: row.source))
+    }
+
+    func launch(_ pool: GameWordPool) {
+        guard let words = GameSources.roundWords(pool, kind: kind) else {
+            errorMessage = "Those words wouldn't make a round. \(requirements.blurb)"
+            return
+        }
+        var round = pool
+        round.words = words
+        errorMessage = nil
+        start(round)
+    }
+}
+
+/// The Spiele sources read from Android's decks (iOS: `GameWordResolver` over SwiftData).
+@MainActor
+enum SpieleWords {
+    static func words(of deck: DeckRecord) -> [GameWord] {
+        DeckLibrary.shared.cards(of: deck).compactMap { GameWord($0, deckID: deck.id) }
+    }
+
+    /// The setup rows: the Goethe levels, then every deck with a word that fits.
+    static func summaries(requirements: GameWordRequirements) -> [GameSourceSummary] {
+        var rows = GameSources.goetheRows(requirements: requirements)
+        for deck in DeckLibrary.shared.decks {
+            if let row = GameSources.row(source: .deck(deck.id), title: deck.topic, words: words(of: deck),
+                                         requirements: requirements, deckID: deck.id,
+                                         generatorRaw: deck.generatorRaw) {
+                rows.append(row)
+            }
+        }
+        return rows
+    }
+
+    static func pool(for source: GameWordSource) -> GameWordPool {
+        switch source {
+        case .goethe(let level):
+            return GameWordPool(words: GameSources.goetheCandidates(level), label: "Goethe \(level.rawValue)",
+                                source: source, deckID: nil, generatorRaw: "goethe")
+        case .deck(let id):
+            guard let deck = DeckLibrary.shared.decks.first(where: { $0.id == id }) else {
+                return GameWordPool(words: [], label: "Deck", source: source, deckID: nil)
+            }
+            return GameWordPool(words: words(of: deck), label: deck.topic, source: source, deckID: deck.id,
+                                generatorRaw: deck.generatorRaw)
+        case .deckMix, .course, .aiTopic:
+            // Not offered on Android's setup (no mix picker, courses or tutor topic here yet).
+            return GameWordPool(words: [], label: "", source: source, deckID: nil)
+        }
+    }
+
+    /// The other decks that could join a deck that fell short.
+    static func topUpDecks(for row: GameSourceSummary) -> [GameTopUpDeck] {
+        guard case .deck(let picked) = row.source else { return [] }
+        return DeckLibrary.shared.decks.compactMap { deck in
+            guard deck.id != picked else { return nil }
+            let words = words(of: deck)
+            return words.isEmpty ? nil : GameTopUpDeck(id: deck.id, topic: deck.topic, words: words)
+        }
+    }
+}
+
+/// Where a finished Spiel goes, as iOS's `SpieleScoringService.record`: the time and solved words
+/// into the day's own games bucket, and the words that beat the learner to Coach's Notes as
+/// encounters (no production claim).
+@MainActor
+enum SpieleScoring {
+    static func record(_ result: SpieleRoundResult) {
+        guard result.attempted > 0 || result.durationSeconds > 0 else { return }
+        StudyLog.shared.record(.games(result.solved), seconds: result.durationSeconds)
+        let missed = result.missedWords
+        if !missed.isEmpty {
+            CoachMemory.shared.noteVocabEncounters(missed.map { (german: $0.german, english: $0.english) },
+                                                   source: "spiel.\(result.kind.rawValue)")
+        }
+    }
+}
