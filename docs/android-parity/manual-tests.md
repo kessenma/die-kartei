@@ -336,3 +336,15 @@ installs the current build.
 - [ ] **iOS unchanged.** On the iPhone: Der · Die · Das setup (all sources, the AI topic), a round
   and its summary; Card Matching picker, a round, Tricky Pairs (swipe, reset); the Präpositionen
   matching rows (tinted tiles and legend). *Expect:* as before.
+
+## 3D stills (task 5.7)
+
+- [ ] **Stills on the phone.** Präpositionen ▸ All Prepositions with Show pictures, then Teaching
+  mode, then Text only; Preposition Cards and Verb-Karten flipped; Akkusativ ▸ Lektion page 3.
+  *Expect:* a grey scene on the question, coloured once answered (coloured from the start in
+  Teaching mode, none in Text only); the lesson's cat and dog fully in their box; no lag when
+  paging cards quickly.
+- [ ] **Dark mode.** The same screens in dark mode, on both phones. *Expect:* the figures can be
+  made out; if they're too dark on both, the stills need a lighter look (iOS too).
+- [ ] **iOS unchanged.** On the iPhone: a preposition drill, the cards, the rules sheet and a Kasus
+  lesson with „Abspielen“. *Expect:* live scenes as before; with Reduce Motion, the stills.

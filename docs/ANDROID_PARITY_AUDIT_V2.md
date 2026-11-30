@@ -380,6 +380,11 @@ SkipUI's `DragGesture` is enough for Die Tabelle's drag-and-drop once the Grid s
 copies stop posing as drop targets; checked on the emulator (a full round by drag) and looked at on
 the Pixel (`emu-tabelle-drag`, `emu-tabelle-summary`, `px-endings-cell-dark`, `px-werkstatt-dark`).
 
+**3D stills (task 5.7).** Android shows iOS's 173 scene stills wherever the shared screens show a
+scene (Kasus drill, cards, rules sheet, verb cards and review, lessons, Merkhilfen), drawn as
+iOS's Reduce Motion path, with iOS's Pictures option. The scene lookup is in the core now. Live
+3D is still 9.x. The stills add 18.4 MB to the APK.
+
 Home after 3.1: the Today planner and `ModelReadiness` are in the core, and the Up Next card,
 the category tiles and the tutor card are iOS's own view files, so Home's wording and picks
 follow iOS. Android's part is the data each app reads (its stores in place of `@Query`) and

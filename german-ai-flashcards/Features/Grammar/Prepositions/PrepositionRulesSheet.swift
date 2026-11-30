@@ -64,7 +64,7 @@ struct PrepositionRulesSheet: View {
             // it travels and teal once it stops. Demoing with `in` taught one preposition — a
             // ball dropping into a box — where the two-way rule covers all ten. Nothing else is
             // in frame, so movement-vs-rest is the only thing to read.
-            // Always there on iOS; Android has no 3D scenes yet and shows the test as text.
+            // Live on iOS; Android shows its still (no live 3D there yet).
             if PrepositionScene.exists(for: "wohinwo") {
                 PrepositionSceneView(word: "wohinwo", mode: .resolved(.wechsel), loops: true)
                     .frame(height: 170)

@@ -804,6 +804,34 @@ The data files already ship on Android.
 - Copy the 173 `*3d-*-dim.png` stills.
 - Show them where iOS shows a scene, as iOS's own "Stills only" path does.
 - Live 3D is 9.x.
+- **Notes (done):** The 173 stills (`prep3d`/`verb3d`/`kasus3d-*-dim.png`, 512 px) are in
+  `Module.xcassets/SceneStills`, plain copies kept by `scripts/android_images.py` (`--check` covers
+  them). They add 18.4 MB to the APK. There's no smaller set to pick: `-dim` names the render's
+  look, and it's the only one that ships.
+  - Shared, not copied: the scene lookup (the three manifests, poses, `exists`) moved from iOS's
+    RealityKit file into `PrepositionScene.swift` in the core (the manifests go to Android with
+    `core_sync.py`; core tests check that every scene has its stills). iOS keeps `image(for:)` and
+    the live view.
+  - Android's `PrepositionSceneView` draws iOS's `stillFallback`, the path iOS takes under Reduce
+    Motion: the neutral still on a question, the dat still once answered. `drawsLive` is false on
+    Android, so no scene `animates` and the lesson's „Abspielen“ button stays hidden.
+  - So the stills show wherever the shared screens show a scene: the Kasus drill, Preposition
+    Cards, the rules sheet's two-way test, Verb-Karten, Wiederholen, the Kasus lessons, Merkhilfen,
+    the concept drill's picture answers, and the Präpositionen row on the Grammar tab (iOS's hub
+    row). iOS's Pictures option (Show pictures / Teaching mode / Text only, same key) is in the
+    hub's Options; on Android it's a menu, since the segmented control wrapped its labels.
+  - Found: SkipUI applies a named catalog image's modifiers twice (its `RenderAssetImage` reuses
+    the caller's modifier), so `scaleEffect(1.5)` drew at 2.25 and the lesson cut off its cast.
+    Android reads the stills as bitmaps (`SceneStills`, a small cache), which draw as on iOS.
+  - Left, on purpose: live 3D (9.x); the In Arbeit scene gallery (a tool for tuning the live
+    scenes); the „Mehr dazu“ tiles (Android's unit screen doesn't have them yet, 5.2). iOS's
+    „Stills Only“ setting isn't on Android: there's nothing live to switch off yet.
+  - In dark mode the dark-grey figures stand out little from the background. iOS uses the same
+    stills, so it probably looks the same there; not changed.
+  - Checked on the emulator: all three Pictures modes in a drill (and after a restart), the
+    lesson, Merkhilfen, rules sheet, both card decks, TalkBack (no asset names read). Looked at on
+    the Pixel: the Grammar tab and Preposition Cards in dark mode. Screens:
+    `shared-views/emu-stills-*.png`, `px-stills-*.png`.
 
 ## Phase 6: progress and habit
 

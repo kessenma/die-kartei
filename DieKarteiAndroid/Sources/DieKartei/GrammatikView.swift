@@ -32,7 +32,7 @@ struct GrammatikView: View {
                 }
                 tabelleRow
                 articleRulesRow
-                NavigationLink("Präpositionen") { PraepositionenHubView() }
+                praepositionenRow
             }
             Section("Verben") {
                 NavigationLink("Perfekt: haben oder sein?") { PerfektView() }
@@ -62,6 +62,27 @@ struct GrammatikView: View {
         }
     }
 
+    /// iOS's hub row for the Präpositionen area (`GrammarHubView`'s „Weitere Bereiche“), with its
+    /// still of the auf scene.
+    var praepositionenRow: some View {
+        let area = GrammarArea.praepositionen
+        return NavigationLink {
+            PraepositionenHubView()
+        } label: {
+            GrammarShelfRow(title: area.germanTitle, subtitle: area.englishRole,
+                            shaky: area.isShaky(shaky), level: area.levelLabel) {
+                if let image = PrepositionScene.image(for: "auf", state: "dat") {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityHidden(true)
+                } else {
+                    GrammarRowChip(symbol: area.symbol)
+                }
+            }
+        }
+    }
+
     var articleRulesRow: some View {
         Button {
             showArticleRules = true
@@ -80,8 +101,8 @@ struct GrammatikView: View {
 
 /// The Präpositionen hub, as iOS's `PrepositionHubView`: its own sections (PrepositionHubSections
 /// .swift, linked), fed from Android's stores (`PrepositionHistory`, `VerbReviewStore`), with the
-/// matching rounds on iOS's Card Matching board. Left out on Android: the Pictures option and the
-/// In Arbeit scene gallery (no 3D scenes).
+/// matching rounds on iOS's Card Matching board. The scenes are iOS's stills (no live 3D yet, task
+/// 9.x). Left out on Android: the In Arbeit section (a scene gallery for tuning the live scenes).
 struct PraepositionenHubView: View {
     @State var launch: GrammarLaunch?
     @State var showRules = false
@@ -98,6 +119,8 @@ struct PraepositionenHubView: View {
     @AppStorage("prepositions.matchColorCoded") var matchColorCoded = true
     /// Remembered, as on iOS.
     @AppStorage("prepositions.track") var track: PrepositionTrack = .ort
+    /// iOS's Pictures option (`MLXModelManager.prepositionPictureMode`, the same key).
+    @AppStorage(PrepositionPictureMode.defaultsKey) var pictureMode: PrepositionPictureMode = .on
 
     var body: some View {
         let trackRounds = history.rounds(track)
@@ -116,7 +139,8 @@ struct PraepositionenHubView: View {
                 .themedListRow()
             }
             PrepositionOptionsSection(questionCount: $questionCount, trickyFirst: $trickyFirst,
-                                      includeAdvanced: $includeAdvanced, showHints: $showHints)
+                                      includeAdvanced: $includeAdvanced, showHints: $showHints,
+                                      pictureMode: $pictureMode)
                 .themedListRow()
             switch track {
             case .ort:

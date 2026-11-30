@@ -158,7 +158,12 @@ struct PrepositionOptionsSection: View {
                                 Text(mode.label).tag(mode)
                             }
                         }
+                        #if os(Android)
+                        // Material's segmented control wraps these labels onto two lines.
+                        .pickerStyle(.menu)
+                        #else
                         .pickerStyle(.segmented)
+                        #endif
                         Text(pictureMode.wrappedValue.explanation)
                             .font(.caption)
                             .foregroundStyle(.secondary)

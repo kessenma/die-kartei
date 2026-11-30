@@ -97,6 +97,8 @@ struct GrammarLaunchCover: View {
     let dismiss: () -> Void
     /// iOS's Settings ▸ Cards ▸ Haptics key; Android has no control for it yet, so it's "All".
     @AppStorage("hapticFeedbackMode") var hapticRaw = HapticFeedbackMode.all.rawValue
+    /// iOS's Pictures option (Präpositionen ▸ Options), the same key.
+    @AppStorage(PrepositionPictureMode.defaultsKey) var pictureMode: PrepositionPictureMode = .on
 
     var haptics: HapticFeedbackMode { HapticFeedbackMode(rawValue: hapticRaw) ?? .all }
 
@@ -114,7 +116,7 @@ struct GrammarLaunchCover: View {
             }, onDismiss: dismiss)
         case .prepositionCase(let session):
             // Streak, skill, per-word history and the coach hand-off, as iOS's recordRound.
-            PrepositionCaseGameView(session: session, hapticMode: haptics, pictureMode: .off, onComplete: { result in
+            PrepositionCaseGameView(session: session, hapticMode: haptics, pictureMode: pictureMode, onComplete: { result in
                 PrepositionHistory.shared.record(result, session: session)
             }, onDismiss: dismiss)
         case .multipleChoice(let category, let showHints):

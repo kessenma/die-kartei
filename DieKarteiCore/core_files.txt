@@ -57,6 +57,7 @@ Models/Grammar/Kasus/ReflexivLesson.swift
 Models/Grammar/Prepositions/Preposition.swift
 Models/Grammar/Prepositions/PrepositionDrill.swift
 Models/Grammar/Prepositions/PrepositionPictureMode.swift
+Models/Grammar/Prepositions/PrepositionScene.swift
 Models/Grammar/Prepositions/PrepositionStatFacts.swift
 Models/Grammar/Prepositions/VerbPreposition.swift
 Models/HapticFeedbackMode.swift
