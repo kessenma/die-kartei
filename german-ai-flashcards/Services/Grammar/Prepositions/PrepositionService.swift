@@ -53,72 +53,7 @@ enum PrepositionService {
         trickyStats(in: context).compactMap { preposition($0.word) }
     }
 
-    // MARK: - Matching round (preposition ↔ meaning)
-
-    /// Preposition pairs as `VocabCard`s, so the existing matching game can run a meaning-recall
-    /// round with no game code of its own. `article` stays nil: these aren't nouns, so the board
-    /// never implies a gender.
-    static func vocabCards(
-        groups: Set<PrepositionCase> = Set(PrepositionCase.allCases),
-        includeAdvanced: Bool,
-        limit: Int
-    ) -> [VocabCard] {
-        prepositions(groups: groups, includeAdvanced: includeAdvanced)
-            .shuffled()
-            .prefix(limit)
-            .map { prep in
-                VocabCard(
-                    germanWord: prep.word,
-                    englishTranslation: prep.meaningLine,
-                    wordType: "preposition",
-                    article: nil,
-                    exampleSentence: prep.examples.first?.german
-                )
-            }
-    }
-
-    /// A ready-to-launch meaning-matching round, with the German column tinted by case so the
-    /// color link built in the Kasus drill keeps paying off here. Returns nil below four pairs.
-    @MainActor
-    static func matchingSession(
-        topic: String,
-        groups: Set<PrepositionCase> = Set(PrepositionCase.allCases),
-        includeAdvanced: Bool,
-        limit: Int,
-        colorCoded: Bool
-    ) -> MatchingSession? {
-        let cards = vocabCards(groups: groups, includeAdvanced: includeAdvanced, limit: limit)
-        guard cards.count >= 4 else { return nil }
-
-        var tints: [String: Color] = [:]
-        var legend: [MatchingTintLegendItem] = []
-        if colorCoded {
-            let byWord = Dictionary(
-                prepositions(groups: groups, includeAdvanced: includeAdvanced)
-                    .map { (key(for: $0.word), $0.governs) },
-                uniquingKeysWith: { first, _ in first }
-            )
-            for card in cards {
-                if let group = byWord[key(for: card.germanWord)] {
-                    tints[card.germanWord.lowercased()] = group.color
-                }
-            }
-            // Only legend the groups actually on this board.
-            let present = Set(cards.compactMap { byWord[key(for: $0.germanWord)] })
-            legend = PrepositionCase.allCases
-                .filter { present.contains($0) }
-                .map { MatchingTintLegendItem(label: $0.germanLabel, color: $0.color) }
-        }
-
-        return MatchingSession(
-            cards: cards,
-            topic: topic,
-            deckID: nil,
-            subDeckLabel: "Matching · \(cards.count) pairs",
-            germanTileTints: tints,
-            tintLegend: legend
-        )
-    }
+    // The matching round (preposition ↔ meaning) is in PrepositionMatching.swift (shared with Android).
 
     // MARK: - Write: fold one finished round in
 

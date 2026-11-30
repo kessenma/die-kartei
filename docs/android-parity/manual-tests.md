@@ -322,3 +322,17 @@ installs the current build.
   as „Dativ, masculine: dem“, no symbol names; the tray tiles read „der, 3 left“.
 - [ ] **iOS unchanged.** On the iPhone: the Endungstabelle (tap a cell, switch der/ein/…), the
   Werkstatt (Durchblättern, Bau das Wort), Die Tabelle with a drag. *Expect:* as before.
+
+## Der · Die · Das and Card Matching (task 5.6)
+
+- [ ] **Tricky words on the phone.** Play der/die/das twice with the same misses (Play again
+  replays the round). *Expect:* „missed ×2“ and „You keep reaching for …“; Your Progress counts
+  them; the next round with Bring back tricky nouns on brings them back. Same for Card Matching:
+  „You keep pairing it with …“ and the pair in Tricky Pairs. All still there after a restart.
+- [ ] **Buzz.** Card Matching with Haptics on All. *Expect:* a short buzz on each match, a
+  stronger one on a wrong pair; none on Play again.
+- [ ] **Same history on both apps.** After a sync transport exists: play rounds on one device.
+  *Expect:* the other's setup screen and picker show the same rounds, accuracy and tricky counts.
+- [ ] **iOS unchanged.** On the iPhone: Der · Die · Das setup (all sources, the AI topic), a round
+  and its summary; Card Matching picker, a round, Tricky Pairs (swipe, reset); the Präpositionen
+  matching rows (tinted tiles and legend). *Expect:* as before.

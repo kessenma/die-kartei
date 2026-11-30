@@ -833,6 +833,103 @@
       }
     },
     {
+      "kind" : "ArticleWordStat",
+      "label" : "full",
+      "name" : "ArticleWordStat:21738617-1A35-5F02-9556-CAE74A548A91",
+      "payload" : {
+        "articleRaw" : "die",
+        "english" : "fork",
+        "firstTryStreak" : 0,
+        "key" : "gabel",
+        "lastMissedAt" : 816950000,
+        "lastSeenAt" : 816950000,
+        "noun" : "Gabel",
+        "timesMissed" : 2,
+        "timesSeen" : 5,
+        "wrongPicks" : {
+          "der" : 2
+        }
+      }
+    },
+    {
+      "kind" : "ArticleWordStat",
+      "label" : "bare",
+      "name" : "ArticleWordStat:4733B3A4-A618-507C-BAF1-991A43554AC6",
+      "payload" : {
+        "articleRaw" : "der",
+        "english" : "table",
+        "firstTryStreak" : 0,
+        "key" : "tisch",
+        "lastMissedAt" : null,
+        "lastSeenAt" : 816950100,
+        "noun" : "Tisch",
+        "timesMissed" : 0,
+        "timesSeen" : 0,
+        "wrongPicks" : null
+      }
+    },
+    {
+      "kind" : "ArticleRound",
+      "label" : "full",
+      "name" : "ArticleRound:FC69848E-96C6-59D6-8230-C4B1E49494EB",
+      "payload" : {
+        "date" : 816950200,
+        "durationSeconds" : 48,
+        "firstTryCount" : 9,
+        "questionCount" : 10,
+        "topic" : "Goethe A1"
+      }
+    },
+    {
+      "kind" : "MatchingPairStat",
+      "label" : "full",
+      "name" : "MatchingPairStat:179512A1-DA5E-5251-8B5A-90282B2D0E10",
+      "payload" : {
+        "article" : "der",
+        "confusions" : {
+          "lake district" : 1,
+          "sea" : 2
+        },
+        "english" : "lake",
+        "firstTryStreak" : 1,
+        "german" : "See",
+        "key" : "see|lake",
+        "lastMissedAt" : 816950500,
+        "lastSeenAt" : 816960000,
+        "timesMissed" : 2,
+        "timesSeen" : 4
+      }
+    },
+    {
+      "kind" : "MatchingPairStat",
+      "label" : "bare",
+      "name" : "MatchingPairStat:476B892F-CE5E-55AD-B67F-86484636410F",
+      "payload" : {
+        "article" : null,
+        "confusions" : null,
+        "english" : "fast",
+        "firstTryStreak" : 0,
+        "german" : "schnell",
+        "key" : "schnell|fast",
+        "lastMissedAt" : null,
+        "lastSeenAt" : 816960100,
+        "timesMissed" : 0,
+        "timesSeen" : 0
+      }
+    },
+    {
+      "kind" : "MatchingRound",
+      "label" : "full",
+      "name" : "MatchingRound:267D9262-48C8-5CCA-8B04-679C890D4573",
+      "payload" : {
+        "date" : 816960200,
+        "durationSeconds" : 33,
+        "firstTryCount" : 7,
+        "pairCount" : 8,
+        "topic" : "A1 Vocabulary"
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

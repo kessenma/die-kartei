@@ -1,11 +1,13 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// A full-screen drill, as iOS's `ActivityRouter` launches them (`.articleGame`,
+/// A full-screen drill, as iOS's `ActivityRouter` launches them (`.articleGame`, `.matching`,
 /// `.prepositionCase`, `.grammarMultipleChoice`, `.grammarDrill`): iOS's own game views (linked
 /// into SharedViews), and what Android does with a finished round.
 enum GrammarLaunch: Identifiable {
     case articleGame(ArticleGameSession)
+    /// A Card Matching round (iOS's `MatchingGameView`).
+    case matching(MatchingSession)
     case prepositionCase(PrepositionCaseSession)
     case multipleChoice(GrammarCategory, showHints: Bool)
     /// A Kasus drill on iOS's drill shell (`KasusDrillKind.makeView`): the Schnellrunde, Bau das
@@ -16,21 +18,28 @@ enum GrammarLaunch: Identifiable {
     var id: String {
         switch self {
         case .articleGame(let session): "articleGame-\(session.id.uuidString)"
+        case .matching(let session): "matching-\(session.id.uuidString)"
         case .prepositionCase(let session): "prepositionCase-\(session.id.uuidString)"
         case .multipleChoice(let category, _): "grammarMC-\(category.id)"
         case .grammarDrill(let session): "grammarDrill-\(session.id.uuidString)"
         }
     }
 
-    /// A der/die/das round from the Goethe list, as iOS's `GrammarRoute.articleActivity` with its
-    /// round-size setting (default 10). Without the tricky nouns: Android keeps no per-noun
-    /// history yet (task 5.6).
+    /// A der/die/das round from the Goethe list, as iOS's `GrammarRoute.articleActivity`: its
+    /// round-size and „Bring back tricky nouns“ settings (the tricky ones from `ArticleHistory`).
     @MainActor
     static func articleRound(level: GoetheLevel) -> GrammarLaunch? {
-        let count = UserDefaults.standard.object(forKey: "articleGame.questionCount") as? Int ?? 10
+        articleRound(topic: "Goethe \(level.rawValue)", pool: ArticleGameService.goetheQuestions(level: level))
+    }
+
+    /// A der/die/das round from any pool, with the setup screen's settings; `trickyBias: false`
+    /// for pools that are tricky nouns already (iOS `ArticleGameSetupView.launch`).
+    @MainActor
+    static func articleRound(topic: String, pool: [ArticleQuestion], trickyBias: Bool? = nil) -> GrammarLaunch? {
+        let prefs = ArticlePrefs()
         return ArticleGameService.session(
-            topic: "Goethe \(level.rawValue)", pool: ArticleGameService.goetheQuestions(level: level),
-            count: count, trickyKeys: nil
+            topic: topic, pool: pool, count: prefs.questionCount,
+            trickyKeys: (trickyBias ?? prefs.trickyFirst) ? ArticleHistory.shared.trickyKeys : nil
         ).map(GrammarLaunch.articleGame)
     }
 
@@ -68,6 +77,12 @@ enum GrammarLaunch: Identifiable {
     }
 }
 
+/// The der/die/das setup screen's round settings, under iOS's keys and defaults.
+struct ArticlePrefs {
+    var questionCount: Int { UserDefaults.standard.object(forKey: "articleGame.questionCount") as? Int ?? 10 }
+    var trickyFirst: Bool { UserDefaults.standard.object(forKey: "articleGame.trickyFirst") as? Bool ?? true }
+}
+
 /// The preposition hub's round settings, under iOS's keys and defaults.
 struct PrepositionPrefs {
     var questionCount: Int { UserDefaults.standard.object(forKey: "prepositions.questionCount") as? Int ?? 10 }
@@ -88,11 +103,14 @@ struct GrammarLaunchCover: View {
     var body: some View {
         switch launch {
         case .articleGame(let session):
+            // Streak, skill, per-noun history and the coach hand-off, as iOS's recordRound.
             ArticleGameView(session: session, hapticMode: haptics, onComplete: { result in
-                if result.questionCount > 0 {
-                    StudyLog.shared.record(.grammar(result.questionCount), seconds: result.durationSeconds)
-                }
-                return Self.feedback(result)
+                ArticleHistory.shared.record(result, topic: session.topic)
+            }, onDismiss: dismiss)
+        case .matching(let session):
+            // The deck's result and today's cards, then the pair history, as iOS's ContentView.
+            MatchingGameView(session: session, hapticMode: haptics, onComplete: { result in
+                MatchingHistory.shared.record(result, session: session)
             }, onDismiss: dismiss)
         case .prepositionCase(let session):
             // Streak, skill, per-word history and the coach hand-off, as iOS's recordRound.
@@ -109,14 +127,6 @@ struct GrammarLaunchCover: View {
                 KasusRounds.shared.record(result)
             }, onDismiss: dismiss)
         }
-    }
-
-    /// The summary's "Worth another look": this round's misses. iOS adds each one's lifetime
-    /// misses and a personal best from its round history, which Android doesn't keep yet (5.6).
-    static func feedback(_ result: ArticleRoundResult) -> ArticleRoundFeedback {
-        ArticleRoundFeedback(isPersonalBest: false, misses: result.outcomes.filter { !$0.firstTry }.map {
-            .init(noun: $0.noun, article: $0.article, english: $0.english, timesMissed: 1, repeatedWrongArticle: nil)
-        })
     }
 
 }

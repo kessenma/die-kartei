@@ -14,7 +14,6 @@
 //
 
 import SwiftUI
-import Combine
 
 struct MatchingGameView: View {
     let session: MatchingSession
@@ -24,36 +23,31 @@ struct MatchingGameView: View {
     var onComplete: (MatchingRoundResult) -> MatchingRoundFeedback
     var onDismiss: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     // Tiles for each column, shuffled independently so the two sides never line up.
-    @State private var germanTiles: [MatchTile] = []
-    @State private var englishTiles: [MatchTile] = []
+    @State var germanTiles: [MatchTile] = []
+    @State var englishTiles: [MatchTile] = []
 
     // Play state.
-    @State private var matched: Set<Int> = []          // pairIDs cleared from the board
-    @State private var taintedPairs: Set<Int> = []      // pairIDs involved in a wrong attempt
-    @State private var selectedGerman: MatchTile?
-    @State private var selectedEnglish: MatchTile?
-    @State private var wrongPair: (UUID, UUID)?         // the two tiles briefly flashing red
-    @State private var firstTryMatches = 0
-    @State private var wrongCount = 0                   // drives the error haptic
-    @State private var confusionLog: [Int: [String]] = [:] // pairID → wrong English picks this round
-    @State private var feedback: MatchingRoundFeedback = .empty
+    @State var matched: Set<Int> = []          // pairIDs cleared from the board
+    @State var taintedPairs: Set<Int> = []      // pairIDs involved in a wrong attempt
+    @State var selectedGerman: MatchTile?
+    @State var selectedEnglish: MatchTile?
+    @State var wrongPair: (UUID, UUID)?         // the two tiles briefly flashing red
+    @State var firstTryMatches = 0
+    @State var wrongCount = 0                   // drives the error haptic
+    @State var confusionLog: [Int: [String]] = [:] // pairID → wrong English picks this round
+    @State var feedback: MatchingRoundFeedback = .empty
 
     // Timing. The clock runs from the moment the board appears, not from the first tap — the
     // thinking time before that first tap is part of the round.
-    @State private var sessionStart: Date?
-    @State private var finishedAt: Date?
-    @State private var displaySeconds = 0
-    @State private var showSummary = false
+    @State var sessionStart: Date?
+    @State var finishedAt: Date?
+    @State var displaySeconds = 0
+    @State var showSummary = false
     /// Swaps the "how to play" hint for the match counter once the learner is under way.
-    @State private var hasTapped = false
-
-    /// `@State`, not `let`: a stored property would be rebuilt every time `ContentView` re-renders
-    /// the cover, and `onReceive` would resubscribe to the fresh publisher and restart its interval
-    /// — which is how the clock ends up stuck. As state it's created once per round view.
-    @State private var ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State var hasTapped = false
 
     /// The generating model's accent, or the app accent for bundled decks with no model.
     private var brandAccent: Color { session.generatorModel?.theme.accent ?? .accentColor }
@@ -62,7 +56,7 @@ struct MatchingGameView: View {
         ZStack {
             // Klar keeps the exact system ground; the identity themes paint their own.
             if appTheme == .klar {
-                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                ThemeSystemColor.groupedBackground.ignoresSafeArea()
             } else {
                 ThemedBackground().ignoresSafeArea()
             }
@@ -84,7 +78,9 @@ struct MatchingGameView: View {
         }
         .tint(brandAccent)
         .onAppear { if germanTiles.isEmpty { startRound() } }
-        .onReceive(ticker) { _ in
+        // The round's clock (`onEverySecond`: a once-a-second timer held as state, so a re-render
+        // of the cover doesn't restart its interval).
+        .onEverySecond {
             guard let start = sessionStart, finishedAt == nil else { return }
             displaySeconds = Int(Date().timeIntervalSince(start))
         }
@@ -107,13 +103,14 @@ struct MatchingGameView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
                     .background(.thinMaterial, in: Circle())
+                    .spokenAs("Close")
             }
             Spacer()
             Text(session.topic)
                 .font(.headline)
                 .lineLimit(1)
             Spacer()
-            Label(timeString(displaySeconds), systemImage: "timer")
+            Label(timeString(displaySeconds), decorativeSystemImage: "timer")
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .frame(minWidth: 36, alignment: .trailing)
@@ -127,7 +124,7 @@ struct MatchingGameView: View {
         VStack(spacing: 6) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color(uiColor: .systemGray5))
+                    Capsule().fill(ThemeSystemColor.gray5)
                     Capsule()
                         .fill(brandAccent)
                         .frame(width: geo.size.width * progressFraction)
@@ -155,7 +152,7 @@ struct MatchingGameView: View {
             ForEach(session.tintLegend) { item in
                 HStack(spacing: 4) {
                     Circle()
-                        .fill(item.color)
+                        .fill(item.group.color)
                         .frame(width: 7, height: 7)
                     Text(item.label)
                         .font(.caption2)
@@ -226,7 +223,7 @@ struct MatchingGameView: View {
         tile.side == .german ? Text.gendered(tile.text, article: tile.article) : Text(tile.text)
     }
 
-    private struct TileVisual {
+    struct TileVisual {
         var fill: Color
         var stroke: Color
         var strokeWidth: CGFloat
@@ -249,8 +246,8 @@ struct MatchingGameView: View {
             )
         }
         return TileVisual(
-            fill: Color(uiColor: .secondarySystemGroupedBackground),
-            stroke: Color(uiColor: .systemGray4),
+            fill: ThemeSystemColor.secondaryGroupedBackground,
+            stroke: ThemeSystemColor.gray4,
             strokeWidth: 1,
             foreground: .primary
         )
@@ -260,7 +257,7 @@ struct MatchingGameView: View {
     /// `MatchingSession.germanTileTints`.
     private func tint(for tile: MatchTile) -> Color? {
         guard tile.side == .german else { return nil }
-        return session.germanTileTints[tile.text.lowercased()]
+        return session.germanTileTints[tile.text.lowercased()]?.color
     }
 
     // MARK: - Empty state
@@ -288,7 +285,7 @@ struct MatchingGameView: View {
                     .font(.title2.bold())
 
                 if feedback.isPersonalBest {
-                    Label("New personal best for this deck!", systemImage: "trophy.fill")
+                    Label("New personal best for this deck!", decorativeSystemImage: "trophy.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.orange)
                 }
@@ -319,8 +316,8 @@ struct MatchingGameView: View {
                 }
             }
             .padding(24)
-            .frame(maxWidth: 340)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .readableWidth(340)
+            .background(ThemeSystemColor.overlayCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .padding(40)
         }
     }
@@ -365,12 +362,12 @@ struct MatchingGameView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(ThemeSystemColor.secondaryGroupedBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func summaryStat(_ title: String, _ value: String, _ icon: String) -> some View {
         HStack {
-            Label(title, systemImage: icon)
+            Label(title, decorativeSystemImage: icon)
                 .foregroundStyle(.secondary)
             Spacer()
             Text(value)
@@ -474,7 +471,7 @@ struct MatchingGameView: View {
 }
 
 /// One tile on the matching board. The German and English tiles of a pair share a `pairID`.
-private struct MatchTile: Identifiable, Equatable {
+struct MatchTile: Identifiable, Equatable {
     let id = UUID()
     let pairID: Int
     let text: String
@@ -486,6 +483,7 @@ private struct MatchTile: Identifiable, Equatable {
     enum Side { case german, english }
 }
 
+#if !os(Android)
 #Preview("Matching game · 4 themes") {
     let cards = [
         VocabCard(germanWord: "Hund", englishTranslation: "dog", wordType: "noun", article: "der"),
@@ -499,3 +497,4 @@ private struct MatchTile: Identifiable, Equatable {
             .environment(\.appTheme, theme)
     }
 }
+#endif

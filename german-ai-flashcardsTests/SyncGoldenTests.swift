@@ -36,7 +36,9 @@ import Testing
     static let models: [any PersistentModel.Type] = [SavedDeck.self, SavedCard.self, QuizResult.self, StudyDay.self,
                                                      LearnerProfile.self, ChatConversation.self, ChatMessage.self,
                                                      LearnedPhrase.self, KasusRound.self, ArchivedMemoryItem.self,
-                                                     PrepositionStat.self, PrepositionRound.self]
+                                                     PrepositionStat.self, PrepositionRound.self,
+                                                     ArticleWordStat.self, ArticleRound.self,
+                                                     MatchingPairStat.self, MatchingRound.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
@@ -268,6 +270,37 @@ import Testing
         context.insert(bareStat)
         context.insert(prepRound)
 
+        // The der/die/das history (`ArticleGameService.recordRound`): a noun missed with its
+        // wrong-article tally, one just seen, and one round.
+        let articleStat = ArticleWordStat(key: "gabel", noun: "Gabel", articleRaw: "die", english: "fork")
+        articleStat.timesSeen = 5
+        articleStat.timesMissed = 2
+        articleStat.firstTryStreak = 0
+        articleStat.lastSeenAt = t(816_950_000)
+        articleStat.lastMissedAt = t(816_950_000)
+        articleStat.wrongPicks = ["der": 2]
+        let bareArticleStat = ArticleWordStat(key: "tisch", noun: "Tisch", articleRaw: "der", english: "table")
+        bareArticleStat.lastSeenAt = t(816_950_100)
+        let articleRound = ArticleRound(topic: "Goethe A1", questionCount: 10, firstTryCount: 9, durationSeconds: 48)
+        articleRound.date = t(816_950_200)
+        // The matching history (`MatchingStatsService.recordRound`): a pair with its confusions
+        // tally, one without an article, and one round.
+        let pairStat = MatchingPairStat(key: "see|lake", german: "See", article: "der", english: "lake")
+        pairStat.timesSeen = 4
+        pairStat.timesMissed = 2
+        pairStat.firstTryStreak = 1
+        pairStat.lastSeenAt = t(816_960_000)
+        pairStat.lastMissedAt = t(816_950_500)
+        pairStat.confusions = ["sea": 2, "lake district": 1]
+        let barePairStat = MatchingPairStat(key: "schnell|fast", german: "schnell", article: nil, english: "fast")
+        barePairStat.lastSeenAt = t(816_960_100)
+        let matchingRound = MatchingRound(topic: "A1 Vocabulary", pairCount: 8, firstTryCount: 7, durationSeconds: 33)
+        matchingRound.date = t(816_960_200)
+        for m in [articleStat, bareArticleStat] { context.insert(m) }
+        context.insert(articleRound)
+        for m in [pairStat, barePairStat] { context.insert(m) }
+        context.insert(matchingRound)
+
         let archivedWord = ArchivedMemoryItem(kind: .vocab, reason: .replacedByLRU, title: "der Park", subtitle: "the park",
                                               payload: try? JSONEncoder().encode(VocabTouch(german: "der Park", english: "the park",
                                                                                             lastSeen: t(816_800_000), timesUsed: 3)))
@@ -312,6 +345,12 @@ import Testing
             Sample(kind: "PrepositionStat", label: "full", name: PrepositionStatCodec.recordName(for: prepStat), payload: PrepositionStatCodec.known(prepStat)),
             Sample(kind: "PrepositionStat", label: "bare", name: PrepositionStatCodec.recordName(for: bareStat), payload: PrepositionStatCodec.known(bareStat)),
             Sample(kind: "PrepositionRound", label: "full", name: PrepositionRoundCodec.recordName(for: prepRound), payload: PrepositionRoundCodec.known(prepRound)),
+            Sample(kind: "ArticleWordStat", label: "full", name: ArticleWordStatCodec.recordName(for: articleStat), payload: ArticleWordStatCodec.known(articleStat)),
+            Sample(kind: "ArticleWordStat", label: "bare", name: ArticleWordStatCodec.recordName(for: bareArticleStat), payload: ArticleWordStatCodec.known(bareArticleStat)),
+            Sample(kind: "ArticleRound", label: "full", name: ArticleRoundCodec.recordName(for: articleRound), payload: ArticleRoundCodec.known(articleRound)),
+            Sample(kind: "MatchingPairStat", label: "full", name: MatchingPairStatCodec.recordName(for: pairStat), payload: MatchingPairStatCodec.known(pairStat)),
+            Sample(kind: "MatchingPairStat", label: "bare", name: MatchingPairStatCodec.recordName(for: barePairStat), payload: MatchingPairStatCodec.known(barePairStat)),
+            Sample(kind: "MatchingRound", label: "full", name: MatchingRoundCodec.recordName(for: matchingRound), payload: MatchingRoundCodec.known(matchingRound)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

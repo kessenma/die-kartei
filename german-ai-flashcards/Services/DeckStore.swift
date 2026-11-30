@@ -338,53 +338,26 @@ struct DeckStore {
     /// Reuses the deck's own `deckID` + `generatorRaw`, so the round's result slots into per-deck
     /// stats and the streak via `saveQuizResult` — no schema change.
     func matchingSession(from deck: SavedDeck, maxPairs: Int = 8, trickyFirst: Bool = false) -> MatchingSession {
-        let usable = deck.vocabCards.filter {
-            !$0.germanWord.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-            !$0.englishTranslation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }
-        let sample = matchingSample(from: usable, maxPairs: maxPairs, trickyFirst: trickyFirst)
-        return MatchingSession(
-            cards: sample,
-            topic: deck.topic,
-            deckID: deck.persistentModelID,
-            generatorRaw: deck.generatorRaw,
-            subDeckLabel: "Matching · \(sample.count) pairs"
-        )
+        MatchingSession.deck(deck.vocabCards, topic: deck.topic, deckID: deck.persistentModelID,
+                             generatorRaw: deck.generatorRaw, maxPairs: maxPairs,
+                             trickyKeys: matchingTrickyKeys(trickyFirst))
     }
 
     /// A card-matching round seeded from bundled Goethe vocabulary. Tracks results on the same
     /// stats deck the flashcard player uses, so matching counts toward per-level stats + the streak.
     /// `toVocabCards` already drops entries without a translation, so every sampled card is a valid pair.
     func goetheMatchingSession(level: GoetheLevel, maxPairs: Int = 8, trickyFirst: Bool = false) -> MatchingSession {
-        let cards = GoetheVocabService.toVocabCards(GoetheVocabService.entries(for: level))
-        let sample = matchingSample(from: cards, maxPairs: maxPairs, trickyFirst: trickyFirst)
-        let topic = "\(level.rawValue) Vocabulary"
-        return MatchingSession(
-            cards: sample,
-            topic: topic,
-            deckID: fetchOrCreateGoetheStatsDeck(for: topic)?.persistentModelID,
-            generatorRaw: "goethe",
-            subDeckLabel: "Matching · \(sample.count) pairs"
-        )
+        MatchingSession.goethe(
+            level: level,
+            deckID: fetchOrCreateGoetheStatsDeck(for: MatchingSession.goetheTopic(level))?.persistentModelID,
+            maxPairs: maxPairs, trickyKeys: matchingTrickyKeys(trickyFirst))
     }
 
-    /// Sample a round's pairs. With `trickyFirst` on, up to half the board is drawn from pairs
-    /// the learner keeps missing (`MatchingPairStat.isTricky`) so mistakes come back around —
-    /// the rest stays random so rounds never feel like a pure punishment drill.
-    private func matchingSample(from cards: [VocabCard], maxPairs: Int, trickyFirst: Bool) -> [VocabCard] {
-        guard trickyFirst else { return Array(cards.shuffled().prefix(maxPairs)) }
-        let trickyKeys = MatchingStatsService.trickyPairKeys(in: modelContext)
-        guard !trickyKeys.isEmpty else { return Array(cards.shuffled().prefix(maxPairs)) }
-
-        var tricky: [VocabCard] = []
-        var rest: [VocabCard] = []
-        for card in cards {
-            let key = MatchingStatsService.pairKey(german: card.germanWord, english: card.englishTranslation)
-            if trickyKeys.contains(key) { tricky.append(card) } else { rest.append(card) }
-        }
-        let trickyTake = Array(tricky.shuffled().prefix(maxPairs / 2))
-        let restTake = Array(rest.shuffled().prefix(maxPairs - trickyTake.count))
-        return trickyTake + restTake
+    /// With `trickyFirst` on, up to half the board is drawn from pairs the learner keeps missing
+    /// (`MatchingPairStat.isTricky`) so mistakes come back around (`MatchingSession.sample`,
+    /// shared with Android) — the rest stays random so rounds never feel like a pure punishment drill.
+    private func matchingTrickyKeys(_ trickyFirst: Bool) -> Set<String>? {
+        trickyFirst ? MatchingStatsService.trickyPairKeys(in: modelContext) : nil
     }
 
     // MARK: - Result persistence

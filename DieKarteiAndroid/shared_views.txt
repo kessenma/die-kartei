@@ -9,6 +9,7 @@ Features/Conversation/ConversationListFilterBar.swift
 Features/Conversation/ConversationRowContent.swift
 Features/Conversation/JobPostingSheet.swift
 Features/Conversation/ModelLoadingBanner.swift
+Features/Grammar/ArticleGame/ArticleGameSetupSections.swift
 Features/Grammar/ArticleGame/ArticleGameView.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift
 Features/Grammar/Drill/ArticleTableBoardView.swift
@@ -58,6 +59,8 @@ Features/Home/ActivityCategoryTile.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/TodayRows.swift
 Features/Library/LibraryRows.swift
+Features/Matching/MatchingGameView.swift
+Features/Matching/MatchingPickerSections.swift
 Features/ModelLoadingIndicator.swift
 Features/ModelLoadingPanel.swift
 Features/ModelLogoImage.swift

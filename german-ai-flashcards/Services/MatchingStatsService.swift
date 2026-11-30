@@ -17,20 +17,8 @@ import SwiftData
 
 enum MatchingStatsService {
 
-    // Tuning
-    /// A pair is "tricky" once it's been missed in this many rounds…
-    static let troubleMinMisses = 2
-    /// …and stays tricky until matched first-try this many rounds in a row.
-    static let graduationStreak = 3
-    /// At most this many trouble words flow into the learner profile per round.
-    static let coachFeedCap = 5
-
-    /// Stable identity for a pair — same word with a different translation is a different pair.
-    static func pairKey(german: String, english: String) -> String {
-        let de = Locale(identifier: "de_DE")
-        return german.lowercased(with: de).trimmingCharacters(in: .whitespaces)
-            + "|" + english.lowercased().trimmingCharacters(in: .whitespaces)
-    }
+    // The tuning, `pairKey`, the per-pair fold and the round rules are shared with Android
+    // (MatchingStatFacts.swift).
 
     // MARK: - Write: fold one finished round in
 
@@ -53,11 +41,7 @@ enum MatchingStatsService {
             let descriptor = FetchDescriptor<MatchingRound>(
                 predicate: #Predicate { $0.topic == topic && $0.pairCount == pairCount }
             )
-            let priorPerfectBest = ((try? context.fetch(descriptor)) ?? [])
-                .filter(\.isPerfect)
-                .map(\.durationSeconds)
-                .min()
-            isPersonalBest = priorPerfectBest.map { result.durationSeconds < $0 } ?? true
+            isPersonalBest = MatchingRoundRules.isPersonalBest(result, prior: (try? context.fetch(descriptor)) ?? [])
         }
 
         context.insert(MatchingRound(
@@ -71,31 +55,10 @@ enum MatchingStatsService {
         var misses: [MatchingRoundFeedback.RepeatMiss] = []
         var troubleStats: [MatchingPairStat] = []
         for outcome in result.outcomes {
-            let stat = fetchOrCreateStat(for: outcome, in: context)
-            stat.timesSeen += 1
-            stat.lastSeenAt = now
-
-            if outcome.firstTry {
-                stat.firstTryStreak += 1
-            } else {
-                stat.timesMissed += 1
-                stat.firstTryStreak = 0
-                stat.lastMissedAt = now
-                if !outcome.wrongEnglishPicks.isEmpty {
-                    var confusions = stat.confusions
-                    for pick in outcome.wrongEnglishPicks {
-                        confusions[pick, default: 0] += 1
-                    }
-                    stat.confusions = confusions
-                }
-                // Only a *repeating* wrong meaning is worth calling out by name.
-                let repeated = stat.confusions.first { $0.value >= 2 && $0.key == stat.topConfusion }?.key
-                misses.append(.init(
-                    displayGerman: stat.displayGerman,
-                    english: stat.english,
-                    timesMissed: stat.timesMissed,
-                    repeatedConfusion: repeated
-                ))
+            var stat = fetchOrCreateStat(for: outcome, in: context)
+            // Seen, streak, misses and the confusions tally (`MatchingPairStatFacts.fold`).
+            if let miss = stat.fold(outcome, now: now) {
+                misses.append(miss)
                 if stat.isTricky { troubleStats.append(stat) }
             }
         }
@@ -138,13 +101,7 @@ enum MatchingStatsService {
 
     /// Pairs currently worth re-drilling, most-missed (then most recently missed) first.
     static func trickyPairs(in context: ModelContext) -> [MatchingPairStat] {
-        let all = (try? context.fetch(FetchDescriptor<MatchingPairStat>())) ?? []
-        return all
-            .filter(\.isTricky)
-            .sorted {
-                if $0.timesMissed != $1.timesMissed { return $0.timesMissed > $1.timesMissed }
-                return ($0.lastMissedAt ?? .distantPast) > ($1.lastMissedAt ?? .distantPast)
-            }
+        MatchingRoundRules.tricky((try? context.fetch(FetchDescriptor<MatchingPairStat>())) ?? [])
     }
 
     /// The pair keys `DeckStore` uses to bias round sampling toward tricky pairs.

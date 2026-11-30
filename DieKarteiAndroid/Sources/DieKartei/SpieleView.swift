@@ -23,6 +23,16 @@ struct SpieleView: View {
                     gameRow(.wordSearch)
                 }
             }
+            // As iOS's Spiele room: Matching and Der · Die · Das keep their homes under Vocabulary
+            // and Grammar, and are linked here too so the room is the whole set.
+            Section {
+                NavigationLink { MatchingDeckPickerView() } label: {
+                    ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                }
+                NavigationLink { ArticleGameSetupView() } label: {
+                    ActivityRow("Der · Die · Das", "Every noun's gender, against the clock", "textformat.abc")
+                }
+            }
         }
         .navigationTitle("Spiele")
     }

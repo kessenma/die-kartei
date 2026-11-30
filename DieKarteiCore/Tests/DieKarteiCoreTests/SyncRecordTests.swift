@@ -46,6 +46,10 @@ import Testing
         case "ArchivedMemoryItem": let r = ArchivedMemoryRecord(payload: g.payload); return (r.name.description, r.payload)
         case "PrepositionStat": let r = PrepositionStatRecord(payload: g.payload); return (r.name.description, r.payload)
         case "PrepositionRound": let r = PrepositionRoundRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "ArticleWordStat": let r = ArticleWordStatRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "ArticleRound": let r = ArticleRoundRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "MatchingPairStat": let r = MatchingPairStatRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "MatchingRound": let r = MatchingRoundRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -61,7 +65,8 @@ import Testing
         #expect(Self.records.count >= 24)
         #expect(Set(Self.records.map(\.kind)) == ["SavedDeck", "SavedCard", "QuizResult", "StudyDay", "LearnerProfile",
                                                   "ChatConversation", "ChatMessage", "LearnedPhrase", "KasusRound",
-                                                  "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound"])
+                                                  "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound",
+                                                  "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound"])
     }
 
     @Test(arguments: records.indices)

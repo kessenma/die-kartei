@@ -42,39 +42,7 @@ enum VerbPrepositionService {
 
     // The Lückentext and „Die Falle“ rounds are in VerbPrepositionService+Rounds.swift.
 
-    // MARK: - Matching
-
-    /// Pair ↔ meaning, the German column tinted by case.
-    @MainActor
-    static func matchingSession(limit: Int, colorCoded: Bool) -> MatchingSession? {
-        let picked = all().shuffled().prefix(limit)
-        guard picked.count >= 4 else { return nil }
-        let cards = picked.map { pair in
-            VocabCard(
-                germanWord: pair.verb,
-                englishTranslation: pair.english,
-                wordType: "verb",
-                article: nil,
-                exampleSentence: pair.example?.german
-            )
-        }
-        var tints: [String: Color] = [:]
-        var legend: [MatchingTintLegendItem] = []
-        if colorCoded {
-            for pair in picked { tints[pair.verb.lowercased()] = pair.governs.color }
-            legend = [PrepositionCase.akkusativ, .dativ]
-                .filter { group in picked.contains { $0.governs == group } }
-                .map { MatchingTintLegendItem(label: $0.germanLabel, color: $0.color) }
-        }
-        return MatchingSession(
-            cards: Array(cards),
-            topic: "\(topicPrefix): Paare",
-            deckID: nil,
-            subDeckLabel: "Matching · \(cards.count) pairs",
-            germanTileTints: tints,
-            tintLegend: legend
-        )
-    }
+    // The matching round (Paare finden) is in PrepositionMatching.swift (shared with Android).
 }
 
 // MARK: - Review box (spaced repetition)

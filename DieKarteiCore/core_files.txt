@@ -24,6 +24,7 @@ Models/FlashcardStyle.swift
 Models/Foerderplan.swift
 Models/Grammar/Article/ArticleGame.swift
 Models/Grammar/Article/ArticleRules.swift
+Models/Grammar/Article/ArticleStatFacts.swift
 Models/Grammar/GrammarArea.swift
 Models/Grammar/GrammarDrillFamily.swift
 Models/Grammar/GrammarExercise.swift
@@ -66,6 +67,8 @@ Models/JobPostingCapture.swift
 Models/LearnerMemory.swift
 Models/LibraryRowFacts.swift
 Models/MLXModel+Catalog.swift
+Models/MatchingSession.swift
+Models/MatchingStatFacts.swift
 Models/ModelConfiguration.swift
 Models/ModelReadiness.swift
 Models/PhraseCards.swift
@@ -130,6 +133,7 @@ Services/Grammar/Kasus/KasusRoundRecord+Facts.swift
 Services/Grammar/Kasus/KasusService+Rules.swift
 Services/Grammar/Kasus/KasusTypes.swift
 Services/Grammar/Kasus/KasusVerbPairs.swift
+Services/Grammar/Prepositions/PrepositionMatching.swift
 Services/Grammar/Prepositions/PrepositionService+Content.swift
 Services/Grammar/Prepositions/VerbPrepositionService+Content.swift
 Services/Grammar/Prepositions/VerbPrepositionService+Rounds.swift

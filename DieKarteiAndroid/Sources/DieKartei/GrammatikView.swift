@@ -5,7 +5,6 @@ import SwiftUI
 /// that need no language model and the look-up rows. The der/die/das game, the Kasus drills and
 /// the preposition drill are iOS's own views (linked), launched full screen as iOS launches them.
 struct GrammatikView: View {
-    @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
     @State var launch: GrammarLaunch?
     // The Kasus path's (KasusPathViews.swift).
     @State var rounds = KasusRounds.shared
@@ -18,19 +17,19 @@ struct GrammatikView: View {
     /// Die 18 Regeln, a sheet as in iOS's Artikel room.
     @State var showArticleRules = false
 
-    var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
-
     var body: some View {
         List {
             heroSection.themedListRow()
             unitsSection.themedListRow()
             Section("Artikel & Fälle") {
-                Button {
-                    launch = GrammarLaunch.articleRound(level: level)
+                // iOS's Artikel room pushes the game's setup screen (sources, options, progress).
+                NavigationLink {
+                    ArticleGameSetupView()
                 } label: {
-                    GrammarLaunchRow(title: "Der · Die · Das", subtitle: "Every noun's gender · Goethe \(level.rawValue)")
+                    GrammarTaskRow(icon: .art(.labelOneWord), title: "Der · Die · Das",
+                                   subtitle: "Every noun's gender", tail: .none,
+                                   shaky: shaky.contains(.artikel), level: "A1")
                 }
-                .buttonStyle(.plain)
                 tabelleRow
                 articleRulesRow
                 NavigationLink("Präpositionen") { PraepositionenHubView() }
@@ -77,34 +76,12 @@ struct GrammatikView: View {
     }
 }
 
-/// A row that starts a round on tap: it ends in a play glyph rather than a chevron, as iOS's
-/// launcher rows do, so it doesn't look like a push.
-struct GrammarLaunchRow: View {
-    let title: String
-    let subtitle: String
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(subtitle).font(.caption).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(systemName: "play.fill")
-                .font(.caption)
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
-        }
-        .contentShape(Rectangle())
-    }
-}
-
 // MARK: - Präpositionen
 
 /// The Präpositionen hub, as iOS's `PrepositionHubView`: its own sections (PrepositionHubSections
-/// .swift, linked), fed from Android's stores (`PrepositionHistory`, `VerbReviewStore`). Left out
-/// on Android: the matching rounds (Card Matching isn't on Android yet), the Pictures option and
-/// the In Arbeit scene gallery (no 3D scenes).
+/// .swift, linked), fed from Android's stores (`PrepositionHistory`, `VerbReviewStore`), with the
+/// matching rounds on iOS's Card Matching board. Left out on Android: the Pictures option and the
+/// In Arbeit scene gallery (no 3D scenes).
 struct PraepositionenHubView: View {
     @State var launch: GrammarLaunch?
     @State var showRules = false
@@ -152,11 +129,18 @@ struct PraepositionenHubView: View {
                     launch = .multipleChoice(category, showHints: showHints)
                 }
                 .themedListRow()
-                PrepositionStudySection(includeAdvanced: includeAdvanced, matchColorCoded: $matchColorCoded)
-                    .themedListRow()
+                PrepositionStudySection(includeAdvanced: includeAdvanced, matchColorCoded: $matchColorCoded) { topic, groups in
+                    start(PrepositionService.matchingSession(topic: topic, groups: groups, includeAdvanced: includeAdvanced,
+                                                             limit: 8, colorCoded: matchColorCoded).map(GrammarLaunch.matching),
+                          orSay: "Not enough prepositions in this group for a matching round.")
+                }
+                .themedListRow()
             case .verb:
-                VerbPrepositionLearnSection(reviewCounts: reviewCounts, matchColorCoded: matchColorCoded)
-                    .themedListRow()
+                VerbPrepositionLearnSection(reviewCounts: reviewCounts, matchColorCoded: matchColorCoded) {
+                    start(VerbPrepositionService.matchingSession(limit: 8, colorCoded: matchColorCoded).map(GrammarLaunch.matching),
+                          orSay: "Not enough verb pairs for a matching round.")
+                }
+                .themedListRow()
                 VerbPrepositionPracticeSection {
                     start(GrammarLaunch.verbPrepositionRound(), orSay: "Not enough verb pairs for a round.")
                 } onFillIn: { category in

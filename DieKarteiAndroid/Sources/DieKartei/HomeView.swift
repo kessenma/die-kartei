@@ -325,6 +325,9 @@ struct ActivityCategoryView: View {
             NavigationLink { WortschatzHubView() } label: {
                 ActivityRow("Wortschatz · Goethe", "A1–B1 word lists · due today · your word box", "archivebox")
             }
+            NavigationLink { MatchingDeckPickerView() } label: {
+                ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+            }
         case .speaking:
             // iOS's Speaking tile opens the conversation list; Android also has Satz prüfen.
             NavigationLink { GespraechView() } label: {

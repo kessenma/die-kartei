@@ -46,6 +46,15 @@ nonisolated struct DeckRecord: KarteiRecord {
         return deck
     }
 
+    /// A Goethe level's stats deck ("A1 Vocabulary"), which matching rounds file their results
+    /// under, with the id and settings iOS gives it (`DeckStore.fetchOrCreateGoetheStatsDeck`).
+    static func goetheStats(topic: String, createdAt: Date = Date()) -> DeckRecord {
+        var deck = DeckRecord(id: SyncSingletonDecks.deckID(generatorRaw: "goethe", topic: topic), topic: topic,
+                              generatorRaw: "goethe", createdAt: createdAt)
+        deck.includeGender = false
+        return deck
+    }
+
     init(payload p: SyncPayload) {
         id = p.uuid("id") ?? UUID()
         topic = p.string("topic") ?? ""

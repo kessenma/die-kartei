@@ -240,6 +240,11 @@ struct FlashcardsSettingsView: View {
     @AppStorage(CardStudyPrefs.germanFirstKey) var germanFirst = true
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     @AppStorage(CardStudyPrefs.repeatMissedKey) var repeatMissed = true
+    // The games (iOS's Settings ▸ Cards ▸ Card Matching and Der · Die · Das; `GamePrefs`).
+    @AppStorage(GamePrefs.matchingPairCountKey) var matchingPairCount = 8
+    @AppStorage(GamePrefs.matchingTrickyFirstKey) var matchingTrickyFirst = true
+    @AppStorage(GamePrefs.matchingFeedsCoachKey) var matchingFeedsCoach = true
+    @AppStorage(GamePrefs.articleFeedsCoachKey) var articleFeedsCoach = true
     @State var store = StudyStore.shared
     /// Kept apart from the alert's flag: Compose clears the flag before the button's action
     /// runs, so the level has to outlive it.
@@ -298,6 +303,33 @@ struct FlashcardsSettingsView: View {
                 }
             } footer: {
                 Text("Due cards come first, then new words, up to the day's new words.")
+            }
+            Section {
+                Picker("Pairs per round", selection: $matchingPairCount) {
+                    ForEach(GamePrefs.matchingPairCountOptions, id: \.self) { count in
+                        Text("\(count)").tag(count)
+                    }
+                }
+
+                Toggle("Bring back tricky pairs", isOn: $matchingTrickyFirst)
+                Text("Rounds mix in words you've missed before until you match them first-try a few rounds in a row.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Share tricky words with the coach", isOn: $matchingFeedsCoach)
+                Text("Words you keep missing join the coach's memory, so conversations work them in and they show up in Coach's Notes.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Card Matching")
+            }
+            Section {
+                Toggle("Share missed nouns with the coach", isOn: $articleFeedsCoach)
+                Text("Nouns whose article keeps tripping you up join the coach's memory too, and every round nudges the profile's Artikel skill.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Der · Die · Das")
             }
             Section("Progress") {
                 ForEach(GoetheLevel.allCases) { level in

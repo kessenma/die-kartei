@@ -120,8 +120,8 @@ struct WortschatzHubView: View {
         }
     }
 
-    /// iOS's More, the rows Android has: Browse, and the der/die/das round. Vorschau, Perfekt
-    /// verbs and Card Matching aren't on Android yet.
+    /// iOS's More, the rows Android has: Browse, Card Matching and Der · Die · Das. Vorschau and
+    /// Perfekt verbs aren't on Android yet.
     var moreSection: some View {
         Section {
             NavigationLink {
@@ -129,12 +129,16 @@ struct WortschatzHubView: View {
             } label: {
                 ActivityRow("Browse all words", "Every word with its status", "magnifyingglass")
             }
-            Button {
-                launch = GrammarLaunch.articleRound(level: scope.orderedLevels.first ?? .a1)
+            NavigationLink {
+                MatchingDeckPickerView()
+            } label: {
+                ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+            }
+            NavigationLink {
+                ArticleGameSetupView()
             } label: {
                 ActivityRow("Der · Die · Das", "Guess each noun's gender", "textformat.abc")
             }
-            .buttonStyle(.plain)
         } header: {
             Text("More").themedSectionHeader()
         }
@@ -177,17 +181,21 @@ struct WortschatzHubView: View {
 }
 
 /// Every Goethe word with its status, as iOS's `WortschatzBrowseView`: the list is iOS's
-/// (WortschatzBrowseList.swift, linked), joined to `StudyStore`. Android keeps no der/die/das or
-/// matching stats per word yet, so Tricky means a lapse not yet made good; and no word sheet yet.
+/// (WortschatzBrowseList.swift, linked), joined to `StudyStore` and the games' histories
+/// (`ArticleHistory`, `MatchingHistory`) for the Tricky filter. No word sheet yet.
 struct WortschatzBrowseView: View {
     let initialScope: WortschatzScope
     let style: FlashcardStyle
     var initialStatus: WortschatzStatusFilter? = nil
 
     @State var store = StudyStore.shared
+    @State var articles = ArticleHistory.shared
+    @State var matching = MatchingHistory.shared
 
     var body: some View {
         let cards = store.cards
+        let trickyNouns = articles.trickyWordKeys
+        let trickyPairs = matching.trickyWordKeys
         WortschatzBrowseList(
             initialScope: initialScope,
             style: style,
@@ -195,8 +203,8 @@ struct WortschatzBrowseView: View {
             leitnerSession: store.leitnerSession,
             lookup: WortschatzBrowseLookup(
                 card: { cards[$0.word] },
-                articleTricky: { _ in false },
-                matchingTricky: { _ in false }
+                articleTricky: { trickyNouns.contains(ArticleGameService.key(for: $0.word)) },
+                matchingTricky: { trickyPairs.contains(ArticleGameService.key(for: $0.word)) }
             )
         )
     }

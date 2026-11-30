@@ -452,6 +452,11 @@ decks and the verb review linked, the review reading its box through a small pro
 (`VerbReviewBox`) each app fills from its store. The drill's per-word history is a pair of records
 folded by shared rules, so tricky ones, „missed ×N“ and personal bests now work on Android too.
 
+Der · Die · Das and Card Matching (task 5.6) followed the same pattern: the setup and picker
+sections are shared files, the matching board is iOS's own view, and both games' per-word history
+is records folded by shared rules. `MatchingSession` became Foundation-only by giving the deck id a
+per-platform type and storing a tile's tint as a case name rather than a `Color`.
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 
