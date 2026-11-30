@@ -12,18 +12,17 @@
 //
 
 import SwiftUI
-import SwiftData
 
 // MARK: - Reference view
 
 struct CaseEndingsView: View {
-    @State private var showKasusCheck = false
+    @State var showKasusCheck = false
     /// The cell built in 3D above the table, nil until one is tapped.
-    @State private var selectedCell: KasusTableCell?
-    @State private var stem: KasusStemChoice = .definite
+    @State var selectedCell: KasusTableCell?
+    @State var stem: KasusStemChoice = .definite
     /// How the table reads, remembered; the Mandarin overlay is a separate opt-in.
-    @AppStorage("kasus.tableLens") private var lensRaw = CaseEndingsTable.Lens.plain.rawValue
-    @AppStorage("kasus.tableChinese") private var chineseOverlay = false
+    @AppStorage("kasus.tableLens") var lensRaw = CaseEndingsTable.Lens.plain.rawValue
+    @AppStorage("kasus.tableChinese") var chineseOverlay = false
 
     private var lens: CaseEndingsTable.Lens { CaseEndingsTable.Lens(rawValue: lensRaw) ?? .plain }
 
@@ -98,9 +97,9 @@ struct CaseEndingsView: View {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title3)
                         .foregroundStyle(.secondary)
+                        .spokenAs("Close the 3D word")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close the 3D word")
             }
             if let parts = choice.parts(cell.kasus, cell.genus) {
                 EndingBlocksScene(state: .built(parts, kasus: cell.kasus, genus: cell.genus),
@@ -150,6 +149,7 @@ struct CaseEndingsView: View {
                         ForEach(step.answers, id: \.kasus) { answer in
                             HStack(spacing: 2) {
                                 Image(systemName: answer.kasus.symbol)
+                                    .accessibilityHidden(true)
                                 Text(answer.kasus.short)
                             }
                             .foregroundStyle(answer.kasus.color)
@@ -180,7 +180,7 @@ struct CaseEndingsView: View {
             Button {
                 showKasusCheck = true
             } label: {
-                Label("Der Kasus-Check · with examples", systemImage: "questionmark.circle")
+                Label("Der Kasus-Check · with examples", decorativeSystemImage: "questionmark.circle")
                     .font(.subheadline.weight(.medium))
             }
         } header: {
@@ -196,6 +196,7 @@ struct CaseEndingsView: View {
             // Not `CaseLabel`: inside a List a Label takes the row's wide icon slot.
             HStack(spacing: 3) {
                 Image(systemName: kasus.symbol)
+                    .accessibilityHidden(true)
                 Text(kasus.short)
             }
             .font(.caption2.weight(.semibold))
@@ -239,6 +240,7 @@ struct CaseEndingsView: View {
             HStack(spacing: 6) {
                 Image(systemName: GrammarCase.dativ.symbol)
                     .foregroundStyle(GrammarCase.dativ.color)
+                    .accessibilityHidden(true)
                 Text("Dativ Plural · + n")
                     .themedSectionHeader()
             }
@@ -260,6 +262,7 @@ struct CaseEndingsView: View {
             HStack(spacing: 6) {
                 Image(systemName: GrammarCase.genitiv.symbol)
                     .foregroundStyle(GrammarCase.genitiv.color)
+                    .accessibilityHidden(true)
                 Text("Genitiv · B1")
                     .themedSectionHeader()
             }
@@ -271,9 +274,9 @@ struct CaseEndingsView: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Case endings") {
     NavigationStack { CaseEndingsView() }
-        .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
 
 #Preview("Case endings · 4 themes") {
@@ -284,5 +287,5 @@ struct CaseEndingsView: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
+#endif

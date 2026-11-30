@@ -24,6 +24,8 @@ struct ContentView: View {
     /// Which tab stacks to pop to their roots (iOS's `homeResetToken` / `grammarResetToken` /
     /// `settingsResetToken`).
     @State var resets = TabResets.shared
+    /// The drills the linked iOS screens start through iOS's router (Werkstatt, Die Tabelle).
+    @State var router = ActivityRouter()
 
     /// The tab bar's selection. SkipUI sets it on every tap, the active tab's too, so a re-tap
     /// arrives here as a set to the same value: iOS's `onReselect`.
@@ -87,6 +89,9 @@ struct ContentView: View {
                 .badge(settingsBadge)
         }
         .preferredColorScheme(colorScheme)
+        // As iOS's shell: one router for the screens that launch through it, its drill over everything.
+        .environment(router)
+        .grammarLaunchCover(Binding(get: { router.active }, set: { router.active = $0 }))
         // The first-launch wizard, once (Onboarding.swift). "Take me there" lands on Model &
         // Downloads, as iOS's.
         .onboardingCover(openModelSettings: {

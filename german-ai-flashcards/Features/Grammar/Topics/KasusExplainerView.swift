@@ -53,7 +53,9 @@ struct KasusExplainerLibraryView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                werkstattRow
+                NavigationLink { EndungsWerkstattView() } label: {
+                    Label("Endungs-Werkstatt · Ending workshop", decorativeSystemImage: "cube.fill")
+                }
             } header: {
                 Text("Nachschlagen · Reference").themedSectionHeader()
             }

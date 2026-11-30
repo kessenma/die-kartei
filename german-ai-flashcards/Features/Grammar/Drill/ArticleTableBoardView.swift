@@ -139,7 +139,12 @@ struct ArticleTableGridView: View {
             drag.selected = nil
             onPlace(ArticleTablePlacement(cell: cell, form: form))
         }
+        #if os(Android)
+        // The Grid stand-in draws invisible copies of each cell to measure it; only this one counts.
+        .onGlobalFrameChange { drag.cellFrames[cell] = $0 }
+        #else
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.cellFrames[cell] = $0 }
+        #endif
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label(for: cell, isOpen: isOpen))
         .accessibilityHint(isOpen && drag.selected != nil ? "Places \(drag.selected ?? "")" : "")
@@ -205,7 +210,12 @@ struct ArticleTableTrayView: View {
                 tile(form: stack.form, count: stack.count > 1 ? left : nil, lifted: false)
                     .opacity(left == 0 ? 0.3 : 1)
                     .scaleEffect(drag.lifted == stack.form ? 0.96 : 1)
+                    #if os(Android)
+                    // SkipFuseUI has no optional gesture (`Optional<Gesture>` traps when drawn).
+                    .gesture(gesture(for: stack.form), isEnabled: left > 0)
+                    #else
                     .gesture(left == 0 ? nil : gesture(for: stack.form))
+                    #endif
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(stack.form), \(left) left")
                     .accessibilityHint(left == 0 ? "" : "Taps to pick it up, then tap its cell")

@@ -374,6 +374,12 @@ yet: the reasons are in the task notes and at the end of `shared_views.txt`. The
 SwiftData (store protocols), the MLX model descriptors, `ConversationEngine` and the Kasus drill
 types.
 
+**Endings reference and Die Tabelle (task 5.5).** The Endungstabelle, the Endungs-Werkstatt and
+Die Tabelle's setup are iOS's own screens on Android now, with the flat blocks where iOS has 3D.
+SkipUI's `DragGesture` is enough for Die Tabelle's drag-and-drop once the Grid stand-in's measuring
+copies stop posing as drop targets; checked on the emulator (a full round by drag) and looked at on
+the Pixel (`emu-tabelle-drag`, `emu-tabelle-summary`, `px-endings-cell-dark`, `px-werkstatt-dark`).
+
 Home after 3.1: the Today planner and `ModelReadiness` are in the core, and the Up Next card,
 the category tiles and the tutor card are iOS's own view files, so Home's wording and picks
 follow iOS. Android's part is the data each app reads (its stores in place of `@Query`) and

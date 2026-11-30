@@ -733,6 +733,28 @@ The data files already ship on Android.
 ### 5.5 Endings reference and Die Tabelle
 - ein-words, lenses, blocks, Werkstatt, the explainers, and Kasus-Check.
 - Check first whether SkipUI supports drag-and-drop for Die Tabelle.
+- **Notes (done):** Android now uses iOS's own `CaseEndingsView`, `EndungsWerkstattView` and
+  `TabelleSetupView` (linked; Android's stand-in table screen is gone). The endings table has the
+  lenses, the Kasus-Check rows, ein-words, Dativ plural and Genitiv; a tapped cell is built with the
+  flat blocks (`EndingBlocksFlat`, iOS's Stills Only drawing), with der/ein/kein/mein/dieser. The
+  explainers' library links the Werkstatt again (the `+Platform` split from 5.2 is folded back).
+  Die Tabelle and Die 18 Regeln sit in Grammar ▸ Artikel & Fälle, as in iOS's Artikel room; the
+  row shows iOS's done mark from the saved rounds. iOS's `ActivityRouter` exists on Android
+  (`ActivityRouter.swift`, launching a `GrammarLaunch`; `kasusDrill` is now `grammarDrill` as on
+  iOS), put in the environment by ContentView, which presents its drill.
+  - Drag-and-drop: SkipUI's `DragGesture` works (the tile lifts and follows the finger, drops land
+    and score). Two fixes were needed: SkipFuseUI traps on an optional gesture (`gesture(nil)`), so
+    Android uses `gesture(_:isEnabled:)`; and the Grid stand-in's invisible measuring copies
+    reported their own frames as drop targets, so the cells report through `onGlobalFrameChange`
+    (IOSViewShims.swift), which drops the copies' frames.
+  - The blocks' gender plate wasn't drawn on Android (a shape gets no width in a fixed-size stack);
+    it now takes the word's measured width (Android branch in `EndingBlocksFlat`). The Schnellrunde
+    and Bau das Wort get it too.
+  - Left as is: the footer and close button still say „3D“ (iOS's words; Android draws the flat
+    word, as iOS does under Stills Only). The two section headers with an icon (Dativ Plural,
+    Genitiv) are centred on Android. The Adjektivendungen Lektion row of iOS's Artikel room isn't
+    on the Grammar tab yet (Android has no Bereich screens). The play icon on Die Tabelle's „Starten“
+    button draws dark on the blue.
 
 ### 5.6 Der · Die · Das setup and stats; Card Matching
 - **der/die/das:** sources, tricky re-ask, timer, best score, and "Worth another look".

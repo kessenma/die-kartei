@@ -36,6 +36,8 @@ Features/Grammar/Prepositions/VerbPrepositionCardsView.swift
 Features/Grammar/Prepositions/VerbPrepositionReviewView.swift
 Features/Grammar/Quiz/GrammarMultipleChoiceView.swift
 Features/Grammar/Reference/CaseEndingsTable.swift
+Features/Grammar/Reference/CaseEndingsView.swift
+Features/Grammar/Reference/EndungsWerkstattView.swift
 Features/Grammar/Reference/ReflexivPronounTable.swift
 Features/Grammar/Shared/GrammarLauncherRow.swift
 Features/Grammar/Shared/GrammarTaskArtView.swift
@@ -49,6 +51,7 @@ Features/Grammar/Topics/KasusExplainerView.swift
 Features/Grammar/Topics/KasusLessonView.swift
 Features/Grammar/Topics/KasusMnemonicsView.swift
 Features/Grammar/Topics/KasusVerstehenSection.swift
+Features/Grammar/Topics/TabelleSetupView.swift
 Features/Hoeren/HoerenTile.swift
 Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Home/ActivityCategoryTile.swift

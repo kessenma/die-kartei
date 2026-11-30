@@ -313,3 +313,12 @@ installs the current build.
   matching rows, In Arbeit), a Kasus round's summary, Verb-Karten, Wiederholen to the end.
   *Expect:* as before; VoiceOver reads the cards' buttons as Anhören, Shuffle, Next card.
 
+## Endings reference and Die Tabelle (task 5.5)
+
+- [ ] **Drag on the phone.** Die Tabelle ▸ Ganze Tabelle ▸ Starten; drag tiles with a thumb, fast
+  and slow, onto cells near the edges. *Expect:* the cell under the tile lights up, the drop lands
+  there, a drop off the chart puts the tile back; tap-then-cell works too.
+- [ ] **TalkBack on the table.** Endungstabelle and Die Tabelle with TalkBack. *Expect:* cells read
+  as „Dativ, masculine: dem“, no symbol names; the tray tiles read „der, 3 left“.
+- [ ] **iOS unchanged.** On the iPhone: the Endungstabelle (tap a cell, switch der/ein/…), the
+  Werkstatt (Durchblättern, Bau das Wort), Die Tabelle with a drag. *Expect:* as before.

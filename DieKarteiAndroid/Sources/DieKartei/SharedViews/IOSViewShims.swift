@@ -206,6 +206,8 @@ struct Grid: View {
     @State var natural: [String: CGFloat] = [:]
     @State var offered: [String: CGFloat] = [:]
     @State var available: CGFloat = 0
+    /// Where the measuring copies sit on screen (`onGlobalFrameChange`).
+    @State var measuringOrigin: CGPoint?
 
     init<Content: View>(alignment: Alignment = .center, horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil, @ViewBuilder content: () -> Content) {
         self.alignment = alignment
@@ -264,6 +266,7 @@ struct Grid: View {
             if abs(width - available) > 0.5 { available = width }
         }
         .background(alignment: .topLeading) { measuring }
+        .environment(\.gridMeasuringOrigin, measuringOrigin)
     }
 
     func rowView(_ row: GridRow, _ r: Int, _ widths: [CGFloat]?) -> some View {
@@ -306,6 +309,45 @@ struct Grid: View {
         .opacity(0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onGeometryChange(for: CGPoint.self, of: { $0.frame(in: .global).origin }) { origin in
+            if measuringOrigin != origin { measuringOrigin = origin }
+        }
+    }
+}
+
+/// Where the Grid's invisible measuring copies (above) sit on screen: the grid's top-left. A cell
+/// that reports its frame there is a copy. (A flag in the environment can't tell them apart: the
+/// copies are the same view values as the drawn cells, and SkipFuseUI keeps one state per value.)
+struct GridMeasuringOriginKey: EnvironmentKey {
+    static let defaultValue: CGPoint? = nil
+}
+
+extension EnvironmentValues {
+    var gridMeasuringOrigin: CGPoint? {
+        get { self[GridMeasuringOriginKey.self] }
+        set { self[GridMeasuringOriginKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// `onGeometryChange(for: CGRect.self) { $0.frame(in: .global) }` for a Grid cell: the frame of
+    /// the drawn cell only, never of the Grid's measuring copies (Die Tabelle's drop targets). A
+    /// cell in the grid's first column would be skipped too; Die Tabelle's are the row labels.
+    func onGlobalFrameChange(_ action: @escaping (CGRect) -> Void) -> some View {
+        modifier(GlobalFrameReporter(action: action))
+    }
+}
+
+struct GlobalFrameReporter: ViewModifier {
+    let action: (CGRect) -> Void
+    @Environment(\.gridMeasuringOrigin) var copiesAt
+
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }) { frame in
+            // By x alone: while a cover slides in, the copies' reports run ahead of the origin's.
+            if let copiesAt, abs(frame.minX - copiesAt.x) < 0.5 { return }
+            action(frame)
+        }
     }
 }
 

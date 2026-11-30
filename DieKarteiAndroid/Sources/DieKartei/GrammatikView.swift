@@ -15,6 +15,8 @@ struct GrammatikView: View {
     @State var lessonUnit: KasusUnit?
     /// The exercise the lesson's Üben asked for, launched once the sheet has gone.
     @State var pendingConcept: GrammarDrillSession?
+    /// Die 18 Regeln, a sheet as in iOS's Artikel room.
+    @State var showArticleRules = false
 
     var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
 
@@ -29,6 +31,8 @@ struct GrammatikView: View {
                     GrammarLaunchRow(title: "Der · Die · Das", subtitle: "Every noun's gender · Goethe \(level.rawValue)")
                 }
                 .buttonStyle(.plain)
+                tabelleRow
+                articleRulesRow
                 NavigationLink("Präpositionen") { PraepositionenHubView() }
             }
             Section("Verben") {
@@ -40,7 +44,36 @@ struct GrammatikView: View {
         .sheet(item: $lessonUnit, onDismiss: launchPendingConcept) { unit in
             lessonSheet(unit)
         }
+        .sheet(isPresented: $showArticleRules) { ArticleRulesSheet() }
         .grammarLaunchCover($launch)
+    }
+
+    /// iOS's Artikel room rows (`GrammarBereichView.drillRow` and `sheetRow`): Die Tabelle pushes
+    /// its setup screen (iOS's own, linked), which starts the round through `ActivityRouter`.
+    var tabelleRow: some View {
+        let kind = KasusDrillKind.tabelle
+        return NavigationLink {
+            TabelleSetupView(kind: kind)
+        } label: {
+            GrammarTaskRow(icon: .art(kind.meta.art),
+                           title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                           subtitle: "\(kind.meta.blurb) · about \(kind.meta.minutes) min",
+                           done: rounds.progress.drillDone(kind.step, topicKey: KasusUnit.alleFaelle.rawValue),
+                           tail: .play)
+        }
+    }
+
+    var articleRulesRow: some View {
+        Button {
+            showArticleRules = true
+        } label: {
+            GrammarShelfRow(title: "Die 18 Regeln · The gender patterns",
+                            subtitle: "How far each ending can be trusted") {
+                GrammarRowChip(symbol: "list.bullet.rectangle")
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

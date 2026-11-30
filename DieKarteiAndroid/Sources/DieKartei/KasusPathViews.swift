@@ -6,7 +6,7 @@ import SwiftUI
 // two iOS files read SwiftData and launch through iOS's router and tutor, so these are Android's
 // screens; everything in them is shared: the rows (GrammarLauncherRow.swift), Verstehen
 // (KasusVerstehenSection), the lesson (KasusLessonView), the drills (iOS's drill shell through
-// `GrammarLaunch.kasusDrill`), and the progress and path rules (`KasusProgress`, `KasusPath`)
+// `GrammarLaunch.grammarDrill`), and the progress and path rules (`KasusProgress`, `KasusPath`)
 // over the rounds in `KasusRounds`.
 //
 // Not here yet (task 5.2's later steps): the stories (Lesen → Markieren → Endungen), the tutor-
@@ -50,7 +50,7 @@ extension GrammatikView {
     func launchPendingConcept() {
         guard let session = pendingConcept else { return }
         pendingConcept = nil
-        launch = .kasusDrill(session)
+        launch = .grammarDrill(session)
     }
 
     // MARK: Weiter · Up next
@@ -60,7 +60,7 @@ extension GrammatikView {
         return Section {
             Button {
                 if let session = hero.drillSession {
-                    launch = .kasusDrill(session)
+                    launch = .grammarDrill(session)
                 } else {
                     lessonUnit = hero.unit
                 }
@@ -359,10 +359,10 @@ struct KasusUnitView: View {
             extra: GrammarTopic.kasus(unit).exercises().filter { $0.meta.placement == .verstehen && KasusConceptExercise(step: $0.step) == nil },
             onLesson: { showLesson = true },
             onExercise: { exercise in
-                launch = .kasusDrill(GrammarDrillSession(kind: exercise.kind, topic: .kasus(unit)))
+                launch = .grammarDrill(GrammarDrillSession(kind: exercise.kind, topic: .kasus(unit)))
             },
             onDrill: { kind in
-                launch = .kasusDrill(GrammarDrillSession(kind: kind, topic: .kasus(unit)))
+                launch = .grammarDrill(GrammarDrillSession(kind: kind, topic: .kasus(unit)))
             }
         )
     }
@@ -370,7 +370,7 @@ struct KasusUnitView: View {
     func launchPendingConcept() {
         guard let session = pendingConcept else { return }
         pendingConcept = nil
-        launch = .kasusDrill(session)
+        launch = .grammarDrill(session)
     }
 
     // MARK: Üben
@@ -385,7 +385,7 @@ struct KasusUnitView: View {
         Section {
             ForEach(uebenKinds) { kind in
                 Button {
-                    launch = .kasusDrill(drillSession(kind))
+                    launch = .grammarDrill(drillSession(kind))
                 } label: {
                     GrammarTaskRow(icon: .art(kind.meta.art),
                                    title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
