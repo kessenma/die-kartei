@@ -8,14 +8,17 @@ its own.
 - **Evidence:** screenshots and the short review in `~/ws/kartei-ui-review/` (`UI_REVIEW.md`,
   `shots/NN-*.png`). Shot names are cited per phase below.
 - **Status:** ☐ not started. Phases 1–7 are agent-ready. **Phase 8 needs Kyle's choice first.**
+- **Platforms:** the review was iOS-only. Each phase carries a **Platform** line (iOS only /
+  both / shared file), and Phase A carries the cross-platform fixes over to the Android port.
+  Read "iOS and Android" below before starting.
 
 ### How to work this doc
 
 1. Take **one phase**. Re-read the files before editing; other threads touch this repo.
 2. Make the change, run the verify step, tick the phase's boxes, add a line to the changelog at
    the bottom.
-3. Phases are independent, apart from Phase 0 (do it once per agent) and the order hint on
-   Phase 7 (after 3). Phase 1 is the quickest win.
+3. Phases are independent, apart from Phase 0 (do it once per agent), the order hint on
+   Phase 7 (after 3), and Phase A (after the matching iOS phase reaches `android-port`). Phase 1 is the quickest win.
 4. When a phase changes something a learner will notice, add one bullet to `unreleased` in
    `german-ai-flashcards/Resources/whats_new.json` (rules in CLAUDE.md, "What's New
    maintenance"), then run `python3 scripts/whats_new.py check`.
@@ -34,6 +37,47 @@ its own.
   inside `#if canImport(UIKit)`. Run the Mac build before you push.
 - **Changes to behaviour** go in as settings, off by default. Phases 1–7 are visual and
   accessibility fixes, so they ship on.
+
+### iOS and Android
+
+The Android port (branch `android-port`, worktree `~/ws/die-kartei-android`, Skip Fuse: SwiftUI
+rendered as Jetpack Compose / Material 3) mostly has **its own screens**
+(`DieKarteiAndroid/Sources/DieKartei/`: HomeView, LibraryView, KartenView, GrammatikView,
+SettingsView, ContentView). A few iOS files are **compiled by both apps** through symlinks in
+`DieKarteiAndroid/Sources/DieKartei/SharedViews/` (list: `DieKarteiAndroid/shared_views.txt`). The
+ones this doc touches:
+
+- `Features/Shared/ThemeEnvironment.swift` (Phase 7)
+- `Models/AppTheme.swift` (Phase 7, if tokens change)
+- `Models/Grammar/GrammarPalette.swift` (Phase 4, if a rating palette goes here)
+- `Features/Cards/FlashcardPreviewOptionsView.swift` (Phase 2, Phase 8b)
+
+**Edits to a shared file must still compile under Skip.** No `private` on `@State`/`@Environment`
+and no private view types, `#Preview` under `#if !os(Android)`, no `Grid`, no
+`AccessibilityTraits` array literals (`[.isButton, .isSelected]` crashes Android; use
+`.isButton.union(.isSelected)`). The full list is in the swift-android-skip skill. Main doesn't run
+the Android build, so a shared-file phase notes "Android: check on merge". The next agent to merge
+main into `android-port` runs `scripts/check_android.sh` and an emulator pass.
+
+**The rules that hold on both platforms:** WCAG contrast (4.5:1 text, 3:1 large text/icons),
+gender colours only for gender, a spoken name for every icon-only control, no truncation on short
+labels, the German-heading/English-explanation copy rule, and the Phase 8 product decisions.
+
+**Where the guidelines differ.** Don't port an iOS-specific fix to Android literally:
+
+| | iOS (HIG) | Android (Material 3) |
+|---|---|---|
+| Min tap target | 44×44 pt | 48×48 dp |
+| Tab bar | Die Kartei's custom `NavBar` (pill highlight) | Material `NavigationBar` from Skip's `TabView`, with an active indicator. Leave it to the system |
+| Titles | large title that collapses | top app bar; Skip maps `navigationTitle` |
+| Lists | grouped inset sections (the iOS 27 ~21pt clip is iOS-only) | flat lists with dividers/cards; no grouped clip |
+| Secondary text | `.secondary` / `.tertiary` label colours | `onSurfaceVariant`. The Android shim maps `.tertiary` → `.secondary` |
+| Back | Close/Back button in the nav bar, edge swipe | system back gesture (predictive back). Every screen and study session must handle it |
+| Row actions | swipe actions, context menu | swipe works (Library uses it); long press for menus |
+| Screen-reader label | `.accessibilityLabel` | `.spokenAs("…")` / `Label(_, decorativeSystemImage:)` (a plain `accessibilityLabel` on an image adds a node *next to* the symbol name). Enforced by `scripts/android_a11y_lint.py` |
+| Big text | Dynamic Type, AX sizes | font scale up to 200 % (`adb shell settings put system font_scale 2.0`, back to `1.0`) |
+| Icons | SF Symbols | symbolsets mapped in `docs/android-parity/icon-map.csv` (`android_symbols.py --check`) |
+| Copy | | no iPhone / iCloud / Apple Intelligence (`android_copy_lint.py`) |
 
 ---
 
@@ -92,6 +136,10 @@ its own.
 3. While you're in these files, add labels to any other icon-only `Button` in `Features/Cards/`
    that reads as a symbol name in `ios_sim.py ls`.
 
+**Platform:** both, separate code. The iOS files are iOS-only. NavBar's pale label is
+iOS-only (Android uses Material's NavigationBar). Android's rating buttons in `KartenView.swift`
+need the same spoken names via `.spokenAs`: Phase A.
+
 **Verify:** in a study session, `ios_sim.py ls` shows the new labels. Inactive tab label ≥ 4.5:1 in
 light and dark, in all four themes.
 
@@ -124,6 +172,10 @@ The heaviest are `Settings/CoachNotesView` (10), `Cards/FlashcardPreviewOptionsV
    (e.g. caption vs caption2).
 3. Start with the three measured screens, then sweep the list in file order. Commit per folder so
    review stays readable.
+
+**Platform:** effectively iOS only. Android's shim already renders `.tertiary` as `.secondary`.
+`FlashcardPreviewOptionsView.swift` is a shared file, so swapping its styles is safe to compile
+but changes Android pixels too (to the same thing it already shows). Android: check on merge.
 
 **Verify:** re-measure the three evidence spots. Spot-check five other screens from the list in
 light and dark.
@@ -161,6 +213,11 @@ light and dark.
    ("Stats"), and drop the ⓘ column. If you keep it, reserve its 60pt on every row with a
    disabled/clear placeholder.
 5. Check Grundform (`42-bh-library.png`): rows must still go through `.themedListRow()`.
+
+**Platform:** iOS only. Android's `LibraryView.swift` is its own flat Material list and doesn't
+show user deck rows with stats yet. When it does (parity task), copy this phase's *outcome*
+(steady columns, stats behind long press/swipe), not iOS's grouped-section layout. Better still,
+make the fixed `SavedDeckRow` a shared view if its types are in the core.
 
 **Verify:** shots of Library in light, dark, Grundform, AX-Large, with decks that do and don't
 have results. Swipe actions (Share, Course, Delete) still work.
@@ -201,6 +258,13 @@ row appears.
    `.accessibilityHidden(true)`, or a fixed-height container), so the card stays put.
 4. Check Anki, Leitner and quiz modes, and full screen.
 
+**Platform:** both. Android's `KartenView.ratingColor` paints Again/Hard/Good/Easy red, orange,
+green and blue, so three of the four are gender hues. Put the rating colours in **one shared
+place** (e.g. a `RatingPalette` beside `GenderPalette` in `GrammarPalette.swift`, which both apps
+compile; Android needs an `ld-` colour asset per new `Color(light:dark:)`:
+`scripts/android_colors.py`). iOS uses it here, Android in Phase A. The card-jump fix is iOS
+layout code. Check Android for the same jump in Phase A.
+
 **Verify:** front/back shots at identical card position (diff the card frame from `ls`). All four
 themes. Dark mode.
 
@@ -231,6 +295,10 @@ themes. Dark mode.
    2. Let the delta ("+3×") sit under the value, not beside it.
 3. Grammar rows: German case name on line 1, English gloss as the subtitle line, dots/level on the
    trailing edge.
+
+**Platform:** the level card and stat tiles are iOS-only (Android's Home has neither yet). The
+Grammar row rule (German name on line 1, English gloss as subtitle) is for both. Android's
+`GrammatikView.swift` rows get it in Phase A.
 
 **Verify:** shots at default and AX-Large. iPhone 17e (narrowest phone) if free.
 
@@ -264,6 +332,11 @@ explanations):
 `.principal` toolbar picker ~L62), `Features/Settings/SettingsView.swift` / `SettingsPane.swift`,
 and the section headers in `Features/Home/*Section.swift`, `TodayView.swift` L81/L92.
 
+**Platform:** the language rule is for both apps. Android already titles "Grammatik" where iOS
+says "Grammatik · Grammar", so they already disagree. The title *style* is per platform: large
+titles on iOS, the Material top app bar on Android (leave Skip's default). The Library picker move
+is iOS-only.
+
 **Done when**
 - [ ] Kyle has picked the title language (note it here)
 - [ ] All four tabs use the same title style
@@ -293,6 +366,12 @@ hub did.
 2. Klar keeps grouped style, pixel-identical. Sanft can keep rounded.
 3. Route all section headers through `.themedSectionHeader()` (Settings first).
 
+**Platform:** iOS visuals. `ThemeEnvironment.swift` is a **shared file**, so the change must
+compile under Skip (see "iOS and Android"), and Klar must stay unchanged (the only theme Android
+offers today). Android: check on merge. Android has no grouped clip, so when it gets the other
+themes (parity task 9.x) the square Bauhaus rows come for free if they go through the same
+modifier.
+
 **Verify:** all three screens in all four themes, light and dark. Klar before/after must be
 identical.
 
@@ -317,6 +396,10 @@ screens down (`HomeHubView.forYouList`). The streak shows three times. Options:
 - C: a setting, "Home starts with: Next exercise / Progress", default Progress (today's
   order), per the settings-off-by-default rule.
 
+Both decisions are product choices for **both apps**. Android's Home already leads with "Today"
+(the next exercise first, `v2-home.jpg` in `docs/android-parity/shots/` on `android-port`). That's
+a working example of option A.
+
 **8b. Flashcard setup before every session.** Six choices, Start below the fold on first open
 (`Features/Cards/FlashcardPreviewOptionsView.swift`, `13-card.png`, `14-card-setup2.png`).
 Options:
@@ -324,8 +407,44 @@ Options:
   disclosure. First open of a deck still shows everything.
 - B: a setting, "Skip setup when I've studied this deck before", off by default.
 
+`FlashcardPreviewOptionsView.swift` is shared, so 8b lands on Android too. Store "last choices"
+through `SharedDefaults.store`, not `UserDefaults.standard` (on Android the package's own defaults
+are a file the app never writes; `check_android.sh` enforces this).
+
+---
+
+## Phase A — Android follow-ups (branch `android-port`)
+
+**Objective:** the fixes that apply to both platforms, done in Android's own screens. Do this after
+the matching iOS phase lands on main and main is merged into `android-port`.
+
+**Before starting:** the swift-android-skip skill (emulator, `px.py`, the Pixel rules). Check
+`git status` in `~/ws/die-kartei-android` first: other threads work there (there were uncommitted
+edits to `FaelleView.swift` and `.githooks/pre-push` when this doc was written). Do tap-throughs
+that rate cards on the **emulator**, not Kyle's Pixel (they change his study data).
+
+| Item | After iOS phase | Android file | Change |
+|---|---|---|---|
+| A1 Spoken names | 1 | `KartenView.swift` (+ any icon-only control in study screens) | `.spokenAs("Again")` etc.; `android_a11y_lint.py --strict` passes; `docs/android-parity/tools/device/a11y_dump.py` shows no symbol names |
+| A2 Rating colours | 4 | `KartenView.ratingColor` | use the shared `RatingPalette`; no gender hues next to a gendered word |
+| A3 Card jump | 4 | `KartenView.swift` | reserve the rating row's height; card frame equal front/back (`px.py ui`) |
+| A4 Grammar rows | 5 | `GrammatikView.swift` | German name line 1, English gloss subtitle; no truncation at font scale 2.0 |
+| A5 Headings | 6 | all tab views | Kyle's title-language choice; section headers German · English |
+| A6 Shared files | 2, 7 | — | `scripts/check_android.sh --full`, emulator pass over screens using `FlashcardPreviewOptionsView` and themed rows, light + dark |
+| A7 Back | — | study sessions, sheets | system back mid-session behaves like iOS's Close (pause/confirm, no lost progress) |
+| A8 Tap targets | — | rating buttons, chips | ≥ 48 dp |
+
+**Verify:** emulator shots of each changed screen in light and dark at font scale 1.0 and 2.0,
+logcat free of FATAL, `check_android.sh --full` green. Add the shots to
+`docs/android-parity/shots/` and tick the items in `docs/ANDROID_PARITY_TASKS.md` if one matches.
+
+**Done when**
+- [ ] A1–A8 ticked (or marked "n/a" with the reason)
+- [ ] Contrast ≥ 4.5:1 on the changed screens in both modes
+
 ---
 
 ## Changelog
 
+- 2026-11-30: Added platform notes per phase, the iOS/Android guideline table and Phase A.
 - 2026-11-30: Doc written from the UI review (`~/ws/kartei-ui-review/`). Nothing implemented yet.
