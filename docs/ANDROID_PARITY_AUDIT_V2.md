@@ -297,8 +297,8 @@ data onto the store first; write an Android-only view only where an Apple framew
 ## Still to verify
 
 - The placement services compile for Android unchanged.
-- Spoken Gespräch on the Pixel (today's run was typed); GPU speed on the Pixel (Vulkan on Mali;
-  task 0.5).
+- Spoken Gespräch on the Pixel (today's run was typed). (GPU speed on the Pixel: measured in
+  task 0.5, see `platform-capabilities.md` § GPU: the CPU stays.)
 - Which of the 159 candidate views compile under Skip (the score is static; only a build tells).
 - Whether SkipUI supports the drag-and-drop Die Tabelle needs; whether skip-web works under Fuse.
 - Everything v1 still lists: SceneView's Compose version against SkipUI, 3D frame rate on a

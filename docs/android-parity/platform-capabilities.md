@@ -74,8 +74,34 @@ Vulkan or OpenCL. Getting more from the GPU is a build and measuring question, n
 - Background GPU: there's no `requiredResources = .gpu` equivalent. Work in a foreground
   service runs while the screen is off, and Android stops work that isn't in one.
 
-Spike: Vulkan llama.cpp on the Pixel. Its numbers decide whether the tutor uses the GPU on Android
-at all. (Listed in the audit's "Still to verify".)
+### Measured (task 0.5)
+
+llama.cpp `fa9f928` with the Vulkan backend (`-DGGML_VULKAN=ON`, one more `GGML_BACKEND_DL`
+library next to the CPU variants), Pixel 9a (Tensor G4, Mali-G715, Vulkan 1.4), Gemma 4 E2B
+Q4_K_M (the app's tutor), 4 threads, `llama-bench -p 512 -n 64 -r 2`, on USB power. Scripts:
+`android-parity/tools/gpu/`.
+
+| | Prefill (pp512) | Generation (tg64) |
+| --- | --- | --- |
+| CPU, screen on | 63.5 ± 4.4 tok/s | 13.6 ± 0.8 tok/s |
+| GPU (all layers), screen on | 86.0 ± 0.03 tok/s | 11.8 ± 0.02 tok/s |
+| CPU, screen off | 63.0 ± 6.4 tok/s | 13.0 ± 0.1 tok/s |
+| GPU (all layers), screen off | 86.2 ± 0.1 tok/s | 11.8 ± 0.04 tok/s |
+
+- The GPU reads prompts about 35 % faster and writes about 13 % slower. Its numbers barely move
+  between runs; the CPU's swing by ±5–10 %.
+- Same answer: a greedy 60-token reply to the same chat prompt matched token for token on CPU
+  and GPU.
+- The screen being off makes no difference to either, for a process that's running.
+- Size: `libggml-vulkan.so` is 21.6 MB stripped (6.5 MB gzipped) on top of the APK.
+- Trap: with the Vulkan library loaded but 0 layers on the GPU (`-ngl 0`), generation fell to
+  0.24 tok/s. If it ships, either all layers go to the GPU or the library isn't loaded.
+
+**Call: keep the CPU for now.** Replies are mostly generation, where the GPU is slower, and a chat
+turn's prompt is mostly cached (`TutorEngine` reuses the KV cache), so the faster prefill helps
+little. Revisit for long fresh prompts (a story, a pasted text, a summary over a whole chat),
+where prefill dominates, and if the GPU turns out to use less battery or run cooler over a long
+session (not measured here). Nothing in the manifest either way.
 
 ## How to add these
 

@@ -154,6 +154,8 @@ the features call. Which iOS key maps to what: `caps`.
 - Compare tokens/s and first-token time with the CPU (~11 tok/s, E2B Q4_K_M).
 - **Done when:** the numbers are in `caps` § GPU with a keep-or-drop call. There's no permission to
   add either way.
+- (Done: GPU prefill +35 %, generation −13 %, same output; the call is to keep the CPU and revisit
+  for long fresh prompts. `caps` § GPU, scripts in `android-parity/tools/gpu/`.)
 
 ## Phase 1: bugs (each S)
 
