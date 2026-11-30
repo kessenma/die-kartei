@@ -183,7 +183,9 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    the level card and the goal ring; then badges, celebrations, the streak calendar. M.
    *(6.1: XP, levels and the goal are in the core; Home's level card and Tagesziel ring and
    Settings ▸ Gamification are iOS's view files on Android. XP is read off the study log, so
-   nothing new is stored or synced.)*
+   nothing new is stored or synced. 6.2: badges, celebrations and the streak calendar's rules
+   are in the core too; Your Streak with the day sheet, Fortschritt (level and badges) and the
+   celebration card run on Android. Left: the pyramid, Der Weg, This Week, Monatsbericht.)*
 5. **Stories (Lesen),** which also carry Worum geht's? and read-aloud: StudyStory records and the
    `StoryStudyService` split. L.
 6. **Wortschatz hub** (scope, Karteikasten, paused session): `WortschatzService` off the iOS card

@@ -360,3 +360,15 @@ installs the current build.
 - [ ] **iOS unchanged.** On the iPhone: Home's Fortschritt card (level, ring, pyramid), Settings ▸
   Gamification (all switches, the placement section, Your checks). *Expect:* as before; the
   level's star is no longer read by VoiceOver.
+
+## Badges, celebrations, streak calendar (task 6.2)
+
+- [ ] **A real celebration.** On the phone, close the daily goal or finish a perfect matching
+  round, then open Home (goal) or Fortschritt (badge). *Expect:* the card with falling shapes,
+  gone after about three seconds or on a tap; it doesn't come back.
+- [ ] **TalkBack.** Home ▸ Your Streak and Fortschritt with TalkBack. *Expect:* days read with
+  their date and „N items studied, M min“; badges by name; „Previous“/„Next“ on the pager.
+- [ ] **iOS unchanged.** On the iPhone: Your Streak (all four ranges, the day sheet), Fortschritt
+  (badges, pyramid, Dein Weg) and a celebration. *Expect:* as before; the icons beside them are no
+  longer read by VoiceOver.
+

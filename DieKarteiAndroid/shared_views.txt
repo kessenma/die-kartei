@@ -56,8 +56,10 @@ Features/Grammar/Topics/TabelleSetupView.swift
 Features/Hoeren/HoerenTile.swift
 Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Home/ActivityCategoryTile.swift
+Features/Home/DayDetailSheet.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/LevelCardRows.swift
+Features/Home/StreakCalendarView.swift
 Features/Home/TodayRows.swift
 Features/Library/LibraryRows.swift
 Features/Matching/MatchingGameView.swift
@@ -70,6 +72,7 @@ Features/Onboarding/PlacementQuizStages.swift
 Features/Onboarding/PlacementQuizView.swift
 Features/Paper/ExtractedTextReviewView.swift
 Features/PastTense/SeinHabenGuideView.swift
+Features/Progress/FortschrittSections.swift
 Features/Progress/PlacementAttemptDetailView.swift
 Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
@@ -79,6 +82,7 @@ Features/Settings/GamificationSettingsView.swift
 Features/Settings/LevelSettingsView.swift
 Features/Settings/SettingsPaneLabel.swift
 Features/Settings/WhatsNewView.swift
+Features/Shared/CelebrationOverlay.swift
 Features/Shared/DecorativeLabel.swift
 Features/Shared/EverySecond.swift
 Features/Shared/FilterPill.swift
@@ -105,8 +109,10 @@ Features/Wortschatz/WortschatzInfoSheet.swift
 Features/Wortschatz/WortschatzScopeChips.swift
 Features/Wortschatz/WortschatzService+Colors.swift
 Features/Zeichnen/ZeichnenTile.swift
+Models/Achievement+Tint.swift
 Models/AppTheme.swift
 Models/Grammar/GrammarPalette.swift
 Models/LearnerRank+Tint.swift
 Models/ModelTheme.swift
+Models/PyramidLayer+Tint.swift
 Models/ValidationResult.swift

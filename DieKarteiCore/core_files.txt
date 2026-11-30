@@ -6,6 +6,7 @@ Features/Hoeren/Zahlen/ZahlenConfig.swift
 Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
+Models/Achievement.swift
 Models/AnkiRound.swift
 Models/CEFRLevel+Story.swift
 Models/CardImageTiming.swift
@@ -77,6 +78,7 @@ Models/PhraseCards.swift
 Models/PhraseRotation.swift
 Models/PlacementAttempt.swift
 Models/PlacementResult.swift
+Models/PyramidLayer.swift
 Models/RoomSymbol.swift
 Models/SeededGenerator.swift
 Models/Spiele/GameWord.swift
@@ -94,9 +96,11 @@ Models/Worksheet.swift
 Models/WortschatzPrefs.swift
 Models/WortschatzScope.swift
 Services/A1VocabService.swift
+Services/AchievementService.swift
 Services/AnswerTimeLog.swift
 Services/AppResources.swift
 Services/CardKind.swift
+Services/CelebrationCenter.swift
 Services/ChatTurnNormalizer.swift
 Services/ClassTutorContext+Prompt.swift
 Services/ConversationPrompts.swift
@@ -181,6 +185,7 @@ Services/Spiele/WordSearchGenerator.swift
 Services/StoryReadingTimer.swift
 Services/StoryStarterService.swift
 Services/StoryStudyService+Prompt.swift
+Services/StreakCalendar.swift
 Services/StudyDayCounts.swift
 Services/Sync/Core/FakeSyncServer.swift
 Services/Sync/Core/Records/ChatRecords.swift

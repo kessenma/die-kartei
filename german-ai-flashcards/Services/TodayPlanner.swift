@@ -75,6 +75,8 @@ struct TodayRecommendation: Identifiable {
 /// Foundation-only and shared with Android (DieKarteiCore).
 enum TodayAccent: Equatable {
     case blue, orange, brown, green, indigo, purple, pink, teal
+    /// The Schreiben slice of a day's time (the streak calendar's day sheet).
+    case mint
     /// The Hören room's ochre (`HoerenTile.tint`).
     case hoeren
     /// The Schreiben room's ink blue (`SchreibenTile.tint`).

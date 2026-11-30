@@ -863,6 +863,37 @@ The data files already ship on Android.
 ### 6.2 Badges, celebrations, streak calendar, Fortschritt
 - The 16 badges, celebrations, the month grid with the day sheet, and the Fortschritt screen.
 - The Lernpyramide uses the pyramid images from 0.3.
+- **Notes (part):** The rules are in the core now: the badge catalog and its earned dates
+  (`AchievementService`, `Achievement`), the celebration triggers and their dedupe
+  (`CelebrationCenter`, typed on `GamificationHost` and any `StudyDayCounts` log), and the streak
+  calendar's ranges, shade bands, calendar maths and day-sheet facts (StreakCalendar.swift, with
+  `StudyTimeFormat` moved out of the SwiftData file). `PyramidLayerID` came along (Celebration
+  names it); colours moved to `+Tint` files. As on iOS, nothing new is synced: earned dates and
+  the „fired once“ keys sit in the app's defaults, so no record kind. One Android difference:
+  Data put in Android's defaults came back unreadable, so the earned dates are kept there as a
+  JSON string (iOS unchanged). Shared views: StreakCalendarView.swift (Week/Month/3 Mo/Year, the
+  legend with Items/Time, the range summary), DayDetailSheet.swift, FortschrittSections.swift
+  (level and badge grid) and CelebrationOverlay.swift (the card). Each app has its own owner
+  (`StreakCalendarSection`, `FortschrittView`, `CelebrationOverlayHost`) and its own day-sheet
+  loader. Android: Home ▸ For You has Your Streak, the level card opens Fortschritt, the card
+  shows over every tab, and Settings ▸ Gamification has the Celebrations and Badges switches.
+  Android-only bits: week rows instead of a `LazyVGrid` (SkipUI draws nothing for one inside a
+  List row), plain falling shapes for the confetti (no animated Canvas), a wider Items/Time
+  picker, an opaque ground under the card. iOS: the decorative icons are hidden from VoiceOver
+  and the pager's chevrons read „Previous“/„Next“.
+  Left: the Lernpyramide, its teaser and „Der Weg“ (Gespräche, Dein Weg, the coach's verdicts),
+  This Week and Monatsbericht; the day sheet on Android lists the day's totals per activity, not
+  each round with its time (iOS reads its round records); the Year grid starts at the oldest
+  week (SkipUI's ScrollViewReader doesn't scroll a plain ScrollView); stories and the pyramid
+  aren't on Android, so their three badges wait. To decide: iOS counts every card of the Goethe
+  box once it exists, so „Wortsammler“, „Wortschmied“ and „Lexikon“ come with the first
+  Wortschatz session; Android copies that (the Pixel has them). Counting rated words instead
+  would be a change on both apps.
+  Checked on the emulator: badges seed quietly on first look, a badge earned later shows its
+  card with confetti once, a level-up card after lowering the stored level, Badges off hides the
+  grid and survives a restart, the day sheet, all four ranges, TalkBack reads no symbol names.
+  On the Pixel (look only): Home in dark mode, Fortschritt with his badges, a badge's date, the
+  day sheet, the pane. Screens: `shared-views/emu62-*.png`, `px62-*.png`.
 
 ### 6.3 Reminders
 - On 0.4's module: a WorkManager schedule (no exact alarms, see `caps`).

@@ -69,6 +69,31 @@ import Testing
         #expect(ExperienceService.todaySeconds([day]) == ExperienceService.todaySeconds([record]))
     }
 
+    /// The streak calendar and its day sheet read iOS's row and Android's record the same way.
+    @Test func bothAppsDrawTheSameCalendar() throws {
+        let context = ModelContext(ModelContainer.inMemory([StudyDay.self]))
+        let dayStart = Calendar.current.startOfDay(for: Date())
+        var record = StudyDayRecord(dayStart: dayStart)
+        for (activity, seconds) in Self.activities {
+            StudyLogService.record(activity, seconds: seconds, in: context)
+            record.add(StudyDayTally.increments(for: activity, seconds: seconds), at: Date())
+        }
+        let day = try #require(try context.fetch(FetchDescriptor<StudyDay>()).first)
+        let ios = StreakLog([day]), android = StreakLog([record])
+        // The calendar's old sum on iOS: cards, grammar, chats, story questions and minutes,
+        // Schreibblatt words, Hören items.
+        let items = day.cardsReviewed + day.grammarExercises + day.conversations + day.storyQuestions
+            + day.storyMinutes + day.sheetWordsWritten + day.hoerenItems
+        #expect(ios.items[dayStart] == items)
+        #expect(ios.items == android.items && ios.seconds == android.seconds && ios.streak == android.streak)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: dayStart)!
+        let summary = ios.timeSummary(from: dayStart, to: tomorrow)
+        let old = StudyLogService.timeSummary([day], from: dayStart, to: tomorrow)
+        #expect(summary.totalSeconds == old.totalSeconds && summary.activeDays == old.activeDays)
+        #expect(DayDetailFacts.timeSlices(day) == DayDetailFacts.timeSlices(record))
+        #expect(DayDetailFacts.totals(day) == DayDetailFacts.totals(record))
+    }
+
     /// Android files a read lesson under the same id and step iOS checks (`drillDone(.lesson)`).
     @Test func lessonRoundsUseTheIOSIds() {
         for key in ["akkusativ", "dativ", "reflexiv"] {

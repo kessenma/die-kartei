@@ -1,0 +1,19 @@
+//
+//  StreakCalendarSection.swift
+//  german-ai-flashcards
+//
+//  iOS's streak calendar section for the Home hub: reads the `StudyDay` log and hands it to the
+//  shared section (StreakCalendarView.swift). The Android app has its own section of this name,
+//  over its study log.
+//
+
+import SwiftUI
+import SwiftData
+
+struct StreakCalendarSection: View {
+    @Query(sort: \StudyDay.dayStart) private var studyDays: [StudyDay]
+
+    var body: some View {
+        StreakCalendarSectionBody(log: StreakLog(studyDays))
+    }
+}

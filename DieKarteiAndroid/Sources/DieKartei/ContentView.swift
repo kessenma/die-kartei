@@ -89,6 +89,8 @@ struct ContentView: View {
                 .badge(settingsBadge)
         }
         .preferredColorScheme(colorScheme)
+        // As iOS's shell: the celebration card over every tab (CelebrationOverlayHost.swift).
+        .overlay { CelebrationOverlayHost() }
         // As iOS's shell: one router for the screens that launch through it, its drill over everything.
         .environment(router)
         .grammarLaunchCover(Binding(get: { router.active }, set: { router.active = $0 }))

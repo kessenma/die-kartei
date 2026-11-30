@@ -20,6 +20,7 @@ extension TodayAccent {
         case .purple:    .purple
         case .pink:      .pink
         case .teal:      .teal
+        case .mint:      .mint
         case .hoeren:    HoerenTile.tint
         case .schreiben: SchreibenTile.tint
         }
