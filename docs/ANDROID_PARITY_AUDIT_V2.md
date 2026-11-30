@@ -258,6 +258,38 @@ screen converted once is fixed on both apps.
 - Symlink `FilterPill`, `HangmanKeyboardView` and `ArticleRulesSheet` into the Android module.
 - Swap Android's own versions for them: the Galgenmännchen keys, the Library chat filters, and
   der/die/das's rules sheet.
+
+**Result of the test (task 2.1): it works.** The three iOS files are linked into
+`DieKarteiAndroid/Sources/DieKartei/SharedViews/` and are the only versions now: Android's own
+`FilterPill` and key grid are gone, and der/die/das gained iOS's rules sheet (the ? button).
+They render and behave as on iOS: the keys (hit filled, misses faded, 3 × 10) and the filter pills
+(on, ✕, filtering) on the emulator; the rules sheet on the emulator and the Pixel 9a (dark mode).
+The Pixel has one saved chat, so it shows no filter strip, and a Galgenmännchen game there would
+log study time on Kyle's data: both are in `manual-tests.md`.
+
+"Score 0" was optimistic: the static pass counts missing *types*, not environment keys, view
+modifiers, or what Skip can't compile. What it took, and what each later file will hit too:
+
+| Blocker | Fix | Where |
+|---|---|---|
+| iOS files have no `import DieKarteiCore` | the module imports it implicitly: `-testable-import-module DieKarteiCore` | `Package.swift` |
+| `@Environment(\.appTheme)`, `.themedListRow()`, `.themedListScreen()` | Klar-only stand-ins until 2.2 links the real theme | `SharedViews/IOSViewShims.swift` |
+| `GermanArticle.color` (iOS `GrammarPalette`) | stand-in over `AndroidPalette` | same |
+| `.accessibilityLabel(String)`: SkipFuseUI's overload lacks `isEnabled`'s default | an overload in the shim | same |
+| `.tertiary` is unavailable in SkipFuseUI | shim falls back to `.secondary` | same |
+| `@Environment … private var`: Skip can't bridge private view state | drop `private` (iOS: no change) | the iOS files |
+| `#Preview`: no macro on Android | `#if !os(Android)` around it | the iOS file |
+| `accessibilityAddTraits([.isButton, .isSelected])` **crashes** Android: SkipFuseUI's `AccessibilityTraits.init()` is `self = []`, which recurses until the stack overflows | `.isButton.union(.isSelected)` (same traits on iOS); the a11y lint now rejects the literal | `FilterPill.swift` |
+| `Label(_, systemImage:)`, and symbols next to text in a button: TalkBack reads the symbol's name | `Label { } icon: { Image(…).accessibilityHidden(true) }`, hidden pill icons | the iOS files |
+
+iOS-visible effects: none, except VoiceOver on a filter pill now reads only its label and
+"selected", without the icon's name (the icons were decoration).
+
+Takeaways for 2.2–2.5: the shim file is the place for API gaps (one fix covers every linked file);
+the edits to iOS files are small and mechanical (`private` on bridged state, `#Preview`), which
+is what 2.5's prune step should apply or report. The theme stand-in goes when 2.2 lands.
+
+Screenshots: `android-parity/shared-views/` (`emu-keys`, `emu-filters`, `emu-rules`, `px-rules`).
 - Build, then check them on the Pixel. Galgenmännchen gets iOS's keyboard (no green, labelled
   keys) for free.
 

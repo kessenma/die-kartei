@@ -179,9 +179,10 @@ struct PhraseEditorView: View {
                             HStack {
                                 Text(scenario.germanTitle).foregroundStyle(Color.primary)
                                 Spacer()
-                                if scenarios.contains(scenario) { Image(systemName: "checkmark") }
+                                if scenarios.contains(scenario) { Image(systemName: "checkmark").accessibilityHidden(true) }
                             }
                         }
+                        .accessibilityAddTraits(scenarios.contains(scenario) ? .isSelected : .isButton)
                     }
                 } header: {
                     Text("Where you might hear it")
@@ -194,9 +195,10 @@ struct PhraseEditorView: View {
                             HStack {
                                 Text(f.germanLabel).foregroundStyle(Color.primary)
                                 Spacer()
-                                if focus.contains(f) { Image(systemName: "checkmark") }
+                                if focus.contains(f) { Image(systemName: "checkmark").accessibilityHidden(true) }
                             }
                         }
+                        .accessibilityAddTraits(focus.contains(f) ? .isSelected : .isButton)
                     }
                 }
                 Section {
@@ -315,6 +317,7 @@ struct PhrasePreviewView: View {
                     } label: {
                         HStack {
                             Image(systemName: unchecked.contains(phrase.id) ? "circle" : "checkmark.circle.fill")
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(revealGerman ? phrase.german : phrase.english).foregroundStyle(Color.primary)
                                 if revealGerman {
@@ -323,6 +326,7 @@ struct PhrasePreviewView: View {
                             }
                         }
                     }
+                    .accessibilityAddTraits(unchecked.contains(phrase.id) ? .isButton : .isSelected)
                 }
             } header: {
                 HStack {

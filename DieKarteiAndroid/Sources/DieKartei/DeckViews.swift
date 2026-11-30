@@ -418,6 +418,7 @@ struct PhraseDeckSheet: View {
                         Button { toggle(phrase.id) } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: selected.contains(phrase.id) ? "checkmark.circle.fill" : "circle")
+                                    .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(phrase.german).foregroundStyle(Color.primary)
                                     if !phrase.english.isEmpty {
@@ -428,6 +429,8 @@ struct PhraseDeckSheet: View {
                             }
                         }
                         .buttonStyle(.borderless)
+                        // The tick is hidden from TalkBack; the state is said as "selected".
+                        .accessibilityAddTraits(selected.contains(phrase.id) ? .isSelected : .isButton)
                     }
                 } header: {
                     HStack {

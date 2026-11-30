@@ -88,6 +88,7 @@ struct ArtikelView: View {
     @State var index = 0
     @State var right = 0
     @State var picked: String?
+    @State var showRules = false
     @Environment(\.colorScheme) var scheme
 
     var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
@@ -117,6 +118,15 @@ struct ArtikelView: View {
         }
         .padding()
         .navigationTitle("der, die, das")
+        .toolbar {
+            // As iOS's game: the rules sheet one tap away (iOS's ArticleRulesSheet, linked).
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showRules = true } label: {
+                    Image(systemName: "questionmark.circle").spokenAs("Der, die or das?")
+                }
+            }
+        }
+        .sheet(isPresented: $showRules) { ArticleRulesSheet() }
         .onAppear { if round.isEmpty { newRound() } }
     }
 

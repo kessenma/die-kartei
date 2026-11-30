@@ -21,18 +21,24 @@ struct FilterPill: View {
     var showsClearGlyph: Bool = true
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    // Not private: this file is also built into the Android app, and Skip can\'t bridge private view state.
+
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {
+                // The icons are decoration: the label says what the pill is and `.isSelected` says
+                // it's on. (Android's screen reader would otherwise read the symbols' file names.)
                 if let systemImage {
                     Image(systemName: systemImage)
+                        .accessibilityHidden(true)
                 }
                 Text(label)
                 if isOn && showsClearGlyph {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold))
+                        .accessibilityHidden(true)
                 }
             }
             .font(.caption.weight(.semibold))
@@ -42,6 +48,9 @@ struct FilterPill: View {
             .background(isOn ? tint : tint.opacity(0.12), in: appTheme.pillShape)
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        // `union`, not an `[.isButton, .isSelected]` literal: on Android, SkipFuseUI's
+        // AccessibilityTraits builds a literal through an `init()` that is itself `[]`, which
+        // recurses until the stack overflows. Same traits on iOS.
+        .accessibilityAddTraits(isOn ? .isButton.union(.isSelected) : .isButton)
     }
 }

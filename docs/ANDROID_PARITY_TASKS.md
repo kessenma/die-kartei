@@ -60,7 +60,7 @@ their own sub-steps; take one sub-step per session.
 | 1.4 | The voice reports when it really finishes | S | – | 4c5a30f |
 | 1.5 | Accessibility pass on every Android screen | S | 0.2 | 1ee4e56 |
 | 1.6 | Small mismatches: Coach thresholds, Galgenmännchen colours, Library level rows | S | – | 1ee4e56 |
-| 2.1 | Shared-screens test: three iOS view files on Android | S | 0.1 | |
+| 2.1 | Shared-screens test: three iOS view files on Android | S | 0.1 | COMMIT |
 | 2.2 | Shared theme tokens (`AppTheme`, `ThemedBackground`) | M | 2.1 | |
 | 2.3 | Tutor status behind a protocol (`MLXModelManager`, `MLXGenerationService`) | M | 2.1 | |
 | 2.4 | `SpeechPlayer` in the core | M | 1.4 | |
@@ -236,6 +236,9 @@ Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't wo
 - **Done when:** the three render on the Pixel and behave as on iOS, and iOS still builds
   unchanged. Write the result, with screenshots, into the audit section.
 - Candidates: `v2/shared-views-ranked.md` (score 0).
+- **Notes (done):** it works; what it took (implicit core import, a shim file for theme and API
+  gaps, small iOS-file edits, a SkipFuseUI crash on `AccessibilityTraits` literals) is in the
+  audit's "Result of the test". Linked files live in `Sources/DieKartei/SharedViews/`.
 
 ### 2.2 Shared theme tokens
 - Move `AppTheme` and `ThemedBackground` (used by 55 view files) into files both apps compile.

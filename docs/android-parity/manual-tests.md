@@ -78,3 +78,15 @@ installs the current build.
   name, "Solid / Getting there / Needs work" in green / yellow / orange, a bar, and the latest
   sample, as on iOS. (No test phone had grammar data yet.)
 
+## iOS views on Android (2.1)
+
+- [ ] **Galgenmännchen keys on the Pixel.** Home ▸ Spiele ▸ Galgenmännchen, guess a few letters.
+  *Expect:* three rows of ten, a right letter fills with the accent, a wrong one fades, both stop
+  responding; TalkBack reads the letter. (Checked on the emulator; not played on the Pixel so its
+  study log stays clean.)
+- [ ] **Library filters with several chats.** With two or more saved conversations of different
+  types: Library ▸ Filter. *Expect:* pills with icons; a tapped one fills, shows ✕ and narrows the
+  list; tapping it again clears. (The Pixel has one chat, so no strip; checked on the emulator.)
+- [ ] **iOS unchanged.** On the iPhone: the Galgenmännchen keyboard, the conversation library's
+  filter pills, and der/die/das's rules sheet (the ? in the game) look and work as before.
+

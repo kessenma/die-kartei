@@ -74,7 +74,10 @@ struct LibraryView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(ConversationListFilter.presentModes(history.chats)) { mode in
-                        FilterPill(label: mode.libraryLabel, isOn: filter.mode == mode) {
+                        // iOS's own FilterPill (SharedViews/, linked), as its ConversationListFilterBar
+                        // calls it; Klar's tint is the accent.
+                        FilterPill(label: mode.libraryLabel, systemImage: mode.systemImage,
+                                   tint: Color.accentColor, isOn: filter.mode == mode) {
                             filter = filter.toggling(mode: mode)
                         }
                     }
@@ -85,7 +88,7 @@ struct LibraryView: View {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
                         ForEach(companies, id: \.self) { company in
-                            FilterPill(label: company,
+                            FilterPill(label: company, systemImage: "building.2", tint: Color.accentColor,
                                        isOn: filter.company.map { ConversationListFilter.sameCompany($0, company) } ?? false) {
                                 filter = filter.toggling(company: company)
                             }
@@ -142,25 +145,4 @@ struct ChatRow: View {
     }
 }
 
-/// A filter pill: a selected one carries an ✕ and clears on the next tap (iOS `FilterPill`).
-struct FilterPill: View {
-    let label: String
-    let isOn: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Text(label)
-                if isOn { Image(systemName: "xmark").font(.caption2) }
-            }
-            .font(.subheadline)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .foregroundStyle(isOn ? Color.white : Color.primary)
-            .background(Capsule().fill(isOn ? Color.blue : Color.gray.opacity(0.15)))
-        }
-        .buttonStyle(.borderless)
-    }
-}
 

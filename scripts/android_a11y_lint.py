@@ -8,11 +8,16 @@ fill"). An `Image(systemName:)` in DieKarteiAndroid/Sources/DieKartei passes whe
   - spoken:               `.spokenAs("…")` in its modifier chain (Palette.swift: hides the symbol
                           and labels a container; a plain `.accessibilityLabel` on a symbol or its
                           Button leaves the asset name readable next to the label), or
-  - inside a labelled control: the nearest enclosing Button / NavigationLink / Toggle / Menu / Link
-    label has a `Text(` or `Label(` in it.
+An icon next to a Text inside a control still fails: SkipUI reads the symbol's name beside the
+text ("bubble.left.and.bubble.right, Freestyle"). Hide it, and say a tick's state with
+`.accessibilityAddTraits(on ? .isSelected : .isButton)` on the control.
 
 A `Label(_, systemImage:)` is reported too: use `Label(_, decorativeSystemImage:)` (Palette.swift),
 or TalkBack reads the symbol's asset name before the title.
+
+So is an `AccessibilityTraits` array literal (`[.isButton, .isSelected]`, `[]`): SkipFuseUI builds
+one through an `init()` that is itself `[]`, which recurses until the app crashes (stack overflow).
+Use `.isButton.union(.isSelected)`.
 
     python3 scripts/android_a11y_lint.py            # report, exit 0 (warning mode)
     python3 scripts/android_a11y_lint.py --strict   # report, exit 1 on any finding
@@ -216,11 +221,11 @@ def lint_file(path: Path):
             label_body = s[brace:match(s, brace)]
             end = control_end(s, start)
             after = s[end:chain_end(s, end)]
-            # A control's own .accessibilityLabel doesn't count: SkipUI keeps the symbol's asset
-            # name readable next to it.
+            # Neither a control's own .accessibilityLabel nor a Text next to the icon counts:
+            # SkipUI keeps the symbol's asset name readable beside them ("bubble.left…, Freestyle").
             _ = after
             if re.search(r"\b(Text|Label)\s*\(", label_body):
-                verdict = None
+                verdict = f"next to a Text in a {kind}: TalkBack reads its name too; .accessibilityHidden(true)"
             else:
                 verdict = f"inside a {kind} with no Text: give the icon .spokenAs(\"…\")"
             break
@@ -241,6 +246,15 @@ def labels_with_symbols(path: Path):
                 yield line
 
 
+def traits_literals(path: Path):
+    """`AccessibilityTraits` array literals, which overflow the stack on Android."""
+    raw = path.read_text()
+    s = blank(raw)
+    for m in re.finditer(r"accessibility(?:Add|Remove)Traits\s*\(([^()]*)\)", s):
+        if "[" in m.group(1):
+            yield s.count("\n", 0, m.start()) + 1
+
+
 def main() -> int:
     strict = "--strict" in sys.argv
     findings = []
@@ -249,10 +263,12 @@ def main() -> int:
             findings.append(f"{path.relative_to(ROOT)}:{line}: Image(systemName: {name}): {why}")
         for line in labels_with_symbols(path):
             findings.append(f"{path.relative_to(ROOT)}:{line}: Label(_, systemImage:): use decorativeSystemImage:")
+        for line in traits_literals(path):
+            findings.append(f"{path.relative_to(ROOT)}:{line}: AccessibilityTraits literal crashes Android: use .union")
     for f in findings:
         print(("error: " if strict else "warning: ") + f)
     if findings:
-        print(f"{len(findings)} icon(s) without words for TalkBack: add .accessibilityHidden(true) "
+        print(f"{len(findings)} accessibility finding(s): add .accessibilityHidden(true) "
               f"if decorative, else .spokenAs(\"…\") on the icon (Palette.swift)")
     else:
         print("ok: every Android icon is hidden or labelled")

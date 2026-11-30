@@ -108,6 +108,12 @@ let package = Package(
                 .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
             ],
             resources: [.process("Resources")],
+            // iOS view files linked into Sources/DieKartei/SharedViews have no import for the core
+            // (on iOS its types sit in the app target). Every file here gets it implicitly, and
+            // `@testable`, as this module's own files import it (the core's API is internal).
+            swiftSettings: [
+                .unsafeFlags(["-Xfrontend", "-testable-import-module", "-Xfrontend", "DieKarteiCore"]),
+            ],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         ),
     ]
