@@ -1,5 +1,6 @@
 App/MenuTab.swift
 Features/Hoeren/HoerenPlayer.swift
+Features/Hoeren/Zahlen/ZahlenConfig.swift
 Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
@@ -37,6 +38,7 @@ Models/Grammar/Prepositions/Preposition.swift
 Models/Grammar/Prepositions/PrepositionPictureMode.swift
 Models/Grammar/Prepositions/VerbPreposition.swift
 Models/HapticFeedbackMode.swift
+Models/Hoeren/HoerenItem.swift
 Models/Hoeren/HoerenNumberKind.swift
 Models/JobContextBudget.swift
 Models/JobPostingCapture.swift

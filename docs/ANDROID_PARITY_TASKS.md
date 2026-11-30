@@ -502,6 +502,25 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 ### 3.7 Zahlen-Diktat feedback
 - "Nicht ganz", your answer struck through, the big number, the spelling in italics, and
   bilingual buttons, as iOS.
+- **Notes (done):** The drill is now iOS's own `ZahlenDiktatView` (linked), presented full screen as
+  iOS does: one play circle in the Hören ochre (the separate "Anhören" / "Langsam" buttons are gone,
+  and with them the white-on-light-purple button the Pixel showed in dark mode), "Heard once.
+  Replaying is allowed, and counted." and "Replayed 1×", iOS's field and format hint ("Digits only,
+  e.g. …" instead of a wrong answer), "Richtig" / "Nicht ganz" with "You typed …" struck through,
+  the number big and its spelling in italics, the mix-up tip, "Prüfen · Check" / "Weiter · Next" /
+  "Fertig · Finish", and iOS's summary (score, first pass, replays, "Was dich erwischt hat", all
+  items, another round). To share it, `HoerenItem`, `HoerenRoundKind` and `HoerenPlayback` moved out
+  of `HoerenRound.swift` into `HoerenItem.swift` and `ZahlenConfig` into its own file (both in the
+  core, with a core test); saving a round is each side's `ZahlenDiktatView+Platform.swift` (iOS: the
+  `HoerenRound` as before; Android: the day's Hören items and seconds, as iOS credits them). The
+  hub gained iOS's Single pass / Study mode picker, so the slow option is still there (Study mode's
+  "Langsam · Slow" is a switch on Android: SkipFuseUI has no button toggle style). Two layout
+  fixes in the shared file: `.readableWidth(560)` (new shared helper: SkipUI drew a finite
+  `maxWidth` in a ScrollView at its full 560 points, so the column ran off both edges) and a plain
+  text field (Material drew a box inside the card). Left: the rest of iOS's setup (several kinds at
+  once, "In a sentence", the round size: `ZahlenSetupView` needs `MLXModelManager`), and saved
+  rounds and stats (7.6). In dark mode the circle's white icon on the light ochre is iOS's own
+  styling and still fairly light; changed on neither side.
 
 ## Phase 4: onboarding and placement
 

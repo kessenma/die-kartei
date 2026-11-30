@@ -229,3 +229,17 @@ installs the current build.
   and without the résumé. *Expect:* the meter, the saved chat's title, company and round as
   before; the briefcase sheet still offers the saved PDF copy.
 
+## Zahlen-Diktat (3.7)
+
+- [ ] **A round by ear on the Pixel.** Hören ▸ a kind, listen, type a wrong answer, then a right
+  one, replay once. *Expect:* the number plays once on its own; "Nicht ganz" with your answer struck
+  through, the number big and its spelling in italics; the replay counted ("Replayed 1×", ↻1 in the
+  summary); End closes the drill. In dark mode every button is readable.
+- [ ] **Study mode's slow switch.** Study mode, a phone number, switch on Langsam, replay. *Expect:*
+  audibly slower.
+- [ ] **TalkBack in the drill.** *Expect:* the circle reads Play / Stop / Play again, the summary's
+  ticks read Right / Wrong, no symbol names.
+- [ ] **iOS Zahlen-Diktat unchanged.** On the iPhone (and an iPad): a round, wrong and right
+  answers, the summary, Another round, then Hören ▸ Statistik. *Expect:* as before; the round is in
+  the stats and Verlauf; on the iPad the column is still capped in width.
+

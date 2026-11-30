@@ -21,6 +21,7 @@ Features/Grammar/Reference/ReflexivPronounTable.swift
 Features/Grammar/Shared/KasusRichText.swift
 Features/Grammar/Story/KasusCheckSheet.swift
 Features/Hoeren/HoerenTile.swift
+Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Home/ActivityCategoryTile.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/TodayRows.swift
@@ -43,6 +44,7 @@ Features/Shared/LevelChoiceList.swift
 Features/Shared/ModelNudgeBanner.swift
 Features/Shared/Pencil/PencilHelpSheet.swift
 Features/Shared/Pencil/Surface/PencilFit.swift
+Features/Shared/ReadableWidth.swift
 Features/Shared/SettingsHeader.swift
 Features/Shared/ShakeEffect.swift
 Features/Shared/ThemeEnvironment.swift

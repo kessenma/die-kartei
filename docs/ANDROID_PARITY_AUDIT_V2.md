@@ -343,6 +343,12 @@ ten view files that call `SpeechService` are blocked by other types first. Check
 simulator (`ios-hoeren-playing`), the emulator (`emu-hoeren-playing`) and the Pixel (Stopp for
 the ~5 s of a slow phone number, then back; a stop mid-line doesn't move on).
 
+**Zahlen-Diktat (task 3.7).** Android's drill is iOS's `ZahlenDiktatView`, linked; the round's value
+types (`HoerenItem`, `ZahlenConfig`) moved into the core, and saving is a `+Platform` extension per
+side (Android credits the day; saved rounds wait for 7.6). Checked on the emulator in dark mode
+(`zahlen-wrong-dark`, `zahlen-right-dark`, `zahlen-summary`) and on the Pixel, looking only
+(`px-zahlen-drill-dark`).
+
 Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
 (simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode
 (`px-wortschatz-info`); the rules sheet's gender colours in dark mode (`emu-rules-dark`).

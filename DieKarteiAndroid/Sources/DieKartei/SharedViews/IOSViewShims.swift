@@ -445,3 +445,16 @@ struct ContentUnavailableView: View {
     }
 }
 #endif
+
+#if os(Android)
+/// SwiftUI's `.toggleStyle(.button)` (a toggle drawn as a pressed/unpressed button), unavailable in
+/// SkipFuseUI, whose `toggleStyle` ignores every style anyway: the toggle stays a Material switch
+/// with its label (Zahlen-Diktat's "Langsam · Slow").
+struct ButtonToggleStyleShim {
+    static let button = ButtonToggleStyleShim()
+}
+
+extension View {
+    func toggleStyle(_ style: ButtonToggleStyleShim) -> some View { self }
+}
+#endif
