@@ -101,6 +101,8 @@ struct BackgroundCheckView: View {
     /// A String tag, as the other pickers use (a custom enum tag rendered a blank screen).
     @State var holdRaw = BackgroundCheck.Hold.transfer.rawValue
     @State var reminderNote = ""
+    /// The phone size the tutor advice pretends (debug builds), as a String tag.
+    @State var pretendRAM = DeviceCapability.debugRAMGB.map { "\($0) GB" } ?? "Real"
 
     var body: some View {
         List {
@@ -141,6 +143,20 @@ struct BackgroundCheckView: View {
                 Text("Reminders")
             } footer: {
                 Text("Needs Settings ▸ Reminders on with „1 day“. Leaving and opening the app plans from the real last practice again.")
+            }
+            Section {
+                Picker("Pretend this phone has", selection: $pretendRAM) {
+                    ForEach(["Real", "4 GB", "6 GB", "8 GB", "12 GB"], id: \.self) { name in
+                        Text(name).tag(name)
+                    }
+                }
+                .onChange(of: pretendRAM) { _, name in
+                    UserDefaults.standard.set(Int(name.prefix { $0.isNumber }) ?? 0, forKey: DeviceCapability.debugRAMKey)
+                }
+            } header: {
+                Text("Memory")
+            } footer: {
+                Text("For the tutor advice in Model & Downloads and onboarding: a smaller phone shows the \u{201C}May struggle\u{201D} tags and the memory check. Real: \(TutorAdvice.marketedGB(physicalBytes: UInt64(max(0, DeviceFacts.shared.totalMemoryBytes)))) GB.")
             }
         }
         .navigationTitle("Background check")

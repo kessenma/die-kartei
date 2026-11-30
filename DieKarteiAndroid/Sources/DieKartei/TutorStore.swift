@@ -23,6 +23,12 @@ final class TutorStore {
             unload()
         }
     }
+    /// Set when the learner reads the memory check for a tutor over this phone's RAM tier and
+    /// picks “Use It Anyway” (iOS's `MemorySaver.allowsOversizedModels`, same key). Until then
+    /// `ensureLoaded` won't load such a tutor.
+    var allowsOversizedModels: Bool = UserDefaults.standard.bool(forKey: "allowsOversizedModels") {
+        didSet { UserDefaults.standard.set(allowsOversizedModels, forKey: "allowsOversizedModels") }
+    }
     private(set) var state: LoadState = .idle
     /// From the last answer: shown under it, and on the model screen.
     private(set) var lastStats: TutorEngine.Stats?
@@ -168,6 +174,14 @@ final class TutorStore {
             return false
         }
         if engine != nil, loadedID == model.rawValue { return true }
+        // iOS's load gate: a tutor over the phone's RAM tier loads only after the memory check's
+        // “Use It Anyway”. Every screen that starts the tutor comes through here.
+        let advice = DeviceCapability.tutorAdvice
+        if advice.refusesLoad(model, optedIn: allowsOversizedModels) {
+            state = .failed("\(model.displayName) is made for phones with \(model.minimumRAMGB) GB of memory and this one "
+                            + "has \(advice.ramGB) GB. Choose it under Settings ▸ Model & Downloads to run it anyway.")
+            return false
+        }
         unload()
         state = .loading
         memoryLoadStart = Date()
@@ -175,6 +189,8 @@ final class TutorStore {
         let generation = loadGeneration
         defer { if generation == loadGeneration { memoryLoadStart = nil } }
         let path = Self.url(for: release).path
+        let facts = DeviceFacts.shared
+        logger.info("tutor load: \(model.rawValue), phone \(advice.ramGB) GB, free now \(facts.availableMemoryBytes / 1_048_576) MB, low memory \(facts.isLowOnMemory)")
         do {
             let loaded = try await Task.detached(priority: .userInitiated) {
                 try TutorEngine.load(path: path)
@@ -225,7 +241,7 @@ final class TutorStore {
     private func generate(_ messages: [(role: String, content: String)], slot: TutorSlot, maxTokens: Int,
                           temperature: Float, onText: (@MainActor (String) -> Void)?) async throws -> String {
         #if canImport(CLlama)
-        guard await ensureLoaded(), let engine else { throw TutorUnavailable() }
+        guard await ensureLoaded(), let engine else { throw TutorUnavailable(reason: loadFailure) }
         var callback: (@Sendable (String) -> Void)? = nil
         if let onText {
             callback = { @Sendable (text: String) in
@@ -292,7 +308,9 @@ extension TutorStore: TutorGenerating {
 }
 
 struct TutorUnavailable: LocalizedError {
-    var errorDescription: String? { "No tutor model is loaded. Pick one in Settings ▸ Model & Downloads." }
+    /// Why the load failed (the memory check's refusal, a broken file), when there's a reason.
+    var reason: String? = nil
+    var errorDescription: String? { reason ?? "No tutor model is loaded. Pick one in Settings ▸ Model & Downloads." }
 }
 
 #if !canImport(CLlama)

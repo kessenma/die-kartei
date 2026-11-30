@@ -80,6 +80,7 @@ Features/Schreiben/SchreibenTile.swift
 Features/Settings/FeedbackSection.swift
 Features/Settings/GamificationSettingsView.swift
 Features/Settings/LevelSettingsView.swift
+Features/Settings/MemoryCheckSheet.swift
 Features/Settings/ReminderSettingsView.swift
 Features/Settings/SettingsPaneLabel.swift
 Features/Settings/WhatsNewView.swift

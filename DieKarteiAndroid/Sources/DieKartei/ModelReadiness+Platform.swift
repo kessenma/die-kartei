@@ -5,22 +5,16 @@ import Foundation
 // of this name (Apple Intelligence, the MLX tutors in the hub cache, the picture model).
 
 extension ModelReadiness {
-    /// The phone's tutors: the best GGUF tutor on the phone, and the best one its RAM holds (the
-    /// rule of iOS's `MLXModel.leadTutor`). No built-in model and no picture model on Android.
+    /// The phone's tutors: the best GGUF tutor on the phone, and the one to suggest for its RAM
+    /// (`TutorAdvice.lead`, shared with iOS). No built-in model and no picture model on Android.
     static var current: ModelReadiness {
         let tutors = TutorStore.shared
         return ModelReadiness(
             appleIntelligence: false,
             tutor: MLXModel.ggufTutors.first(where: tutors.isOnDevice),
-            fittingTutor: MLXModel.ggufTutors.first { $0.minimumRAMGB <= phoneRAMGB },
+            fittingTutor: DeviceCapability.tutorAdvice.lead,
             hasImageModel: false
         )
-    }
-
-    /// Physical RAM in GB, as marketed: the reading lacks the kernel's share, so round up (iOS's
-    /// `DeviceCapability.ramGB`).
-    static var phoneRAMGB: Int {
-        Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded(.up))
     }
 }
 

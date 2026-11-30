@@ -1,11 +1,14 @@
 #if !SKIP_BRIDGE
 import Foundation
 #if SKIP
+import android.app.ActivityManager
+import android.content.Context
 import android.os.Build
 #endif
 
-/// The phone's maker, model and Android version (transpiled Kotlin, `android.os.Build`), for the
-/// device line in a bug report. iOS reads the same facts with `uname` and UIDevice (`DeviceInfo`).
+/// The phone's maker, model, Android version (transpiled Kotlin, `android.os.Build`) and memory
+/// (`ActivityManager.MemoryInfo`), for the device line in a bug report and the tutor advice. iOS
+/// reads the same facts with `uname`, UIDevice and `ProcessInfo` (`DeviceInfo`, `DeviceCapability`).
 public final class DeviceFacts {
     public static let shared = DeviceFacts()
 
@@ -23,6 +26,45 @@ public final class DeviceFacts {
         return "unknown"
         #endif
     }
+
+    /// The phone's RAM in bytes as the kernel reports it (`MemoryInfo.totalMem`): the marketed
+    /// size less the kernel's share (an 8 GB Pixel 9a reads about 7.4 GiB).
+    public var totalMemoryBytes: Int64 {
+        #if SKIP
+        return memoryInfo().totalMem
+        #else
+        return Int64(ProcessInfo.processInfo.physicalMemory)
+        #endif
+    }
+
+    /// Memory the system could hand out right now without swapping (`MemoryInfo.availMem`). A
+    /// live reading that falls as apps allocate: for logs and debug lines, not for advice.
+    public var availableMemoryBytes: Int64 {
+        #if SKIP
+        return memoryInfo().availMem
+        #else
+        return 0
+        #endif
+    }
+
+    /// Whether the system itself considers memory low right now (`MemoryInfo.lowMemory`).
+    public var isLowOnMemory: Bool {
+        #if SKIP
+        return memoryInfo().lowMemory
+        #else
+        return false
+        #endif
+    }
+
+    #if SKIP
+    private func memoryInfo() -> ActivityManager.MemoryInfo {
+        let context = ProcessInfo.processInfo.androidContext
+        let manager = context.getSystemService(Context.ACTIVITY_SERVICE) as! ActivityManager
+        let info = ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        return info
+    }
+    #endif
 
     /// "Android 16".
     public var system: String {

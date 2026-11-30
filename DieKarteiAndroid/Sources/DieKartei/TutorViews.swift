@@ -8,25 +8,38 @@ import SwiftUI
 // MARK: - Settings ▸ Model & Downloads
 
 /// Settings ▸ Model & Downloads (iOS's `ModelSettingsScreen`, headed "Model"): the GGUF tutors to
-/// download, pick and load.
+/// download, pick and load, with iOS's advice for the phone's RAM (`TutorAdvice`, shared): the
+/// strongest tutor that fits is Recommended and listed first, one over the phone's tier says „May
+/// struggle“, and the shared memory check comes up before it downloads or loads.
 struct TutorModelView: View {
     @State var store = TutorStore.shared
+    @State var memoryCheck: MemoryCheckRequest?
+
+    var advice: TutorAdvice { DeviceCapability.tutorAdvice }
 
     var body: some View {
         List {
             SettingsHeader(icon: "cpu", title: "Model")
             Section {
-                ForEach(MLXModel.ggufTutors) { model in
+                HStack {
+                    Label("This phone", decorativeSystemImage: "memorychip")
+                    Spacer()
+                    Text("\(advice.ramGB) GB RAM")
+                        .foregroundStyle(.secondary)
+                }
+            } footer: {
+                Text(phoneFooter)
+            }
+            Section {
+                ForEach(advice.ordered) { model in
                     row(model)
                 }
             } footer: {
-                Text("Models download from Hugging Face once, then run on the phone, offline. Pick the largest one your phone has the memory for.")
+                Text(tutorsFooter)
             }
             Section("Engine") {
-                Button("Load the model") {
-                    Task { _ = await store.ensureLoaded() }
-                }
-                .disabled(store.available == nil || store.state == .loading)
+                Button("Load the model") { requestLoad() }
+                    .disabled(store.available == nil || store.state == .loading)
                 if store.state == .loading {
                     // iOS's loading panel (shared, over `TutorStatus`): the tutor's ring, what's
                     // happening, elapsed time, Cancel.
@@ -48,12 +61,103 @@ struct TutorModelView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                Text(memoryDebugLine)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 #endif
             }
         }
         .themedListScreen()
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.refreshFiles() }
+        .sheet(item: $memoryCheck) { request in
+            MemoryCheckSheet(
+                model: request.model,
+                alternative: advice.lead ?? request.model,
+                onUseAnyway: { go(request) },
+                onUseAlternative: { useInstead($0, after: request) }
+            )
+        }
+    }
+
+    var phoneFooter: String {
+        advice.oversizedCount > 0
+            ? "A tutor marked “May struggle” needs more memory than this phone has. You can still try one; "
+              + "the memory check spells out the trade before anything downloads."
+            : "Every tutor fits this phone's memory."
+    }
+
+    var tutorsFooter: String {
+        let source = "Models download from Hugging Face once, then run on the phone, offline."
+        guard let lead = advice.lead else { return source }
+        return source + " \(lead.rawValue) is the strongest one that fits this phone's memory."
+    }
+
+    #if DEBUG
+    var memoryDebugLine: String {
+        let facts = DeviceFacts.shared
+        let pretend = DeviceCapability.debugRAMGB.map { " · pretending \($0) GB" } ?? ""
+        return String(format: "Memory: %.1f GB free of %.1f GB", Double(facts.availableMemoryBytes) / 1_073_741_824,
+                      Double(facts.totalMemoryBytes) / 1_073_741_824) + (facts.isLowOnMemory ? " · low" : "") + pretend
+    }
+    #endif
+
+    // MARK: Memory check (iOS's `requestLoad`)
+
+    /// Downloads, after the memory check when the tutor is over this phone's tier. Asked before
+    /// every such download, as iOS asks before every such load: it's gigabytes.
+    func requestDownload(_ model: MLXModel) {
+        if advice.needsMemoryCheck(model) {
+            memoryCheck = MemoryCheckRequest(model: model, action: .download)
+        } else {
+            store.download(model)
+        }
+    }
+
+    /// Picks a tutor on the phone; one over the tier asks first unless “Use It Anyway” was chosen.
+    func requestUse(_ model: MLXModel) {
+        if advice.refusesLoad(model, optedIn: store.allowsOversizedModels) {
+            memoryCheck = MemoryCheckRequest(model: model, action: .use)
+        } else {
+            store.selectedID = model.rawValue
+        }
+    }
+
+    func requestLoad() {
+        if let model = store.available, advice.refusesLoad(model, optedIn: store.allowsOversizedModels) {
+            memoryCheck = MemoryCheckRequest(model: model, action: .load)
+        } else {
+            Task { _ = await store.ensureLoaded() }
+        }
+    }
+
+    func go(_ request: MemoryCheckRequest) {
+        switch request.action {
+        case .download: store.download(request.model)
+        case .use: store.selectedID = request.model.rawValue
+        case .load: Task { _ = await store.ensureLoaded() }
+        }
+    }
+
+    /// „Use … Instead“: picks the recommended tutor, downloading it if it isn't on the phone.
+    func useInstead(_ model: MLXModel, after request: MemoryCheckRequest) {
+        store.selectedID = model.rawValue
+        if !store.isOnDevice(model) {
+            store.download(model)
+        } else if request.action == .load {
+            Task { _ = await store.ensureLoaded() }
+        }
+    }
+
+    func tag(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.caption2)
+            .fontWeight(.semibold)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(color.opacity(0.14))
+            .foregroundStyle(color)
+            .clipShape(Capsule())
     }
 
     @ViewBuilder
@@ -70,9 +174,15 @@ struct TutorModelView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(model.displayName)
                         .foregroundStyle(Color.primary)
+                    if model == advice.lead {
+                        HStack { tag("Recommended", color: Color.accentColor) }
+                    } else if advice.needsMemoryCheck(model) {
+                        // Still tappable: the tag says the row is a knowing trade (iOS).
+                        HStack { tag("May struggle", color: Color.orange) }
+                    }
                     Text(detail(model))
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(advice.fits(model) ? Color.secondary : Color.orange)
                 }
                 Spacer()
                 if onPhone && store.selectedID == model.rawValue {
@@ -104,7 +214,7 @@ struct TutorModelView: View {
             } else if onPhone {
                 HStack(spacing: 20) {
                     if store.selectedID != model.rawValue {
-                        Button("Use") { store.selectedID = model.rawValue }
+                        Button("Use") { requestUse(model) }
                     }
                     Button("Delete") { store.delete(model) }
                         .foregroundStyle(Color.red)
@@ -120,7 +230,7 @@ struct TutorModelView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Button(saved > 0 ? "Resume download" : "Download") { store.download(model) }
+                Button(saved > 0 ? "Resume download" : "Download") { requestDownload(model) }
                     .buttonStyle(.borderless)
             }
         }
@@ -140,6 +250,14 @@ struct TutorModelView: View {
         case .failed(let message): message
         }
     }
+}
+
+/// What the memory check was opened for, so „Use It Anyway“ carries it out.
+struct MemoryCheckRequest: Identifiable {
+    enum Action { case download, use, load }
+    let id = UUID()
+    let model: MLXModel
+    let action: Action
 }
 
 // MARK: - Satz prüfen

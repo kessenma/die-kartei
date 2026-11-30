@@ -88,6 +88,7 @@ Models/Spiele/HangmanMotif.swift
 Models/Spiele/SpielKind.swift
 Models/Stammtisch.swift
 Models/StoryGenre.swift
+Models/TutorAdvice.swift
 Models/VocabCard.swift
 Models/WordArt/WordArtKey.swift
 Models/WordArt/WordArtStyle.swift

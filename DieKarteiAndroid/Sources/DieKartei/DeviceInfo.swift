@@ -24,10 +24,33 @@ enum DeviceInfo {
     static var osVersion: String { DeviceFacts.shared.system }
 }
 
-/// iOS's `DeviceCapability.ramGB`: physical memory in GB as marketed (rounded up, since the
-/// kernel's share only ever subtracts). `ModelReadiness+Platform.swift` reads it the same way.
+/// iOS's `DeviceCapability`: the phone's RAM as marketed, and the tutor advice built on it.
 enum DeviceCapability {
+    /// Physical memory in GB as marketed, from `ActivityManager.MemoryInfo.totalMem` rounded up
+    /// (the kernel's share only ever subtracts; `TutorAdvice.marketedGB`). Debug builds can
+    /// pretend to be a smaller phone (Settings ▸ About ▸ Background check), to see the warnings.
     static var ramGB: Int {
-        Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded(.up))
+        #if DEBUG
+        if let pretend = debugRAMGB { return pretend }
+        #endif
+        return TutorAdvice.marketedGB(physicalBytes: UInt64(max(0, DeviceFacts.shared.totalMemoryBytes)))
+    }
+
+    /// The tutor advice for this phone (shared with iOS): which tutor to suggest, which may
+    /// struggle, when to show the memory check. E4B is suggested from
+    /// `TutorAdvice.androidE4BFromRAMGB` (questions.md #7).
+    @MainActor static var tutorAdvice: TutorAdvice {
+        TutorAdvice(ramGB: ramGB, e4bFromRAMGB: TutorAdvice.androidE4BFromRAMGB)
+    }
+
+    /// Debug builds: the RAM size to pretend, or nil for the real one.
+    static let debugRAMKey = "debug.pretendRAMGB"
+    static var debugRAMGB: Int? {
+        #if DEBUG
+        let value = UserDefaults.standard.integer(forKey: debugRAMKey)
+        return value > 0 ? value : nil
+        #else
+        return nil
+        #endif
     }
 }

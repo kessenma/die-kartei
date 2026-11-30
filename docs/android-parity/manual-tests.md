@@ -383,3 +383,15 @@ installs the current build.
   *Expect:* nothing at night; it comes after 9:00.
 - [ ] **iOS unchanged.** On the iPhone: Settings ▸ Reminders (switch, checkpoints, the row's
   summary) and a reminder. *Expect:* as before; the warning's icon is no longer read by VoiceOver.
+
+## RAM check and model advice (task 7.1)
+
+- [ ] **A smaller phone.** On an Android phone with 6 GB or less (or a 4 GB emulator image), open
+  Settings ▸ Model & Downloads. *Expect:* „This phone · 6 GB RAM“, E2B marked Recommended and
+  first, E4B last with „May struggle“; Download on E4B opens Memory Check before anything starts.
+- [ ] **A big tutor anyway.** On that phone, „Use It Anyway“ on E4B, let it download and chat.
+  *Expect:* slow but working; if Android closes the app, decks and progress are still there.
+- [ ] **iOS unchanged.** On the iPhone: Settings ▸ Model & Downloads (lead card, Other sizes,
+  „May struggle“), a tutor over the phone's tier (the Memory Check sheet, Use It Anyway, Use …
+  Instead) and Stories' model picker. *Expect:* as before; the sheet's icons are no longer read by
+  VoiceOver.
