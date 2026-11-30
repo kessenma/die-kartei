@@ -49,3 +49,10 @@ installs the current build.
 - [ ] **Backup size.** Settings ▸ Google ▸ Backup ▸ App data (or Storage ▸ Backup) lists Die
   Kartei at well under 1 MB, not GBs.
 
+
+## The voice's finish (1.4, since `4c5a30f`)
+
+- [ ] **Stopp follows the voice.** On a phone with sound on: Library ▸ a saved conversation ▸
+  Vorlesen under a tutor reply. *Expect:* you hear the whole reply, the button reads Stopp the
+  whole time, and it turns back into Vorlesen right when the voice ends (not before, not seconds
+  after). Tap Vorlesen again, then Stopp halfway: the voice stops at once.

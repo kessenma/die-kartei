@@ -57,7 +57,7 @@ their own sub-steps; take one sub-step per session.
 | 1.1 | Model download survives the screen lock (a user-initiated job) | S–M | 0.4 | |
 | 1.2 | Card fronts don't show the gender | S | – | e0ed7e0 |
 | 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | |
-| 1.4 | The voice reports when it really finishes | S | – | |
+| 1.4 | The voice reports when it really finishes | S | – | 4c5a30f |
 | 1.5 | Accessibility pass on every Android screen | S | 0.2 | |
 | 1.6 | Small mismatches: Coach thresholds, Galgenmännchen colours, Library level rows | S | – | |
 | 2.1 | Shared-screens test: three iOS view files on Android | S | 0.1 | |
