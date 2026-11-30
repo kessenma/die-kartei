@@ -93,7 +93,8 @@ struct LibraryDecksList: View {
         }
         .themedListScreen()
         .onAppear { library.reload() }
-        .sheet(item: $studying) { deck in
+        // Full screen, as iOS's activity cover.
+        .fullScreenCover(item: $studying) { deck in
             NavigationStack { DeckSessionView(deck: deck) }
         }
         .sheet(item: $statsFor) { deck in

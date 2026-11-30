@@ -384,6 +384,13 @@ view files, drawn from facts in the core that each app builds from its own store
 wording ("Last: 12/17 — 70% — 1m 42s") is the same on both (`library-decks`, `library-deck-stats`,
 `library-chats`, `library-phrases`, `px-library-empty` in `android-parity/shared-views/`).
 
+Cards after 3.5: how a session runs (dealing per style, pick then Next, the re-queue, the "N / M"
+counter, Review Missed, Try Again, the paused-session snapshot) is the core's `DeckSession`, and
+iOS's player calls the same rules (`AnkiSessionRules`, `LeitnerRules`). The player itself stays an
+Android view (`CardPlayerView`): iOS's `CardDeckView` is SwiftData, pictures and the tutor all
+through, so its layout is mirrored rather than linked; only the start screen's options are iOS's
+file (`FlashcardPreviewOptionsView`). Shots: `cards-*` in `android-parity/shared-views/`.
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 

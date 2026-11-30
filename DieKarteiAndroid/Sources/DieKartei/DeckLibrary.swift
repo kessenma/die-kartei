@@ -166,7 +166,15 @@ final class DeckLibrary {
         return study.record
     }
 
-    /// A Classic answer stamps the card's last-answer fields only (iOS `noteReview(correct:)`).
+    /// A Leitner answer moves the card's box (iOS `LeitnerService.markCorrect` / `markWrong`).
+    func leitner(_ card: CardRecord, correct: Bool) -> CardRecord {
+        let study = StudyCard(card)
+        if correct { SRSScheduling.leitnerCorrect(study) } else { SRSScheduling.leitnerWrong(study) }
+        save(study.record)
+        return study.record
+    }
+
+    /// A Default-mode answer stamps the card's last-answer fields only (iOS `noteReview(correct:)`).
     func note(_ card: CardRecord, knewIt: Bool) {
         var card = card
         card.noteReview(correct: knewIt, at: Date())

@@ -25,9 +25,8 @@ extension CardDeckView {
     /// Cards finished this SRS session: the set-out count minus what is still ahead in the queue
     /// (a re-queued card counts once, however often it comes back).
     var srsDoneCount: Int {
-        guard ankiDueIndices.indices.contains(ankiDuePosition) else { return sessionDueCount }
-        let pending = Set(ankiDueIndices[ankiDuePosition...]).count
-        return max(0, sessionDueCount - pending)
+        // Shared with Android (`AnkiSessionRules`).
+        AnkiSessionRules.doneCount(order: ankiDueIndices, position: ankiDuePosition, dueCount: sessionDueCount)
     }
 
     @ViewBuilder

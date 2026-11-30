@@ -443,6 +443,30 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - "N / M" counter with elapsed time.
 - Word-type pill.
 - English-first, pause and resume, summary, and a deck start screen.
+- **Notes (done):** One card player for decks and Wortschatz (`CardPlayerView`), laid out as iOS's
+  `CardDeckView`; the session itself is the core's `DeckSession` (new `Models/DeckSession.swift`:
+  dealing per style, pick a rating then Next or auto-advance, the re-queue, the "N / M" counter,
+  Review Missed, Try Again, the pause snapshot), with core tests. iOS's player now calls the same
+  pieces (`AnkiSessionRules.leitnerOrder` / `doneCount` / `firstOccurrences` / `clock`,
+  `LeitnerRules`, which `LeitnerService` forwards to); `DeckSessionProgress` moved into that file.
+  A deck opens full screen on iOS's start screen: topic and "N cards ready", the shared
+  `FlashcardPreviewOptionsView` (Default / Anki / Leitner, front side, examples side, shuffle,
+  auto-advance), due count or Leitner's box chips, Start / Start Review, or the paused session's
+  Continue / Start Fresh. In a session: counter and clock, the card with German or English first
+  (its label, „der · die · das?“ until the flip, the article shown on the back), the word-type
+  pill, the example on the chosen side, Default's ✓ ✗, Anki's tinted buttons with intervals and the
+  hint, Leitner's Wrong / Correct with "→ Box n" and the box badge, ‹ ›, pause with Resume / Start
+  Over, a card-options menu (front side, der / die / das, examples side), and iOS's summary (Anki's
+  breakdown bar, missed words, Review Missed Cards, Try Again, Done). Leitner's session number is
+  the deck's saved results. A paused deck session is kept on the device per deck (SharedDefaults,
+  as iOS keeps it on the deck, unsynced). A finished session saves its result and logs its cards
+  and time once, as iOS does. Settings ▸ Flashcards gained iOS's Style, Auto-advance, Front side
+  and Repeat missed cards (the deck's style picker is now the start screen's, local as on iOS).
+  Wortschatz (Home ▸ Karteikarten) keeps its level picker, now with "N cards ready" and Start
+  Review into the same player in Anki. Left: Wortschatz in Leitner, its paused session and the
+  rest of its hub (5.3); the ruled-paper lines, the 3D flip, pictures, full screen, phrase gaps,
+  the Wortliste link and the write-it sheet; the Goethe badge on cards. The player is an Android
+  view, not iOS's file: `CardDeckView` is built on SwiftData, pictures and the tutor.
 
 ### 3.6 Gespräch polish and Interview
 - Scenario name as the title, and "End & get my report" as a confirm.

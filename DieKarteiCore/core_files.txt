@@ -15,6 +15,7 @@ Models/ConversationConfig.swift
 Models/ConversationListFilter.swift
 Models/ConversationSummary.swift
 Models/DeckKind.swift
+Models/DeckSession.swift
 Models/FlashcardStyle.swift
 Models/Foerderplan.swift
 Models/Grammar/Article/ArticleGame.swift

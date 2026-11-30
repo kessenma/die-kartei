@@ -195,3 +195,18 @@ installs the current build.
   right tap, a miss with its shake, the timer ticking, the summary), the prepositions' rules sheet,
   and re-tapping Home, Grammar, Settings and Library. *Expect:* as before. With VoiceOver, the
   round's ✕ and ? read "Close" and "Rules".
+
+## Cards (3.5)
+
+- [ ] **A deck session on the Pixel.** Library ▸ a deck: the start screen, Start, a few cards in
+  each study mode, pause, ✕, open the deck again. *Expect:* "N cards ready", the mode picker
+  (Default / Anki / Leitner), "You have a paused session" with Continue and Start Fresh after ✕,
+  and Continue lands on the same card with the clock where it was. (Checked on the emulator; on the
+  Pixel only the screens were opened, since a rating changes study data.)
+- [ ] **TalkBack in a session.** *Expect:* ✕, Pause, Card options, ‹ and › read as words; a
+  picked rating reads as selected; the counter and the clock read as text.
+- [ ] **A deck studied on both.** Share a deck from the iPhone after a Leitner session, study it in
+  Leitner on the phone. *Expect:* the same boxes on both; the box due this session matches iOS's
+  (session number = the deck's saved results).
+- [ ] **iOS cards unchanged.** On the iPhone: a deck in Default, Anki and Leitner (start screen,
+  counter, box badge, Review Missed, Try Again, pause and Continue). *Expect:* as before.

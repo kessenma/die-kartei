@@ -118,9 +118,13 @@ final class StudyStore {
                                             sessionCap: WortschatzPrefs.sessionCap())
     }
 
-    func session(for level: GoetheLevel, now: Date = Date()) -> [A1Entry] {
+    /// A session's cards as records: a reviewed word's saved card, a new word's fresh one with
+    /// the iOS id and content.
+    func sessionCards(for level: GoetheLevel, now: Date = Date()) -> (cards: [CardRecord], due: Int, fresh: Int) {
         let plan = plan(for: level, now: now)
-        return plan.due + plan.fresh
+        let due = plan.due.compactMap(card(for:))
+        let fresh = plan.fresh.compactMap(card(for:))
+        return (due + fresh, due.count, fresh.count)
     }
 
     /// The word's card: its record once reviewed, else a fresh one with the iOS id and content.
@@ -128,28 +132,21 @@ final class StudyStore {
         cards[entry.word] ?? WortschatzRecords.card(for: entry.word)
     }
 
-    /// The next intervals each rating would give, for the button captions ("1d", "6d", …).
-    func previews(for entry: A1Entry, level: GoetheLevel, index: Int) -> [AnkiRating: String] {
-        guard let record = card(for: entry) else { return [:] }
-        var out: [AnkiRating: String] = [:]
-        for preview in SRSScheduling.previewIntervals(for: StudyCard(record)) { out[preview.rating] = preview.label }
-        return out
-    }
-
-    func rate(_ entry: A1Entry, level: GoetheLevel, index: Int, rating: AnkiRating) {
-        guard let record = card(for: entry) else { return }
-        let firstRating = cards[entry.word] == nil
+    /// Schedule a Wortschatz card with the shared SM-2 code and save it.
+    func rate(_ record: CardRecord, _ rating: AnkiRating) -> CardRecord {
+        let firstRating = cards[record.germanWord] == nil
         let card = StudyCard(record)
         SRSScheduling.apply(rating: rating, to: card)
-        cards[entry.word] = card.record
+        cards[record.germanWord] = card.record
         do {
             try records?.put(card.record)
         } catch {
-            logger.error("StudyStore: could not save \(entry.word): \(error)")
+            logger.error("StudyStore: could not save \(record.germanWord): \(error)")
         }
         // As iOS: a first rating counts against today's new-word budget. (The review itself is
-        // logged with its session, KartenView's StudyRound.)
+        // logged with its session, CardPlayerView.)
         if firstRating { StudyLog.shared.recordNewWords(1) }
+        return card.record
     }
 
     /// A card a chat reviewed (`ChatReviews`): saved, and kept here if it's a Wortschatz card.

@@ -109,7 +109,7 @@ extension CardDeckView {
                 if localAutoAdvance { leitnerAdvance() }
             } label: {
                 let nextBox = currentIndex < savedCards.count
-                    ? min(savedCards[currentIndex].leitnerBox + 1, LeitnerService.maxBox)
+                    ? LeitnerRules.nextBox(after: savedCards[currentIndex].leitnerBox)
                     : 1
 
                 VStack(spacing: 4) {

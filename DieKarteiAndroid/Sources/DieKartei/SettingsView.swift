@@ -262,12 +262,16 @@ struct VoiceSettingsView: View {
 
 // MARK: - Flashcards
 
-/// Settings ▸ Flashcards: iOS's Wortschatz settings (same keys, `WortschatzPrefs`), and starting a
-/// deck over.
+/// Settings ▸ Flashcards: iOS's card settings and Wortschatz settings (same keys,
+/// `AnkiSessionRules`, `CardStudyPrefs`, `WortschatzPrefs`), and starting a deck over.
 struct FlashcardsSettingsView: View {
     @AppStorage(WortschatzPrefs.newPerDayKey) var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) var sessionCap = WortschatzPrefs.sessionCapDefault
+    @AppStorage(AnkiSessionRules.flashcardStyleKey) var styleRaw = FlashcardStyle.default.rawValue
+    @AppStorage(AnkiSessionRules.autoAdvanceKey) var autoAdvance = false
+    @AppStorage(CardStudyPrefs.germanFirstKey) var germanFirst = true
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
+    @AppStorage(CardStudyPrefs.repeatMissedKey) var repeatMissed = true
     @State var store = StudyStore.shared
     /// Kept apart from the alert's flag: Compose clears the flag before the button's action
     /// runs, so the level has to outlive it.
@@ -277,10 +281,41 @@ struct FlashcardsSettingsView: View {
     var body: some View {
         List {
             SettingsHeader(icon: "rectangle.stack", title: "Flashcards")
+            // iOS's Settings ▸ Cards, the parts Android has.
             Section {
+                Picker("Style", selection: $styleRaw) {
+                    ForEach(FlashcardStyle.allCases, id: \.rawValue) { style in
+                        Text(style.rawValue).tag(style.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                Text((FlashcardStyle(rawValue: styleRaw) ?? .default).description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Auto-advance", isOn: $autoAdvance)
+                Text("Moves to the next card automatically after selecting a rating — no need to tap Next.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Picker("Front side", selection: $germanFirst) {
+                    Text("German").tag(true)
+                    Text("English").tag(false)
+                }
+                .pickerStyle(.segmented)
+                Text("Which side a card shows first. You can still switch it inside any deck.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
                 Toggle("Ask der / die / das first", isOn: $articleQuiz)
-            } footer: {
                 Text("Nouns hide their article on the German side until you flip, so every noun is a small gender check.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Repeat missed cards", isOn: $repeatMissed)
+                Text("A card you mark Didn't know comes back a few cards later in the same session.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section {
                 Picker("New words per day", selection: $newPerDay) {

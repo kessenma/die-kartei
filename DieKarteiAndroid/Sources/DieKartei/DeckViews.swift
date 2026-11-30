@@ -78,187 +78,57 @@ struct DeckImportSheet: View {
 
 // MARK: - Studying
 
-/// One session over a deck, in the card style Settings ▸ Cards picks (Classic by default, as on
-/// iOS): Classic plays every card once, marked known or not; Anki plays the due cards with the
-/// four ratings, a missed card coming back three cards later. Ends with a result on the deck.
+/// One session over a deck (iOS `CardDeckView` in the activity cover): the start screen, then
+/// the cards, in the study style Settings ▸ Flashcards picks (Default unless changed).
 struct DeckSessionView: View {
     let deck: DeckRecord
     @Environment(\.dismiss) var dismiss
-    @Environment(\.colorScheme) var scheme
-    @State var cards: [CardRecord] = []
-    @State var style: FlashcardStyle = .default
-    @State var anki = AnkiRound(order: [])
-    @State var classic = ClassicRound(order: [])
-    @State var flipped = false
-    @State var startedAt = Date()
-    @State var finished: (correct: Int, total: Int)?
-    /// Today's log: a finished session counts its cards; one left early still banks its time.
-    @State var studyRound = StudyRound { .cards($0) }
-    @State var counted: Set<Int> = []
-    @State var started = false
-
-    var current: Int? { style == .anki ? anki.current : classic.current }
-    var sessionSize: Int { style == .anki ? anki.dueCount : classic.order.count }
+    @State var player: CardPlayerDeck?
 
     var body: some View {
-        VStack(spacing: 16) {
-            if let finished {
-                Spacer()
-                Text("\(finished.correct) of \(finished.total) known").font(.title2)
-                Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
-                Spacer()
-            } else if let index = current, cards.indices.contains(index) {
-                Text("Card \(min(counted.count + 1, sessionSize)) of \(sessionSize)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                StudyCardFace(word: cards[index].germanWord, article: cards[index].article,
-                              translation: cards[index].englishTranslation, example: cards[index].exampleSentence,
-                              flipped: flipped)
-                    .id(cards[index].id)
-                    .onTapGesture { flipped.toggle() }
-                if !flipped {
-                    Button("Umdrehen") { flipped = true }.buttonStyle(.borderedProminent)
-                } else if style == .anki {
-                    ankiButtons(cards[index])
-                } else {
-                    HStack(spacing: 40) {
-                        Button { answer(index, knewIt: false) } label: {
-                            Image(systemName: "xmark.circle").font(.largeTitle).foregroundStyle(Color.red).spokenAs("Didn't know")
-                        }
-                        Button { answer(index, knewIt: true) } label: {
-                            Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Color.green).spokenAs("Knew it")
-                        }
-                    }
-                    .buttonStyle(.borderless)
-                }
-            } else if started {
-                Spacer()
-                Text(style == .anki ? "Nothing due in this deck." : "This deck has no cards.")
-                Button("Done") { dismiss() }.buttonStyle(.bordered)
-                Spacer()
-            }
-            Spacer(minLength: 0)
-        }
-        .padding()
-        .navigationTitle(deck.topic)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
-            // The card style, as iOS's player offers it; saved where Settings ▸ Cards keeps it.
-            ToolbarItem(placement: .primaryAction) {
-                Menu(style == .anki ? "Anki" : "Classic") {
-                    Button("Classic") { switchStyle(.default) }
-                    Button("Anki") { switchStyle(.anki) }
-                }
-                .disabled(!counted.isEmpty || finished != nil)
+        Group {
+            if let player {
+                CardPlayerView(deck: player) { dismiss() }
             }
         }
-        .onAppear { if !started { begin() } }
-        .onDisappear { studyRound.finish() }
-    }
-
-    func ankiButtons(_ card: CardRecord) -> some View {
-        var previews: [AnkiRating: String] = [:]
-        for preview in SRSScheduling.previewIntervals(for: StudyCard(card)) { previews[preview.rating] = preview.label }
-        return VStack(spacing: 6) {
-            Text("Only Didn't know counts as a miss. Hard, Good and Easy all mean you knew it.")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            HStack(spacing: 8) {
-                ForEach(AnkiRating.allCases, id: \.rawValue) { rating in
-                    Button { rate(rating) } label: {
-                        VStack(spacing: 2) {
-                            Text(rating.label).font(.caption).lineLimit(1)
-                            Text(previews[rating] ?? "").font(.caption2)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                }
-            }
-        }
-    }
-
-    func begin() {
-        started = true
-        cards = DeckLibrary.shared.cards(of: deck)
-        // Leitner isn't on Android yet: its boxes need the deck's session count; Anki stands in.
-        let chosen = AnkiSessionRules.flashcardStyle()
-        style = chosen == .leitner ? .anki : chosen
-        let shuffle = AnkiSessionRules.shuffle()
-        anki = AnkiRound(order: AnkiSessionRules.dueOrder(cards.map(\.nextReviewDate), now: Date(), shuffle: shuffle))
-        classic = ClassicRound(order: AnkiSessionRules.classicOrder(count: cards.count, shuffle: shuffle))
-        startedAt = Date()
-        studyRound.start()
-    }
-
-    func switchStyle(_ chosen: FlashcardStyle) {
-        SharedDefaults.store.set(chosen.rawValue, forKey: AnkiSessionRules.flashcardStyleKey)
-        begin()
-    }
-
-    func rate(_ rating: AnkiRating) {
-        guard let index = anki.current else { return }
-        cards[index] = DeckLibrary.shared.rate(cards[index], rating)
-        if counted.insert(index).inserted { studyRound.add() }
-        anki.rate(rating, repeatMissed: AnkiSessionRules.repeatMissed())
-        flipped = false
-        if anki.isFinished {
-            let t = anki.tally
-            finish(correct: t.correct, total: t.total, missed: t.missed, ratings: anki.firstRatings)
-        }
-    }
-
-    func answer(_ index: Int, knewIt: Bool) {
-        classic.answer(knewIt: knewIt)
-        if counted.insert(index).inserted { studyRound.add() }
-        flipped = false
-        if classic.isFinished {
-            // As iOS: a Classic session stamps each card's last answer once it ends.
-            for (i, knew) in classic.results where cards.indices.contains(i) {
-                DeckLibrary.shared.note(cards[i], knewIt: knew)
-            }
-            let t = classic.tally
-            finish(correct: t.correct, total: t.total, missed: t.missed, ratings: nil)
-        }
-    }
-
-    func finish(correct: Int, total: Int, missed: [Int], ratings: [Int: AnkiRating]?) {
-        let seconds = max(0, Int(Date().timeIntervalSince(startedAt)))
-        DeckLibrary.shared.saveResult(.cardSession(deck: deck.id, correct: correct, total: total, missed: missed,
-                                                   seconds: seconds, mode: style, ankiRatings: ratings,
-                                                   subDeckLabel: nil))
-        studyRound.finish()
-        finished = (correct, total)
+        // Fresh per presentation: Skip keeps a cover's state between presentations.
+        .onAppear { player = .library(deck) }
+        .onDisappear { player = nil }
     }
 }
 
-/// A card's face: the word (with its gender colour), read aloud on tap of the speaker, the
-/// translation and example once flipped. With Settings ▸ Flashcards ▸ Ask der / die / das first
-/// on (iOS `FlashCardView`), a noun's front shows the bare word under „der · die · das?“, with no
-/// gender colour, and the speaker reads the bare word; the flip shows the article in its colour.
-/// Callers give each card its own `.id` so `revealed` starts over per card.
+/// A card's face, as iOS's ruled `FlashCardView` reads: the side's label, the word (German with
+/// its article in gender colour, or the English), the speaker on the German side, and "Tap to see
+/// Answer". With Settings ▸ Flashcards ▸ Ask der / die / das first on, a noun's German front
+/// shows the bare word under „der · die · das?“, with no gender colour, and the speaker reads the
+/// bare word; the flip shows the article in its colour. Callers give each card its own `.id` so
+/// `revealed` starts over per card.
 struct StudyCardFace: View {
     let word: String
     let article: String?
     let translation: String?
-    let example: String?
+    var forms: String? = nil
+    var germanFirst = true
     let flipped: Bool
     @Environment(\.colorScheme) var scheme
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     /// Set on the first flip, so turning the card back shows the article just checked.
     @State var revealed = false
 
-    var gender: Gender? { article.flatMap { Gender(article: $0) } }
+    var hasGender: Bool { article.flatMap { Gender(article: $0) } != nil }
+    var isShowingGerman: Bool { germanFirst != flipped }
 
-    /// Android cards are German side up (no English-first yet).
     var articleHidden: Bool {
-        ArticleQuiz.withholds(quizOn: articleQuiz, germanSideUp: true, flipped: flipped, revealed: revealed,
-                              hasGender: gender != nil)
+        ArticleQuiz.withholds(quizOn: articleQuiz, germanSideUp: germanFirst, flipped: flipped, revealed: revealed,
+                              hasGender: hasGender)
     }
 
-    var tint: Color {
-        guard !articleHidden, let gender else { return Color.gray }
+    /// With German first, the flip is the only place to check the gender just guessed.
+    var revealsGenderOnBack: Bool { articleQuiz && germanFirst && flipped && hasGender }
+
+    /// The gender tab down the card's edge: German side only, and not while it's the question.
+    var tab: Color? {
+        guard isShowingGerman, !articleHidden, let gender = article.flatMap({ Gender(article: $0) }) else { return nil }
         return AndroidPalette.gender(gender, dark: scheme == .dark)
     }
 
@@ -266,8 +136,18 @@ struct StudyCardFace: View {
         articleHidden ? ArticleQuiz.bareNoun(word) : [article, word].compactMap { $0 }.joined(separator: " ")
     }
 
+    var paper: Color {
+        scheme == .dark ? Color(red: 0.18, green: 0.18, blue: 0.20) : Color(red: 0.98, green: 0.96, blue: 0.93)
+    }
+
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
+            Text(isShowingGerman ? "GERMAN" : "ENGLISH")
+                .font(.caption2)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.top, 20)
+            Spacer()
             if articleHidden {
                 Text("der · die · das?")
                     .font(.caption)
@@ -277,32 +157,62 @@ struct StudyCardFace: View {
                     .padding(.vertical, 4)
                     .background(Capsule().fill(Color.secondary.opacity(0.12)))
                     .accessibilityLabel("Which article?")
-                Text(ArticleQuiz.bareNoun(word)).font(.largeTitle)
-            } else {
-                GenderedWord(word: word, article: article).font(.largeTitle)
+                    .padding(.bottom, 8)
             }
-            Button {
-                GermanVoice.shared.speak(spoken, slow: false)
-            } label: {
-                Image(systemName: "speaker.wave.2.fill").spokenAs("Anhören")
-            }
-            .buttonStyle(.bordered)
-            if flipped {
-                Text(translation ?? "–").font(.title2)
-                if let example, !example.isEmpty {
-                    Text(example)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+            HStack(spacing: 10) {
+                Group {
+                    if !isShowingGerman {
+                        Text(translation ?? "–")
+                    } else if articleHidden {
+                        Text(ArticleQuiz.bareNoun(word))
+                    } else {
+                        GenderedWord(word: word, article: article)
+                    }
                 }
-            } else {
-                Text("Tippen zum Umdrehen").font(.caption).foregroundStyle(.secondary)
+                .font(.system(size: 34, weight: .bold, design: .serif))
+                .multilineTextAlignment(.center)
+                if isShowingGerman {
+                    Button {
+                        GermanVoice.shared.speak(spoken, slow: false)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill").font(.title3).spokenAs("Anhören")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            if isShowingGerman, !articleHidden, let forms, !forms.isEmpty {
+                Text(forms)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 2)
+            }
+            // The answer to „der · die · das?“, where the flip lands.
+            if revealsGenderOnBack {
+                GenderedWord(word: ArticleQuiz.bareNoun(word), article: article)
+                    .font(.system(size: 20, weight: .semibold, design: .serif))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 6)
+            }
+            Spacer()
+            Text(flipped ? "Tap to see Question" : "Tap to see Answer")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+                .padding(.bottom, 16)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 280)
+        .background(RoundedRectangle(cornerRadius: 16).fill(paper))
+        .overlay(alignment: .leading) {
+            if let tab {
+                Rectangle().fill(tab).frame(width: 6).accessibilityHidden(true)
             }
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, minHeight: 240)
-        .background(RoundedRectangle(cornerRadius: 16).fill(tint.opacity(0.12)))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(tint, lineWidth: 2))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.gray.opacity(scheme == .dark ? 0.5 : 0.3), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
         .onChange(of: flipped) { _, isFlipped in
             if isFlipped { revealed = true }
         }

@@ -227,8 +227,7 @@ extension CardDeckView {
         let missed = quizSummaryTally.missed.filter(cards.indices.contains)
         guard !missed.isEmpty else { return }
         if isSRSMode, !isReviewingMissed {
-            var seen: Set<Int> = []
-            fullSessionDueIndices = ankiDueIndices.filter { seen.insert($0).inserted }
+            fullSessionDueIndices = AnkiSessionRules.firstOccurrences(ankiDueIndices)
         }
         isReviewingMissed = true
         cardResults = [:]
@@ -279,8 +278,7 @@ extension CardDeckView {
             // rescheduled these cards, so a fresh "what's due" query would come back empty.
             // Drop the re-queued repeats first (keeping first occurrences) so each card is
             // played once, then reshuffle.
-            var seen: Set<Int> = []
-            ankiDueIndices = ankiDueIndices.filter { seen.insert($0).inserted }.shuffled()
+            ankiDueIndices = AnkiSessionRules.firstOccurrences(ankiDueIndices).shuffled()
             ankiDuePosition = 0
             currentIndex = ankiDueIndices.first ?? 0
             resetSessionTally()
