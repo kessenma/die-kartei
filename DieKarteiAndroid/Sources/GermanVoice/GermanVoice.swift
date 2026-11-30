@@ -26,6 +26,8 @@ public final class GermanVoice {
     private var pending: String? = nil
     private var pendingSlow = false
     private var pendingVoice: String? = nil
+    /// The voice list is logged once per launch (names and features, for reports from phones).
+    private var loggedVoices = false
     /// The voice set on the engine: its name, "" for the engine's default German voice, nil when
     /// unknown (the next `speak` sets it again).
     private var appliedVoice: String? = nil
@@ -71,11 +73,15 @@ public final class GermanVoice {
             let features = voice.getFeatures()
             if features?.contains("legacySetLanguageVoice") == true { continue }
             let missing = features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true
+            if !loggedVoices {
+                android.util.Log.i("GermanVoice", "listed \(voice.getName()) q\(voice.getQuality()) l\(voice.getLatency()) net \(voice.isNetworkConnectionRequired()) \(features)")
+            }
             options.append(GermanVoiceOption(name: voice.getName(), locale: locale.toLanguageTag(),
                                              quality: voice.getQuality(), latency: voice.getLatency(),
                                              needsNetwork: voice.isNetworkConnectionRequired(),
                                              installed: !missing))
         }
+        if !options.isEmpty { loggedVoices = true }
         #endif
         return options
     }

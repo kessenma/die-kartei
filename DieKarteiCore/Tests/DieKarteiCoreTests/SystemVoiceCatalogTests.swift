@@ -32,6 +32,7 @@ struct SystemVoiceCatalogTests {
         #expect(SystemVoiceCatalog.name(forIdentifier: "de-de-x-deg-network") == "Man 2")
         #expect(SystemVoiceCatalog.name(forIdentifier: "de-at-x-dea-local") == "Woman 1 (Austria)")
         #expect(SystemVoiceCatalog.name(forIdentifier: "de-de-x-zzz-local") == "Voice ZZZ")
+        #expect(SystemVoiceCatalog.name(forIdentifier: "de-de-x-star02-local") == "New voice 2")
         // An iOS choice carried over, and another engine's name.
         #expect(SystemVoiceCatalog.name(forIdentifier: "com.apple.voice.premium.de-DE.Anna") == "Anna")
         #expect(SystemVoiceCatalog.name(forIdentifier: "de-DE-language") == "de-DE-language")
@@ -45,6 +46,23 @@ struct SystemVoiceCatalogTests {
         #expect(SystemVoiceCatalog.details(for: voices["de-at-x-dea-local"]!) == "Offline · Normal quality")
         #expect(SystemVoiceCatalog.qualityLabel(500) == "Very high quality")
         #expect(SystemVoiceCatalog.latencyLabel(400) == "Slow to start")
+    }
+
+    /// The Pixel lists Google's newer voices (`star…`) as not installed, but setting one doesn't
+    /// download it: they stay off the list until the phone has them.
+    @Test func leavesOutVoicesAppsCantDownload() {
+        let voices = Self.reported + [
+            SystemVoice(id: "de-de-x-star02-local", locale: "de-DE", quality: 400, latency: 200, installed: false),
+            SystemVoice(id: "de-de-x-star16-local", locale: "de-DE", quality: 400, latency: 200, installed: true),
+        ]
+        let ids = SystemVoiceCatalog.listed(voices).map(\.id)
+        #expect(!ids.contains("de-de-x-star02-local"))
+        #expect(ids.contains("de-de-x-star16-local"))
+        #expect(ids.contains("de-de-x-deb-local"))   // not installed, but Google downloads it
+        #expect(SystemVoiceCatalog.unlistedCount(voices) == 1)
+        #expect(SystemVoiceCatalog.appCanDownload("de-de-x-dea-local"))
+        #expect(!SystemVoiceCatalog.appCanDownload("de-de-x-star08-local"))
+        #expect(SystemVoiceCatalog.appCanDownload("de-DE-language"))
     }
 
     /// As iOS: a stand-in reads for a missing voice, and the choice itself stays.

@@ -83,7 +83,27 @@ nonisolated enum SystemVoiceCatalog {
             }
     }
 
-    /// "Woman 1", "Man 2 (Austria)"; an unknown Google code reads "Voice ABC", another engine's
+    /// What Settings ▸ Voice lists: the German voices, less those that aren't on the phone and
+    /// can't be downloaded from an app. Those show once they're installed.
+    static func listed(_ voices: [SystemVoice]) -> [SystemVoice] {
+        german(voices).filter { $0.installed || appCanDownload($0.id) }
+    }
+
+    /// German voices left out of `listed` (not on the phone, no download from apps).
+    static func unlistedCount(_ voices: [SystemVoice]) -> Int {
+        german(voices).count - listed(voices).count
+    }
+
+    /// Whether setting the voice makes the engine download it. Google's newer voices on a Pixel
+    /// (`de-de-x-star02-local` …, which its engine calls VoiceLM) are "externally downloaded":
+    /// setting one logs „Unavailable voice … is externally downloaded - skipping“ and reads with a
+    /// stand-in, and Google's own voice-data screen doesn't offer them either.
+    static func appCanDownload(_ id: String) -> Bool {
+        guard let code = googleCode(id) else { return true }
+        return !code.hasPrefix("star")
+    }
+
+    /// "Woman 1", "Man 2 (Austria)", "New voice 2" (Google's `star02`); an unknown Google code reads "Voice ABC", another engine's
     /// name or iOS's identifier its last part ("com.apple.voice.premium.de-DE.Anna" → "Anna").
     static func name(for voice: SystemVoice) -> String {
         let base = speakerName(voice.id)
@@ -141,7 +161,11 @@ nonisolated enum SystemVoiceCatalog {
     /// Google's `de-de-x-dea-local` → "Woman 1"; anything else as `name(for:)` says.
     static func speakerName(_ id: String) -> String {
         if let code = googleCode(id) {
-            return speakers[code] ?? "Voice \(code.uppercased())"
+            if let name = speakers[code] { return name }
+            if code.hasPrefix("star"), let number = Int(code.dropFirst(4)) {
+                return "New voice \(number)"
+            }
+            return "Voice \(code.uppercased())"
         }
         if id.contains(".") {
             return id.split(separator: ".").last.map(String.init) ?? id

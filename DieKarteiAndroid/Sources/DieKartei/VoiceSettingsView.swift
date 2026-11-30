@@ -34,7 +34,8 @@ enum VoiceChoice {
         GermanVoice.shared.preferredVoiceName = selectedID
     }
 
-    /// The engine's German voices, as the core describes them. Empty until the engine is up.
+    /// The engine's German voices (all of them, sorted), as the core describes them. Empty until
+    /// the engine is up.
     static func voices() -> [SystemVoice] {
         SystemVoiceCatalog.german(GermanVoice.shared.germanVoices().map {
             SystemVoice(id: $0.name, locale: $0.locale, quality: $0.quality, latency: $0.latency,
@@ -57,17 +58,20 @@ enum VoiceChoice {
 @MainActor
 @Observable
 final class VoiceSettingsModel {
+    /// The rows: `SystemVoiceCatalog.listed`.
     var voices: [SystemVoice] = []
+    /// Voices the engine lists that apps can't download (Google's newer Pixel voices).
+    var unlisted = 0
     /// The engine has answered (its list may still be empty).
     var loaded = false
     var selectedID: String? = VoiceChoice.selectedID
     /// Downloads asked for here, by voice, with when.
     var downloading: [String: Date] = [:]
-    /// Downloads that didn't start or didn't finish in three minutes.
+    /// Downloads that didn't start or didn't finish in two minutes.
     var stalled: Set<String> = []
     var engineLabel: String? = nil
 
-    static let downloadWait: TimeInterval = 180
+    static let downloadWait: TimeInterval = 120
 
     var choice: SystemVoiceChoice { SystemVoiceCatalog.choice(selectedID, among: voices) }
 
@@ -81,8 +85,11 @@ final class VoiceSettingsModel {
     }
 
     func refresh() {
-        let fresh = VoiceChoice.voices()
+        let all = VoiceChoice.voices()
+        let fresh = SystemVoiceCatalog.listed(all)
         if fresh != voices { voices = fresh }
+        let hidden = SystemVoiceCatalog.unlistedCount(all)
+        if hidden != unlisted { unlisted = hidden }
         if GermanVoice.shared.isReady && !loaded { loaded = true }
         let now = Date()
         for (id, started) in Array(downloading) {
@@ -177,7 +184,8 @@ struct VoiceSettingsView: View {
 
     var pronunciationFooter: String {
         let source = model.engineLabel.map { "The voices come from \($0). " } ?? ""
-        return source + "Offline voices work without internet. Online voices send the text to Google to be read aloud and need a connection. The voice you pick reads everything in Die Kartei."
+        let more = model.unlisted == 0 ? "" : " This phone also lists \(model.unlisted) newer German voices from Google that apps can't download. If they arrive on the phone, they show here."
+        return source + "Offline voices work without internet. Online voices send the text to Google to be read aloud and need a connection. The voice you pick reads everything in Die Kartei." + more
     }
 
     // MARK: Rows
