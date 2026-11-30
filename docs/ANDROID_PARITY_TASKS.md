@@ -54,9 +54,9 @@ their own sub-steps; take one sub-step per session.
 | 0.3 | Icon licences, two new names, app images | S | 0.1 | 0d77d99 |
 | 0.4 | Background-work module: notifications, jobs, foreground services | S–M | – | e6b5ded |
 | 0.5 | Spike: llama.cpp on the Pixel's GPU (Vulkan) | S | – | |
-| 1.1 | Model download survives the screen lock (a user-initiated job) | S–M | 0.4 | |
+| 1.1 | Model download survives the screen lock (a user-initiated job) | S–M | 0.4 | 9661abc |
 | 1.2 | Card fronts don't show the gender | S | – | e0ed7e0 |
-| 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | |
+| 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | 061b39b |
 | 1.4 | The voice reports when it really finishes | S | – | 4c5a30f |
 | 1.5 | Accessibility pass on every Android screen | S | 0.2 | |
 | 1.6 | Small mismatches: Coach thresholds, Galgenmännchen colours, Library level rows | S | – | |
