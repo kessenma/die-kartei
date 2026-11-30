@@ -126,3 +126,9 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     commit.
     **Answer:**
 
+21. **Story key points thrown out** (8.1). Writing a story, the small Gemma tutor wrote the key
+    points in German, and the English-only check dropped them. iOS uses the same prompt and check,
+    so it likely happens there too (not tried). Keep German key points when that's all the model
+    gives, or retry once asking for English?
+    *My pick:* retry once, then keep what came back.
+    **Answer:**
