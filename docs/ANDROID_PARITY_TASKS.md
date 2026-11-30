@@ -73,7 +73,7 @@ their own sub-steps; take one sub-step per session.
 | 3.6 | Gespräch polish and an Interview option | S–M | 1.3 | fe9dcb2 |
 | 3.7 | Zahlen-Diktat feedback as iOS | S | – | 5d2299f |
 | 4.1 | Placement check in the core | S | 0.1 | 20792b6 |
-| 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | |
+| 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | dbb63c6 |
 | 5.1 | Kasus value-type split | M | 0.1 | |
 | 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | |
 | 5.3 | Wortschatz hub | M | – | |
@@ -548,6 +548,25 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - A two- or three-step wizard (welcome, tutor offer, check) on first launch.
 - "Take the three-minute check" in Settings ▸ Your Level.
 - Detail: `shell` "Erste Schritte".
+- **Notes (done):** iOS's files, not Android copies: the wizard, the check's stages, the retake
+  sheet, Your Level (now with "Nicht sicher?") and the answer review (`PlacementAttemptDetailView`,
+  `PlacementQuestionDetailView`) are linked. They take protocols from the core's
+  `OnboardingHost.swift` instead of `MLXModelManager` / `MLXGenerationService`; Android's
+  `LearnerSettings` (iOS's level keys, plus the Goethe and Hören levels as before) and `TutorStore`
+  (Download = choose the tutor and start its background download) conform. Per-platform parts are
+  in `+Platform` files: Android shows a symbol for die Figur and the level climb, no Bauplan card
+  and no picture-model row, its own short tutor pitch, no share button on an attempt, and copy
+  without stories or the Lernpyramide (`PlacementCopy`). Who sees the wizard: `Onboarding.swift`
+  marks a phone as onboarded at launch when it has no flag but shows earlier use (a second launch
+  counted in the database, or the level, tab, tutor or appearance settings); otherwise it presents
+  once, flag first, as iOS. Checked on the emulator by moving the database and settings aside (the
+  wizard came up; a restart didn't repeat it; the data went back), and on the Pixel (opens on Home,
+  level unchanged). Settings ▸ Developer ▸ Show onboarding again (DEBUG) runs it on demand.
+  Two Skip fixes worth knowing: the question and finale stages need their own `.id` (a shared
+  `sensoryFeedback` slot crashed on a type cast), and `safeAreaInset` is shimmed.
+  Left: the Lernpyramide and its Bauplan, the review list of all checks and the coach hand-off
+  (Gamification ▸ Placement on iOS), the attempt export, die Figur in 3D. The attempts file sits in
+  `files/Placement/`, outside Auto Backup (the estimate itself is in the backed-up settings).
 
 ## Phase 5: grammar and vocabulary depth
 
