@@ -19,10 +19,9 @@ struct HomeView: View {
     @State var settings = LearnerSettings.shared
     @State var log = StudyLog.shared
 
-    /// The categories with a screen on Android, in iOS's grid order. Reading and Batch aren't
-    /// ported yet.
+    /// The categories with a screen on Android, in iOS's grid order. Batch isn't ported yet.
     static let categories: [ActivityCategory] = ActivityCategory.allCases.filter {
-        $0 != .reading && $0 != .batch
+        $0 != .batch
     }
 
     /// iOS's Home rooms with no screen here yet, named in the Settings footer: the categories left
@@ -394,6 +393,11 @@ struct ActivityCategoryView: View {
             }
             NavigationLink { SatzPruefenView() } label: {
                 ActivityRow("Satz prüfen", "One sentence, checked by the tutor", "checkmark.bubble")
+            }
+        case .reading:
+            // iOS's Reading page; papers and photo scans aren't on Android yet.
+            NavigationLink { StoryListView() } label: {
+                ActivityRow("Read a Short Story", "The AI writes at your level, then quizzes you", "book.pages")
             }
         default:
             EmptyView()

@@ -97,6 +97,20 @@ final class LearnerSettings: OnboardingLearner, GamificationHost, ReminderHost {
         set { setFlag(newValue, GamificationPrefs.rememberProbeKey) }
     }
 
+    // MARK: Stories (iOS's keys and defaults: on)
+
+    /// Reading time counts toward the day and the streak (iOS `storyTimeCountsTowardStreak`).
+    var storyTimeCountsTowardStreak: Bool {
+        get { flag("storyTimeCountsTowardStreak") }
+        set { setFlag(newValue, "storyTimeCountsTowardStreak") }
+    }
+
+    /// Story words and fixes go to the coach's memory (iOS `storyFeedsCoach`).
+    var storyFeedsCoach: Bool {
+        get { flag("storyFeedsCoach") }
+        set { setFlag(newValue, "storyFeedsCoach") }
+    }
+
     // MARK: Practice reminders (iOS's keys and defaults: off, with 3 days · 1 week · 1 month ready)
 
     var practiceRemindersEnabled: Bool {

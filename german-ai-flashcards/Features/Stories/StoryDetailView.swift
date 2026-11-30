@@ -268,18 +268,8 @@ struct StoryDetailView: View {
                         fit: layout == .kompakt ? .banner(height: headerBannerHeight) : .full
                     )
                 }
-                HStack(spacing: 12) {
-                    Label("\(story.wordCount) Wörter", systemImage: "text.alignleft")
-                    if let best = story.bestScore {
-                        Label("Best: \(best)%", systemImage: "checkmark.seal")
-                    }
-                    Label(StoryProgressService.formatClock(previousSeconds + readingTimer.seconds),
-                          systemImage: "timer")
-                        .monospacedDigit()
-                        .accessibilityLabel("Time spent with this story")
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                StoryStatsLine(wordCount: story.wordCount, bestScore: story.bestScore,
+                               seconds: previousSeconds + readingTimer.seconds)
             }
             .padding(.vertical, 2)
         }
@@ -516,69 +506,14 @@ struct StoryDetailView: View {
         return byLine.count == germanCount ? byLine : byBlankLine
     }
 
-    @ViewBuilder
+    // The glossary, looked-up words and Start Questions sections are shared with Android
+    // (StoryReaderSections.swift).
     private var glossarySection: some View {
-        let entries = story.glossary
-        if !entries.isEmpty {
-            Section {
-                ForEach(entries) { entry in
-                    HStack(spacing: 10) {
-                        Text(entry.german)
-                            .fontWeight(.medium)
-                        Spacer()
-                        Text(entry.english)
-                            .foregroundStyle(.secondary)
-                        Button {
-                            SpeechService.shared.speak(entry.german)
-                        } label: {
-                            Image(systemName: "speaker.wave.2")
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                    .font(.subheadline)
-                }
-            } header: {
-                Text("Glossar").themedSectionHeader()
-            } footer: {
-                if !glossaryHighlight.isEmpty {
-                    Text("The dotted words in the story above are the ones listed here.")
-                }
-            }
-            .themedListRow()
-        }
+        StoryGlossarySection(entries: story.glossary, marksWords: !glossaryHighlight.isEmpty)
     }
 
-    /// The words this learner double-tapped in this story, kept with it. Separate from the glossary
-    /// above: that one is what the model thought would be hard, this one is what actually was.
-    @ViewBuilder
     private var lookupSection: some View {
-        let entries = story.lookups
-        if !entries.isEmpty {
-            Section {
-                ForEach(entries) { entry in
-                    HStack(spacing: 10) {
-                        Text(entry.german)
-                            .fontWeight(.medium)
-                        Spacer()
-                        Text(entry.english)
-                            .foregroundStyle(.secondary)
-                        Button {
-                            SpeechService.shared.speak(entry.german)
-                        } label: {
-                            Image(systemName: "speaker.wave.2")
-                        }
-                        .buttonStyle(.borderless)
-                    }
-                    .font(.subheadline)
-                }
-                .onDelete(perform: removeLookups)
-            } header: {
-                Text("Unbekannte Wörter").themedSectionHeader()
-            } footer: {
-                Text("Words you looked up here, marked in the story with a red dashed underline. Double-tapping one again answers straight from this list, with no wait. Swipe to remove.")
-            }
-            .themedListRow()
-        }
+        StoryLookupSection(entries: story.lookups, onDelete: removeLookups)
     }
 
     private func removeLookups(at offsets: IndexSet) {
@@ -767,34 +702,11 @@ struct StoryDetailView: View {
 
     // MARK: - Questions
 
-    @ViewBuilder
     private var questionSection: some View {
-        let questions = story.questions
-        Section {
-            if questions.isEmpty {
-                Label("No questions were generated for this story.", systemImage: "questionmark.circle")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            } else {
-                Button {
-                    story.lastStudiedAsListening = (mode == .listen)
-                    try? modelContext.save()
-                    showQuiz = true
-                } label: {
-                    Label("Start Questions (\(questions.count))", systemImage: "checklist")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .foregroundStyle(.white)
-                }
-                .listRowBackground(theme.linear)
-            }
-        } footer: {
-            if !questions.isEmpty {
-                Text(mode == .listen
-                     ? "Answer from what you heard — you can replay the audio during the questions."
-                     : "The story stays within reach during the questions, like the real exam.")
-            }
+        StoryQuestionsSection(count: story.questions.count, isListening: mode == .listen, background: theme.linear) {
+            story.lastStudiedAsListening = (mode == .listen)
+            try? modelContext.save()
+            showQuiz = true
         }
     }
 
