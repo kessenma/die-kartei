@@ -550,6 +550,23 @@ extension View {
 }
 #endif
 
+/// The story overlay's picture previews (`GeneratingStoryView`): iOS passes Core Graphics bitmaps
+/// while a picture is drawn. Android draws no story pictures, so these only let the file compile.
+#if os(Android)
+typealias CGImage = UIImage
+
+extension Image {
+    init(decorative image: CGImage, scale: CGFloat) {
+        self.init(uiImage: image)
+    }
+}
+#endif
+
+extension View {
+    /// iOS names a screen in its memory readings (MemoryDiagnostics); Android keeps none.
+    func memoryContext(_ value: String) -> some View { self }
+}
+
 /// iOS's voice by its iOS name, for linked screens that say a word aloud (the preposition and
 /// verb cards' speaker buttons): Android's voice, `GermanVoicePlayer`.
 @MainActor

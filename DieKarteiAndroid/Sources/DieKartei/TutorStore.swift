@@ -36,6 +36,8 @@ final class TutorStore {
     private(set) var cpuFeatures: String = ""
     /// Bumped when the models folder may have changed, so views re-check which files exist.
     private(set) var filesVersion = 0
+    /// Tokens of the story being streamed (`writeStreamed`), for the New Story overlay.
+    private(set) var streamingTokenCount = 0
 
     /// Downloads in progress, waiting out a lost connection, or failed, by model.
     enum Download: Equatable {
@@ -305,6 +307,26 @@ extension TutorStore: TutorGenerating {
         }
         return ConversationPrompts.stripThinkBlocks(raw)
     }
+}
+
+/// Writing a story (StoryWriter.swift, shared with iOS): the story streamed at the writer's
+/// temperature, its tokens counted for the overlay; a stop ends it with the text so far.
+extension TutorStore: StoryTutor {
+    func readyForStory(_ model: MLXModel) async -> Bool {
+        await loadTutor(model)
+        return readyModel == model
+    }
+
+    func writeStreamed(system: String, user: String, model: MLXModel, maxTokens: Int,
+                       temperature: Float) async throws -> String {
+        streamingTokenCount = 0
+        return try await generate([(role: "system", content: system), (role: "user", content: user)],
+                                  slot: .check, maxTokens: maxTokens, temperature: temperature) { [weak self] _ in
+            self?.streamingTokenCount += 1
+        }
+    }
+
+    func stopWriting() { cancel() }
 }
 
 struct TutorUnavailable: LocalizedError {

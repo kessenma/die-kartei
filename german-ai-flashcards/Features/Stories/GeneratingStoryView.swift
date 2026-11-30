@@ -20,7 +20,7 @@ struct GeneratingStoryView: View {
     var imageThumbs: [CGImage?] = []
     var onStop: (() -> Void)?
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         ZStack {
@@ -75,7 +75,7 @@ struct GeneratingStoryView: View {
 
                 if let onStop, showsStop {
                     Button(role: .destructive, action: onStop) {
-                        Label("Stop", systemImage: "stop.fill")
+                        Label("Stop", decorativeSystemImage: "stop.fill")
                             .font(.subheadline)
                     }
                     .buttonStyle(.bordered)

@@ -211,117 +211,25 @@ struct StorySetupView: View {
 
     // MARK: - Setup form
 
+    // The topic, style/level, questions and translation sections and Write My Story are shared
+    // with Android: StorySetupSections.swift.
+
     private var topicSection: some View {
-        Section {
-            TextField("e.g. a trip to Berlin, at the doctor's...", text: $topic)
-                .focused($topicFocused)
-                .onSubmit { topicFocused = false }
-
-            Button {
-                if let pick = StoryStarters.random(excluding: trimmedTopic) {
-                    topic = pick.en
-                    topicFocused = false
-                }
-            } label: {
-                Label("Surprise me", systemImage: "die.face.5.fill")
-            }
-
-            Button {
-                topicFocused = false
-                showStarters = true
-            } label: {
-                Label("Browse 100 ideas", systemImage: "square.grid.2x2.fill")
-            }
-        } header: {
-            Text("What should the story be about?").themedSectionHeader()
-        }
+        StoryTopicSection(topic: $topic, topicFocused: $topicFocused) { showStarters = true }
     }
 
     private var storySection: some View {
-        Section {
-            Button {
-                showStyleSheet = true
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: modelManager.storyGenre.systemImage)
-                        .foregroundStyle(modelManager.storyGenre.styleAccent)
-                        .frame(width: 26)
-                        .font(.title3)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Style").font(.caption).foregroundStyle(.secondary)
-                        Text(modelManager.storyGenre.label).foregroundStyle(.primary)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .buttonStyle(.plain)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Level")
-                Picker("Level", selection: $level) {
-                    ForEach(CEFRLevel.allCases) { level in
-                        Text(level.rawValue).tag(level)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .disabled(easyReading)
-            }
-            .padding(.vertical, 4)
-
-            Toggle(isOn: $easyReading) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Leicht lesen · Easy reading")
-                    Text("A level below yours, longer, with few new words")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .onChange(of: easyReading) { _, on in
-                level = on ? modelManager.germanLevel.oneBelow : modelManager.germanLevel
-            }
-        } header: {
-            Text("Story").themedSectionHeader()
-        } footer: {
-            Text(levelFooter)
-        }
+        StoryStyleLevelSection(
+            genre: modelManager.storyGenre, level: $level, easyReading: $easyReading,
+            germanLevel: modelManager.germanLevel
+        ) { showStyleSheet = true }
     }
 
     private var questionSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Number of questions")
-                Picker("Number of questions", selection: Binding(
-                    get: { modelManager.storyQuestionCount },
-                    set: { modelManager.storyQuestionCount = $0 }
-                )) {
-                    ForEach([4, 6, 8, 10], id: \.self) { n in
-                        Text("\(n)").tag(n)
-                    }
-                }
-                .pickerStyle(.segmented)
-            }
-            .padding(.vertical, 4)
-
-            ForEach(StoryQuestion.Kind.allCases) { kind in
-                Toggle(isOn: Binding(
-                    get: { modelManager.storyQuestionKinds.contains(kind) },
-                    set: { setKind(kind, isOn: $0) }
-                )) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(kind.label)
-                        Text(kind.detail)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        } header: {
-            Text("Questions").themedSectionHeader()
-        } footer: {
-            Text("Pick one or more question types; the questions are split across them.")
-        }
+        StoryQuestionSetupSection(
+            count: Binding(get: { modelManager.storyQuestionCount }, set: { modelManager.storyQuestionCount = $0 }),
+            kinds: Binding(get: { modelManager.storyQuestionKinds }, set: { modelManager.storyQuestionKinds = $0 })
+        )
     }
 
     private var imageService: StoryImageService { .shared }
@@ -383,27 +291,10 @@ struct StorySetupView: View {
     }
 
     private var translationSection: some View {
-        Section {
-            Toggle(isOn: Binding(
-                get: { modelManager.storyTranslationEnabled },
-                set: { modelManager.storyTranslationEnabled = $0 }
-            )) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Translate into English")
-                    Text("Written afterwards, while you read the German.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text("Translation").themedSectionHeader()
-        } footer: {
-            if modelManager.storyTranslationEnabled {
-                Text("The story opens as soon as it's written; the English is added in the background and appears under Englisch when it's ready. Leave this off and the translation is written the first time you ask for it.")
-            } else {
-                Text("You can always tap Englisch on the story screen to translate it then.")
-            }
-        }
+        StoryTranslationSetupSection(isOn: Binding(
+            get: { modelManager.storyTranslationEnabled },
+            set: { modelManager.storyTranslationEnabled = $0 }
+        ))
     }
 
     private var imageModelDownloadRow: some View {
@@ -457,28 +348,8 @@ struct StorySetupView: View {
         .padding(.vertical, 4)
     }
 
-    private func setKind(_ kind: StoryQuestion.Kind, isOn: Bool) {
-        var kinds = Set(modelManager.storyQuestionKinds)
-        if isOn {
-            kinds.insert(kind)
-        } else if kinds.count > 1 {
-            kinds.remove(kind)
-        }
-        modelManager.storyQuestionKinds = Array(kinds)
-    }
-
     private var generateSection: some View {
-        Section {
-            Button(action: generate) {
-                Label("Write My Story", systemImage: "sparkles")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .foregroundStyle(.white)
-            }
-            .disabled(generateDisabled)
-            .listRowBackground(theme.linear.opacity(generateDisabled ? 0.4 : 1))
-        } footer: {
+        StoryWriteSection(isDisabled: generateDisabled, theme: theme, onWrite: generate) {
             // Same settings, but queued for later instead of written now (runs from
             // Home ▸ All Activities ▸ Batch).
             Button(action: addToQueue) {
@@ -492,18 +363,6 @@ struct StorySetupView: View {
             .frame(maxWidth: .infinity)
             .padding(.top, 4)
         }
-    }
-
-    /// Length guidance, plus — only when the learner has moved this story off their own level — a
-    /// note that the change is local. Saying it unconditionally would nag on every visit.
-    private var levelFooter: String {
-        if easyReading {
-            let range = level.oneAbove.storyWordRange
-            return "Leicht lesen: \(level.rawValue) language at about \(range.lowerBound)–\(range.upperBound) words, few new words. Plenty of easy text is how reading gets fast. Write now only; the queue makes regular stories."
-        }
-        let base = "\(level.rawValue) · \(level.englishLabel) — about \(level.storyWordRange.lowerBound)–\(level.storyWordRange.upperBound) words."
-        guard level != modelManager.germanLevel else { return base }
-        return base + " Just for this story — your level stays \(modelManager.germanLevel.rawValue)."
     }
 
     private func addToQueue() {

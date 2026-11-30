@@ -111,6 +111,59 @@ final class LearnerSettings: OnboardingLearner, GamificationHost, ReminderHost {
         set { setFlag(newValue, "storyFeedsCoach") }
     }
 
+    // MARK: New Story (iOS's keys and defaults, MLXModelManager: Alltag, 6 multiple-choice questions,
+    // no translation pass)
+
+    var storyGenre: StoryGenre {
+        get {
+            _ = revision
+            return StoryGenre(rawValue: defaults.string(forKey: "storyGenreRaw") ?? "") ?? .alltag
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: "storyGenreRaw")
+            revision += 1
+        }
+    }
+
+    var storyQuestionCount: Int {
+        get {
+            _ = revision
+            let stored = defaults.integer(forKey: "storyQuestionCount")
+            return [4, 6, 8, 10].contains(stored) ? stored : 6
+        }
+        set {
+            defaults.set(newValue, forKey: "storyQuestionCount")
+            revision += 1
+        }
+    }
+
+    /// Selected question kinds in canonical order; never empty (falls back to multiple choice).
+    var storyQuestionKinds: [StoryQuestion.Kind] {
+        get {
+            _ = revision
+            let raw = defaults.string(forKey: "storyQuestionTypesRaw") ?? StoryQuestion.Kind.multipleChoice.rawValue
+            let kinds = raw.split(separator: ",").compactMap { StoryQuestion.Kind(rawValue: String($0)) }
+            return kinds.isEmpty ? [.multipleChoice] : kinds
+        }
+        set {
+            let ordered = StoryQuestion.Kind.allCases.filter { newValue.contains($0) }
+            defaults.set((ordered.isEmpty ? [.multipleChoice] : ordered).map(\.rawValue).joined(separator: ","),
+                         forKey: "storyQuestionTypesRaw")
+            revision += 1
+        }
+    }
+
+    var storyTranslationEnabled: Bool {
+        get {
+            _ = revision
+            return defaults.bool(forKey: "storyTranslationEnabled")
+        }
+        set {
+            defaults.set(newValue, forKey: "storyTranslationEnabled")
+            revision += 1
+        }
+    }
+
     // MARK: Practice reminders (iOS's keys and defaults: off, with 3 days · 1 week · 1 month ready)
 
     var practiceRemindersEnabled: Bool {

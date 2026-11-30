@@ -59,3 +59,56 @@ extension StudyStoryRecord: StudyStoryFacts {
 
 extension StoryReadingSessionRecord: StoryReadingFacts {}
 extension StoryQuizAttemptRecord: StoryQuizFacts {}
+
+/// A story record being written (StoryWriter.swift): the record in a box, since the writer fills
+/// in one story across its steps. Android saves `record` after each step, as iOS saves the model.
+@MainActor
+final class StoryRecordDraft: StoryDraft {
+    var record: StudyStoryRecord
+
+    init(_ record: StudyStoryRecord) { self.record = record }
+
+    var id: UUID { record.id }
+    var createdAt: Date { record.createdAt }
+    var topic: String { record.topic }
+    var levelRaw: String { record.levelRaw }
+    var genreRaw: String? { record.genreRaw }
+    var questions: [StoryQuestion] { record.questions }
+    var glossary: [GlossaryEntry] { record.glossary }
+    var speakers: [StorySpeaker] { record.speakers }
+    var images: [StoryImageRecord] { record.images }
+    var lookups: [GlossaryEntry] { record.lookups }
+    var deckIDRaw: String? { record.deckIDRaw }
+    var bestScore: Int? { record.bestScore }
+    var lastStudiedAsListening: Bool { record.lastStudiedAsListening }
+    var easyReading: Bool { record.easyReading }
+
+    var title: String {
+        get { record.title }
+        set { record.title = newValue }
+    }
+    var storyText: String {
+        get { record.storyText }
+        set { record.storyText = newValue }
+    }
+    var englishText: String? {
+        get { record.englishText }
+        set { record.englishText = newValue }
+    }
+    var keyPoints: [String] {
+        get { record.keyPoints }
+        set { record.setKeyPoints(newValue) }
+    }
+    var modelRaw: String? {
+        get { record.modelRaw }
+        set { record.modelRaw = newValue }
+    }
+    var generationComplete: Bool {
+        get { record.generationComplete }
+        set { record.generationComplete = newValue }
+    }
+
+    func setQuestions(_ questions: [StoryQuestion]) { record.setQuestions(questions) }
+    func setGlossary(_ entries: [GlossaryEntry]) { record.setGlossary(entries) }
+    func setSpeakers(_ speakers: [StorySpeaker]) { record.setSpeakers(speakers) }
+}

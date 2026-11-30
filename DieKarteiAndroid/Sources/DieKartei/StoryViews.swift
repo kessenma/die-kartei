@@ -2,9 +2,8 @@
 import SwiftUI
 
 /// Home ▸ Reading ▸ Read a Short Story, as iOS's `StoryListView`: iOS's rows (`StoryRow`) and filter
-/// bar (`StoryFilterBar`, shown once there are two stories), over `StoryLibrary`'s records. Not here
-/// yet: New Story (writing one with the tutor), so the list holds stories made on this phone only
-/// once that lands.
+/// bar (`StoryFilterBar`, shown once there are two stories), over `StoryLibrary`'s records, and New
+/// Story (`StorySetupView`, written by the phone's tutor).
 struct StoryListView: View {
     @State var library = StoryLibrary.shared
     @State var filter = StoryListFilter()
@@ -14,9 +13,12 @@ struct StoryListView: View {
         let visible = filter.isActive ? stories.filter { filter.matches($0) } : stories
         List {
             Section {
-                Label("Writing a new story with the tutor isn't on Android yet.", decorativeSystemImage: "plus.circle")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                NavigationLink {
+                    StorySetupView()
+                } label: {
+                    Label("New Story", decorativeSystemImage: "plus.circle.fill")
+                        .font(.headline)
+                }
             } footer: {
                 Text("The German Tutor writes a short story at your level, then quizzes you on it — like the Lesen and Hören parts of the Goethe exams.")
             }

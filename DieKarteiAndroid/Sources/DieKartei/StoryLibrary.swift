@@ -50,6 +50,25 @@ final class StoryLibrary {
         reload()
     }
 
+    /// A story the tutor is writing (`StoryWriter`'s save). Kept only once it's complete, as iOS
+    /// keeps only finished stories (it deletes a stopped or failed one; here it's never written).
+    /// Once the story is in the library, a later save (the English, the key points) adds just
+    /// that, over whatever the reader changed in between.
+    func saveWritten(_ record: StudyStoryRecord) {
+        guard record.generationComplete else { return }
+        guard var stored = story(record.id) else {
+            save(record)
+            return
+        }
+        if stored.englishText?.isEmpty != false, record.englishText?.isEmpty == false {
+            stored.englishText = record.englishText
+        }
+        if stored.keyPoints.isEmpty, !record.keyPoints.isEmpty {
+            stored.setKeyPoints(record.keyPoints)
+        }
+        save(stored)
+    }
+
     /// iOS's list delete: the story goes; its reading and quiz rows stay (they outlive it there too).
     func delete(_ story: StudyStoryRecord) {
         do {

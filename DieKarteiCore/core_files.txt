@@ -206,6 +206,7 @@ Services/StoryReadingTimer.swift
 Services/StoryStarterService.swift
 Services/StoryStudyService+Prompt.swift
 Services/StoryStudyService+Steps.swift
+Services/StoryWriter.swift
 Services/StreakCalendar.swift
 Services/StudyDayCounts.swift
 Services/StudyStoryRecord+Facts.swift
