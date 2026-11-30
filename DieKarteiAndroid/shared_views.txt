@@ -14,6 +14,7 @@ Features/Conversation/ModelLoadingBanner.swift
 Features/Conversation/RecruiterWarmupView.swift
 Features/Conversation/ReviewDeckView.swift
 Features/Conversation/ScenarioPickerView.swift
+Features/Conversation/StammtischBar.swift
 Features/Grammar/ArticleGame/ArticleGameSetupSections.swift
 Features/Grammar/ArticleGame/ArticleGameView.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift

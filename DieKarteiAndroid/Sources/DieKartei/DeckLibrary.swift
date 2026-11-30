@@ -156,6 +156,36 @@ final class DeckLibrary {
         return PhraseCards.createdSummary(made.cards.count, deck: made.deck.topic)
     }
 
+    /// Stammtisch's listener phrases (or any) into the one Phrasen deck, made when it's missing
+    /// (iOS `PhraseDeckStore`: the same id on every device, generator "phrase").
+    func addToPhraseDeck(_ phrases: [(german: String, english: String)]) {
+        guard let records else { return }
+        let id = SyncSingletonDecks.deckID(generatorRaw: PhraseCards.generator, topic: Self.phraseDeckTopic)
+        var deck = records.record(DeckRecord.self, id: id)
+            ?? DeckRecord(id: id, topic: Self.phraseDeckTopic, generatorRaw: PhraseCards.generator)
+        if deck.wordCount == 0 {
+            deck.includeExamples = false
+            deck.includeGender = false
+        }
+        let existing = records.records(CardRecord.self, parent: id)
+        let words = phrases.map { ReviewWord(german: $0.german, english: $0.english, selected: true) }
+        let made = ChatReviewDeck.cards(words, mergingInto: existing.map(\.germanWord),
+                                        lastOrder: existing.map(\.sortOrder).max())
+        deck.wordCount = existing.count + made.count
+        do {
+            try records.transaction {
+                try records.put(deck)
+                try records.put(made.map { ChatReviewDeck.record($0, deck: id) })
+            }
+        } catch {
+            logger.error("DeckLibrary: phrases not added to Phrasen: \(error)")
+        }
+        reload()
+    }
+
+    /// iOS's `PhraseDeckStore.topic`.
+    static let phraseDeckTopic = "Phrasen"
+
     // MARK: Studying
 
     /// Schedule one card with the shared SM-2 code, as iOS's Anki mode does.

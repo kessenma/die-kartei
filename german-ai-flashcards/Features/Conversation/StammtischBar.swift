@@ -15,7 +15,7 @@ struct StammtischBar: View {
     /// True while the learner is typing a turn: the clock stops.
     let isTyping: Bool
 
-    @State private var remaining: Int?
+    @State var remaining: Int?
 
     /// Waiting on the learner: the tutor spoke last, nothing runs, nothing is playing.
     private var waitingOnLearner: Bool {
@@ -32,7 +32,7 @@ struct StammtischBar: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     if let remaining {
-                        Label("\(remaining)s", systemImage: "timer")
+                        Label("\(remaining)s", decorativeSystemImage: "timer")
                             .font(.caption.weight(.semibold).monospacedDigit())
                             .foregroundStyle(remaining <= 5 ? .orange : .secondary)
                             .accessibilityLabel("\(remaining) seconds to answer")

@@ -158,6 +158,31 @@ import Testing
         #expect(ChatPrefs.formality(in: d) == .sie)
     }
 
+    @Test("Stammtisch rides only on a free conversation, with the timer's seconds when it's on")
+    func stammtischChoices() {
+        var choices = ConversationSetupChoices()
+        var c = ConversationConfig(model: .gemma4_E2B_german)
+        choices.apply(to: &c)
+        #expect(c.stammtisch == nil, "off by default")
+
+        choices.stammtisch = true
+        choices.stammtischSeconds = 30
+        choices.stammtischNoise = true
+        choices.apply(to: &c)
+        #expect(c.stammtisch == StammtischOptions(topicEvery: 3, replySeconds: nil, backgroundNoise: true))
+        choices.stammtischTimer = true
+        choices.apply(to: &c)
+        #expect(c.stammtisch?.replySeconds == 30)
+
+        choices.mode = .scenario
+        var other = ConversationConfig(model: .gemma4_E2B_german)
+        choices.apply(to: &other)
+        #expect(other.stammtisch == nil, "a scenario chat has no Stammtisch")
+        // A new topic comes every three learner turns.
+        #expect(ConversationPrompts.stammtischNote(for: c, learnerTurns: 3, seed: 0) != nil)
+        #expect(ConversationPrompts.stammtischNote(for: c, learnerTurns: 2, seed: 0) == nil)
+    }
+
     @Test("The report's deck builder: words per source, the tutor's lines, the suggestion, the cards")
     func reviewDeck() {
         let menu = UUID(), travel = UUID(), cafe = UUID()

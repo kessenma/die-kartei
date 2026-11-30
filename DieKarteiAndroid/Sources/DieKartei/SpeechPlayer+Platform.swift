@@ -9,7 +9,7 @@ import GermanVoice
 /// The app's voice on Android, and the tutor's in chats. `GermanVoice` reports each word as it's
 /// spoken (when the engine does; Google's does) and the real end, on the main thread, so the
 /// read-along highlight, the speaking state, auto-play's pacing and the Hören room's auto-advance
-/// follow the voice as on iOS. No pub noise yet (Stammtisch).
+/// follow the voice as on iOS. Stammtisch's pub noise is `PubNoise` (iOS `StammtischNoise`).
 final class GermanVoicePlayer: SpeechOutput {
     static let shared = GermanVoicePlayer()
 
@@ -19,8 +19,8 @@ final class GermanVoicePlayer: SpeechOutput {
         }, onFinish: onFinish)
     }
     func stop() { GermanVoice.shared.stop() }
-    func startBackgroundNoise() {}
-    func stopBackgroundNoise() {}
+    func startBackgroundNoise() { PubNoise.shared.start() }
+    func stopBackgroundNoise() { PubNoise.shared.stop() }
 }
 
 /// The app's voice, for shared code that isn't handed one.

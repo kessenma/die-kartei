@@ -38,6 +38,12 @@ struct ConversationSetupChoices: Equatable {
     var formality: Formality = .du
     var inputMode: ChatInputMode = .speak
     var autoHints = false
+    /// Stammtisch (a free conversation only): quick turns and app-driven topic changes, with an
+    /// optional reply timer and background noise under the tutor's voice.
+    var stammtisch = false
+    var stammtischTimer = false
+    var stammtischSeconds = 20
+    var stammtischNoise = false
 
     /// A new setup screen's starting point: the learner's level, du/Sie, Speak/Type and hints
     /// from Settings, and a random scenario (iOS `loadDefaults`).
@@ -72,8 +78,8 @@ struct ConversationSetupChoices: Equatable {
 
     /// These choices onto a config that already holds Settings ▸ Conversation
     /// (`ChatPrefs.applyDefaults`). `decks` are the chosen decks in the order the list showed
-    /// them; any not in `deckIDs` are left out. The interview's posting, Stammtisch and the
-    /// phrases are each set by their own step.
+    /// them; any not in `deckIDs` are left out. The interview's posting and the phrases are each
+    /// set by their own step.
     func apply(to c: inout ConversationConfig, decks: [ChatDeckWords] = []) {
         c.mode = mode
         let chosen = decks.filter { deckIDs.contains($0.id) }
@@ -87,6 +93,15 @@ struct ConversationSetupChoices: Equatable {
         c.formality = formality
         c.inputMode = inputMode
         c.autoHints = autoHints
+        if let options = stammtischOptions { c.stammtisch = options }
+    }
+
+    /// Stammtisch's options for the chat: a new topic every three learner turns, the timer's
+    /// seconds when it's on. Nil unless it's a free conversation with Stammtisch on.
+    var stammtischOptions: StammtischOptions? {
+        guard mode == .freestyle, stammtisch else { return nil }
+        return StammtischOptions(topicEvery: 3, replySeconds: stammtischTimer ? stammtischSeconds : nil,
+                                 backgroundNoise: stammtischNoise)
     }
 }
 

@@ -99,7 +99,8 @@ struct ConversationSetupView: View {
     private var choices: ConversationSetupChoices {
         ConversationSetupChoices(mode: mode, deckIDs: selectedDeckIDs, scenario: scenario, customScenario: customScenario,
                                  focus: focus, level: level, formality: formality, inputMode: inputMode,
-                                 autoHints: autoHints)
+                                 autoHints: autoHints, stammtisch: stammtisch, stammtischTimer: stammtischTimer,
+                                 stammtischSeconds: stammtischSeconds, stammtischNoise: stammtischNoise)
     }
 
     private var canStart: Bool {
@@ -481,33 +482,10 @@ struct ConversationSetupView: View {
     }
 
     private var stammtischSection: some View {
-        Section {
-            Toggle(isOn: $stammtisch.animation()) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Stammtisch")
-                    Text("Quick turns, and the topic changes every few turns").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            if stammtisch {
-                Toggle("Reply timer", isOn: $stammtischTimer.animation())
-                if stammtischTimer {
-                    Stepper("\(stammtischSeconds) seconds to start answering", value: $stammtischSeconds, in: 10...60, step: 5)
-                }
-                Toggle("Background noise under the voice", isOn: $stammtischNoise)
-                Button {
-                    let target = PhraseDeckStore.target(context: modelContext)
-                    for phrase in StammtischTopics.listenerPhrases { target.save(phrase.german, phrase.english) }
-                    listenerPhrasesSaved = true
-                } label: {
-                    Label(listenerPhrasesSaved ? "Listener phrases are in your Phrasen deck" : "Add listener phrases to my Phrasen deck (Ach so, Genau, Echt?)",
-                          systemImage: listenerPhrasesSaved ? "checkmark" : "plus.rectangle.on.rectangle")
-                }
-                .disabled(listenerPhrasesSaved)
-            }
-        } header: {
-            Text("Stammtisch").themedSectionHeader()
-        } footer: {
-            Text(stammtisch ? "Like a table of friends: short turns, sudden new topics, and with the timer, the tutor moves on if you say nothing. One tap sends a quick reply like „Ach so!“." : "Practise keeping up with a real conversation, not a lesson.")
+        StammtischSection(stammtisch: $stammtisch, timer: $stammtischTimer, seconds: $stammtischSeconds,
+                          noise: $stammtischNoise, listenerPhrasesSaved: $listenerPhrasesSaved) {
+            let target = PhraseDeckStore.target(context: modelContext)
+            for phrase in StammtischTopics.listenerPhrases { target.save(phrase.german, phrase.english) }
         }
     }
 
@@ -558,11 +536,8 @@ struct ConversationSetupView: View {
         var config = ConversationConfig(model: model)
         // Settings ▸ Conversation, then this chat's own choices (both shared with Android).
         ChatPrefs.applyDefaults(to: &config)
+        // Stammtisch too, for a free conversation with it on (`stammtischOptions`).
         choices.apply(to: &config, decks: chosenDecks)
-        if mode == .freestyle, stammtisch {
-            config.stammtisch = StammtischOptions(topicEvery: 3, replySeconds: stammtischTimer ? stammtischSeconds : nil,
-                                                  backgroundNoise: stammtischNoise)
-        }
         if mode == .interview {
             // The posting shares the tutor's window with the conversation, so it is capped per
             // tutor and device (JobContextBudget); the setup meters showed this same number.

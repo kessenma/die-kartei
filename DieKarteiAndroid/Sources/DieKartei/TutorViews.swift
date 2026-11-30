@@ -325,6 +325,8 @@ struct SatzPruefenView: View {
 // MARK: - Gespräch
 
 typealias AndroidConversation = ConversationSession<MemoryConversationHost>
+/// iOS's name for a running chat, so linked iOS views typed on it (`StammtischBar`) compile here.
+typealias ConversationEngine = AndroidConversation
 
 /// A conversation with the tutor: the iOS app's own session (`ConversationSession`, shared
 /// through DieKarteiCore), so the flow is the same: the tutor opens, every learner line gets the
@@ -353,6 +355,7 @@ struct GespraechView: View {
     @State var jobCompanyText = ""
     @State var jobLocationText = ""
     @State var showBudgetInfo = false
+    @State var listenerPhrasesSaved = false
     @AppStorage("interviewRoundDefault") var interviewRoundRaw = InterviewRound.screening.rawValue
     @AppStorage("interviewFormatDefault") var interviewFormatRaw = InterviewFormat.video.rawValue
 
@@ -421,6 +424,16 @@ struct GespraechView: View {
             if choices.mode == .interview {
                 interviewSection
                 interviewStyleSection
+            }
+
+            if choices.mode == .freestyle {
+                // iOS's Stammtisch section (shared); the listener phrases go to the Phrasen deck.
+                StammtischSection(stammtisch: $choices.stammtisch, timer: $choices.stammtischTimer,
+                                  seconds: $choices.stammtischSeconds, noise: $choices.stammtischNoise,
+                                  listenerPhrasesSaved: $listenerPhrasesSaved) {
+                    DeckLibrary.shared.addToPhraseDeck(StammtischTopics.listenerPhrases)
+                }
+                .themedListRow()
             }
 
             GrammarFocusPickerSection(selected: $choices.focus).themedListRow()
@@ -883,6 +896,11 @@ struct GespraechChat: View {
 
     var composer: some View {
         VStack(spacing: 8) {
+            if let options = session.config.stammtisch {
+                // iOS's bar (shared): the reply timer once the tutor stops speaking, and the
+                // one-tap listener replies.
+                StammtischBar(engine: session, options: options, isTyping: !draft.isEmpty)
+            }
             if session.inputMode == .speak {
                 speakComposer
             } else {

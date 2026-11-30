@@ -159,6 +159,50 @@ struct ConversationInputSection: View {
     }
 }
 
+// MARK: - Stammtisch
+
+/// Stammtisch for a free conversation (roadmap item 8): the switch, the reply timer and its
+/// seconds, background noise, and the listener phrases into the Phrasen deck (`saveListenerPhrases`,
+/// each app's own deck store).
+struct StammtischSection: View {
+    @Binding var stammtisch: Bool
+    @Binding var timer: Bool
+    @Binding var seconds: Int
+    @Binding var noise: Bool
+    @Binding var listenerPhrasesSaved: Bool
+    var saveListenerPhrases: () -> Void
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $stammtisch.animation()) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Stammtisch")
+                    Text("Quick turns, and the topic changes every few turns").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if stammtisch {
+                Toggle("Reply timer", isOn: $timer.animation())
+                if timer {
+                    Stepper("\(seconds) seconds to start answering", value: $seconds, in: 10...60, step: 5)
+                }
+                Toggle("Background noise under the voice", isOn: $noise)
+                Button {
+                    saveListenerPhrases()
+                    listenerPhrasesSaved = true
+                } label: {
+                    Label(listenerPhrasesSaved ? "Listener phrases are in your Phrasen deck" : "Add listener phrases to my Phrasen deck (Ach so, Genau, Echt?)",
+                          decorativeSystemImage: listenerPhrasesSaved ? "checkmark" : "plus.rectangle.on.rectangle")
+                }
+                .disabled(listenerPhrasesSaved)
+            }
+        } header: {
+            Text("Stammtisch").themedSectionHeader()
+        } footer: {
+            Text(stammtisch ? "Like a table of friends: short turns, sudden new topics, and with the timer, the tutor moves on if you say nothing. One tap sends a quick reply like „Ach so!“." : "Practise keeping up with a real conversation, not a lesson.")
+        }
+    }
+}
+
 // MARK: - Learning aids
 
 struct ConversationLearningAidsSection: View {
