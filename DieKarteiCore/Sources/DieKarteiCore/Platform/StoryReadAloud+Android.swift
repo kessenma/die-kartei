@@ -99,6 +99,9 @@ final class StoryReadAloudPlayer {
     private(set) var isPlaying = false
     private(set) var isPaused = false
     private(set) var slow = false
+    /// Called when the last sentence has been read (not on a stop or pause): Hören's
+    /// "heard to the end".
+    @ObservationIgnored var onFinish: (() -> Void)?
     @ObservationIgnored private let voice: any SpeechPlayer
     /// Bumped by every start and stop, so a replaced utterance's callbacks are ignored.
     @ObservationIgnored private var run = 0
@@ -192,6 +195,7 @@ final class StoryReadAloudPlayer {
             spokenRange = nil
             isPlaying = false
             isPaused = false
+            onFinish?()
         }
     }
 }

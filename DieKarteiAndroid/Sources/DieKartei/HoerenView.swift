@@ -4,8 +4,8 @@ import SwiftUI
 /// The Hören room, as iOS's `HoerenHubView`: the exercises with iOS's rows (shared
 /// `HoerenExerciseRow`), Zuletzt from the saved rounds, and Statistik. The setups, the drills, the
 /// stats list and the Hör-Check are iOS's own files (linked into SharedViews); the rounds are
-/// `HoerenHistory`'s records. Left out: Worum geht's? (it needs stories, task 8.1) and iOS's line
-/// about rounds reaching other devices (Android doesn't sync yet).
+/// `HoerenHistory`'s records. Worum geht's? opens a story in Hören mode (`HoerenStoryPickerView`).
+/// Left out: iOS's line about rounds reaching other devices (Android doesn't sync yet).
 struct HoerenView: View {
     @State var history = HoerenHistory.shared
 
@@ -22,6 +22,11 @@ struct HoerenView: View {
                     DiktatSetupView(modelManager: LearnerSettings.shared)
                 } label: {
                     HoerenExerciseRow(kind: .diktat)
+                }
+                NavigationLink {
+                    HoerenStoryPickerView()
+                } label: {
+                    HoerenExerciseRow(kind: .gist)
                 }
             } header: {
                 Text("Hören").themedSectionHeader()
@@ -66,5 +71,52 @@ struct HoerenStatsView: View {
 
     var body: some View {
         HoerenStatsList(rounds: history.facts)
+    }
+}
+
+/// Worum geht's?, as iOS's `HoerenStoryPickerView`: pick a story to hear without its text. Opens
+/// the story in Hören mode, where the predict, listen, summarise and compare steps live.
+struct HoerenStoryPickerView: View {
+    @State var library = StoryLibrary.shared
+
+    var body: some View {
+        List {
+            if library.stories.isEmpty {
+                Section {
+                    VStack(spacing: 8) {
+                        Text("No stories yet").font(.headline)
+                        Text("Make a story in Stories first. A Dialog or a News report works best for listening.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
+                .themedListRow()
+            } else {
+                Section {
+                    ForEach(library.stories, id: \.id) { story in
+                        NavigationLink {
+                            StoryDetailView(storyID: story.id, initialMode: .listen)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(story.title).font(.body.weight(.medium))
+                                Text([story.levelRaw, story.genre.label, story.hasKeyPoints ? "key points" : nil]
+                                        .compactMap { $0 }.joined(separator: " · "))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("You'll guess some words first, hear the story with the text hidden, write the gist in English, then compare it with the story's key points.")
+                }
+                .themedListRow()
+            }
+        }
+        .themedListScreen()
+        .navigationTitle(HoerenRoundKind.gist.germanLabel)
+        .onAppear { library.reload() }
     }
 }

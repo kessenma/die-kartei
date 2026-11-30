@@ -52,6 +52,8 @@ import Testing
     @Test func thePlayerReadsOnAndReportsWords() {
         let voice = FakeVoice()
         let player = StoryReadAloudPlayer(text: "Eins zwei. Drei vier.", voice: voice)
+        var finished = 0
+        player.onFinish = { finished += 1 }
         player.start(at: 0)
         #expect(voice.spoken == ["Eins zwei."])
         voice.onWord?(NSRange(location: 5, length: 4))
@@ -64,9 +66,11 @@ import Testing
         #expect(player.spokenRange == NSRange(location: 11, length: 4))
         #expect(player.highlight(for: 1) == NSRange(location: 0, length: 4))
         #expect(player.highlight(for: 0) == nil)
+        #expect(finished == 0)
         voice.finish()
         #expect(!player.isPlaying)
         #expect(player.spokenRange == nil)
+        #expect(finished == 1)
     }
 
     @Test func pauseAndStopDoNotSkipAhead() {
@@ -81,7 +85,10 @@ import Testing
         #expect(voice.spoken == ["Zwei.", "Zwei."])
         player.next()
         #expect(voice.spoken.last == "Drei.")
+        var finished = false
+        player.onFinish = { finished = true }
         player.stop()
+        #expect(!finished)
         #expect(!player.isPlaying)
         #expect(player.currentIndex == 2)
         #expect(voice.spoken.count == 3)
