@@ -80,7 +80,7 @@ their own sub-steps; take one sub-step per session.
 | 5.4 | Präpositionen depth | M | 5.1 | ccec683 |
 | 5.5 | Endings reference and Die Tabelle | S–M | 5.1 | 4421966 |
 | 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | 678933e |
-| 5.7 | 3D stills | S | – | |
+| 5.7 | 3D stills | S | – | 217f197 |
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | |
 | 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | |
 | 6.3 | Reminders | S–M | 0.4 | |
