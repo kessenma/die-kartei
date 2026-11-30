@@ -6,7 +6,7 @@ SwiftUI and nothing Apple-only beyond Foundation/Observation, and doesn't touch 
   - app types it uses that Android doesn't have: not in the shared core (DieKarteiCore), not in
     an iOS file already linked into the Android app (DieKartei/SharedViews), not declared by the
     Android module itself, and not in the file
-  - SwiftUI/UIKit APIs Skip doesn't map (Canvas, TimelineView, Grid, symbolEffect, ...)
+  - SwiftUI/UIKit APIs Skip doesn't map and the shim doesn't cover (Canvas, UIImage, Layout, ...)
 Score = missing types + 2 x unsupported APIs; 0 means "worth trying in a Skip build now".
 Files already linked into the Android app are listed as "shared" and left out of the ranking.
 
@@ -20,11 +20,13 @@ CORE = 'DieKarteiCore/Sources'
 ANDROID = 'DieKarteiAndroid/Sources/DieKartei'
 OK_IMPORTS = {'SwiftUI', 'Foundation', 'Observation'}
 SWIFTDATA = re.compile(r'@Query|@Model|ModelContext|modelContext|import SwiftData')
-UNSUPPORTED = ['Canvas', 'TimelineView', 'symbolEffect', 'PhaseAnimator', 'KeyframeAnimator',
-               'matchedGeometryEffect', 'contentTransition', 'sensoryFeedback', 'UIApplication',
-               'UIImage', 'UIColor', 'NSColor', '#if os(macOS)', 'scrollPosition', 'visualEffect',
-               'containerRelativeFrame', 'Layout {', 'ViewThatFits', '.mask(', 'UIViewRepresentable',
-               'Grid(', 'GridRow']
+# Not in SkipFuseUI and not stood in for by SharedViews/IOSViewShims.swift. (The shim covers
+# Grid/GridRow, symbolEffect, contentTransition, TimelineView(.periodic), accessibilityElement;
+# SkipFuseUI itself maps sensoryFeedback and ViewThatFits.)
+UNSUPPORTED = ['Canvas', 'TimelineView(.animation', 'TimelineView(.everyMinute', 'PhaseAnimator',
+               'KeyframeAnimator', 'matchedGeometryEffect', 'UIApplication', 'UIImage', 'UIColor',
+               'NSColor', '#if os(macOS)', 'scrollPosition', 'visualEffect', 'containerRelativeFrame',
+               'Layout {', '.mask(', 'UIViewRepresentable', 'gridCellColumns', 'gridColumnAlignment']
 # Names that are SwiftUI's own or generic nested names some app file happens to declare too.
 STOP = {'Label', 'State', 'Task', 'Content', 'Model', 'Job', 'Line', 'Extracted', 'Filter', 'Style',
         'Pick', 'Bucket', 'Kind', 'Mode', 'Item', 'Row', 'Entry', 'Section', 'Result', 'Option',

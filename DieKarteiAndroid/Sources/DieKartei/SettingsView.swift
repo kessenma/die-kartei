@@ -58,6 +58,9 @@ struct SettingsView: View {
                 NavigationLink { BackgroundCheckView() } label: {
                     Text("Background check")
                 }
+                NavigationLink { SharedViewsCheckView() } label: {
+                    Text("Shared views")
+                }
                 #endif
             }
             Section {

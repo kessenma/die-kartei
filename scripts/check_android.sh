@@ -7,7 +7,9 @@
 # Checks, in order:
 #   1. every file in DieKarteiCore/core_files.txt is still Foundation-only (core_sync.py --check),
 #      and reads settings through SharedDefaults.store (on Android the package's own
-#      UserDefaults.standard is a separate file the app never writes)
+#      UserDefaults.standard is a separate file the app never writes); the iOS views the Android
+#      app compiles are linked as DieKarteiAndroid/shared_views.txt lists (shared_views_sync.py
+#      --check; whether they still *build* shows in the Android build, `--prune` retries them)
 #   2. every SF Symbol name in the core and the Android UI has a symbolset (android_symbols.py
 #      --check), and the Android icons carry words for TalkBack (android_a11y_lint.py --strict);
 #      no iPhone / iCloud / Apple Intelligence in text Android shows (android_copy_lint.py);
@@ -49,6 +51,7 @@ step() {  # step "label" command...
 
 echo "check_android: shared iOS/Android code"
 step "core files are portable" python3 scripts/core_sync.py --check
+step "shared views are linked as listed" python3 scripts/shared_views_sync.py --check
 shared_defaults() {  # no UserDefaults.standard in shared code but SharedDefaults itself
   local bad
   bad=$( { sed 's|^|german-ai-flashcards/|' DieKarteiCore/core_files.txt; find DieKarteiCore/Sources -type f -name '*.swift'; } \

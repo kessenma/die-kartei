@@ -18,7 +18,7 @@ struct ZeichnenTile: View {
     /// prep's teal, Deutschkurs's brown and Schreibblatt's graphite are taken.
     static let tint = Color(light: 0xB8304A, dark: 0xF2788A)
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -38,6 +38,7 @@ struct ZeichnenTile: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
+                .accessibilityHidden(true)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -57,6 +58,7 @@ struct ZeichnenTile: View {
                 .background(Self.tint)
         } else {
             Image(systemName: Self.systemImage)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Self.tint)
                 .frame(width: 40, height: 40)
@@ -66,11 +68,14 @@ struct ZeichnenTile: View {
     }
 }
 
+#if !os(Android)
 #Preview("Zeichnen tile") {
+    // Not beside SchreibblattTile: the Android app's package compiles this preview in its iOS
+    // build, and that tile isn't shared.
     VStack(spacing: 14) {
-        SchreibblattTile()
         ZeichnenTile()
     }
     .padding(20)
     .themedScreen()
 }
+#endif

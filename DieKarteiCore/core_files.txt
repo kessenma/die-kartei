@@ -26,6 +26,7 @@ Models/Grammar/Kasus/KasusExplainer.swift
 Models/Grammar/Kasus/KasusForms.swift
 Models/Grammar/Kasus/KasusHelp.swift
 Models/Grammar/Kasus/KasusLesson.swift
+Models/Grammar/Kasus/KasusTableCell.swift
 Models/Grammar/Kasus/KasusUnit.swift
 Models/Grammar/Kasus/ReflexivLesson.swift
 Models/Grammar/Prepositions/Preposition.swift
@@ -48,9 +49,11 @@ Models/Spiele/GridPoint.swift
 Models/Spiele/HangmanMotif.swift
 Models/Spiele/SpielKind.swift
 Models/Stammtisch.swift
+Models/StoryGenre.swift
 Models/VocabCard.swift
 Models/WordArt/WordArtKey.swift
 Models/WordArt/WordArtStyle.swift
+Models/WordClass.swift
 Models/Worksheet.swift
 Models/WortschatzPrefs.swift
 Models/WortschatzScope.swift

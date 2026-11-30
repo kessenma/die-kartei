@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SeinHabenGuideView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
@@ -121,6 +121,7 @@ struct SeinHabenGuideView: View {
     private func tipRow(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "lightbulb.fill")
+                .accessibilityHidden(true)
                 .foregroundStyle(.yellow)
                 .font(.caption)
                 .padding(.top, 2)
@@ -131,7 +132,7 @@ struct SeinHabenGuideView: View {
     }
 }
 
-private struct RuleRow: View {
+struct RuleRow: View {
     let icon: String
     let iconColor: Color
     let title: String
@@ -140,6 +141,7 @@ private struct RuleRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
+                .accessibilityHidden(true)
                 .foregroundStyle(iconColor)
                 .font(.title3)
                 .frame(width: 28)

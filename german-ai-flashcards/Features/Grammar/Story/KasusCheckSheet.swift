@@ -15,7 +15,7 @@
 import SwiftUI
 
 struct KasusCheckSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     struct Step: Identifiable {
         let id: Int
@@ -146,6 +146,7 @@ struct KasusCheckSheet: View {
                         // Not `CaseLabel`: inside a List a Label takes the row's wide icon slot.
                         HStack(spacing: 3) {
                             Image(systemName: answer.kasus.symbol)
+                                .accessibilityHidden(true)
                             Text(answer.kasus.name)
                         }
                         .fontWeight(.semibold)
@@ -170,6 +171,7 @@ struct KasusCheckSheet: View {
                             .foregroundStyle(.secondary)
                     } icon: {
                         Image(systemName: "exclamationmark.bubble")
+                            .accessibilityHidden(true)
                             .foregroundStyle(.secondary)
                     }
                     .font(.caption)
@@ -183,6 +185,7 @@ struct KasusCheckSheet: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Kasus-Check · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -192,3 +195,4 @@ struct KasusCheckSheet: View {
         }
     }
 }
+#endif

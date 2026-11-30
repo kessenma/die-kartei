@@ -9,20 +9,20 @@ struct GrammarMultipleChoiceView: View {
     var onComplete: ((_ correct: Int, _ total: Int, _ durationSeconds: Int) -> Void)?
     var onDismiss: (() -> Void)?
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
-    @State private var exercises: [GrammarExercise] = []
-    @State private var currentIndex = 0
-    @State private var selectedAnswer: String? = nil
-    @State private var correctCount = 0
-    @State private var wrongCount = 0
-    @State private var missedExercises: [GrammarExercise] = []
-    @State private var sessionComplete = false
+    @State var exercises: [GrammarExercise] = []
+    @State var currentIndex = 0
+    @State var selectedAnswer: String? = nil
+    @State var correctCount = 0
+    @State var wrongCount = 0
+    @State var missedExercises: [GrammarExercise] = []
+    @State var sessionComplete = false
     /// Per-question, and reset on advance: the translation is a hint you ask for each time, not a
     /// mode you switch on once and then read the whole round in English.
-    @State private var showTranslation = false
+    @State var showTranslation = false
     /// When this round's first question went on screen — the round's time on task.
-    @State private var startedAt = Date()
+    @State var startedAt = Date()
 
     private var current: GrammarExercise? {
         guard currentIndex < exercises.count else { return nil }
@@ -115,6 +115,7 @@ struct GrammarMultipleChoiceView: View {
                 let filled = exercise.sentence.replacingOccurrences(of: "______", with: exercise.correctAnswer)
                 VStack(spacing: 8) {
                     Image(systemName: isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .spokenAs(isCorrect ? "Correct" : "Wrong")
                         .font(.title)
                         .foregroundStyle(isCorrect ? .green : .red)
                     Text(filled)
@@ -186,7 +187,7 @@ struct GrammarMultipleChoiceView: View {
                 } label: {
                     Label(
                         showTranslation ? "Hide translation" : "Translation",
-                        systemImage: "character.book.closed"
+                        decorativeSystemImage: "character.book.closed"
                     )
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.tint)
@@ -275,10 +276,10 @@ struct GrammarMultipleChoiceView: View {
     }
 
     private func buttonBackground(option: String, exercise: GrammarExercise) -> Color {
-        guard let selected = selectedAnswer else { return Color(uiColor: .secondarySystemBackground) }
+        guard let selected = selectedAnswer else { return ThemeSystemColor.secondaryBackground }
         if option == exercise.correctAnswer { return .green.opacity(0.15) }
         if option == selected { return .red.opacity(0.15) }
-        return Color(uiColor: .secondarySystemBackground).opacity(0.5)
+        return ThemeSystemColor.secondaryBackground.opacity(0.5)
     }
 
     private func buttonForeground(option: String, exercise: GrammarExercise) -> Color {
@@ -289,10 +290,10 @@ struct GrammarMultipleChoiceView: View {
     }
 
     private func buttonBorder(option: String, exercise: GrammarExercise) -> Color {
-        guard let selected = selectedAnswer else { return Color(uiColor: .separator) }
+        guard let selected = selectedAnswer else { return ThemeSystemColor.separator }
         if option == exercise.correctAnswer { return .green.opacity(0.6) }
         if option == selected { return .red.opacity(0.6) }
-        return Color(uiColor: .separator).opacity(0.3)
+        return ThemeSystemColor.separator.opacity(0.3)
     }
 
     private var nextButton: some View {
@@ -340,6 +341,7 @@ struct GrammarMultipleChoiceView: View {
         VStack(spacing: 12) {
             let pct = exercises.isEmpty ? 0 : Int(Double(correctCount) / Double(exercises.count) * 100)
             Image(systemName: pct >= 80 ? "star.fill" : pct >= 50 ? "hand.thumbsup.fill" : "arrow.counterclockwise")
+                .accessibilityHidden(true)
                 .font(.system(size: 48))
                 .foregroundStyle(pct >= 80 ? .yellow : pct >= 50 ? .blue : .orange)
 
@@ -402,7 +404,7 @@ struct GrammarMultipleChoiceView: View {
             Button {
                 reset()
             } label: {
-                Label("Try Again", systemImage: "arrow.counterclockwise")
+                Label("Try Again", decorativeSystemImage: "arrow.counterclockwise")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -419,7 +421,7 @@ struct GrammarMultipleChoiceView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(Color(uiColor: .secondarySystemBackground))
+                    .background(ThemeSystemColor.secondaryBackground)
                     .foregroundStyle(.primary)
                     .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
             }

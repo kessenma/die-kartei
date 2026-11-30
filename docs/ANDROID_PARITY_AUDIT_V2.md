@@ -352,6 +352,22 @@ Counts after 2.2 (`v2/shared-views-ranked.md`): 7 iOS view files compiled into A
 `ThemedBackground` no longer block any file; the top blockers are now `MLXModelManager` (20),
 `MLXGenerationService` (17) and the Kasus drill types (2.3 and phase 3), and `Grid` (24).
 
+**Shims and the shared-views list (task 2.5).** The linked files are listed in
+`DieKarteiAndroid/shared_views.txt`; `scripts/shared_views_sync.py --check` (in `check_android`)
+keeps links and list in step, and `--prune` tries candidates against a real Android build. The
+shim file now has a `Grid`/`GridRow` that lays columns out as iOS does (measured, widest cell,
+stretchy cells share the rest), and SwiftUI-named no-ops for symbol effects, content transitions,
+hints, `accessibilityElement`, text selection and a few more; iOS files keep SwiftUI's calls.
+Die vier Fälle shows iOS's case-endings table, all three lenses; checked on the emulator and the
+Pixel in dark mode (`emu-faelle-table`, `px-faelle-table`, `px-reflexiv-grid`,
+`emu-reflexiv-grid`). Two corrections to earlier counts: `sensoryFeedback` and `ViewThatFits`
+work in SkipFuseUI, and "24 files use Grid" was 8 (the ranker matched `LazyVGrid(`).
+Counts after 2.5: 42 files linked (38 view files under Features, from 11); of the 127 others
+without SwiftData or Apple-only imports, 3 score 0 and 11 score 1, and none of those 14 builds
+yet: the reasons are in the task notes and at the end of `shared_views.txt`. The rest wait on
+SwiftData (store protocols), the MLX model descriptors, `ConversationEngine` and the Kasus drill
+types.
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 

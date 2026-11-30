@@ -102,8 +102,8 @@ struct PlacementFilterBar: View {
     let attempts: [PlacementAttempt]
     let showsRepeats: Bool
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.modelTheme) private var modelTheme
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.modelTheme) var modelTheme
 
     private var accent: Color { appTheme.accent(model: modelTheme) }
 

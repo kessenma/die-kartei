@@ -15,14 +15,14 @@ struct ExtractedTextReviewView: View {
     /// Called when the user confirms. `selectedWords` is nil when the AI should pick the words itself.
     var onGenerate: (_ deckCount: Int, _ selectedWords: [String]?) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
-    @State private var deckCount = 15
-    @State private var pickWords = false
-    @State private var selectedKeys = Set<String>()
-    @State private var filter = ""
-    @State private var words: [String] = []
+    @State var deckCount = 15
+    @State var pickWords = false
+    @State var selectedKeys = Set<String>()
+    @State var filter = ""
+    @State var words: [String] = []
 
     private var filteredWords: [String] {
         guard !filter.isEmpty else { return words }

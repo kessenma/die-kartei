@@ -25,8 +25,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 done
 
 # Swift in the iOS app (core files are symlinks into it), the core and Android packages, the
-# sync engine, and the script that keeps the core list.
-if echo "$changed" | grep -qE '^(german-ai-flashcards/.*\.swift|DieKarteiCore/|DieKarteiAndroid/(Package\.swift|Sources/|Tests/)|KarteiSyncCore/|scripts/(core_sync|android_symbols|android_a11y_lint|android_images|android_colors|android_copy_lint)\.py|scripts/check_android\.sh|docs/android-parity/icon-map\.csv)'; then
+# sync engine, the scripts that keep the core and shared-view lists, and the lints.
+if echo "$changed" | grep -qE '^(german-ai-flashcards/.*\.swift|DieKarteiCore/|DieKarteiAndroid/(Package\.swift|Sources/|Tests/)|KarteiSyncCore/|DieKarteiAndroid/shared_views\.txt|scripts/(core_sync|shared_views_sync|android_symbols|android_a11y_lint|android_images|android_colors|android_copy_lint)\.py|scripts/check_android\.sh|docs/android-parity/icon-map\.csv)'; then
   full=""
   echo "$changed" | grep -qE '^DieKarteiAndroid/(Sources/KarteiStore|Tests/)' && full="--full"
   "$ROOT/scripts/check_android.sh" $full || {

@@ -41,7 +41,7 @@ struct WordClassChip: View {
     let wordClass: WordClass?
     var onPick: (WordClass?) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Menu {
@@ -51,7 +51,7 @@ struct WordClassChip: View {
                         onPick(option)
                     } label: {
                         if option == wordClass {
-                            Label(option.german, systemImage: "checkmark")
+                            Label(option.german, decorativeSystemImage: "checkmark")
                         } else {
                             Text(option.german)
                         }

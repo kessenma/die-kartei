@@ -49,15 +49,5 @@ struct GenderedWord: View {
 
 // MARK: - Icons TalkBack skips
 
-// `Label(_, decorativeSystemImage:)` is shared with iOS: SharedViews/DecorativeLabel.swift.
-
-extension View {
-    /// An icon-only control's icon, read by TalkBack as `label`. SkipUI draws a symbol as a child
-    /// node described by its asset name, and `.accessibilityLabel` on the image or its Button only
-    /// adds a node next to it ("Anhören", then "speaker.wave.2.fill"). So the symbol is hidden and
-    /// a container carries the words.
-    func spokenAs(_ label: String) -> some View {
-        ZStack { self.accessibilityHidden(true) }
-            .accessibilityLabel(Text(label))
-    }
-}
+// `Label(_, decorativeSystemImage:)` and `.spokenAs("…")` are shared with iOS:
+// SharedViews/DecorativeLabel.swift.

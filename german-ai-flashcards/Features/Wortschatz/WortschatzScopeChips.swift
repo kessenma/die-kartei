@@ -82,6 +82,7 @@ struct WortschatzLevelChips: View {
     }
 }
 
+#if !os(Android)
 #Preview("Scope chips · 4 themes") {
     @Previewable @State var scope = WortschatzScope.all
     @Previewable @State var level: GoetheLevel? = nil
@@ -100,3 +101,4 @@ struct WortschatzLevelChips: View {
         }
     }
 }
+#endif

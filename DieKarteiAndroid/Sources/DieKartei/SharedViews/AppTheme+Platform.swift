@@ -20,6 +20,8 @@ enum ThemeSystemColor {
     static var gray2: Color { Color(hex: 0xAEAEB2) }
     /// A tile on a plain screen: as the card fill, a step off the ground.
     static var secondaryBackground: Color { Color.primary.opacity(0.06) }
+    /// Hairlines and quiet outlines: iOS's separator is the text colour at about 30 %.
+    static var separator: Color { Color.primary.opacity(0.3) }
 }
 
 // MARK: - Fonts

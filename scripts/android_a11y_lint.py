@@ -5,7 +5,7 @@ On Android a bare symbol has no spoken name, or TalkBack reads the asset key ("s
 fill"). An `Image(systemName:)` in DieKarteiAndroid/Sources/DieKartei passes when it is
 
   - decorative:           `.accessibilityHidden(true)` in its modifier chain, or
-  - spoken:               `.spokenAs("…")` in its modifier chain (Palette.swift: hides the symbol
+  - spoken:               `.spokenAs("…")` in its modifier chain (DecorativeLabel.swift: hides the symbol
                           and labels a container; a plain `.accessibilityLabel` on a symbol or its
                           Button leaves the asset name readable next to the label), or
 An icon next to a Text inside a control still fails: SkipUI reads the symbol's name beside the
@@ -17,7 +17,8 @@ or TalkBack reads the symbol's asset name before the title.
 
 So is an `AccessibilityTraits` array literal (`[.isButton, .isSelected]`, `[]`): SkipFuseUI builds
 one through an `init()` that is itself `[]`, which recurses until the app crashes (stack overflow).
-Use `.isButton.union(.isSelected)`.
+Use `.isButton.union(.isSelected)`, and `.noTraits` (DecorativeLabel.swift) for none; `AccessibilityTraits()`
+is the same empty init.
 
     python3 scripts/android_a11y_lint.py            # report, exit 0 (warning mode)
     python3 scripts/android_a11y_lint.py --strict   # report, exit 1 on any finding
@@ -253,6 +254,8 @@ def traits_literals(path: Path):
     for m in re.finditer(r"accessibility(?:Add|Remove)Traits\s*\(([^()]*)\)", s):
         if "[" in m.group(1):
             yield s.count("\n", 0, m.start()) + 1
+    for m in re.finditer(r"\bAccessibilityTraits\(\s*\)", s):  # the same empty init
+        yield s.count("\n", 0, m.start()) + 1
 
 
 def main() -> int:

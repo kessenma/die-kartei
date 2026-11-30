@@ -1,0 +1,61 @@
+# iOS view files the Android app compiles too: paths under german-ai-flashcards/, one per line.
+# Each is a symlink in DieKarteiAndroid/Sources/DieKartei/SharedViews/. After editing, run
+# scripts/shared_views_sync.py (check_android runs it with --check). Try new ones with --prune.
+Features/Cards/FlashcardPreviewOptionsView.swift
+Features/Cards/ValidationBadgeView.swift
+Features/Cards/ValidationInfoSheet.swift
+Features/Conversation/ModelLoadingBanner.swift
+Features/Grammar/ArticleGame/ArticleRulesSheet.swift
+Features/Grammar/Hub/GrammarLessonSheet.swift
+Features/Grammar/Prepositions/PrepositionExampleRows.swift
+Features/Grammar/Quiz/GrammarMultipleChoiceView.swift
+Features/Grammar/Reference/CaseEndingsTable.swift
+Features/Grammar/Reference/ReflexivPronounTable.swift
+Features/Grammar/Shared/KasusRichText.swift
+Features/Grammar/Story/KasusCheckSheet.swift
+Features/Hoeren/HoerenTile.swift
+Features/Home/FlashcardTopicBrowseSheet.swift
+Features/ModelLoadingIndicator.swift
+Features/ModelLoadingPanel.swift
+Features/ModelLogoImage.swift
+Features/Paper/ExtractedTextReviewView.swift
+Features/PastTense/SeinHabenGuideView.swift
+Features/Progress/PlacementReviewFilterBar.swift
+Features/Schreiben/SchreibenTile.swift
+Features/Shared/DecorativeLabel.swift
+Features/Shared/FilterPill.swift
+Features/Shared/GestureHelpSheet.swift
+Features/Shared/LevelChoiceList.swift
+Features/Shared/Pencil/PencilHelpSheet.swift
+Features/Shared/Pencil/Surface/PencilFit.swift
+Features/Shared/ThemeEnvironment.swift
+Features/Shared/WordClassBadge.swift
+Features/Spiele/Hangman/HangmanKeyboardView.swift
+Features/Stories/CEFRLevelChip.swift
+Features/Stories/StoryGenre+Style.swift
+Features/Stories/StoryStarterBrowseSheet.swift
+Features/Stories/StoryStyleSheet.swift
+Features/Wortschatz/GoetheEntryRow.swift
+Features/Wortschatz/WortschatzInfoSheet.swift
+Features/Wortschatz/WortschatzScopeChips.swift
+Features/Zeichnen/ZeichnenTile.swift
+Models/AppTheme.swift
+Models/Grammar/GrammarPalette.swift
+Models/ModelTheme.swift
+Models/ValidationResult.swift
+
+# Tried and dropped by the last --prune (first error):
+#   Features/Cards/CardDeck/CardDeckView+Validation.swift: cannot find type 'CardDeckView' in scope (line 3)
+#   Features/Cards/IllustratingDeckView.swift: cannot find type 'DeckIllustrationService' in scope (line 18)
+#   Features/Conversation/ConversationListFilterBar.swift: cannot find type 'ChatConversation' in scope (line 84)
+#   Features/Conversation/JobContextInfoSheet.swift: Private views cannot be bridged to Android. Consider making this view internal (line 78)
+#   Features/Conversation/StammtischBar.swift: cannot find type 'ConversationEngine' in scope (line 13)
+#   Features/Conversation/TappableText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 40)
+#   Features/Grammar/Prepositions/PrepositionRulesSheet.swift: cannot find 'PrepositionSceneView' in scope (line 64)
+#   Features/Grammar/Shared/KasusReference.swift: Private views cannot be bridged to Android. Consider making this view internal (line 26)
+#   Features/Grammar/Topics/KasusMnemonicsView.swift: cannot find 'PrepositionScene' in scope (line 75)
+#   Features/ModelEmphasisUI.swift: type 'MLXModel' has no member 'hero' (line 22)
+#   Features/Settings/MeasurementsView.swift: Private views cannot be bridged to Android. Consider making this view internal (line 103)
+#   Features/Settings/ModelGuideSheet.swift: Private views cannot be bridged to Android. Consider making this view internal (line 129)
+#   Features/Stories/StoryListFilterBar.swift: Private views cannot be bridged to Android. Consider making this view internal (line 168)
+#   Features/Wortschatz/KarteikastenChart.swift: cannot find type 'WortschatzService' in scope (line 12)

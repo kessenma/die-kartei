@@ -122,3 +122,18 @@ installs the current build.
   renamed to `GermanVoicePlayer`, nothing else changed).
 - [ ] **iOS voice unchanged.** On the iPhone: a card's speaker, Hören ▸ Zahlen-Diktat, a story read
   aloud. *Expect:* same voice, speed and highlighting as before.
+
+## Shims and more shared views (2.5)
+
+- [ ] **The rhythm lens's beats, by hand.** Grammar ▸ Die vier Fälle ▸ Takt · Rhythm, tap a row.
+  *Expect:* four light taps of the vibration, one per form (`sensoryFeedback`, which SkipFuseUI
+  maps to Android haptics). The emulator has no vibration to feel.
+- [ ] **TalkBack on the table.** With TalkBack on, swipe through Die vier Fälle. *Expect:* gender
+  and case words without symbol names; each form is read on its own (iOS reads a row as one).
+- [ ] **iOS screens unchanged.** On the iPhone: Grammar ▸ case endings table (all three lenses),
+  a reflexive topic's Merkhilfe, Stories ▸ style sheet, Settings ▸ Your Level, the Hören /
+  Schreiben / Zeichnen tiles. *Expect:* they look as before (the files only lost `private`,
+  gained `#Preview` guards, or moved). With VoiceOver: decorative icons beside text are now
+  skipped, the multiple-choice quiz's ✓/✗ is read as "Correct"/"Wrong", and a story style card
+  says "Selected".
+

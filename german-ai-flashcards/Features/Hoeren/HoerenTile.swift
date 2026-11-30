@@ -18,7 +18,7 @@ struct HoerenTile: View {
     /// and ink blue (Schreiben) are taken.
     static let tint = Color(light: 0x9A6A0C, dark: 0xE8B44C)
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -38,6 +38,7 @@ struct HoerenTile: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
+                .accessibilityHidden(true)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -57,6 +58,7 @@ struct HoerenTile: View {
                 .background(Self.tint)
         } else {
             Image(systemName: Self.systemImage)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Self.tint)
                 .frame(width: 40, height: 40)
@@ -66,6 +68,7 @@ struct HoerenTile: View {
     }
 }
 
+#if !os(Android)
 #Preview("Hören tile") {
     VStack(spacing: 14) {
         SchreibenTile()
@@ -74,3 +77,4 @@ struct HoerenTile: View {
     .padding(20)
     .themedScreen()
 }
+#endif

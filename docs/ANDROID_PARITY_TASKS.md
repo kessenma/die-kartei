@@ -295,6 +295,30 @@ Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't wo
 - **Prune step:** a `core_sync.py --views --prune` (or a sibling script) that links the listed
   iOS view files, builds for Android and drops failures.
 - **Done when:** it runs in `check_android.sh`, and the score-0 and score-1 views are linked.
+- **Notes (done):** `DieKarteiAndroid/shared_views.txt` lists the linked iOS files;
+  `scripts/shared_views_sync.py` relinks them, `--check` (in `check_android.sh` and the pre-push
+  hook) fails when links and list disagree, `--fix FILE` makes the safe edits (`private` off view
+  state, `#Preview` guarded), and `--prune` (slow, by hand) adds candidates, builds with
+  `skip android build` (~30 s a round), drops what fails and writes each drop's first error into
+  the list. 42 files are linked now (14 before). The shims (`IOSViewShims.swift`) gained a real
+  `Grid`/`GridRow`: columns are measured, as wide as their widest cell, stretchy cells share
+  what's left. Die vier Fälle now shows iOS's `CaseEndingsTable` with its three lenses in place of
+  Android's copy. No-op stand-ins: `symbolEffect`, `contentTransition`, `symbolRenderingMode`,
+  `accessibilityElement`, `accessibilityHint`, `textSelection`, `contentShape`,
+  `Binding.animation`, plus `.quaternary` and Font's `monospacedDigit()`. `sensoryFeedback` and
+  `ViewThatFits` were never missing (SkipFuseUI has them), and the ranker's `Grid(` also matched
+  `LazyVGrid(`, so "24 files" was 8. The iOS files need no `karteiPulse`: the stand-ins carry
+  SwiftUI's names. Moves (behaviour-neutral): `WordClass`, `StoryGenre` and `KasusTableCell` into
+  core files; `CEFRLevelChip` and `CaseEndingsTable` (with `CaseLabel`, `GenderTag`) into files of
+  their own; `spokenAs` shared; a `ThemeSystemColor.separator` token. Not linked, with the reason:
+  `TappableText` (no `backgroundColor` attribute in SkipFuseUI), `ModelEmphasisUI` /
+  `ModelGuideSheet` / `JobContextInfoSheet` (`MLXModel+Descriptors` and `MemorySaver`, which
+  import MLX),
+  `KasusReference` (`safeAreaInset` is unavailable), `MeasurementsView`, `StoryListFilterBar`,
+  `KarteikastenChart`, `ConversationListFilterBar`, `CardDeckView+Validation`,
+  `IllustratingDeckView` (SwiftData behind them), `StammtischBar` (`ConversationEngine`),
+  `KasusMnemonicsView` / `PrepositionRulesSheet` (the RealityKit scene). Debug builds have
+  Settings ▸ About ▸ Shared views to look at linked views no screen shows yet.
 
 ## Phase 3: look like iOS
 

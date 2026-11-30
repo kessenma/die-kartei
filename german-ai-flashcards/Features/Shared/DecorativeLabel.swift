@@ -31,3 +31,25 @@ extension Label where Title == Text, Icon == Image {
     }
 }
 #endif
+
+extension AccessibilityTraits {
+    /// No traits, for `on ? .isSelected : .noTraits`. Not `[]` or `AccessibilityTraits()`:
+    /// SkipFuseUI's empty init is `self = []`, which recurses until Android crashes.
+    static var noTraits: AccessibilityTraits { AccessibilityTraits.isSelected.subtracting(.isSelected) }
+}
+
+extension View {
+    /// An icon that carries meaning, read as `label` by the screen reader. On Android SkipUI draws a
+    /// symbol as a child node described by its asset name, and `.accessibilityLabel` on the image
+    /// or its Button only adds a node next to it ("Anhören", then "speaker.wave.2.fill"), so the
+    /// symbol is hidden and a container carries the words. On iOS it is the label alone.
+    @ViewBuilder
+    func spokenAs(_ label: String) -> some View {
+        #if os(Android)
+        ZStack { self.accessibilityHidden(true) }
+            .accessibilityLabel(Text(label))
+        #else
+        accessibilityLabel(Text(label))
+        #endif
+    }
+}

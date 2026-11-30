@@ -21,6 +21,8 @@ nonisolated enum ThemeSystemColor {
     static var gray2: Color { Color(.systemGray2) }
     /// A tile on a plain screen (the Tips sheet's demo cards).
     static var secondaryBackground: Color { Color(.secondarySystemBackground) }
+    /// Hairlines and quiet outlines.
+    static var separator: Color { Color(.separator) }
 }
 
 // MARK: - Font resolution
