@@ -1,4 +1,5 @@
 import Foundation
+@testable import DieKarteiCore
 import GermanVoice
 import Observation
 import SwiftUI
@@ -99,6 +100,7 @@ struct BackgroundCheckView: View {
     @State var check = BackgroundCheck.shared
     /// A String tag, as the other pickers use (a custom enum tag rendered a blank screen).
     @State var holdRaw = BackgroundCheck.Hold.transfer.rawValue
+    @State var reminderNote = ""
 
     var body: some View {
         List {
@@ -122,6 +124,23 @@ struct BackgroundCheckView: View {
                 ForEach(check.log, id: \.self) { line in
                     Text(line).font(.caption)
                 }
+            }
+            Section {
+                Button("Practice reminder in a minute") {
+                    // As if the last practice was a day ago less a minute: the 1-day checkpoint
+                    // comes due in a minute (Android may run it a little later).
+                    let planned = PracticeReminders.refresh(lastActivity: Date().addingTimeInterval(60 - ReminderCheckpoint.day.interval))
+                    reminderNote = planned.isEmpty
+                        ? "Nothing planned: turn on Settings ▸ Reminders with 1 day."
+                        : planned.map { "\($0.checkpoint.title): \($0.fireDate.formatted(date: .omitted, time: .shortened))" }.joined(separator: ", ")
+                }
+                if !reminderNote.isEmpty {
+                    Text(reminderNote).font(.caption)
+                }
+            } header: {
+                Text("Reminders")
+            } footer: {
+                Text("Needs Settings ▸ Reminders on with „1 day“. Leaving and opening the app plans from the real last practice again.")
             }
         }
         .navigationTitle("Background check")

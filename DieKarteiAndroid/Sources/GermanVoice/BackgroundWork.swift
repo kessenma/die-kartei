@@ -178,6 +178,96 @@ public final class BackgroundWork {
         #endif
     }
 
+    // MARK: - Reminders
+
+    /// Job (and notification) ids for the practice reminders: `reminderBase + slot`.
+    public static let reminderBase = 7300
+
+    /// Posts a practice reminder after `delayMillis` (iOS: a pending local notification). An
+    /// ordinary job with a minimum latency, so Android picks the moment (no exact alarm; a few
+    /// minutes late is fine) and it survives a restart of the phone (`setPersisted`). One per
+    /// `slot`: scheduling a slot again replaces it. If the job runs outside `earliestHour..<latestHour`
+    /// (the phone held it back overnight), it moves itself to the next morning instead of buzzing.
+    public func scheduleReminder(_ slot: Int, title: String, body: String, delayMillis: Int64,
+                                 earliestHour: Int, latestHour: Int) -> Bool {
+        #if SKIP
+        let context = ProcessInfo.processInfo.androidContext
+        let extras = PersistableBundle()
+        extras.putInt("slot", slot)
+        extras.putString("title", title)
+        extras.putString("body", body)
+        extras.putInt("earliest", earliestHour)
+        extras.putInt("latest", latestHour)
+        let builder = JobInfo.Builder(BackgroundWork.reminderBase + slot, ComponentName(context, java.lang.Class.forName("german.voice.ReminderJob")))
+        builder.setMinimumLatency(delayMillis > Int64(0) ? delayMillis : Int64(0))
+        builder.setPersisted(true)
+        builder.setExtras(extras)
+        let scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as! JobScheduler
+        do {
+            return scheduler.schedule(builder.build()) == JobScheduler.RESULT_SUCCESS
+        } catch {
+            return false
+        }
+        #else
+        return false
+        #endif
+    }
+
+    /// Drops a slot's pending reminder (unknown slots are ignored).
+    public func cancelReminder(_ slot: Int) {
+        #if SKIP
+        let context = ProcessInfo.processInfo.androidContext
+        let scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as! JobScheduler
+        scheduler.cancel(BackgroundWork.reminderBase + slot)
+        #endif
+    }
+
+    /// Whether a slot has a reminder waiting (for the debug check and tests).
+    public func hasPendingReminder(_ slot: Int) -> Bool {
+        #if SKIP
+        let context = ProcessInfo.processInfo.androidContext
+        let scheduler = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as! JobScheduler
+        return scheduler.getPendingJob(BackgroundWork.reminderBase + slot) != nil
+        #else
+        return false
+        #endif
+    }
+
+    /// Whether a reminder would show: the app's notifications and the Reminders channel are on
+    /// (on Android 13+ that needs the permission too).
+    public var remindersCanNotify: Bool {
+        #if SKIP
+        makeChannels()
+        let context = ProcessInfo.processInfo.androidContext
+        let manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as! NotificationManager
+        guard manager.areNotificationsEnabled() else { return false }
+        if let channel = manager.getNotificationChannel(BackgroundWork.remindersChannel) {
+            return channel.importance != NotificationManager.IMPORTANCE_NONE
+        }
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    /// Opens Android's notification settings for this app. False if no screen took it.
+    public func openNotificationSettings() -> Bool {
+        #if SKIP
+        let context = ProcessInfo.processInfo.androidContext
+        let intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        do {
+            context.startActivity(intent)
+            return true
+        } catch {
+            return false
+        }
+        #else
+        return false
+        #endif
+    }
+
     #if SKIP
     // MARK: - Android plumbing
 
@@ -275,6 +365,43 @@ public final class BackgroundWork {
         return true
     }
 
+    /// ReminderJob.onStartJob: post the reminder, or move it to the next morning when the phone
+    /// ran the job outside the day window.
+    func reminderDue(_ extras: PersistableBundle) {
+        let slot = extras.getInt("slot")
+        let title = extras.getString("title") ?? ""
+        let body = extras.getString("body") ?? ""
+        let earliest = extras.getInt("earliest")
+        let latest = extras.getInt("latest")
+        let now = java.util.Calendar.getInstance()
+        let hour = now.get(java.util.Calendar.HOUR_OF_DAY)
+        if earliest < latest && (hour < earliest || hour >= latest) {
+            let next = java.util.Calendar.getInstance()
+            if hour >= latest {
+                next.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            }
+            next.set(java.util.Calendar.HOUR_OF_DAY, earliest)
+            next.set(java.util.Calendar.MINUTE, 0)
+            next.set(java.util.Calendar.SECOND, 0)
+            _ = scheduleReminder(slot, title: title, body: body, delayMillis: next.timeInMillis - now.timeInMillis,
+                                 earliestHour: earliest, latestHour: latest)
+            return
+        }
+        makeChannels()
+        let context = ProcessInfo.processInfo.androidContext
+        let builder = Notification.Builder(context, BackgroundWork.remindersChannel)
+        builder.setSmallIcon(android.R.drawable.ic_popup_reminder)
+        builder.setContentTitle(title)
+        builder.setContentText(body)
+        builder.setStyle(Notification.BigTextStyle().bigText(body))
+        builder.setAutoCancel(true)
+        if let launch = context.packageManager.getLaunchIntentForPackage(context.packageName) {
+            builder.setContentIntent(PendingIntent.getActivity(context, BackgroundWork.reminderBase + slot, launch, PendingIntent.FLAG_IMMUTABLE))
+        }
+        let manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as! NotificationManager
+        manager.notify(BackgroundWork.reminderBase + slot, builder.build())
+    }
+
     /// WorkService.onStartCommand: the service's first notification has to be posted now.
     func serviceStarted(_ service: WorkService, id: String?) -> Bool {
         guard let id = id, let session = sessions[id] else { return false }
@@ -331,6 +458,24 @@ final class TransferJob: JobService {
     override func onStopJob(params: JobParameters?) -> Bool {
         guard let params = params else { return false }
         return BackgroundWork.shared.jobStopped(params)
+    }
+}
+
+/// A practice reminder coming due (`BackgroundWork.scheduleReminder`). Declared in
+/// AndroidManifest.xml with `BIND_JOB_SERVICE`; posts and finishes at once.
+final class ReminderJob: JobService {
+    override init() {
+        super.init()
+    }
+
+    override func onStartJob(params: JobParameters?) -> Bool {
+        guard let params = params else { return false }
+        BackgroundWork.shared.reminderDue(params.extras)
+        return false
+    }
+
+    override func onStopJob(params: JobParameters?) -> Bool {
+        return false
     }
 }
 

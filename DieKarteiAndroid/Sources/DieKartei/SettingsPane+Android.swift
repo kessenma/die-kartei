@@ -8,10 +8,10 @@ extension SettingsPane {
     /// Whether the pane has a screen on Android.
     var isAvailable: Bool {
         switch self {
-        case .appearance, .voice, .level, .flashcards, .conversation, .gamification, .model, .whatsNew, .sources,
-             .feedback:
+        case .appearance, .reminders, .voice, .level, .flashcards, .conversation, .gamification, .model, .whatsNew,
+             .sources, .feedback:
             true
-        case .sync, .reminders, .keyboard, .writingHelper, .stories, .memory, .developer:
+        case .sync, .keyboard, .writingHelper, .stories, .memory, .developer:
             false
         }
     }
@@ -31,6 +31,9 @@ extension SettingsPane {
     func summary(appearance: String, level: CEFRLevel) -> String? {
         switch self {
         case .appearance: AppearanceSettingsView.label(appearance)
+        case .reminders:
+            PracticeReminderPlan.summary(enabled: LearnerSettings.shared.practiceRemindersEnabled,
+                                         checkpoints: LearnerSettings.shared.practiceReminderCheckpoints)
         case .level: "\(level.rawValue) · \(level.englishLabel)"
         case .gamification:
             ExperienceService.settingsSummary(enabled: LearnerSettings.shared.gamificationEnabled,
@@ -44,6 +47,7 @@ extension SettingsPane {
     func destination() -> some View {
         switch self {
         case .appearance: AppearanceSettingsView()
+        case .reminders: ReminderSettingsView(modelManager: LearnerSettings.shared)
         case .voice: VoiceSettingsView()
         case .level: LevelSettingsView(modelManager: LearnerSettings.shared)
         case .flashcards: FlashcardsSettingsView()

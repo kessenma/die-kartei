@@ -871,7 +871,9 @@ The data files already ship on Android.
   names it); colours moved to `+Tint` files. As on iOS, nothing new is synced: earned dates and
   the „fired once“ keys sit in the app's defaults, so no record kind. One Android difference:
   Data put in Android's defaults came back unreadable, so the earned dates are kept there as a
-  JSON string (iOS unchanged). Shared views: StreakCalendarView.swift (Week/Month/3 Mo/Year, the
+  JSON string (iOS unchanged). *(Later, in 6.3: that was a misreading. The value was stored
+  fine; the terminal tool hid the base64, which starts with „eyJ“ like a token. Badge dates are
+  Data again on both apps, and the string still reads.)* Shared views: StreakCalendarView.swift (Week/Month/3 Mo/Year, the
   legend with Items/Time, the range summary), DayDetailSheet.swift, FortschrittSections.swift
   (level and badge grid) and CelebrationOverlay.swift (the card). Each app has its own owner
   (`StreakCalendarSection`, `FortschrittView`, `CelebrationOverlayHost`) and its own day-sheet
@@ -883,8 +885,8 @@ The data files already ship on Android.
   and the pager's chevrons read „Previous“/„Next“.
   Left: the Lernpyramide, its teaser and „Der Weg“ (Gespräche, Dein Weg, the coach's verdicts),
   This Week and Monatsbericht; the day sheet on Android lists the day's totals per activity, not
-  each round with its time (iOS reads its round records); the Year grid starts at the oldest
-  week (SkipUI's ScrollViewReader doesn't scroll a plain ScrollView); stories and the pyramid
+  each round with its time (iOS reads its round records); the Year grid started at the oldest
+  week (fixed in 6.3: a LazyHStack on Android); stories and the pyramid
   aren't on Android, so their three badges wait. To decide: iOS counts every card of the Goethe
   box once it exists, so „Wortsammler“, „Wortschmied“ and „Lexikon“ come with the first
   Wortschatz session; Android copies that (the Pixel has them). Counting rated words instead
@@ -899,6 +901,37 @@ The data files already ship on Android.
 - On 0.4's module: a WorkManager schedule (no exact alarms, see `caps`).
 - The last-activity source is `StudyLog`.
 - Ask for the notification permission when it's needed, not at launch.
+- **Notes (done):** The rules moved to the core (PracticeReminderPlan.swift): the checkpoints,
+  their stored form and defaults, the 9–21 window, the Settings summary, and `ReminderHost` for
+  the two settings (`MLXModelManager` on iOS, `LearnerSettings` on Android, iOS's keys). iOS's
+  `PracticeReminderService` keeps its SwiftData read and local notifications and asks the plan
+  what to schedule. Settings ▸ Reminders is iOS's own screen on both apps; its permission, system
+  settings and rescheduling are in `ReminderSettingsView+Platform.swift` per side.
+  Android schedules each checkpoint as a plain JobScheduler job with a minimum delay, persisted
+  across a restart (`BackgroundWork.scheduleReminder`, `ReminderJob`); no exact alarm, and no
+  WorkManager wrapper (it would be the same JobScheduler job underneath). The plan is redone when
+  the app comes and goes (`onResume`/`onPause`, as iOS on scene phase) and when a setting
+  changes. The permission is asked when reminders are switched on; with it refused, the screen
+  shows iOS's „Notifications are turned off“ card with a button to Android's notification
+  settings. Manifest: the job service and `RECEIVE_BOOT_COMPLETED` (already merged in through
+  WorkManager; now declared with the feature).
+  Two things differ from iOS: Android may run a job a little after its time (its scheduler is
+  allowed to batch a lone job for up to ~30 minutes; on the emulator it ran 40 s late), and a job
+  that comes due overnight (a phone that held it back) moves itself to 9:00 instead of buzzing.
+  Pitfall found on the way: Android can call `onResume` before the root view opens the database,
+  so the refresh reads the records itself and does nothing until the database is open (touching
+  `StudyLog.shared` that early left it without its store for the whole session). As on iOS, the
+  „turned off“ card stays until the screen is opened again, even after allowing notifications.
+  Checked on the emulator: Settings row „Off“, then „1 day · 3 days · 1 week · 1 month“; the
+  permission prompt on switching on; „Don't allow“ shows the card and Open Settings opens the
+  app's notification page; jobs at +1/3/7/30 days from the last practice (11:42 today ⇒ 22 h 51 m
+  for 1 day, `dumpsys jobscheduler`); the debug button (Settings ▸ Background check ▸ „Practice
+  reminder in a minute“) posted „Time for some German?“ on the Reminders channel by itself
+  (`dumpsys notification`), as did a forced run (`cmd jobscheduler run -f … 7300`); a tap opened
+  the app; with the time zone set to Tokyo (02:48) the job moved itself to 09:00 and posted
+  nothing. On the Pixel (look only, reminders left off as they were): the Settings row „Off“, the
+  screen, the Year grid on today, his badges still there after the 6.2 string. Screens:
+  `shared-views/emu63-*.png`, `px63-*.png`.
 
 ## Phase 7: tutor and listening depth
 

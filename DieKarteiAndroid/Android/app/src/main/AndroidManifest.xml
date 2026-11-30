@@ -25,6 +25,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Practice reminders are jobs kept across a restart of the phone (setPersisted), as iOS keeps
+         its pending notifications. No exact alarms: a reminder doesn't need the minute. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- The games' right/wrong buzz (SwiftUI's sensoryFeedback in the shared drill views; iOS's
          Settings ▸ Cards ▸ Haptics key). Without it the first buzz throws and closes the app. -->
@@ -68,6 +71,11 @@
         <service
             android:name="german.voice.TransferService"
             android:foregroundServiceType="dataSync"
+            android:exported="false" />
+        <!-- A practice reminder coming due (Settings ▸ Reminders). -->
+        <service
+            android:name="german.voice.ReminderJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />
         <!-- Tutor work the learner started (a story, a batch) that finishes with the screen off. -->
         <service

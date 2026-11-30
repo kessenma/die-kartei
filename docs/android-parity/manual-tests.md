@@ -372,3 +372,14 @@ installs the current build.
   (badges, pyramid, Dein Weg) and a celebration. *Expect:* as before; the icons beside them are no
   longer read by VoiceOver.
 
+## Reminders (task 6.3)
+
+- [ ] **A real reminder.** On the phone, Settings ▸ Reminders on with „1 day“, then don't study
+  for a day. *Expect:* „Time for some German?“ the next day between 9:00 and 21:00, maybe up to
+  half an hour after the time; a tap opens the app; studying before then moves it to the day after.
+- [ ] **After a restart.** With reminders on, restart the phone and run `adb shell dumpsys
+  jobscheduler | grep ReminderJob`. *Expect:* the jobs are still there.
+- [ ] **On battery overnight.** Leave the phone unplugged with a reminder due in the night.
+  *Expect:* nothing at night; it comes after 9:00.
+- [ ] **iOS unchanged.** On the iPhone: Settings ▸ Reminders (switch, checkpoints, the row's
+  summary) and a reminder. *Expect:* as before; the warning's icon is no longer read by VoiceOver.

@@ -165,6 +165,7 @@ Services/PlacementAttemptStore.swift
 Services/PlacementGrammarBank.swift
 Services/PlacementService.swift
 Services/PlacementSession.swift
+Services/PracticeReminderPlan.swift
 Services/Resume/ResumePrompts.swift
 Services/SRSScheduling.swift
 Services/SchreibblattParts.swift

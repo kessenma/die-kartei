@@ -4,8 +4,9 @@ import SkipFuse
 @testable import DieKarteiCore
 
 /// The learner's level, haptics and chosen tutor as the shared placement check and onboarding
-/// wizard read and set them (iOS keeps these on `MLXModelManager`; OnboardingHost.swift), and
-/// the gamification switches Settings ▸ Gamification sets (GamificationHost.swift).
+/// wizard read and set them (iOS keeps these on `MLXModelManager`; OnboardingHost.swift), the
+/// gamification switches Settings ▸ Gamification sets (GamificationHost.swift), and the practice
+/// reminders Settings ▸ Reminders sets (PracticeReminderPlan.swift).
 ///
 /// The values live in the app's defaults under iOS's keys, where the Android screens' own
 /// `@AppStorage` reads them too; this class only adds the typed access and tells observers when it
@@ -13,7 +14,7 @@ import SkipFuse
 /// Settings ▸ Your Level always did here.
 @MainActor
 @Observable
-final class LearnerSettings: OnboardingLearner, GamificationHost {
+final class LearnerSettings: OnboardingLearner, GamificationHost, ReminderHost {
     static let shared = LearnerSettings()
 
     /// Bumped on every write, so views reading through this class redraw.
@@ -94,6 +95,35 @@ final class LearnerSettings: OnboardingLearner, GamificationHost {
     var gamificationRememberProbeEnabled: Bool {
         get { flag(GamificationPrefs.rememberProbeKey) }
         set { setFlag(newValue, GamificationPrefs.rememberProbeKey) }
+    }
+
+    // MARK: Practice reminders (iOS's keys and defaults: off, with 3 days · 1 week · 1 month ready)
+
+    var practiceRemindersEnabled: Bool {
+        get {
+            _ = revision
+            return defaults.bool(forKey: ReminderPrefs.enabledKey)
+        }
+        set {
+            defaults.set(newValue, forKey: ReminderPrefs.enabledKey)
+            revision += 1
+        }
+    }
+
+    var practiceReminderCheckpointsRaw: String {
+        get {
+            _ = revision
+            return defaults.string(forKey: ReminderPrefs.checkpointsKey) ?? ReminderCheckpoint.defaultRaw
+        }
+        set {
+            defaults.set(newValue, forKey: ReminderPrefs.checkpointsKey)
+            revision += 1
+        }
+    }
+
+    var practiceReminderCheckpoints: Set<ReminderCheckpoint> {
+        get { ReminderCheckpoint.set(fromRaw: practiceReminderCheckpointsRaw) }
+        set { practiceReminderCheckpointsRaw = ReminderCheckpoint.raw(newValue) }
     }
 
     /// A switch that is on until the learner turns it off.

@@ -43,10 +43,8 @@ extension SettingsPane {
             return appTheme.label
         case .reminders:
             // "Off", or the enabled checkpoints shortest-first.
-            guard modelManager.practiceRemindersEnabled else { return "Off" }
-            let checkpoints = modelManager.practiceReminderCheckpoints
-            guard !checkpoints.isEmpty else { return "On" }
-            return checkpoints.sorted().map(\.title).joined(separator: " · ")
+            return PracticeReminderPlan.summary(enabled: modelManager.practiceRemindersEnabled,
+                                                checkpoints: modelManager.practiceReminderCheckpoints)
         case .keyboard:
             return GermanKeyboard.summary
         case .gamification:

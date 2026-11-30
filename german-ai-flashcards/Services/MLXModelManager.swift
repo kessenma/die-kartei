@@ -366,18 +366,18 @@ class MLXModelManager {
     /// Master switch for the "come back and practice" local notifications. Off by default — the app
     /// never nags unless the learner opts in. See `PracticeReminderService`.
     var practiceRemindersEnabled: Bool {
-        didSet { UserDefaults.standard.set(practiceRemindersEnabled, forKey: "practiceRemindersEnabled") }
+        didSet { UserDefaults.standard.set(practiceRemindersEnabled, forKey: ReminderPrefs.enabledKey) }
     }
     /// Which inactivity checkpoints are on, stored as comma-joined `ReminderCheckpoint` raw values.
     /// Each enabled checkpoint fires once, measured from the last practice — turning several on
     /// builds an escalating ladder whose gaps grow, so reminders thin out the longer someone's away.
     var practiceReminderCheckpointsRaw: String {
-        didSet { UserDefaults.standard.set(practiceReminderCheckpointsRaw, forKey: "practiceReminderCheckpointsRaw") }
+        didSet { UserDefaults.standard.set(practiceReminderCheckpointsRaw, forKey: ReminderPrefs.checkpointsKey) }
     }
     /// Typed accessor for the enabled reminder checkpoints.
     var practiceReminderCheckpoints: Set<ReminderCheckpoint> {
-        get { Set(practiceReminderCheckpointsRaw.split(separator: ",").compactMap { ReminderCheckpoint(rawValue: String($0)) }) }
-        set { practiceReminderCheckpointsRaw = newValue.map(\.rawValue).sorted().joined(separator: ",") }
+        get { ReminderCheckpoint.set(fromRaw: practiceReminderCheckpointsRaw) }
+        set { practiceReminderCheckpointsRaw = ReminderCheckpoint.raw(newValue) }
     }
 
     // MARK: - Generation Speed Tracking
@@ -509,9 +509,9 @@ class MLXModelManager {
         // Practice reminders — opt-in, so the master switch defaults off (nothing is scheduled while
         // it's off). The checkpoint set is pre-seeded with a gentle escalating ladder so flipping the
         // switch on is immediately useful.
-        self.practiceRemindersEnabled = UserDefaults.standard.bool(forKey: "practiceRemindersEnabled")
-        self.practiceReminderCheckpointsRaw = UserDefaults.standard.string(forKey: "practiceReminderCheckpointsRaw")
-            ?? [ReminderCheckpoint.threeDays, .week, .month].map(\.rawValue).joined(separator: ",")
+        self.practiceRemindersEnabled = UserDefaults.standard.bool(forKey: ReminderPrefs.enabledKey)
+        self.practiceReminderCheckpointsRaw = UserDefaults.standard.string(forKey: ReminderPrefs.checkpointsKey)
+            ?? ReminderCheckpoint.defaultRaw
     }
 }
 
@@ -522,3 +522,7 @@ extension MLXModelManager: OnboardingLearner {}
 /// Settings ▸ Gamification reads and sets the switches through this (GamificationHost.swift,
 /// shared with the Android app).
 extension MLXModelManager: GamificationHost {}
+
+/// Settings ▸ Reminders reads and sets the reminder settings through this (PracticeReminderPlan.swift,
+/// shared with the Android app).
+extension MLXModelManager: ReminderHost {}

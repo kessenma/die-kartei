@@ -55,11 +55,17 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
 
     /* SKIP @bridge */public func onResume() {
         logger.debug("onResume")
+        // Practice reminders re-plan when the app comes and goes (iOS: on scene phase active and
+        // background): coming back picks up settings and permission, leaving captures today's study.
+        Task { @MainActor in PracticeReminders.refresh() }
     }
 
     /* SKIP @bridge */public func onPause() {
         logger.debug("onPause")
-        Task { @MainActor in AppDatabase.checkpoint() }
+        Task { @MainActor in
+            AppDatabase.checkpoint()
+            PracticeReminders.refresh()
+        }
     }
 
     /* SKIP @bridge */public func onStop() {
