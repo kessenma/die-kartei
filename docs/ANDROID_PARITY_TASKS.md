@@ -475,6 +475,29 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - Umlaut key row.
 - An Interview option with pasted job text; the prompts are already in the core,
   `ConversationPrompts.swift:26-60`.
+- **Notes (done):** The chat is laid out as iOS's `ConversationView`: the chat's own name as the
+  title (the scenario, the job, „Freies Gespräch“) with the running time beside it; a ••• menu
+  (Speak / Type, Auto-play replies, End & summarize, New conversation); the flag beside the mic (a
+  row above the field when typing) with iOS's "End this conversation?" confirm and "End & get my
+  report". Replies have iOS's icon row: play / stop, slow, translate, copy. The correction is iOS's
+  card above the learner's line ("Fast richtig! One small fix" / "Suggested correction" / "You
+  fixed this yourself", tinted), with the English when the setting is on, the note, and Hear it /
+  Slow (also under a revealed nudge). The learner's line shows iOS's marks (✓, used a hint, used,
+  reviewed). The typed composer has the ä ö ü ß Ä Ö Ü row while the field has focus (letters go at
+  the end of the line). The list now follows the newest turn, and a reply the app never got (closed
+  mid-reply) shows iOS's "Get a reply" notice. Setup: iOS's type picker (Freestyle / Scenario /
+  Interview), Surprise me for scenarios, and Interview with the pasted posting, title, company,
+  location, iOS's round and format (remembered under iOS's keys), the budget meter, and Sie. The
+  interview's fields are set by the core (`ConversationConfig.setInterview`, which iOS's setup now
+  calls too), the budget's numbers are the core's (`JobContextBudget`, split: iOS's Memory Saver
+  rule stays in its `+Platform` file; Android caps the posting at 3,000 characters for its
+  3,072-token chat window, which held a full posting, six turns and the report on the emulator).
+  The briefcase opens iOS's own `JobPostingSheet` (linked; the PDF copy moved to iOS's
+  `JobPostingSheet+Platform.swift`). Left: the link clipper and its PDF (WebKit/PDFKit), the
+  résumé (8.5), the recruiter warm-up overlay, From Decks and the rest of the setup (7.3), tap-a-word,
+  gender colours and Ask why; the Round picker is a menu, since Material's segments wrap
+  "Technical round". Seen on the way (not changed): Library's chat row leaves out the visit just
+  closed until the app restarts (cause not looked into).
 
 ### 3.7 Zahlen-Diktat feedback
 - "Nicht ganz", your answer struck through, the big number, the spelling in italics, and

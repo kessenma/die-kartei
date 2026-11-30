@@ -217,23 +217,40 @@ struct GespraechView: View {
     /// A saved chat to reopen (Library ▸ Chats); nil starts at the setup.
     var resume: ChatConversationRecord? = nil
     @State var store = TutorStore.shared
-    @State var scenario: ConversationScenario? = nil
     @State var session: AndroidConversation?
+    @State var host: MemoryConversationHost?
     /// A scenario chat's phrases to confirm first (iOS's phrase preview).
     @State var preview: PendingPhrases?
     @Environment(\.scenePhase) var scenePhase
 
+    // The setup (iOS `ConversationSetupView`): the type, the scenario, the interview's posting.
+    // From Decks, level, formality, focus and the rest of iOS's setup are task 7.3.
+    @State var mode: ConversationMode = .freestyle
+    @State var scenario: ConversationScenario = .random()
+    @State var jobPostingText = ""
+    @State var jobTitleText = ""
+    @State var jobCompanyText = ""
+    @State var jobLocationText = ""
+    @State var showBudgetInfo = false
+    @AppStorage("interviewRoundDefault") var interviewRoundRaw = InterviewRound.screening.rawValue
+    @AppStorage("interviewFormatDefault") var interviewFormatRaw = InterviewFormat.video.rawValue
+
+    /// The types Android offers today (iOS's `setupCases` without From Decks, 7.3).
+    static let modes: [ConversationMode] = [.freestyle, .scenario, .interview]
+
     var body: some View {
         Group {
-            if let session {
-                GespraechChat(session: session) { restart() }
+            if let session, let host {
+                GespraechChat(session: session, host: host) { restart() }
             } else if let preview {
                 PhrasePreviewView(phrases: preview.phrases) { confirmed in begin(preview.config, with: confirmed) }
             } else {
                 setup
             }
         }
-        .navigationTitle(resume?.title ?? "Gespräch")
+        // As iOS: the chat's own name (the scenario, the job, "Freies Gespräch") heads it.
+        .navigationTitle(session?.config.displayTitle ?? resume?.title ?? "New Conversation")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             store.refreshFiles()
             if session == nil, let resume { reopen(resume) }
@@ -245,21 +262,142 @@ struct GespraechView: View {
         }
     }
 
+    var interviewRound: InterviewRound { InterviewRound(rawValue: interviewRoundRaw) ?? .screening }
+    var interviewFormat: InterviewFormat { InterviewFormat(rawValue: interviewFormatRaw) ?? .video }
+
+    /// The posting as the recruiter will get it, before the cap.
+    var jobDescriptionText: String { jobPostingText.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var jobContextCap: Int { JobContextBudget.characters(for: store.available ?? .gemma4_E2B_german) }
+
+    var canStart: Bool {
+        guard store.available != nil else { return false }
+        return mode != .interview || !jobDescriptionText.isEmpty
+    }
+
     var setup: some View {
         List {
             Section {
-                Picker("Szenario", selection: $scenario) {
-                    Text("Freies Gespräch").tag(ConversationScenario?.none)
-                    ForEach(ConversationScenario.allCases.filter { $0 != .custom }) { s in
-                        Text(s.germanTitle).tag(ConversationScenario?.some(s))
+                Picker("Type", selection: $mode) {
+                    ForEach(Self.modes) { m in
+                        Text(m.rawValue).tag(m)
                     }
                 }
-                Button("Gespräch beginnen") { start() }
-                    .disabled(store.available == nil)
+                .pickerStyle(.segmented)
+                Label(mode.subtitle, decorativeSystemImage: mode.systemImage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Conversation type").themedSectionHeader()
+            }
+            .themedListRow()
+
+            if mode == .scenario {
+                Section {
+                    Picker("Szenario", selection: $scenario) {
+                        ForEach(ConversationScenario.allCases.filter { $0 != .custom }) { s in
+                            Text(s.germanTitle).tag(s)
+                        }
+                    }
+                    Text(scenario.englishDescription)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button {
+                        scenario = ConversationScenario.random()
+                    } label: {
+                        Label("Surprise me", decorativeSystemImage: "die.face.5.fill")
+                    }
+                } header: {
+                    Text("Scenario").themedSectionHeader()
+                }
+                .themedListRow()
+            }
+
+            if mode == .interview {
+                interviewSection
+                interviewStyleSection
+            }
+
+            Section {
+                Button("Start") { start() }
+                    .fontWeight(.semibold)
+                    .disabled(!canStart)
             } footer: {
                 Text(store.available.map { "Tutor: \($0.displayName)" }
                      ?? "No tutor model on this phone yet. Settings ▸ Model & Downloads.")
             }
+            .themedListRow()
+        }
+        .themedListScreen()
+    }
+
+    /// iOS's \"Job posting\" section with the pasted text (iOS's in-app clipper is WebKit's).
+    var interviewSection: some View {
+        Section {
+            TextField("Paste the job description here…", text: $jobPostingText, axis: .vertical)
+                .lineLimit(10)
+            budgetLine(used: jobDescriptionText.count)
+            if showBudgetInfo {
+                Text(JobContextBudget.reason(for: store.available ?? .gemma4_E2B_german))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            TextField("Job title (used as the chat name)", text: $jobTitleText)
+            TextField("Company", text: $jobCompanyText)
+            TextField("Location", text: $jobLocationText)
+        } header: {
+            Text("Job posting").themedSectionHeader()
+        } footer: {
+            Text("Paste the posting's text. German or English both work; the interview itself is in German, with the AI as the recruiter.")
+                .font(.caption2)
+        }
+        .themedListRow()
+    }
+
+    /// Which round and over which channel: sets who interviews and how it opens (as iOS).
+    var interviewStyleSection: some View {
+        Section {
+            Picker("Round", selection: $interviewRoundRaw) {
+                ForEach(InterviewRound.allCases) { round in
+                    Text(round.label).tag(round.rawValue)
+                }
+            }
+            // A menu, not iOS's segments: Material's segmented buttons wrap "Technical round"
+            // onto two lines on a phone and break the row.
+            Label(interviewRound.blurb, decorativeSystemImage: interviewRound.systemImage)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            Picker("Format", selection: $interviewFormatRaw) {
+                ForEach(InterviewFormat.allCases) { format in
+                    Text(format.label).tag(format.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            Label(interviewFormat.blurb, decorativeSystemImage: interviewFormat.systemImage)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } header: {
+            Text("Interview").themedSectionHeader()
+        } footer: {
+            Text("Sets who interviews you and how the call opens. The technical round pulls its questions from the skills and tools named in the posting.")
+                .font(.caption2)
+        }
+        .themedListRow()
+    }
+
+    /// "1,240 / 3,000 characters" with the reason a tap away.
+    func budgetLine(used: Int) -> some View {
+        HStack(spacing: 6) {
+            Text("\(JobContextBudget.label(used: used, cap: jobContextCap)) characters")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(used > jobContextCap ? Color.orange : Color.secondary)
+            Button {
+                showBudgetInfo.toggle()
+            } label: {
+                Image(systemName: "info.circle").font(.caption).spokenAs("About the posting budget")
+            }
+            .buttonStyle(.borderless)
+            Spacer()
         }
     }
 
@@ -268,8 +406,9 @@ struct GespraechView: View {
         var config = ConversationConfig(model: model)
         // Settings ▸ Conversation, as iOS's setup screen starts from (`ChatPrefs`).
         ChatPrefs.applyDefaults(to: &config)
-        if let scenario {
-            config.mode = .scenario
+        config.mode = mode
+        switch mode {
+        case .scenario:
             config.scenario = scenario
             // As iOS: a scenario chat with phrases in rotation shows them first.
             let sample = PhraseBook.shared.sample(for: scenario)
@@ -277,6 +416,15 @@ struct GespraechView: View {
                 preview = PendingPhrases(config: config, phrases: sample)
                 return
             }
+        case .interview:
+            // The same fields and cap as iOS's setup (`setInterview`, DieKarteiCore). Interviews
+            // are formal by convention, as iOS sets them.
+            config.setInterview(title: jobTitleText, posting: jobDescriptionText, postingCap: jobContextCap,
+                                company: jobCompanyText, location: jobLocationText,
+                                round: interviewRound, format: interviewFormat)
+            config.formality = .sie
+        default:
+            break
         }
         let (chat, base) = ChatHistory.shared.start(config)
         run(config, chat: chat, base: base)
@@ -337,6 +485,7 @@ struct GespraechView: View {
             speechOutput: GermanVoicePlayer.shared,
             reviewer: reviewer
         )
+        self.host = host
         session = new
         new.onAppear()
     }
@@ -344,6 +493,7 @@ struct GespraechView: View {
     func restart() {
         session?.tearDown()
         session = nil
+        host = nil
         preview = nil
     }
 }
@@ -354,59 +504,192 @@ struct PendingPhrases {
     let phrases: [LearnedPhraseRecord]
 }
 
+/// The chat itself, laid out as iOS's `ConversationView`: the running time and the options menu
+/// up top, replies with play / slow / translate / copy, the correction card above the learner's
+/// line, and the flag that ends the chat with a confirm.
 struct GespraechChat: View {
     let session: AndroidConversation
+    let host: MemoryConversationHost
     let onRestart: () -> Void
     @State var draft = ""
     @State var summary: ConversationSummary?
     @State var summarizing = false
+    @State var elapsed = 0
+    @State var scrollTick = 0
+    @State var showEndConfirm = false
+    @State var showPosting = false
+    @State var autoPlay = ChatPrefs.bool(ChatPrefs.autoPlayRepliesKey, ChatPrefs.autoPlayRepliesDefault)
+    @FocusState var composerFocused: Bool
+
+    var theme: ModelTheme { session.config.model.theme }
+    /// What appears at the end of the list: a turn, the load prompt, hints, a nudge, an error,
+    /// the report. iOS keeps those above its composer; here they're the list's last rows, so
+    /// any change scrolls them into view.
+    var bottomKey: String {
+        "\(session.conversation.messages.count)-\(session.phase)-\(session.showModelLoadPrompt)-\(session.hints.count)-"
+            + "\(session.hintLoading)-\(session.repairPrompt != nil)-\(session.errorMessage ?? "")-\(summarizing)-\(summary != nil)"
+    }
+    var hasLearnerTurn: Bool { session.conversation.messages.contains { $0.isUser } }
 
     var body: some View {
         VStack(spacing: 0) {
-            List {
-                ForEach(session.conversation.sortedMessages) { message in
-                    bubble(message)
-                }
-                if session.phase == .thinking {
-                    Text(session.streamingReply.isEmpty ? "…" : session.streamingReply)
-                        .foregroundStyle(.secondary)
-                }
-                if session.phase == .loadingModel {
-                    // iOS's banner (shared, over `TutorStatus`).
-                    ModelLoadingBanner(service: TutorStore.shared, model: session.config.model)
-                }
-                if session.showModelLoadPrompt {
-                    Section {
-                        Button("Load \(session.config.model.displayName)") { session.confirmModelLoad() }
-                        Button("Not now") { session.cancelModelLoad() }
-                    }
-                }
-                if let repair = session.repairPrompt {
-                    repairCard(repair)
-                }
-                if !session.hints.isEmpty || session.hintLoading {
-                    hintCard
-                }
-                if let error = session.errorMessage {
-                    Section {
-                        Text(error).foregroundStyle(Color.red)
-                        if session.canRetryReply {
-                            Button("Try again") { session.retryReply() }
+            ScrollViewReader { proxy in
+                List {
+                    ForEach(session.conversation.sortedMessages) { message in
+                        if message.isUser {
+                            userMessage(message)
+                        } else {
+                            assistantMessage(message)
                         }
                     }
+                    if session.phase == .thinking {
+                        Text(session.streamingReply.isEmpty ? "…" : session.streamingReply)
+                            .foregroundStyle(.secondary)
+                    }
+                    if session.phase == .loadingModel {
+                        // iOS's banner (shared, over `TutorStatus`).
+                        ModelLoadingBanner(service: TutorStore.shared, model: session.config.model)
+                    }
+                    if session.showModelLoadPrompt {
+                        Section {
+                            Button("Load \(session.config.model.displayName)") { session.confirmModelLoad() }
+                            Button("Not now") { session.cancelModelLoad() }
+                        }
+                    }
+                    if let repair = session.repairPrompt {
+                        repairCard(repair)
+                    }
+                    if !session.hints.isEmpty || session.hintLoading {
+                        hintCard
+                    }
+                    if let error = session.errorMessage {
+                        Section {
+                            Text(error).foregroundStyle(Color.red)
+                            if session.canRetryReply {
+                                Button("Try again") { session.retryReply() }
+                            }
+                        }
+                    } else if let notice = session.strandedTurnNotice {
+                        // As iOS: a turn the tutor still owes from a chat that ended badly (the app
+                        // closed mid-reply). Sending again would stack two learner turns.
+                        Section {
+                            Label(notice, decorativeSystemImage: "arrow.trianglehead.clockwise")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            HStack(spacing: 16) {
+                                Button("Get a reply") { session.continueStrandedTurn() }
+                                    .font(.caption.weight(.semibold))
+                                Button("Not now") { session.dismissStrandedTurnNotice() }
+                                    .font(.caption)
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                    if summarizing {
+                        Text("Preparing your report…").font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if let summary = summary ?? session.conversation.summary {
+                        summaryCard(summary)
+                    }
+                    // iOS keeps the newest turn in view. In a ForEach: SkipUI's List finds only
+                    // ForEach rows by id.
+                    ForEach(["bottom"], id: \.self) { _ in
+                        Color.clear.frame(height: 1)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
                 }
-                if let summary = summary ?? session.conversation.summary {
-                    summaryCard(summary)
+                .task {
+                    // After the first layout: a reopened chat opens on its newest turn. Through
+                    // a tick, because SkipUI's proxy only works once the List has reported in,
+                    // and this task would keep the first (inert) one.
+                    try? await Task.sleep(nanoseconds: 400_000_000)
+                    scrollTick += 1
                 }
+                .onChange(of: scrollTick) { _, _ in scrollToBottom(proxy) }
+                .onChange(of: bottomKey) { _, _ in scrollToBottom(proxy) }
+                .onChange(of: session.streamingReply) { _, _ in scrollToBottom(proxy) }
             }
             composer
         }
         .toolbar {
-            Button("Ende") { Task { await end() } }
-                .disabled(session.isBusy || summarizing || session.conversation.messages.count < 2)
-            Button("Neu") { onRestart() }
-                .disabled(session.isBusy)
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                // iOS shows the running time under the title.
+                Text(timeLabel(elapsed))
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                if session.config.mode == .interview {
+                    Button { showPosting = true } label: {
+                        Image(systemName: "briefcase.fill").spokenAs("Show the job posting")
+                    }
+                }
+                optionsMenu
+            }
         }
+        .onAppear { elapsed = session.elapsedSeconds() }
+        .onEverySecond { elapsed = session.elapsedSeconds() }
+        .sheet(isPresented: $showPosting) {
+            JobPostingSheet(config: session.config)
+        }
+        .confirmationDialog("End this conversation?", isPresented: $showEndConfirm, titleVisibility: .visible) {
+            Button("End & get my report") { Task { await end() } }
+            Button("Keep talking", role: .cancel) {}
+        } message: {
+            Text("You'll get a short coaching report on how you did.")
+        }
+    }
+
+    /// iOS's ••• menu: how you take your turn, auto-play, end the chat; and a fresh start.
+    var optionsMenu: some View {
+        Menu {
+            Button { session.setInputMode(.speak) } label: {
+                Label(session.inputMode == .speak ? "Speak ✓" : "Speak", decorativeSystemImage: "mic.fill")
+            }
+            Button { session.setInputMode(.type) } label: {
+                Label(session.inputMode == .type ? "Type ✓" : "Type", decorativeSystemImage: "keyboard.fill")
+            }
+            if session.isSilent {
+                // The auto-play toggle would read as broken here: typing is silent by design.
+                Button {} label: {
+                    Label("Replies stay silent while you type", decorativeSystemImage: "speaker.slash.fill")
+                }
+                .disabled(true)
+            } else {
+                // A button with a tick rather than iOS's Toggle: a switch in a Material menu
+                // draws as a full-size control that overlaps its label.
+                Button {
+                    autoPlay.toggle()
+                    host.autoPlayReplies = autoPlay
+                    SharedDefaults.store.set(autoPlay, forKey: ChatPrefs.autoPlayRepliesKey)
+                } label: {
+                    Label(autoPlay ? "Auto-play replies ✓" : "Auto-play replies", decorativeSystemImage: "speaker.wave.2.fill")
+                }
+            }
+            Button { showEndConfirm = true } label: {
+                Label("End & summarize", decorativeSystemImage: "flag.checkered")
+            }
+            .disabled(session.isBusy || summarizing || !hasLearnerTurn)
+            Button { onRestart() } label: {
+                Label("New conversation", decorativeSystemImage: "plus.bubble")
+            }
+            .disabled(session.isBusy)
+        } label: {
+            Image(systemName: "ellipsis.circle").spokenAs("Conversation options")
+        }
+    }
+
+    /// iOS's flag beside the input: end the chat, after a confirm.
+    var flagButton: some View {
+        Button { showEndConfirm = true } label: {
+            Image(systemName: "flag.checkered")
+                .font(.title3)
+                .foregroundStyle(session.isBusy || summarizing ? Color.secondary.opacity(0.5) : Color.secondary)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Color.secondary.opacity(0.12)))
+                .spokenAs("End and get my report")
+        }
+        .buttonStyle(.borderless)
+        .disabled(session.isBusy || summarizing)
     }
 
     var composer: some View {
@@ -443,104 +726,166 @@ struct GespraechChat: View {
             HStack {
                 Button("Tipp") { session.requestHints() }
                     .disabled(session.isBusy || session.hintLoading || ear.isRecording)
-                Spacer()
-                Button { session.toggleRecording() } label: {
-                    Image(systemName: ear.isRecording ? "stop.fill" : "mic.fill").spokenAs(ear.isRecording ? "Stop recording" : "Speak")
-                        .font(.title)
-                        .padding(14)
-                        .background(Circle().fill(ear.isRecording ? Color.red.opacity(0.2) : Color.blue.opacity(0.15)))
-                }
-                .buttonStyle(.borderless)
-                .disabled(!ear.isRecording && session.phase != .idle)
-                Spacer()
                 Button { session.setInputMode(.type) } label: {
                     Image(systemName: "keyboard").spokenAs("Type instead")
                 }
                 .buttonStyle(.borderless)
                 .disabled(ear.isRecording)
+                Spacer()
+                Button { session.toggleRecording() } label: {
+                    Image(systemName: ear.isRecording ? "stop.fill" : "mic.fill").spokenAs(ear.isRecording ? "Stop recording" : "Speak")
+                        .font(.title)
+                        .padding(14)
+                        .background(Circle().fill(ear.isRecording ? Color.red.opacity(0.2) : theme.accent.opacity(0.15)))
+                }
+                .buttonStyle(.borderless)
+                .disabled(!ear.isRecording && session.phase != .idle)
+                Spacer()
+                if hasLearnerTurn && !ear.isRecording {
+                    flagButton
+                } else {
+                    Color.clear.frame(width: 44, height: 44)
+                }
             }
         }
     }
+
+    /// Characters an English keyboard hides behind a long-press (iOS's `ChatComposer` row).
+    static let germanCharacters = ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"]
 
     var typeComposer: some View {
-        HStack {
-            Button("Tipp") { session.requestHints() }
-                .disabled(session.isBusy || session.hintLoading)
-            TextField(session.repairPrompt != nil ? "Versuch es noch einmal" : "Deine Antwort", text: $draft)
-                .textFieldStyle(.roundedBorder)
-            Button("Senden") {
-                if session.submitTyped(draft) { draft = "" }
+        VStack(spacing: 6) {
+            if hasLearnerTurn {
+                HStack {
+                    Spacer()
+                    flagButton
+                }
             }
-            .disabled(!session.canSubmitTyped || draft.trimmingCharacters(in: .whitespaces).isEmpty)
-            Button { session.setInputMode(.speak) } label: {
-                Image(systemName: "mic.fill").spokenAs("Speak instead")
+            if composerFocused {
+                umlautRow
             }
-            .buttonStyle(.borderless)
+            HStack {
+                Button("Tipp") { session.requestHints() }
+                    .disabled(session.isBusy || session.hintLoading)
+                TextField(session.repairPrompt != nil ? "Write the correction…" : "Write in German…", text: $draft)
+                    .textFieldStyle(.roundedBorder)
+                    .focused($composerFocused)
+                Button("Senden") {
+                    if session.submitTyped(draft) { draft = "" }
+                }
+                .disabled(!session.canSubmitTyped || draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button { session.setInputMode(.speak) } label: {
+                    Image(systemName: "mic.fill").spokenAs("Speak instead")
+                }
+                .buttonStyle(.borderless)
+            }
         }
     }
 
+    /// ä ö ü ß Ä Ö Ü, added at the end of the line.
+    var umlautRow: some View {
+        HStack(spacing: 6) {
+            ForEach(Self.germanCharacters, id: \.self) { character in
+                Button {
+                    draft += character
+                } label: {
+                    Text(character)
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(Color.primary)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 30)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Insert \(character)")
+            }
+        }
+    }
+
+    // MARK: Messages
+
+    /// A tutor reply with iOS's row of actions under it.
     @ViewBuilder
-    func bubble(_ message: MemoryChatMessage) -> some View {
-        VStack(alignment: message.isUser ? .trailing : .leading, spacing: 4) {
-            Text(message.text)
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 12)
-                    .fill(message.isUser ? Color.blue.opacity(0.15) : Color.gray.opacity(0.15)))
-            if message.isUser {
-                correction(message)
-            } else {
-                if session.shouldShowTranslation(message), let english = message.translationText {
-                    Text(english).font(.caption).foregroundStyle(.secondary)
-                } else if session.isTranslating(message) {
-                    Text("Übersetze…").font(.caption).foregroundStyle(.secondary)
-                } else {
-                    HStack(spacing: 16) {
-                        Button("Übersetzen") { session.revealTranslation(message) }
-                        // Stopp while this reply is being read: the voice now reports its real
-                        // end, so the label comes back when it stops talking.
-                        if session.speakingMessageID == message.id {
-                            Button("Stopp") { session.stopPlayback() }
-                        } else {
-                            Button("Vorlesen") { session.play(message, slow: false) }
+    func assistantMessage(_ message: MemoryChatMessage) -> some View {
+        let speaking = session.speakingMessageID == message.id
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(message.text)
+                if session.shouldShowTranslation(message) {
+                    if let english = message.translationText {
+                        HStack(spacing: 8) {
+                            Rectangle().fill(theme.accent.opacity(0.6)).frame(width: 3)
+                            Text(english).font(.callout).foregroundStyle(.secondary)
                         }
+                        .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text("Translating…").font(.caption).foregroundStyle(.secondary)
                     }
-                    .font(.caption)
-                    .buttonStyle(.borderless)
                 }
             }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 12).fill(theme.accent.opacity(0.10)))
+
+            HStack(spacing: 18) {
+                ChatActionIcon(system: speaking ? "stop.fill" : "play.fill", label: speaking ? "Stop" : "Play",
+                               tint: theme.accent) {
+                    if speaking { session.stopPlayback() } else { session.play(message, slow: false) }
+                }
+                ChatActionIcon(system: "tortoise.fill", label: "Play slowly", tint: theme.accent) {
+                    session.play(message, slow: true)
+                }
+                if !session.shouldShowTranslation(message) {
+                    ChatActionIcon(system: "character.book.closed", label: "Translate", tint: theme.accent) {
+                        session.revealTranslation(message)
+                    }
+                }
+                ChatActionIcon(system: "doc.on.doc", label: "Copy", tint: theme.accent) {
+                    UIPasteboard.general.string = message.text
+                }
+            }
+            .padding(.leading, 4)
         }
-        .frame(maxWidth: .infinity, alignment: message.isUser ? .trailing : .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The learner's line: the correction card above it (iOS), the marks under it.
     @ViewBuilder
-    func correction(_ message: MemoryChatMessage) -> some View {
-        if session.activeRepairMessageID == message.id {
-            EmptyView()   // the nudge card below asks first; the fix stays hidden
-        } else if let fixed = message.correctedText {
-            Text("✎ \(fixed)").font(.subheadline).foregroundStyle(Color.orange)
-            // Settings ▸ Conversation ▸ the English under a correction, as iOS: filled in after the
-            // turn (or, for a reopened chat, once the model is ready).
-            if session.shouldShowCorrectionTranslation(message) {
-                if let meaning = message.correctionTranslationText, !meaning.isEmpty {
-                    Text(meaning).font(.caption).foregroundStyle(.secondary)
-                } else if session.isTranslatingCorrection(message) {
-                    Text("Translating…").font(.caption2).foregroundStyle(.secondary)
+    func userMessage(_ message: MemoryChatMessage) -> some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            // The fix stays hidden while a nudge asks the learner to repair it themselves.
+            if message.correctedText != nil, session.activeRepairMessageID != message.id {
+                ChatCorrectionCard(message: message, session: session)
+            }
+            Text(message.text)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 18).fill(Color.secondary.opacity(0.12)))
+            HStack(spacing: 8) {
+                if message.confirmedClean {
+                    Image(systemName: "checkmark")
+                        .font(.caption2)
+                        .foregroundStyle(Color.green)
+                        .spokenAs("Sentence confirmed correct")
+                }
+                if message.usedHint {
+                    Label("used a hint", decorativeSystemImage: "lightbulb.fill")
+                        .font(.caption2)
+                        .foregroundStyle(Color.yellow)
+                }
+                if !message.targetWordsUsed.isEmpty {
+                    Text("✓ used: \(message.targetWordsUsed.joined(separator: ", "))")
+                        .font(.caption2)
+                        .foregroundStyle(Color.green)
+                }
+                if !message.reviewedWords.isEmpty {
+                    Label("reviewed: \(message.reviewedWords.joined(separator: ", "))",
+                          decorativeSystemImage: "arrow.triangle.2.circlepath")
+                        .font(.caption2)
+                        .foregroundStyle(Color.blue)
                 }
             }
-            if let note = message.correctionNote {
-                Text(note).font(.caption).foregroundStyle(.secondary)
-            }
-            if message.selfCorrected {
-                Text("Selbst korrigiert ✓").font(.caption).foregroundStyle(Color.green)
-            }
-        } else if message.confirmedClean {
-            Text("✓").font(.caption).foregroundStyle(Color.green)
         }
-        if !message.reviewedWords.isEmpty {
-            Text("↻ reviewed: \(message.reviewedWords.joined(separator: ", "))")
-                .font(.caption2)
-                .foregroundStyle(Color.blue)
-        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     func repairCard(_ repair: RepairPrompt) -> some View {
@@ -548,6 +893,7 @@ struct GespraechChat: View {
             Text(repair.hint)
             if repair.revealed {
                 Text(repair.target).font(.headline)
+                HearItButtons(text: repair.target)
                 if let note = repair.note { Text(note).font(.caption).foregroundStyle(.secondary) }
             }
             if let heard = repair.heardText, repair.matched == false {
@@ -590,6 +936,123 @@ struct GespraechChat: View {
         summarizing = true
         summary = await session.endAndSummarize()
         summarizing = false
+    }
+
+    func scrollToBottom(_ proxy: ScrollViewProxy) {
+        withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) }
+    }
+
+    func timeLabel(_ seconds: Int) -> String {
+        String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
+}
+
+/// iOS's `ActionIcon`: a small tinted square button under a reply.
+struct ChatActionIcon: View {
+    let system: String
+    let label: String
+    var tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: system)
+                .font(.callout)
+                .foregroundStyle(tint)
+                .frame(width: 34, height: 30)
+                .background(RoundedRectangle(cornerRadius: 8).fill(tint.opacity(0.12)))
+                .spokenAs(label)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// iOS's Hear it / Slow pair under a corrected sentence.
+struct HearItButtons: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Button {
+                AppVoice.player.speak(text, slow: false, onWord: { _ in }, onFinish: {})
+            } label: {
+                Label("Hear it", decorativeSystemImage: "speaker.wave.2.fill").font(.caption2)
+            }
+            Button {
+                AppVoice.player.speak(text, slow: true, onWord: { _ in }, onFinish: {})
+            } label: {
+                Label("Slow", decorativeSystemImage: "tortoise.fill").font(.caption2)
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
+/// iOS's `CorrectionCard`: the fix above the learner's line, led by the win when it was close.
+struct ChatCorrectionCard: View {
+    let message: MemoryChatMessage
+    let session: AndroidConversation
+
+    var corrected: String { message.correctedText ?? "" }
+    /// Understandable with minor slips: lead with the win before the fix.
+    var closeEnough: Bool { PhraseMatch.closeEnough(original: message.text, corrected: corrected) }
+    /// Green when the learner repaired it themselves, teal for a near-miss, orange for a fix.
+    var tint: Color { message.selfCorrected ? .green : (closeEnough ? .teal : .orange) }
+
+    var headerIcon: String {
+        if message.selfCorrected { return "checkmark.seal.fill" }
+        return closeEnough ? "checkmark.bubble.fill" : "pencil.and.outline"
+    }
+
+    var headerText: String {
+        if message.selfCorrected { return "You fixed this yourself" }
+        return closeEnough ? "Fast richtig! One small fix" : "Suggested correction"
+    }
+
+    /// Changes when the model becomes ready, the turn settles, or the meaning arrives, so the
+    /// English is filled in for reopened chats once it's safe to run (as iOS).
+    var meaningTaskID: String {
+        "\(session.isModelReady)-\(session.phase)-\(message.correctionTranslationText == nil)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: headerIcon).accessibilityHidden(true)
+                Text(headerText).font(.caption.weight(.semibold))
+            }
+            .foregroundStyle(tint)
+
+            Text(corrected)
+                .font(.callout.weight(.medium))
+                .textSelection(.enabled)
+
+            if session.shouldShowCorrectionTranslation(message) {
+                if let meaning = message.correctionTranslationText, !meaning.isEmpty {
+                    HStack(spacing: 8) {
+                        Rectangle().fill(tint.opacity(0.5)).frame(width: 2)
+                        Text(meaning).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                } else if session.isTranslatingCorrection(message) {
+                    Text("Translating…").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
+
+            if let note = message.correctionNote, !note.isEmpty {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            HearItButtons(text: corrected)
+                .padding(.top, 1)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14).fill(tint.opacity(0.10)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint.opacity(0.35), lineWidth: 1))
+        .padding(.leading, 24)
+        .task(id: meaningTaskID) { session.ensureCorrectionTranslation(message) }
     }
 }
 

@@ -679,16 +679,13 @@ struct ConversationSetupView: View {
                                                   backgroundNoise: stammtischNoise)
         }
         if mode == .interview {
-            let title = jobTitleText.trimmingCharacters(in: .whitespacesAndNewlines)
-            config.jobTitle = title.isEmpty ? nil : String(title.prefix(ConversationConfig.jobTitleCap))
             // The posting shares the tutor's window with the conversation, so it is capped per
             // tutor and device (JobContextBudget); the setup meters showed this same number.
-            config.jobContext = String(jobDescriptionText.prefix(jobContextCap))
-            config.jobCompany = jobDetail(jobCompanyText)
-            config.jobLocation = jobDetail(jobLocationText)
+            // Shared with Android's setup (`setInterview`, DieKarteiCore).
+            config.setInterview(title: jobTitleText, posting: jobDescriptionText, postingCap: jobContextCap,
+                                company: jobCompanyText, location: jobLocationText,
+                                round: interviewRound.wrappedValue, format: interviewFormat.wrappedValue)
             config.jobURL = jobSource == .link ? jobDetail(capturedJob?.url ?? "", cap: 2_000) : nil
-            config.interviewRound = interviewRound.wrappedValue
-            config.interviewFormat = interviewFormat.wrappedValue
             config.jobSnapshotFile = jobSource == .link ? storedSnapshotFile() : nil
             config.jobPostingID = jobPostingID
             if useResume, let resume {
@@ -717,8 +714,7 @@ struct ConversationSetupView: View {
 
     /// Trimmed, nil when blank, capped: the shape every stored job detail takes.
     private func jobDetail(_ text: String, cap: Int = ConversationConfig.jobDetailCap) -> String? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : String(trimmed.prefix(cap))
+        ConversationConfig.jobDetail(text, cap: cap)
     }
 
     /// The "Open posting" path. A link the learner already interviewed for gets the choice of

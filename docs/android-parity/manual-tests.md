@@ -210,3 +210,22 @@ installs the current build.
   (session number = the deck's saved results).
 - [ ] **iOS cards unchanged.** On the iPhone: a deck in Default, Anki and Leitner (start screen,
   counter, box badge, Review Missed, Try Again, pause and Continue). *Expect:* as before.
+
+## Gespräch and Interview (3.6)
+
+- [ ] **A spoken chat on the Pixel.** Home ▸ a chat, speak two turns, one with a slip. *Expect:* the
+  scenario's name as the title and the time running beside it; the flag appears next to the mic
+  after your first turn; play, slow, translate and copy under each reply (slow is audibly slower;
+  copy pastes the reply elsewhere); Hear it and Slow under the correction speak the corrected line.
+- [ ] **Umlauts on the Pixel.** Type mode, tap the field, tap ü in the row. *Expect:* ü at the end
+  of the line, the keyboard stays up, you keep typing after it.
+- [ ] **An interview from a real posting.** Paste a posting copied from a job site (with umlauts),
+  title and company, Technical round, Phone call. *Expect:* the meter turns orange past 3,000; the
+  recruiter opens with a short check that it's a good moment, asks about points from the posting,
+  in Sie; the briefcase shows the details and the text; End & get my report gives a report.
+- [ ] **TalkBack in a chat.** *Expect:* the reply icons read Play / Play slowly / Translate / Copy,
+  the flag "End and get my report", the menu "Conversation options", the umlaut keys "Insert ä".
+- [ ] **iOS interview unchanged.** On the iPhone: Interview from a link and from pasted text, with
+  and without the résumé. *Expect:* the meter, the saved chat's title, company and round as
+  before; the briefcase sheet still offers the saved PDF copy.
+

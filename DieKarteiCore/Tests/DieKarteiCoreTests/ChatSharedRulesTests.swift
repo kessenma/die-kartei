@@ -80,4 +80,31 @@ import Testing
         #expect(reopened.hintCount == ChatPrefs.hintCountDefault, "out of range reads as the default")
         #expect(reopened.level == .c1, "a reopened chat keeps its own level")
     }
+
+    @Test("An interview setup trims and caps the posting and details, and keeps round and format")
+    func interviewSetup() throws {
+        var c = ConversationConfig(model: .gemma4_E2B_german)
+        c.mode = .interview
+        let posting = "  " + String(repeating: "Aufgaben: Webservices. ", count: 400) + "\n"
+        let cap = JobContextBudget.characters(for: .gemma4_E2B_german, memorySaver: false)
+        #expect(cap == 4_500)
+        #expect(JobContextBudget.characters(for: .gemma4_E2B_german, memorySaver: true) == JobContextBudget.saverCharacters)
+        c.setInterview(title: "  Softwareentwickler (m/w/d) ", posting: posting, postingCap: cap,
+                       company: " ", location: String(repeating: "x", count: 200),
+                       round: .technical, format: .phone)
+        #expect(c.jobTitle == "Softwareentwickler (m/w/d)")
+        #expect(c.jobContext?.count == cap && c.jobContext?.hasPrefix("Aufgaben") == true)
+        #expect(c.jobCompany == nil, "a blank detail is nil")
+        #expect(c.jobLocation?.count == ConversationConfig.jobDetailCap)
+        #expect(c.interviewRound == .technical && c.interviewFormat == .phone)
+        #expect(c.displayTitle == "Softwareentwickler (m/w/d)")
+        #expect(ConversationPrompts.systemPrompt(for: c).contains("Webservices"))
+
+        var untitled = ConversationConfig(model: .gemma4_E2B_german)
+        untitled.mode = .interview
+        untitled.setInterview(title: "", posting: "Kurz.", postingCap: cap, company: "ACME", location: "",
+                              round: .screening, format: .video)
+        #expect(untitled.displayTitle == "Vorstellungsgespräch" && untitled.jobContext == "Kurz.")
+        #expect(JobContextBudget.label(used: 12, cap: 3_000).hasSuffix("000"))
+    }
 }

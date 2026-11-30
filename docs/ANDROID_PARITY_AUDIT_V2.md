@@ -391,6 +391,13 @@ Android view (`CardPlayerView`): iOS's `CardDeckView` is SwiftData, pictures and
 through, so its layout is mirrored rather than linked; only the start screen's options are iOS's
 file (`FlashcardPreviewOptionsView`). Shots: `cards-*` in `android-parity/shared-views/`.
 
+Gespräch after 3.6: the chat still runs on the shared `ConversationSession`; the screen is
+Android's, laid out as iOS's `ConversationView` (title and time, the ••• menu, the flag with its
+confirm, the reply icons, the correction card, the umlaut row). Interview takes a pasted posting:
+its fields and the posting budget come from the core (`setInterview`, `JobContextBudget`), and the
+posting sheet is iOS's file. The link clipper, the résumé and the warm-up overlay are iOS-only for
+now (`gespraech-*` in `android-parity/shared-views/`).
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 
