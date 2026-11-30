@@ -506,3 +506,19 @@ installs the current build.
   overlay, Batch queue button), a story's Hören mode (predict, summary, compare, save), and the
   glossary words marked in a story. *Expect:* as before.
 
+## Schreiben (task 8.2: Tagebuch, Aufsatz, Prüfen)
+
+- [ ] **Autocorrect on the phone's keyboard.** Home ▸ All Activities ▸ Schreiben ▸ Heute schreiben,
+  type „Ich habe mit meine Freunde gespielt.“ with Gboard. *Expect:* the words stay as typed
+  (iOS turns autocorrect off here). On the emulator Gboard still changed „meine“ to „meinem“.
+- [ ] **A check on the Pixel.** Write three or four German sentences with a slip, Prüfen ▸ Prüfen ·
+  Check my writing. *Expect:* each sentence marked (✓, ✗ with the fix struck through and
+  underlined, ? or – for English), a comment, and for an essay a score; Übernehmen puts the fix
+  into the text. Takes about half a minute per six sentences.
+- [ ] **Screen off during a check.** Start a check on a long entry and lock the phone. *Expect:*
+  the result is there after unlocking, or the sentences say „didn't answer“ (no foreground service
+  holds the tutor for a check yet).
+- [ ] **iOS unchanged.** On the iPhone: Schreiben hub, a new entry and essay (all four prompt tabs,
+  Bank by topic), Prüfen with a tutor (Übernehmen, lesson chip, „Edited since the last check.“),
+  Alle Einträge with its filter, and the Today row „Schreib ein paar Zeilen“. *Expect:* as before;
+  VoiceOver reads a sentence's mark as „Correct“, „Corrected“, „Unsure“ or „Left alone“.

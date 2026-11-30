@@ -92,7 +92,7 @@ their own sub-steps; take one sub-step per session.
 | 7.6 | Diktat and Hören stats | M | – | e36729e |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
 | 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4 |
-| 8.2 | Schreiben typed | M | – | |
+| 8.2 | Schreiben typed | M | – | 24cfa6c |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | |
 | 8.4 | Deutschkurs basics | M | – | |
 | 8.5 | Job prep from pasted text, Lebenslauf | S → M | 3.6 | |
@@ -1229,6 +1229,42 @@ One sub-step per session:
 - Add a journal record.
 - Move `WritingTutor` into the core and have `TutorStore` adopt it.
 - Then build Tagebuch, Aufsatz and Prüfen. `writing_prompts.json` already ships.
+
+**Notes (done, 24cfa6c):**
+- **Core split (iOS unchanged, moves).** `JournalKind`, `JournalPromptSource` and the check types
+  went to `Models/JournalTypes.swift`; what an entry's fields mean (kind, display title, word count,
+  staleness) to `JournalEntryFacts`, which `JournalEntry` and Android's record both adopt, with the
+  room's small rules beside it (`JournalEntries`: the day's word credit, today's page, the
+  timeline's months and filter, the Today plan's input and prompt). `WritingTutor` and
+  `WritingCheckRunner`'s flow are core (`WritingTutor.swift`); iOS keeps the MLX tutor, the pick and
+  the writes onto its row. `WritingTutorCheck`, `WritingPromptBank` and the DEBUG canned tutor are
+  linked; the stray-noun gate moved to `WorksheetStrayNouns` so the worksheet parser stays out.
+- **Record.** `JournalEntryRecord` (Records/JournalRecords.swift), the codec's payload; golden
+  samples (a checked essay with a lookup, a bare page) in `SyncGoldenTests` and
+  `SyncRecordTests.journalMatchesIOS`. Core tests for the flow: `WritingCheckRunnerTests`.
+- **Android.** Home ▸ All Activities has the Schreiben card: the hub (Heute schreiben /
+  Weiterschreiben, Neuer Eintrag, Neuer Aufsatz, Zuletzt, Alle Einträge), the timeline by month
+  with iOS's filter, and a typed editor (header, prompt card with its sentence starters, title,
+  autosave a second after typing, the day's words and minutes as iOS). Prüfen and Neuer Aufsatz are
+  iOS's views (linked, through `JournalCheckHost` / `JournalPromptHost`; iOS has boxes in their
+  `+Platform.swift`), as are the rows, the editor's header and prompt card, and the tile. The
+  Today plan's „Schreib ein paar Zeilen“ opens today's page. `TutorStore` is the check's
+  `WritingTutor` (90 s watchdog per call, as iOS). On Android the essay tabs are a menu (four
+  segments wrap) and the bank is one list with topic rows (SkipUI draws ForEach-made Sections as
+  plain rows).
+- **Checked on the emulator (Gemma 4 E2B):** a Tagebuch page and an A1 essay typed, checked
+  (sentences, English left alone, score, comment, the lesson chip), Übernehmen with the debug
+  canned tutor (`schreiben.debugCanned` in defaults.xml), delete, Vom Tutor's prompt, a restart
+  (entries and checks kept), the day's `wordsWritten` 58 and `writingSeconds` 180. Pixel: looked only.
+- **Found:** Gboard still changed words as they were typed through adb („komme“ → „kommen“,
+  „meine“ → „meinem“), although the field asks for no autocorrect (SkipUI passes
+  `autoCorrectEnabled: false`); see manual-tests. The E2B tutor often answers „richtig“ while
+  writing a corrected sentence, or answers only some lines; the parser then reads „right“ or
+  „didn't answer“. Same prompt and parser as iOS; a model question, not an Android one.
+- **Left:** the Pencil page (stylus step), Nachschlagen (needs the dictionary DB), Mit dem Coach
+  teilen (`JournalCoachShareSheet`; its plan builder still reads `JournalEntry`), the umlaut strip
+  and DE/EN switch of iOS's UIKit editor (Android's keyboard has its own), starters go on the end
+  of the text (no cursor position in SkipUI's field). Screens: `android-parity/schreiben/`.
 
 ### 8.3 Schreibblatt on the phone
 - Pick, setup, PDF (Android `PdfDocument`), Fertig, then practise as cards.

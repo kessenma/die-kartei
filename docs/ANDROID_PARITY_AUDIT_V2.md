@@ -208,6 +208,10 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    core's `ChatReviewDeck` and a small deck-store protocol.)*
 8. **Schreiben typed** (journal, essay, Prüfen): `JournalKind` split, a record, `WritingTutor` into
    the core. M.
+   *(8.2: done. The journal's types and facts, the check's flow and the prompt bank are core code;
+   entries are `JournalEntryRecord`s. Prüfen, Neuer Aufsatz, the rows and the editor's header are
+   iOS's files on Android; the hub, timeline and typed editor are Android's. Left: the Pencil page,
+   Nachschlagen, Mit dem Coach teilen.)*
 9. **Schreibblatt on the phone** (pick, setup, PDF, Fertig, practise as cards): no AI, no ink. M.
 10. **Diktat, Matching, Galgenmännchen setup**: data or engines already shared. S–M each.
 
