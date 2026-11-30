@@ -19,6 +19,29 @@ manifest). Android target: minSdk 28, targetSdk 37.
   That's why a download dies at the screen lock: nothing keeps the work alive once the activity
   stops.
 
+## Status
+
+**0.4 is in** (`DieKarteiAndroid/Sources/GermanVoice/BackgroundWork.swift`): notification
+channels (Downloads, Tutor at work, Reminders), `notificationPermission` for asking at the moment
+of use, transfers as a user-initiated job on Android 14+ (a `dataSync` foreground service below),
+tutor work as a `specialUse` foreground service with a partial wake lock. The manifest declares
+`POST_NOTIFICATIONS`, `RUN_USER_INITIATED_JOBS`, `FOREGROUND_SERVICE(_DATA_SYNC|_SPECIAL_USE)`,
+`WAKE_LOCK` and the three services. Nothing is asked at launch.
+
+Checked on the Pixel 9a (Android 16, API 36, on USB power) with Settings ▸ About ▸ Background
+check (debug builds): a small HTTPS request every 5 s for 3 min, screen locked right after Start.
+
+| Held | Answered | Failed |
+| --- | --- | --- |
+| Nothing | 4 of 36 | 32 ("Could not resolve host", from the lock on: the 1.1 bug) |
+| User-initiated job | 36 of 36 | 0 |
+| `dataSync` service (the pre-14 path, forced) | 36 of 36 | 0 |
+| `specialUse` tutor service | 36 of 36 | 0 |
+
+Each showed its notification (the job's with a progress bar), and after the end the services
+were gone and the notifications removed. Not yet checked: the phone on battery (Doze), and a
+phone below Android 14 (the AVD is API 37).
+
 ## The mapping
 
 | iOS | Used for | Android equivalent | Task |

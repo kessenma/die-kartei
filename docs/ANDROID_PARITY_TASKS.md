@@ -52,7 +52,7 @@ their own sub-steps; take one sub-step per session.
 | 0.1 | Merge main | S | – | eaeec1b, 2f7047c |
 | 0.2 | Guardrails: icon check and accessibility in `check_android.sh` | S | 0.1 | 7113a7f |
 | 0.3 | Icon licences, two new names, app images | S | 0.1 | 0d77d99 |
-| 0.4 | Background-work module: notifications, jobs, foreground services | S–M | – | |
+| 0.4 | Background-work module: notifications, jobs, foreground services | S–M | – | e6b5ded |
 | 0.5 | Spike: llama.cpp on the Pixel's GPU (Vulkan) | S | – | |
 | 1.1 | Model download survives the screen lock (a user-initiated job) | S–M | 0.4 | |
 | 1.2 | Card fronts don't show the gender | S | – | e0ed7e0 |
@@ -145,6 +145,8 @@ the features call. Which iOS key maps to what: `caps`.
 - Manifest entries only for what this module uses. Check the merged manifest afterwards.
 - **Done when:** a test job runs with the screen locked on the Pixel and shows its notification,
   and nothing is asked at launch.
+- (Done: `BackgroundWork` in the GermanVoice module, Settings ▸ About ▸ Background check in debug
+  builds; results in `caps` § Status.)
 
 ### 0.5 Spike: the tutor on the GPU
 - Build llama.cpp's Vulkan backend as one more `GGML_BACKEND_DL` library and load it on the Pixel

@@ -56,3 +56,12 @@ installs the current build.
   Vorlesen under a tutor reply. *Expect:* you hear the whole reply, the button reads Stopp the
   whole time, and it turns back into Vorlesen right when the voice ends (not before, not seconds
   after). Tap Vorlesen again, then Stopp halfway: the voice stops at once.
+
+## Background work (0.4, since `e6b5ded`)
+
+- [ ] **On battery.** Unplug the phone, Settings ▸ About ▸ Background check (debug build), Hold:
+  Transfer, Start, lock the screen, wait 3 minutes. *Expect:* 36 of 36 answered (USB power was
+  the only case checked; on battery Android's Doze may step in).
+- [ ] **The notifications look right.** During a run, pull down the shade. *Expect:* "Background
+  check" under Silent, with a progress bar for Transfer and "Round n of 36" for Tutor service;
+  tapping it opens the app; it disappears when the run ends.
