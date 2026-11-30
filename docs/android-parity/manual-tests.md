@@ -472,3 +472,18 @@ installs the current build.
 - [ ] **Hören fields focus.** Zahlen-Diktat and Diktat on the phone. *Expect:* the keyboard comes
   up after the number or sentence plays; typing and Check work; no flicker.
 
+## Stories (task 8.1, steps 1–2)
+
+- [ ] **A story from iOS reads the same.** Once sync runs on Android: a finished iOS story.
+  *Expect:* in Reading ▸ Read a Short Story with the same title, level, words and best score; the
+  reader shows its text, English, glossary and looked-up words.
+- [ ] **Reading time.** Open a story on the phone for a minute, go back. *Expect:* „1 min“ on the
+  row, the clock continues from there next time, and the day's time grows (when Settings' story
+  time switch is on, as on iOS).
+- [ ] **A quiz with the tutor.** With the tutor downloaded, answer a free-response question.
+  *Expect:* a grade with a short English line (and a „Besser:“ line for a shaky answer); at the end
+  the best score on the row and, for a first quiz, the Buchwurm badge on Fortschritt.
+- [ ] **iOS unchanged.** On the iPhone: the story list (filters, rows, delete), a story's reader
+  (glossary, looked-up words, Start Questions) and a full quiz with a written answer. *Expect:* as
+  before; VoiceOver reads the speaker buttons as „Listen“.
+

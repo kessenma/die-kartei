@@ -188,7 +188,10 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    are in the core too; Your Streak with the day sheet, Fortschritt (level and badges) and the
    celebration card run on Android. Left: the pyramid, Der Weg, This Week, Monatsbericht.)*
 5. **Stories (Lesen),** which also carry Worum geht's? and read-aloud: StudyStory records and the
-   `StoryStudyService` split. L.
+   `StoryStudyService` split. L. *(8.1, part: the records, the steps' prompts and parsers in the
+   core, and a list, reader and quiz that are iOS's views over Android's records; reading time,
+   quiz attempts and the story badges count. Left: writing stories with the tutor, Hören mode,
+   read-aloud, Worum geht's?, lookups and pictures.)*
 6. **Wortschatz hub** (scope, Karteikasten, paused session): `WortschatzService` off the iOS card
    model. M.
 7. **Conversation setup depth** (level, formality, focus, From Decks, Stammtisch) and **speech out**

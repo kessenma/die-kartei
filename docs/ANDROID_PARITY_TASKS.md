@@ -91,7 +91,7 @@ their own sub-steps; take one sub-step per session.
 | 7.5 | Chat report depth | S–M | – | 5b019c4 |
 | 7.6 | Diktat and Hören stats | M | – | e36729e |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
-| 8.1 | Stories (Lesen) | L | 2.4 | |
+| 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023 |
 | 8.2 | Schreiben typed | M | – | |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | |
 | 8.4 | Deutschkurs basics | M | – | |
@@ -1159,6 +1159,44 @@ One sub-step per session:
 3. read-aloud with word highlighting (needs 2.4);
 4. Worum geht's?;
 5. generating stories with the tutor.
+
+**Notes (part, 1–2 of 5):**
+- **1. Records and the split (0255eb9).** `StudyStoryRecord`, `StoryReadingSessionRecord`,
+  `StoryQuizAttemptRecord` write the payloads iOS's story codecs write (SyncGoldenTests samples,
+  `SyncRecordTests.storiesMatchIOS`). `StudyStoryFacts` / `StoryReadingFacts` / `StoryQuizFacts` hold
+  what the models' fields mean (level, genre, word count, cover, score), so rows and summaries run
+  on either app's rows. Out of `StoryStudyService`, unchanged: every step's prompt and parser
+  (`StoryStudyService+Steps.swift`: speakers, questions, glossary, translation, grading), the JSON
+  salvage (`ModelJSON`), and `StoryProgressService`'s pure half (`+Read`). The service's flow
+  (load, stream the story, then the steps) stays in the iOS class; step 5 should move it into the
+  core behind a small tutor protocol rather than copy it.
+- **2. List, reader and quiz (55b0f71, 8238023).** Home ▸ Reading ▸ Read a Short Story: iOS's rows
+  and filter bar (shared `StoryRows.swift`, `StoryListFilterBar.swift`), the reader with header,
+  German/English (when the story has English), glossary and looked-up words (shared
+  `StoryReaderSections.swift`, which iOS's reader uses too), reading time logged as iOS
+  (`StoryReadingTimer` → a reading record and the day's story seconds), and iOS's quiz
+  (`StoryQuizView`, shared through `StoryQuizHost`). Free answers are graded by the phone's tutor
+  with iOS's prompt. A finished quiz sets the best score, keeps an attempt, counts the day's story
+  questions and feeds the coach and the badges. Emulator: a 4-question quiz (one graded by the
+  Gemma E2B tutor, „Correct!“ with a „Besser:“ line), 3/4 summary, best 75 % on the row after a
+  restart, Buchwurm unlocked on Fortschritt. Pixel: looked at Reading and the empty list only.
+- **Found:** Android's Foundation returns "" from `replacingOccurrences(…, .regularExpression)`
+  when the pattern doesn't compile (Apple's returns the text). `ModelJSON.sanitize`'s CJK step has
+  such a pattern (`\u{3000}`, not ICU syntax), so every tutor JSON answer was wiped on Android.
+  Fixed by skipping patterns that don't compile (iOS unchanged). On iOS that step has never
+  removed anything; question 20.
+- **Testing without the tutor:** debug builds put a sample story in the library when
+  `debug.seedStory` is true in `shared_prefs/defaults.xml` (set with `run-as … sed`, then relaunch).
+- **Left (3–5 and pieces of 2):** New Story (the setup form and generation with the tutor, step
+  5; the list says it isn't on Android yet); Hören mode, read-aloud with word highlighting (3, on
+  2.4's `SpeechPlayer` and `GermanVoice`'s word ranges) and Worum geht's? (4, which also gives
+  Hören its Worum geht's? row, left in 7.6); in the reader: double-tap lookups and saving words to
+  a story deck (`StoryWordInspector`, `SelectableGermanText` is UIKit), translating on demand
+  (`translationSystem`/`translationUser` are ready for the tutor), pictures and layouts, the
+  Library's Reading segment, the story progress screen (`StoryProgressView`; its summary is
+  shared now). 5.2's Kasus stories and Today's „Weiter“ story picks need generated stories (5),
+  so they aren't wired yet.
+  Screens: `android-parity/stories/` (emulator `emu81-*`, Pixel `px81-reading-dark`).
 
 ### 8.2 Schreiben typed
 - Split `JournalKind` and the writing-check types out of `JournalEntry.swift`.

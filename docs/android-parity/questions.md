@@ -116,3 +116,13 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     nothing during a round. Wire it up (the tutor gives a hint after a few misses), or hide it?
     *My pick:* hide it until it works.
     **Answer:**
+
+20. **The CJK clean-up in tutor JSON never ran** (found in 8.1). `MLXGenerationService`'s
+    `sanitizeModelJSON` (now `ModelJSON.sanitize`) removes stray Chinese/Japanese/Korean characters
+    with a pattern written `\u{3000}-…`, which ICU doesn't accept, so Apple's Foundation skips the
+    step and has done so all along. Android now skips it too. Fix the pattern (`\x{3000}`) on both
+    apps, so stray CJK from the model is removed as the comment intends?
+    *My pick:* yes, with a test; it changes iOS card and story parsing slightly, so on its own
+    commit.
+    **Answer:**
+
