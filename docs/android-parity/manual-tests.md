@@ -456,3 +456,19 @@ installs the current build.
   row in the iPhone's Hören ▸ Zuletzt, with the same summary line.
 - [ ] **iOS unchanged.** On the iPhone: Hören hub, Zahlen and Diktat setup (with a course, if you
   have one), a Diktat round, Statistik, and the Hör-Check from Today. *Expect:* as before.
+
+## Galgenmännchen (task 7.7)
+
+- [ ] **A round on the phone.** Spiele ▸ Galgenmännchen ▸ Goethe A1, play all 20 words.
+  *Expect:* „Ergebnis“ on the last word, and the summary counts all 20 (e.g. „12/20 gelöst“), the
+  last word listed too; the day's games time grows.
+- [ ] **A thin deck.** Pick a deck with fewer than 8 single words. *Expect:* the „Zu wenige
+  Wörter“ sheet; „Aus Goethe A1“ starts a round, and the summary says „topped up from A1“.
+- [ ] **Tutor hint switch.** With the tutor downloaded. *Expect:* „Tipp vom Tutor“ in the setup
+  (it has no effect in the round yet, on either app).
+- [ ] **iOS: the count.** On the iPhone, a 20-word round. *Expect:* „x/20 gelöst“, not x/19.
+- [ ] **iOS unchanged otherwise.** Galgenmännchen setup (motifs, Hinweis, decks, a course), the
+  shortfall sheet and a round with a card picture as the clue. *Expect:* as before.
+- [ ] **Hören fields focus.** Zahlen-Diktat and Diktat on the phone. *Expect:* the keyboard comes
+  up after the number or sentence plays; typing and Check work; no flicker.
+

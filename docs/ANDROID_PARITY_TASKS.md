@@ -90,7 +90,7 @@ their own sub-steps; take one sub-step per session.
 | 7.4 | Stammtisch | S | 1.4, 7.3 | a15c799 |
 | 7.5 | Chat report depth | S–M | – | 5b019c4 |
 | 7.6 | Diktat and Hören stats | M | – | e36729e |
-| 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | |
+| 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
 | 8.1 | Stories (Lesen) | L | 2.4 | |
 | 8.2 | Schreiben typed | M | – | |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | |
@@ -1101,6 +1101,7 @@ The data files already ship on Android.
   Compose when text arrived; the learner taps it); hidden sections leave a slightly larger gap
   in SkipUI's lists. Seen, not changed: Zahlen-Diktat's field has the same focus loop (the
   keyboard is asked to hide ~40 times a second while the drill is open; typing works there).
+  Both fixed in 93178bf (see 7.7).
   Checked on the emulator: Zahlen setup and a round ended early (saved, in Zuletzt), the Hör-Check
   from Up Next and its three-sentence Diktat (result, Save to the Hören deck, summary; the deck in
   the Library; the check leaves Up Next after), restart, Statistik (Zahlen, Diktat, Hörprofil,
@@ -1111,6 +1112,43 @@ The data files already ship on Android.
 - Setup, sources, motifs, picture clue, and summary.
 - The iOS summary showed "13/19 gelöst" after a 20-word round during the docs capture; check the
   count on both apps when porting it.
+- **Notes (done, 507c38b; Hören focus fix 93178bf):** Galgenmännchen on Android is iOS's now: the
+  setup (Motiv, Hinweis, and the Tipp vom Tutor switch when a tutor is on the phone), the Goethe
+  lists and the learner's decks as sources, the shortfall sheet for a thin deck (top up from a
+  Goethe list or play with another deck), the three flat motifs (Turm, Ballon, Gerüst), the play
+  screen and the Ergebnis summary. All iOS files, linked (`HangmanSetupView`, `HangmanPlayView`,
+  `HangmanFlatView`, `HangmanSummaryView`, `GameShortfallSheet`, `SourcePickerRow`, and a new
+  `GameSetupSections.swift` with the source rows). The logic moved to the core: `HangmanSession`,
+  `SpieleRoundResult`, `GameWordSource`, the new `GameSources` (Goethe words, setup rows, a
+  round's words, top-ups, a card record as a game word) and `HangmanRun` (the round's
+  bookkeeping). Android's `GameSetupView` (same name and init as iOS's) reads `DeckLibrary`; a
+  round is logged as iOS's `SpieleScoringService` does it (games time, missed words to Coach's
+  Notes). The old Android Galgenmännchen (stick figure, Aufgeben) is gone; Wortsuche stays.
+  **The summary count, a real iOS fix:** the last word was missing from the summary on both
+  counts (13/19 after 20 words; 0/7 after the 8-word debug round, reproduced on the simulator).
+  The play view banked the last word and opened the summary in the same tap, and the
+  `.sheet(isPresented:)` content still had the outcomes from before that tap. The summary is
+  now a value (`HangmanRoundSummary`) made when the round ends and shown with `.sheet(item:)`;
+  the bookkeeping is `HangmanRun` with core tests (`HangmanRunTests`: 20 words → 14/20, the
+  debug round → 0/8, early end, top-ups). After: iOS simulator 0/8 for the 8-word round;
+  emulator 1/20 for a 20-word round whose last word was won, 1/8 for a topped-up deck with the
+  „topped up from A1“ line. Tapping „Ergebnis“ again after swiping the sheet away now shows it
+  again without recording the round twice.
+  Picture clue: iOS shows the card's own picture (`CardImageStore`), not the 5.7 scene stills.
+  Android keeps no card pictures yet (Phase 9), so the clue is the English there, as iOS does
+  for a card whose picture is gone. No Deutschkurs source (no courses on Android, 8.4). Seen on
+  both apps: the Tipp vom Tutor switch is saved into the round, but neither play screen offers a
+  hint yet (`allowsHint` is read nowhere); left as is.
+  **Hören focus (7.6 follow-up):** the loop came from SkipUI's `.shadow`, which draws a second
+  copy of the content (`Shadowed.kt`). `themedCard()` has a shadow, so the Zahlen and Diktat
+  fields existed twice: two focus targets on one `@FocusState` took focus from each other every
+  frame (~40 `hide(ime())` a second, and a tap couldn't keep the field). On Android the card's
+  shadow now goes on its background shape (iOS unchanged), and Diktat's `.focused` is back on
+  Android: both fields focus after the audio plays, as on iOS. Emulator: no hide flood, typing
+  and Check in Zahlen (two items) and Diktat (two sentences, ä button), no crash.
+  On the Pixel, looking only: the setup in dark (with the tutor switch; no decks there yet).
+  Screens: `shared-views/emu77-*` (emulator), `px77-galgen-setup-dark`, `ios77-summary-before/after`
+  (iOS simulator).
 
 ## Phase 8: content rooms
 
