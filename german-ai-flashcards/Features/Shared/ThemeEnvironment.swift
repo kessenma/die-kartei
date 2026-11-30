@@ -99,6 +99,22 @@ struct ThemedCard: ViewModifier {
 
     func body(content: Content) -> some View {
         let shadow = theme.cardShadow
+        #if os(Android)
+        // SkipUI draws a shadow as a second copy of the content (its Shadowed.kt), so a text field
+        // in a card was there twice: two focus targets on one `@FocusState` took focus from each
+        // other every frame (the Hören fields). The shadow goes on the card's shape instead.
+        return content
+            .background(
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .fill(theme.surface)
+                    .shadow(color: shadow.color, radius: shadow.radius, y: shadow.y)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .strokeBorder(theme.cardBorderColor, lineWidth: theme.cardBorderWidth)
+            )
+            .rotationEffect(theme.cardRotation)
+        #else
         return content
             .background(
                 RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
@@ -110,6 +126,7 @@ struct ThemedCard: ViewModifier {
             )
             .shadow(color: shadow.color, radius: shadow.radius, y: shadow.y)
             .rotationEffect(theme.cardRotation)
+        #endif
     }
 }
 

@@ -140,11 +140,7 @@ struct DiktatView: View {
                 .lineLimit(2...6)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                #if !os(Android)
-                // Android: SkipUI re-requested focus on every redraw here, and the multi-line
-                // field crashed in Compose when text arrived mid-request. The learner taps it.
                 .focused($fieldFocused)
-                #endif
                 .padding(14)
                 .themedCard()
 
