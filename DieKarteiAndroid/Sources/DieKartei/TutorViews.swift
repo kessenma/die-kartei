@@ -306,7 +306,12 @@ struct GespraechView: View {
         // every change, its time drips into today as it runs, and the summary folds into the
         // memory (and counts the conversation) when personalized coaching is on.
         CoachMemory.shared.prime(&config)
-        let host = MemoryConversationHost(conversation: chat)
+        // Due words go into the prompt, and using one in a turn counts as its review (as iOS).
+        let reviewer = ChatReviews.make(for: config)
+        if let reviewer { config.dueReviewWords = reviewer.dueDisplayWords }
+        let host = MemoryConversationHost(
+            conversation: chat,
+            autoPlayReplies: ChatPrefs.bool(ChatPrefs.autoPlayRepliesKey, ChatPrefs.autoPlayRepliesDefault))
         host.onSave = { [weak host] in
             MainActor.assumeIsolated {
                 if let chat = host?.conversation { ChatHistory.shared.save(chat, base: base) }
@@ -326,7 +331,8 @@ struct GespraechView: View {
             config: config,
             tutor: store,
             speechInput: AndroidSpeechInput(),
-            speechOutput: AndroidSpeechOutput()
+            speechOutput: AndroidSpeechOutput(),
+            reviewer: reviewer
         )
         session = new
         new.onAppear()
@@ -508,6 +514,15 @@ struct GespraechChat: View {
             EmptyView()   // the nudge card below asks first; the fix stays hidden
         } else if let fixed = message.correctedText {
             Text("✎ \(fixed)").font(.subheadline).foregroundStyle(Color.orange)
+            // Settings ▸ Conversation ▸ the English under a correction, as iOS: filled in after the
+            // turn (or, for a reopened chat, once the model is ready).
+            if session.shouldShowCorrectionTranslation(message) {
+                if let meaning = message.correctionTranslationText, !meaning.isEmpty {
+                    Text(meaning).font(.caption).foregroundStyle(.secondary)
+                } else if session.isTranslatingCorrection(message) {
+                    Text("Translating…").font(.caption2).foregroundStyle(.secondary)
+                }
+            }
             if let note = message.correctionNote {
                 Text(note).font(.caption).foregroundStyle(.secondary)
             }
@@ -516,6 +531,11 @@ struct GespraechChat: View {
             }
         } else if message.confirmedClean {
             Text("✓").font(.caption).foregroundStyle(Color.green)
+        }
+        if !message.reviewedWords.isEmpty {
+            Text("↻ reviewed: \(message.reviewedWords.joined(separator: ", "))")
+                .font(.caption2)
+                .foregroundStyle(Color.blue)
         }
     }
 

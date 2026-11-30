@@ -25,6 +25,37 @@ final class StudyCard: SRSCardState {
     }
 }
 
+/// A chat can review it (`DueWordReview`, shared with iOS).
+extension StudyCard: ReviewableCard {
+    var germanWord: String { record.germanWord }
+    var article: String? { record.article }
+}
+
+/// Spaced re-encounter in a chat, as iOS's `ConversationEngine` sets it up: when the setting is on
+/// and its scope covers the chat, the due cards (a deck chat's own first, then the library's) go
+/// into the prompt, and a turn that uses one correctly rates it Good and saves it.
+@MainActor
+enum ChatReviews {
+    static func make(for config: ConversationConfig, now: Date = Date()) -> DueWordReview<StudyCard>? {
+        guard ChatPrefs.bool(ChatPrefs.spacedReviewKey, ChatPrefs.spacedReviewDefault),
+              let records = AppDatabase.records else { return nil }
+        let scope = SharedDefaults.store.string(forKey: ChatPrefs.spacedReviewScopeKey)
+            .flatMap(SpacedReviewScope.init(rawValue:)) ?? .everywhere
+        guard scope.applies(to: config.mode) else { return nil }
+        // One StudyCard per record, so a deck card and the same card in the library are one.
+        let all = records.records(CardRecord.self).map(StudyCard.init)
+        let deckIDs = Set(config.deckIDs)
+        let deckCards = deckIDs.isEmpty ? [] : all.filter { $0.record.deck.map(deckIDs.contains) ?? false }
+        let topUp = scope.allowsLibraryWide(for: config.mode)
+        let picked = DueWordReview<StudyCard>.pick(deckCards: deckCards, libraryCards: topUp ? all : [],
+                                                   topUp: topUp, now: now)
+        guard !picked.isEmpty else { return nil }
+        return DueWordReview(pending: picked) { advanced in
+            for card in advanced { StudyStore.shared.saveReviewed(card.record) }
+        }
+    }
+}
+
 /// The Wortschatz deck on Android, kept as iOS keeps it: one deck for A1–B1
 /// (`SyncSingletonDecks.wortschatzDeckID`), one `CardRecord` per exact Goethe word with the iOS
 /// card id, created the first time the word is rated. The level is only a filter over the word
@@ -119,6 +150,16 @@ final class StudyStore {
         // As iOS: a first rating counts against today's new-word budget. (The review itself is
         // logged with its session, KartenView's StudyRound.)
         if firstRating { StudyLog.shared.recordNewWords(1) }
+    }
+
+    /// A card a chat reviewed (`ChatReviews`): saved, and kept here if it's a Wortschatz card.
+    func saveReviewed(_ record: CardRecord) {
+        do {
+            try records?.put(record)
+        } catch {
+            logger.error("StudyStore: could not save the chat's review of \(record.germanWord): \(error)")
+        }
+        if record.deck == SyncSingletonDecks.wortschatzDeckID { cards[record.germanWord] = record }
     }
 
     func stats(for level: GoetheLevel, now: Date = Date()) -> (seen: Int, due: Int, total: Int) {
