@@ -12,6 +12,9 @@ Detail per area, with one entry per docs section (status, iOS vs Android differe
 - [`v2/learning.md`](android-parity/v2/learning.md): cards, Wortschatz, decks, grammar, 3D
 - [`v2/tutor-skills.md`](android-parity/v2/tutor-skills.md): Hören, Spiele, Sprechen, Lesen, Tastatur, tutor infrastructure
 - [`v2/making-work.md`](android-parity/v2/making-work.md): Schreiben, Schreibblatt, Zeichnen, Deutschkurs, worksheets, Job prep, and the foundations still missing
+- [`platform-capabilities.md`](android-parity/platform-capabilities.md): the iOS entitlements and
+  background modes (background downloads, continued GPU processing, increased memory, audio,
+  push, notifications) and what Android needs for each
 - [`icons.md`](android-parity/icons.md) + [`icon-map.csv`](android-parity/icon-map.csv): the icon audit (every SF Symbol, its Android-legal match, the symbolset pipeline); its status now is in [Icons](#icons) below
 
 iOS and Android side by side: `android-parity/shots/v2-*.jpg` (Home, Karten, Grammatik, Hören,
@@ -294,7 +297,8 @@ data onto the store first; write an Android-only view only where an Apple framew
 ## Still to verify
 
 - The placement services compile for Android unchanged.
-- Spoken Gespräch on the Pixel (today's run was typed); GPU speed on the Pixel.
+- Spoken Gespräch on the Pixel (today's run was typed); GPU speed on the Pixel (Vulkan on Mali;
+  task 0.5).
 - Which of the 159 candidate views compile under Skip (the score is static; only a build tells).
 - Whether SkipUI supports the drag-and-drop Die Tabelle needs; whether skip-web works under Fuse.
 - Everything v1 still lists: SceneView's Compose version against SkipUI, 3D frame rate on a

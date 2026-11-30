@@ -10,6 +10,8 @@ Each task points at the audit section that has the detail, including `file:line`
 - `tutor` = [`v2/tutor-skills.md`](android-parity/v2/tutor-skills.md)
 - `making` = [`v2/making-work.md`](android-parity/v2/making-work.md)
 - `icons` = [`icons.md`](android-parity/icons.md)
+- `caps` = [`platform-capabilities.md`](android-parity/platform-capabilities.md) (iOS entitlements and
+  background modes → Android permissions, service and job types)
 
 Effort: S ≈ a day or two, M ≈ a few days to two weeks, L ≈ three weeks or more. L tasks list
 their own sub-steps; take one sub-step per session.
@@ -50,7 +52,9 @@ their own sub-steps; take one sub-step per session.
 | 0.1 | Merge main | S | – | eaeec1b, 2f7047c |
 | 0.2 | Guardrails: icon check and accessibility in `check_android.sh` | S | 0.1 | 7113a7f |
 | 0.3 | Icon licences, two new names, app images | S | 0.1 | 0d77d99 |
-| 1.1 | Model download survives the screen lock | S | – | |
+| 0.4 | Background-work module: notifications, jobs, foreground services | S–M | – | |
+| 0.5 | Spike: llama.cpp on the Pixel's GPU (Vulkan) | S | – | |
+| 1.1 | Model download survives the screen lock (a user-initiated job) | S–M | 0.4 | |
 | 1.2 | Card fronts don't show the gender | S | – | e0ed7e0 |
 | 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | |
 | 1.4 | The voice reports when it really finishes | S | – | |
@@ -79,8 +83,8 @@ their own sub-steps; take one sub-step per session.
 | 5.7 | 3D stills | S | – | |
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | |
 | 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | |
-| 6.3 | Reminders | S–M | – | |
-| 7.1 | Model download as a foreground service, plus a RAM check | M | 1.1 | |
+| 6.3 | Reminders | S–M | 0.4 | |
+| 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | |
 | 7.3 | Conversation setup depth | S–M | 2.3 | |
 | 7.4 | Stammtisch | S | 1.4, 7.3 | |
@@ -129,12 +133,32 @@ their own sub-steps; take one sub-step per session.
   Settings ▸ Tutor Model.
 - Detail: audit v2 "Icons" items 2, 4 and 6.
 
+### 0.4 Background-work module
+Android's equivalents of the iOS entitlements and background modes, as one bridged Kotlin module
+the features call. Which iOS key maps to what: `caps`.
+- A transpiled module (like `GermanVoice`) with:
+  - notification channels (downloads, reminders) and a `POST_NOTIFICATIONS` request helper,
+    asked at the moment a feature needs it;
+  - a user-initiated data transfer job on API 34+ (`RUN_USER_INITIATED_JOBS`), with a WorkManager
+    `setForeground()` + `dataSync` fallback below 34;
+  - a foreground-service helper for tutor work started by a tap (`specialUse`, with its reason).
+- Manifest entries only for what this module uses. Check the merged manifest afterwards.
+- **Done when:** a test job runs with the screen locked on the Pixel and shows its notification,
+  and nothing is asked at launch.
+
+### 0.5 Spike: the tutor on the GPU
+- Build llama.cpp's Vulkan backend as one more `GGML_BACKEND_DL` library and load it on the Pixel
+  (Mali GPU; the OpenCL backend is for Adreno).
+- Compare tokens/s and first-token time with the CPU (~11 tok/s, E2B Q4_K_M).
+- **Done when:** the numbers are in `caps` § GPU with a keep-or-drop call. There's no permission to
+  add either way.
+
 ## Phase 1: bugs (each S)
 
 ### 1.1 Model download survives the screen lock
+- Run the download as 0.4's user-initiated job, with progress in its notification and in the row.
 - Auto-resume with backoff when the connection drops, instead of stopping at "Could not resolve
-  host".
-- Hold a wake lock / Wi-Fi lock while downloading.
+  host" (the `.part` resume already exists).
 - Show the download state in the row (paused, how much is saved, tap to continue).
 - **Done when:** on the Pixel, a model download started and left to lock the screen finishes
   without a tap.
@@ -348,14 +372,15 @@ The data files already ship on Android.
 - The Lernpyramide uses the pyramid images from 0.3.
 
 ### 6.3 Reminders
-- A notifications module: a bridged Kotlin module, using WorkManager.
+- On 0.4's module: a WorkManager schedule (no exact alarms, see `caps`).
 - The last-activity source is `StudyLog`.
 - Ask for the notification permission when it's needed, not at launch.
 
 ## Phase 7: tutor and listening depth
 
-### 7.1 Download as a foreground service, plus a RAM check
-- A foreground service with a progress notification.
+### 7.1 RAM check
+- The background download is 1.1 now. iOS's increased-memory-limit entitlement has no Android
+  equivalent and needs none (`caps`); the RAM check does that job.
 - Read the phone's RAM (`ActivityManager.MemoryInfo`) and recommend a model as iOS does; warn
   before a model that won't fit.
 
