@@ -12,6 +12,8 @@ import UIKit
 
 /// The system colours the theme tokens use, by name.
 nonisolated enum ThemeSystemColor {
+    /// A plain screen's ground (the recruiter warm-up under Klar).
+    static var background: Color { Color(.systemBackground) }
     /// Klar's screen ground.
     static var groupedBackground: Color { Color(.systemGroupedBackground) }
     /// Klar's card and row fill.

@@ -175,20 +175,55 @@ struct DeckStatsSheet: View {
 
 // MARK: - Chats
 
-/// Library ▸ Chats (iOS `ConversationListView` without its create actions): the filter pills,
-/// then the saved conversations; tap to reopen, swipe for Delete and the Report.
+/// The Speaking page (iOS's `ConversationListView` from Home ▸ Speaking or Up Next's chat row).
+struct ConversationPracticeView: View {
+    var body: some View {
+        LibraryChatsList()
+            .navigationTitle("Conversation Practice")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// iOS's `ConversationListView`: Library ▸ Chats (in the Library's segments), or the Speaking
+/// page, "Conversation Practice", which adds New Conversation, the phrase library and the intro on
+/// top. Then the filter pills and the saved conversations; tap to reopen, swipe for Delete and the
+/// Report.
 struct LibraryChatsList: View {
-    @Binding var segment: LibraryView.Segment
+    /// Set when shown as the Library's Chats segment; nil on the Speaking page.
+    var segment: Binding<LibraryView.Segment>? = nil
     @State var history = ChatHistory.shared
     @State var filter = ConversationListFilter()
     @State var report: ChatConversationRecord?
     @State var opened: ChatConversationRecord?
+    @State var creating = false
 
+    var showsCreateActions: Bool { segment == nil }
     var visibleChats: [ChatConversationRecord] { history.chats.filter { filter.matches($0) } }
 
     var body: some View {
         List {
-            LibrarySegmentPicker(segment: $segment)
+            if let segment {
+                LibrarySegmentPicker(segment: segment)
+            }
+            if showsCreateActions {
+                Section {
+                    Button {
+                        creating = true
+                    } label: {
+                        Label("New Conversation", decorativeSystemImage: "plus.bubble.fill")
+                            .font(.body.weight(.medium))
+                    }
+                    NavigationLink {
+                        PhraseLibraryView()
+                    } label: {
+                        Label("Phrase library", decorativeSystemImage: "ear.badge.waveform")
+                    }
+                } footer: {
+                    Text("Have a German conversation with the on-device AI — out loud, or typed when you'd rather stay quiet. Pick a topic, deck, or scenario, choose a grammar focus, and go: it corrects you as you do.")
+                        .font(.caption2)
+                }
+                .themedListRow()
+            }
             // As iOS: one conversation can't be filtered into anything but itself.
             if history.chats.count > 1 {
                 filterSection
@@ -198,7 +233,9 @@ struct LibraryChatsList: View {
                     ContentUnavailableView(
                         "No conversations yet",
                         systemImage: "bubble.left.and.text.bubble.right",
-                        description: Text("Start one from Home ▸ Gespräch, out loud or typed.")
+                        description: Text(showsCreateActions
+                                          ? "Tap “New Conversation” to start talking — or typing."
+                                          : "Start one from Home ▸ Gespräch, out loud or typed.")
                     )
                 }
                 .themedListRow()
@@ -253,6 +290,18 @@ struct LibraryChatsList: View {
         .onAppear { history.reloadRows() }
         .navigationDestination(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) {
             if let opened { GespraechView(resume: opened) }
+        }
+        .navigationDestination(isPresented: $creating) {
+            GespraechView()
+        }
+        .toolbar {
+            if showsCreateActions {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { creating = true } label: {
+                        Image(systemName: "plus").spokenAs("New Conversation")
+                    }
+                }
+            }
         }
         .sheet(isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })) {
             if let report, let summary = try? report.summary?.decoded(as: ConversationSummary.self) {

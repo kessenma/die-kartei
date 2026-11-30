@@ -47,6 +47,21 @@ extension View {
     func controlSize(_ controlSize: ControlSize) -> some View { self }
 }
 
+/// SwiftUI's `Image.Scale`, for `imageScale`, which SkipFuseUI doesn't have.
+enum ImageScaleShim { case small, medium, large }
+
+extension View {
+    /// SkipFuseUI has no `imageScale`: a symbol's size follows the font, so the scale picks one
+    /// (the setup's tick circles are `.large`).
+    func imageScale(_ scale: ImageScaleShim) -> some View {
+        font(scale == .large ? .title3 : scale == .small ? .footnote : .body)
+    }
+
+    /// SkipFuseUI marks `lineLimit(_: ClosedRange)` unavailable (a field that grows from 2 to 4
+    /// lines): it takes the upper bound, so the field grows up to it.
+    func lineLimit(_ limit: ClosedRange<Int>) -> some View { lineLimit(limit.upperBound) }
+}
+
 extension Text {
     /// Text's own `monospacedDigit()`, unavailable in SkipFuseUI like View's (see above).
     func monospacedDigit() -> Text { self }
@@ -104,23 +119,40 @@ extension Binding {
 struct TimelineView: View {
     struct Context { let date: Date }
 
-    let schedule: PeriodicTimelineSchedule
+    /// Seconds between redraws; nil while paused.
+    let interval: TimeInterval?
     let content: (Context) -> AnyView
     @State var now = Date()
 
     init<Content: View>(_ schedule: PeriodicTimelineSchedule, @ViewBuilder content: @escaping (Context) -> Content) {
-        self.schedule = schedule
+        self.interval = schedule.interval
+        self.content = { AnyView(content($0)) }
+    }
+
+    /// `TimelineView(.animation(paused:))`: a frame every 1/30 s (the recruiter warm-up's rings).
+    init<Content: View>(_ schedule: AnimationTimelineSchedule, @ViewBuilder content: @escaping (Context) -> Content) {
+        self.interval = schedule.paused ? nil : max(schedule.minimumInterval ?? 0, 1.0 / 30)
         self.content = { AnyView(content($0)) }
     }
 
     var body: some View {
         content(Context(date: now))
-            .task {
+            .task(id: interval) {
+                guard let interval else { return }
                 while !Task.isCancelled {
-                    try? await Task.sleep(nanoseconds: UInt64(max(0.05, schedule.interval) * 1_000_000_000))
+                    try? await Task.sleep(nanoseconds: UInt64(max(0.03, interval) * 1_000_000_000))
                     now = Date()
                 }
             }
+    }
+}
+
+struct AnimationTimelineSchedule {
+    let minimumInterval: Double?
+    let paused: Bool
+
+    static func animation(minimumInterval: Double? = nil, paused: Bool = false) -> AnimationTimelineSchedule {
+        AnimationTimelineSchedule(minimumInterval: minimumInterval, paused: paused)
     }
 }
 

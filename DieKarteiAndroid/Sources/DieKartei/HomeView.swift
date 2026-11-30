@@ -253,7 +253,8 @@ struct TodaySection: View {
             // The Goethe box's hub, its Start one tap away (iOS starts the session from here).
             NavigationLink { WortschatzHubView() } label: { rowLabel(rec, hero: hero) }
         case .chat:
-            NavigationLink { GespraechView() } label: { rowLabel(rec, hero: hero) }
+            // As iOS: the Speaking page, with New Conversation on top.
+            NavigationLink { ConversationPracticeView() } label: { rowLabel(rec, hero: hero) }
         case .grammar(let focus):
             // As iOS's `GrammarRoute`: Artikel starts a round, the prepositions push their hub.
             if focus == .artikel {
@@ -381,8 +382,9 @@ struct ActivityCategoryView: View {
                 ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
         case .speaking:
-            // iOS's Speaking tile opens the conversation list; Android also has Satz prüfen.
-            NavigationLink { GespraechView() } label: {
+            // iOS's Speaking tile opens the conversation list ("Conversation Practice"); Android
+            // also has Satz prüfen.
+            NavigationLink { ConversationPracticeView() } label: {
                 ActivityRow("Gespräch", "Talk with the tutor; every line gets corrected", "bubble.left.and.bubble.right.fill")
             }
             NavigationLink { SatzPruefenView() } label: {

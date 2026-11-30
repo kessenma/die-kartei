@@ -107,4 +107,54 @@ import Testing
         #expect(untitled.displayTitle == "Vorstellungsgespräch" && untitled.jobContext == "Kurz.")
         #expect(JobContextBudget.label(used: 12, cap: 3_000).hasSuffix("000"))
     }
+
+    @Test("The setup's choices: Start needs a deck or a posting, decks become the chat's words, and Start remembers all but the level and an interview's Sie")
+    func setupChoices() throws {
+        let d = try #require(UserDefaults(suiteName: "setup-\(UUID().uuidString)"))
+        d.set("B2", forKey: ChatPrefs.levelKey)
+        d.set(true, forKey: ChatPrefs.autoHintsKey)
+        var choices = ConversationSetupChoices.defaults(in: d)
+        #expect(choices.level == .b2 && choices.autoHints && choices.formality == .du && choices.inputMode == .speak)
+        #expect(choices.scenario != .custom, "Surprise me never picks the learner's own scene")
+
+        choices.mode = .decks
+        #expect(!choices.canStart(hasPosting: true), "a deck chat needs a deck")
+        let reise = ChatDeckWords(id: UUID(), topic: "Reise", words: ["der Zug", "die Fahrkarte"])
+        let essen = ChatDeckWords(id: UUID(), topic: "Essen", words: ["das Brot"])
+        let other = ChatDeckWords(id: UUID(), topic: "Arbeit", words: ["der Chef"])
+        choices.deckIDs = [reise.id, essen.id]
+        #expect(choices.canStart(hasPosting: false))
+        choices.focus = [.perfekt, .dativ]
+        choices.level = .a1
+        choices.inputMode = .type
+        var c = ConversationConfig(model: .gemma4_E2B_german)
+        ChatPrefs.applyDefaults(to: &c, in: d)
+        choices.apply(to: &c, decks: [reise, other, essen])
+        #expect(c.mode == .decks && c.deckIDs == [reise.id, essen.id] && c.deckLabel == "Reise, Essen")
+        #expect(c.deckWords == ["der Zug", "die Fahrkarte", "das Brot"] && c.displayTitle == "Reise, Essen")
+        #expect(c.scenario == nil, "only a scenario chat keeps its scenario")
+        #expect(c.focusAreas == GrammarFocus.allCases.filter { [.perfekt, .dativ].contains($0) })
+        #expect(c.level == .a1 && c.inputMode == .type && c.autoHints)
+        #expect(ConversationPrompts.systemPrompt(for: c).contains("Fahrkarte"))
+
+        choices.mode = .scenario
+        choices.scenario = .bakery
+        choices.apply(to: &c)
+        #expect(c.scenario == .bakery && c.deckIDs.isEmpty && c.deckWords.isEmpty)
+
+        choices.mode = .interview
+        #expect(!choices.canStart(hasPosting: false) && choices.canStart(hasPosting: true))
+        #expect(choices.canStart(hasPosting: false, hasResume: true), "with a résumé the posting is optional")
+        choices.formality = ConversationSetupChoices.formality(afterSwitchingTo: .interview, was: .du)
+        #expect(choices.formality == .sie)
+        #expect(ConversationSetupChoices.formality(afterSwitchingTo: .freestyle, was: .sie) == .sie,
+                "leaving an interview keeps what the learner sees")
+
+        ChatPrefs.rememberSetup(choices, in: d)
+        #expect(ChatPrefs.formality(in: d) == .du, "an interview's Sie isn't the learner's default")
+        #expect(ChatPrefs.inputMode(in: d) == .type && ChatPrefs.level(in: d) == .b2)
+        choices.mode = .freestyle
+        ChatPrefs.rememberSetup(choices, in: d)
+        #expect(ChatPrefs.formality(in: d) == .sie)
+    }
 }

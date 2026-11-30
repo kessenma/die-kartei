@@ -10,6 +10,8 @@ import SwiftUI
 /// Material surface its own screens sit on (`Color(.systemBackground)`, which follows light/dark
 /// and the wallpaper's dynamic colours) and a faint tint of the text colour over it for a card.
 enum ThemeSystemColor {
+    /// A plain screen's ground (the recruiter warm-up under Klar): the surface.
+    static var background: Color { Color(UIColor.systemBackground) }
     /// Klar's screen ground: Android's surface, so a shared screen sits on what the others do.
     static var groupedBackground: Color { Color(UIColor.systemBackground) }
     /// Klar's card and row fill: a step off the ground in both modes, as iOS's white-on-grey

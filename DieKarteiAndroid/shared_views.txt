@@ -7,8 +7,11 @@ Features/Cards/ValidationBadgeView.swift
 Features/Cards/ValidationInfoSheet.swift
 Features/Conversation/ConversationListFilterBar.swift
 Features/Conversation/ConversationRowContent.swift
+Features/Conversation/ConversationSetupSections.swift
 Features/Conversation/JobPostingSheet.swift
 Features/Conversation/ModelLoadingBanner.swift
+Features/Conversation/RecruiterWarmupView.swift
+Features/Conversation/ScenarioPickerView.swift
 Features/Grammar/ArticleGame/ArticleGameSetupSections.swift
 Features/Grammar/ArticleGame/ArticleGameView.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift
@@ -101,6 +104,7 @@ Features/Shared/WordClassBadge.swift
 Features/Spiele/Hangman/HangmanKeyboardView.swift
 Features/Stories/CEFRLevelChip.swift
 Features/Stories/StoryGenre+Style.swift
+Features/Stories/StoryPhaseRail.swift
 Features/Stories/StoryStarterBrowseSheet.swift
 Features/Stories/StoryStyleSheet.swift
 Features/Wortschatz/GoetheEntryRow.swift

@@ -341,10 +341,13 @@ struct GespraechView: View {
     @State var preview: PendingPhrases?
     @Environment(\.scenePhase) var scenePhase
 
-    // The setup (iOS `ConversationSetupView`): the type, the scenario, the interview's posting.
-    // From Decks, level, formality, focus and the rest of iOS's setup are task 7.3.
-    @State var mode: ConversationMode = .freestyle
-    @State var scenario: ConversationScenario = .random()
+    // The setup (iOS `ConversationSetupView`): this chat's choices and the shared rules over them
+    // (`ConversationSetupChoices`), iOS's own sections (`ConversationSetupSections`, linked), and
+    // the interview's posting. The decks are the Library's (`DeckLibrary`).
+    @State var choices = ConversationSetupChoices.defaults()
+    @State var deckChoices: [ChatDeckChoice] = []
+    @AppStorage(ChatPrefs.learnerNameKey) var learnerName = ""
+    @FocusState var nameFocused: Bool
     @State var jobPostingText = ""
     @State var jobTitleText = ""
     @State var jobCompanyText = ""
@@ -352,9 +355,6 @@ struct GespraechView: View {
     @State var showBudgetInfo = false
     @AppStorage("interviewRoundDefault") var interviewRoundRaw = InterviewRound.screening.rawValue
     @AppStorage("interviewFormatDefault") var interviewFormatRaw = InterviewFormat.video.rawValue
-
-    /// The types Android offers today (iOS's `setupCases` without From Decks, 7.3).
-    static let modes: [ConversationMode] = [.freestyle, .scenario, .interview]
 
     var body: some View {
         Group {
@@ -389,63 +389,93 @@ struct GespraechView: View {
 
     var canStart: Bool {
         guard store.available != nil else { return false }
-        return mode != .interview || !jobDescriptionText.isEmpty
+        return choices.canStart(hasPosting: !jobDescriptionText.isEmpty)
     }
 
+    /// Active phrases the chosen scenario works in (iOS's count beside „Phrases for this scenario“).
+    var phraseCount: Int {
+        PhraseBook.shared.phrases.filter { $0.isActive && $0.applies(to: choices.scenario) }.count
+    }
+
+    /// iOS's "Conversation Options" form, section for section. The model picker is left out:
+    /// Android chats on the one tutor chosen in Settings ▸ Model & Downloads, named at the end.
     var setup: some View {
         List {
-            Section {
-                Picker("Type", selection: $mode) {
-                    ForEach(Self.modes) { m in
-                        Text(m.rawValue).tag(m)
-                    }
-                }
-                .pickerStyle(.segmented)
-                Label(mode.subtitle, decorativeSystemImage: mode.systemImage)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } header: {
-                Text("Conversation type").themedSectionHeader()
-            }
-            .themedListRow()
+            ConversationTypeSection(mode: $choices.mode).themedListRow()
 
-            if mode == .scenario {
-                Section {
-                    Picker("Szenario", selection: $scenario) {
-                        ForEach(ConversationScenario.allCases.filter { $0 != .custom }) { s in
-                            Text(s.germanTitle).tag(s)
-                        }
-                    }
-                    Text(scenario.englishDescription)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Button {
-                        scenario = ConversationScenario.random()
-                    } label: {
-                        Label("Surprise me", decorativeSystemImage: "die.face.5.fill")
-                    }
-                } header: {
-                    Text("Scenario").themedSectionHeader()
-                }
+            if choices.mode == .decks {
+                DeckMultiSelectSection(decks: deckChoices, selectedIDs: $choices.deckIDs)
+                    .themedListRow()
+            }
+
+            if choices.mode == .scenario {
+                ConversationScenarioSection(
+                    scenario: $choices.scenario,
+                    customScenario: $choices.customScenario,
+                    phraseCount: phraseCount,
+                    phraseLibrary: { PhraseLibraryDestination(anchorScenario: $0) }
+                )
                 .themedListRow()
             }
 
-            if mode == .interview {
+            if choices.mode == .interview {
                 interviewSection
                 interviewStyleSection
             }
 
+            GrammarFocusPickerSection(selected: $choices.focus).themedListRow()
+
+            ConversationLevelSection(level: $choices.level, formality: $choices.formality,
+                                     learnerName: $learnerName, nameFocus: $nameFocused)
+                .themedListRow()
+
+            ConversationInputSection(inputMode: $choices.inputMode).themedListRow()
+
+            ConversationLearningAidsSection(autoHints: $choices.autoHints, voiceSettings: VoiceSettingsDestination())
+                .themedListRow()
+
             Section {
-                Button("Start") { start() }
-                    .fontWeight(.semibold)
-                    .disabled(!canStart)
-            } footer: {
-                Text(store.available.map { "Tutor: \($0.displayName)" }
+                Text(store.available.map { "\($0.displayName)" }
                      ?? "No tutor model on this phone yet. Settings ▸ Model & Downloads.")
+            } header: {
+                Text("Conversation model").themedSectionHeader()
+            } footer: {
+                Text("Chats use the tutor chosen in Settings ▸ Model & Downloads.")
+                    .font(.caption2)
             }
             .themedListRow()
         }
         .themedListScreen()
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Start") { start() }
+                    .fontWeight(.semibold)
+                    .disabled(!canStart)
+            }
+        }
+        .onAppear(perform: loadDecks)
+        .onChange(of: choices.mode) { _, newMode in
+            // Interviews are formal by convention; the learner can still switch back (as iOS).
+            choices.formality = ConversationSetupChoices.formality(afterSwitchingTo: newMode, was: choices.formality)
+        }
+    }
+
+    /// The Library's decks as the deck section lists them.
+    func loadDecks() {
+        let library = DeckLibrary.shared
+        library.reload()
+        deckChoices = library.decks.map { deck in
+            ChatDeckChoice(id: deck.id, topic: deck.topic, wordCount: library.cards(of: deck).count,
+                           logoName: DeckRowFacts.logoName(generatorRaw: deck.generatorRaw))
+        }
+    }
+
+    /// The chosen decks' words (iOS: each `SavedDeck`'s cards), for a new chat or a reopened one.
+    func deckWords(for ids: Set<UUID>) -> [ChatDeckWords] {
+        let library = DeckLibrary.shared
+        return library.decks.filter { ids.contains($0.id) }.map { deck in
+            ChatDeckWords(id: deck.id, topic: deck.topic, words: library.cards(of: deck).map { $0.germanWord })
+        }
     }
 
     /// iOS's \"Job posting\" section with the pasted text (iOS's in-app clipper is WebKit's).
@@ -521,26 +551,26 @@ struct GespraechView: View {
 
     func start() {
         guard let model = store.available else { return }
+        nameFocused = false
+        // As iOS: this chat's hints, Speak/Type and du/Sie become the next one's defaults.
+        ChatPrefs.rememberSetup(choices)
         var config = ConversationConfig(model: model)
-        // Settings ▸ Conversation, as iOS's setup screen starts from (`ChatPrefs`).
+        // Settings ▸ Conversation, then this chat's own choices (both shared with iOS).
         ChatPrefs.applyDefaults(to: &config)
-        config.mode = mode
-        switch mode {
-        case .scenario:
-            config.scenario = scenario
+        choices.apply(to: &config, decks: deckWords(for: choices.deckIDs))
+        switch choices.mode {
+        case .scenario where choices.scenario != .custom:
             // As iOS: a scenario chat with phrases in rotation shows them first.
-            let sample = PhraseBook.shared.sample(for: scenario)
+            let sample = PhraseBook.shared.sample(for: choices.scenario)
             if !sample.isEmpty {
                 preview = PendingPhrases(config: config, phrases: sample)
                 return
             }
         case .interview:
-            // The same fields and cap as iOS's setup (`setInterview`, DieKarteiCore). Interviews
-            // are formal by convention, as iOS sets them.
+            // The same fields and cap as iOS's setup (`setInterview`, DieKarteiCore).
             config.setInterview(title: jobTitleText, posting: jobDescriptionText, postingCap: jobContextCap,
                                 company: jobCompanyText, location: jobLocationText,
                                 round: interviewRound, format: interviewFormat)
-            config.formality = .sie
         default:
             break
         }
@@ -565,6 +595,8 @@ struct GespraechView: View {
         guard let model = store.available ?? record.setup.model else { return }
         var config = ConversationConfig(model: model)
         record.setup.apply(to: &config)
+        // As iOS's `makeConfig`: a deck chat reads its decks' words as they are now.
+        config.deckWords = deckWords(for: Set(config.deckIDs)).flatMap { $0.words }
         ChatPrefs.applyDeviceSettings(to: &config)
         run(config, chat: ChatHistory.shared.open(record), base: record)
     }
@@ -648,6 +680,12 @@ struct GespraechChat: View {
             + "\(session.hintLoading)-\(session.repairPrompt != nil)-\(session.errorMessage ?? "")-\(summarizing)-\(summary != nil)"
     }
     var hasLearnerTurn: Bool { session.conversation.messages.contains { $0.isUser } }
+    /// iOS's `showsRecruiterWarmup`: an interview with nothing said yet, while the tutor loads or
+    /// writes the opening.
+    var showsRecruiterWarmup: Bool {
+        session.config.mode == .interview && session.conversation.messages.isEmpty
+            && (session.phase == .loadingModel || session.phase == .thinking)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -730,6 +768,21 @@ struct GespraechChat: View {
             }
             composer
         }
+        .overlay {
+            // As iOS: an interview opens on a "call connecting" screen while the tutor loads and
+            // writes its first line (iOS's own `RecruiterWarmupView`, linked).
+            if showsRecruiterWarmup {
+                RecruiterWarmupView(
+                    config: session.config,
+                    isLoadingModel: session.phase == .loadingModel,
+                    loadProgress: TutorStore.shared.downloadProgress,
+                    loadInfo: TutorStore.shared.downloadInfo,
+                    onCancel: { TutorStore.shared.cancelLoad() }
+                )
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: showsRecruiterWarmup)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 // iOS shows the running time under the title.

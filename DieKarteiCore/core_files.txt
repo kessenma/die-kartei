@@ -17,6 +17,7 @@ Models/ChatSetup.swift
 Models/CloudImageModel.swift
 Models/ClozeSession.swift
 Models/ConversationConfig.swift
+Models/ConversationSetupChoices.swift
 Models/ConversationListFilter.swift
 Models/ConversationSummary.swift
 Models/DeckKind.swift

@@ -77,10 +77,12 @@ struct ConversationSetupView: View {
     @State private var showBudgetInfo = false
     @State private var pasteSuggestion: String?
     @FocusState private var focusedField: Field?
+    /// The name field's focus, which the shared level section takes on its own.
+    @FocusState private var nameFocused: Bool
     @Environment(\.appTheme) private var appTheme
     @Environment(\.modelTheme) private var modelTheme
 
-    private enum Field: Hashable { case url, pastedText, jobTitle, company, location, learnerName }
+    private enum Field: Hashable { case url, pastedText, jobTitle, company, location }
 
     /// Real, non-internal decks the user generated: the Library's own rule, so a new built-in box
     /// (the Wortschatz, Perfekt and verb-pair stores) can't leak in by missing a literal here.
@@ -88,11 +90,21 @@ struct ConversationSetupView: View {
         allDecks.filter(\.isBrowsableContent)
     }
 
+    /// The decks as the shared deck section lists them.
+    private var deckChoices: [ChatDeckChoice] {
+        decks.map { ChatDeckChoice(id: $0.id, topic: $0.topic, wordCount: $0.cards.count, logoName: $0.generatorLogoName) }
+    }
+
+    /// This chat's choices, as the shared rules take them (`ConversationSetupChoices`, shared with Android).
+    private var choices: ConversationSetupChoices {
+        ConversationSetupChoices(mode: mode, deckIDs: selectedDeckIDs, scenario: scenario, customScenario: customScenario,
+                                 focus: focus, level: level, formality: formality, inputMode: inputMode,
+                                 autoHints: autoHints)
+    }
+
     private var canStart: Bool {
-        if mode == .decks { return !selectedDeckIDs.isEmpty }
         // With the résumé, a posting is optional: a general "tell me about yourself" interview.
-        if mode == .interview { return !jobDescriptionText.isEmpty || (useResume && resume != nil) }
-        return true
+        choices.canStart(hasPosting: !jobDescriptionText.isEmpty, hasResume: useResume && resume != nil)
     }
 
     /// The interview job description from whichever source is active.
@@ -129,16 +141,22 @@ struct ConversationSetupView: View {
         NavigationStack {
             Form {
                 if fixedMode == nil {
-                    modeSection.themedListRow()
+                    ConversationTypeSection(mode: $mode).themedListRow()
                 }
 
                 if mode == .decks {
-                    DeckMultiSelectSection(decks: decks, selectedIDs: $selectedDeckIDs)
+                    DeckMultiSelectSection(decks: deckChoices, selectedIDs: $selectedDeckIDs)
                         .themedListRow()
                 }
 
                 if mode == .scenario {
-                    scenarioSection.themedListRow()
+                    ConversationScenarioSection(
+                        scenario: $scenario,
+                        customScenario: $customScenario,
+                        phraseCount: activePhraseCount(for: scenario),
+                        phraseLibrary: { PhraseLibraryDestination(modelManager: modelManager, mlxService: mlxService, anchorScenario: $0) }
+                    )
+                    .themedListRow()
                 }
 
                 if mode == .interview {
@@ -154,11 +172,15 @@ struct ConversationSetupView: View {
                 GrammarFocusPickerSection(selected: $focus)
                     .themedListRow()
 
-                levelSection.themedListRow()
+                ConversationLevelSection(level: $level, formality: $formality,
+                                         learnerName: $modelManager.learnerName, nameFocus: $nameFocused)
+                    .themedListRow()
 
-                inputSection.themedListRow()
+                ConversationInputSection(inputMode: $inputMode).themedListRow()
 
-                learningAidsSection.themedListRow()
+                ConversationLearningAidsSection(autoHints: $autoHints,
+                                                voiceSettings: VoiceSettingsDestination(modelManager: modelManager))
+                    .themedListRow()
 
                 ChatModelPickerSection(selected: $model, cacheRefreshID: UUID())
                     .themedListRow()
@@ -192,7 +214,10 @@ struct ConversationSetupView: View {
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Done") { focusedField = nil }
+                    Button("Done") {
+                        focusedField = nil
+                        nameFocused = false
+                    }
                 }
             }
             .sheet(isPresented: $showBudgetInfo) {
@@ -235,7 +260,7 @@ struct ConversationSetupView: View {
             .onAppear(perform: loadDefaults)
             .onChange(of: mode) { _, newMode in
                 // Interviews are formal by convention; the learner can still switch back.
-                if newMode == .interview { formality = .sie }
+                formality = ConversationSetupChoices.formality(afterSwitchingTo: newMode, was: formality)
             }
             .navigationDestination(item: $previewData) { data in
                 ConversationPhrasePreviewView(
@@ -250,77 +275,6 @@ struct ConversationSetupView: View {
     }
 
     // MARK: - Sections
-
-    private var modeSection: some View {
-        Section {
-            Picker("Type", selection: $mode) {
-                ForEach(ConversationMode.setupCases) { m in
-                    Text(m.rawValue).tag(m)
-                }
-            }
-            .pickerStyle(.segmented)
-
-            Label(mode.subtitle, systemImage: mode.systemImage)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        } header: {
-            Text("Conversation type").themedSectionHeader()
-        }
-    }
-
-    private var scenarioSection: some View {
-        Section {
-            // Currently selected scenario
-            HStack(spacing: 12) {
-                Image(systemName: scenario.systemImage)
-                    .frame(width: 28)
-                    .foregroundStyle(.tint)
-                    .font(.title3)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(scenario.germanTitle).font(.body.weight(.medium))
-                    Text(scenario == .custom && !customScenario.isEmpty ? customScenario : scenario.englishDescription)
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-
-            Button {
-                scenario = ConversationScenario.random()
-            } label: {
-                Label("Surprise me", systemImage: "die.face.5.fill")
-            }
-
-            NavigationLink {
-                ScenarioPickerView(selected: $scenario, modelManager: modelManager, mlxService: mlxService)
-            } label: {
-                Label("Browse all scenarios", systemImage: "square.grid.2x2.fill")
-            }
-
-            if scenario != .custom {
-                NavigationLink {
-                    PhraseLibraryView(modelManager: modelManager, mlxService: mlxService, anchorScenario: scenario)
-                } label: {
-                    HStack {
-                        Label("Phrases for this scenario", systemImage: "ear.badge.waveform")
-                        Spacer()
-                        let count = activePhraseCount(for: scenario)
-                        if count > 0 {
-                            Text("\(count)").foregroundStyle(.secondary).monospacedDigit()
-                        }
-                    }
-                }
-            }
-
-            if scenario == .custom {
-                TextField("Describe the situation (in English or German)…", text: $customScenario, axis: .vertical)
-                    .lineLimit(2...4)
-            }
-        } header: {
-            Text("Scenario").themedSectionHeader()
-        } footer: {
-            Text("A random scenario is picked for you — tap Surprise me to reroll, or browse the full list. The AI stays in character and sets the scene. Add phrases you've heard in the wild and the AI will work them in.")
-                .font(.caption2)
-        }
-    }
 
     private func activePhraseCount(for scenario: ConversationScenario) -> Int {
         allPhrases.filter { $0.isActive && $0.applies(to: scenario) }.count
@@ -557,70 +511,6 @@ struct ConversationSetupView: View {
         }
     }
 
-    private var levelSection: some View {
-        Section {
-            Picker("Level", selection: $level) {
-                ForEach(CEFRLevel.allCases) { l in
-                    Text(l.rawValue).tag(l)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text("\(level.rawValue) · \(level.englishLabel) — controls how complex the AI's German is.")
-                .font(.caption).foregroundStyle(.secondary)
-
-            Picker("Address me as", selection: $formality) {
-                ForEach(Formality.allCases) { f in
-                    Text(f.englishLabel).tag(f)
-                }
-            }
-            .pickerStyle(.segmented)
-
-            TextField("Your name (how the AI addresses you)", text: $modelManager.learnerName)
-                .textContentType(.name)
-                .autocorrectionDisabled()
-                .focused($focusedField, equals: .learnerName)
-        } header: {
-            Text("Level & formality").themedSectionHeader()
-        } footer: {
-            Text("Write the name the way you want to hear it: „Kyle“, or „Herr Essenmacher“ for Sie-form chats. Saved for every conversation.")
-                .font(.caption2)
-        }
-    }
-
-    private var inputSection: some View {
-        Section {
-            Picker("Your turns", selection: $inputMode) {
-                ForEach(ChatInputMode.allCases) { mode in
-                    Label(mode.rawValue, systemImage: mode.systemImage).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text(inputMode.subtitle)
-                .font(.caption).foregroundStyle(.secondary)
-        } header: {
-            Text("Speak or type").themedSectionHeader()
-        } footer: {
-            Text("Typing is the quiet option, for a plane or an open office: replies arrive as text and nothing is spoken unless you tap play. You can switch either way mid-conversation.")
-                .font(.caption2)
-        }
-    }
-
-    private var learningAidsSection: some View {
-        Section {
-            Toggle("Hint every turn", isOn: $autoHints)
-            NavigationLink {
-                VoiceSettingsView(modelManager: modelManager)
-            } label: {
-                Label("Voice", systemImage: "waveform")
-            }
-        } header: {
-            Text("Learning aids").themedSectionHeader()
-        } footer: {
-            Text("A \u{201C}you could say\u{201D} suggestion appears after every reply. Good while you're finding your feet. More aids live in Settings.")
-                .font(.caption2)
-        }
-    }
-
     // MARK: - Actions
 
     private func loadDefaults() {
@@ -636,7 +526,7 @@ struct ConversationSetupView: View {
             mode = fixedMode
             // Set here rather than trusting `.onChange(of: mode)` to fire for a value assigned
             // during the first appearance.
-            if fixedMode == .interview { formality = .sie }
+            formality = ConversationSetupChoices.formality(afterSwitchingTo: fixedMode, was: formality)
         }
         if let initialCapture {
             apply(initialCapture)
@@ -657,23 +547,18 @@ struct ConversationSetupView: View {
         modelManager.chatAutoHints = autoHints
         modelManager.chatInputMode = inputMode
         // Interviews auto-switch to "Sie" — don't let that overwrite the learner's usual default.
-        if mode != .interview {
+        let choices = self.choices
+        if choices.remembersFormality {
             modelManager.chatFormalityRaw = formality.rawValue
         }
 
         let chosenDecks = decks.filter { selectedDeckIDs.contains($0.id) }
-        let deckWords = chosenDecks.flatMap { $0.cards.map(\.germanWord) }
-        let deckLabel = chosenDecks.map(\.topic).joined(separator: ", ")
+            .map { ChatDeckWords(id: $0.id, topic: $0.topic, words: $0.cards.map(\.germanWord)) }
 
         var config = ConversationConfig(model: model)
-        // Settings ▸ Conversation (shared with Android), then this chat's own choices below.
+        // Settings ▸ Conversation, then this chat's own choices (both shared with Android).
         ChatPrefs.applyDefaults(to: &config)
-        config.mode = mode
-        config.deckIDs = chosenDecks.map(\.id)
-        config.deckLabel = deckLabel
-        config.deckWords = deckWords
-        config.scenario = (mode == .scenario) ? scenario : nil
-        config.customScenario = customScenario
+        choices.apply(to: &config, decks: chosenDecks)
         if mode == .freestyle, stammtisch {
             config.stammtisch = StammtischOptions(topicEvery: 3, replySeconds: stammtischTimer ? stammtischSeconds : nil,
                                                   backgroundNoise: stammtischNoise)
@@ -693,11 +578,6 @@ struct ConversationSetupView: View {
                 config.resumeFacts = resume.facts.map(\.text)
             }
         }
-        config.focusAreas = GrammarFocus.allCases.filter { focus.contains($0) }
-        config.level = level
-        config.formality = formality
-        config.inputMode = inputMode
-        config.autoHints = autoHints
 
         // For a scenario chat with phrases in rotation, review them (and warm up the model)
         // before starting. Otherwise begin immediately, as before.
