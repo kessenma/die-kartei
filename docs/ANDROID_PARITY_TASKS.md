@@ -331,6 +331,24 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - The "Kein Tutor geladen" card.
 - Icons and subtitles from `ActivityCategory` / `HoerenTile`.
 - Detail: `shell` "Home".
+- **Notes (done):** Home is iOS's hub: the For You / All Activities picker (iOS's key
+  `home.showAllActivities`), the tutor card, Up Next with Start and "Also good right now", the
+  category tiles and the wide Hören card. Shared now: `TodayPlanner` (into the core: the row colour
+  is a `TodayAccent` name, `Foerderplan`'s value types and `RoomSymbol` moved out so it imports
+  Foundation only), `ModelReadiness` (core; `current` is per app in `ModelReadiness+Platform.swift`),
+  and three linked view files: `TodayRows.swift` (the Up Next card and rows), `ActivityCategoryTile.swift`
+  (`ActivityCategory`, its tile and `ActivityRow`) and `ModelNudgeBanner.swift` (the tutor card's
+  wording and look; iOS's `ModelUpgradeNudge` uses it). Android feeds the planner from its stores
+  (the Goethe deck's due and new words, the coach's shaky grammar, the streak) and drops picks it
+  has no screen for; a weak spot opens Android's drill where there is one (Artikel, Präpositionen,
+  Perfekt), else iOS's 30-second lesson. "Get the teacher" opens Settings ▸ Tutor Model; the card
+  quotes the GGUF size and picks the tutor by RAM as iOS does. Left: Reading and Batch tiles and
+  the wide Job prep, Deutschkurs, Schreibblatt, Zeichnen and Schreiben cards (not ported); the
+  Level card, streak calendar, This Week and Monatsbericht (6.1, 6.2); "Review N due cards" for
+  imported decks (needs a review across decks); `listRowInsets` is unavailable in SkipFuseUI, so
+  the picker row keeps the list's inset; `ActivityRow`'s chip loses its `.tint` background on
+  Android. The tiles' subtitles are iOS's, so Vocabulary mentions matching and Spiele
+  Kreuzworträtsel, which Android doesn't have yet.
 
 ### 3.2 Settings shell
 - Panes from `SettingsPane`: icons, grey summaries and groups, plus a Model group with "Model &

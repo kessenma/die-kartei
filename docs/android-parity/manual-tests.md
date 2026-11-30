@@ -137,3 +137,16 @@ installs the current build.
   skipped, the multiple-choice quiz's ✓/✗ is read as "Correct"/"Wrong", and a story style card
   says "Selected".
 
+## Home (3.1)
+
+- [ ] **The tutor card while a tutor downloads.** On a phone without a tutor, Home ▸ Get the
+  teacher ▸ Download. Back on Home *expect:* "Your tutor is loading" with the bar and bytes, and
+  the card gone once the download is done. (Checked: the "Kein Tutor geladen" card and its
+  button, on the emulator with the model file moved away.)
+- [ ] **Up Next on the Pixel.** Home ▸ For You. *Expect:* "Wortschatz · N due + M new" with the
+  same counts Karteikarten opens with ("Karte 1 von N+M"); a shaky grammar point from chats shows
+  as "… practice" under Also good right now.
+- [ ] **iOS Home unchanged.** On the iPhone: For You (tutor card with `-onboarding.debugTier none`,
+  Up Next, Also good right now) and All Activities. *Expect:* as before. With VoiceOver, the
+  icons in the Up Next rows, tiles and the tutor card are skipped (they repeat the text).
+

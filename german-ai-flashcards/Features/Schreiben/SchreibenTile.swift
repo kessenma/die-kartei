@@ -11,7 +11,7 @@ import SwiftUI
 struct SchreibenTile: View {
     static let title = "Schreiben"
     static let subtitle = "Keep a journal or write an essay, by keyboard or with the Pencil, and have it checked"
-    static let systemImage = "square.and.pencil"
+    static let systemImage = RoomSymbol.schreiben
     /// Grundform's mark: three rules, a page of writing.
     static let glyph = "≡"
     /// Ink blue. Teal (Job prep), brown (Deutschkurs), graphite (Schreibblatt) and carmine

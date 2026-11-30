@@ -14,6 +14,7 @@ Models/ConversationListFilter.swift
 Models/ConversationSummary.swift
 Models/DeckKind.swift
 Models/FlashcardStyle.swift
+Models/Foerderplan.swift
 Models/Grammar/Article/ArticleGame.swift
 Models/Grammar/Article/ArticleRules.swift
 Models/Grammar/GrammarDrillFamily.swift
@@ -38,10 +39,12 @@ Models/JobPostingCapture.swift
 Models/LearnerMemory.swift
 Models/MLXModel+Catalog.swift
 Models/ModelConfiguration.swift
+Models/ModelReadiness.swift
 Models/PhraseCards.swift
 Models/PhraseRotation.swift
 Models/PlacementAttempt.swift
 Models/PlacementResult.swift
+Models/RoomSymbol.swift
 Models/SeededGenerator.swift
 Models/Spiele/GameWord.swift
 Models/Spiele/GameWordRequirements.swift
@@ -117,6 +120,7 @@ Services/Sync/Core/SyncMerge.swift
 Services/Sync/Core/SyncNameUUID.swift
 Services/Sync/Core/SyncPayloadFields.swift
 Services/Sync/Core/SyncRecordLogic.swift
+Services/TodayPlanner.swift
 Services/Tutor/ConversationHost.swift
 Services/Tutor/ConversationSession.swift
 Services/Tutor/DueWordReview.swift

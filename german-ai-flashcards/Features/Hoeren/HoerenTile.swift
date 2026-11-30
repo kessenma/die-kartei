@@ -11,7 +11,7 @@ import SwiftUI
 struct HoerenTile: View {
     static let title = "Hören"
     static let subtitle = "Numbers heard once, dictation, and the gist of a story in your own words"
-    static let systemImage = "headphones"
+    static let systemImage = RoomSymbol.hoeren
     /// Grundform's mark: a sound wave.
     static let glyph = "≈"
     /// Ochre. Teal (Job prep), brown (Deutschkurs), graphite (Schreibblatt), carmine (Zeichnen)

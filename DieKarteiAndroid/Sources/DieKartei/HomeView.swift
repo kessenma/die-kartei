@@ -1,123 +1,326 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// The Home tab: what's due today, then the activities, the way the iOS Home hub lists its
-/// categories. Only the categories Android has today are here; names, blurbs and colours follow
-/// iOS's `ActivityCategory` and `HoerenTile`.
+/// The Home tab, as iOS's `HomeHubView`: "For You" (the tutor card, then Up Next from the shared
+/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Hören card). The tiles,
+/// rows, the Up Next card and the tutor card are iOS's own views (SharedViews). Only the
+/// categories Android has are tiled; iOS's Level card, streak calendar, This Week and Monatsbericht
+/// aren't here yet (tasks 6.1, 6.2).
 struct HomeView: View {
-    /// Grammar has its own tab, so its row brings that tab forward instead of pushing a copy
+    /// Grammar has its own tab, so its tile brings that tab forward instead of pushing a copy
     /// (what the iOS Home tile does too).
     let openGrammar: () -> Void
+    /// The tutor card's "Get the teacher": Settings ▸ Tutor Model (iOS: Settings ▸ Model).
+    let openTutorModel: () -> Void
 
+    /// Off = "For You", on = the tile hub. iOS's key and default.
+    @AppStorage("home.showAllActivities") var showAllActivities = false
+    @State var tutors = TutorStore.shared
+
+    /// The categories with a screen on Android, in iOS's grid order. Reading and Batch aren't
+    /// ported yet.
+    static let categories: [ActivityCategory] = ActivityCategory.allCases.filter {
+        $0 != .reading && $0 != .batch
+    }
+
+    let tileColumns = [
+        GridItem(.flexible(), spacing: 14),
+        GridItem(.flexible(), spacing: 14),
+    ]
+    /// iOS's inset, matching a grouped list's section cards.
+    let hubInset: CGFloat = 20
+
+    var body: some View {
+        if showAllActivities {
+            activityHub
+        } else {
+            forYouList
+        }
+    }
+
+    // MARK: - For You
+
+    var forYouList: some View {
+        List {
+            Section {
+                modePicker
+                    .listRowBackground(Color.clear)
+            }
+            if let nudge = tutorNudge {
+                Section {
+                    ModelNudgeBanner(content: nudge, status: tutors, onAction: openTutorModel)
+                        .listRowBackground(Color.clear)
+                }
+            }
+            TodaySection()
+        }
+        .navigationTitle("Home")
+        .themedListScreen()
+    }
+
+    // MARK: - All Activities
+
+    var activityHub: some View {
+        ScrollView {
+            VStack(spacing: 18) {
+                modePicker
+
+                if let nudge = tutorNudge {
+                    ModelNudgeBanner(content: nudge, status: tutors, onAction: openTutorModel)
+                }
+
+                VStack(spacing: 14) {
+                    LazyVGrid(columns: tileColumns, spacing: 14) {
+                        ForEach(Self.categories) { category in
+                            if category == .grammar {
+                                Button(action: openGrammar) {
+                                    ActivityCategoryTile(category: category)
+                                }
+                                .buttonStyle(.plain)
+                            } else {
+                                NavigationLink {
+                                    ActivityCategoryDestination(category: category)
+                                } label: {
+                                    ActivityCategoryTile(category: category)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+
+                    NavigationLink {
+                        HoerenView()
+                    } label: {
+                        HoerenTile()
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, hubInset)
+            .padding(.top, 8)
+            .padding(.bottom, hubInset)
+        }
+        .navigationTitle("Home")
+        .themedScreen()
+    }
+
+    // MARK: - Shared
+
+    var modePicker: some View {
+        Picker("Home mode", selection: $showAllActivities) {
+            Text("For You").tag(false)
+            Text("All Activities").tag(true)
+        }
+        .pickerStyle(.segmented)
+    }
+
+    /// iOS's Home card (`ModelUpgradeNudge(kind: .tutor)`): a download under way, or "Kein Tutor
+    /// geladen" until a tutor is on the phone. Nothing once one is.
+    var tutorNudge: ModelNudgeContent? {
+        _ = tutors.filesVersion
+        return .tutor(ModelReadiness.current, status: tutors)
+    }
+}
+
+// MARK: - Up Next
+
+/// iOS's `TodaySection(style: .hero)`: the plan's first pick as the Up Next card with Start, the
+/// rest under "Also good right now". The plan is the shared `TodayPlanner`, fed from Android's
+/// stores; a pick whose screen Android doesn't have yet (a generated deck, the Tagebuch, a class)
+/// is left out.
+struct TodaySection: View {
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
     @State var store = StudyStore.shared
     @State var log = StudyLog.shared
+    @State var coach = CoachMemory.shared
+    /// Set to present the 30-second lesson for a weak spot with no drill on Android.
+    @State var lessonFocus: GrammarFocus?
 
     var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
 
     var body: some View {
-        List {
+        let recs = recommendations
+        Section {
+            if let pick = recs.first {
+                row(pick, hero: true)
+            }
+        } header: {
+            header
+        } footer: {
+            Text("Picked for you from your coach's memory, what's due, and your streak.")
+                .font(.caption2)
+        }
+        .themedListRow()
+        if recs.count > 1 {
             Section {
-                NavigationLink { KartenView() } label: {
-                    todayRow
+                ForEach(Array(recs.dropFirst())) { rec in
+                    row(rec)
                 }
             } header: {
-                HStack {
-                    Text("Today")
-                    Spacer()
-                    if log.streak > 0 {
-                        Label("\(log.streak)", decorativeSystemImage: "flame.fill")
-                            .foregroundStyle(Color.orange)
-                            .accessibilityLabel(log.streak == 1 ? "1 Tag in Folge" : "\(log.streak) Tage in Folge")
-                    }
-                }
+                Text("Also good right now").themedSectionHeader()
             }
-            Section("Activities") {
-                NavigationLink { VocabularyView() } label: {
-                    ActivityRow(title: "Vocabulary", subtitle: "Flashcards, Wortschatz",
-                                systemImage: "rectangle.stack.fill", tint: Color.blue)
-                }
-                Button(action: openGrammar) {
-                    ActivityRow(title: "Grammar", subtitle: "Die vier Fälle · der · die · das · Präpositionen",
-                                systemImage: "checklist", tint: Color.purple)
-                }
-                .buttonStyle(.plain)
-                NavigationLink { HoerenView() } label: {
-                    ActivityRow(title: "Hören", subtitle: "Zahlen-Diktat with the German voice",
-                                systemImage: "ear.badge.waveform", tint: Color.orange)
-                }
-                NavigationLink { SpieleView() } label: {
-                    ActivityRow(title: "Spiele", subtitle: "Galgenmännchen · Wortsuche",
-                                systemImage: "gamecontroller.fill", tint: Color.teal)
-                }
-            }
-            Section("Tutor") {
-                NavigationLink { GespraechView() } label: {
-                    ActivityRow(title: "Gespräch", subtitle: "Talk with the tutor; every line gets corrected",
-                                systemImage: "bubble.left.and.bubble.right.fill", tint: Color.green)
-                }
-                NavigationLink { SatzPruefenView() } label: {
-                    ActivityRow(title: "Satz prüfen", subtitle: "One sentence, checked by the tutor",
-                                systemImage: "checkmark.bubble", tint: Color.green)
-                }
-            }
+            .themedListRow()
         }
-        .navigationTitle("Home")
     }
 
-    var todayRow: some View {
-        // What the next session would hold, so the numbers match what Karteikarten opens with.
-        let plan = store.plan(for: level)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text("Karteikarten · Goethe \(level.rawValue)")
-                .font(.headline)
-            Text("\(plan.due.count) fällig · \(plan.fresh.count) neu")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+    var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Up Next")
+                .themedSectionHeader()
+            Spacer()
+            if log.streak > 0 {
+                Label("\(log.streak)", decorativeSystemImage: "flame.fill")
+                    .themedLabel(.caption.weight(.bold), size: 13)
+                    .foregroundStyle(Color.orange)
+                    .labelStyle(.titleAndIcon)
+                    .accessibilityLabel(log.streak == 1 ? "1 Tag in Folge" : "\(log.streak) Tage in Folge")
+            }
         }
-        .padding(.vertical, 4)
+        .textCase(nil)
+        .sheet(item: $lessonFocus) { focus in
+            GrammarLessonSheet(focus: focus)
+        }
+    }
+
+    // MARK: Rows
+
+    @ViewBuilder
+    func row(_ rec: TodayRecommendation, hero: Bool = false) -> some View {
+        switch rec.intent {
+        case .wortschatz:
+            // Android's Karteikarten is the Goethe box: today's due words and new ones.
+            NavigationLink { KartenView() } label: { rowLabel(rec, hero: hero) }
+        case .chat:
+            NavigationLink { GespraechView() } label: { rowLabel(rec, hero: hero) }
+        case .grammar(let focus):
+            if GrammarDrillScreen.has(focus) {
+                NavigationLink { GrammarDrillScreen(focus: focus) } label: { rowLabel(rec, hero: hero) }
+            } else {
+                Button { lessonFocus = focus } label: { rowLabel(rec, hero: hero, chevron: true) }
+                    .buttonStyle(.plain)
+            }
+        default:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    func rowLabel(_ rec: TodayRecommendation, hero: Bool, chevron: Bool = false) -> some View {
+        if hero {
+            TodayHeroRow(rec: rec)
+        } else {
+            TodayRow(rec: rec, showsChevron: chevron)
+        }
+    }
+
+    /// The intents with a screen on Android.
+    static func opens(_ intent: TodayIntent) -> Bool {
+        switch intent {
+        case .wortschatz, .chat, .grammar: true
+        default: false
+        }
+    }
+
+    // MARK: Plan inputs
+
+    var recommendations: [TodayRecommendation] {
+        let plan = store.plan(for: level)
+        let memory = coach.memory
+        let snapshot = TodaySnapshot(
+            // Own decks' due cards wait for a review across decks on Android.
+            dueCardCount: 0,
+            weaknesses: CoachMemory.isOn ? memory.shakyFocuses : [],
+            hasCoachContent: !memory.vocab.isEmpty || !memory.slips.isEmpty,
+            streak: log.streak,
+            studiedToday: log.studiedToday,
+            hasStartedLearning: log.days.contains(where: \.hasActivity) || memory.sessionCount > 0
+                || store.stats(for: level).seen > 0,
+            dayIndex: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0,
+            wortschatz: .init(due: plan.due.count, new: plan.fresh.count)
+        )
+        return TodayPlanner.plan(snapshot).filter { Self.opens($0.intent) }
     }
 }
 
-/// One activity: its icon on a tinted tile, title and a line on what's inside.
-struct ActivityRow: View {
-    let title: String
-    let subtitle: String
-    let systemImage: String
-    let tint: Color
+/// The Android drill for a grammar weak spot, where there is one. The rest get iOS's 30-second
+/// lesson (`GrammarLessonSheet`), as on iOS for structures without an exercise.
+struct GrammarDrillScreen: View {
+    let focus: GrammarFocus
+
+    static func has(_ focus: GrammarFocus) -> Bool {
+        switch focus {
+        case .artikel, .praepositionen, .wechselpraepositionen, .perfekt: true
+        default: false
+        }
+    }
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: systemImage)
-                .accessibilityHidden(true)
-                .foregroundStyle(Color.white)
-                .frame(width: 40, height: 40)
-                .background(RoundedRectangle(cornerRadius: 10).fill(tint))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
+        switch focus {
+        case .artikel: ArtikelView()
+        case .perfekt: PerfektView()
+        default: PraepositionenView()
         }
-        .padding(.vertical, 4)
     }
 }
 
-/// Home ▸ Vocabulary: the category page with its tools, as on iOS.
-struct VocabularyView: View {
+// MARK: - Category pages
+
+/// What a hub tile pushes, as iOS's `ActivityCategoryDestination`: a category page where there
+/// are several tools, else the tool itself.
+struct ActivityCategoryDestination: View {
+    let category: ActivityCategory
+
+    var body: some View {
+        switch category {
+        case .listening:
+            PhraseLibraryView()
+        case .spiele:
+            SpieleView()
+        default:
+            ActivityCategoryView(category: category)
+        }
+    }
+}
+
+/// One category's tools, as iOS's `ActivityCategoryView`: iOS's rows, the category's line as the
+/// footer. Only the tools Android has.
+struct ActivityCategoryView: View {
+    let category: ActivityCategory
+
     var body: some View {
         List {
+            Section {
+                rows
+            } footer: {
+                Text(category.subtitle).font(.caption2)
+            }
+            .themedListRow()
+        }
+        .navigationTitle(category.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .themedListScreen()
+    }
+
+    @ViewBuilder
+    var rows: some View {
+        switch category {
+        case .vocabulary:
             NavigationLink { KartenView() } label: {
-                ActivityRow(title: "Karteikarten", subtitle: "The Goethe deck with spaced repetition",
-                            systemImage: "rectangle.stack", tint: Color.blue)
+                ActivityRow("Karteikarten", "The Goethe deck with spaced repetition", "rectangle.stack")
             }
             NavigationLink { WortschatzView() } label: {
-                ActivityRow(title: "Wortschatz", subtitle: "The A1–B1 word lists, searchable",
-                            systemImage: "archivebox", tint: Color.blue)
+                ActivityRow("Wortschatz · Goethe", "The A1–B1 word lists, searchable", "archivebox")
             }
+        case .speaking:
+            // iOS's Speaking tile opens the conversation list; Android also has Satz prüfen.
+            NavigationLink { GespraechView() } label: {
+                ActivityRow("Gespräch", "Talk with the tutor; every line gets corrected", "bubble.left.and.bubble.right.fill")
+            }
+            NavigationLink { SatzPruefenView() } label: {
+                ActivityRow("Satz prüfen", "One sentence, checked by the tutor", "checkmark.bubble")
+            }
+        default:
+            EmptyView()
         }
-        .navigationTitle("Vocabulary")
     }
 }

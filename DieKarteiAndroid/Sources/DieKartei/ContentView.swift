@@ -19,6 +19,8 @@ struct ContentView: View {
     /// `.kartei` files arriving from other apps or the picker (Library ▸ Import deck).
     @State var decks = DeckLibrary.shared
     @State var tutors = TutorStore.shared
+    /// Home's tutor card asks for Settings ▸ Tutor Model (iOS: `SettingsRouter.route = .model`).
+    @State var showTutorModel = false
 
     var colorScheme: ColorScheme? {
         switch appearance {
@@ -31,7 +33,12 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $tab) {
             Tab("Home", systemImage: tab == .home ? "house.fill" : "house", value: MenuTab.home) {
-                NavigationStack { HomeView(openGrammar: { tab = .grammar }) }
+                NavigationStack {
+                    HomeView(openGrammar: { tab = .grammar }, openTutorModel: {
+                        tab = .settings
+                        showTutorModel = true
+                    })
+                }
             }
             Tab("Grammar", systemImage: tab == .grammar ? "checklist.checked" : "checklist", value: MenuTab.grammar) {
                 NavigationStack { GrammatikView() }
@@ -40,7 +47,7 @@ struct ContentView: View {
                 NavigationStack { LibraryView() }
             }
             Tab("Settings", systemImage: tab == .settings ? "gearshape.2.fill" : "gearshape.2", value: MenuTab.settings) {
-                NavigationStack { SettingsView() }
+                NavigationStack { SettingsView(showTutorModel: $showTutorModel) }
             }
         }
         .preferredColorScheme(colorScheme)

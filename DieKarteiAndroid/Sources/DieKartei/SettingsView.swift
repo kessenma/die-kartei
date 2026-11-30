@@ -11,6 +11,8 @@ struct SettingsView: View {
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
     /// Hören keeps its own level (it goes past B1 on iOS); Your Level moves it along.
     @AppStorage("hoerenLevel") var hoerenLevelRaw = CEFRLevel.a1.rawValue
+    /// Set by Home's tutor card: pushes Tutor Model, as iOS's Settings route `.model` does.
+    @Binding var showTutorModel: Bool
 
     var body: some View {
         List {
@@ -70,6 +72,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .navigationDestination(isPresented: $showTutorModel) { TutorModelView() }
     }
 
     static var version: String {
