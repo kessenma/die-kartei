@@ -159,26 +159,16 @@ enum AchievementService {
         return dict
     }
 
-    #if os(Android)
-    // Data handed to Android's defaults came back unreadable (the prefs held a shortened
-    // description), so the same JSON is kept there as a string.
     private static func storedDates() -> Data? {
-        SharedDefaults.store.string(forKey: earnedKey).map { Data($0.utf8) }
-    }
-
-    private static func store(_ dates: [String: Date]) {
-        guard let data = try? JSONEncoder().encode(dates) else { return }
-        SharedDefaults.store.set(String(decoding: data, as: UTF8.self), forKey: earnedKey)
-    }
-    #else
-    private static func storedDates() -> Data? {
-        SharedDefaults.store.data(forKey: earnedKey)
+        if let data = SharedDefaults.store.data(forKey: earnedKey) { return data }
+        // Android test builds briefly kept this JSON as a string; read that until the next save
+        // writes Data. iOS never stores a string here, so this finds nothing there.
+        return SharedDefaults.store.string(forKey: earnedKey).map { Data($0.utf8) }
     }
 
     private static func store(_ dates: [String: Date]) {
         SharedDefaults.store.set(try? JSONEncoder().encode(dates), forKey: earnedKey)
     }
-    #endif
 
     // MARK: - Evaluation
 

@@ -106,6 +106,26 @@ import Testing
         }
     }
 
+    /// Earned dates are kept as Data (as on iOS); the string Android's first badge builds wrote
+    /// still reads, and the next save turns it back into Data.
+    @Test func earnedDatesAreDataAndTheOldStringStillReads() throws {
+        try Self.withFreshDefaults {
+            let earned = Date(timeIntervalSinceReferenceDate: 817_751_261)
+            let json = try JSONEncoder().encode(["first-steps": earned])
+            SharedDefaults.store.set(String(decoding: json, as: UTF8.self), forKey: "achievements.earnedAt")
+            SharedDefaults.store.set(true, forKey: "achievements.seeded")
+            #expect(AchievementService.states().first { $0.id == "first-steps" }?.earnedAt == earned)
+
+            _ = AchievementService.evaluate(snapshot: Self.snapshot(streak: 7, cardsReviewed: 3),
+                                            manager: Host(), celebrate: false) { _ in }
+            CelebrationCenter.shared.dismiss()
+            #expect(SharedDefaults.store.data(forKey: "achievements.earnedAt") != nil)
+            let states = AchievementService.states()
+            #expect(states.first { $0.id == "first-steps" }?.earnedAt == earned)
+            #expect(states.first { $0.id == "streak-7" }?.isEarned == true)
+        }
+    }
+
     @Test func badgesSwitchedOffRecordWithoutCelebrating() {
         Self.withFreshDefaults {
             let host = Host()
