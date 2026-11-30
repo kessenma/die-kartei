@@ -10,7 +10,7 @@
 //  * **Not SwiftData.** Same reason as `PlacementResult` — the store deletes and recreates itself
 //    on migration failure, so gamification data stays out of the schema (docs/GAMIFICATION.md).
 //  * **Not UserDefaults.** `placement.result` is ~400 bytes and belongs there. An attempt is ~6 KB
-//    (29 questions with their options), and `UserDefaults.standard`'s plist is parsed on the launch
+//    (29 questions with their options), and the standard defaults plist is parsed on the launch
 //    path and held resident for the process. Putting a few hundred KB that exactly one screen ever
 //    reads into the launch path is the wrong trade.
 //
@@ -32,8 +32,14 @@ enum PlacementAttemptStore {
     private static let directoryName = "Placement"
     private static let fileName = "attempts.json"
 
+    /// Application Support (through FileManager: Android's Foundation has no
+    /// `URL.applicationSupportDirectory`); the core's tests point it at a temporary folder.
+    static var baseDirectory: URL = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        ?? FileManager.default.temporaryDirectory
+
     private static var fileURL: URL {
-        URL.applicationSupportDirectory
+        baseDirectory
             .appendingPathComponent(directoryName)
             .appendingPathComponent(fileName)
     }

@@ -93,6 +93,11 @@ Services/JobVocab/GermanBasicWords.swift
 Services/JobVocab/GermanStem.swift
 Services/PastTenseVerbService.swift
 Services/PhraseGapPlanner.swift
+Services/PlacementAdoption.swift
+Services/PlacementAttemptStore.swift
+Services/PlacementGrammarBank.swift
+Services/PlacementService.swift
+Services/PlacementSession.swift
 Services/Resume/ResumePrompts.swift
 Services/SRSScheduling.swift
 Services/SchreibblattParts.swift

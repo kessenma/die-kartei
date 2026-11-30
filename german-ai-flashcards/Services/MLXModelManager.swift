@@ -515,3 +515,7 @@ class MLXModelManager {
             ?? [ReminderCheckpoint.threeDays, .week, .month].map(\.rawValue).joined(separator: ",")
     }
 }
+
+/// The placement check adopts its estimate through this (PlacementAdoption.swift, shared with
+/// the Android app).
+extension MLXModelManager: GermanLevelAnchor {}

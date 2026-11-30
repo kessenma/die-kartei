@@ -170,18 +170,8 @@ struct PlacementQuizView: View {
     /// double-tap into two recorded attempts.
     private func apply(_ scored: PlacementResult, session: PlacementSession?) {
         guard result == nil else { return }
-        PlacementService.save(scored)
-        PlacementAttemptStore.record(
-            result: scored,
-            answers: session?.answers ?? [],
-            cloze: session?.finishedCloze
-        )
-        recordedAttempt = PlacementAttemptStore.attempts().first
-        // The level anchor follows the estimate — including for the beginner door, which used to be
-        // skipped here and so left a self-declared beginner reading A2 content. `.beginner()`
-        // credits the pyramid nothing either way; that's what keeps it honest, not the level.
-        modelManager.germanLevel = scored.estimatedLevel
-        modelManager.germanLevelIsDeclared = scored.declaredBeginner
+        // Save, record, adopt the level: `PlacementService.adopt` (PlacementAdoption.swift).
+        recordedAttempt = PlacementService.adopt(scored, session: session, into: modelManager)
         onFinish?(scored)
         withAnimation { result = scored }
     }
@@ -194,9 +184,7 @@ struct PlacementQuizView: View {
     /// `onFinish` deliberately doesn't fire: every presenter uses it to re-read
     /// `PlacementService.current`, and declaring leaves that untouched.
     private func declare(_ level: CEFRLevel) {
-        modelManager.germanLevel = level
-        modelManager.germanLevelIsDeclared = true
-        PlacementService.markOffered()
+        PlacementService.declare(level, into: modelManager)
     }
 }
 

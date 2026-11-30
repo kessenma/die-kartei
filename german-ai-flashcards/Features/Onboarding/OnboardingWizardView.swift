@@ -457,17 +457,7 @@ struct OnboardingWizardView: View {
     /// and an *append* store turns a double-tap into two recorded attempts.
     private func apply(_ scored: PlacementResult, session: PlacementSession?) {
         guard result == nil else { return }
-        PlacementService.save(scored)
-        PlacementAttemptStore.record(
-            result: scored,
-            answers: session?.answers ?? [],
-            cloze: session?.finishedCloze
-        )
-        // The level anchor follows the estimate — including for the beginner door, which used to be
-        // skipped here and so left a self-declared beginner reading A2 content. `.beginner()`
-        // credits the pyramid nothing either way; that's what keeps it honest, not the level.
-        modelManager.germanLevel = scored.estimatedLevel
-        modelManager.germanLevelIsDeclared = scored.declaredBeginner
+        PlacementService.adopt(scored, session: session, into: modelManager)
         withAnimation { result = scored }
     }
 
@@ -475,9 +465,7 @@ struct OnboardingWizardView: View {
     /// `PlacementAttemptStore.record`. A declaration is a preference, not a measurement — it
     /// credits no provisional fill and draws no Bauplan.
     private func declare(_ level: CEFRLevel) {
-        modelManager.germanLevel = level
-        modelManager.germanLevelIsDeclared = true
-        PlacementService.markOffered()
+        PlacementService.declare(level, into: modelManager)
     }
 }
 
