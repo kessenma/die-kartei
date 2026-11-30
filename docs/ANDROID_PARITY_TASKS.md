@@ -74,7 +74,7 @@ their own sub-steps; take one sub-step per session.
 | 3.7 | Zahlen-Diktat feedback as iOS | S | – | 5d2299f |
 | 4.1 | Placement check in the core | S | 0.1 | 20792b6 |
 | 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | dbb63c6 |
-| 5.1 | Kasus value-type split | M | 0.1 | |
+| 5.1 | Kasus value-type split | M | 0.1 | bf144f4 |
 | 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | |
 | 5.3 | Wortschatz hub | M | – | |
 | 5.4 | Präpositionen depth | M | 5.1 | |
