@@ -8,9 +8,10 @@ extension SettingsPane {
     /// Whether the pane has a screen on Android.
     var isAvailable: Bool {
         switch self {
-        case .appearance, .voice, .level, .flashcards, .conversation, .model, .whatsNew, .sources, .feedback:
+        case .appearance, .voice, .level, .flashcards, .conversation, .gamification, .model, .whatsNew, .sources,
+             .feedback:
             true
-        case .sync, .reminders, .keyboard, .writingHelper, .gamification, .stories, .memory, .developer:
+        case .sync, .reminders, .keyboard, .writingHelper, .stories, .memory, .developer:
             false
         }
     }
@@ -26,10 +27,14 @@ extension SettingsPane {
     }
 
     /// The short grey text at the end of the row, or nil for none (iOS's `summary`).
+    @MainActor
     func summary(appearance: String, level: CEFRLevel) -> String? {
         switch self {
         case .appearance: AppearanceSettingsView.label(appearance)
         case .level: "\(level.rawValue) · \(level.englishLabel)"
+        case .gamification:
+            ExperienceService.settingsSummary(enabled: LearnerSettings.shared.gamificationEnabled,
+                                              goalMinutes: LearnerSettings.shared.dailyGoalMinutes)
         case .whatsNew: WhatsNew.current.map { $0.isUnreleased ? "In progress" : "v\($0.version)" }
         default: nil
         }
@@ -43,6 +48,7 @@ extension SettingsPane {
         case .level: LevelSettingsView(modelManager: LearnerSettings.shared)
         case .flashcards: FlashcardsSettingsView()
         case .conversation: ConversationSettingsView()
+        case .gamification: GamificationSettingsView(modelManager: LearnerSettings.shared)
         case .model: TutorModelView()
         case .whatsNew: WhatsNewView(current: WhatsNew.current)
         case .sources: SourcesView()

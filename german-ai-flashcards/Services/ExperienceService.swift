@@ -11,10 +11,13 @@
 //  The weights lean on *finishing things* (a review, a quiz, a chat) with a small drip for
 //  time-on-task, so points track learning behavior rather than app-opens.
 //
+//  Shared with Android (DieKarteiCore): it reads any `StudyDayCounts` row — iOS's `StudyDay`,
+//  Android's `StudyDayRecord` — by the counters' sync payload names.
+//
 
 import Foundation
 
-enum ExperienceService {
+nonisolated enum ExperienceService {
 
     // MARK: Weights (tuning lives here and nowhere else)
 
@@ -32,33 +35,34 @@ enum ExperienceService {
     // MARK: Read
 
     /// XP one day earned.
-    static func xp(for day: StudyDay) -> Int {
-        day.cardsReviewed * xpPerCard
-            + day.grammarExercises * xpPerGrammar
-            + day.storyQuestions * xpPerStoryQuestion
-            + day.conversations * xpPerConversation
-            + day.gameWordsSolved * xpPerGameWord
-            + day.wordsDrawn * xpPerDrawnWord
-            + (day.wordsWritten / 10) * xpPerTenWrittenWords
-            + day.sheetWordsWritten * xpPerSheetWord
-            + day.hoerenItems * xpPerHoerenItem
+    static func xp<D: StudyDayCounts>(for day: D) -> Int {
+        day.count("cardsReviewed") * xpPerCard
+            + day.count("grammarExercises") * xpPerGrammar
+            + day.count("storyQuestions") * xpPerStoryQuestion
+            + day.count("conversations") * xpPerConversation
+            + day.count("gameWordsSolved") * xpPerGameWord
+            + day.count("wordsDrawn") * xpPerDrawnWord
+            + (day.count("wordsWritten") / 10) * xpPerTenWrittenWords
+            + day.count("sheetWordsWritten") * xpPerSheetWord
+            + day.count("hoerenItems") * xpPerHoerenItem
             + (day.totalSeconds / 60) * xpPerMinute
     }
 
     /// Lifetime XP across the whole log.
-    static func totalXP(_ days: [StudyDay]) -> Int {
+    static func totalXP<D: StudyDayCounts>(_ days: [D]) -> Int {
         days.reduce(0) { $0 + xp(for: $1) }
     }
 
     /// XP earned today — the "+N heute" line on the level card.
-    static func todayXP(_ days: [StudyDay], asOf now: Date = Date()) -> Int {
-        let today = Calendar.current.startOfDay(for: now)
-        guard let day = days.first(where: { Calendar.current.startOfDay(for: $0.dayStart) == today }) else { return 0 }
+    static func todayXP<D: StudyDayCounts>(_ days: [D], asOf now: Date = Date(),
+                                           calendar: Calendar = .current) -> Int {
+        let today = calendar.startOfDay(for: now)
+        guard let day = days.first(where: { calendar.startOfDay(for: $0.dayStart) == today }) else { return 0 }
         return xp(for: day)
     }
 
     /// The level a lifetime XP figure lands on.
-    static func level(for days: [StudyDay]) -> LearnerLevel {
+    static func level<D: StudyDayCounts>(for days: [D]) -> LearnerLevel {
         LearnerLevel.level(forTotalXP: totalXP(days))
     }
 
@@ -69,18 +73,45 @@ enum ExperienceService {
     static let defaultDailyGoalMinutes = 10
 
     /// Seconds studied today toward the ring.
-    static func todaySeconds(_ days: [StudyDay], asOf now: Date = Date()) -> Int {
-        let today = Calendar.current.startOfDay(for: now)
-        return days.first(where: { Calendar.current.startOfDay(for: $0.dayStart) == today })?.totalSeconds ?? 0
+    static func todaySeconds<D: StudyDayCounts>(_ days: [D], asOf now: Date = Date(),
+                                                calendar: Calendar = .current) -> Int {
+        let today = calendar.startOfDay(for: now)
+        return days.first(where: { calendar.startOfDay(for: $0.dayStart) == today })?.totalSeconds ?? 0
     }
 
     /// Ring fill, 0…1 (capped — overtime reads as a closed ring, not an overflowing one).
-    static func dailyGoalProgress(_ days: [StudyDay], goalMinutes: Int, asOf now: Date = Date()) -> Double {
-        guard goalMinutes > 0 else { return 0 }
-        return min(1, Double(todaySeconds(days, asOf: now)) / Double(goalMinutes * 60))
+    static func dailyGoalProgress<D: StudyDayCounts>(_ days: [D], goalMinutes: Int, asOf now: Date = Date(),
+                                                     calendar: Calendar = .current) -> Double {
+        dailyGoalProgress(todaySeconds: todaySeconds(days, asOf: now, calendar: calendar), goalMinutes: goalMinutes)
     }
 
-    static func dailyGoalMet(_ days: [StudyDay], goalMinutes: Int, asOf now: Date = Date()) -> Bool {
-        dailyGoalProgress(days, goalMinutes: goalMinutes, asOf: now) >= 1
+    /// Ring fill for a number of seconds already read off the log.
+    static func dailyGoalProgress(todaySeconds: Int, goalMinutes: Int) -> Double {
+        guard goalMinutes > 0 else { return 0 }
+        return min(1, Double(todaySeconds) / Double(goalMinutes * 60))
+    }
+
+    static func dailyGoalMet<D: StudyDayCounts>(_ days: [D], goalMinutes: Int, asOf now: Date = Date(),
+                                                calendar: Calendar = .current) -> Bool {
+        dailyGoalProgress(days, goalMinutes: goalMinutes, asOf: now, calendar: calendar) >= 1
+    }
+
+    /// The line under „Tagesziel · Daily Goal“ on Home.
+    static func dailyGoalCaption(todaySeconds: Int, goalMinutes: Int) -> String {
+        let minutes = todaySeconds / 60
+        if dailyGoalProgress(todaySeconds: todaySeconds, goalMinutes: goalMinutes) >= 1 {
+            return "\(minutes) of \(goalMinutes) minutes — goal met"
+        }
+        return "\(minutes) of \(goalMinutes) minutes today"
+    }
+
+    /// A stored goal, or the default when it isn't one of the choices (never set, or an old value).
+    static func validDailyGoal(_ stored: Int) -> Int {
+        dailyGoalOptions.contains(stored) ? stored : defaultDailyGoalMinutes
+    }
+
+    /// Settings ▸ Gamification's row summary.
+    static func settingsSummary(enabled: Bool, goalMinutes: Int) -> String {
+        enabled ? "\(goalMinutes) min/day" : "Off"
     }
 }

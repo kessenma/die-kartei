@@ -838,6 +838,27 @@ The data files already ship on Android.
 ### 6.1 XP, level card, goal ring
 - Make `ExperienceService` generic over `StudyDayCounts` (already in the core).
 - Add the level card and the Tagesziel ring to Home.
+- **Notes (done):** XP, levels and the goal are in the core now: `ExperienceService` reads any
+  `StudyDayCounts` row by its payload names (iOS's `StudyDay`, Android's `StudyDayRecord`),
+  `LearnerLevel` is Foundation-only (the rank colour moved to `LearnerRank+Tint.swift`), and the
+  goal caption, the stored-goal check and the Settings summary moved there from iOS's views. Like
+  iOS, nothing is stored: XP is read off every logged day, so a phone with history starts at the
+  level that history earned (the Pixel shows Level 1 · Neuling with its short Android history) and
+  no record kind was needed. Shared views: `LevelCardRows.swift` (the level card's label, the
+  Tagesziel row and ring; iOS's `LevelCardSection` uses them too) and `GamificationSettingsView`
+  (typed on the core's `GamificationHost`; `MLXModelManager` and Android's `LearnerSettings`
+  conform, iOS's keys and defaults). Android's Home shows the Fortschritt section in For You when
+  Settings ▸ Gamification is on; the pane has the master switch and the daily goal. Its feature
+  switches and placement section are in `GamificationSettingsView+Platform.swift`: Android leaves
+  them out (no celebrations, badges or pyramid yet; the placement check is under Your Level).
+  `PlacementReviewView` takes `any PlacementLearner` now (it used nothing else). Small iOS
+  difference: the level card's star and the ring's check are hidden from VoiceOver (the ring
+  already read as „Daily goal, N percent“). Left for 6.2: the Fortschritt screen the card opens
+  on iOS (Android's card is a plain row), the pyramid teaser, the level-up and goal celebrations.
+  Checked on the emulator: 20 cards rated put „+300“ to „+326“ (20 cards + 6 minutes), switch off
+  hides the section and survives a restart, goal 30 min persists. On the Pixel (look only): the
+  section in dark mode with a part-filled ring, and the pane. Screens:
+  `shared-views/emu61-*.png`, `px61-*.png`.
 
 ### 6.2 Badges, celebrations, streak calendar, Fortschritt
 - The 16 badges, celebrations, the month grid with the day sheet, and the Fortschritt screen.

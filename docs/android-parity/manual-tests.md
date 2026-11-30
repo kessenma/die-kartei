@@ -348,3 +348,15 @@ installs the current build.
   made out; if they're too dark on both, the stills need a lighter look (iOS too).
 - [ ] **iOS unchanged.** On the iPhone: a preposition drill, the cards, the rules sheet and a Kasus
   lesson with „Abspielen“. *Expect:* live scenes as before; with Reduce Motion, the stills.
+
+## XP, level card, goal ring (task 6.1)
+
+- [ ] **The ring over a day.** On the phone with a 10-minute goal: study a few minutes, look at
+  Home, then past ten. *Expect:* „N of 10 minutes today“ with an orange arc, then a closed green
+  ring with a check, „goal met“ and „Geschafft! · Done!“; the „+N“ beside the level grows after
+  each finished round; tomorrow it starts empty.
+- [ ] **TalkBack.** Home ▸ For You with TalkBack. *Expect:* „Level … (…)“, the bar, „Daily goal, N
+  percent“; no symbol names.
+- [ ] **iOS unchanged.** On the iPhone: Home's Fortschritt card (level, ring, pyramid), Settings ▸
+  Gamification (all switches, the placement section, Your checks). *Expect:* as before; the
+  level's star is no longer read by VoiceOver.

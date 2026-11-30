@@ -65,6 +65,7 @@ Models/Hoeren/HoerenItem.swift
 Models/Hoeren/HoerenNumberKind.swift
 Models/JobContextBudget.swift
 Models/JobPostingCapture.swift
+Models/LearnerLevel.swift
 Models/LearnerMemory.swift
 Models/LibraryRowFacts.swift
 Models/MLXModel+Catalog.swift
@@ -101,7 +102,9 @@ Services/ClassTutorContext+Prompt.swift
 Services/ConversationPrompts.swift
 Services/DeckTransferFormat.swift
 Services/DeckTransferRecords.swift
+Services/ExperienceService.swift
 Services/FlashcardTopicService.swift
+Services/GamificationHost.swift
 Services/GermanGenderInference.swift
 Services/Grammar/Check/GapChoiceCheck.swift
 Services/Grammar/Check/KasusConceptCheck.swift

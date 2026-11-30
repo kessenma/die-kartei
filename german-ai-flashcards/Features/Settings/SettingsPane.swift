@@ -50,7 +50,8 @@ extension SettingsPane {
         case .keyboard:
             return GermanKeyboard.summary
         case .gamification:
-            return modelManager.gamificationEnabled ? "\(modelManager.dailyGoalMinutes) min/day" : "Off"
+            return ExperienceService.settingsSummary(enabled: modelManager.gamificationEnabled,
+                                                     goalMinutes: modelManager.dailyGoalMinutes)
         case .level:
             // The anchor every level picker opens at.
             return "\(modelManager.germanLevel.rawValue) · \(modelManager.germanLevel.englishLabel)"

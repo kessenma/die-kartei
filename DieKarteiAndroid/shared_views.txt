@@ -57,6 +57,7 @@ Features/Hoeren/HoerenTile.swift
 Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Home/ActivityCategoryTile.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
+Features/Home/LevelCardRows.swift
 Features/Home/TodayRows.swift
 Features/Library/LibraryRows.swift
 Features/Matching/MatchingGameView.swift
@@ -74,6 +75,7 @@ Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
 Features/Schreiben/SchreibenTile.swift
 Features/Settings/FeedbackSection.swift
+Features/Settings/GamificationSettingsView.swift
 Features/Settings/LevelSettingsView.swift
 Features/Settings/SettingsPaneLabel.swift
 Features/Settings/WhatsNewView.swift
@@ -105,5 +107,6 @@ Features/Wortschatz/WortschatzService+Colors.swift
 Features/Zeichnen/ZeichnenTile.swift
 Models/AppTheme.swift
 Models/Grammar/GrammarPalette.swift
+Models/LearnerRank+Tint.swift
 Models/ModelTheme.swift
 Models/ValidationResult.swift

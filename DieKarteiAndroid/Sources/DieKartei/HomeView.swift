@@ -3,9 +3,9 @@ import SwiftUI
 
 /// The Home tab, as iOS's `HomeHubView`: "For You" (the tutor card, then Up Next from the shared
 /// `TodayPlanner`) or "All Activities" (the category tiles and the wide Hören card). The tiles,
-/// rows, the Up Next card and the tutor card are iOS's own views (SharedViews). Only the
-/// categories Android has are tiled; iOS's Level card, streak calendar, This Week and Monatsbericht
-/// aren't here yet (tasks 6.1, 6.2).
+/// rows, the Up Next card, the tutor card and the level card's rows are iOS's own views
+/// (SharedViews). Only the categories Android has are tiled; iOS's streak calendar, This Week and
+/// Monatsbericht aren't here yet (task 6.2).
 struct HomeView: View {
     /// Grammar has its own tab, so its tile brings that tab forward instead of pushing a copy
     /// (what the iOS Home tile does too).
@@ -16,6 +16,7 @@ struct HomeView: View {
     /// Off = "For You", on = the tile hub. iOS's key and default.
     @AppStorage("home.showAllActivities") var showAllActivities = false
     @State var tutors = TutorStore.shared
+    @State var settings = LearnerSettings.shared
 
     /// The categories with a screen on Android, in iOS's grid order. Reading and Batch aren't
     /// ported yet.
@@ -58,6 +59,9 @@ struct HomeView: View {
                     ModelNudgeBanner(content: nudge, status: tutors, onAction: openTutorModel)
                         .listRowBackground(Color.clear)
                 }
+            }
+            if settings.gamificationEnabled {
+                LevelCardSection()
             }
             TodaySection()
         }
@@ -126,6 +130,28 @@ struct HomeView: View {
     var tutorNudge: ModelNudgeContent? {
         _ = tutors.filesVersion
         return .tutor(ModelReadiness.current, status: tutors)
+    }
+}
+
+// MARK: - Fortschritt
+
+/// iOS's `LevelCardSection` on Android's study log: the level card and the Tagesziel ring (iOS's
+/// rows, LevelCardRows.swift). XP is read off every logged day, as on iOS, so a phone with history
+/// starts at the level that history earned. Not here yet: the Fortschritt screen the card opens on
+/// iOS and the pyramid teaser (task 6.2).
+struct LevelCardSection: View {
+    @State var log = StudyLog.shared
+    @State var settings = LearnerSettings.shared
+
+    var body: some View {
+        let days = log.days
+        Section {
+            LevelCardLabel(level: ExperienceService.level(for: days), todayXP: ExperienceService.todayXP(days))
+            DailyGoalRow(todaySeconds: ExperienceService.todaySeconds(days), goalMinutes: settings.dailyGoalMinutes)
+        } header: {
+            Text("Fortschritt · Progress").themedSectionHeader()
+        }
+        .themedListRow()
     }
 }
 

@@ -39,7 +39,7 @@ struct PlacementReviewView: View {
     /// Needed to take a new check from here, and to adopt an older one's estimate as the content
     /// level — the two things that make this screen the home of the assessment rather than a
     /// read-only log hanging off it.
-    var modelManager: MLXModelManager
+    var modelManager: any PlacementLearner
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appTheme) private var appTheme

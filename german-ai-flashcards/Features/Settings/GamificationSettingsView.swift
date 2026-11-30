@@ -8,30 +8,41 @@
 //  because XP, badges and pyramid fills are all derived from the study log — switching back on
 //  restores the full picture.
 //
+//  Both apps compile this file (the settings come through `GamificationHost`). The per-feature
+//  switches and the placement section are in GamificationSettingsView+Platform.swift on each
+//  side: Android shows only the switches for features it has.
+//
 
 import SwiftUI
 
 struct GamificationSettingsView: View {
-    @Bindable var modelManager: MLXModelManager
+    /// iOS: `MLXModelManager`; Android: `LearnerSettings` (GamificationHost.swift).
+    var modelManager: any GamificationHost
 
-    @State private var showPlacement = false
+    @State var showPlacement = false
     /// The estimate lives in UserDefaults, which SwiftUI can't observe — bumping this re-reads it.
-    @State private var placementRevision = 0
+    @State var placementRevision = 0
 
     var body: some View {
         Form {
             SettingsHeader(icon: "gamecontroller", title: "Gamification")
 
             Section {
-                Toggle("Gamification", isOn: $modelManager.gamificationEnabled)
+                Toggle("Gamification", isOn: Binding(
+                    get: { modelManager.gamificationEnabled },
+                    set: { modelManager.gamificationEnabled = $0 }
+                ))
             } footer: {
-                Text("The level card, daily goal (Tagesziel), badges (Abzeichen) and the learning pyramid (Lernpyramide) on Home. Off hides them all — your progress keeps accruing either way.")
+                Text(Self.masterFooter)
             }
             .themedListRow()
 
             if modelManager.gamificationEnabled {
                 Section {
-                    Picker("Daily goal", selection: $modelManager.dailyGoalMinutes) {
+                    Picker("Daily goal", selection: Binding(
+                        get: { modelManager.dailyGoalMinutes },
+                        set: { modelManager.dailyGoalMinutes = $0 }
+                    )) {
                         ForEach(ExperienceService.dailyGoalOptions, id: \.self) { minutes in
                             Text("\(minutes) min").tag(minutes)
                         }
@@ -43,36 +54,9 @@ struct GamificationSettingsView: View {
                 }
                 .themedListRow()
 
-                Section {
-                    Toggle("Celebrations", isOn: $modelManager.gamificationCelebrationsEnabled)
-                    Toggle("Badges (Abzeichen)", isOn: $modelManager.gamificationBadgesEnabled)
-                    Toggle("Learning pyramid", isOn: $modelManager.gamificationPyramidEnabled)
-                    Toggle("„Weißt du es noch?“", isOn: $modelManager.gamificationRememberProbeEnabled)
-                } footer: {
-                    Text("Celebrations off keeps the numbers and badges, loses the confetti. „Weißt du es noch?“ is the one-question check on Dein Weg that re-tests something you mastered a while ago.")
-                }
-                .themedListRow()
+                featureSwitches
 
-                Section {
-                    Button(PlacementService.current == nil ? "Take the placement check" : "Retake the placement check") {
-                        showPlacement = true
-                    }
-                    // No "Remove the estimate" here either — switching, stopping and reviewing all
-                    // live on the history screen now, where they read as managing a list rather
-                    // than clearing a slot.
-                    if !PlacementAttemptStore.isEmpty {
-                        NavigationLink {
-                            PlacementReviewView(modelManager: modelManager)
-                        } label: {
-                            Label("Your checks", systemImage: "list.bullet.rectangle")
-                        }
-                    }
-                } header: {
-                    Text("Einstufung · Placement")
-                } footer: {
-                    Text(placementFooter)
-                }
-                .themedListRow()
+                placementSection
             }
         }
         .themedListScreen()
@@ -82,14 +66,8 @@ struct GamificationSettingsView: View {
         }
     }
 
-    private var placementFooter: String {
-        guard let placement = PlacementService.current else {
-            return "A three-minute check that drafts a blueprint of what you already know on the pyramid, and sets the level for stories and conversations."
-        }
-        if placement.declaredBeginner {
-            return "You said you're starting from zero, so there's no blueprint. Take the check whenever that changes."
-        }
-        let when = placement.takenAt.formatted(date: .abbreviated, time: .omitted)
-        return "Placed at \(placement.estimatedLevel.rawValue) on \(when). A blueprint is never counted as built. Every check is kept — compare them, switch which blueprint is applied, or put it away under Your checks."
+    /// A switch's binding into the host.
+    func binding(_ get: @escaping () -> Bool, _ set: @escaping (Bool) -> Void) -> Binding<Bool> {
+        Binding(get: get, set: set)
     }
 }

@@ -500,8 +500,7 @@ class MLXModelManager {
         // Gamification — on by default; the study log it's derived from exists either way.
         self.gamificationEnabled = (UserDefaults.standard.object(forKey: "gamificationEnabled") as? Bool) ?? true
         let storedGoal = UserDefaults.standard.integer(forKey: "dailyGoalMinutes")
-        self.dailyGoalMinutes = ExperienceService.dailyGoalOptions.contains(storedGoal)
-            ? storedGoal : ExperienceService.defaultDailyGoalMinutes
+        self.dailyGoalMinutes = ExperienceService.validDailyGoal(storedGoal)
         self.gamificationCelebrationsEnabled = (UserDefaults.standard.object(forKey: "gamificationCelebrationsEnabled") as? Bool) ?? true
         self.gamificationBadgesEnabled = (UserDefaults.standard.object(forKey: "gamificationBadgesEnabled") as? Bool) ?? true
         self.gamificationPyramidEnabled = (UserDefaults.standard.object(forKey: "gamificationPyramidEnabled") as? Bool) ?? true
@@ -519,3 +518,7 @@ class MLXModelManager {
 /// The placement check and the first-launch wizard read and set the learner's level, haptics and
 /// tutor through this (OnboardingHost.swift, shared with the Android app).
 extension MLXModelManager: OnboardingLearner {}
+
+/// Settings ▸ Gamification reads and sets the switches through this (GamificationHost.swift,
+/// shared with the Android app).
+extension MLXModelManager: GamificationHost {}

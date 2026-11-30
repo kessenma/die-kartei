@@ -51,6 +51,24 @@ import Testing
         #expect(StudyLogService.currentStreak([day]) == StudyStreak.currentStreak([record]))
     }
 
+    /// XP, the level and the goal ring read iOS's row and Android's record the same way.
+    @Test func bothAppsEarnTheSameXP() throws {
+        let context = ModelContext(ModelContainer.inMemory([StudyDay.self]))
+        let dayStart = Calendar.current.startOfDay(for: Date())
+        var record = StudyDayRecord(dayStart: dayStart)
+        for (activity, seconds) in Self.activities {
+            StudyLogService.record(activity, seconds: seconds, in: context)
+            record.add(StudyDayTally.increments(for: activity, seconds: seconds), at: Date())
+        }
+        let day = try #require(try context.fetch(FetchDescriptor<StudyDay>()).first)
+        // 5 cards, 3×2 grammar, 10 chat, 2×5 questions, 4 game words, 1 drawn, 2 per 20 written,
+        // 8 sheet words, 6 Hören items, and 6 whole minutes (120 read + 285 timed seconds).
+        #expect(ExperienceService.xp(for: day) == 5 + 6 + 10 + 10 + 4 + 1 + 2 + 8 + 6 + 6)
+        #expect(ExperienceService.xp(for: day) == ExperienceService.xp(for: record))
+        #expect(ExperienceService.level(for: [day]) == ExperienceService.level(for: [record]))
+        #expect(ExperienceService.todaySeconds([day]) == ExperienceService.todaySeconds([record]))
+    }
+
     /// Android files a read lesson under the same id and step iOS checks (`drillDone(.lesson)`).
     @Test func lessonRoundsUseTheIOSIds() {
         for key in ["akkusativ", "dativ", "reflexiv"] {
