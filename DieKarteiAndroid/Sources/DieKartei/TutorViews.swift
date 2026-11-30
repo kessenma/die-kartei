@@ -76,6 +76,17 @@ struct TutorModelView: View {
                     Button("Stop") { store.cancelDownload(model) }
                         .buttonStyle(.borderless)
                 }
+            } else if case .waiting(let saved, let retryIn) = store.downloads[model], let total = model.gguf?.bytes {
+                ProgressView(value: Double(saved), total: Double(total))
+                HStack {
+                    Text(String(format: "No connection. Trying again in %d s · %.1f of %.1f GB saved", retryIn,
+                                Double(saved) / 1e9, Double(total) / 1e9))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Stop") { store.cancelDownload(model) }
+                        .buttonStyle(.borderless)
+                }
             } else if onPhone {
                 HStack(spacing: 20) {
                     if store.selectedID != model.rawValue {
@@ -89,7 +100,13 @@ struct TutorModelView: View {
                 if case .failed(let message) = store.downloads[model] {
                     Text(message).font(.caption).foregroundStyle(Color.red)
                 }
-                Button(store.partialBytes(model) > 0 ? "Resume download" : "Download") { store.download(model) }
+                let saved = store.partialBytes(model)
+                if saved > 0, let total = model.gguf?.bytes {
+                    Text(String(format: "Paused · %.1f of %.1f GB saved", Double(saved) / 1e9, Double(total) / 1e9))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Button(saved > 0 ? "Resume download" : "Download") { store.download(model) }
                     .buttonStyle(.borderless)
             }
         }

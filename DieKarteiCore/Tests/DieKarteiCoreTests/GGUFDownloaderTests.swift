@@ -39,6 +39,12 @@ final class RangeServer: URLProtocol, @unchecked Sendable {
     override func stopLoading() {}
 }
 
+final class WaitLog: @unchecked Sendable {
+    var delays: [Double] = []
+    func add(_ delay: Double) { delays.append(delay) }
+    var count: Int { delays.count }
+}
+
 @Suite(.serialized)
 struct GGUFDownloaderTests {
     let body = Data((0..<100_000).map { UInt8($0 % 251) })
@@ -55,7 +61,8 @@ struct GGUFDownloaderTests {
         RangeServer.body = body
         RangeServer.requestedStarts = []
         RangeServer.failuresLeft = 0
-        return GGUFDownloader(session: URLSession(configuration: config), pieceBytes: 30_000, attemptsPerPiece: 3)
+        return GGUFDownloader(session: URLSession(configuration: config), pieceBytes: 30_000, attemptsPerPiece: 3,
+                              retryBaseSeconds: 0.001, resumeAttempts: 3, resumeBaseSeconds: 0.001)
     }
 
     func destination() -> URL {
@@ -90,6 +97,51 @@ struct GGUFDownloaderTests {
         let dest = destination()
         try await d.download(release(), from: url, to: dest) { _ in }
         #expect(try Data(contentsOf: dest) == body)
+    }
+
+    @Test func resumesAfterTheConnectionStaysAway() async throws {
+        let d = downloader()
+        // Longer than one piece's three attempts: plain `download` gives up, the resuming one waits.
+        RangeServer.failuresLeft = 5
+        let dest = destination()
+        await #expect(throws: URLError.self) {
+            try await d.download(release(), from: url, to: dest) { _ in }
+        }
+        RangeServer.failuresLeft = 5
+        let waits = WaitLog()
+        try await d.downloadResuming(release(), from: url, to: dest, onProgress: { _ in }, onWaiting: { waits.add($0) })
+        #expect(try Data(contentsOf: dest) == body)
+        #expect(waits.count == 5, "four waits between a piece's attempts and one resume")
+    }
+
+    @Test func givesUpOnAFileThatFailsItsChecksumWithoutWaiting() async throws {
+        let d = downloader()
+        let dest = destination()
+        let waits = WaitLog()
+        await #expect(throws: GGUFDownloader.Failure.checksumMismatch) {
+            try await d.downloadResuming(release(sha: String(repeating: "0", count: 64)), from: url, to: dest,
+                                         onProgress: { _ in }, onWaiting: { waits.add($0) })
+        }
+        #expect(waits.count == 0)
+    }
+
+    @Test func stopsResumingAfterItsAttempts() async throws {
+        let d = downloader()
+        RangeServer.failuresLeft = 1_000
+        let waits = WaitLog()
+        await #expect(throws: URLError.self) {
+            try await d.downloadResuming(release(), from: url, to: destination(), onProgress: { _ in },
+                                         onWaiting: { waits.add($0) })
+        }
+        #expect(waits.count == 4 * 2 + 3, "two waits in each of four rounds of a piece's attempts, three resumes between")
+    }
+
+    @Test func resumeWaitsGrowToAMinute() {
+        let d = GGUFDownloader()
+        #expect((1...6).map { d.resumeDelay(afterFailures: $0) } == [5, 10, 20, 40, 60, 60])
+        #expect(GGUFDownloader.isResumable(URLError(.cannotFindHost)))
+        #expect(!GGUFDownloader.isResumable(GGUFDownloader.Failure.badResponse(404)))
+        #expect(!GGUFDownloader.isResumable(CancellationError()))
     }
 
     /// The real thing: the smallest published tutor from Hugging Face (1.5 GB), through its

@@ -263,13 +263,16 @@ public final class BackgroundWork {
         return true
     }
 
-    /// TransferJob.onStopJob: Android ended it early (network gone, quota). The Swift side keeps
-    /// going while it can and resumes from its `.part` file next time.
-    func jobStopped(_ params: JobParameters) {
-        guard let id = params.extras.getString("id"), let session = sessions[id] else { return }
+    /// TransferJob.onStopJob: Android ended it early (most often: the network went away). True
+    /// asks Android to run it again when the network is back. Without that the app, locked and
+    /// in the background, gets no network even after the connection returns, and the Swift side's
+    /// own retries can't get through until the learner opens it. (A job can't be scheduled anew
+    /// from the background; a rescheduled one runs.)
+    func jobStopped(_ params: JobParameters) -> Bool {
+        guard let id = params.extras.getString("id"), let session = sessions[id] else { return false }
         session.job = nil
         session.params = nil
-        sessions[id] = nil
+        return true
     }
 
     /// WorkService.onStartCommand: the service's first notification has to be posted now.
@@ -326,8 +329,8 @@ final class TransferJob: JobService {
     }
 
     override func onStopJob(params: JobParameters?) -> Bool {
-        if let params = params { BackgroundWork.shared.jobStopped(params) }
-        return false
+        guard let params = params else { return false }
+        return BackgroundWork.shared.jobStopped(params)
     }
 }
 

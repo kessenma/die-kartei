@@ -1,5 +1,6 @@
 @testable import DieKarteiCore
 import Foundation
+import GermanVoice
 import Observation
 import SwiftUI
 
@@ -30,9 +31,12 @@ final class TutorStore {
     /// Bumped when the models folder may have changed, so views re-check which files exist.
     private(set) var filesVersion = 0
 
-    /// Downloads in progress or failed, by model.
+    /// Downloads in progress, waiting out a lost connection, or failed, by model.
     enum Download: Equatable {
-        case running(Int64), failed(String)
+        case running(Int64)
+        /// The connection went away; the download starts again by itself in `retryIn` seconds.
+        case waiting(saved: Int64, retryIn: Int)
+        case failed(String)
     }
     private(set) var downloads: [MLXModel: Download] = [:]
     private var downloadTasks: [MLXModel: Task<Void, Never>] = [:]
@@ -67,14 +71,28 @@ final class TutorStore {
 
     /// Downloads the model from Hugging Face, continuing an interrupted download. The file is
     /// checked against its published SHA-256 before it can be loaded.
+    ///
+    /// Android holds it as a user-initiated transfer (`BackgroundWork`; iOS's background
+    /// URLSession), so it keeps going with the screen locked, with its progress in a notification.
+    /// When the connection drops anyway, it waits and starts again from the `.part` file by itself
+    /// (`GGUFDownloader.downloadResuming`). The notification permission is asked the first time.
     func download(_ model: MLXModel) {
         guard let release = model.gguf, downloadTasks[model] == nil else { return }
-        downloads[model] = .running(partialBytes(model))
+        let saved = partialBytes(model)
+        downloads[model] = .running(saved)
+        let hold = "model-\(model.rawValue)"
         downloadTasks[model] = Task {
+            await askForNotificationsOnce()
+            let work = BackgroundWork.shared
+            _ = work.beginTransfer(hold, title: "Downloading \(model.displayName)", bytes: release.bytes - saved)
             do {
-                try await GGUFDownloader().download(release, to: Self.url(for: release)) { [weak self] bytes in
+                try await GGUFDownloader().downloadResuming(release, to: Self.url(for: release), onProgress: { [weak self] bytes in
                     self?.downloads[model] = .running(bytes)
-                }
+                    BackgroundWork.shared.updateTransfer(hold, done: bytes, total: release.bytes)
+                }, onWaiting: { [weak self] seconds in
+                    guard let self else { return }
+                    self.downloads[model] = .waiting(saved: self.partialBytes(model), retryIn: Int(seconds))
+                })
                 downloads[model] = nil
                 if selectedID == nil { selectedID = model.rawValue }
             } catch is CancellationError {
@@ -82,9 +100,22 @@ final class TutorStore {
             } catch {
                 downloads[model] = .failed(error.localizedDescription)
             }
+            work.endTransfer(hold)
             downloadTasks[model] = nil
             filesVersion += 1
         }
+    }
+
+    /// The download's notification needs the permission on Android 13+. Asked once, when the
+    /// learner starts the first download; a "no" doesn't stop the download.
+    private func askForNotificationsOnce() async {
+        let key = "tutor.askedNotifications"
+        guard let permission = BackgroundWork.shared.notificationPermission,
+              !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        #if os(Android)
+        _ = await UIApplication.shared.requestPermission(permission)
+        #endif
     }
 
     /// Stops a download; what's on the phone stays for "Resume".
