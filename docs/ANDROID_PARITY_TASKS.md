@@ -72,7 +72,7 @@ their own sub-steps; take one sub-step per session.
 | 3.5 | Cards: Default and Leitner, counter, deck start | S–M | 1.2 | 9bac4a2 |
 | 3.6 | Gespräch polish and an Interview option | S–M | 1.3 | fe9dcb2 |
 | 3.7 | Zahlen-Diktat feedback as iOS | S | – | 5d2299f |
-| 4.1 | Placement check in the core | S | 0.1 | |
+| 4.1 | Placement check in the core | S | 0.1 | 20792b6 |
 | 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | |
 | 5.1 | Kasus value-type split | M | 0.1 | |
 | 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | |
@@ -533,6 +533,15 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - Route `PlacementService`'s settings through `SharedDefaults.store`.
 - Add a core test.
 - **Done when:** `check_android.sh` passes with them in.
+- **Notes (done):** The four services are in the core, plus `PlacementAdoption.swift`: what a
+  finished check, the beginner door and the hard-select door do (save, record the run, set the
+  level). iOS's `PlacementQuizView` and `OnboardingWizardView` call it instead of their own copies;
+  the level is a small protocol (`GermanLevelAnchor`) that `MLXModelManager` conforms to. Moves
+  for Android: settings through `SharedDefaults.store`, the DEBUG seeders in
+  `PlacementService+Debug.swift` (iOS only; one resets the SwiftData coach hand-off), the attempts
+  file found through `FileManager` (no `URL.applicationSupportDirectory` on Android). Core tests:
+  `PlacementTests` (9). The audit's guess that the services "compile for Android unchanged" was
+  close: only the file path and the DEBUG block needed moving.
 
 ### 4.2 Onboarding and placement UI
 - The three-minute check and its result, saved to the learner profile.
