@@ -290,8 +290,44 @@ the edits to iOS files are small and mechanical (`private` on bridged state, `#P
 is what 2.5's prune step should apply or report. The theme stand-in goes when 2.2 lands.
 
 Screenshots: `android-parity/shared-views/` (`emu-keys`, `emu-filters`, `emu-rules`, `px-rules`).
-- Build, then check them on the Pixel. Galgenmännchen gets iOS's keyboard (no green, labelled
-  keys) for free.
+
+**The theme on Android (task 2.2).** iOS's `AppTheme.swift` and `ThemeEnvironment.swift` are now
+compiled by both apps, with `ModelTheme.swift`, `GrammarPalette.swift` (gender and case colours)
+and a shared `DecorativeLabel.swift`; the 2.1 stand-in is gone. What's platform-specific moved
+beside them, under the same names on both sides:
+
+| iOS (`AppTheme+Platform.swift`, `RuledPaperOverlay.swift`) | Android (`SharedViews/AppTheme+Platform.swift`) |
+|---|---|
+| `ThemeSystemColor`: UIKit grouped colours | Material surface for the ground; a 6 % tint of the text colour for cards and tiles, a step off the ground in both modes |
+| `Color(light:dark:)`: dynamic UIColor | a colour asset per pair, `ld-<light>-<dark>.colorset` (SkipUI reads light/dark assets), written by `scripts/android_colors.py`; `check_android` fails on a missing one |
+| `firstAvailable`: installed-font check | system font (Noteworthy and Futura aren't on Android) |
+| `RuledPaperOverlay`: `Canvas` | draws nothing (Kritzel isn't offered on Android) |
+| `ThisDevice`: hardware model | "Android", "phone" |
+
+Android's shell publishes `\.modelTheme` like iOS's (the chosen tutor on the phone), so Klar's
+tint can follow the tutor where a shared view asks for it. Only Klar is in use on Android (no
+picker yet), in light and dark; gender colours now come from iOS's palette, dark shades included
+(checked on the emulator in both modes).
+
+New views: `WortschatzInfoSheet` (Wortschatz ▸ ⓘ, as on iOS's hub) and `GestureHelpSheet`
+(compiles; not shown yet: it explains chat gestures Android's chat doesn't have). Not
+`ReflexivPronounTable`: it lays out with `Grid`, which SkipUI doesn't implement, so it waits for
+a Grid stand-in (2.5). `shared_views.py` now lists `Grid` as unmapped (24 files use it).
+
+More of what Skip needs, found on the way (same kinds as 2.1, now in the shim or as iOS edits):
+private view *types* can't be bridged either (`private struct … : View/ViewModifier`); a generic
+`accessibilityLabel` overload made `"…" + parts.joined(…)` ambiguous (the shim takes `String`);
+`strokeBorder(color.opacity(x))` is ambiguous in SkipFuseUI (a `Color` overload in the shim);
+`Color(.secondarySystemBackground)` → `ThemeSystemColor.secondaryBackground`.
+
+Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
+(simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode
+(`px-wortschatz-info`); the rules sheet's gender colours in dark mode (`emu-rules-dark`).
+
+Counts after 2.2 (`v2/shared-views-ranked.md`): 7 iOS view files compiled into Android; of the
+154 others without SwiftData or Apple-only imports, 13 score 0 and 17 score 1. `AppTheme` and
+`ThemedBackground` no longer block any file; the top blockers are now `MLXModelManager` (20),
+`MLXGenerationService` (17) and the Kasus drill types (2.3 and phase 3), and `Grid` (24).
 
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.

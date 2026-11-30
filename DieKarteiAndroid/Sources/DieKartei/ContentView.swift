@@ -18,6 +18,7 @@ struct ContentView: View {
     @AppStorage("appearance") var appearance = ""
     /// `.kartei` files arriving from other apps or the picker (Library ▸ Import deck).
     @State var decks = DeckLibrary.shared
+    @State var tutors = TutorStore.shared
 
     var colorScheme: ColorScheme? {
         switch appearance {
@@ -43,6 +44,9 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(colorScheme)
+        // As iOS's shell: the tutor's brand theme, for the screens whose tint follows it (the shared
+        // themed views on Klar). iOS takes the loaded model; here the chosen one on the phone.
+        .environment(\.modelTheme, tutors.available?.theme)
         // A deck file handed over (iOS: the `.kartei` document type and DeckImportSheet).
         .onOpenURL { url in
             decks.open(url)

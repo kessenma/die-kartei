@@ -12,7 +12,7 @@ An icon next to a Text inside a control still fails: SkipUI reads the symbol's n
 text ("bubble.left.and.bubble.right, Freestyle"). Hide it, and say a tick's state with
 `.accessibilityAddTraits(on ? .isSelected : .isButton)` on the control.
 
-A `Label(_, systemImage:)` is reported too: use `Label(_, decorativeSystemImage:)` (Palette.swift),
+A `Label(_, systemImage:)` is reported too: use `Label(_, decorativeSystemImage:)` (Features/Shared/DecorativeLabel.swift, shared),
 or TalkBack reads the symbol's asset name before the title.
 
 So is an `AccessibilityTraits` array literal (`[.isButton, .isSelected]`, `[]`): SkipFuseUI builds

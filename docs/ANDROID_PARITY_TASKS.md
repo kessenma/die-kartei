@@ -245,6 +245,10 @@ Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't wo
 - Only System, Light and Dark need to work on Android at first.
 - **Done when:** the score-1 views that only needed these compile on Android. Re-run
   `tools/shared_views.py` and paste the new counts into the audit.
+- **Notes (done):** shared files plus a platform file per side (`AppTheme+Platform.swift`);
+  light/dark colours via generated colour assets (`scripts/android_colors.py`). Wortschatz ▸ ⓘ
+  shows iOS's sheet; `GestureHelpSheet` compiles; `ReflexivPronounTable` needs `Grid` (2.5).
+  Details and counts: the audit's "The theme on Android".
 
 ### 2.3 Tutor status behind a protocol
 - Add a protocol for what views read from `MLXModelManager` and `MLXGenerationService`:
@@ -264,6 +268,11 @@ Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't wo
 ### 2.5 Skip shims and the prune step
 - **Shims:** `karteiPulse` and other no-op stand-ins for `symbolEffect`, `contentTransition` and
   `sensoryFeedback` (pattern in `icons` §6). Adopt them in the iOS files with no visible change.
+  Also an Android `Grid`/`GridRow` (SkipUI has none; 24 iOS files use it, `ReflexivPronounTable`
+  among them). Shims go in `SharedViews/IOSViewShims.swift`.
+- **Mechanical iOS edits the prune step should make or report** (found in 2.1/2.2): no `private`
+  on view types and their state, `#Preview` under `#if !os(Android)`, `Label(_, systemImage:)` →
+  `decorativeSystemImage:`, no `AccessibilityTraits` array literals.
 - **List:** a `shared_views.txt` list.
 - **Prune step:** a `core_sync.py --views --prune` (or a sibling script) that links the listed
   iOS view files, builds for Android and drops failures.

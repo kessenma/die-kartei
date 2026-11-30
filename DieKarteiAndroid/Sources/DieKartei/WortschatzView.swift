@@ -7,6 +7,7 @@ struct WortschatzView: View {
     var fixedLevel: GoetheLevel? = nil
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
     @State var search = ""
+    @State var showingInfo = false
 
     private var level: GoetheLevel { fixedLevel ?? GoetheLevel(rawValue: levelRaw) ?? .a1 }
 
@@ -49,5 +50,14 @@ struct WortschatzView: View {
         }
         .searchable(text: $search, prompt: "Wort suchen")
         .navigationTitle(fixedLevel.map { "Goethe \($0.rawValue)" } ?? "Wortschatz")
+        // As iOS's Wortschatz hub: where the lists come from (iOS's WortschatzInfoSheet, linked).
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showingInfo = true } label: {
+                    Image(systemName: "info.circle").spokenAs("About the word lists")
+                }
+            }
+        }
+        .sheet(isPresented: $showingInfo) { WortschatzInfoSheet() }
     }
 }

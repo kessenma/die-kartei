@@ -90,3 +90,13 @@ installs the current build.
 - [ ] **iOS unchanged.** On the iPhone: the Galgenmännchen keyboard, the conversation library's
   filter pills, and der/die/das's rules sheet (the ? in the game) look and work as before.
 
+## The theme on both apps (2.2)
+
+- [ ] **iOS themes unchanged.** On the iPhone, Settings ▸ Theme: switch through System, Soft,
+  Notebook and Bauhaus. *Expect:* each looks as before (grounds, cards, Notebook's ruled lines,
+  Bauhaus's square corners and Futura titles), in light and dark. The theme code moved into
+  shared files; nothing should look different.
+- [ ] **Exam links open.** Home ▸ Vocabulary ▸ Wortschatz ▸ ⓘ, tap A1 · Start Deutsch 1.
+  *Expect:* the browser opens Goethe's A1 word list PDF. (The sheet itself was checked on the
+  Pixel in dark mode; the links weren't tapped.)
+

@@ -49,19 +49,7 @@ struct GenderedWord: View {
 
 // MARK: - Icons TalkBack skips
 
-/// A label whose icon TalkBack skips. SkipUI gives a symbol image its asset name as the spoken
-/// description, so a plain `Label("Delete", decorativeSystemImage: "trash")` reads "trash Delete"; with this,
-/// the title alone is read. Use it for every Label with a symbol (`android_a11y_lint.py` checks).
-extension Label where Title == Text, Icon == AnyView {
-    init(_ titleKey: LocalizedStringKey, decorativeSystemImage name: String) {
-        self.init(title: { Text(titleKey) }, icon: { AnyView(Image(systemName: name).accessibilityHidden(true)) })
-    }
-
-    @_disfavoredOverload
-    init<S: StringProtocol>(_ title: S, decorativeSystemImage name: String) {
-        self.init(title: { Text(title) }, icon: { AnyView(Image(systemName: name).accessibilityHidden(true)) })
-    }
-}
+// `Label(_, decorativeSystemImage:)` is shared with iOS: SharedViews/DecorativeLabel.swift.
 
 extension View {
     /// An icon-only control's icon, read by TalkBack as `label`. SkipUI draws a symbol as a child

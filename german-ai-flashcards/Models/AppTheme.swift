@@ -1,7 +1,8 @@
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
+
+// Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews). What
+// differs per platform lives beside it: `AppTheme+Platform.swift` here (UIKit system colours, font
+// lookup, `Color(light:dark:)`), and an Android file of the same name there.
 
 // MARK: - AppTheme
 
@@ -57,7 +58,7 @@ nonisolated enum AppTheme: String, CaseIterable, Identifiable {
     /// drawn on top by `ThemedBackground`.
     var screenBackground: AnyShapeStyle {
         switch self {
-        case .klar:      AnyShapeStyle(Color(.systemGroupedBackground))
+        case .klar:      AnyShapeStyle(ThemeSystemColor.groupedBackground)
         case .sanft:     AnyShapeStyle(Color(light: 0xF1E9DC, dark: 0x26221D))
         case .kritzel:   AnyShapeStyle(Color(light: 0xFBF9F0, dark: 0x201E18))
         case .grundform: AnyShapeStyle(Color(light: 0xF3EFE6, dark: 0x17150F))
@@ -67,7 +68,7 @@ nonisolated enum AppTheme: String, CaseIterable, Identifiable {
     /// Fill for cards and rows sitting on the ground.
     var surface: Color {
         switch self {
-        case .klar:      Color(.secondarySystemGroupedBackground)
+        case .klar:      ThemeSystemColor.secondaryGroupedBackground
         case .sanft:     Color(light: 0xFBF6EE, dark: 0x332E27)
         case .kritzel:   Color(light: 0xFEFCF6, dark: 0x2B2921)
         case .grundform: Color(light: 0xFBF8F1, dark: 0x221F18)
@@ -257,7 +258,7 @@ nonisolated enum AppTheme: String, CaseIterable, Identifiable {
     var previewColors: [Color] {
         switch self {
         case .klar:
-            [Color(.systemGray4), Color(.systemGray2), .accentColor]
+            [ThemeSystemColor.gray4, ThemeSystemColor.gray2, .accentColor]
         case .sanft:
             [Color(hex: 0xF1E9DC), Color(hex: 0xC97C5D), Color(hex: 0x6E5A48)]
         case .kritzel:
@@ -266,48 +267,5 @@ nonisolated enum AppTheme: String, CaseIterable, Identifiable {
             // The Bauhaus primaries, which are also der/die/plural.
             [GenderPalette.color(.der), GenderPalette.color(.die), Color(hex: 0xF2B705)]
         }
-    }
-
-    // MARK: Font resolution
-
-    /// First PostScript name in `names` actually installed, as a `Font` at `size`; otherwise a
-    /// system fallback. Guards with `UIFont(name:size:)` so we never emit the console warning
-    /// `Font.custom` logs for a missing face, and so a renamed/absent face degrades gracefully
-    /// instead of silently rendering SF with no signal.
-    private static func firstAvailable(
-        _ names: [String],
-        size: CGFloat,
-        fallbackWeight: Font.Weight
-    ) -> Font {
-        for name in names where UIFont(name: name, size: size) != nil {
-            return .custom(name, size: size)
-        }
-        return .system(size: size, weight: fallbackWeight)
-    }
-}
-
-// MARK: - Color light/dark helper
-
-extension Color {
-    /// A color that resolves to `light` in light mode and `dark` in dark mode, each a 24-bit RGB
-    /// hex literal. Lets each theme define its own dark tokens instead of naively inverting.
-    /// `nonisolated` so the `nonisolated` theme/gender enums can build their tokens off the main actor.
-    nonisolated init(light: UInt, dark: UInt) {
-        self.init(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(hexValue: dark)
-                : UIColor(hexValue: light)
-        })
-    }
-}
-
-private extension UIColor {
-    nonisolated convenience init(hexValue: UInt) {
-        self.init(
-            red: CGFloat((hexValue >> 16) & 0xFF) / 255,
-            green: CGFloat((hexValue >> 8) & 0xFF) / 255,
-            blue: CGFloat(hexValue & 0xFF) / 255,
-            alpha: 1
-        )
     }
 }

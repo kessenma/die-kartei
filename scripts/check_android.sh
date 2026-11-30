@@ -10,7 +10,8 @@
 #      UserDefaults.standard is a separate file the app never writes)
 #   2. every SF Symbol name in the core and the Android UI has a symbolset (android_symbols.py
 #      --check), and the Android icons carry words for TalkBack (android_a11y_lint.py --strict);
-#      the app images copied into the Android catalog still match iOS (android_images.py --check)
+#      the app images copied into the Android catalog still match iOS (android_images.py --check),
+#      every Color(light:dark:) the Android module compiles has its colour asset (android_colors.py --check)
 #   3. DieKarteiCore cross-compiles for Android
 #   4. DieKarteiCore tests on the Mac: the sync golden contract (SyncRecordTests), the study-day
 #      rules, the tutor session
@@ -59,6 +60,7 @@ shared_defaults() {  # no UserDefaults.standard in shared code but SharedDefault
 step "shared settings go through SharedDefaults" shared_defaults
 step "every icon name has an Android symbolset" python3 scripts/android_symbols.py --check
 step "the app images on Android match iOS" python3 scripts/android_images.py --check
+step "every light/dark colour has an Android asset" python3 scripts/android_colors.py --check
 step "Android icons have words for TalkBack" python3 scripts/android_a11y_lint.py --strict
 step "core builds for Android" swift build --package-path DieKarteiCore --swift-sdk "$SDK" --triple "$TRIPLE" --static-swift-stdlib
 step "core tests (golden contract, study days, tutor)" swift test --package-path DieKarteiCore

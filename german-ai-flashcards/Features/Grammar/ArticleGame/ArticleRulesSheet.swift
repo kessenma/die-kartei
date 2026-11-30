@@ -40,14 +40,10 @@ struct ArticleRulesSheet: View {
                 }
 
                 Section {
-                    // Title and icon spelled out so the die is marked decorative: this file is also
-                    // compiled into the Android app, where a `systemImage:` Label has TalkBack read
-                    // the symbol's name. On iOS it reads as before (a Label's icon isn't spoken).
-                    Label {
-                        Text("Across this app's dictionary: 39% of nouns are der, 34% die, 27% das — when truly guessing, der is the least-bad bet.")
-                    } icon: {
-                        Image(systemName: "die.face.3").accessibilityHidden(true)
-                    }
+                    Label(
+                        "Across this app's dictionary: 39% of nouns are der, 34% die, 27% das — when truly guessing, der is the least-bad bet.",
+                        decorativeSystemImage: "die.face.3"
+                    )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 }
