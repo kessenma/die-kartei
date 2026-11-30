@@ -1,4 +1,5 @@
 Features/Hoeren/HoerenPlayer.swift
+Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
 Models/AnkiRound.swift
@@ -126,6 +127,7 @@ Services/Tutor/ConversationSession.swift
 Services/Tutor/DueWordReview.swift
 Services/Tutor/TutorGenerating.swift
 Services/Tutor/TutorStatus.swift
+Services/WhatsNewRelease.swift
 Services/WordArt/PaintByNumber/GermanColorName.swift
 Services/Worksheet/WorksheetReviewPlan.swift
 Services/WortschatzRecords.swift

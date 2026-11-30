@@ -400,3 +400,31 @@ extension EmptyView: GridFlattening {
     var gridChildren: [any View] { [] }
 }
 #endif
+
+#if os(Android)
+/// SkipFuseUI has no `ContentUnavailableView`: the symbol and title, centred and grey (the shared
+/// `WhatsNewView`'s empty state).
+struct ContentUnavailableView: View {
+    let title: String
+    let systemImage: String
+
+    init(_ title: String, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 32)
+    }
+}
+#endif

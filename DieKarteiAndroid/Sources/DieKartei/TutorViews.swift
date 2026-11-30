@@ -5,13 +5,16 @@ import SwiftUI
 // The tutor screens on Android, on the iOS app's own prompts and parsers (ConversationPrompts):
 // the same system prompts, the same FIX/WHY format, the same echo guard. Only the runtime differs.
 
-// MARK: - Settings ▸ Tutor Model
+// MARK: - Settings ▸ Model & Downloads
 
+/// Settings ▸ Model & Downloads (iOS's `ModelSettingsScreen`, headed "Model"): the GGUF tutors to
+/// download, pick and load.
 struct TutorModelView: View {
     @State var store = TutorStore.shared
 
     var body: some View {
         List {
+            SettingsHeader(icon: "cpu", title: "Model")
             Section {
                 ForEach(MLXModel.ggufTutors) { model in
                     row(model)
@@ -33,6 +36,8 @@ struct TutorModelView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                #if DEBUG
+                // Engine numbers are for development; iOS doesn't show learners any either.
                 if store.threads > 0 {
                     Text("\(store.threads) threads, on the fast cores")
                         .font(.footnote)
@@ -43,9 +48,11 @@ struct TutorModelView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                #endif
             }
         }
-        .navigationTitle("Tutor Model")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.refreshFiles() }
     }
 
@@ -152,7 +159,7 @@ struct SatzPruefenView: View {
                 Button(checking ? "Prüfe…" : "Prüfen") { Task { await check() } }
                     .disabled(checking || sentence.trimmingCharacters(in: .whitespaces).isEmpty)
             } footer: {
-                Text("Model: \(store.available?.displayName ?? "none — pick one in Settings ▸ Tutor Model")")
+                Text("Model: \(store.available?.displayName ?? "none — pick one in Settings ▸ Model & Downloads")")
             }
             if let result {
                 Section {
@@ -165,7 +172,10 @@ struct SatzPruefenView: View {
                         Text("Richtig! Nothing to correct.").font(.headline)
                     }
                 } footer: {
+                    #if DEBUG
+                    // Engine numbers are for development, as on the model screen.
                     if let stats = store.lastStats { Text(stats.caption) }
+                    #endif
                 }
             }
             if let errorText {
@@ -248,7 +258,7 @@ struct GespraechView: View {
                     .disabled(store.available == nil)
             } footer: {
                 Text(store.available.map { "Tutor: \($0.displayName)" }
-                     ?? "No tutor model on this phone yet. Settings ▸ Tutor Model.")
+                     ?? "No tutor model on this phone yet. Settings ▸ Model & Downloads.")
             }
         }
     }

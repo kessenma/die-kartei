@@ -155,7 +155,7 @@ struct PhraseEditorView: View {
                 Text("Phrase")
             } footer: {
                 Text(tutor.available == nil
-                     ? "The check needs the tutor model: Settings ▸ Tutor Model."
+                     ? "The check needs the tutor model: Settings ▸ Model & Downloads."
                      : "These are phrases you hear out in the wild — usually things said to you. The tutor confirms the natural German before saving.")
             }
             if let result {

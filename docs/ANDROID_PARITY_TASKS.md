@@ -358,6 +358,27 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - What's New, Feedback and Rate.
 - Hide engine stats from learners.
 - Footer listing the rooms that aren't on Android yet.
+- **Notes (done):** Settings is iOS's list: the `SettingsHeader`, then iOS's groups in iOS's
+  order, each row with iOS's icon and grey summary. The pane list (`SettingsPane`: cases, groups,
+  titles, icons) moved into the core (`SettingsPaneCatalog.swift`); which panes each app has, their
+  summaries and screens stay per app (`SettingsPane.swift` on iOS, `SettingsPane+Android.swift`).
+  Shared view files: `SettingsPaneLabel` (the row; iOS's `SettingsPaneRow` uses it),
+  `DownloadBadge` (out of NavBar.swift), `SettingsHeader`, `WhatsNewView` and `FeedbackSection`.
+  The What's New value types moved to the core (`WhatsNewRelease.swift`); Android reads its own
+  notes, `Resources/whats_new_android.json`, since iOS's describe iOS features. Your Level is a push
+  screen with the shared `LevelChoiceList` (A1–C1, writes `german.level` and the declared flag; the
+  Goethe screens clamp to B1). "Tutor Model" is now Model & Downloads in its own group; the Model row
+  carries the pie while a model downloads or loads, and the Settings tab a small badge ("↓", or "…"
+  while connecting or loading; a tab badge here holds text only, so no pie). The tabs became
+  `tabItem` views for that: SkipFuseUI's `Tab` has no `badge`. Engine stats (threads, tokens/s) show
+  in DEBUG builds only, on the model screen and under Satz prüfen. Appearance (System/Light/Dark),
+  Voice, Flashcards, Conversation with Coach's Notes, Sources, and the DEBUG Background check and
+  Shared views rows (under Developer) all stay. Each pushed screen wears the header, as on iOS.
+  Left: Rate (the Android app isn't in a store; a Version row sits in its place), Your Level's
+  "Not sure" section (needs the placement check, 4.2), iOS's themes, Reminders, Sync, Gamification,
+  Stories, Speicher and the keyboard (named in the footer, with the rooms Home doesn't have),
+  re-tap-to-root and Settings deep links beyond the model screen. SkipUI's List draws Sections
+  made by a `ForEach` as single rows, so Android lists the five groups one call each.
 
 ### 3.3 Library
 - Decks / Chats / Phrases segments.

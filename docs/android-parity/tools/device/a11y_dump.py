@@ -8,6 +8,7 @@ S = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('PX_SERIAL', '64141JEBF
 subprocess.run([ADB, '-s', S, 'shell', 'uiautomator dump /data/local/tmp/a11y.xml'], capture_output=True)
 x = subprocess.run([ADB, '-s', S, 'exec-out', 'cat /data/local/tmp/a11y.xml'], capture_output=True).stdout.decode('utf-8', 'replace')
 SF = re.compile(r'^[a-z0-9]+(\.[a-z0-9]+)+$')
+VERSION = re.compile(r'^[0-9.]+$')  # "0.0.1" is a version number, not a symbol
 bad = 0
 for m in re.finditer(r'<node [^>]*>', x):
     n = m.group(0)
@@ -17,7 +18,7 @@ for m in re.finditer(r'<node [^>]*>', x):
         continue
     c = 'click' if 'clickable="true"' in n else ''
     b = (re.search(r'bounds="([^"]*)"', n) or [None, ''])[1]
-    flag = '!!' if any(SF.match(w.strip()) for w in (t, d) if w) else '  '
+    flag = '!!' if any(SF.match(w.strip()) and not VERSION.match(w.strip()) for w in (t, d) if w) else '  '
     bad += flag == '!!'
     print(f'{flag} text={t[:40]!r} desc={d[:40]!r} {c} {b}')
 print(f'{bad} symbol names spoken')

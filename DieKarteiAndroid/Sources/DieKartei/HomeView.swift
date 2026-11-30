@@ -10,7 +10,7 @@ struct HomeView: View {
     /// Grammar has its own tab, so its tile brings that tab forward instead of pushing a copy
     /// (what the iOS Home tile does too).
     let openGrammar: () -> Void
-    /// The tutor card's "Get the teacher": Settings ▸ Tutor Model (iOS: Settings ▸ Model).
+    /// The tutor card's "Get the teacher": Settings ▸ Model & Downloads, as on iOS.
     let openTutorModel: () -> Void
 
     /// Off = "For You", on = the tile hub. iOS's key and default.
@@ -21,6 +21,13 @@ struct HomeView: View {
     /// ported yet.
     static let categories: [ActivityCategory] = ActivityCategory.allCases.filter {
         $0 != .reading && $0 != .batch
+    }
+
+    /// iOS's Home rooms with no screen here yet, named in the Settings footer: the categories left
+    /// out above, then iOS's wide cards other than Hören (their tiles' titles).
+    static var roomsNotOnAndroid: [String] {
+        ActivityCategory.allCases.filter { !categories.contains($0) }.map(\.title)
+            + ["Job prep", "Deutschkurs", "Schreibblatt", "Zeichnen", "Schreiben"]
     }
 
     let tileColumns = [

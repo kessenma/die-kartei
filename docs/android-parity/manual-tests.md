@@ -103,7 +103,7 @@ installs the current build.
 ## The tutor's status (2.3)
 
 - [ ] **Cancel a load.** On the Pixel after a restart (so the model isn't cached): Settings ▸
-  Tutor Model ▸ Load the model, then Cancel at once. *Expect:* "Not loaded." stays, also after a
+  Model & Downloads ▸ Load the model, then Cancel at once. *Expect:* "Not loaded." stays, also after a
   few seconds (the finished load is dropped); Load the model works again. (On the emulator the
   load takes under a second, too quick to cancel.)
 - [ ] **The chat's loading banner.** After a restart, start a Gespräch. *Expect:* while the tutor
@@ -150,3 +150,18 @@ installs the current build.
   Up Next, Also good right now) and All Activities. *Expect:* as before. With VoiceOver, the
   icons in the Up Next rows, tiles and the tutor card are skipped (they repeat the text).
 
+## Settings (3.2)
+
+- [ ] **The tab badge during a real download.** On the Pixel, Settings ▸ Model & Downloads ▸
+  Download a tutor you don't have, then go to Home. *Expect:* a small "↓" on the Settings tab and
+  a filling pie on the Model & Downloads row; both gone when the download ends or is stopped.
+  (Checked on the emulator, with Stop.)
+- [ ] **Send Feedback from the Pixel.** Settings ▸ Send Feedback ▸ Report a bug. *Expect:* GitHub's
+  bug form, its diagnostics filled with the app version, "Google Pixel 9a · Android 16", the RAM and
+  the loaded tutor. (On the emulator: "Google sdk_gphone64_arm64 · Android 17".)
+- [ ] **TalkBack on Settings.** Swipe through the list. *Expect:* each row read as its title and
+  summary ("Your Level, A1 · Beginner"), no symbol names.
+- [ ] **iOS Settings unchanged.** On the iPhone: Settings (all groups, the Model row while a model
+  downloads), What's New, Send Feedback, any pushed screen's header, and the tab bar's download pie.
+  *Expect:* as before. With VoiceOver, the header's icon and the Feedback header's GitHub mark are
+  skipped (they repeat the title).

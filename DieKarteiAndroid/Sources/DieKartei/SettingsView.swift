@@ -2,81 +2,228 @@
 import GermanVoice
 import SwiftUI
 
-/// The Settings tab, grouped like the iOS app's (App / Learning / About). Only settings that do
-/// something on Android are here; the rest are named at the bottom so nobody hunts for them.
+/// The Settings tab, as iOS's `SettingsView`: a header, then the groups and rows of the shared
+/// `SettingsPane` list (Account · App · Learning · Model · About · Developer), each row with iOS's
+/// icon and grey summary (the shared `SettingsPaneLabel`). Rows show only for panes Android has a
+/// screen for (`SettingsPane+Android.swift`); the footer names the rest, and the rooms not here yet.
 struct SettingsView: View {
     /// "", "light" or "dark"; ContentView applies it.
     @AppStorage("appearance") var appearance = ""
-    /// The level every Goethe screen opens at (Karteikarten, Wortschatz, Grammar, Spiele).
-    @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
-    /// Hören keeps its own level (it goes past B1 on iOS); Your Level moves it along.
-    @AppStorage("hoerenLevel") var hoerenLevelRaw = CEFRLevel.a1.rawValue
-    /// Set by Home's tutor card: pushes Tutor Model, as iOS's Settings route `.model` does.
+    /// iOS's level anchor (`german.level`), which Your Level sets.
+    @AppStorage(ChatPrefs.levelKey) var levelRaw = CEFRLevel.a2.rawValue
+    @State var tutors = TutorStore.shared
+    /// Set by Home's tutor card: pushes Model & Downloads, as iOS's Settings route `.model` does.
     @Binding var showTutorModel: Bool
+
+    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a2 }
 
     var body: some View {
         List {
-            Section("App") {
-                Picker("Appearance", selection: $appearance) {
-                    Text("System").tag("")
-                    Text("Light").tag("light")
-                    Text("Dark").tag("dark")
-                }
-                NavigationLink { VoiceSettingsView() } label: {
-                    Text("Voice")
-                }
-            }
-            Section("Learning") {
-                Picker("Your Level", selection: $levelRaw) {
-                    ForEach(GoetheLevel.allCases) { level in
-                        Text(level.rawValue).tag(level.rawValue)
-                    }
-                }
-                .onChange(of: levelRaw) { _, newValue in
-                    hoerenLevelRaw = newValue
-                    // iOS's level anchor, which chats start at (`ChatPrefs.level`).
-                    UserDefaults.standard.set(newValue, forKey: ChatPrefs.levelKey)
-                }
-                NavigationLink { FlashcardsSettingsView() } label: {
-                    Text("Flashcards")
-                }
-                NavigationLink { TutorModelView() } label: {
-                    Text("Tutor Model")
-                }
-                NavigationLink { ConversationSettingsView() } label: {
-                    Text("Conversation")
-                }
-            }
-            Section("About") {
-                NavigationLink { SourcesView() } label: {
-                    Text("Sources & Credits")
-                }
-                HStack {
-                    Text("Version")
-                    Spacer()
-                    Text(Self.version).foregroundStyle(.secondary)
-                }
-                #if DEBUG
+            SettingsHeader(icon: "gearshape", title: "Settings")
+
+            // One call per group rather than a ForEach over `SettingsPane.Group`: SkipUI's List
+            // draws Sections made by a ForEach as single rows.
+            paneSection(.account)
+            paneSection(.app)
+            paneSection(.learning)
+            paneSection(.model)
+            paneSection(.about)
+
+            #if DEBUG
+            // Android's checks, where iOS's DEBUG builds list Screenshot Data.
+            Section(SettingsPane.Group.developer.rawValue) {
                 NavigationLink { BackgroundCheckView() } label: {
-                    Text("Background check")
+                    Label("Background check", decorativeSystemImage: "hammer")
                 }
                 NavigationLink { SharedViewsCheckView() } label: {
-                    Text("Shared views")
+                    Label("Shared views", decorativeSystemImage: "hammer")
                 }
-                #endif
             }
+            .themedListRow()
+            #endif
+
             Section {
-                Text("Not on Android yet: iCloud Sync, Reminders and themes.")  // android-copy-ok: names what iOS has
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            } footer: {
+                Text(Self.notOnAndroidText)
             }
         }
-        .navigationTitle("Settings")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showTutorModel) { TutorModelView() }
     }
 
-    static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
+    /// A group's rows, as iOS's: nothing when Android has none of its panes.
+    @ViewBuilder
+    func paneSection(_ group: SettingsPane.Group) -> some View {
+        let panes = SettingsPane.panes(in: group)
+        if !panes.isEmpty {
+            Section(group.rawValue) {
+                ForEach(panes) { pane in
+                    NavigationLink {
+                        pane.destination()
+                    } label: {
+                        SettingsPaneLabel(
+                            pane: pane,
+                            summary: pane.summary(appearance: appearance, level: level),
+                            showsBadge: pane == .model && tutors.isTransferring,
+                            badgeProgress: tutors.transferProgress
+                        )
+                    }
+                }
+                if group == .about {
+                    // In place of iOS's "Rate on the App Store": the Android app isn't in a store
+                    // yet, so there's nothing to rate.
+                    HStack {
+                        Label("Version", decorativeSystemImage: "info.circle")
+                        Spacer()
+                        Text(DeviceInfo.version).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .themedListRow()
+        }
+    }
+
+    /// "Not on Android yet: Reading, Batch, Job prep, … Settings for iCloud Sync, Reminders, … come
+    /// with them." From the shared lists, so it shrinks as rooms and panes arrive.
+    static var notOnAndroidText: String {
+        let rooms = HomeView.roomsNotOnAndroid.joined(separator: ", ")
+        let panes = SettingsPane.notOnAndroid.map(\.title).joined(separator: ", ")
+        return "Not on Android yet: \(rooms). Also still to come: \(panes)."
+    }
+}
+
+extension TutorStore {
+    /// A model downloading, waiting for the connection, or loading into memory: what the badges on
+    /// the Settings tab and the Model row show (iOS: `mlxService.isLoading`).
+    var isTransferring: Bool {
+        if state == .loading { return true }
+        return downloads.values.contains { download in
+            if case .failed = download { return false }
+            return true
+        }
+    }
+
+    /// The running download's share done, or nil while connecting, waiting or loading into memory
+    /// (the badge spins then).
+    var transferProgress: Double? {
+        for (model, download) in downloads {
+            if case .running(let bytes) = download, let total = model.gguf?.bytes, total > 0 {
+                return Double(bytes) / Double(total)
+            }
+        }
+        return nil
+    }
+}
+
+// MARK: - Appearance
+
+/// Settings ▸ Appearance. iOS picks a theme here; Android has System, Light and Dark for now.
+struct AppearanceSettingsView: View {
+    @AppStorage("appearance") var appearance = ""
+
+    /// The stored values: follow the system, or always light or dark.
+    static let options = ["", "light", "dark"]
+
+    static func label(_ raw: String) -> String {
+        switch raw {
+        case "light": "Light"
+        case "dark": "Dark"
+        default: "System"
+        }
+    }
+
+    var body: some View {
+        Form {
+            SettingsHeader(icon: "paintpalette", title: "Appearance")
+            Section {
+                ForEach(Self.options, id: \.self) { option in
+                    Button {
+                        appearance = option
+                    } label: {
+                        HStack {
+                            Text(Self.label(option))
+                                .foregroundStyle(Color.primary)
+                            Spacer()
+                            Image(systemName: "checkmark")
+                                .accessibilityHidden(true)
+                                .foregroundStyle(.tint)
+                                .opacity(appearance == option ? 1 : 0)
+                        }
+                    }
+                    .accessibilityAddTraits(appearance == option ? .isButton.union(.isSelected) : .isButton)
+                }
+            } footer: {
+                Text("The other themes (\(Self.themeNames)) aren't on Android yet.")
+            }
+            .themedListRow()
+        }
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// iOS's themes besides the System one: "Soft, Notebook, Bauhaus".
+    static var themeNames: String {
+        AppTheme.allCases.filter { $0 != .klar }.map(\.label).joined(separator: ", ")
+    }
+}
+
+// MARK: - Your Level
+
+/// Settings ▸ Your Level, as iOS's `LevelSettingsView`: the five CEFR levels (the shared
+/// `LevelChoiceList`). It sets iOS's `german.level`, and the level the Goethe screens and Hören
+/// open at, which stop at B1 and C1 respectively. iOS's "Not sure" section waits for the
+/// placement check (task 4.2).
+struct LevelSettingsView: View {
+    @AppStorage(ChatPrefs.levelKey) var levelRaw = CEFRLevel.a2.rawValue
+    /// iOS's flag for a level the learner chose rather than measured.
+    @AppStorage("german.level.declared") var declared = false
+    /// The Goethe screens' level (A1–B1) and Hören's.
+    @AppStorage("level") var goetheRaw = GoetheLevel.a1.rawValue
+    @AppStorage("hoerenLevel") var hoerenRaw = CEFRLevel.a1.rawValue
+
+    var body: some View {
+        Form {
+            SettingsHeader(icon: "figure.stairs", title: "Your Level")
+
+            Section {
+                LevelChoiceList(selection: Binding(
+                    get: { CEFRLevel(rawValue: levelRaw) ?? .a2 },
+                    set: { choose($0) }
+                ))
+            } header: {
+                Text("Wie gut sprichst du? · Your German").themedSectionHeader()
+            } footer: {
+                Text("Conversations start at this level, and Flashcards, Wortschatz, Grammar, Spiele and Hören open at it (the Goethe lists stop at B1). A level picked inside one of them leaves this alone. The placement check isn't on Android yet.")
+                    .font(.caption2)
+            }
+            .themedListRow()
+        }
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    func choose(_ level: CEFRLevel) {
+        levelRaw = level.rawValue
+        declared = true
+        goetheRaw = (GoetheLevel(rawValue: level.rawValue) ?? .b1).rawValue
+        hoerenRaw = level.rawValue
+    }
+}
+
+// MARK: - Feedback
+
+/// Settings ▸ Send Feedback: iOS's `FeedbackSection` (shared) under the header, as iOS's
+/// `FeedbackScreen`.
+struct FeedbackScreen: View {
+    let loadedModelName: String?
+    var body: some View {
+        Form {
+            SettingsHeader(icon: "envelope", title: "Feedback")
+            FeedbackSection(loadedModelName: loadedModelName)
+        }
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -91,6 +238,7 @@ struct VoiceSettingsView: View {
 
     var body: some View {
         List {
+            SettingsHeader(icon: "waveform", title: "Voice")
             Section {
                 Button("Probehören") { GermanVoice.shared.speak(Self.sample, slow: false) }
                 Button("Langsam") { GermanVoice.shared.speak(Self.sample, slow: true) }
@@ -107,7 +255,8 @@ struct VoiceSettingsView: View {
                      : "Pick or download German voices there.")
             }
         }
-        .navigationTitle("Voice")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -127,6 +276,7 @@ struct FlashcardsSettingsView: View {
 
     var body: some View {
         List {
+            SettingsHeader(icon: "rectangle.stack", title: "Flashcards")
             Section {
                 Toggle("Ask der / die / das first", isOn: $articleQuiz)
             } footer: {
@@ -166,7 +316,8 @@ struct FlashcardsSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Flashcards")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
         .alert("Start Goethe \(levelToReset.rawValue) over?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { store.reset(level: levelToReset) }
             Button("Cancel", role: .cancel) {}
@@ -182,6 +333,7 @@ struct FlashcardsSettingsView: View {
 struct SourcesView: View {
     var body: some View {
         List {
+            SettingsHeader(icon: "doc.text.magnifyingglass", title: "Sources & Credits")
             Section("Goethe-Institut Word Lists") {
                 HStack(spacing: 12) {
                     Image("logo-goethe", bundle: .module)
@@ -220,7 +372,8 @@ struct SourcesView: View {
                 }
             }
         }
-        .navigationTitle("Sources & Credits")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

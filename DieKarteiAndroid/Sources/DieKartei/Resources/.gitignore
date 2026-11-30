@@ -1,2 +1,4 @@
 # Copies of german-ai-flashcards/Resources data, made by scripts/core_sync.py
 /*.json
+# Android's own release notes (Settings ▸ What's New), not a copy.
+!/whats_new_android.json

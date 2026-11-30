@@ -1,0 +1,53 @@
+@testable import DieKarteiCore
+import SwiftUI
+
+// Where each `SettingsPane` (the shared list: SettingsPaneCatalog.swift) exists on Android, what
+// its row says and what it opens. iOS has the same pieces in `SettingsPane.swift`.
+
+extension SettingsPane {
+    /// Whether the pane has a screen on Android.
+    var isAvailable: Bool {
+        switch self {
+        case .appearance, .voice, .level, .flashcards, .conversation, .model, .whatsNew, .sources, .feedback:
+            true
+        case .sync, .reminders, .keyboard, .writingHelper, .gamification, .stories, .memory, .developer:
+            false
+        }
+    }
+
+    static func panes(in group: Group) -> [SettingsPane] {
+        allCases.filter { $0.group == group && $0.isAvailable }
+    }
+
+    /// iOS's panes Android doesn't have yet, for the Settings footer. The Mac's writing helper and
+    /// iOS's screenshot data aren't missing from a phone.
+    static var notOnAndroid: [SettingsPane] {
+        allCases.filter { !$0.isAvailable && $0 != .writingHelper && $0 != .developer }
+    }
+
+    /// The short grey text at the end of the row, or nil for none (iOS's `summary`).
+    func summary(appearance: String, level: CEFRLevel) -> String? {
+        switch self {
+        case .appearance: AppearanceSettingsView.label(appearance)
+        case .level: "\(level.rawValue) · \(level.englishLabel)"
+        case .whatsNew: WhatsNew.current.map { $0.isUnreleased ? "In progress" : "v\($0.version)" }
+        default: nil
+        }
+    }
+
+    @MainActor @ViewBuilder
+    func destination() -> some View {
+        switch self {
+        case .appearance: AppearanceSettingsView()
+        case .voice: VoiceSettingsView()
+        case .level: LevelSettingsView()
+        case .flashcards: FlashcardsSettingsView()
+        case .conversation: ConversationSettingsView()
+        case .model: TutorModelView()
+        case .whatsNew: WhatsNewView(current: WhatsNew.current)
+        case .sources: SourcesView()
+        case .feedback: FeedbackScreen(loadedModelName: TutorStore.shared.loadedModel?.rawValue)
+        default: EmptyView()
+        }
+    }
+}

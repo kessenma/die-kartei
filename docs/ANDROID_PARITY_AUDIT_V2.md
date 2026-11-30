@@ -374,6 +374,11 @@ follow iOS. Android's part is the data each app reads (its stores in place of `@
 which screens it opens (`home-foryou`, `home-all`, `home-tutor-card`, `px-home-foryou` in
 `android-parity/shared-views/`).
 
+Settings after 3.2: the pane list is in the core and the row, header, download badge, What's New
+and Feedback are iOS's view files, so a new iOS pane shows up on Android as a footer entry until
+Android gives it a screen (`settings-root`, `settings-level`, `settings-whatsnew`,
+`settings-feedback`, `settings-download-badge`, `px-settings-root` in `android-parity/shared-views/`).
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 

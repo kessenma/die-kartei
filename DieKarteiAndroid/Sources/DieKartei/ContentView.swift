@@ -19,7 +19,7 @@ struct ContentView: View {
     /// `.kartei` files arriving from other apps or the picker (Library ▸ Import deck).
     @State var decks = DeckLibrary.shared
     @State var tutors = TutorStore.shared
-    /// Home's tutor card asks for Settings ▸ Tutor Model (iOS: `SettingsRouter.route = .model`).
+    /// Home's tutor card asks for Settings ▸ Model & Downloads (iOS: `SettingsRouter.route = .model`).
     @State var showTutorModel = false
 
     var colorScheme: ColorScheme? {
@@ -30,25 +30,39 @@ struct ContentView: View {
         }
     }
 
+    /// iOS's download badge on the Settings tab (a pie there; a tab badge here holds a little
+    /// text, and "42%" wraps): an arrow while a model downloads, "…" while it connects, waits or
+    /// loads into memory. The Model & Downloads row has the pie.
+    var settingsBadge: Text? {
+        guard tutors.isTransferring else { return nil }
+        return Text(tutors.transferProgress == nil ? "…" : "↓")
+    }
+
     var body: some View {
+        // Views with `tabItem` rather than `Tab`: SkipFuseUI's `Tab` has no `badge`, and the
+        // Settings tab carries iOS's download badge.
         TabView(selection: $tab) {
-            Tab("Home", systemImage: tab == .home ? "house.fill" : "house", value: MenuTab.home) {
-                NavigationStack {
-                    HomeView(openGrammar: { tab = .grammar }, openTutorModel: {
-                        tab = .settings
-                        showTutorModel = true
-                    })
-                }
+            NavigationStack {
+                HomeView(openGrammar: { tab = .grammar }, openTutorModel: {
+                    tab = .settings
+                    showTutorModel = true
+                })
             }
-            Tab("Grammar", systemImage: tab == .grammar ? "checklist.checked" : "checklist", value: MenuTab.grammar) {
-                NavigationStack { GrammatikView() }
-            }
-            Tab("Library", systemImage: tab == .library ? "brain.head.profile.fill" : "brain.head.profile", value: MenuTab.library) {
-                NavigationStack { LibraryView() }
-            }
-            Tab("Settings", systemImage: tab == .settings ? "gearshape.2.fill" : "gearshape.2", value: MenuTab.settings) {
-                NavigationStack { SettingsView(showTutorModel: $showTutorModel) }
-            }
+            .tabItem { Label("Home", systemImage: tab == .home ? "house.fill" : "house") }  // a11y-ok: the tab bar reads the title
+            .tag(MenuTab.home)
+
+            NavigationStack { GrammatikView() }
+                .tabItem { Label("Grammar", systemImage: tab == .grammar ? "checklist.checked" : "checklist") }  // a11y-ok: the tab bar reads the title
+                .tag(MenuTab.grammar)
+
+            NavigationStack { LibraryView() }
+                .tabItem { Label("Library", systemImage: tab == .library ? "brain.head.profile.fill" : "brain.head.profile") }  // a11y-ok: the tab bar reads the title
+                .tag(MenuTab.library)
+
+            NavigationStack { SettingsView(showTutorModel: $showTutorModel) }
+                .tabItem { Label("Settings", systemImage: tab == .settings ? "gearshape.2.fill" : "gearshape.2") }  // a11y-ok: the tab bar reads the title
+                .tag(MenuTab.settings)
+                .badge(settingsBadge)
         }
         .preferredColorScheme(colorScheme)
         // As iOS's shell: the tutor's brand theme, for the screens whose tint follows it (the shared

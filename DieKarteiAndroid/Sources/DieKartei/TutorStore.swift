@@ -292,7 +292,7 @@ extension TutorStore: TutorGenerating {
 }
 
 struct TutorUnavailable: LocalizedError {
-    var errorDescription: String? { "No tutor model is loaded. Pick one in Settings ▸ Tutor Model." }
+    var errorDescription: String? { "No tutor model is loaded. Pick one in Settings ▸ Model & Downloads." }
 }
 
 #if !canImport(CLlama)

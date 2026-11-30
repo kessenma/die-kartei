@@ -1,6 +1,7 @@
 # iOS view files the Android app compiles too: paths under german-ai-flashcards/, one per line.
 # Each is a symlink in DieKarteiAndroid/Sources/DieKartei/SharedViews/. After editing, run
 # scripts/shared_views_sync.py (check_android runs it with --check). Try new ones with --prune.
+App/DownloadBadge.swift
 Features/Cards/FlashcardPreviewOptionsView.swift
 Features/Cards/ValidationBadgeView.swift
 Features/Cards/ValidationInfoSheet.swift
@@ -24,6 +25,9 @@ Features/Paper/ExtractedTextReviewView.swift
 Features/PastTense/SeinHabenGuideView.swift
 Features/Progress/PlacementReviewFilterBar.swift
 Features/Schreiben/SchreibenTile.swift
+Features/Settings/FeedbackSection.swift
+Features/Settings/SettingsPaneLabel.swift
+Features/Settings/WhatsNewView.swift
 Features/Shared/DecorativeLabel.swift
 Features/Shared/FilterPill.swift
 Features/Shared/GestureHelpSheet.swift
@@ -31,6 +35,7 @@ Features/Shared/LevelChoiceList.swift
 Features/Shared/ModelNudgeBanner.swift
 Features/Shared/Pencil/PencilHelpSheet.swift
 Features/Shared/Pencil/Surface/PencilFit.swift
+Features/Shared/SettingsHeader.swift
 Features/Shared/ThemeEnvironment.swift
 Features/Shared/WordClassBadge.swift
 Features/Spiele/Hangman/HangmanKeyboardView.swift
