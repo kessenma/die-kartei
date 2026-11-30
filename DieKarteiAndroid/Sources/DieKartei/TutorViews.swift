@@ -24,9 +24,15 @@ struct TutorModelView: View {
                     Task { _ = await store.ensureLoaded() }
                 }
                 .disabled(store.available == nil || store.state == .loading)
-                Text(stateText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if store.state == .loading {
+                    // iOS's loading panel (shared, over `TutorStatus`): the tutor's ring, what's
+                    // happening, elapsed time, Cancel.
+                    ModelLoadingPanel(mlxService: store, showsHeader: true, headerModel: store.selected)
+                } else {
+                    Text(stateText)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 if store.threads > 0 {
                     Text("\(store.threads) threads, on the fast cores")
                         .font(.footnote)
@@ -370,7 +376,8 @@ struct GespraechChat: View {
                         .foregroundStyle(.secondary)
                 }
                 if session.phase == .loadingModel {
-                    Text("Loading the tutor…").foregroundStyle(.secondary)
+                    // iOS's banner (shared, over `TutorStatus`).
+                    ModelLoadingBanner(service: TutorStore.shared, model: session.config.model)
                 }
                 if session.showModelLoadPrompt {
                     Section {

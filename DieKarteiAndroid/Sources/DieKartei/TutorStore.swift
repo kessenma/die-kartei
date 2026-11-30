@@ -43,6 +43,12 @@ final class TutorStore {
 
     private var engine: TutorEngine?
     private var loadedID: String?
+    /// When the current load into memory began (`TutorStatus.loadStartTime`).
+    private(set) var memoryLoadStart: Date?
+    /// Bumped by `cancelLoad()`: a load that finishes under an older number is thrown away.
+    private var loadGeneration = 0
+    /// When each running download began.
+    private var downloadStarts: [MLXModel: Date] = [:]
 
     /// `files/models` in the app's private storage. During development, put GGUFs there with
     /// `adb push` + `run-as` (see DieKarteiAndroid/README.md); later the app downloads them.
@@ -80,6 +86,7 @@ final class TutorStore {
         guard let release = model.gguf, downloadTasks[model] == nil else { return }
         let saved = partialBytes(model)
         downloads[model] = .running(saved)
+        downloadStarts[model] = Date()
         let hold = "model-\(model.rawValue)"
         downloadTasks[model] = Task {
             await askForNotificationsOnce()
@@ -102,6 +109,7 @@ final class TutorStore {
             }
             work.endTransfer(hold)
             downloadTasks[model] = nil
+            downloadStarts[model] = nil
             filesVersion += 1
         }
     }
@@ -162,11 +170,17 @@ final class TutorStore {
         if engine != nil, loadedID == model.rawValue { return true }
         unload()
         state = .loading
+        memoryLoadStart = Date()
+        loadGeneration += 1
+        let generation = loadGeneration
+        defer { if generation == loadGeneration { memoryLoadStart = nil } }
         let path = Self.url(for: release).path
         do {
             let loaded = try await Task.detached(priority: .userInitiated) {
                 try TutorEngine.load(path: path)
             }.value
+            // Cancelled while loading (`cancelLoad`): drop it.
+            guard generation == loadGeneration else { return false }
             engine = loaded
             loadedID = model.rawValue
             threads = loaded.threads
@@ -174,7 +188,7 @@ final class TutorStore {
             state = .ready
             return true
         } catch {
-            state = .failed(error.localizedDescription)
+            if generation == loadGeneration { state = .failed(error.localizedDescription) }
             return false
         }
         #else
@@ -299,5 +313,69 @@ extension TutorEngine.Stats {
         let read = String(format: "%.1f", prefillSeconds)
         let speed = String(format: "%.1f", tokensPerSecond)
         return "\(promptTokens) prompt tokens\(reused) in \(read) s · \(generatedTokens) tokens at \(speed)/s"
+    }
+}
+
+/// What screens show about the runtime, as iOS's `MLXGenerationService` reports it, so the shared
+/// views (`ModelLoadingPanel`) run here too. iOS downloads as part of a load; here the chosen
+/// model's download and its load into memory are two steps, reported in turn.
+extension TutorStore: TutorStatus {
+    var loadedModel: MLXModel? { readyModel }
+
+    /// The chosen model's download, while it runs or waits for the connection.
+    private var selectedDownload: (model: MLXModel, download: Download)? {
+        guard let model = selected, let download = downloads[model] else { return nil }
+        if case .failed = download { return nil }
+        return (model, download)
+    }
+
+    var isLoading: Bool { state == .loading || selectedDownload != nil }
+
+    var downloadProgress: Double? {
+        guard let current = selectedDownload, let total = current.model.gguf?.bytes, total > 0,
+              case .running(let bytes) = current.download else { return nil }
+        return Double(bytes) / Double(total)
+    }
+
+    var downloadInfo: String? {
+        if state == .loading, let model = selected { return "Loading \(model.displayName) into memory…" }
+        guard let current = selectedDownload else { return nil }
+        if case .waiting(_, let retryIn) = current.download { return "No connection. Trying again in \(retryIn) s" }
+        return "Downloading \(current.model.displayName)…"
+    }
+
+    var downloadBytesInfo: String? {
+        guard let current = selectedDownload, let total = current.model.gguf?.bytes else { return nil }
+        let done: Int64
+        switch current.download {
+        case .running(let bytes): done = bytes
+        case .waiting(let saved, _): done = saved
+        case .failed: return nil
+        }
+        return String(format: "%.1f GB / %.1f GB", Double(done) / 1e9, Double(total) / 1e9)
+    }
+
+    var loadStartTime: Date? {
+        if state == .loading { return memoryLoadStart }
+        guard let model = selectedDownload?.model else { return nil }
+        return downloadStarts[model]
+    }
+
+    var loadError: String? {
+        if let failure = loadFailure { return failure }
+        if let model = selected, case .failed(let message) = downloads[model] { return message }
+        return nil
+    }
+
+    /// Stops the load into memory (its result is dropped when it lands) or the chosen model's
+    /// download (what's on the phone stays for "Resume").
+    func cancelLoad() {
+        if state == .loading {
+            loadGeneration += 1
+            memoryLoadStart = nil
+            state = .idle
+        } else if let model = selectedDownload?.model {
+            cancelDownload(model)
+        }
     }
 }

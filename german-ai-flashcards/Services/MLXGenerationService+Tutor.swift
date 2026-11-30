@@ -29,3 +29,7 @@ extension MLXGenerationService: TutorGenerating {
         return mlxError.errorDescription ?? "Something went wrong."
     }
 }
+
+// What screens read about the runtime (shared views take `any TutorStatus`). MLXGenerationService
+// already has every member under these names.
+extension MLXGenerationService: TutorStatus {}

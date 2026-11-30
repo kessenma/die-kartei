@@ -100,3 +100,14 @@ installs the current build.
   *Expect:* the browser opens Goethe's A1 word list PDF. (The sheet itself was checked on the
   Pixel in dark mode; the links weren't tapped.)
 
+## The tutor's status (2.3)
+
+- [ ] **Cancel a load.** On the Pixel after a restart (so the model isn't cached): Settings ▸
+  Tutor Model ▸ Load the model, then Cancel at once. *Expect:* "Not loaded." stays, also after a
+  few seconds (the finished load is dropped); Load the model works again. (On the emulator the
+  load takes under a second, too quick to cancel.)
+- [ ] **The chat's loading banner.** After a restart, start a Gespräch. *Expect:* while the tutor
+  loads, a spinner and "Loading Gemma … into memory…" sit in the chat, then the first reply.
+- [ ] **iOS loading UI unchanged.** On the iPhone, load a tutor (Settings ▸ Model, and the
+  chat): the panel, ring and banner look and behave as before.
+

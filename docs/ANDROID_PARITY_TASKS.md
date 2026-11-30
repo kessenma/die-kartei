@@ -259,6 +259,14 @@ Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't wo
 - iOS adapts its managers to it, and Android's `TutorStore` adopts it.
 - **Done when:** a shared view that shows tutor state (e.g. `DocumentTutorPicker` or
   `ModelLoadingIndicator`) runs on both apps.
+- **Notes (done):** `TutorStatus` (core) covers the runtime: loaded model, loading, download
+  progress / info / bytes, start time, error, cancel, and `isTutorAvailable`.
+  `MLXGenerationService` already had every member; `TutorStore` maps its download and load onto
+  it. `ModelLoadingPanel`, `ModelLoadingIndicator` and the chat's `ModelLoadingBanner` (moved out
+  of ConversationView.swift) run on both apps: Settings ▸ Tutor Model while loading, and the chat.
+  The *selected* model isn't in it: iOS keeps four choices on `MLXModelManager` with its other
+  settings, so it moves with those (the settings object is the next blocker, 45 uses of
+  `germanLevel` alone).
 
 ### 2.4 `SpeechPlayer` in the core
 - Put iOS's `SpeechService` behind a shared `SpeechPlayer` protocol, with no change for iOS users.

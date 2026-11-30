@@ -116,6 +116,7 @@ Services/Tutor/ConversationHost.swift
 Services/Tutor/ConversationSession.swift
 Services/Tutor/DueWordReview.swift
 Services/Tutor/TutorGenerating.swift
+Services/Tutor/TutorStatus.swift
 Services/WordArt/PaintByNumber/GermanColorName.swift
 Services/Worksheet/WorksheetReviewPlan.swift
 Services/WortschatzRecords.swift

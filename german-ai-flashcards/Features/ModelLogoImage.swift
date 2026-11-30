@@ -8,6 +8,6 @@ extension MLXModel {
     /// `Image(model.logoName)…` call site can swap to `model.logoImage…` and keep its modifiers
     /// (`.resizable()`, `.frame(...)`, `.clipShape(...)`, etc.).
     var logoImage: Image {
-        usesSFSymbolLogo ? Image(systemName: sfSymbolLogo) : Image(logoName)
+        usesSFSymbolLogo ? Image(systemName: sfSymbolLogo) : Image(logoName)  // a11y-ok: callers hide or label the logo
     }
 }

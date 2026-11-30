@@ -320,6 +320,20 @@ private view *types* can't be bridged either (`private struct … : View/ViewMod
 `strokeBorder(color.opacity(x))` is ambiguous in SkipFuseUI (a `Color` overload in the shim);
 `Color(.secondarySystemBackground)` → `ThemeSystemColor.secondaryBackground`.
 
+**The tutor's status (task 2.3).** Views that showed the runtime took `MLXGenerationService`;
+they now take `any TutorStatus` (DieKarteiCore), which `MLXGenerationService` and Android's
+`TutorStore` both are. Shared so far: `ModelLoadingPanel`, `ModelLoadingIndicator`,
+`ModelLogoImage` and the chat's `ModelLoadingBanner`. Android maps its two steps (the chosen
+model's download, then the load into memory) onto iOS's one, and `cancelLoad()` drops a load in
+flight. The shim gained `TimelineView(.periodic)` (redraws on a timer) and no-op
+`monospacedDigit()` / `controlSize` (unavailable in SkipFuseUI; Android-only, since the Skip
+project's iOS build has SwiftUI's own). The learner's tutor *choice* stays outside: iOS keeps four
+on `MLXModelManager`, which is mostly settings (level, story options, chat options) and is the
+next big blocker; it wants its own split onto SharedDefaults-backed settings.
+Counts after 2.3: 11 iOS view files compiled into Android; 151 others without SwiftData or
+Apple-only imports, 11 at score 0 and 17 at score 1. Checked on the Pixel (`px-tutor-loading`:
+the panel while Gemma loads) and the emulator (`emu-tutor-loading`).
+
 Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
 (simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode
 (`px-wortschatz-info`); the rules sheet's gender colours in dark mode (`emu-rules-dark`).
