@@ -54,6 +54,11 @@ struct SettingsView: View {
                     Spacer()
                     Text(Self.version).foregroundStyle(.secondary)
                 }
+                #if DEBUG
+                NavigationLink { BackgroundCheckView() } label: {
+                    Text("Background check")
+                }
+                #endif
             }
             Section {
                 Text("Not on Android yet: iCloud Sync, Reminders and themes.")
