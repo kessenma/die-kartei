@@ -29,6 +29,27 @@ nonisolated struct GrammarSkill: Codable, Equatable {
     static let shakyThreshold = 0.2
 }
 
+/// How Coach's Notes rates a grammar structure, on both apps: its status word, from the same
+/// struggle bands (below 0.15 solid, below 0.4 getting there, else needs work).
+nonisolated enum GrammarStanding: String {
+    case solid = "Solid"
+    case gettingThere = "Getting there"
+    case needsWork = "Needs work"
+
+    init(struggle: Double) {
+        switch struggle {
+        case ..<0.15: self = .solid
+        case ..<0.4: self = .gettingThere
+        default: self = .needsWork
+        }
+    }
+
+    var label: String { rawValue }
+
+    /// The bar's fill: how sure the coach is that it sits (1 − struggle, kept within 0…1).
+    static func confidence(struggle: Double) -> Double { max(0, min(1, 1 - struggle)) }
+}
+
 /// A word the learner has been exposed to and is working to retain.
 nonisolated struct VocabTouch: Codable, Identifiable, Hashable {
     var german: String

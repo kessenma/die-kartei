@@ -32,18 +32,18 @@ struct UserDecksSection: View {
                     }
                     .buttonStyle(.borderless)
                     if !library.results(of: deck).isEmpty {
-                        Button { statsFor = deck } label: { Image(systemName: "info.circle") }
+                        Button { statsFor = deck } label: { Image(systemName: "info.circle").spokenAs("Results") }
                             .buttonStyle(.borderless)
                     }
                 }
                 .swipeActions(edge: .trailing) {
                     Button(role: .destructive) { library.delete(deck) } label: {
-                        Label("Delete", systemImage: "trash")
+                        Label("Delete", decorativeSystemImage: "trash")
                     }
                 }
                 .swipeActions(edge: .leading) {
                     Button { library.share(deck) } label: {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label("Share", decorativeSystemImage: "square.and.arrow.up")
                     }
                     .tint(.blue)
                 }
@@ -51,7 +51,7 @@ struct UserDecksSection: View {
             Button {
                 if !DeckFiles.shared.pick() { library.problem = "Files can't be opened here." }
             } label: {
-                Label("Import deck", systemImage: "tray.and.arrow.down")
+                Label("Import deck", decorativeSystemImage: "tray.and.arrow.down")
             }
         } header: {
             Text("My decks")
@@ -84,7 +84,7 @@ struct DeckImportSheet: View {
                 LabeledContent("Cards", value: "\(deck.cards.count)")
                 if request.envelope.includesProgress {
                     LabeledContent("Progress") {
-                        Label("Included", systemImage: "checkmark.circle.fill").foregroundStyle(Color.green)
+                        Label("Included", decorativeSystemImage: "checkmark.circle.fill").foregroundStyle(Color.green)
                     }
                 }
                 LabeledContent("Shared", value: request.envelope.exportedAt.formatted(date: .abbreviated, time: .omitted))
@@ -93,7 +93,7 @@ struct DeckImportSheet: View {
             }
             if !request.envelope.includesImages && !deck.cards.isEmpty {
                 Section {
-                    Label("Card pictures stay on the device that drew them.", systemImage: "photo")
+                    Label("Card pictures stay on the device that drew them.", decorativeSystemImage: "photo")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -101,10 +101,10 @@ struct DeckImportSheet: View {
             if request.existing != nil {
                 Section {
                     Button { take(.replace) } label: {
-                        Label("Replace my copy", systemImage: "arrow.triangle.2.circlepath")
+                        Label("Replace my copy", decorativeSystemImage: "arrow.triangle.2.circlepath")
                     }
                     Button { take(.keepBoth) } label: {
-                        Label("Keep both", systemImage: "rectangle.stack.badge.plus")
+                        Label("Keep both", decorativeSystemImage: "rectangle.stack.badge.plus")
                     }
                 } header: {
                     Text("You already have this deck")
@@ -114,7 +114,7 @@ struct DeckImportSheet: View {
             } else {
                 Section {
                     Button { take(.keepBoth) } label: {
-                        Label("Add to my decks", systemImage: "tray.and.arrow.down")
+                        Label("Add to my decks", decorativeSystemImage: "tray.and.arrow.down")
                     }
                 }
             }
@@ -183,10 +183,10 @@ struct DeckSessionView: View {
                 } else {
                     HStack(spacing: 40) {
                         Button { answer(index, knewIt: false) } label: {
-                            Image(systemName: "xmark.circle").font(.largeTitle).foregroundStyle(Color.red)
+                            Image(systemName: "xmark.circle").font(.largeTitle).foregroundStyle(Color.red).spokenAs("Didn't know")
                         }
                         Button { answer(index, knewIt: true) } label: {
-                            Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Color.green)
+                            Image(systemName: "checkmark.circle").font(.largeTitle).foregroundStyle(Color.green).spokenAs("Knew it")
                         }
                     }
                     .buttonStyle(.borderless)
@@ -365,7 +365,7 @@ struct StudyCardFace: View {
             Button {
                 GermanVoice.shared.speak(spoken, slow: false)
             } label: {
-                Image(systemName: "speaker.wave.2.fill")
+                Image(systemName: "speaker.wave.2.fill").spokenAs("Anhören")
             }
             .buttonStyle(.bordered)
             if flipped {
@@ -409,7 +409,7 @@ struct PhraseDeckSheet: View {
         Form {
             if let summary {
                 Section {
-                    Label(summary, systemImage: "checkmark.circle.fill").foregroundStyle(Color.green)
+                    Label(summary, decorativeSystemImage: "checkmark.circle.fill").foregroundStyle(Color.green)
                     Button("Done") { dismiss() }
                 }
             } else {
@@ -456,7 +456,7 @@ struct PhraseDeckSheet: View {
                 }
                 Section {
                     Button { save() } label: {
-                        Label(deckID == nil ? "Create deck" : "Add to deck", systemImage: "rectangle.stack.badge.plus")
+                        Label(deckID == nil ? "Create deck" : "Add to deck", decorativeSystemImage: "rectangle.stack.badge.plus")
                     }
                     .disabled(selected.isEmpty || (deckID == nil && newDeckName.trimmingCharacters(in: .whitespaces).isEmpty))
                 }

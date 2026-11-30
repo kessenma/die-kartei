@@ -5,9 +5,14 @@ On Android a bare symbol has no spoken name, or TalkBack reads the asset key ("s
 fill"). An `Image(systemName:)` in DieKarteiAndroid/Sources/DieKartei passes when it is
 
   - decorative:           `.accessibilityHidden(true)` in its modifier chain, or
-  - labelled itself:      `.accessibilityLabel(...)` in its modifier chain, or
+  - spoken:               `.spokenAs("…")` in its modifier chain (Palette.swift: hides the symbol
+                          and labels a container; a plain `.accessibilityLabel` on a symbol or its
+                          Button leaves the asset name readable next to the label), or
   - inside a labelled control: the nearest enclosing Button / NavigationLink / Toggle / Menu / Link
-    label has a `Text(` or `Label(` in it, or the control carries `.accessibilityLabel(...)`.
+    label has a `Text(` or `Label(` in it.
+
+A `Label(_, systemImage:)` is reported too: use `Label(_, decorativeSystemImage:)` (Palette.swift),
+or TalkBack reads the symbol's asset name before the title.
 
     python3 scripts/android_a11y_lint.py            # report, exit 0 (warning mode)
     python3 scripts/android_a11y_lint.py --strict   # report, exit 1 on any finding
@@ -24,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "DieKarteiAndroid" / "Sources" / "DieKartei"
 CONTROLS = {"Button", "NavigationLink", "Toggle", "Menu", "Link", "ShareLink"}
-OK_IN_CHAIN = (".accessibilityHidden(true)", ".accessibilityLabel(")
+OK_IN_CHAIN = (".accessibilityHidden(true)", ".spokenAs(")
 
 
 def blank(src: str) -> str:
@@ -211,13 +216,29 @@ def lint_file(path: Path):
             label_body = s[brace:match(s, brace)]
             end = control_end(s, start)
             after = s[end:chain_end(s, end)]
-            if re.search(r"\b(Text|Label)\s*\(", label_body) or ".accessibilityLabel(" in after:
+            # A control's own .accessibilityLabel doesn't count: SkipUI keeps the symbol's asset
+            # name readable next to it.
+            _ = after
+            if re.search(r"\b(Text|Label)\s*\(", label_body):
                 verdict = None
             else:
-                verdict = f"inside a {kind} with no Text and no .accessibilityLabel"
+                verdict = f"inside a {kind} with no Text: give the icon .spokenAs(\"…\")"
             break
         if verdict:
             yield line, name, verdict
+
+
+def labels_with_symbols(path: Path):
+    """`Label(…, systemImage:)` calls (TalkBack reads the symbol name before the title)."""
+    raw = path.read_text()
+    s = blank(raw)
+    lines = raw.splitlines()
+    for m in re.finditer(r"(?<![\w.])Label\s*\(", s):
+        end = match(s, s.index("(", m.start()))
+        if re.search(r"\bsystemImage\s*:", s[m.start():end]):
+            line = s.count("\n", 0, m.start()) + 1
+            if "a11y-ok" not in lines[line - 1]:
+                yield line
 
 
 def main() -> int:
@@ -226,11 +247,13 @@ def main() -> int:
     for path in sorted(SRC.rglob("*.swift")):
         for line, name, why in lint_file(path):
             findings.append(f"{path.relative_to(ROOT)}:{line}: Image(systemName: {name}): {why}")
+        for line in labels_with_symbols(path):
+            findings.append(f"{path.relative_to(ROOT)}:{line}: Label(_, systemImage:): use decorativeSystemImage:")
     for f in findings:
         print(("error: " if strict else "warning: ") + f)
     if findings:
         print(f"{len(findings)} icon(s) without words for TalkBack: add .accessibilityHidden(true) "
-              f"if decorative, else .accessibilityLabel(\"…\") on the icon or its control")
+              f"if decorative, else .spokenAs(\"…\") on the icon (Palette.swift)")
     else:
         print("ok: every Android icon is hidden or labelled")
     return 1 if (strict and findings) else 0

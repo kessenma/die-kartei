@@ -205,6 +205,11 @@ the features call. Which iOS key maps to what: `caps`.
 - **Done when:** the lint from 0.2 is an error and passes. With TalkBack on the Pixel, Home,
   Karten, Spiele and Gespräch read words, never symbol names.
 - Detail: audit v2 "Fix first" item 5, `shell` cheap fix 1, `tutor` cheap fix 2.
+- **Notes (done):** SkipUI reads a symbol's asset name, and an `.accessibilityLabel` on the icon
+  or its Button only adds a node next to it. So icon-only controls use `.spokenAs("…")` and
+  labelled ones `Label(_, decorativeSystemImage:)` (both in Palette.swift); the lint enforces
+  both and is now an error in check_android. `tools/device/a11y_dump.py` lists what a screen
+  exposes and flags symbol names: Home, Karten, Spiele, Gespräch, Library, Coach read 0.
 
 ### 1.6 Small mismatches
 - **Coach's Notes:** use iOS's thresholds and labels (0.15 / 0.4; "Solid / Getting there / Needs
@@ -213,6 +218,10 @@ the features call. Which iOS key maps to what: `caps`.
 - **Library:** stop showing "gelernt" per Goethe level. The levels share words, so the counts
   mislead. Move them to Vocabulary, as iOS does.
 - Detail: `tutor` "Coach's Notes", "Galgenmännchen"; `shell` "Library".
+- **Notes (done):** the bands live in the core as `GrammarStanding` (iOS's row uses it too), and
+  Android's row is laid out like iOS's (names, status, bar, sample; not the mini-lesson). The
+  keyboard follows iOS: accent for a hit, faded for a miss. Library lists decks, chats and
+  phrases; the per-level counts stay in Karteikarten and Settings ▸ Wortschatz.
 
 ## Phase 2: one set of screens
 

@@ -46,3 +46,30 @@ struct GenderedWord: View {
         }
     }
 }
+
+// MARK: - Icons TalkBack skips
+
+/// A label whose icon TalkBack skips. SkipUI gives a symbol image its asset name as the spoken
+/// description, so a plain `Label("Delete", decorativeSystemImage: "trash")` reads "trash Delete"; with this,
+/// the title alone is read. Use it for every Label with a symbol (`android_a11y_lint.py` checks).
+extension Label where Title == Text, Icon == AnyView {
+    init(_ titleKey: LocalizedStringKey, decorativeSystemImage name: String) {
+        self.init(title: { Text(titleKey) }, icon: { AnyView(Image(systemName: name).accessibilityHidden(true)) })
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, decorativeSystemImage name: String) {
+        self.init(title: { Text(title) }, icon: { AnyView(Image(systemName: name).accessibilityHidden(true)) })
+    }
+}
+
+extension View {
+    /// An icon-only control's icon, read by TalkBack as `label`. SkipUI draws a symbol as a child
+    /// node described by its asset name, and `.accessibilityLabel` on the image or its Button only
+    /// adds a node next to it ("Anhören", then "speaker.wave.2.fill"). So the symbol is hidden and
+    /// a container carries the words.
+    func spokenAs(_ label: String) -> some View {
+        ZStack { self.accessibilityHidden(true) }
+            .accessibilityLabel(Text(label))
+    }
+}

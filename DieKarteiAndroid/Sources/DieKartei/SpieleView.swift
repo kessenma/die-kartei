@@ -122,17 +122,25 @@ struct HangmanView: View {
             ForEach(GameLetters.hangmanKeys.map { String($0) }, id: \.self) { key in
                 let letter = Character(key)
                 let tried = state.guessed.contains(letter)
+                // iOS's three states (HangmanKeyboardView), never green or red: a hit fills with
+                // the accent, an untried key is plain, a miss fades.
+                let hit = tried && state.letters.contains { GameLetters.equal($0, letter) }
                 Button {
                     let result = self.state?.guess(letter)
                     if case .some(.hit) = result, self.state?.isWon == true { won += 1 }
                 } label: {
                     Text(key)
                         .font(.headline)
+                        .foregroundStyle(hit ? Color.white : (tried ? Color.secondary.opacity(0.5) : Color.primary))
                         .frame(maxWidth: .infinity, minHeight: 40)
+                        .background(RoundedRectangle(cornerRadius: 6)
+                            .fill(hit ? Color.accentColor : Color.secondary.opacity(tried ? 0.06 : 0.14)))
                 }
-                .buttonStyle(.bordered)
-                .tint(tried ? (state.word.letters.contains(letter) ? Color.green : Color.gray) : Color.accentColor)
+                .buttonStyle(.plain)
                 .disabled(tried)
+                // The key's letter as TalkBack's words: inside the grid the Text alone left the
+                // key unlabelled ("not accessibility friendly" in the UI dump).
+                .accessibilityLabel(Text(key))
             }
         }
     }

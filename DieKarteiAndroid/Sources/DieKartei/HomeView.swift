@@ -26,8 +26,9 @@ struct HomeView: View {
                     Text("Today")
                     Spacer()
                     if log.streak > 0 {
-                        Label("\(log.streak)", systemImage: "flame.fill")
+                        Label("\(log.streak)", decorativeSystemImage: "flame.fill")
                             .foregroundStyle(Color.orange)
+                            .accessibilityLabel(log.streak == 1 ? "1 Tag in Folge" : "\(log.streak) Tage in Folge")
                     }
                 }
             }
@@ -88,6 +89,7 @@ struct ActivityRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
+                .accessibilityHidden(true)
                 .foregroundStyle(Color.white)
                 .frame(width: 40, height: 40)
                 .background(RoundedRectangle(cornerRadius: 10).fill(tint))

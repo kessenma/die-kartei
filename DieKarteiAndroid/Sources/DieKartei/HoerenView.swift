@@ -58,7 +58,7 @@ struct ZahlenDiktatView: View {
                     Button { GermanVoice.shared.speak(item.spoken, slow: false) } label: {
                         // SkipUI tints symbols with foregroundStyle (else Color.primary), not with
                         // the prominent button's content colour, so set it as iOS draws it.
-                        Label("Anhören", systemImage: "play.fill")
+                        Label("Anhören", decorativeSystemImage: "play.fill")
                             .foregroundStyle(Color.white)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }

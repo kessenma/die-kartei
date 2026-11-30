@@ -393,27 +393,23 @@ private struct GrammarConfidenceRow: View {
 
     @State private var showLesson = false
 
-    private var confidence: Double { max(0, min(1, 1 - skill.struggle)) }
+    private var confidence: Double { GrammarStanding.confidence(struggle: skill.struggle) }
 
     /// Shaky structures get a just-in-time mini-lesson: a 30-second explanation plus, when one
     /// exists, a one-tap exercise — turning a diagnostic bar into something actionable (FUTURE #4).
     private var isShaky: Bool { skill.struggle >= GrammarSkill.shakyThreshold }
 
+    private var standing: GrammarStanding { GrammarStanding(struggle: skill.struggle) }
+
     private var color: Color {
-        switch skill.struggle {
-        case ..<0.15: .green
-        case ..<0.4:  .yellow
-        default:      .orange
+        switch standing {
+        case .solid: .green
+        case .gettingThere: .yellow
+        case .needsWork: .orange
         }
     }
 
-    private var status: String {
-        switch skill.struggle {
-        case ..<0.15: "Solid"
-        case ..<0.4:  "Getting there"
-        default:      "Needs work"
-        }
-    }
+    private var status: String { standing.label }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {

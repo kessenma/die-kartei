@@ -64,6 +64,7 @@ struct TutorModelView: View {
                 Spacer()
                 if onPhone && store.selectedID == model.rawValue {
                     Image(systemName: "checkmark")
+                        .spokenAs("In use")
                 }
             }
             if case .running(let bytes) = store.downloads[model], let total = model.gguf?.bytes {
@@ -441,7 +442,7 @@ struct GespraechChat: View {
                     .disabled(session.isBusy || session.hintLoading || ear.isRecording)
                 Spacer()
                 Button { session.toggleRecording() } label: {
-                    Image(systemName: ear.isRecording ? "stop.fill" : "mic.fill")
+                    Image(systemName: ear.isRecording ? "stop.fill" : "mic.fill").spokenAs(ear.isRecording ? "Stop recording" : "Speak")
                         .font(.title)
                         .padding(14)
                         .background(Circle().fill(ear.isRecording ? Color.red.opacity(0.2) : Color.blue.opacity(0.15)))
@@ -450,7 +451,7 @@ struct GespraechChat: View {
                 .disabled(!ear.isRecording && session.phase != .idle)
                 Spacer()
                 Button { session.setInputMode(.type) } label: {
-                    Image(systemName: "keyboard")
+                    Image(systemName: "keyboard").spokenAs("Type instead")
                 }
                 .buttonStyle(.borderless)
                 .disabled(ear.isRecording)
@@ -469,7 +470,7 @@ struct GespraechChat: View {
             }
             .disabled(!session.canSubmitTyped || draft.trimmingCharacters(in: .whitespaces).isEmpty)
             Button { session.setInputMode(.speak) } label: {
-                Image(systemName: "mic.fill")
+                Image(systemName: "mic.fill").spokenAs("Speak instead")
             }
             .buttonStyle(.borderless)
         }

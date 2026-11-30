@@ -91,7 +91,7 @@ struct ConversationSettingsView: View {
             Section {
                 Toggle("Personalized coaching", isOn: $personalizedCoaching)
                 NavigationLink { CoachNotesView() } label: {
-                    Label("Coach's Notes", systemImage: "brain.head.profile")
+                    Label("Coach's Notes", decorativeSystemImage: "brain.head.profile")
                 }
             } header: {
                 Text("Coaching")

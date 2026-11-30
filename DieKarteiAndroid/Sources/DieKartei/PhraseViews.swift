@@ -80,7 +80,7 @@ struct PhraseLibraryView: View {
                     }
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { book.delete(phrase.id) } label: {
-                            Label("Delete", systemImage: "trash")
+                            Label("Delete", decorativeSystemImage: "trash")
                         }
                     }
                 }
@@ -94,11 +94,11 @@ struct PhraseLibraryView: View {
         .toolbar {
             if !book.phrases.isEmpty {
                 Button { addingToDeck = true } label: {
-                    Image(systemName: "rectangle.stack.badge.plus")
+                    Image(systemName: "rectangle.stack.badge.plus").spokenAs("Make flashcards")
                 }
             }
             NavigationLink { PhraseEditorView(phrase: nil) } label: {
-                Image(systemName: "plus")
+                Image(systemName: "plus").spokenAs("New phrase")
             }
         }
         .sheet(isPresented: $addingToDeck) {
@@ -169,7 +169,7 @@ struct PhraseEditorView: View {
                 if aiCouldNotCategorize && scenarios.isEmpty {
                     Section {
                         Label("The AI wasn't sure where you'd hear this phrase. Pick a category below so it can be saved.",
-                              systemImage: "exclamationmark.triangle.fill")
+                              decorativeSystemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Color.orange)
                     }
                 }

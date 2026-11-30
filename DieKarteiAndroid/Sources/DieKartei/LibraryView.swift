@@ -1,10 +1,11 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// The Library tab: what the learner has, to browse. On iOS that's their decks, chats, reading
-/// and phrases; Android has the three Goethe decks so far, each with its progress.
+/// The Library tab: what the learner has, to browse: their decks, chats and phrases (iOS also has
+/// reading). As on iOS, the Goethe word lists aren't here: they're study plumbing, and their
+/// per-level "gelernt" counts misled (the levels share words, so one card counted on all three).
+/// They live under Home ▸ Vocabulary (Karteikarten, Wortschatz).
 struct LibraryView: View {
-    @State var store = StudyStore.shared
     @State var history = ChatHistory.shared
     @State var report: ChatConversationRecord?
     @State var filter = ConversationListFilter()
@@ -13,15 +14,6 @@ struct LibraryView: View {
 
     var body: some View {
         List {
-            Section {
-                ForEach(GoetheLevel.allCases) { level in
-                    NavigationLink { WortschatzView(fixedLevel: level) } label: {
-                        deckRow(level)
-                    }
-                }
-            } header: {
-                Text("Decks")
-            }
             UserDecksSection()
             // As iOS: one conversation can't be filtered into anything but itself.
             if history.chats.count > 1 {
@@ -42,11 +34,11 @@ struct LibraryView: View {
                     // As iOS's chats list: swipe for Delete, and Report once the chat has one.
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { history.delete(chat.id) } label: {
-                            Label("Delete", systemImage: "trash")
+                            Label("Delete", decorativeSystemImage: "trash")
                         }
                         if chat.summary != nil {
                             Button { report = chat } label: {
-                                Label("Report", systemImage: "doc.text.magnifyingglass")
+                                Label("Report", decorativeSystemImage: "doc.text.magnifyingglass")
                             }
                             .tint(.indigo)
                         }
@@ -111,18 +103,6 @@ struct LibraryView: View {
                 }
             }
         }
-    }
-
-    func deckRow(_ level: GoetheLevel) -> some View {
-        let stats = store.stats(for: level)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text("Goethe \(level.rawValue) · \(level.examName)")
-                .font(.headline)
-            Text("\(stats.seen) von \(stats.total) gelernt · \(stats.due) fällig")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 4)
     }
 }
 

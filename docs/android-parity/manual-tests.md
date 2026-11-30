@@ -65,3 +65,16 @@ installs the current build.
 - [ ] **The notifications look right.** During a run, pull down the shade. *Expect:* "Background
   check" under Silent, with a progress bar for Transfer and "Round n of 36" for Tutor service;
   tapping it opens the app; it disappears when the run ends.
+
+## Accessibility and small mismatches (1.5, 1.6)
+
+- [ ] **TalkBack reads words.** On the Pixel, Settings ▸ Accessibility ▸ TalkBack on. Swipe through
+  Home, Karteikarten (flip a card: the two round buttons), Spiele ▸ Galgenmännchen, and a
+  Gespräch (mic, keyboard). *Expect:* every control says a word ("Anhören", "Knew it", "Speak",
+  "B"), never a symbol name like "speaker.wave.2.fill". (Checked with a UI dump, not with
+  TalkBack itself.)
+- [ ] **Coach's Notes grammar rows.** After a few coached conversations with grammar slips,
+  Settings ▸ Conversation ▸ Coach's Notes. *Expect:* each structure shows its German and English
+  name, "Solid / Getting there / Needs work" in green / yellow / orange, a bar, and the latest
+  sample, as on iOS. (No test phone had grammar data yet.)
+
