@@ -68,68 +68,78 @@ struct GrammarLaunchRow: View {
 
 // MARK: - Präpositionen
 
-/// The Präpositionen hub's Ort & Zeit track, as iOS's `PrepositionHubView`: the three Kasus drill
-/// rounds, the four Fill in the Blank sets and the rules sheet. iOS's progress, options, cards,
-/// matching and the Verb + Präposition track come with task 5.4.
+/// The Präpositionen hub, as iOS's `PrepositionHubView`: its own sections (PrepositionHubSections
+/// .swift, linked), fed from Android's stores (`PrepositionHistory`, `VerbReviewStore`). Left out
+/// on Android: the matching rounds (Card Matching isn't on Android yet), the Pictures option and
+/// the In Arbeit scene gallery (no 3D scenes).
 struct PraepositionenHubView: View {
     @State var launch: GrammarLaunch?
     @State var showRules = false
     @State var errorMessage: String?
-    @AppStorage("prepositions.showHints") var showHints = false
+    @State var history = PrepositionHistory.shared
+    /// The verb box's counts for the Wiederholen row, read on appear (and so again on the way back
+    /// from a review), as iOS reads them.
+    @State var reviewCounts = VerbPrepositionService.boxCounts([CardRecord]())
+
+    @AppStorage("prepositions.questionCount") var questionCount = 10
+    @AppStorage("prepositions.trickyFirst") var trickyFirst = true
     @AppStorage("prepositions.includeAdvanced") var includeAdvanced = false
-
-    /// The bundled fill-in-the-blank sets that belong to prepositions (iOS's `blankCategories`).
-    var blankCategories: [GrammarCategory] {
-        GrammarExerciseService.loadCategories().filter {
-            $0.grammaticalCase == GrammarFocus.praepositionen.rawValue
-                || $0.grammaticalCase == GrammarFocus.wechselpraepositionen.rawValue
-        }
-    }
-
-    func poolCount(_ groups: Set<PrepositionCase>) -> Int {
-        PrepositionService.prepositions(groups: groups, includeAdvanced: includeAdvanced).count
-    }
-
-    func subtitle(_ drill: PrepositionDrill) -> String {
-        switch drill {
-        case .all: "\(poolCount(drill.groups)) prepositions across all four groups"
-        case .akkusativOrDativ: "Just the fixed-case ones — the everyday confusion"
-        case .fixedOrTwoWay: "Spot the ten that switch between Akkusativ and Dativ"
-        }
-    }
+    @AppStorage("prepositions.showHints") var showHints = false
+    @AppStorage("prepositions.matchColorCoded") var matchColorCoded = true
+    /// Remembered, as on iOS.
+    @AppStorage("prepositions.track") var track: PrepositionTrack = .ort
 
     var body: some View {
+        let trackRounds = history.rounds(track)
         List {
-            Section {
-                drillRow(.all)
-                drillRow(.akkusativOrDativ)
-                drillRow(.fixedOrTwoWay)
-            } header: {
-                Text("Kasus Drill")
-            } footer: {
-                Text("A preposition, four cases, one tap. Miss one and it shows you the case with a worked example.")
+            PrepositionTrackSection(track: $track).themedListRow()
+            if !trackRounds.isEmpty {
+                PrepositionProgressSection(
+                    rounds: trackRounds.count,
+                    accuracy: PrepositionRoundRules.recentAccuracy(trackRounds),
+                    trickyCount: history.trickyCount(track),
+                    onDrillTricky: track == .ort ? {
+                        start(GrammarLaunch.trickyPrepositionRound(),
+                              orSay: "Not enough prepositions in this group for a round.")
+                    } : nil
+                )
+                .themedListRow()
             }
-            Section {
-                ForEach(blankCategories) { category in
-                    Button {
-                        launch = .multipleChoice(category, showHints: showHints)
-                    } label: {
-                        GrammarLaunchRow(title: category.title,
-                                         subtitle: "\(category.subtitle) · \(category.exercises.count) exercises")
-                    }
-                    .buttonStyle(.plain)
+            PrepositionOptionsSection(questionCount: $questionCount, trickyFirst: $trickyFirst,
+                                      includeAdvanced: $includeAdvanced, showHints: $showHints)
+                .themedListRow()
+            switch track {
+            case .ort:
+                PrepositionDrillSection(includeAdvanced: includeAdvanced) { drill in
+                    start(GrammarLaunch.prepositionRound(drill),
+                          orSay: "Not enough prepositions in this group for a round.")
                 }
-            } header: {
-                Text("Fill in the Blank")
-            } footer: {
-                Text("The sentence decides: Wohin or Wo, which preposition fits, and when to use the short forms.")
+                .themedListRow()
+                PrepositionBlankSection { category in
+                    launch = .multipleChoice(category, showHints: showHints)
+                }
+                .themedListRow()
+                PrepositionStudySection(includeAdvanced: includeAdvanced, matchColorCoded: $matchColorCoded)
+                    .themedListRow()
+            case .verb:
+                VerbPrepositionLearnSection(reviewCounts: reviewCounts, matchColorCoded: matchColorCoded)
+                    .themedListRow()
+                VerbPrepositionPracticeSection {
+                    start(GrammarLaunch.verbPrepositionRound(), orSay: "Not enough verb pairs for a round.")
+                } onFillIn: { category in
+                    launch = .multipleChoice(category, showHints: showHints)
+                }
+                .themedListRow()
             }
             if let errorMessage {
                 Section {
-                    Text(errorMessage).foregroundStyle(.secondary)
+                    Label(errorMessage, decorativeSystemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.red)
                 }
+                .themedListRow()
             }
         }
+        .themedListScreen()
         .navigationTitle("Präpositionen")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -140,16 +150,12 @@ struct PraepositionenHubView: View {
         }
         .sheet(isPresented: $showRules) { PrepositionRulesSheet() }
         .grammarLaunchCover($launch)
+        .onAppear { reviewCounts = VerbReviewStore.shared.counts() }
     }
 
-    func drillRow(_ drill: PrepositionDrill) -> some View {
-        Button {
-            launch = GrammarLaunch.prepositionRound(drill)
-            errorMessage = launch == nil ? "Not enough prepositions in this group for a round." : nil
-        } label: {
-            GrammarLaunchRow(title: drill.title, subtitle: subtitle(drill))
-        }
-        .buttonStyle(.plain)
+    func start(_ round: GrammarLaunch?, orSay message: String) {
+        launch = round
+        errorMessage = round == nil ? message : nil
     }
 }
 

@@ -35,7 +35,8 @@ import Testing
 
     static let models: [any PersistentModel.Type] = [SavedDeck.self, SavedCard.self, QuizResult.self, StudyDay.self,
                                                      LearnerProfile.self, ChatConversation.self, ChatMessage.self,
-                                                     LearnedPhrase.self, KasusRound.self, ArchivedMemoryItem.self]
+                                                     LearnedPhrase.self, KasusRound.self, ArchivedMemoryItem.self,
+                                                     PrepositionStat.self, PrepositionRound.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
@@ -248,6 +249,25 @@ import Testing
         let drill = KasusService.round(for: drillResult(), date: t(816_700_300))
         for r in [round, lesson, legacy, drill] { context.insert(r) }
 
+        // The Kasus drill's history (`PrepositionService.recordRound`): a preposition missed a few
+        // times with its wrong-case tally, a verb pair just seen, and one round.
+        let prepStat = PrepositionStat(key: "mit", word: "mit", caseRaw: "dativ", meaning: "with, by")
+        prepStat.timesSeen = 7
+        prepStat.timesMissed = 3
+        prepStat.firstTryStreak = 1
+        prepStat.lastSeenAt = t(816_900_000)
+        prepStat.lastMissedAt = t(816_890_000)
+        prepStat.wrongPicks = ["akkusativ": 2, "genitiv": 1]
+        let bareStat = PrepositionStat(key: "verb:warten auf", word: "warten auf", caseRaw: "akkusativ",
+                                       meaning: "to wait for")
+        bareStat.lastSeenAt = t(816_900_100)
+        let prepRound = PrepositionRound(topic: "All Prepositions", questionCount: 10, firstTryCount: 8,
+                                         durationSeconds: 75)
+        prepRound.date = t(816_900_200)
+        context.insert(prepStat)
+        context.insert(bareStat)
+        context.insert(prepRound)
+
         let archivedWord = ArchivedMemoryItem(kind: .vocab, reason: .replacedByLRU, title: "der Park", subtitle: "the park",
                                               payload: try? JSONEncoder().encode(VocabTouch(german: "der Park", english: "the park",
                                                                                             lastSeen: t(816_800_000), timesUsed: 3)))
@@ -289,6 +309,9 @@ import Testing
             Sample(kind: "KasusRound", label: "drill", name: KasusRoundCodec.recordName(for: drill), payload: KasusRoundCodec.known(drill)),
             Sample(kind: "ArchivedMemoryItem", label: "vocab", name: ArchivedMemoryItemCodec.recordName(for: archivedWord), payload: ArchivedMemoryItemCodec.known(archivedWord)),
             Sample(kind: "ArchivedMemoryItem", label: "slip", name: ArchivedMemoryItemCodec.recordName(for: archivedSlip), payload: ArchivedMemoryItemCodec.known(archivedSlip)),
+            Sample(kind: "PrepositionStat", label: "full", name: PrepositionStatCodec.recordName(for: prepStat), payload: PrepositionStatCodec.known(prepStat)),
+            Sample(kind: "PrepositionStat", label: "bare", name: PrepositionStatCodec.recordName(for: bareStat), payload: PrepositionStatCodec.known(bareStat)),
+            Sample(kind: "PrepositionRound", label: "full", name: PrepositionRoundCodec.recordName(for: prepRound), payload: PrepositionRoundCodec.known(prepRound)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

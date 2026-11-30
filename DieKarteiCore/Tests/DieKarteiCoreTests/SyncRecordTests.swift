@@ -44,6 +44,8 @@ import Testing
         case "LearnedPhrase": let r = LearnedPhraseRecord(payload: g.payload); return (r.name.description, r.payload)
         case "KasusRound": let r = KasusRoundRecord(payload: g.payload); return (r.name.description, r.payload)
         case "ArchivedMemoryItem": let r = ArchivedMemoryRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "PrepositionStat": let r = PrepositionStatRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "PrepositionRound": let r = PrepositionRoundRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -59,7 +61,7 @@ import Testing
         #expect(Self.records.count >= 24)
         #expect(Set(Self.records.map(\.kind)) == ["SavedDeck", "SavedCard", "QuizResult", "StudyDay", "LearnerProfile",
                                                   "ChatConversation", "ChatMessage", "LearnedPhrase", "KasusRound",
-                                                  "ArchivedMemoryItem"])
+                                                  "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound"])
     }
 
     @Test(arguments: records.indices)

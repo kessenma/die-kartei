@@ -696,6 +696,39 @@ The data files already ship on Android.
 
 ### 5.4 Präpositionen depth
 - Hub, progress, variants, cards, rules sheet, and the Verb + Präposition track.
+- **Notes (done):** Grammar ▸ Präpositionen is now iOS's hub on both tracks. Ort & Zeit: Your
+  Progress (rounds, first-try % over the last ten, tricky count, „Drill the ones you keep
+  missing“ from four), Options (round size, tricky ones first, formal Genitiv, hints), the three
+  Kasus drills, Fill in the Blank, Preposition Cards. Verb + Präposition: Verb-Karten, Wiederholen
+  (the 42 pairs' SM-2 review box), Akkusativ oder Dativ?, Lückentext, Die Falle.
+  - History: `PrepositionStatRecord` / `PrepositionRoundRecord` (the rows iOS syncs as
+    `PrepositionStat` / `PrepositionRound`; golden samples and core round-trips). Android's
+    `PrepositionHistory` folds a round in as iOS's `recordRound` does: per-word stats, the round,
+    grammar time, the skill move and the coach hand-off (iOS's setting key). So rounds now bring
+    tricky ones back, the summary says „missed ×N“, „You keep putting it in the Akkusativ“ and
+    names a personal best.
+  - Shared, not copied: the fold, tricky order, personal best and accuracy
+    (`PrepositionStatFacts.swift`, `PrepositionStat` adopts it), the tracks and drill sources
+    (`PrepositionDrill.swift`), the verb rounds, fill-in sets and the box's queue
+    (`VerbPrepositionService+Rounds.swift`, over `WortschatzCard`), all in the core. iOS's hub
+    sections moved into `PrepositionHubSections.swift`; it, `PrepositionCardsView`,
+    `VerbPrepositionCardsView` and `VerbPrepositionReviewView` are linked (100 files). The review
+    screen reads its box through `VerbReviewBox` (`makeBox()` in `+Platform` per side; Android's is
+    the singleton deck as records, ids checked against iOS in `VerbPrepositionTests`).
+  - iOS edits are moves or invisible: `private` dropped, previews under `#if`, the review preview in
+    its `+Platform` file, TalkBack/VoiceOver labels on the cards' icon buttons. Two rules that only
+    matter on Android: the verb deck and review keep no picture slot when no pair has a scene, and
+    the verb rows say „each with its scene“ only when there are scenes.
+  - Left, on purpose: Match the Meanings, the per-group match rows and Paare finden (Card Matching
+    is 5.6; the rows come back by passing `onMatch`), the Pictures option and every scene (5.7 and
+    9.x), the In Arbeit section (scene gallery and duplicates of the verb rows). The review card
+    doesn't stretch to the full height on Android (some empty space under it).
+  - Played on the emulator: All Prepositions ×2 and Akkusativ or Dativ? ×2 with misses (lifetime
+    „missed ×4“, the repeated-case line), the tricky round with auto-advance, a verb round, a
+    Wiederholen session to Fertig, Die Falle, both card decks flipped and filtered, a restart
+    (track, progress and tricky count kept). Looked at on the Pixel only (hub, both decks, dark
+    mode). Screens: `shared-views/emu-prep*.png`, `emu-verbcards-*`, `emu-review-done`,
+    `emu-falle`, `px-prep*.png`, `px-verbcards-back`.
 
 ### 5.5 Endings reference and Die Tabelle
 - ein-words, lenses, blocks, Werkstatt, the explainers, and Kasus-Check.

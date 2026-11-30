@@ -27,9 +27,13 @@ Features/Grammar/Drill/KasusDrillModule.swift
 Features/Grammar/EndingBlocks/EndingBlocksFlat.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
 Features/Grammar/Hub/KasusConfusionCard.swift
+Features/Grammar/Prepositions/PrepositionCardsView.swift
 Features/Grammar/Prepositions/PrepositionCaseGameView.swift
 Features/Grammar/Prepositions/PrepositionExampleRows.swift
+Features/Grammar/Prepositions/PrepositionHubSections.swift
 Features/Grammar/Prepositions/PrepositionRulesSheet.swift
+Features/Grammar/Prepositions/VerbPrepositionCardsView.swift
+Features/Grammar/Prepositions/VerbPrepositionReviewView.swift
 Features/Grammar/Quiz/GrammarMultipleChoiceView.swift
 Features/Grammar/Reference/CaseEndingsTable.swift
 Features/Grammar/Reference/ReflexivPronounTable.swift
@@ -97,7 +101,3 @@ Models/AppTheme.swift
 Models/Grammar/GrammarPalette.swift
 Models/ModelTheme.swift
 Models/ValidationResult.swift
-
-# Tried and dropped by the last --prune (first error):
-#   Features/Conversation/TappableText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 40)
-#   Features/Grammar/Story/KasusText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 106)

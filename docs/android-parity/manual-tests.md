@@ -297,3 +297,19 @@ installs the current build.
 - [ ] **iOS unchanged.** On the iPhone: the Wortschatz hub (all sections, Options open, the
   Settings link), See all from today, Browse with its chips and the word sheet. *Expect:* as
   before; VoiceOver reads today's marks as Right / Missed.
+
+## Präpositionen (task 5.4)
+
+- [ ] **Tricky ones on the phone.** Play All Prepositions twice, missing the same two or three
+  each time. *Expect:* the summary says „missed ×2“ and „You keep putting it in the …“; Your
+  Progress counts them; from four tricky ones „Drill the ones you keep missing“ appears and
+  plays only those. All still there after a restart.
+- [ ] **Wiederholen.** Verb + Präposition ▸ Wiederholen, rate a few, finish the session.
+  *Expect:* „Fertig · n reviews“, missed pairs listed, the hub row then shows what's due; the
+  rated pairs come back on their day.
+- [ ] **Same history on both apps.** After a sync transport exists: play rounds on one device.
+  *Expect:* the other's hub shows the same rounds, accuracy and tricky count.
+- [ ] **iOS unchanged.** On the iPhone: the Präpositionen hub on both tracks (Options open,
+  matching rows, In Arbeit), a Kasus round's summary, Verb-Karten, Wiederholen to the end.
+  *Expect:* as before; VoiceOver reads the cards' buttons as Anhören, Shuffle, Next card.
+

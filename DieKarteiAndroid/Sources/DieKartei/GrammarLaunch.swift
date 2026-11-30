@@ -34,49 +34,45 @@ enum GrammarLaunch: Identifiable {
         ).map(GrammarLaunch.articleGame)
     }
 
-    /// A Kasus drill round, as iOS's preposition hub launches one (its round-size and formal
-    /// Genitiv settings). Without the tricky ones, as above.
+    /// A Kasus drill round, as iOS's preposition hub launches one: its round-size, formal Genitiv
+    /// and „Bring back tricky ones“ settings (the tricky ones from `PrepositionHistory`).
     @MainActor
     static func prepositionRound(_ drill: PrepositionDrill) -> GrammarLaunch? {
-        let defaults = UserDefaults.standard
-        let count = defaults.object(forKey: "prepositions.questionCount") as? Int ?? 10
-        let includeAdvanced = defaults.object(forKey: "prepositions.includeAdvanced") as? Bool ?? false
+        let prefs = PrepositionPrefs()
         return PrepositionService.session(
             topic: drill.topic,
-            pool: PrepositionService.prepositions(groups: drill.groups, includeAdvanced: includeAdvanced),
-            count: count, trickyKeys: nil, answerCases: drill.groups
+            pool: PrepositionService.prepositions(groups: drill.groups, includeAdvanced: prefs.includeAdvanced),
+            count: prefs.questionCount,
+            trickyKeys: prefs.trickyFirst ? PrepositionHistory.shared.trickyKeys(.ort) : nil,
+            answerCases: drill.groups
+        ).map(GrammarLaunch.prepositionCase)
+    }
+
+    /// „Drill the ones you keep missing“: only the tricky ones, all four buttons, no tricky bias.
+    @MainActor
+    static func trickyPrepositionRound() -> GrammarLaunch? {
+        PrepositionService.session(
+            topic: PrepositionDrill.trickyTopic, pool: PrepositionHistory.shared.trickyPrepositions(),
+            count: PrepositionPrefs().questionCount, trickyKeys: nil
+        ).map(GrammarLaunch.prepositionCase)
+    }
+
+    /// The Verb + Präposition case round (Akkusativ oder Dativ?).
+    @MainActor
+    static func verbPrepositionRound() -> GrammarLaunch? {
+        let prefs = PrepositionPrefs()
+        return VerbPrepositionService.caseSession(
+            count: prefs.questionCount,
+            trickyKeys: prefs.trickyFirst ? PrepositionHistory.shared.trickyKeys(.verb) : nil
         ).map(GrammarLaunch.prepositionCase)
     }
 }
 
-/// iOS's three Kasus drill rounds (PrepositionHubView's "Kasus Drill" section).
-enum PrepositionDrill: CaseIterable {
-    case all, akkusativOrDativ, fixedOrTwoWay
-
-    var title: String {
-        switch self {
-        case .all: "All Prepositions"
-        case .akkusativOrDativ: "Akkusativ or Dativ?"
-        case .fixedOrTwoWay: "Fixed or Two-Way?"
-        }
-    }
-
-    /// The round's source label (the game's top bar).
-    var topic: String {
-        switch self {
-        case .all: "All Prepositions"
-        case .akkusativOrDativ: "Akkusativ or Dativ"
-        case .fixedOrTwoWay: "Fixed or Two-Way"
-        }
-    }
-
-    var groups: Set<PrepositionCase> {
-        switch self {
-        case .all: Set(PrepositionCase.allCases)
-        case .akkusativOrDativ: [.akkusativ, .dativ]
-        case .fixedOrTwoWay: [.akkusativ, .dativ, .wechsel]
-        }
-    }
+/// The preposition hub's round settings, under iOS's keys and defaults.
+struct PrepositionPrefs {
+    var questionCount: Int { UserDefaults.standard.object(forKey: "prepositions.questionCount") as? Int ?? 10 }
+    var includeAdvanced: Bool { UserDefaults.standard.object(forKey: "prepositions.includeAdvanced") as? Bool ?? false }
+    var trickyFirst: Bool { UserDefaults.standard.object(forKey: "prepositions.trickyFirst") as? Bool ?? true }
 }
 
 /// The cover's content: iOS's game view, its round logged as iOS's services log one (grammar
@@ -99,11 +95,9 @@ struct GrammarLaunchCover: View {
                 return Self.feedback(result)
             }, onDismiss: dismiss)
         case .prepositionCase(let session):
+            // Streak, skill, per-word history and the coach hand-off, as iOS's recordRound.
             PrepositionCaseGameView(session: session, hapticMode: haptics, pictureMode: .off, onComplete: { result in
-                if result.questionCount > 0 {
-                    StudyLog.shared.record(.grammar(result.questionCount), seconds: result.durationSeconds)
-                }
-                return Self.feedback(result)
+                PrepositionHistory.shared.record(result, session: session)
             }, onDismiss: dismiss)
         case .multipleChoice(let category, let showHints):
             GrammarMultipleChoiceView(category: category, showHints: showHints, hapticMode: haptics,
@@ -125,11 +119,6 @@ struct GrammarLaunchCover: View {
         })
     }
 
-    static func feedback(_ result: PrepositionRoundResult) -> PrepositionRoundFeedback {
-        PrepositionRoundFeedback(isPersonalBest: false, misses: result.outcomes.filter { !$0.firstTry }.map {
-            .init(word: $0.word, governs: $0.governs, meaning: $0.meaning, timesMissed: 1, repeatedWrongCase: nil)
-        })
-    }
 }
 
 extension View {

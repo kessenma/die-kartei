@@ -60,6 +60,18 @@ final class CoachMemory {
     func setSlipPinned(_ id: String, _ pinned: Bool) { update { $0.setSlipPinned(id, pinned: pinned); return [] } }
     func setNotePinned(_ id: String, _ pinned: Bool) { update { $0.setSelfReportPinned(id, pinned: pinned); return [] } }
 
+    /// A finished grammar drill moves its skill (iOS `LearnerMemoryService.applyDrillResult`).
+    func applyDrillResult(focus: GrammarFocus, correct: Int, total: Int) {
+        guard total > 0 else { return }
+        update { $0.applyDrillResult(focus: focus, correct: correct, total: total); return [] }
+    }
+
+    /// Words met and being built (iOS `LearnerMemoryService.noteVocabEncounters`).
+    func noteVocabEncounters(_ words: [(german: String, english: String)]) {
+        guard !words.isEmpty else { return }
+        update { $0.noteVocabEncounters(words) }
+    }
+
     func restore(_ item: ArchivedMemoryRecord) { write { try $0.restore(item) } }
     func forget(_ item: ArchivedMemoryRecord) { write { try $0.forget(item) } }
     func reset() { write { try $0.resetLearnerMemory() } }

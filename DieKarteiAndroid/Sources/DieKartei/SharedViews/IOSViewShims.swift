@@ -475,3 +475,14 @@ extension View {
     }
 }
 #endif
+
+/// iOS's voice by its iOS name, for linked screens that say a word aloud (the preposition and
+/// verb cards' speaker buttons): Android's voice, `GermanVoicePlayer`.
+@MainActor
+final class SpeechService {
+    static let shared = SpeechService()
+
+    func speak(_ text: String, slow: Bool = false) {
+        GermanVoicePlayer.shared.speak(text, slow: slow, onWord: { _ in }, onFinish: {})
+    }
+}

@@ -24,39 +24,15 @@ enum VerbPrepositionService {
 
     // MARK: - Case drill
 
-    /// A case round over the pairs: the pair on top, Akkusativ or Dativ below, its scene above.
-    /// Both buttons always, because the pool is always both cases: a pairs round can't be a
-    /// single-case round.
+    /// A case round over the pairs (`caseSession(count:trickyKeys:)`, shared with Android), with
+    /// the tricky ones from this store when `trickyFirst` is on.
     static func caseSession(
         count: Int,
         trickyFirst: Bool,
         in context: ModelContext
     ) -> PrepositionCaseSession? {
-        let pool = all()
-        guard pool.count >= PrepositionService.minQuestions else { return nil }
-        var picked: [VerbPreposition]
-        if trickyFirst {
-            let trickyKeys = Set(trickyStats(in: context).map(\.key))
-            let tricky = pool.filter { trickyKeys.contains(statKey(for: $0)) }.shuffled()
-            let trickyTake = Array(tricky.prefix(count / 2))
-            let taken = Set(trickyTake.map(\.verb))
-            let rest = pool.filter { !taken.contains($0.verb) }.shuffled()
-            picked = trickyTake + rest.prefix(count - trickyTake.count)
-        } else {
-            picked = Array(pool.shuffled().prefix(count))
-        }
-        picked.shuffle()
-        return PrepositionCaseSession(
-            questions: picked.map(PrepositionQuestion.init),
-            topic: "\(topicPrefix): Akkusativ oder Dativ",
-            answerCases: [.akkusativ, .dativ],
-            focusRaw: GrammarFocus.verbenPraepositionen.rawValue,
-            statKeyPrefix: statKeyPrefix
-        )
-    }
-
-    static func statKey(for verb: VerbPreposition) -> String {
-        statKeyPrefix + PrepositionService.key(for: verb.verb)
+        caseSession(count: count,
+                    trickyKeys: trickyFirst ? Set(trickyStats(in: context).map(\.key)) : nil)
     }
 
     /// Verb pairs worth re-drilling, most-missed first.
@@ -64,67 +40,7 @@ enum VerbPrepositionService {
         PrepositionService.trickyStats(in: context).filter { isVerbStat($0.key) }
     }
 
-    // MARK: - Fill-in rounds
-
-    /// The Lückentext: every pair's sentence with its preposition + article blanked, four
-    /// choices. Records against `verbenPraepositionen` through `grammaticalCase`.
-    static func lueckentextCategory() -> GrammarCategory {
-        let exercises = all().compactMap { pair -> GrammarExercise? in
-            guard let example = pair.example else { return nil }
-            return GrammarExercise(
-                id: "verb-\(pair.scene)-\(PrepositionService.key(for: pair.verb))",
-                sentence: example.blanked,
-                correctAnswer: example.gap,
-                noun: example.noun,
-                gender: example.gender,
-                verb: pair.verb,
-                options: ([example.gap] + example.wrong).shuffled(),
-                verbForm: nil,
-                english: example.english,
-                why: "\(pair.verb) always takes \(pair.preposition) + \(pair.governs.germanLabel)"
-            )
-        }
-        return GrammarCategory(
-            id: "verben-lueckentext",
-            title: "Lückentext",
-            subtitle: "Preposition and article in one",
-            grammaticalCase: GrammarFocus.verbenPraepositionen.rawValue,
-            articleType: "verbPreposition",
-            ruleNote: "The verb decides both the preposition and the case. Learn them as one piece: warten auf + Akkusativ.",
-            options: [],
-            exercises: exercises
-        )
-    }
-
-    /// „Die Falle“: the same prepositions as places and as parts of verb pairs, mixed. Only the
-    /// article is blank, so every pick is Akkusativ against Dativ, and the feedback names
-    /// which rule decided it.
-    static func falleCategory() -> GrammarCategory {
-        let exercises = falle().map { item in
-            GrammarExercise(
-                id: item.id,
-                sentence: item.sentence,
-                correctAnswer: item.answer,
-                noun: item.noun,
-                gender: item.gender,
-                verb: item.preposition,
-                options: item.options,
-                verbForm: nil,
-                english: item.english,
-                why: item.why
-            )
-        }
-        return GrammarCategory(
-            id: "verben-falle",
-            title: "Die Falle",
-            subtitle: "Place or verb pair?",
-            grammaticalCase: GrammarFocus.verbenPraepositionen.rawValue,
-            articleType: "definite",
-            ruleNote: "Ask what decides the case. A place or a direction: Wo? Dativ, Wohin? Akkusativ. A verb pair: the verb fixes it, moving or not.",
-            options: [],
-            exercises: exercises
-        )
-    }
+    // The Lückentext and „Die Falle“ rounds are in VerbPrepositionService+Rounds.swift.
 
     // MARK: - Matching
 
@@ -175,16 +91,8 @@ enum VerbPrepositionService {
 
 extension VerbPrepositionService {
 
-    /// `SavedDeck.generatorRaw` for the review box. Nonisolated so `SavedDeck.kind` and the sync
-    /// tables can read it off the main actor.
-    nonisolated static let deckGenerator = "verb-prep-srs"
-    nonisolated static let deckTopic = "Verben mit Präpositionen"
-
-    /// New pairs a review session may introduce. A session is due cards first, then this many
-    /// new ones, so the 42 arrive in steady handfuls rather than all at once.
-    static let newPerSession = 10
-    /// The most cards one session holds, re-shown misses aside.
-    static let sessionCap = 25
+    // The deck's generator and topic, the session sizes and the new/due/learned rules are in
+    // VerbPrepositionService+Rounds.swift (shared with Android).
 
     /// The review box, created on first use and topped up with any pair the bundle has gained.
     @MainActor
@@ -221,42 +129,6 @@ extension VerbPrepositionService {
         return deck
     }
 
-    /// A never-reviewed card: new, not due.
-    static func isNew(_ card: SavedCard) -> Bool {
-        card.nextReviewDate == nil && card.totalReviews == 0
-    }
-
-    static func isDue(_ card: SavedCard, now: Date = .now) -> Bool {
-        guard let next = card.nextReviewDate else { return false }
-        return next <= now
-    }
-
-    /// Learned by the app's one rule (the pyramid's and the Wortschatz box's): three good
-    /// reviews in a row, or an interval of three weeks.
-    static func isLearned(_ card: SavedCard) -> Bool {
-        card.interval >= 21 || card.repetitions >= 3
-    }
-
-    /// What a session would hold: every due card, soonest first, then new ones in the class
-    /// sheet's order up to `newPerSession`, capped at `sessionCap`.
-    static func reviewQueue(
-        _ cards: [SavedCard],
-        newBudget: Int = newPerSession,
-        cap: Int = sessionCap,
-        now: Date = .now
-    ) -> [SavedCard] {
-        let due = cards.filter { isDue($0, now: now) }
-            .sorted { ($0.nextReviewDate ?? now) < ($1.nextReviewDate ?? now) }
-        let new = cards.filter { isNew($0) }.sorted { $0.sortOrder < $1.sortOrder }.prefix(newBudget)
-        return Array((due + new).prefix(cap))
-    }
-
-    struct BoxCounts: Equatable {
-        var due: Int
-        var new: Int
-        var learned: Int
-    }
-
     /// The box's numbers straight from the store, without creating it. For screens that show the
     /// counts but must not observe 42 cards in their body.
     static func counts(in context: ModelContext, now: Date = .now) -> BoxCounts {
@@ -268,22 +140,41 @@ extension VerbPrepositionService {
 
     /// The hub row's numbers. A box not created yet is all new.
     static func counts(_ cards: [SavedCard]?, now: Date = .now) -> BoxCounts {
-        guard let cards, !cards.isEmpty else {
-            return BoxCounts(due: 0, new: all().count, learned: 0)
+        boxCounts(cards ?? [], now: now)
+    }
+
+    /// The review box in SwiftData, as the Wiederholen screen reads and rates it.
+    @MainActor
+    final class ReviewBox: VerbReviewBox {
+        private let context: ModelContext
+        private var cardsByVerb: [String: SavedCard] = [:]
+
+        init(context: ModelContext) { self.context = context }
+
+        func openSession() -> [String] {
+            let deck = VerbPrepositionService.fetchOrCreateDeck(in: context)
+            cardsByVerb = Dictionary(deck.cards.map { ($0.germanWord, $0) }, uniquingKeysWith: { first, _ in first })
+            return VerbPrepositionService.reviewQueue(deck.cards).map(\.germanWord)
         }
-        return BoxCounts(due: cards.filter { isDue($0, now: now) }.count,
-                         new: cards.filter { isNew($0) }.count,
-                         learned: cards.filter { isLearned($0) }.count)
+
+        func previewIntervals(for verb: String) -> [(rating: AnkiRating, label: String)] {
+            cardsByVerb[verb].map { SpacedRepetitionService.previewIntervals(for: $0) } ?? []
+        }
+
+        func rate(_ verb: String, _ rating: AnkiRating) {
+            guard let card = cardsByVerb[verb] else { return }
+            SpacedRepetitionService.apply(rating: rating, to: card)
+            try? context.save()
+        }
+
+        func logSession(ratings: Int, seconds: Int) {
+            StudyLogService.record(.cards(ratings), seconds: seconds, in: context)
+        }
+
+        var nextDue: Date? { cardsByVerb.values.compactMap(\.nextReviewDate).filter { $0 > .now }.min() }
+
+        var newLeft: Int { cardsByVerb.values.filter { VerbPrepositionService.isNew($0) }.count }
     }
 }
 
-extension PrepositionQuestion {
-    /// A verb pair as a case-drill question: the pair on top, its English below, its scene above.
-    nonisolated init(_ pair: VerbPreposition) {
-        self.init(word: pair.verb, governs: pair.governs, meaning: pair.english, note: pair.note,
-                  examples: pair.example.map {
-                      [PrepositionExample(german: $0.german, english: $0.english, caseUsed: pair.governs)]
-                  } ?? [],
-                  sceneKey: pair.sceneKey)
-    }
-}
+// `PrepositionQuestion.init(_ pair:)` is in VerbPrepositionService+Rounds.swift.

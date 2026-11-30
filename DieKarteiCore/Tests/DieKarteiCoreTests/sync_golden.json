@@ -784,6 +784,55 @@
       }
     },
     {
+      "kind" : "PrepositionStat",
+      "label" : "full",
+      "name" : "PrepositionStat:B4310DE0-A3A6-5AAF-80E9-882900710EAC",
+      "payload" : {
+        "caseRaw" : "dativ",
+        "firstTryStreak" : 1,
+        "key" : "mit",
+        "lastMissedAt" : 816890000,
+        "lastSeenAt" : 816900000,
+        "meaning" : "with, by",
+        "timesMissed" : 3,
+        "timesSeen" : 7,
+        "word" : "mit",
+        "wrongPicks" : {
+          "akkusativ" : 2,
+          "genitiv" : 1
+        }
+      }
+    },
+    {
+      "kind" : "PrepositionStat",
+      "label" : "bare",
+      "name" : "PrepositionStat:6D0CB1AD-D82C-5C02-A2D8-82398C963E45",
+      "payload" : {
+        "caseRaw" : "akkusativ",
+        "firstTryStreak" : 0,
+        "key" : "verb:warten auf",
+        "lastMissedAt" : null,
+        "lastSeenAt" : 816900100,
+        "meaning" : "to wait for",
+        "timesMissed" : 0,
+        "timesSeen" : 0,
+        "word" : "warten auf",
+        "wrongPicks" : null
+      }
+    },
+    {
+      "kind" : "PrepositionRound",
+      "label" : "full",
+      "name" : "PrepositionRound:3F58DE56-436E-5ED3-995C-A5CA55D07763",
+      "payload" : {
+        "date" : 816900200,
+        "durationSeconds" : 75,
+        "firstTryCount" : 8,
+        "questionCount" : 10,
+        "topic" : "All Prepositions"
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

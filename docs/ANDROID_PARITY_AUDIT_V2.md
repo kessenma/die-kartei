@@ -441,6 +441,11 @@ than link the SwiftData-bound hub, its sections moved into a shared file
 is now only the store reads and the launchers (96 files linked). That pattern (a thin
 per-app owner around shared sections) should fit the other SwiftData hubs too.
 
+Präpositionen (task 5.4) took the same route: iOS's hub sections in a shared file, the card
+decks and the verb review linked, the review reading its box through a small protocol
+(`VerbReviewBox`) each app fills from its store. The drill's per-word history is a pair of records
+folded by shared rules, so tricky ones, „missed ×N“ and personal bests now work on Android too.
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 
