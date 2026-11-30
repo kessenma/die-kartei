@@ -87,3 +87,9 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     Fine to keep?
     *My pick:* keep.
     **Answer:**
+
+15. **Reminders "turned off" card** (6.3). If notifications are off, Settings ▸ Reminders shows a
+    card with a button to the system settings. On both apps it stays until you reopen the screen,
+    even after you turn notifications on. Refresh it when you come back (changes iOS too)?
+    *My pick:* yes.
+    **Answer:**
