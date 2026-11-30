@@ -24,5 +24,5 @@ cmake -S $LLAMA -B $BUILD \
   -DVulkan_LIBRARY=$SYSROOT/usr/lib/aarch64-linux-android/28/libvulkan.so \
   -DVulkan_GLSLC_EXECUTABLE=$NDK/shader-tools/darwin-x86_64/glslc \
   -DSPIRV-Headers_DIR=$VK/prefix/share/cmake/SPIRV-Headers
-cmake --build $BUILD -j --target llama-bench llama-cli
+cmake --build $BUILD -j --target llama-bench llama-completion
 ls -la $BUILD/bin
