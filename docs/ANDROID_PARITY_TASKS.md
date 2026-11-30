@@ -79,7 +79,7 @@ their own sub-steps; take one sub-step per session.
 | 5.3 | Wortschatz hub | M | – | b9081a4 |
 | 5.4 | Präpositionen depth | M | 5.1 | ccec683 |
 | 5.5 | Endings reference and Die Tabelle | S–M | 5.1 | 4421966 |
-| 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | |
+| 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | 678933e |
 | 5.7 | 3D stills | S | – | |
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | |
 | 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | |
@@ -759,6 +759,46 @@ The data files already ship on Android.
 ### 5.6 Der · Die · Das setup and stats; Card Matching
 - **der/die/das:** sources, tricky re-ask, timer, best score, and "Worth another look".
 - **Matching:** one portable view plus a Combine → Task swap.
+- **Notes (done):** Der · Die · Das now opens iOS's setup screen (Grammar ▸ Artikel & Fälle, the
+  Wortschatz hub's More, Spiele): Your Progress (rounds, first-try % of the last ten, tricky
+  nouns, „Drill your tricky nouns“ from four), Nouns per round, Bring back tricky nouns, the
+  Goethe lists and the learner's decks with enough nouns. Card Matching is on Android: iOS's
+  `MatchingGameView` (linked), its picker (Goethe levels, decks, progress) and Tricky Pairs
+  (swipe to remove, reset), from Home ▸ Vocabulary, the Wortschatz hub and Spiele. The matching
+  rounds 5.4 left out are back in Präpositionen (Match the Meanings, the four group rows, Paare
+  finden, tinted by case). Settings ▸ Flashcards has iOS's Card Matching and Der · Die · Das
+  options (same keys).
+  - History: `ArticleWordStatRecord` / `ArticleRoundRecord` and `MatchingPairStatRecord` /
+    `MatchingRoundRecord` (iOS's synced rows; golden samples and core round-trips). Android's
+    `ArticleHistory` and `MatchingHistory` fold a round in as iOS's `recordRound`s do (stats,
+    round, grammar or card time, the Artikel skill, the coach hand-off), so rounds bring tricky
+    words back and the summaries say „missed ×N“, „You keep reaching for der“ / „You keep pairing
+    it with …“ and name a personal best. A matching round also goes on its deck as a result row
+    (Goethe rounds on the level's stats deck, as on iOS). The Wortschatz word list's Tricky filter
+    now counts both games, as on iOS.
+  - Shared, not copied: the folds and round rules (`ArticleStatFacts.swift`,
+    `MatchingStatFacts.swift`), round building (`MatchingSession`, now Foundation-only: the deck
+    id's type is per platform, a tile's tint is a `PrepositionCase`), the preposition matching
+    rounds (`PrepositionMatching.swift`), deck nouns (`deckQuestions(from: [VocabCard])`). iOS's
+    setup and picker sections moved into `ArticleGameSetupSections.swift` and
+    `MatchingPickerSections.swift` (with the Tricky Pairs list); both apps keep a thin owner.
+  - iOS edits are moves: the Combine timer became `onEverySecond`, UIKit colours theme tokens,
+    the summary card `overlayCard` and `readableWidth(340)`, `private` dropped, the preview under
+    `#if`. VoiceOver-only additions: Close and More labels, decorative icons hidden. New iOS test
+    `GameHistoryTests`: the SwiftData `recordRound`s and Android's records fold the same rounds the
+    same way.
+  - Left, on purpose: Dictionary Shuffle and From Your Coach (both need the Wiktionary database,
+    not shipped on Android yet), the AI topic (no noun-list prompt for the Android tutor yet), the
+    Haptics picker. The close button's round backdrop (`.thinMaterial`) doesn't draw on Android,
+    as in the other games.
+  - Played on the emulator: Goethe A1 der/die/das ×3 (the same misses twice: „missed ×2“, „You
+    keep reaching for „der““; the next round brought both back), a deck matching round ×2 with the
+    same wrong pair, a Goethe matching round (6 pairs from Settings, the tricky pair mixed in,
+    personal best), Paare finden and Match the Meanings boards, Tricky Pairs (swipe, reset menu,
+    cancel), a restart (rounds, accuracy, tricky counts and the deck's „Last: 3/5“ kept). Looked
+    at on the Pixel only (setup and picker, dark mode). Screens: `shared-views/emu-article-*`,
+    `emu-matching-*`, `emu-tricky-pairs`, `emu-paare-board`, `emu-prep-match-rows`,
+    `emu-settings-games`, `px-article-setup`, `px-matching-picker`.
 
 ### 5.7 3D stills
 - Copy the 173 `*3d-*-dim.png` stills.
