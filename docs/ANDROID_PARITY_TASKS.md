@@ -76,7 +76,7 @@ their own sub-steps; take one sub-step per session.
 | 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | dbb63c6 |
 | 5.1 | Kasus value-type split | M | 0.1 | bf144f4 |
 | 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | part: 166c99a |
-| 5.3 | Wortschatz hub | M | – | |
+| 5.3 | Wortschatz hub | M | – | b9081a4 |
 | 5.4 | Präpositionen depth | M | 5.1 | |
 | 5.5 | Endings reference and Die Tabelle | S–M | 5.1 | |
 | 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | |
