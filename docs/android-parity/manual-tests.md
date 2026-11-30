@@ -165,3 +165,15 @@ installs the current build.
   downloads), What's New, Send Feedback, any pushed screen's header, and the tab bar's download pie.
   *Expect:* as before. With VoiceOver, the header's icon and the Feedback header's GitHub mark are
   skipped (they repeat the title).
+
+## Library (3.3)
+
+- [ ] **A studied deck on the Pixel.** After a deck session on the phone: Library ▸ Decks.
+  *Expect:* the row shows "Last: c/t — % — time" with the card-style icon, and ⓘ opens Overview and
+  Quiz History. (Checked on the emulator, and after a restart.)
+- [ ] **TalkBack on the Library.** Swipe through Decks and Chats. *Expect:* rows read as their text,
+  ⓘ as "Results", no symbol names; the Examples / Verbs / Conjugations badges read as words.
+- [ ] **iOS Library unchanged.** On the iPhone: Library ▸ Decks (a deck with a result, one drawing
+  pictures, one on a course, one from a story), its ⓘ sheet, Chats with the filter pills, and Job
+  prep's interview list. *Expect:* as before. With VoiceOver, the chat row's icon and model logo
+  are skipped.

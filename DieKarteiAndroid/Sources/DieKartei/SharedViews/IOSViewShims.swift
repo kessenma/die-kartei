@@ -402,15 +402,17 @@ extension EmptyView: GridFlattening {
 #endif
 
 #if os(Android)
-/// SkipFuseUI has no `ContentUnavailableView`: the symbol and title, centred and grey (the shared
-/// `WhatsNewView`'s empty state).
+/// SkipFuseUI has no `ContentUnavailableView`: the symbol and title, centred and grey, and iOS's
+/// description line under them (the shared `WhatsNewView`'s and the Library's empty states).
 struct ContentUnavailableView: View {
     let title: String
     let systemImage: String
+    let description: Text?
 
-    init(_ title: String, systemImage: String) {
+    init(_ title: String, systemImage: String, description: Text? = nil) {
         self.title = title
         self.systemImage = systemImage
+        self.description = description
     }
 
     var body: some View {
@@ -422,6 +424,12 @@ struct ContentUnavailableView: View {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(.secondary)
+            if let description {
+                description
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)

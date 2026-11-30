@@ -384,6 +384,23 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - Decks / Chats / Phrases segments.
 - iOS deck rows ("Last: c/t — % — time") and empty states.
 - Mix decks later (M).
+- **Notes (done):** The Library has iOS's segments (Decks, Chats, Phrases) and iOS's rows. What a
+  row says moved into the core (`LibraryRowFacts.swift`: `DeckRowFacts`, `DeckResultFacts`,
+  `ConversationRowFacts`, `DeckSource`, `DeckKind.rowSymbol`, and builders from Android's records);
+  iOS's `QuizResult`, `SavedDeck` and `ChatConversation` helpers now call it. Shared view files:
+  `LibraryRows.swift` (the deck row, the Examples/Verbs/Conjugations legend, the mode icon and the
+  ⓘ sheet's Overview and Quiz History list, out of `UnifiedLibraryView`), `ConversationRowContent`
+  (the chat row; iOS's `ConversationRow` wraps it) and `ConversationListFilterBar` (its
+  `FilterableChat` conformance moved to ChatConversation.swift). Android keeps its stores
+  (`DeckLibrary`, `ChatHistory`, `PhraseBook`). Empty states are iOS's titles and icons; the
+  descriptions say what Android can do (no deck generation yet, so "import or make from your
+  phrases"). The Phrases segment got iOS's intro row, empty state and row layout. The picker sits
+  at the top of each list, under the title, not in the top bar as on iOS: here the bar also holds
+  Phrases' two buttons, and a segmented picker outside a list drew blank. Left: Mix decks (M), the
+  Reading segment (stories, papers, scans, job postings, handouts aren't on Android), the Course
+  swipe (no courses), deck sources and the picture-drawing line (no such decks on Android), the
+  paused-session badge (Android has no pause), and iOS's floating + for phrases (Android keeps the
+  toolbar +). Import deck stays as a row: iOS imports through open-in only.
 
 ### 3.4 Drills
 - der/die/das and Präpositionen: fill the answer in its gender or case colour, and auto-advance on

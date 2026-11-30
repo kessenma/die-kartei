@@ -4,7 +4,8 @@
 //
 //  The conversation library's pill strip. Shares `FilterPill` with the story library and the
 //  placement review but keeps its own strip, the way each of those screens does: the pills speak
-//  this screen's vocabulary (conversation types, employers), not a generic one.
+//  this screen's vocabulary (conversation types, employers), not a generic one. Shared with the
+//  Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews).
 //
 
 import SwiftUI
@@ -23,8 +24,8 @@ struct ConversationFilterBar: View {
     /// Employers present among the interview chats, most frequent first.
     let companies: [String]
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.modelTheme) private var modelTheme
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.modelTheme) var modelTheme
 
     private var accent: Color { appTheme.accent(model: modelTheme) }
 
@@ -81,4 +82,5 @@ struct ConversationFilterBar: View {
     }
 }
 
-extension ChatConversation: FilterableChat {}
+// `ChatConversation: FilterableChat` is in ChatConversation.swift, so this file has no SwiftData
+// type in it and the Android app compiles it too.

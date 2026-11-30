@@ -57,4 +57,10 @@ final class ChatHistory {
     func reload() {
         chats = records?.chats() ?? []
     }
+
+    /// A chat's Library row (shared `ConversationRowFacts`). Without a report the hint and
+    /// translation counts come from its messages, as on iOS.
+    func rowFacts(_ chat: ChatConversationRecord) -> ConversationRowFacts {
+        chat.rowFacts(messages: chat.summary == nil ? (records?.messages(of: chat.id) ?? []) : [])
+    }
 }

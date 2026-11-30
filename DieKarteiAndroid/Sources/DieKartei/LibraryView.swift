@@ -1,62 +1,261 @@
 @testable import DieKarteiCore
 import SwiftUI
+import GermanVoice
 
-/// The Library tab: what the learner has, to browse: their decks, chats and phrases (iOS also has
-/// reading). As on iOS, the Goethe word lists aren't here: they're study plumbing, and their
-/// per-level "gelernt" counts misled (the levels share words, so one card counted on all three).
-/// They live under Home ▸ Vocabulary (Karteikarten, Wortschatz).
+/// The Library tab (iOS `UnifiedLibraryView`): what the learner has made, to browse, under iOS's
+/// segments. Decks, Chats and Phrases are here; iOS's Reading segment (stories, papers, scans, job
+/// postings, handouts) isn't on Android yet. The Goethe word lists live under Home ▸ Vocabulary, as
+/// on iOS. The rows are iOS's own views (`LibraryDeckRow`, `ConversationRowContent`,
+/// `ConversationFilterBar`, shared), fed from Android's stores.
 struct LibraryView: View {
+    enum Segment: String, CaseIterable, Identifiable {
+        case decks = "Decks"
+        case chats = "Chats"
+        case phrases = "Phrases"
+        var id: String { rawValue }
+    }
+
+    @State var segment: Segment = .decks
+
+    var body: some View {
+        Group {
+            switch segment {
+            case .decks:
+                LibraryDecksList(segment: $segment)
+            case .chats:
+                LibraryChatsList(segment: $segment)
+            case .phrases:
+                PhraseLibraryView(segment: $segment)
+            }
+        }
+        .navigationTitle("Library")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The Library's segments. iOS puts them in the navigation bar in place of the title; a phone's
+/// top bar here also holds the segment's own buttons (Phrases has two), and a segmented picker
+/// only draws inside a list here, so each segment's list starts with it (as Home's picker does).
+struct LibrarySegmentPicker: View {
+    @Binding var segment: LibraryView.Segment
+
+    var body: some View {
+        Section {
+            Picker("Section", selection: $segment) {
+                ForEach(LibraryView.Segment.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+}
+
+// MARK: - Decks
+
+/// Library ▸ Decks: the learner's own decks in iOS's rows. Tap to study (in the card style from
+/// Settings, as iOS), ⓘ for past sessions, swipe right to share, left to delete. Decks arrive as
+/// `.kartei` files (Import deck, or another app's open-with) or from the phrase library.
+struct LibraryDecksList: View {
+    @Binding var segment: LibraryView.Segment
+    @State var library = DeckLibrary.shared
+    @State var studying: DeckRecord?
+    @State var statsFor: DeckRecord?
+
+    var body: some View {
+        List {
+            LibrarySegmentPicker(segment: $segment)
+            if library.decks.isEmpty {
+                Section {
+                    ContentUnavailableView(
+                        "No Saved Decks",
+                        systemImage: "tray",
+                        description: Text("Import a deck shared from Die Kartei, or make one from your phrases, and it will be saved here.")
+                    )
+                }
+                .themedListRow()
+            } else {
+                DeckIconLegend()
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                ForEach(library.decks, id: \.id) { deck in
+                    deckRow(deck)
+                }
+            }
+            Section {
+                Button {
+                    if !DeckFiles.shared.pick() { library.problem = "Files can't be opened here." }
+                } label: {
+                    Label("Import deck", decorativeSystemImage: "tray.and.arrow.down")
+                }
+            }
+            .themedListRow()
+        }
+        .themedListScreen()
+        .onAppear { library.reload() }
+        .sheet(item: $studying) { deck in
+            NavigationStack { DeckSessionView(deck: deck) }
+        }
+        .sheet(item: $statsFor) { deck in
+            NavigationStack { DeckStatsSheet(deck: deck) }
+        }
+    }
+
+    func deckRow(_ deck: DeckRecord) -> some View {
+        let results = library.results(of: deck)
+        let facts = deck.rowFacts(cardCount: library.cards(of: deck).count, latest: results.first)
+        return HStack(spacing: 0) {
+            Button { studying = deck } label: {
+                LibraryDeckRow(facts: facts)
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .padding(.leading, 4)
+                .padding(.trailing, 16)
+                .accessibilityHidden(true)
+
+            if !results.isEmpty {
+                Rectangle()
+                    .fill(ThemeSystemColor.separator)
+                    .frame(width: 0.5)
+                    .padding(.vertical, 8)
+                Button { statsFor = deck } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.tint)
+                        .frame(width: 60)
+                        .padding(.vertical, 12)
+                        .spokenAs("Results")
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .themedListRow()
+        // As iOS: Share on the leading edge, so the trailing swipe stays Delete.
+        .swipeActions(edge: .leading) {
+            Button { library.share(deck) } label: {
+                Label("Share", decorativeSystemImage: "square.and.arrow.up")
+            }
+            .tint(.blue)
+        }
+        .swipeActions(edge: .trailing) {
+            Button(role: .destructive) { library.delete(deck) } label: {
+                Label("Delete", decorativeSystemImage: "trash")
+            }
+        }
+    }
+}
+
+/// A deck's past sessions (iOS `DeckStatsSheet`: the shared `DeckStatsList`, Share and Done).
+struct DeckStatsSheet: View {
+    let deck: DeckRecord
+    @Environment(\.dismiss) var dismiss
+
+    var body: some View {
+        DeckStatsList(cardCount: DeckLibrary.shared.cards(of: deck).count,
+                      results: DeckLibrary.shared.results(of: deck).map(\.facts))
+            .navigationTitle(deck.topic)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { DeckLibrary.shared.share(deck) } label: {
+                        Image(systemName: "square.and.arrow.up").spokenAs("Share")
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+    }
+}
+
+// MARK: - Chats
+
+/// Library ▸ Chats (iOS `ConversationListView` without its create actions): the filter pills,
+/// then the saved conversations; tap to reopen, swipe for Delete and the Report.
+struct LibraryChatsList: View {
+    @Binding var segment: LibraryView.Segment
     @State var history = ChatHistory.shared
-    @State var report: ChatConversationRecord?
     @State var filter = ConversationListFilter()
+    @State var report: ChatConversationRecord?
+    @State var opened: ChatConversationRecord?
+    /// The rows' facts, built when the list shows (they read each chat's messages for the hint
+    /// and translation counts, as iOS's rows do).
+    @State var rows: [UUID: ConversationRowFacts] = [:]
 
     var visibleChats: [ChatConversationRecord] { history.chats.filter { filter.matches($0) } }
 
     var body: some View {
         List {
-            UserDecksSection()
+            LibrarySegmentPicker(segment: $segment)
             // As iOS: one conversation can't be filtered into anything but itself.
             if history.chats.count > 1 {
                 filterSection
             }
-            Section {
-                if history.chats.isEmpty {
-                    Text("No conversations yet. Start one from Home ▸ Gespräch.")
-                        .foregroundStyle(.secondary)
-                } else if visibleChats.isEmpty {
-                    Text("Nothing in your library fits these filters yet.").foregroundStyle(.secondary)
+            if history.chats.isEmpty {
+                Section {
+                    ContentUnavailableView(
+                        "No conversations yet",
+                        systemImage: "bubble.left.and.text.bubble.right",
+                        description: Text("Start one from Home ▸ Gespräch, out loud or typed.")
+                    )
+                }
+                .themedListRow()
+            } else if visibleChats.isEmpty {
+                Section {
+                    ContentUnavailableView(
+                        "No conversations match",
+                        systemImage: "line.3.horizontal.decrease.circle",
+                        description: Text("Nothing in your library fits these filters yet.")
+                    )
                     Button("Clear filters") { filter = ConversationListFilter() }
+                        .frame(maxWidth: .infinity)
                 }
-                ForEach(visibleChats, id: \.id) { chat in
-                    NavigationLink { GespraechView(resume: chat) } label: {
-                        ChatRow(chat: chat)
-                    }
-                    // As iOS's chats list: swipe for Delete, and Report once the chat has one.
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { history.delete(chat.id) } label: {
-                            Label("Delete", decorativeSystemImage: "trash")
+                .themedListRow()
+            } else {
+                Section {
+                    ForEach(visibleChats, id: \.id) { chat in
+                        Button { opened = chat } label: {
+                            ConversationRowContent(facts: rows[chat.id] ?? chat.rowFacts())
                         }
-                        if chat.summary != nil {
-                            Button { report = chat } label: {
-                                Label("Report", decorativeSystemImage: "doc.text.magnifyingglass")
+                        .buttonStyle(.plain)
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) { history.delete(chat.id) } label: {
+                                Label("Delete", decorativeSystemImage: "trash")
                             }
-                            .tint(.indigo)
+                            if chat.summary != nil {
+                                Button { report = chat } label: {
+                                    Label("Report", decorativeSystemImage: "doc.text.magnifyingglass")
+                                }
+                                .tint(.indigo)
+                            }
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text("Saved conversations").themedSectionHeader()
+                        Spacer()
+                        if filter.isActive {
+                            Text("\(visibleChats.count) of \(history.chats.count)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
-            } header: {
-                Text("Saved conversations")
-            }
-            Section {
-                NavigationLink { PhraseLibraryView() } label: {
-                    Text("Phrase library")
-                }
-            } footer: {
-                Text("Reading comes later.")
+                .themedListRow()
             }
         }
-        .navigationTitle("Library")
-        .onAppear { history.reload() }
+        .themedListScreen()
+        .onAppear {
+            history.reload()
+            rows = Dictionary(history.chats.map { ($0.id, history.rowFacts($0)) }, uniquingKeysWith: { a, _ in a })
+        }
+        .navigationDestination(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) {
+            if let opened { GespraechView(resume: opened) }
+        }
         .sheet(isPresented: Binding(get: { report != nil }, set: { if !$0 { report = nil } })) {
             if let report, let summary = try? report.summary?.decoded(as: ConversationSummary.self) {
                 NavigationStack {
@@ -68,81 +267,25 @@ struct LibraryView: View {
         }
     }
 
-    /// iOS's pill strips: the types the library holds, then the employers among its interviews.
+    /// iOS's pill strips (the shared `ConversationFilterBar`): the types the library holds, then
+    /// the employers among its interviews.
     var filterSection: some View {
         Section {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(ConversationListFilter.presentModes(history.chats)) { mode in
-                        // iOS's own FilterPill (SharedViews/, linked), as its ConversationListFilterBar
-                        // calls it; Klar's tint is the accent.
-                        FilterPill(label: mode.libraryLabel, systemImage: mode.systemImage,
-                                   tint: Color.accentColor, isOn: filter.mode == mode) {
-                            filter = filter.toggling(mode: mode)
-                        }
-                    }
-                }
-            }
-            let companies = ConversationListFilter.presentCompanies(history.chats)
-            if !companies.isEmpty {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(companies, id: \.self) { company in
-                            FilterPill(label: company, systemImage: "building.2", tint: Color.accentColor,
-                                       isOn: filter.company.map { ConversationListFilter.sameCompany($0, company) } ?? false) {
-                                filter = filter.toggling(company: company)
-                            }
-                        }
-                    }
-                }
-            }
+            ConversationFilterBar(filter: $filter,
+                                  modes: ConversationListFilter.presentModes(history.chats),
+                                  companies: ConversationListFilter.presentCompanies(history.chats))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         } header: {
             HStack {
-                Text("Filter")
+                Text("Filter").themedSectionHeader()
                 Spacer()
                 if filter.isActive {
                     Button("Clear") { filter = ConversationListFilter() }
+                        .font(.caption.weight(.semibold))
                         .buttonStyle(.borderless)
                 }
             }
         }
     }
 }
-
-/// One saved chat (iOS `ConversationRow`): title, what it practised, when and how long.
-struct ChatRow: View {
-    let chat: ChatConversationRecord
-
-    var subtitle: String {
-        let setup = chat.setup
-        var parts: [String] = []
-        if setup.mode == .scenario, let scenario = setup.scenario {
-            parts.append(scenario.germanTitle)
-        } else {
-            parts.append(setup.mode.rawValue)
-        }
-        parts.append(setup.level.rawValue)
-        let focus = setup.focusAreas
-        if !focus.isEmpty { parts.append(focus.map(\.germanLabel).joined(separator: ", ")) }
-        return parts.joined(separator: " · ")
-    }
-
-    var duration: String { String(format: "%d:%02d", chat.durationSeconds / 60, chat.durationSeconds % 60) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(chat.title).font(.headline)
-            Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Text(chat.createdAt.formatted(date: .abbreviated, time: .shortened))
-                Text(duration)
-                if chat.summary != nil { Text("Bericht ✓") }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 2)
-    }
-}
-
-

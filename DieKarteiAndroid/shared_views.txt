@@ -5,6 +5,8 @@ App/DownloadBadge.swift
 Features/Cards/FlashcardPreviewOptionsView.swift
 Features/Cards/ValidationBadgeView.swift
 Features/Cards/ValidationInfoSheet.swift
+Features/Conversation/ConversationListFilterBar.swift
+Features/Conversation/ConversationRowContent.swift
 Features/Conversation/ModelLoadingBanner.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
@@ -18,6 +20,7 @@ Features/Hoeren/HoerenTile.swift
 Features/Home/ActivityCategoryTile.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/TodayRows.swift
+Features/Library/LibraryRows.swift
 Features/ModelLoadingIndicator.swift
 Features/ModelLoadingPanel.swift
 Features/ModelLogoImage.swift
@@ -55,7 +58,6 @@ Models/ValidationResult.swift
 # Tried and dropped by the last --prune (first error):
 #   Features/Cards/CardDeck/CardDeckView+Validation.swift: cannot find type 'CardDeckView' in scope (line 3)
 #   Features/Cards/IllustratingDeckView.swift: cannot find type 'DeckIllustrationService' in scope (line 18)
-#   Features/Conversation/ConversationListFilterBar.swift: cannot find type 'ChatConversation' in scope (line 84)
 #   Features/Conversation/JobContextInfoSheet.swift: Private views cannot be bridged to Android. Consider making this view internal (line 78)
 #   Features/Conversation/StammtischBar.swift: cannot find type 'ConversationEngine' in scope (line 13)
 #   Features/Conversation/TappableText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 40)

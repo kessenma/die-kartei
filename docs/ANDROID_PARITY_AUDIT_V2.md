@@ -379,6 +379,11 @@ and Feedback are iOS's view files, so a new iOS pane shows up on Android as a fo
 Android gives it a screen (`settings-root`, `settings-level`, `settings-whatsnew`,
 `settings-feedback`, `settings-download-badge`, `px-settings-root` in `android-parity/shared-views/`).
 
+Library after 3.3: the deck row, the ⓘ stats list, the chat row and the filter pills are iOS's
+view files, drawn from facts in the core that each app builds from its own store, so the rows'
+wording ("Last: 12/17 — 70% — 1m 42s") is the same on both (`library-decks`, `library-deck-stats`,
+`library-chats`, `library-phrases`, `px-library-empty` in `android-parity/shared-views/`).
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 

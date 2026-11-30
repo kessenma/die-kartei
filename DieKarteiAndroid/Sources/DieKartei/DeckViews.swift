@@ -3,67 +3,7 @@ import GermanVoice
 @testable import DieKarteiCore
 @testable import KarteiStore
 
-// MARK: - Library section
-
-/// Library ▸ My decks: the learner's own decks, as iOS's Library lists them. Tap to study (in the
-/// card style from Settings, as iOS), swipe left to delete, right to share; ⓘ shows past results.
-struct UserDecksSection: View {
-    @State var library = DeckLibrary.shared
-    @State var studying: DeckRecord?
-    @State var statsFor: DeckRecord?
-
-    var body: some View {
-        Section {
-            if library.decks.isEmpty {
-                Text("No saved decks yet. Open a .kartei file shared from Die Kartei on another phone, or import one.")
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(library.decks, id: \.id) { deck in
-                HStack {
-                    Button { studying = deck } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(deck.topic).foregroundStyle(Color.primary)
-                            let count = library.cards(of: deck).count
-                            Text("\(count) cards · \(library.dueCount(of: deck)) due")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .buttonStyle(.borderless)
-                    if !library.results(of: deck).isEmpty {
-                        Button { statsFor = deck } label: { Image(systemName: "info.circle").spokenAs("Results") }
-                            .buttonStyle(.borderless)
-                    }
-                }
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) { library.delete(deck) } label: {
-                        Label("Delete", decorativeSystemImage: "trash")
-                    }
-                }
-                .swipeActions(edge: .leading) {
-                    Button { library.share(deck) } label: {
-                        Label("Share", decorativeSystemImage: "square.and.arrow.up")
-                    }
-                    .tint(.blue)
-                }
-            }
-            Button {
-                if !DeckFiles.shared.pick() { library.problem = "Files can't be opened here." }
-            } label: {
-                Label("Import deck", decorativeSystemImage: "tray.and.arrow.down")
-            }
-        } header: {
-            Text("My decks")
-        }
-        .sheet(item: $studying) { deck in
-            NavigationStack { DeckSessionView(deck: deck) }
-        }
-        .sheet(item: $statsFor) { deck in
-            NavigationStack { DeckResultsView(deck: deck) }
-        }
-    }
-}
+// The Library's deck list is in LibraryView.swift (`LibraryDecksList`, iOS's rows).
 
 extension DeckRecord: Identifiable {}
 
@@ -290,27 +230,6 @@ struct DeckSessionView: View {
                                                    subDeckLabel: nil))
         studyRound.finish()
         finished = (correct, total)
-    }
-}
-
-/// A deck's past sessions (iOS `DeckStatsSheet`, in short).
-struct DeckResultsView: View {
-    let deck: DeckRecord
-    @Environment(\.dismiss) var dismiss
-
-    var body: some View {
-        List(DeckLibrary.shared.results(of: deck), id: \.id) { result in
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(result.correctCount) of \(result.totalCards) · \(FlashcardStyle(rawValue: result.studyModeRaw)?.rawValue ?? result.studyModeRaw)")
-                Text(result.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .navigationTitle(deck.topic)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
-        }
     }
 }
 

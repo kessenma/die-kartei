@@ -52,45 +52,45 @@ final class PhraseBook {
 }
 
 struct PhraseLibraryView: View {
+    /// Set when shown as the Library's Phrases segment (iOS's `embedded`): the list starts with
+    /// the Library's picker and keeps the Library's title.
+    var segment: Binding<LibraryView.Segment>? = nil
     @State var book = PhraseBook.shared
     @State var addingToDeck = false
 
     var body: some View {
         List {
-            Section {
-                Text("Phrases you hear out in the wild but don't understand — like a clerk asking „Sonst noch etwas?“. Save them here and the tutor works the active ones into matching scenario chats.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            if let segment {
+                LibrarySegmentPicker(segment: segment)
             }
             Section {
-                if book.phrases.isEmpty {
-                    Text("Tap + to save a phrase you heard in the wild.").foregroundStyle(.secondary)
+                Label {
+                    Text("Phrases you hear out in the wild but don't understand — like a clerk asking „Sonst noch etwas?“. Save them here and the tutor works the active ones into matching scenario chats.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "ear.badge.waveform")
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
                 }
-                ForEach(book.phrases, id: \.id) { phrase in
-                    HStack {
-                        NavigationLink { PhraseEditorView(phrase: phrase) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(phrase.german)
-                                Text(phrase.english).font(.caption).foregroundStyle(.secondary)
-                                Text(Self.places(phrase)).font(.caption2).foregroundStyle(.secondary)
-                            }
-                        }
-                        Toggle("", isOn: Binding(get: { phrase.isActive }, set: { book.setActive(phrase, $0) }))
-                            .labelsHidden()
-                    }
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { book.delete(phrase.id) } label: {
-                            Label("Delete", decorativeSystemImage: "trash")
-                        }
-                    }
+            }
+            .themedListRow()
+            if book.phrases.isEmpty {
+                // As iOS: the empty state in place of the list.
+                Section {
+                    ContentUnavailableView(
+                        "No phrases yet",
+                        systemImage: "text.bubble",
+                        description: Text("Tap + to save a phrase you heard in the wild.")
+                    )
                 }
-            } header: {
-                Text("Your phrases")
-            } footer: {
-                Text("Toggle a phrase off to take it out of rotation without deleting it. Swipe to delete.")
+                .themedListRow()
+            } else {
+                phraseSection
             }
         }
-        .navigationTitle("Phrase library")
+        .themedListScreen()
+        .navigationTitle(segment != nil ? "Library" : "Phrase library")
         .toolbar {
             if !book.phrases.isEmpty {
                 Button { addingToDeck = true } label: {
@@ -105,6 +105,40 @@ struct PhraseLibraryView: View {
             NavigationStack { PhraseDeckSheet(phrases: book.phrases) }
         }
         .onAppear { book.reload() }
+    }
+
+    var phraseSection: some View {
+        Section {
+            ForEach(book.phrases, id: \.id) { phrase in
+                // iOS's PhraseRow: the phrase, its English and places, the switch at the end.
+                HStack(alignment: .top, spacing: 12) {
+                    NavigationLink { PhraseEditorView(phrase: phrase) } label: {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(phrase.german)
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(Color.primary)
+                            Text(phrase.english).font(.caption).foregroundStyle(.secondary)
+                            Text(Self.places(phrase)).font(.caption2).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Spacer(minLength: 8)
+                    Toggle("", isOn: Binding(get: { phrase.isActive }, set: { book.setActive(phrase, $0) }))
+                        .labelsHidden()
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) { book.delete(phrase.id) } label: {
+                        Label("Delete", decorativeSystemImage: "trash")
+                    }
+                }
+            }
+        } header: {
+            Text("Your phrases").themedSectionHeader()
+        } footer: {
+            Text("Toggle a phrase off to take it out of rotation without deleting it. Swipe to delete.")
+                .font(.caption2)
+        }
+        .themedListRow()
     }
 
     static func places(_ phrase: LearnedPhraseRecord) -> String {
