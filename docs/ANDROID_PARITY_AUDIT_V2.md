@@ -362,6 +362,12 @@ side (Android credits the day; saved rounds wait for 7.6). Checked on the emulat
 (`zahlen-wrong-dark`, `zahlen-right-dark`, `zahlen-summary`) and on the Pixel, looking only
 (`px-zahlen-drill-dark`).
 
+**Hören room (task 7.6).** Diktat, iOS's Zahlen setup, the Hör-Check and Statistik are iOS's files on
+Android too, and rounds are kept as `HoerenRoundRecord`s (iOS's `HoerenRound` rows). The stats, the
+check's rule and the Diktat coach notes are core code over `HoerenRoundFacts`, which both the
+SwiftData model and the record adopt. Still missing: Worum geht's? (stories), the Deutschkurs
+source and the dictionary behind saving any missed word.
+
 Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
 (simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode
 (`px-wortschatz-info`); the rules sheet's gender colours in dark mode (`emu-rules-dark`).

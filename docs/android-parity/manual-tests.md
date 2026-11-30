@@ -444,3 +444,15 @@ installs the current build.
 - [ ] **iOS unchanged.** On the iPhone: a report after a chat and from the list, and Build a
   flashcard deck (each source, new deck, merge). *Expect:* as before.
 
+
+## Hören: Diktat, stats, Hör-Check (task 7.6)
+
+- [ ] **A Diktat with a real voice.** Hören ▸ Diktat, Study mode, 3 sentences, with Langsam on
+  for one. *Expect:* each sentence plays once on its own, slower with Langsam; a replay is
+  counted; typing ä/ö/ü with the buttons works.
+- [ ] **A round on the phone shows up.** Finish a Zahlen-Diktat or a Diktat. *Expect:* it's in
+  Zuletzt and in Statistik ▸ Verlauf, and still there after a restart.
+- [ ] **Rounds reach iOS.** Once sync runs on Android: a round from the phone. *Expect:* the same
+  row in the iPhone's Hören ▸ Zuletzt, with the same summary line.
+- [ ] **iOS unchanged.** On the iPhone: Hören hub, Zahlen and Diktat setup (with a course, if you
+  have one), a Diktat round, Statistik, and the Hör-Check from Today. *Expect:* as before.

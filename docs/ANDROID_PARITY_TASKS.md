@@ -89,7 +89,7 @@ their own sub-steps; take one sub-step per session.
 | 7.3 | Conversation setup depth | S–M | 2.3 | 7a39a53 |
 | 7.4 | Stammtisch | S | 1.4, 7.3 | a15c799 |
 | 7.5 | Chat report depth | S–M | – | 5b019c4 |
-| 7.6 | Diktat and Hören stats | M | – | |
+| 7.6 | Diktat and Hören stats | M | – | e36729e |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | |
 | 8.1 | Stories (Lesen) | L | 2.4 | |
 | 8.2 | Schreiben typed | M | – | |
@@ -1079,6 +1079,33 @@ The data files already ship on Android.
 ### 7.6 Diktat and Hören stats
 - Split Diktat's SwiftData dependency; its sentence data already ships.
 - Then saved rounds (a HoerenRound record), stats and Hör-Check.
+- **Notes (done, e36729e):** Android's Hören room is now iOS's: the hub's exercise rows, Zuletzt
+  and Statistik; Diktat (iOS's setup, drill, word-by-word result with its colours and legend,
+  summary, „Save … to the Hören deck“); iOS's Zahlen setup (several kinds, In a sentence, round
+  size, which 3.7 had left); and the Hör-Check, offered in Up Next as on iOS (four weeks after the
+  last, once there is any Hören round). Every finished round is a `HoerenRoundRecord`, the row
+  iOS's `HoerenRoundCodec` syncs (golden samples on both sides), and credits the day as before;
+  a Diktat's ending misses go to Coach's Notes as on iOS. All of it is iOS's own files: the
+  views are linked (`DiktatView`, `DiktatSetupView`, `ZahlenSetupView`, `HoerenCheckView`, and a
+  new `HoerenStatsList.swift` holding the hub's rows and the stats list), and the logic moved
+  into the core (`HoerenRoundFacts`, which iOS's `HoerenRound` adopts, `HoerenStats`,
+  `HoerenCheck`'s rule, `DiktatCoachNotes`, the sentence bank, `DiktatConfig`). iOS keeps its
+  SwiftData parts in `+Platform` files (`DiktatCourseSource`, `HoerenCheck+Platform`). The
+  setups and the check take any `GermanLevelAnchor` instead of `MLXModelManager`.
+  Left, on purpose: Worum geht's? (needs stories, 8.1); the Deutschkurs source in Diktat's setup
+  (no courses on Android yet, 8.4: the section stays hidden); saving a missed word that isn't the
+  sentence's own headword (iOS looks it up in its bundled Wiktionary, which Android doesn't ship);
+  the day sheet still shows Hören as a daily total, not per round; iOS's line about rounds
+  reaching other devices. Differences on Android: the Diktat field isn't focused after the
+  sentence plays (SkipUI requested focus on every redraw, and the multi-line field crashed in
+  Compose when text arrived; the learner taps it); hidden sections leave a slightly larger gap
+  in SkipUI's lists. Seen, not changed: Zahlen-Diktat's field has the same focus loop (the
+  keyboard is asked to hide ~40 times a second while the drill is open; typing works there).
+  Checked on the emulator: Zahlen setup and a round ended early (saved, in Zuletzt), the Hör-Check
+  from Up Next and its three-sentence Diktat (result, Save to the Hören deck, summary; the deck in
+  the Library; the check leaves Up Next after), restart, Statistik (Zahlen, Diktat, Hörprofil,
+  Hör-Checks, Verlauf). On the Pixel, looking only: the hub, both setups (dark), the empty
+  Statistik. Screens: `shared-views/emu76-*`, `px76-diktat-setup-dark`.
 
 ### 7.7 Galgenmännchen depth
 - Setup, sources, motifs, picture clue, and summary.
