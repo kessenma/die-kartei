@@ -86,7 +86,7 @@ their own sub-steps; take one sub-step per session.
 | 6.3 | Reminders | S–M | 0.4 | 0557359 |
 | 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | 6eea561 |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | 3d2c4c2, da8f557 |
-| 7.3 | Conversation setup depth | S–M | 2.3 | |
+| 7.3 | Conversation setup depth | S–M | 2.3 | 7a39a53 |
 | 7.4 | Stammtisch | S | 1.4, 7.3 | |
 | 7.5 | Chat report depth | S–M | – | |
 | 7.6 | Diktat and Hören stats | M | – | |
@@ -1002,6 +1002,31 @@ The data files already ship on Android.
 ### 7.3 Conversation setup depth
 - Level, formality, grammar focus, From Decks, and hints per chat.
 - A Speaking page.
+- **Notes (done):** New Conversation is iOS's form, built from iOS's own sections (linked, moved
+  into `ConversationSetupSections.swift`): the type (a menu on Android, since Material's four
+  segments wrap „From Decks“), the Library's decks for From Decks, the scenario with Surprise me,
+  Browse all scenarios (iOS's `ScenarioPickerView`, linked), Phrases for this scenario with its
+  count and a scenario of your own, grammar focus with the info alerts, level, du/Sie and the name,
+  Speak or type, Hint every turn and Voice. Start is in the toolbar, as iOS. The choices and their
+  rules are the core's `ConversationSetupChoices` (when Start is allowed, what goes into the
+  config, which choices become the next chat's defaults: hints, Speak/Type and du/Sie except an
+  interview's Sie, never the level), which iOS's setup calls too. A reopened deck chat reads its
+  decks' words again, as iOS's `makeConfig`. Home ▸ Speaking ▸ Gespräch and Up Next's chat row
+  open the Speaking page, „Conversation Practice“ (iOS's `ConversationListView`: New Conversation,
+  Phrase library, the intro, filter, saved chats; the Library's Chats list with those on top). An
+  interview opens on iOS's `RecruiterWarmupView` (linked; `StoryPhaseRail` moved to its own file)
+  while the tutor loads and writes its first line. Left: the model picker (Android chats on the
+  tutor chosen in Settings ▸ Model & Downloads; the section names it), Stammtisch (7.4), the
+  résumé (8.5) and the link clipper with its „already prepared for this posting“ check (WebKit);
+  Android's phrase library doesn't pre-tag a new phrase to the scenario it was opened from. iOS's
+  own copy is kept where it now reads a little off on Android („Generate a deck first“ for a phone
+  whose decks come as files, „1 words“). Checked on the emulator: every type, a deck chat (title
+  „Im Café“, From Decks pill in the list, reopened), Browse all and Surprise me, a custom scene,
+  the focus alert, Start disabled without a deck, an interview's Sie, the warm-up, and the
+  remembered defaults after a restart; TalkBack names on the picker's toolbar. On the Pixel (dark):
+  the Speaking page, the setup and a short interview with the warm-up (left in his chats as
+  „Baeckerin“). iOS: the setup sheet and the focus alert on the simulator. Screens:
+  `shared-views/emu73-*.png`, `px73-*.png`.
 
 ### 7.4 Stammtisch
 - The logic is shared. It needs 1.4's finish callbacks for its timing.

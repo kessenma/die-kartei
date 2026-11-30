@@ -411,3 +411,14 @@ installs the current build.
 - [ ] **A Samsung phone.** Settings ▸ Voice with Samsung's engine as default. *Expect:* Google's
   voices if Google's engine is installed; otherwise Samsung's, named by their codes.
 - [ ] **iOS unchanged.** On the iPhone: Settings ▸ Voice. *Expect:* as before.
+
+## Conversation setup (task 7.3)
+
+- [ ] **A deck chat on the phone.** Import a deck (a `.kartei` from the iPhone), then Home ▸
+  Speaking ▸ Gespräch ▸ New Conversation ▸ From Decks, pick it, Start and chat a few turns.
+  *Expect:* the tutor brings in words from the deck; the chat is named after the deck.
+- [ ] **The warm-up on a cold start.** Restart the app, start an interview. *Expect:* „Joining the
+  video call…“ with the load bar while the tutor loads, then „The recruiter is opening the
+  conversation…“, then the first question; Cancel during the load stops it.
+- [ ] **iOS unchanged.** On the iPhone: New Conversation (every type, Browse all scenarios, the
+  grammar info, the name field and its Done key) and an interview's warm-up. *Expect:* as before.
