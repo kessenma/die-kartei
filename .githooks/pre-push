@@ -26,7 +26,7 @@ done
 
 # Swift in the iOS app (core files are symlinks into it), the core and Android packages, the
 # sync engine, and the script that keeps the core list.
-if echo "$changed" | grep -qE '^(german-ai-flashcards/.*\.swift|DieKarteiCore/|DieKarteiAndroid/(Package\.swift|Sources/|Tests/)|KarteiSyncCore/|scripts/(core_sync|android_symbols|android_a11y_lint|android_images|android_colors)\.py|scripts/check_android\.sh|docs/android-parity/icon-map\.csv)'; then
+if echo "$changed" | grep -qE '^(german-ai-flashcards/.*\.swift|DieKarteiCore/|DieKarteiAndroid/(Package\.swift|Sources/|Tests/)|KarteiSyncCore/|scripts/(core_sync|android_symbols|android_a11y_lint|android_images|android_colors|android_copy_lint)\.py|scripts/check_android\.sh|docs/android-parity/icon-map\.csv)'; then
   full=""
   echo "$changed" | grep -qE '^DieKarteiAndroid/(Sources/KarteiStore|Tests/)' && full="--full"
   "$ROOT/scripts/check_android.sh" $full || {

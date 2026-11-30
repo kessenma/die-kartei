@@ -28,7 +28,7 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
     public var body: some View {
         ContentView()
             .task {
-                logger.info("Skip app logs are viewable in the Xcode console for iOS; Android logs can be viewed in Studio or using adb logcat")
+                logger.info("Skip app logs are viewable in the Xcode console for iOS; Android logs can be viewed in Studio or using adb logcat")  // android-copy-ok: a developer log
             }
     }
 }

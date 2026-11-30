@@ -61,7 +61,7 @@ struct SettingsView: View {
                 #endif
             }
             Section {
-                Text("Not on Android yet: iCloud Sync, Reminders and themes.")
+                Text("Not on Android yet: iCloud Sync, Reminders and themes.")  // android-copy-ok: names what iOS has
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

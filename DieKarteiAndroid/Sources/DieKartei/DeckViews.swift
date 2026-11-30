@@ -15,7 +15,7 @@ struct UserDecksSection: View {
     var body: some View {
         Section {
             if library.decks.isEmpty {
-                Text("No saved decks yet. Open a .kartei file sent from the iPhone, or import one.")
+                Text("No saved decks yet. Open a .kartei file shared from Die Kartei on another phone, or import one.")
                     .foregroundStyle(.secondary)
             }
             ForEach(library.decks, id: \.id) { deck in
