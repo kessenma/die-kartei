@@ -58,8 +58,8 @@ their own sub-steps; take one sub-step per session.
 | 1.2 | Card fronts don't show the gender | S | – | e0ed7e0 |
 | 1.3 | Chat fixes: auto-play, due-word reviews, correction English | S | – | 061b39b |
 | 1.4 | The voice reports when it really finishes | S | – | 4c5a30f |
-| 1.5 | Accessibility pass on every Android screen | S | 0.2 | |
-| 1.6 | Small mismatches: Coach thresholds, Galgenmännchen colours, Library level rows | S | – | |
+| 1.5 | Accessibility pass on every Android screen | S | 0.2 | ✅ `1ee4e56` |
+| 1.6 | Small mismatches: Coach thresholds, Galgenmännchen colours, Library level rows | S | – | ✅ `1ee4e56` |
 | 2.1 | Shared-screens test: three iOS view files on Android | S | 0.1 | |
 | 2.2 | Shared theme tokens (`AppTheme`, `ThemedBackground`) | M | 2.1 | |
 | 2.3 | Tutor status behind a protocol (`MLXModelManager`, `MLXGenerationService`) | M | 2.1 | |
