@@ -111,3 +111,8 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     Ask before deleting, or turn off the full swipe, on both apps?
     *My pick:* turn off the full swipe (a short swipe shows Delete, a tap confirms).
     **Answer:**
+
+19. **"Tipp vom Tutor" in Galgenmännchen** (7.7). The setup switch exists on both apps but does
+    nothing during a round. Wire it up (the tutor gives a hint after a few misses), or hide it?
+    *My pick:* hide it until it works.
+    **Answer:**
