@@ -19,6 +19,12 @@ nonisolated enum ThemeSystemColor {
     /// Klar's picker swatches.
     static var gray4: Color { Color(.systemGray4) }
     static var gray2: Color { Color(.systemGray2) }
+    /// The empty part of a progress bar (the games' round bar).
+    static var gray5: Color { Color(.systemGray5) }
+    /// A card floating over a screen (the games' round summary): the regular material.
+    static var overlayCard: some ShapeStyle { Material.regularMaterial }
+    /// A small pill's fill (the rules sheet's "formal" tag).
+    static var tertiaryFill: Color { Color(.tertiarySystemFill) }
     /// A tile on a plain screen (the Tips sheet's demo cards).
     static var secondaryBackground: Color { Color(.secondarySystemBackground) }
     /// Hairlines and quiet outlines.

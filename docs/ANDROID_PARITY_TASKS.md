@@ -409,6 +409,32 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - Lückensätze under Präpositionen ▸ Fill in the Blank.
 - Lesson pager dots.
 - Re-tapping a tab pops to its root.
+- **Notes (done):** Der · Die · Das and the Kasus drill are now iOS's own views, linked
+  (`ArticleGameView`, `PrepositionCaseGameView`), launched full screen as iOS launches them: answers
+  fill in their gender or case colour, the rest dim, a right tap moves on by itself (iOS's 600 and
+  700 ms), a miss shows the hint and waits for Weiter; timer, streak flame, progress bar and the
+  round summary come with them. iOS-file edits to make them build: the Combine timer became a
+  shared `onEverySecond` modifier (a task loop on Android), the two private `ShakeEffect`s one
+  shared file (no shake on Android: SkipUI has no `GeometryEffect`), two `ThemeSystemColor` tokens
+  (`gray5`, `tertiaryFill`) and `overlayCard` for the summary (iOS's material; Android's material
+  draws see-through, so there it's the opaque surface). How a round is drawn (dedupe, minimum 4,
+  tricky items up to half) moved to the core (`DrillRoundSampling.swift`, with
+  `ArticleGameService.goetheQuestions` and both `session(…trickyKeys:)` builders); iOS's SwiftData
+  `session` calls it. Präpositionen is a hub as on iOS: the three Kasus drill rounds, Fill in the
+  Blank with the four Lückensätze sets (iOS's shared `GrammarMultipleChoiceView`, which on iOS too
+  marks right/wrong in green/red), and the rules sheet (`PrepositionRulesSheet`, linked; its 3D
+  scene is skipped through an Android `PrepositionScene` stand-in, and its four case sections are
+  emitted one call each). Titles: „Grammatik · Grammar“, „Der · Die · Das“, „Lektion · Akkusativ“.
+  The lesson pager has iOS's dots and Zurück / Weiter footer; the last card says Done, since iOS's
+  „Üben · Practice: Rollen“ drill isn't on Android. Re-tapping Home, Grammar or Settings pops to the
+  root, and Home pops on arrival, by iOS's rule (`MenuTab`, now in the core with
+  `popsToRootOnReselect` / `popsToRootOnArrival`; iOS's ContentView reads them). Found on the way:
+  the app lacked `VIBRATE`, so the first game buzz closed it. Left: per-noun and per-preposition
+  history (so no tricky re-ask, personal best or lifetime "missed ×N"; the summary lists this
+  round's misses), the setup screens and options (5.4, 5.6), the 3D scenes and stills (5.7), a
+  Haptics setting (Android reads iOS's key, default All), the lesson's Merkhilfe card styling and
+  3D scene (Android keeps its own lesson view until the Kasus split, 5.1). The Perfekt drill is
+  Android-only and keeps its green/red buttons.
 
 ### 3.5 Cards
 - "Default" in place of "Classic".

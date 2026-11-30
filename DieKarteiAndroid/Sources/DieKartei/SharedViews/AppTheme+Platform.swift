@@ -18,6 +18,14 @@ enum ThemeSystemColor {
     /// Klar's picker swatches (iOS light-mode values; the picker isn't on Android yet).
     static var gray4: Color { Color(hex: 0xD1D1D6) }
     static var gray2: Color { Color(hex: 0xAEAEB2) }
+    /// The empty part of a progress bar (the games' round bar): iOS's systemGray5, both modes.
+    static var gray5: Color { Color(light: 0xE5E5EA, dark: 0x2C2C2E) }
+    /// A card floating over a screen (the games' round summary). iOS's regular material blurs what's
+    /// under it; Android's draws see-through with no blur, so the card is the opaque surface.
+    static var overlayCard: Color { Color(UIColor.systemBackground) }
+    /// A small pill's fill: iOS's tertiarySystemFill is a grey at about 12 % (light) / 24 % (dark);
+    /// the text colour at 10 % reads the same on either ground.
+    static var tertiaryFill: Color { Color.primary.opacity(0.1) }
     /// A tile on a plain screen: as the card fill, a step off the ground.
     static var secondaryBackground: Color { Color.primary.opacity(0.06) }
     /// Hairlines and quiet outlines: iOS's separator is the text colour at about 30 %.

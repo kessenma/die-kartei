@@ -177,3 +177,21 @@ installs the current build.
   pictures, one on a course, one from a story), its ⓘ sheet, Chats with the filter pills, and Job
   prep's interview list. *Expect:* as before. With VoiceOver, the chat row's icon and model logo
   are skipped.
+
+## Drills (3.4)
+
+- [ ] **The buzz on the Pixel.** Grammar ▸ Der · Die · Das, answer a few. *Expect:* a short buzz on
+  a right answer and a stronger one on a miss; no crash. (Checked on the emulator, which has no
+  vibrator; the Pixel was only looked at, since a finished round logs study time.)
+- [ ] **A whole round on the Pixel.** Play one Der · Die · Das and one Kasus drill round to the
+  end. *Expect:* a right tap moves on by itself after a moment, a miss waits for Weiter, the summary
+  card is solid (not see-through) and lists the misses; Home's streak counts the day.
+- [ ] **TalkBack in a round.** *Expect:* Close and Rules read as words, the buttons as "der,
+  maskulin", "Akkusativ, always accusative"; in a lesson the dots read "Card 2 of 6".
+- [ ] **Re-tap a tab.** Push a screen on Grammar and on Settings, then tap the active tab again.
+  *Expect:* back at the tab's first screen. The Library keeps its place; Home always opens on its
+  first screen.
+- [ ] **iOS drills unchanged.** On the iPhone: a Der · Die · Das round and a Kasus drill round (a
+  right tap, a miss with its shake, the timer ticking, the summary), the prepositions' rules sheet,
+  and re-tapping Home, Grammar, Settings and Library. *Expect:* as before. With VoiceOver, the
+  round's ✕ and ? read "Close" and "Rules".

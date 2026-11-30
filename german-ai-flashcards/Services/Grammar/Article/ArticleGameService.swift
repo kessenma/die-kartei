@@ -24,27 +24,10 @@ enum ArticleGameService {
     static let graduationStreak = 3
     /// At most this many trouble nouns flow into the learner profile per round.
     static let coachFeedCap = 5
-    /// A round needs at least this many nouns to be worth playing.
-    static let minQuestions = 4
-
-    /// `nonisolated`: pure string work, and `SchreibblattPractice` joins on it off the actor.
-    nonisolated static func key(for noun: String) -> String {
-        noun.lowercased(with: Locale(identifier: "de_DE")).trimmingCharacters(in: .whitespaces)
-    }
+    // `minQuestions`, `key(for:)`, `goetheQuestions(level:)` and the sampling itself live in
+    // DrillRoundSampling.swift (shared with the Android app).
 
     // MARK: - Question sources
-
-    /// All article-bearing nouns in a Goethe level, deduped.
-    static func goetheQuestions(level: GoetheLevel) -> [ArticleQuestion] {
-        var seen = Set<String>()
-        return GoetheVocabService.entries(for: level).compactMap { entry in
-            guard let article = GermanArticle(text: entry.article),
-                  let english = entry.translation, !english.isEmpty,
-                  seen.insert(key(for: entry.word)).inserted
-            else { return nil }
-            return ArticleQuestion(noun: entry.word, article: article, english: english)
-        }
-    }
 
     /// Random dictionary nouns from the bundled Wiktionary database.
     static func wiktionaryQuestions(count: Int) -> [ArticleQuestion] {
@@ -116,23 +99,8 @@ enum ArticleGameService {
         trickyFirst: Bool,
         in context: ModelContext
     ) -> ArticleGameSession? {
-        // Callers may concatenate sources (random + tricky) — dedupe by noun, first wins.
-        var seen = Set<String>()
-        let pool = rawPool.filter { seen.insert(key(for: $0.noun)).inserted }
-
-        guard pool.count >= minQuestions else { return nil }
-        guard trickyFirst else {
-            return ArticleGameSession(questions: Array(pool.shuffled().prefix(count)), topic: topic)
-        }
-        let trickyKeys = Set(trickyWords(in: context).map(\.key))
-        var tricky: [ArticleQuestion] = []
-        var rest: [ArticleQuestion] = []
-        for q in pool {
-            if trickyKeys.contains(key(for: q.noun)) { tricky.append(q) } else { rest.append(q) }
-        }
-        let trickyTake = Array(tricky.shuffled().prefix(count / 2))
-        let restTake = Array(rest.shuffled().prefix(count - trickyTake.count))
-        return ArticleGameSession(questions: (trickyTake + restTake).shuffled(), topic: topic)
+        session(topic: topic, pool: rawPool, count: count,
+                trickyKeys: trickyFirst ? Set(trickyWords(in: context).map(\.key)) : nil)
     }
 
     // MARK: - Write: fold one finished round in

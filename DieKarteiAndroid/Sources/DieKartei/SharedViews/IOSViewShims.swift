@@ -81,6 +81,15 @@ extension Font {
     func monospacedDigit() -> Font { self }
 }
 
+extension View {
+    /// Unavailable in SkipFuseUI: a Compose scroll view only overscrolls when its content is
+    /// taller than the view, which is what `.basedOnSize` asks for (the games' summary card).
+    func scrollBounceBehavior(_ behavior: ScrollBounceBehavior, axes: Axis.Set = [.vertical]) -> some View { self }
+
+    /// Unavailable in SkipFuseUI: the row keeps the list's inset.
+    func listRowInsets(_ insets: EdgeInsets?) -> some View { self }
+}
+
 extension Binding {
     /// SkipFuseUI marks `Binding.animation(_:)` unavailable: the change lands without the
     /// animation (a row appearing under a toggle pops in instead of sliding).

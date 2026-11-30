@@ -118,18 +118,16 @@ struct KasusLessonView: View {
     /// with the seconds since it opened.
     @State var openedAt = Date()
     @State var reported = false
+    @Environment(\.dismiss) var dismiss
 
     var cards: [KasusLessonCard] { KasusLesson.cards(for: unit) }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             if cards.isEmpty {
                 Text("Keine Lektion")
             } else {
                 let card = cards[min(page, cards.count - 1)]
-                Text("Seite \(page + 1) von \(cards.count)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(card.title).font(.title2).bold()
@@ -158,23 +156,61 @@ struct KasusLessonView: View {
                             .padding(12)
                             .background(RoundedRectangle(cornerRadius: 12).fill(Color.yellow.opacity(0.15)))
                         }
+                        if page + 1 == cards.count {
+                            Text(KasusLesson.sourcesLine)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
                 }
-                HStack {
-                    Button("Zurück") { page -= 1 }
-                        .disabled(page == 0)
-                    Spacer()
-                    Button("Weiter") { page += 1 }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(page + 1 >= cards.count)
-                }
+                footer(cards.count)
             }
         }
-        .padding()
-        .navigationTitle(unit.germanTitle)
+        // iOS's title: „Lektion · Akkusativ“ over the case's English role.
+        .navigationTitle("Lektion · \(unit.germanTitle)")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { reportIfRead() }
         .onChange(of: page) { _, _ in reportIfRead() }
+    }
+
+    /// iOS's footer: a row of dots, then Zurück (bordered, with its chevron) and Weiter. iOS's last
+    /// card offers „Üben · Practice: Rollen“; that drill isn't on Android yet (5.2), so the last
+    /// card closes the lesson, as iOS's Done does.
+    func footer(_ count: Int) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 6) {
+                ForEach(0..<count, id: \.self) { i in
+                    Circle()
+                        .fill(i == page ? Color.accentColor : Color.secondary.opacity(0.3))
+                        .frame(width: 7, height: 7)
+                }
+            }
+            // TalkBack reads the place, not a row of dots (iOS: "Card 2 of 5").
+            .spokenAs("Card \(page + 1) of \(count)")
+            HStack(spacing: 10) {
+                Button {
+                    page = max(0, page - 1)
+                } label: {
+                    Label("Zurück", decorativeSystemImage: "chevron.left")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .disabled(page == 0)
+                Button {
+                    if page < count - 1 { page += 1 } else { dismiss() }
+                } label: {
+                    Text(page < count - 1 ? "Weiter" : "Done")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .overlay(alignment: .top) { Divider() }
     }
 
     func reportIfRead() {

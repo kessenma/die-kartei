@@ -1,3 +1,4 @@
+App/MenuTab.swift
 Features/Hoeren/HoerenPlayer.swift
 Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
@@ -73,6 +74,7 @@ Services/DeckTransferFormat.swift
 Services/DeckTransferRecords.swift
 Services/FlashcardTopicService.swift
 Services/GermanGenderInference.swift
+Services/Grammar/DrillRoundSampling.swift
 Services/Grammar/GrammarExerciseService.swift
 Services/Grammar/GrammarTopicService.swift
 Services/Grammar/Prepositions/PrepositionService+Content.swift

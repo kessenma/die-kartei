@@ -5,10 +5,7 @@
 
 import SwiftUI
 
-enum MenuTab: String {
-    case home, grammar, library, settings
-}
-
+// `MenuTab` is in MenuTab.swift (shared with the Android app).
 // `PieProgress` and `DownloadBadge` are in DownloadBadge.swift (shared with the Android app).
 
 struct GeneratingBadge: View {

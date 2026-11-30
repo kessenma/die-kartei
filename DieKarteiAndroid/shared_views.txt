@@ -8,9 +8,12 @@ Features/Cards/ValidationInfoSheet.swift
 Features/Conversation/ConversationListFilterBar.swift
 Features/Conversation/ConversationRowContent.swift
 Features/Conversation/ModelLoadingBanner.swift
+Features/Grammar/ArticleGame/ArticleGameView.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
+Features/Grammar/Prepositions/PrepositionCaseGameView.swift
 Features/Grammar/Prepositions/PrepositionExampleRows.swift
+Features/Grammar/Prepositions/PrepositionRulesSheet.swift
 Features/Grammar/Quiz/GrammarMultipleChoiceView.swift
 Features/Grammar/Reference/CaseEndingsTable.swift
 Features/Grammar/Reference/ReflexivPronounTable.swift
@@ -32,6 +35,7 @@ Features/Settings/FeedbackSection.swift
 Features/Settings/SettingsPaneLabel.swift
 Features/Settings/WhatsNewView.swift
 Features/Shared/DecorativeLabel.swift
+Features/Shared/EverySecond.swift
 Features/Shared/FilterPill.swift
 Features/Shared/GestureHelpSheet.swift
 Features/Shared/LevelChoiceList.swift
@@ -39,6 +43,7 @@ Features/Shared/ModelNudgeBanner.swift
 Features/Shared/Pencil/PencilHelpSheet.swift
 Features/Shared/Pencil/Surface/PencilFit.swift
 Features/Shared/SettingsHeader.swift
+Features/Shared/ShakeEffect.swift
 Features/Shared/ThemeEnvironment.swift
 Features/Shared/WordClassBadge.swift
 Features/Spiele/Hangman/HangmanKeyboardView.swift
@@ -61,7 +66,6 @@ Models/ValidationResult.swift
 #   Features/Conversation/JobContextInfoSheet.swift: Private views cannot be bridged to Android. Consider making this view internal (line 78)
 #   Features/Conversation/StammtischBar.swift: cannot find type 'ConversationEngine' in scope (line 13)
 #   Features/Conversation/TappableText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 40)
-#   Features/Grammar/Prepositions/PrepositionRulesSheet.swift: cannot find 'PrepositionSceneView' in scope (line 64)
 #   Features/Grammar/Shared/KasusReference.swift: Private views cannot be bridged to Android. Consider making this view internal (line 26)
 #   Features/Grammar/Topics/KasusMnemonicsView.swift: cannot find 'PrepositionScene' in scope (line 75)
 #   Features/ModelEmphasisUI.swift: type 'MLXModel' has no member 'hero' (line 22)

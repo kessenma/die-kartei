@@ -142,6 +142,8 @@ struct TodaySection: View {
     @State var coach = CoachMemory.shared
     /// Set to present the 30-second lesson for a weak spot with no drill on Android.
     @State var lessonFocus: GrammarFocus?
+    /// Set to start a der/die/das round over everything, as iOS's Up Next does for Artikel.
+    @State var launch: GrammarLaunch?
 
     var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
 
@@ -187,6 +189,7 @@ struct TodaySection: View {
         .sheet(item: $lessonFocus) { focus in
             GrammarLessonSheet(focus: focus)
         }
+        .grammarLaunchCover($launch)
     }
 
     // MARK: Rows
@@ -200,7 +203,11 @@ struct TodaySection: View {
         case .chat:
             NavigationLink { GespraechView() } label: { rowLabel(rec, hero: hero) }
         case .grammar(let focus):
-            if GrammarDrillScreen.has(focus) {
+            // As iOS's `GrammarRoute`: Artikel starts a round, the prepositions push their hub.
+            if focus == .artikel {
+                Button { launch = GrammarLaunch.articleRound(level: level) } label: { rowLabel(rec, hero: hero, chevron: true) }
+                    .buttonStyle(.plain)
+            } else if GrammarDrillScreen.has(focus) {
                 NavigationLink { GrammarDrillScreen(focus: focus) } label: { rowLabel(rec, hero: hero) }
             } else {
                 Button { lessonFocus = focus } label: { rowLabel(rec, hero: hero, chevron: true) }
@@ -249,23 +256,23 @@ struct TodaySection: View {
     }
 }
 
-/// The Android drill for a grammar weak spot, where there is one. The rest get iOS's 30-second
-/// lesson (`GrammarLessonSheet`), as on iOS for structures without an exercise.
+/// The Android screen a grammar weak spot pushes, where there is one (Artikel launches its round
+/// instead). The rest get iOS's 30-second lesson (`GrammarLessonSheet`), as on iOS for structures
+/// without an exercise.
 struct GrammarDrillScreen: View {
     let focus: GrammarFocus
 
     static func has(_ focus: GrammarFocus) -> Bool {
         switch focus {
-        case .artikel, .praepositionen, .wechselpraepositionen, .perfekt: true
+        case .praepositionen, .wechselpraepositionen, .perfekt: true
         default: false
         }
     }
 
     var body: some View {
         switch focus {
-        case .artikel: ArtikelView()
         case .perfekt: PerfektView()
-        default: PraepositionenView()
+        default: PraepositionenHubView()
         }
     }
 }

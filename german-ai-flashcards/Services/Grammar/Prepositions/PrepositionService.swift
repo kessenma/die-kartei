@@ -25,8 +25,7 @@ enum PrepositionService {
     static let graduationStreak = 3
     /// At most this many trouble prepositions flow into the learner profile per round.
     static let coachFeedCap = 5
-    /// A round needs at least this many questions to be worth playing.
-    static let minQuestions = 4
+    // `minQuestions` and the sampling live in DrillRoundSampling.swift (shared with Android).
 
     // MARK: - Round assembly (Kasus drill)
 
@@ -44,26 +43,9 @@ enum PrepositionService {
         answerCases: Set<PrepositionCase> = Set(PrepositionCase.allCases),
         in context: ModelContext
     ) -> PrepositionCaseSession? {
-        var seen = Set<String>()
-        let pool = rawPool.filter { seen.insert(key(for: $0.word)).inserted }
-        guard pool.count >= minQuestions else { return nil }
-        let buttons = PrepositionCase.allCases.filter { answerCases.contains($0) }
-
-        guard trickyFirst else {
-            let picked = Array(pool.shuffled().prefix(count)).map(PrepositionQuestion.init)
-            return PrepositionCaseSession(questions: picked, topic: topic, answerCases: buttons)
-        }
-
-        let trickyKeys = Set(trickyStats(in: context).map(\.key))
-        var tricky: [Preposition] = []
-        var rest: [Preposition] = []
-        for prep in pool {
-            if trickyKeys.contains(key(for: prep.word)) { tricky.append(prep) } else { rest.append(prep) }
-        }
-        let trickyTake = Array(tricky.shuffled().prefix(count / 2))
-        let restTake = Array(rest.shuffled().prefix(count - trickyTake.count))
-        let questions = (trickyTake + restTake).shuffled().map(PrepositionQuestion.init)
-        return PrepositionCaseSession(questions: questions, topic: topic, answerCases: buttons)
+        session(topic: topic, pool: rawPool, count: count,
+                trickyKeys: trickyFirst ? Set(trickyStats(in: context).map(\.key)) : nil,
+                answerCases: answerCases)
     }
 
     /// Prepositions currently worth re-drilling, most-missed (then most recently missed) first.
