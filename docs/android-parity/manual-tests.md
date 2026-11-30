@@ -487,3 +487,22 @@ installs the current build.
   (glossary, looked-up words, Start Questions) and a full quiz with a written answer. *Expect:* as
   before; VoiceOver reads the speaker buttons as „Listen“.
 
+## Stories (task 8.1: New Story, read-aloud, Worum geht's?)
+
+- [ ] **A story on the phone.** With the tutor downloaded: Short Stories ▸ New Story, a topic, B1,
+  Dialogue, 6 questions with two kinds, „Translate into English“ on, Write My Story. *Expect:* the
+  overlay (warming up, writing with a token count, questions, glossary), then the story opens; the
+  English appears under Englisch a little later; the quiz has 6 questions.
+- [ ] **Screen off while it writes.** Start a story, lock the phone for a minute. *Expect:* the
+  „Writing your story“ notification; the story is in the list after unlocking.
+- [ ] **Stop.** Stop during writing. *Expect:* no new story in the list.
+- [ ] **Vorlesen & mitlesen with a real voice.** Open a story, Vorlesen & mitlesen, play.
+  *Expect:* each word turns bold and coloured as the voice says it, the sentence row is tinted and
+  scrolls along; pause, skip, Langsam and a tap on a sentence work.
+- [ ] **Worum geht's? on the phone.** Hören ▸ Worum geht's? ▸ a story: name two words, Los,
+  hören, write a summary, compare, tick the points, Fertig · Save. *Expect:* the text stays hidden
+  until the summary; the round appears under Zuletzt and in Statistik.
+- [ ] **iOS unchanged.** On the iPhone: New Story (form, style sheet, Surprise me, Write, the
+  overlay, Batch queue button), a story's Hören mode (predict, summary, compare, save), and the
+  glossary words marked in a story. *Expect:* as before.
+

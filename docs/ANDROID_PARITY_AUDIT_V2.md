@@ -190,8 +190,11 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
 5. **Stories (Lesen),** which also carry Worum geht's? and read-aloud: StudyStory records and the
    `StoryStudyService` split. L. *(8.1, part: the records, the steps' prompts and parsers in the
    core, and a list, reader and quiz that are iOS's views over Android's records; reading time,
-   quiz attempts and the story badges count. Left: writing stories with the tutor, Hören mode,
-   read-aloud, Worum geht's?, lookups and pictures.)*
+   quiz attempts and the story badges count. Then New Story on the phone's tutor (the writing
+   steps are the core's `StoryWriter`, iOS's form and overlay linked), Vorlesen & mitlesen with
+   the spoken word marked, Hören mode with Worum geht's? (iOS's cards linked), translating on
+   demand and Library ▸ Reading. Left: double-tap lookups and saving words, pictures, a voice per
+   speaker, the story progress screen.)*
 6. **Wortschatz hub** (scope, Karteikasten, paused session): `WortschatzService` off the iOS card
    model. M.
 7. **Conversation setup depth** (level, formality, focus, From Decks, Stammtisch) and **speech out**
@@ -368,8 +371,8 @@ side (Android credits the day; saved rounds wait for 7.6). Checked on the emulat
 **Hören room (task 7.6).** Diktat, iOS's Zahlen setup, the Hör-Check and Statistik are iOS's files on
 Android too, and rounds are kept as `HoerenRoundRecord`s (iOS's `HoerenRound` rows). The stats, the
 check's rule and the Diktat coach notes are core code over `HoerenRoundFacts`, which both the
-SwiftData model and the record adopt. Still missing: Worum geht's? (stories), the Deutschkurs
-source and the dictionary behind saving any missed word.
+SwiftData model and the record adopt. Worum geht's? came with stories (8.1). Still missing: the
+Deutschkurs source and the dictionary behind saving any missed word.
 
 Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
 (simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode

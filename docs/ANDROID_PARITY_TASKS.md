@@ -91,7 +91,7 @@ their own sub-steps; take one sub-step per session.
 | 7.5 | Chat report depth | S–M | – | 5b019c4 |
 | 7.6 | Diktat and Hören stats | M | – | e36729e |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
-| 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023 |
+| 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4 |
 | 8.2 | Schreiben typed | M | – | |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | |
 | 8.4 | Deutschkurs basics | M | – | |
@@ -1160,7 +1160,7 @@ One sub-step per session:
 4. Worum geht's?;
 5. generating stories with the tutor.
 
-**Notes (part, 1–2 of 5):**
+**Notes (part: all five steps, without lookups and pictures):**
 - **1. Records and the split (0255eb9).** `StudyStoryRecord`, `StoryReadingSessionRecord`,
   `StoryQuizAttemptRecord` write the payloads iOS's story codecs write (SyncGoldenTests samples,
   `SyncRecordTests.storiesMatchIOS`). `StudyStoryFacts` / `StoryReadingFacts` / `StoryQuizFacts` hold
@@ -1187,16 +1187,42 @@ One sub-step per session:
   removed anything; question 20.
 - **Testing without the tutor:** debug builds put a sample story in the library when
   `debug.seedStory` is true in `shared_prefs/defaults.xml` (set with `run-as … sed`, then relaunch).
-- **Left (3–5 and pieces of 2):** New Story (the setup form and generation with the tutor, step
-  5; the list says it isn't on Android yet); Hören mode, read-aloud with word highlighting (3, on
-  2.4's `SpeechPlayer` and `GermanVoice`'s word ranges) and Worum geht's? (4, which also gives
-  Hören its Worum geht's? row, left in 7.6); in the reader: double-tap lookups and saving words to
-  a story deck (`StoryWordInspector`, `SelectableGermanText` is UIKit), translating on demand
-  (`translationSystem`/`translationUser` are ready for the tutor), pictures and layouts, the
-  Library's Reading segment, the story progress screen (`StoryProgressView`; its summary is
-  shared now). 5.2's Kasus stories and Today's „Weiter“ story picks need generated stories (5),
-  so they aren't wired yet.
-  Screens: `android-parity/stories/` (emulator `emu81-*`, Pixel `px81-reading-dark`).
+- **5. New Story (7dbd091).** Short Stories ▸ New Story writes a story on the phone's tutor. The
+  writing steps moved out of iOS's `StoryStudyService` into the core unchanged (`StoryWriter`:
+  load, the streamed story with its retry, speakers, questions per kind, key points, glossary, the
+  translation), behind `StoryTutor` (iOS `MLXGenerationService`, Android `TutorStore`) and
+  `StoryDraft` (iOS `StudyStory`, Android `StoryRecordDraft`); iOS's service keeps its API and
+  draws the pictures after. iOS's form sections (`StorySetupSections.swift`) and its overlay
+  (`GeneratingStoryView` + animations) are linked. Android shows the phone's one tutor (a link to
+  Model & Downloads) instead of a story-only picker; the run holds the tutor's foreground service
+  and a story is stored only once complete, so Stop or a failure leaves nothing. Emulator (Gemma 4
+  E2B): an Alltag and a dialogue story at A1 in about 30 s each, kept after a restart; Stop left
+  no story. Core tests: `StoryWriterTests`.
+- **3. Read-aloud (af59602).** Vorlesen & mitlesen opens `StoryReadAloudView`, laid out as iOS's
+  player: sentence rows, the current one tinted and scrolled to, the spoken word bold in the accent
+  colour as Google's voice reaches it (`GermanVoice`'s ranges through `StoryReadAloudPlayer`, core,
+  Android-only file), skip, pause, Langsam, tap a sentence to start there. iOS splits sentences
+  with `NSString.enumerateSubstrings(.bySentences)`, which Android's Foundation lacks, so the
+  split is a plain one (numbers and short abbreviations don't end a sentence).
+- **4. Hören and Worum geht's? (deb11df).** The reader has iOS's Lesen/Hören picker. Hören is iOS's
+  `StoryGistFlow.swift` (linked): guess words, listen with the text hidden (the round button reads
+  the story with the word marked in the transcript), write the gist, compare with the key points
+  (the tutor writes them for a story without), Fertig · Save as a Hören round. Hören ▸ Worum
+  geht's? lists the stories. The predicted-word hits (`StoryGlossaryHighlighter`) moved into the
+  core; Android has no NLTagger lemmas, so „ging“ doesn't count for „gehen“ there (endings do).
+  Translating on demand came along: Englisch writes the English the first time it's picked.
+  Library ▸ Reading (3fa8af4) lists Short Stories.
+- **Found:** the E2B tutor wrote its key points in German on the emulator, so the English-only gate
+  dropped them and the story kept none (Worum geht's? then offers „Make key points“ and the
+  English text). iOS sends the same prompt through the same gate, so this looks like the model,
+  not Android (not tried on iOS).
+- **Left:** double-tap lookups and saving words to the story's deck (`StoryWordInspector`;
+  `SelectableGermanText` is UIKit, so Android needs its own tappable text), pictures and layouts,
+  a voice per speaker in dialogues and the read-aloud voice picker (Android's one voice is set in
+  Settings ▸ Voice), the batch queue, a „story ready“ notification, the story progress screen
+  (`StoryProgressView`; its summary is shared), and 5.2's Kasus stories (that task's step 3).
+  Screens: `android-parity/stories/` (`emu81g-*` New Story, `emu81r-*` read-aloud, `emu81h-*`
+  Hören, `emu81l-reading`, Pixel `px81g-setup`, `px81h-hoeren`).
 
 ### 8.2 Schreiben typed
 - Split `JournalKind` and the writing-check types out of `JournalEntry.swift`.
