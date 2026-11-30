@@ -100,3 +100,14 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     before sync?
     *My pick:* yes, with the sync work.
     **Answer:**
+
+17. **"Your report" row** (7.5). Reopening a finished chat on Android shows a "Your report" row
+    (it replaced the old inline report card). iOS has no such row. Keep it, or remove for parity?
+    *My pick:* keep on Android, and consider it for iOS.
+    **Answer:**
+
+18. **Swipe deletes a chat without asking** (found in 7.4). A long swipe on a saved chat deletes it
+    at once; that's how two of your Pixel chats got deleted in testing (both restored, checked).
+    Ask before deleting, or turn off the full swipe, on both apps?
+    *My pick:* turn off the full swipe (a short swipe shows Delete, a tap confirms).
+    **Answer:**
