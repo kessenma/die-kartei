@@ -1,0 +1,89 @@
+# Questions for Kyle (overnight parity run)
+
+From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a word is enough).
+
+## Content and copy
+
+1. **Home tile subtitles** (3.1). Android uses iOS's subtitles. Card Matching is now on Android
+   (5.6), so only Spiele's "Kreuzworträtsel" is untrue there.
+   Keep iOS's wording, or give Spiele an Android subtitle until the crossword exists?
+   *My pick:* Android subtitle for Spiele only.
+   **Answer:**
+
+2. **"3D" wording** (5.5). The endings table says "3D" in a footer and on a close button, but
+   Android draws a flat word. Reword on Android ("Bau das Wort")?
+   *My pick:* yes.
+   **Answer:**
+
+## Look
+
+3. **Library picker** (3.3). Decks / Chats / Phrases sits under the "Library" title on Android; in
+   the top bar it cut the title off. OK as is?
+   *My pick:* OK as is.
+   **Answer:**
+
+4. **Perfekt drill colours** (3.4). Android's own Perfekt drill still uses green/red (iOS has no
+   such drill to copy). Switch it to the gender/case fill the other drills use?
+   *My pick:* yes.
+   **Answer:**
+
+5. **Dark-mode contrast, both apps** (3.7, 5.7). Two things are hard to see in dark mode, on iOS
+   too: the Zahlen play button (white on light ochre) and the grey figures in the scene stills.
+   Fix on both apps?
+   *My pick:* yes, the button now; the stills need new renders, so later.
+   **Answer:**
+
+## Behaviour
+
+6. **Interview posting limit** (3.6). Android caps a pasted posting at 3,000 characters to fit the
+   tutor's 3,072-token window. Keep?
+   *My pick:* keep.
+   **Answer:**
+
+7. **Wizard's tutor on 8 GB phones** (4.2). Following iOS, onboarding suggests E4B on 8 GB phones;
+   you run E2B on the Pixel. Suggest E2B on Android unless the phone has 12 GB?
+   *My pick:* E2B below 12 GB.
+   **Answer:**
+
+8. **Paused Wortschatz session** (5.3). iOS offers an old paused session even after Start has picked
+   new cards; Android only offers it when the cards match. Make iOS do the same?
+   *My pick:* yes.
+   **Answer:**
+
+9. **Word badges** (6.2). Both apps award the 100 / 500 / 1,000-word badges as soon as the Goethe
+   box exists, so they come with the first session. Count only words you've reviewed?
+   *My pick:* yes, on both apps.
+   **Answer:**
+
+10. **Card style on the start screen** (3.5). As on iOS, the style picked there is for that session
+    only; the default is in Settings ▸ Flashcards. (Before, Android's in-session menu changed the
+    default.) Fine?
+    *My pick:* fine.
+    **Answer:**
+
+## Bigger calls
+
+11. **Wiktionary on Android** (5.1, 5.6). Shipping the 42 MB database would bring Dictionary
+    Shuffle, "From Your Coach", and the dictionary checks on AI-written Kasus stories. The app is
+    already ~217 MB (debug) with the tutor separate. Ship it, ship it as an optional download, or
+    leave it out?
+    *My pick:* optional download, like the voices.
+    **Answer:**
+
+12. **Possible iOS bug** (5.2). Reading the code, iOS's drill shell shows the summary before it
+    saves the round, so Schnellrunde, Bau das Wort and Rollen rounds may never be recorded on
+    iOS. (Android had the same problem and is fixed.) Should I check it on the simulator and fix
+    it on main?
+    *My pick:* yes.
+    **Answer:**
+
+13. **Rate row** (3.2). Left out on Android (no store listing); a Version row is there instead.
+    Link it to Play once there's a listing?
+    *My pick:* yes, later.
+    **Answer:**
+
+14. **VoiceOver on iOS.** Sharing files meant hiding decorative icons from VoiceOver on iOS
+    (e.g. the level card's star) and a few new spoken labels ("Correct"/"Wrong", "Selected").
+    Fine to keep?
+    *My pick:* keep.
+    **Answer:**
