@@ -65,7 +65,7 @@ their own sub-steps; take one sub-step per session.
 | 2.3 | Tutor status behind a protocol (`MLXModelManager`, `MLXGenerationService`) | M | 2.1 | d219a2c |
 | 2.4 | `SpeechPlayer` in the core | M | 1.4 | 591a875 |
 | 2.5 | Skip shims and the shared-views prune step | S | 2.1 | cf6f611 |
-| 3.1 | Home: For You / All Activities, Up Next, the tutor card | M | 2.2 | |
+| 3.1 | Home: For You / All Activities, Up Next, the tutor card | M | 2.2 | 12b56bb |
 | 3.2 | Settings shell as iOS | S–M | 2.2 | |
 | 3.3 | Library as iOS | S–M | – | |
 | 3.4 | Drills: answer colours, auto-advance, titles, navigation | S | – | |
