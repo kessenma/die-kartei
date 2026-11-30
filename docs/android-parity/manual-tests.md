@@ -111,3 +111,14 @@ installs the current build.
 - [ ] **iOS loading UI unchanged.** On the iPhone, load a tutor (Settings ▸ Model, and the
   chat): the panel, ring and banner look and behave as before.
 
+
+## The shared voice (2.4)
+
+- [ ] **Hören on the Pixel, by ear.** Hören ▸ Telefonnummern: the number is read, Langsam reads it
+  slower, Stopp cuts it off. *Expect:* the button says Stopp exactly while the voice is audible;
+  after a stop the item stays put. (Checked on the Pixel by reading the screen, not by ear.)
+- [ ] **A chat still reads replies aloud.** On the Pixel, a short Gespräch with auto-play on.
+  *Expect:* each reply is read, the next waits for the first to finish (the voice class was
+  renamed to `GermanVoicePlayer`, nothing else changed).
+- [ ] **iOS voice unchanged.** On the iPhone: a card's speaker, Hören ▸ Zahlen-Diktat, a story read
+  aloud. *Expect:* same voice, speed and highlighting as before.

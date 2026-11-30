@@ -1,3 +1,4 @@
+Features/Hoeren/HoerenPlayer.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
 Models/AnkiRound.swift
@@ -85,6 +86,7 @@ Services/SchreibblattStats.swift
 Services/Schreiben/WritingDiff.swift
 Services/Schreiben/WritingSentences.swift
 Services/SharedDefaults.swift
+Services/SpeechPlayer.swift
 Services/SpeechTranscript.swift
 Services/Spiele/FillInGenerator.swift
 Services/Spiele/FillInJudge.swift

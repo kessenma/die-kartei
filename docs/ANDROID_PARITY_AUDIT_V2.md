@@ -334,6 +334,15 @@ Counts after 2.3: 11 iOS view files compiled into Android; 151 others without Sw
 Apple-only imports, 11 at score 0 and 17 at score 1. Checked on the Pixel (`px-tutor-loading`:
 the panel while Gemma loads) and the emulator (`emu-tutor-loading`).
 
+**The voice (task 2.4).** Shared code speaks through `SpeechPlayer` (DieKarteiCore): speak a line
+with word ranges and a real finish, or stop. iOS's `SpeechService` and Android's
+`GermanVoicePlayer` (GermanVoice) are the two players; the chat's `SpeechOutput` builds on it.
+First shared user: the Hören room's `HoerenPlayer` (plays, replays, slow, natural end vs stop),
+now in the core and used by Zahlen-Diktat on both apps. No speaking iOS view is linked yet: the
+ten view files that call `SpeechService` are blocked by other types first. Checked on the iOS
+simulator (`ios-hoeren-playing`), the emulator (`emu-hoeren-playing`) and the Pixel (Stopp for
+the ~5 s of a slow phone number, then back; a stop mid-line doesn't move on).
+
 Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
 (simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode
 (`px-wortschatz-info`); the rules sheet's gender colours in dark mode (`emu-rules-dark`).

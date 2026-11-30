@@ -196,20 +196,6 @@ struct SatzPruefenView: View {
 
 // MARK: - Gespräch
 
-/// The voice host for Android chats: the system TTS voice. `GermanVoice` reports each word as
-/// it's spoken (when the engine does; Google's does) and the real end, on the main thread, so the
-/// read-along highlight, the speaking state and auto-play's pacing follow the voice as on iOS.
-final class AndroidSpeechOutput: SpeechOutput {
-    func speak(_ text: String, slow: Bool, onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void) {
-        GermanVoice.shared.speak(text, slow: slow, onWord: { location, length in
-            onWord(NSRange(location: location, length: length))
-        }, onFinish: onFinish)
-    }
-    func stop() { GermanVoice.shared.stop() }
-    func startBackgroundNoise() {}
-    func stopBackgroundNoise() {}
-}
-
 typealias AndroidConversation = ConversationSession<MemoryConversationHost>
 
 /// A conversation with the tutor: the iOS app's own session (`ConversationSession`, shared
@@ -338,7 +324,7 @@ struct GespraechView: View {
             config: config,
             tutor: store,
             speechInput: AndroidSpeechInput(),
-            speechOutput: AndroidSpeechOutput(),
+            speechOutput: GermanVoicePlayer.shared,
             reviewer: reviewer
         )
         session = new

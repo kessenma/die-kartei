@@ -1,10 +1,9 @@
 @testable import DieKarteiCore
-import GermanVoice
 import SwiftUI
 
 /// Zahlen-Diktat from the Hören room: hear a number, type it. The round, the spelling and the
-/// answer check are the iOS engine's (HoerenNumberGenerator, HoerenNumberAnswer); the voice is
-/// Android's own German TextToSpeech.
+/// answer check are the iOS engine's (HoerenNumberGenerator, HoerenNumberAnswer), and it plays
+/// through iOS's `HoerenPlayer` (plays, replays, stop) on Android's voice (`GermanVoicePlayer`).
 struct HoerenView: View {
     @AppStorage("hoerenLevel") var levelRaw = CEFRLevel.a1.rawValue
     @State var kind: HoerenNumberKind = .small
@@ -46,6 +45,7 @@ struct ZahlenDiktatView: View {
     @State var right = 0
     @State var typed = ""
     @State var verdict: Bool?
+    @State var player = HoerenPlayer()
     /// Logged at the end, or on leaving with an answer, as iOS saves a Hören round.
     @State var studyRound = StudyRound(minimumItems: 1) { .hoeren(max(1, $0)) }
 
@@ -55,15 +55,18 @@ struct ZahlenDiktatView: View {
                 let item = items[index]
                 ScoreLine(done: index, right: right, total: items.count)
                 HStack(spacing: 12) {
-                    Button { GermanVoice.shared.speak(item.spoken, slow: false) } label: {
+                    Button {
+                        if player.isPlaying { player.stop() } else { player.play(item.spoken) }
+                    } label: {
                         // SkipUI tints symbols with foregroundStyle (else Color.primary), not with
                         // the prominent button's content colour, so set it as iOS draws it.
-                        Label("Anhören", decorativeSystemImage: "play.fill")
+                        Label(player.isPlaying ? "Stopp" : "Anhören",
+                              decorativeSystemImage: player.isPlaying ? "stop.fill" : "play.fill")
                             .foregroundStyle(Color.white)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
-                    Button { GermanVoice.shared.speak(item.spoken, slow: true) } label: {
+                    Button { player.play(item.spoken, slow: true) } label: {
                         Text("Langsam").frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
@@ -95,7 +98,10 @@ struct ZahlenDiktatView: View {
         .padding()
         .navigationTitle(kind.germanLabel)
         .onAppear { if items.isEmpty { newRound() } }
-        .onDisappear { studyRound.finish() }
+        .onDisappear {
+            player.stop()
+            studyRound.finish()
+        }
     }
 
     func check(_ item: HoerenNumberItem) {
@@ -110,8 +116,9 @@ struct ZahlenDiktatView: View {
         if verdict != nil { studyRound.add() }
         typed = ""
         verdict = nil
+        player.reset()
         index += 1
-        if index < items.count { GermanVoice.shared.speak(items[index].spoken, slow: false) } else { studyRound.finish() }
+        if index < items.count { player.play(items[index].spoken) } else { studyRound.finish() }
     }
 
     func newRound() {
@@ -122,6 +129,7 @@ struct ZahlenDiktatView: View {
         right = 0
         typed = ""
         verdict = nil
-        if let first = items.first { GermanVoice.shared.speak(first.spoken, slow: false) }
+        player.reset()
+        if let first = items.first { player.play(first.spoken) }
     }
 }

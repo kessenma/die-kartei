@@ -272,6 +272,16 @@ Read the audit's "The bigger lever: one set of screens" first. If 2.1 doesn't wo
 - Put iOS's `SpeechService` behind a shared `SpeechPlayer` protocol, with no change for iOS users.
 - Android backs it with `GermanVoice` (after 1.4).
 - Detail: v1 audit "Voices", "How it works underneath".
+- **Notes (done):** `SpeechPlayer` (core) is `speak(text, slow, onWord, onFinish)` and `stop()`;
+  the chat's `SpeechOutput` now extends it instead of repeating them. iOS: `SpeechService` conforms
+  in `SpeechPlayer+Platform.swift`; Android: `GermanVoicePlayer` (was `AndroidSpeechOutput`) in a
+  file of the same name. Each side has `AppVoice.player`. The shared flow is the Hören room's
+  `HoerenPlayer` (now in the core, with tests): iOS's Zahlen-Diktat and Diktat use it unchanged,
+  and Android's Zahlen-Diktat now plays through it (Stopp while speaking, no auto-advance on a
+  stop). Left: no iOS *view* file got linked: the ten that call `SpeechService` all have bigger
+  blockers (MLX, SwiftData, `ConversationEngine`). They switch to `AppVoice.player` when they're
+  linked. Segments, pause and the lock screen stay on `SpeechService` (iOS's segment play is an
+  iOS-only `HoerenPlayer` extension) until stories (8.1) need them on Android.
 
 ### 2.5 Skip shims and the prune step
 - **Shims:** `karteiPulse` and other no-op stand-ins for `symbolEffect`, `contentTransition` and
