@@ -545,40 +545,17 @@ final class StoryStudyService {
 
     // MARK: - Step 1b: speaker roster (dialogue/e-mail)
 
-    private struct RawSpeaker: Codable { var name: String?; var role: String? }
-    private struct RawSpeakerResponse: Codable { var speakers: [RawSpeaker] }
-
     /// Extract the named speakers of a dialogue/e-mail story and a voice role (male/female/boy/girl)
     /// for each, so listening mode can assign a distinct voice per speaker. Non-fatal: on any
     /// failure, listening falls back to appearance-order voice assignment.
     private func extractSpeakers(for story: StudyStory) async {
         statusText = "Sprecher werden erkannt…"
-        let system = "Du analysierst eine Geschichte. Antworte NUR mit gültigem JSON, ohne Erklärungen."
-        let user = """
-        Liste alle sprechenden Personen der folgenden Geschichte auf. Für jede Person:
-        - "name": genau wie im Text vor dem Doppelpunkt.
-        - "role": eines von "male", "female", "boy", "girl" (nach Geschlecht und Alter der Person).
-        Antworte als JSON-Objekt: {"speakers":[{"name":"Kyle","role":"male"},{"name":"Marie","role":"female"}]}
-
-        GESCHICHTE:
-        \(story.storyText)
-        """
         do {
-            let raw = try await mlxService.generateText(system: system, user: user, model: model, maxTokens: 200)
-            guard let json = mlxService.extractJSON(from: raw, arrayKey: "speakers"),
-                  let data = json.data(using: .utf8),
-                  let response = try? JSONDecoder().decode(RawSpeakerResponse.self, from: data)
-            else { return }
-
-            var seen = Set<String>()
-            var speakers: [StorySpeaker] = []
-            for rawS in response.speakers {
-                let name = (rawS.name ?? "").trimmingCharacters(in: CharacterSet(charactersIn: " \t\"“”„:"))
-                guard (1...40).contains(name.count) else { continue }
-                let role = StorySpeaker.Role(rawValue: (rawS.role ?? "").lowercased()) ?? .female
-                guard seen.insert(name.lowercased()).inserted else { continue }
-                speakers.append(StorySpeaker(name: name, role: role))
-            }
+            let raw = try await mlxService.generateText(
+                system: Self.speakersSystem, user: Self.speakersUser(storyText: story.storyText),
+                model: model, maxTokens: Self.speakersMaxTokens
+            )
+            let speakers = Self.parseSpeakers(raw)
             if !speakers.isEmpty {
                 story.setSpeakers(speakers)
                 try? modelContext.save()
@@ -590,153 +567,32 @@ final class StoryStudyService {
 
     // MARK: - Step 2: questions
 
-    private struct RawQuestion: Codable {
-        var question: String?
-        var sentence: String?   // models sometimes use "sentence" for the blank kinds
-        var options: [String]?
-        var correctIndex: Int?
-        var answer: String?
-        var evidence: String?
-    }
-    private struct RawQuestionResponse: Codable { var questions: [RawQuestion] }
-
     private func makeQuestions(for story: StudyStory, kind: StoryQuestion.Kind, count: Int) async -> [StoryQuestion] {
         guard count > 0 else { return [] }
-        let seed = kind.promptSeed
-        let system = "Du bist Prüfer für Leseverstehen (Niveau \(story.level.rawValue)). Antworte NUR mit gültigem JSON, ohne Markdown und ohne Erklärungen."
-        // Over-generate by one so normalization can drop a bad item and still hit the target.
-        let user = """
-        Erstelle genau \(count + 1) Verständnisfragen zur folgenden Geschichte.
-        \(seed.instruction)
-        Antworte als JSON-Objekt: {"questions":[\(seed.exampleJSON), ...]}
-        Regeln:
-        - Alle Fragen und Antworten AUF DEUTSCH, nur über den Inhalt der Geschichte.
-        - "evidence" ist der Satz aus der Geschichte, der die Antwort belegt — wörtlich zitiert.
-        - Jede Frage muss sich klar von den anderen unterscheiden.
-
-        GESCHICHTE:
-        \(story.storyText)
-        """
         do {
             let raw = try await mlxService.generateText(
-                system: system, user: user, model: model,
-                maxTokens: 250 + (count + 1) * 130
+                system: Self.questionsSystem(level: story.level),
+                user: Self.questionsUser(kind: kind, count: count, storyText: story.storyText),
+                model: model,
+                maxTokens: Self.questionsMaxTokens(count: count)
             )
-            return normalizeQuestions(raw, kind: kind, count: count, story: story.storyText)
+            return Self.normalizeQuestions(raw, kind: kind, count: count, story: story.storyText)
         } catch {
             return []
         }
     }
 
-    private func normalizeQuestions(_ raw: String, kind: StoryQuestion.Kind, count: Int, story: String) -> [StoryQuestion] {
-        guard let json = mlxService.extractJSON(from: raw, arrayKey: "questions"),
-              let data = json.data(using: .utf8),
-              let response = try? JSONDecoder().decode(RawQuestionResponse.self, from: data)
-        else { return [] }
-
-        let storyLower = story.lowercased()
-        var seen = Set<String>()
-        var result: [StoryQuestion] = []
-
-        for rawQ in response.questions {
-            var text = (rawQ.question ?? rawQ.sentence ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            guard text.count >= 4 else { continue }
-            let options = (rawQ.options ?? [])
-                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty }
-            var answer = rawQ.answer?.trimmingCharacters(in: .whitespacesAndNewlines)
-            var evidence = rawQ.evidence?.trimmingCharacters(in: .whitespacesAndNewlines)
-            if evidence?.isEmpty == true { evidence = nil }
-
-            // A quote that isn't actually from the story signals a fabricated question —
-            // the main wrong-answer-key guard.
-            if let quote = evidence, Self.wordOverlap(of: quote, in: storyLower) < 0.5 { continue }
-
-            var finalOptions: [String] = []
-            var finalCorrectIndex: Int?
-
-            switch kind {
-            case .multipleChoice, .fillInBlankChoices:
-                guard let ci = rawQ.correctIndex, options.indices.contains(ci) else { continue }
-                let correct = options[ci]
-                // Distinct options only, preserving order.
-                for option in options where !finalOptions.contains(where: { $0.caseInsensitiveCompare(option) == .orderedSame }) {
-                    finalOptions.append(option)
-                }
-                guard finalOptions.count >= 2,
-                      let newIndex = finalOptions.firstIndex(where: { $0.caseInsensitiveCompare(correct) == .orderedSame })
-                else { continue }
-                finalCorrectIndex = newIndex
-                answer = correct
-                if kind == .fillInBlankChoices {
-                    guard let blanked = Self.ensureSingleBlank(in: text, answer: correct) else { continue }
-                    text = blanked
-                }
-            case .fillInBlank:
-                guard let a = answer, !a.isEmpty else { continue }
-                guard let blanked = Self.ensureSingleBlank(in: text, answer: a) else { continue }
-                text = blanked
-            case .freeResponse:
-                guard let a = answer, !a.isEmpty else { continue }
-            }
-
-            let key = text.lowercased()
-            guard !seen.contains(key) else { continue }
-            seen.insert(key)
-            result.append(StoryQuestion(
-                kind: kind, question: text, options: finalOptions,
-                correctIndex: finalCorrectIndex, answer: answer, evidence: evidence
-            ))
-            if result.count >= count { break }
-        }
-        return result
-    }
-
-    /// Canonicalize a blank sentence: exactly one ______ (six underscores). If the model wrote
-    /// the sentence filled-in instead, blank out the answer's first occurrence.
-    static func ensureSingleBlank(in sentence: String, answer: String) -> String? {
-        var s = sentence.replacingOccurrences(of: #"_{3,}"#, with: "______", options: .regularExpression)
-        let blanks = s.components(separatedBy: "______").count - 1
-        if blanks == 1 { return s }
-        if blanks > 1 { return nil } // two blanks, one answer — unanswerable
-        if let range = s.range(of: answer, options: [.caseInsensitive, .diacriticInsensitive]) {
-            s.replaceSubrange(range, with: "______")
-            return s
-        }
-        return nil
-    }
-
-    /// Fraction of the quote's significant words that appear in the story (both lowercased).
-    static func wordOverlap(of quote: String, in storyLower: String) -> Double {
-        let words = quote.lowercased().split { !$0.isLetter }.filter { $0.count > 3 }
-        guard !words.isEmpty else { return 1 }
-        let hits = words.filter { storyLower.contains($0) }.count
-        return Double(hits) / Double(words.count)
-    }
-
-    /// Split `total` across `parts` as evenly as possible; earlier parts take the remainder.
-    static func splitCount(_ total: Int, across parts: Int) -> [Int] {
-        guard parts > 0 else { return [] }
-        let base = total / parts
-        let remainder = total % parts
-        return (0..<parts).map { base + ($0 < remainder ? 1 : 0) }
-    }
+    // ensureSingleBlank, wordOverlap, splitCount and the answer parsers: StoryStudyService+Steps.swift.
 
     // MARK: - Step 3: glossary
 
     private func makeGlossary(for story: StudyStory) async {
-        let system = """
-        Wähle 5–8 schwierige oder wichtige Wörter aus der Geschichte und übersetze sie ins Englische. \
-        Bei Nomen gib den Artikel mit an (z.B. „die Katze = cat“). \
-        Antworte mit je einem Eintrag pro Zeile, GENAU im Format:
-        deutsch = english
-        Keine weiteren Erklärungen.
-        """
         do {
             let raw = try await mlxService.generateText(
-                system: system, user: "GESCHICHTE:\n\n\(story.storyText)", model: model, maxTokens: 220
+                system: Self.glossarySystem, user: Self.glossaryUser(storyText: story.storyText),
+                model: model, maxTokens: Self.glossaryMaxTokens
             )
-            let entries = Self.parsePairs(raw).map { GlossaryEntry(german: $0.0, english: $0.1) }
+            let entries = Self.parseGlossary(raw)
             if !entries.isEmpty {
                 story.setGlossary(entries)
                 try? modelContext.save()
@@ -744,21 +600,6 @@ final class StoryStudyService {
         } catch {
             // Non-fatal — the story reads fine without a glossary.
         }
-    }
-
-    /// Line-based `deutsch = english` extraction (same tolerant format as the paper service).
-    static func parsePairs(_ raw: String) -> [(String, String)] {
-        let cleaned = ConversationPrompts.stripThinkBlocks(raw)
-        var result: [(String, String)] = []
-        for line in cleaned.components(separatedBy: .newlines) {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard let sep = trimmed.range(of: "=") ?? trimmed.range(of: " - ") ?? trimmed.range(of: " — ") else { continue }
-            var german = String(trimmed[..<sep.lowerBound]).trimmingCharacters(in: .whitespaces)
-            german = german.trimmingCharacters(in: CharacterSet(charactersIn: "-•*0123456789. )"))
-            let english = String(trimmed[sep.upperBound...]).trimmingCharacters(in: .whitespaces)
-            if german.count >= 2, !english.isEmpty { result.append((german, english)) }
-        }
-        return result
     }
 
     // MARK: - Key points (Hören ▸ Worum geht's?)
@@ -820,20 +661,12 @@ final class StoryStudyService {
         }
         guard await ensureModelReady() else { return false }
 
-        let system = "You are a professional German-to-English translator. You only translate — you never continue, answer, or comment on the text."
-        let user = """
-        Translate the following German story into natural English. Keep the paragraph breaks. \
-        Output ONLY the English translation.
-
-        \(story.storyText)
-        """
         do {
             let raw = try await mlxService.generateText(
-                system: system, user: user, model: model,
+                system: Self.translationSystem, user: Self.translationUser(storyText: story.storyText), model: model,
                 maxTokens: story.level.storyMaxTokens
             )
-            let cleaned = ConversationPrompts.stripThinkBlocks(raw).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard cleaned.count > 20 else { return false }
+            guard let cleaned = Self.parseTranslation(raw) else { return false }
             story.englishText = cleaned
             try? modelContext.save()
             return true
@@ -844,50 +677,19 @@ final class StoryStudyService {
 
     // MARK: - Free-response grading
 
-    nonisolated struct FreeResponseGrade: Equatable {
-        /// 2 = correct, 1 = right idea with language slips (counts as correct), 0 = wrong.
-        var score: Int
-        var feedback: String
-        /// An improved German version of the learner's answer, when the model offered one.
-        var correction: String?
-    }
-
-    private struct RawGrade: Codable {
-        var score: Int?
-        var feedback: String?
-        var korrektur: String?
-    }
+    // `FreeResponseGrade`, the prompt and its parser: StoryStudyService+Steps.swift.
 
     /// Grade a learner's written answer against the story and the Musterantwort.
     /// Content-first: meaning outweighs grammar, which keeps it fair at A1/A2.
     func gradeFreeResponse(question: StoryQuestion, learnerAnswer: String, story: StudyStory) async -> FreeResponseGrade? {
         guard await ensureModelReady() else { return nil }
-        let system = "Du bist Prüfer für Deutschlernende. Bewerte inhaltlich — Bedeutung zählt mehr als Grammatik. Antworte NUR mit gültigem JSON."
-        let user = """
-        GESCHICHTE:
-        \(story.storyText)
-
-        FRAGE: \(question.question)
-        MUSTERANTWORT: \(question.answer ?? "")
-        ANTWORT DES LERNENDEN: \(learnerAnswer)
-
-        Bewerte die Antwort des Lernenden. Antworte als JSON-Objekt:
-        {"score": 0 oder 1 oder 2, "feedback": "<one short, encouraging sentence in English>", "korrektur": "<verbesserte deutsche Version der Antwort, oder leer>"}
-        Skala: 2 = inhaltlich richtig, 1 = richtige Idee mit Sprachfehlern oder nur teilweise richtig, 0 = inhaltlich falsch.
-        """
         do {
-            let raw = try await mlxService.generateText(system: system, user: user, model: model, maxTokens: 180)
-            guard let json = mlxService.extractJSON(from: raw, arrayKey: "questions"),
-                  let data = json.data(using: .utf8),
-                  let grade = try? JSONDecoder().decode(RawGrade.self, from: data),
-                  let score = grade.score, (0...2).contains(score)
-            else { return nil }
-            let correction = grade.korrektur?.trimmingCharacters(in: .whitespacesAndNewlines)
-            return FreeResponseGrade(
-                score: score,
-                feedback: grade.feedback?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
-                correction: (correction?.isEmpty == false) ? correction : nil
+            let raw = try await mlxService.generateText(
+                system: Self.gradeSystem,
+                user: Self.gradeUser(question: question, learnerAnswer: learnerAnswer, storyText: story.storyText),
+                model: model, maxTokens: Self.gradeMaxTokens
             )
+            return Self.parseGrade(raw)
         } catch {
             return nil
         }
@@ -915,35 +717,4 @@ final class StoryTranslationTracker {
     func begin(_ storyID: UUID) -> Bool { inFlight.insert(storyID).inserted }
 
     func end(_ storyID: UUID) { inFlight.remove(storyID) }
-}
-
-// MARK: - Per-kind prompt seeds
-
-private extension StoryQuestion.Kind {
-    /// The per-kind instruction + one-shot JSON example (the grammar-exercise seed trick:
-    /// one concrete shape per prompt beats describing four shapes at once).
-    var promptSeed: (instruction: String, exampleJSON: String) {
-        switch self {
-        case .multipleChoice:
-            (
-                "Jede Frage hat genau 3 Antwortmöglichkeiten (\"options\"); genau eine ist richtig (\"correctIndex\", 0-basiert). Die falschen Optionen müssen plausibel klingen, aber laut Geschichte eindeutig falsch sein.",
-                #"{"question":"Wo arbeitet Anna?","options":["im Krankenhaus","in der Schule","im Büro"],"correctIndex":0,"evidence":"Anna arbeitet als Ärztin im Krankenhaus."}"#
-            )
-        case .fillInBlank:
-            (
-                "Jede \"question\" ist ein Satz aus der Geschichte mit GENAU EINER Lücke, geschrieben als ______ (sechs Unterstriche). \"answer\" ist das eine Wort, das in die Lücke gehört.",
-                #"{"question":"Anna arbeitet im ______.","answer":"Krankenhaus","evidence":"Anna arbeitet als Ärztin im Krankenhaus."}"#
-            )
-        case .fillInBlankChoices:
-            (
-                "Jede \"question\" ist ein Satz aus der Geschichte mit GENAU EINER Lücke, geschrieben als ______ (sechs Unterstriche). \"options\" enthält 3 Wörter: das richtige und 2 plausible falsche. \"correctIndex\" (0-basiert) zeigt auf das richtige.",
-                #"{"question":"Anna arbeitet im ______.","options":["Krankenhaus","Büro","Supermarkt"],"correctIndex":0,"evidence":"Anna arbeitet als Ärztin im Krankenhaus."}"#
-            )
-        case .freeResponse:
-            (
-                "Jede Frage ist eine offene Verständnisfrage zur Geschichte. \"answer\" ist eine kurze Musterantwort (1–2 Sätze).",
-                #"{"question":"Warum ist Anna am Abend müde?","answer":"Sie hat die ganze Nacht im Krankenhaus gearbeitet.","evidence":"Nach der langen Nachtschicht ist Anna sehr müde."}"#
-            )
-        }
-    }
 }

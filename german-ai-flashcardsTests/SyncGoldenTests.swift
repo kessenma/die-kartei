@@ -38,7 +38,8 @@ import Testing
                                                      LearnedPhrase.self, KasusRound.self, ArchivedMemoryItem.self,
                                                      PrepositionStat.self, PrepositionRound.self,
                                                      ArticleWordStat.self, ArticleRound.self,
-                                                     MatchingPairStat.self, MatchingRound.self, HoerenRound.self]
+                                                     MatchingPairStat.self, MatchingRound.self, HoerenRound.self,
+                                                     StudyStory.self, StoryReadingSession.self, StoryQuizAttempt.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
@@ -73,6 +74,21 @@ import Testing
 
     /// A Schnellrunde, as the drill shell hands it up: one right, one gender slip, one case miss.
     /// The same result is built in DieKarteiCore's SyncRecordTests (`drillRoundMatchesIOS`).
+    /// One question of each kind, as `StoryStudyService` keeps them. The same questions are built
+    /// in DieKarteiCore's SyncRecordTests (`storiesMatchIOS`).
+    static func storyQuestions() -> [StoryQuestion] {
+        [
+            StoryQuestion(kind: .multipleChoice, question: "Was kauft Anna?", options: ["Äpfel", "Birnen", "Brot"],
+                          correctIndex: 0, answer: "Äpfel", evidence: "Was kosten die Äpfel?"),
+            StoryQuestion(kind: .fillInBlank, question: "Zwei Euro das ______.", options: [], correctIndex: nil,
+                          answer: "Kilo", evidence: "Zwei Euro das Kilo."),
+            StoryQuestion(kind: .fillInBlankChoices, question: "Was ______ die Äpfel?", options: ["kosten", "sind", "haben"],
+                          correctIndex: 0, answer: "kosten", evidence: nil),
+            StoryQuestion(kind: .freeResponse, question: "Wie viel kostet ein Kilo?", options: [], correctIndex: nil,
+                          answer: "Zwei Euro.", evidence: "Zwei Euro das Kilo."),
+        ]
+    }
+
     static func drillResult() -> KasusRoundResult {
         func item(_ sentence: String, _ phrase: String, _ answer: String, _ pick: String, _ genus: Gender,
                   _ outcome: KasusItemOutcome) -> KasusItemResult {
@@ -370,6 +386,42 @@ import Testing
         diktatRound.items = items.diktat
         for r in [zahlenRound, diktatRound] { context.insert(r) }
 
+        // A story as `StoryStudyService` finishes it, read and quizzed once; a bare story as the
+        // setup screen starts one. Android's story records write the same payloads.
+        let story = StudyStory(topic: "Ein Tag am Markt", level: .a2, genre: .dialog, createdAt: t(817_200_000))
+        story.id = UUID(uuidString: "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A")!
+        story.title = "Auf dem Markt"
+        story.storyText = "Anna: Guten Morgen! Was kosten die Äpfel?\n\nTom: Zwei Euro das Kilo."
+        story.englishText = "Anna: Good morning! How much are the apples?\n\nTom: Two euros a kilo."
+        story.setGlossary([GlossaryEntry(german: "der Apfel", english: "apple"), GlossaryEntry(german: "kosten", english: "to cost")])
+        story.setQuestions(Self.storyQuestions())
+        story.setSpeakers([StorySpeaker(name: "Anna", role: .female), StorySpeaker(name: "Tom", role: .boy)])
+        story.setImages([StoryImageRecord(fileName: "00.png", prompt: "a market stall", paragraphAnchorIndex: nil),
+                         StoryImageRecord(fileName: "01.png", prompt: "apples", paragraphAnchorIndex: 1)])
+        story.recordLookup(german: "Kilo", english: "kilo")
+        story.recordLookup(german: "Morgen", english: "morning")
+        story.modelRaw = MLXModel.hero.rawValue
+        story.deckIDRaw = "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B"
+        story.generationComplete = true
+        story.bestScore = 75
+        story.lastStudiedAsListening = true
+        story.keyPoints = ["Anna buys apples.", "They cost two euros a kilo."]
+        story.easyReading = true
+        let bareStory = StudyStory(topic: "Im Zoo", level: .b1, genre: .alltag, createdAt: t(817_200_100))
+        bareStory.id = UUID(uuidString: "5C5C5C5C-5C5C-4C5C-8C5C-5C5C5C5C5C5C")!
+        let reading = StoryReadingSession(storyID: story.id, storyTitle: story.title, levelRaw: story.levelRaw,
+                                          seconds: 95, wasListening: false, lookups: 2, wordsSaved: 1, date: t(817_200_500))
+        reading.id = UUID(uuidString: "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D")!
+        reading.wordsRead = 12
+        let quiz = StoryQuizAttempt(storyID: story.id, storyTitle: story.title, levelRaw: story.levelRaw,
+                                    questionCount: 4, correctCount: 3, durationSeconds: 140, wasListening: true, writtenCount: 1)
+        quiz.id = UUID(uuidString: "5E5E5E5E-5E5E-4E5E-8E5E-5E5E5E5E5E5E")!
+        quiz.date = t(817_200_700)
+        context.insert(story)
+        context.insert(bareStory)
+        context.insert(reading)
+        context.insert(quiz)
+
         return [
             Sample(kind: "SavedDeck", label: "full", name: SavedDeckCodec.recordName(for: full), payload: SavedDeckCodec.known(full)),
             Sample(kind: "SavedDeck", label: "bare", name: SavedDeckCodec.recordName(for: bare), payload: SavedDeckCodec.known(bare)),
@@ -406,6 +458,10 @@ import Testing
             Sample(kind: "MatchingRound", label: "full", name: MatchingRoundCodec.recordName(for: matchingRound), payload: MatchingRoundCodec.known(matchingRound)),
             Sample(kind: "HoerenRound", label: "zahlen", name: HoerenRoundCodec.recordName(for: zahlenRound), payload: HoerenRoundCodec.known(zahlenRound)),
             Sample(kind: "HoerenRound", label: "diktat", name: HoerenRoundCodec.recordName(for: diktatRound), payload: HoerenRoundCodec.known(diktatRound)),
+            Sample(kind: "StudyStory", label: "full", name: StudyStoryCodec.recordName(for: story), payload: StudyStoryCodec.known(story)),
+            Sample(kind: "StudyStory", label: "bare", name: StudyStoryCodec.recordName(for: bareStory), payload: StudyStoryCodec.known(bareStory)),
+            Sample(kind: "StoryReadingSession", label: "full", name: StoryReadingSessionCodec.recordName(for: reading), payload: StoryReadingSessionCodec.known(reading)),
+            Sample(kind: "StoryQuizAttempt", label: "full", name: StoryQuizAttemptCodec.recordName(for: quiz), payload: StoryQuizAttemptCodec.known(quiz)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

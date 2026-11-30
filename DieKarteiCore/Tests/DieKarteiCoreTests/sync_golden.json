@@ -1072,6 +1072,180 @@
       }
     },
     {
+      "kind" : "StudyStory",
+      "label" : "full",
+      "name" : "StudyStory:5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+      "payload" : {
+        "bestScore" : 75,
+        "createdAt" : 817200000,
+        "deckIDRaw" : "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B",
+        "easyReading" : true,
+        "englishText" : "Anna: Good morning! How much are the apples?\n\nTom: Two euros a kilo.",
+        "generationComplete" : true,
+        "genreRaw" : "Dialog",
+        "glossary" : [
+          {
+            "english" : "apple",
+            "german" : "der Apfel"
+          },
+          {
+            "english" : "to cost",
+            "german" : "kosten"
+          }
+        ],
+        "id" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "images" : [
+          {
+            "fileName" : "00.png",
+            "prompt" : "a market stall"
+          },
+          {
+            "fileName" : "01.png",
+            "paragraphAnchorIndex" : 1,
+            "prompt" : "apples"
+          }
+        ],
+        "keyPoints" : [
+          "Anna buys apples.",
+          "They cost two euros a kilo."
+        ],
+        "lastStudiedAsListening" : true,
+        "levelRaw" : "A2",
+        "lookups" : [
+          {
+            "english" : "morning",
+            "german" : "Morgen"
+          },
+          {
+            "english" : "kilo",
+            "german" : "Kilo"
+          }
+        ],
+        "macPictureRequest" : null,
+        "macPictureResult" : null,
+        "modelRaw" : "Gemma 4 E4B German Tutor",
+        "questions" : [
+          {
+            "answer" : "Äpfel",
+            "correctIndex" : 0,
+            "evidence" : "Was kosten die Äpfel?",
+            "kind" : "multipleChoice",
+            "options" : [
+              "Äpfel",
+              "Birnen",
+              "Brot"
+            ],
+            "question" : "Was kauft Anna?"
+          },
+          {
+            "answer" : "Kilo",
+            "evidence" : "Zwei Euro das Kilo.",
+            "kind" : "fillInBlank",
+            "options" : [
+
+            ],
+            "question" : "Zwei Euro das ______."
+          },
+          {
+            "answer" : "kosten",
+            "correctIndex" : 0,
+            "kind" : "fillInBlankChoices",
+            "options" : [
+              "kosten",
+              "sind",
+              "haben"
+            ],
+            "question" : "Was ______ die Äpfel?"
+          },
+          {
+            "answer" : "Zwei Euro.",
+            "evidence" : "Zwei Euro das Kilo.",
+            "kind" : "freeResponse",
+            "options" : [
+
+            ],
+            "question" : "Wie viel kostet ein Kilo?"
+          }
+        ],
+        "speakers" : [
+          {
+            "name" : "Anna",
+            "role" : "female"
+          },
+          {
+            "name" : "Tom",
+            "role" : "boy"
+          }
+        ],
+        "storyText" : "Anna: Guten Morgen! Was kosten die Äpfel?\n\nTom: Zwei Euro das Kilo.",
+        "title" : "Auf dem Markt",
+        "topic" : "Ein Tag am Markt"
+      }
+    },
+    {
+      "kind" : "StudyStory",
+      "label" : "bare",
+      "name" : "StudyStory:5C5C5C5C-5C5C-4C5C-8C5C-5C5C5C5C5C5C",
+      "payload" : {
+        "bestScore" : null,
+        "createdAt" : 817200100,
+        "deckIDRaw" : null,
+        "easyReading" : false,
+        "englishText" : null,
+        "generationComplete" : false,
+        "genreRaw" : "Alltag",
+        "glossary" : null,
+        "id" : "5C5C5C5C-5C5C-4C5C-8C5C-5C5C5C5C5C5C",
+        "images" : null,
+        "keyPoints" : null,
+        "lastStudiedAsListening" : false,
+        "levelRaw" : "B1",
+        "lookups" : null,
+        "macPictureRequest" : null,
+        "macPictureResult" : null,
+        "modelRaw" : null,
+        "questions" : null,
+        "speakers" : null,
+        "storyText" : "",
+        "title" : "Im Zoo",
+        "topic" : "Im Zoo"
+      }
+    },
+    {
+      "kind" : "StoryReadingSession",
+      "label" : "full",
+      "name" : "StoryReadingSession:5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D",
+      "payload" : {
+        "date" : 817200500,
+        "id" : "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D",
+        "levelRaw" : "A2",
+        "lookups" : 2,
+        "seconds" : 95,
+        "storyID" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "storyTitle" : "Auf dem Markt",
+        "wasListening" : false,
+        "wordsRead" : 12,
+        "wordsSaved" : 1
+      }
+    },
+    {
+      "kind" : "StoryQuizAttempt",
+      "label" : "full",
+      "name" : "StoryQuizAttempt:5E5E5E5E-5E5E-4E5E-8E5E-5E5E5E5E5E5E",
+      "payload" : {
+        "correctCount" : 3,
+        "date" : 817200700,
+        "durationSeconds" : 140,
+        "id" : "5E5E5E5E-5E5E-4E5E-8E5E-5E5E5E5E5E5E",
+        "levelRaw" : "A2",
+        "questionCount" : 4,
+        "storyID" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "storyTitle" : "Auf dem Markt",
+        "wasListening" : true,
+        "writtenCount" : 1
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

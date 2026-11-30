@@ -1,92 +1,9 @@
 import Foundation
 import SwiftData
 
-// MARK: - Question
-
-/// One comprehension question generated for a story. `kind` decides the answer surface:
-/// option buttons, a typed blank, or a written answer graded by the model.
-nonisolated struct StoryQuestion: Codable, Hashable, Identifiable {
-    enum Kind: String, Codable, CaseIterable, Identifiable {
-        case multipleChoice
-        case fillInBlank
-        case fillInBlankChoices
-        case freeResponse
-
-        var id: String { rawValue }
-
-        var label: String {
-            switch self {
-            case .multipleChoice: "Multiple choice"
-            case .fillInBlank: "Fill in the blank"
-            case .fillInBlankChoices: "Blank with choices"
-            case .freeResponse: "Free response"
-            }
-        }
-
-        var detail: String {
-            switch self {
-            case .multipleChoice: "Pick the right answer from three options."
-            case .fillInBlank: "Type the missing word in a story sentence."
-            case .fillInBlankChoices: "Pick the missing word from three options."
-            case .freeResponse: "Write an answer in German; the AI grades it."
-            }
-        }
-    }
-
-    var kind: Kind
-    /// The question text — for the blank kinds, a story sentence containing ______.
-    var question: String
-    /// Answer options for the choice kinds; empty otherwise.
-    var options: [String]
-    /// Index into `options` of the right answer, for the choice kinds.
-    var correctIndex: Int?
-    /// The blank's solution word, the Musterantwort for free response, or the correct
-    /// option's text for the choice kinds (kept for the reveal/missed list).
-    var answer: String?
-    /// The story sentence that proves the answer — shown after answering ("Im Text: …").
-    var evidence: String?
-
-    var id: String { kind.rawValue + "|" + question }
-}
-
-// MARK: - Glossary
-
-/// A hard word from the story with its English meaning, shown under the text.
-nonisolated struct GlossaryEntry: Codable, Hashable, Identifiable {
-    var german: String
-    var english: String
-    var id: String { german.lowercased() }
-}
-
-// MARK: - Speaker
-
-/// One named speaker in a dialogue/e-mail story, with an inferred voice role. Used to assign
-/// distinct TTS voices per speaker in listening mode; populated only for `hasNamedSpeakers` genres.
-nonisolated struct StorySpeaker: Codable, Hashable, Identifiable {
-    /// Voice role the character maps to — the learner sets one downloaded voice per role.
-    enum Role: String, Codable, CaseIterable {
-        case male, female, boy, girl
-    }
-
-    /// The name exactly as it prefixes the character's lines ("Kyle" in "Kyle: …").
-    var name: String
-    var role: Role
-    var id: String { name.lowercased() }
-}
-
-// MARK: - Illustration
-
-/// One generated illustration for a story. The PNG lives on disk under
-/// `StoryImageStore.directory(for: story.id)`; this record is what's persisted on the story.
-nonisolated struct StoryImageRecord: Codable, Hashable, Identifiable {
-    /// File name within the story's image directory ("00.png", "01.png", …).
-    var fileName: String
-    /// The full positive Stable Diffusion prompt that produced the image, for provenance.
-    var prompt: String
-    /// Which paragraph the image follows in the read view; nil = the header/hero image.
-    var paragraphAnchorIndex: Int?
-    var id: String { fileName }
-}
+// The question, glossary, speaker and picture types are in StoryContent.swift; what a story's
+// fields mean (level, genre, word count, cover picture) is `StudyStoryFacts`, shared with
+// Android's `StudyStoryRecord`.
 
 // MARK: - Story
 
@@ -164,14 +81,11 @@ final class StudyStory {
         self.lastStudiedAsListening = false
     }
 
-    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a2 }
-    var genre: StoryGenre { genreRaw.flatMap { StoryGenre(rawValue: $0) } ?? .alltag }
 
     var keyPoints: [String] {
         get { keyPointsData.flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [] }
         set { keyPointsData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
-    var hasKeyPoints: Bool { !keyPoints.isEmpty }
     var model: MLXModel? { modelRaw.flatMap { MLXModel(rawValue: $0) } }
 
     // MARK: Decoded blobs
@@ -248,34 +162,14 @@ final class StudyStory {
     /// a repeat lookup moving back to the top — the list stays "what I needed help with here",
     /// not a tally.
     func recordLookup(german: String, english: String) {
-        let trimmed = german.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !english.isEmpty else { return }
-        var entries = lookups.filter { $0.german.caseInsensitiveCompare(trimmed) != .orderedSame }
-        entries.insert(GlossaryEntry(german: trimmed, english: english), at: 0)
+        guard let entries = GlossaryEntry.lookups(lookups, adding: german, english: english) else { return }
         setLookups(entries)
-    }
-
-    /// The hero image shown in the story header, if one was generated.
-    var headerImage: StoryImageRecord? {
-        images.first { $0.paragraphAnchorIndex == nil }
-    }
-
-    /// The picture that stands for the story in a list. Normally the header image — the header is
-    /// slot 0, so it's the one image every illustrated story has — but it falls back to the first
-    /// inline picture, so "has a picture" and "shows a picture" can't disagree when the header slot
-    /// is the one that failed to render.
-    var coverImage: StoryImageRecord? {
-        let all = images
-        return all.first { $0.paragraphAnchorIndex == nil } ?? all.first
     }
 
     var deckID: UUID? {
         get { deckIDRaw.flatMap { UUID(uuidString: $0) } }
         set { deckIDRaw = newValue?.uuidString }
     }
-
-    /// Approximate word count, for the list display.
-    var wordCount: Int {
-        storyText.split { $0 == " " || $0 == "\n" }.count
-    }
 }
+
+extension StudyStory: StudyStoryFacts {}

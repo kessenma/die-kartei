@@ -9,4 +9,5 @@ enum ClassTutorContext {}
 enum KasusService {}
 enum VerbPrepositionService {}
 enum StoryStudyService {}
+enum StoryProgressService {}
 enum MatchingStatsService {}

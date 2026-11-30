@@ -62,8 +62,6 @@ final class StoryReadingSession {
         self.wordsSaved = wordsSaved
     }
 
-    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a2 }
-
     /// "12 min" / "45 s" — the compact form used in lists.
     var formattedDuration: String { StoryProgressService.formatShort(seconds) }
 }
@@ -109,11 +107,9 @@ final class StoryQuizAttempt {
         self.writtenCount = writtenCount
     }
 
-    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a2 }
-
-    var scorePercentage: Int {
-        questionCount > 0 ? Int((Double(correctCount) / Double(questionCount) * 100).rounded()) : 0
-    }
-
-    var isPerfect: Bool { questionCount > 0 && correctCount == questionCount }
 }
+
+// Level, score and perfect: `StoryReadingFacts` / `StoryQuizFacts` (StudyStoryFacts.swift), shared
+// with Android's records.
+extension StoryReadingSession: StoryReadingFacts {}
+extension StoryQuizAttempt: StoryQuizFacts {}

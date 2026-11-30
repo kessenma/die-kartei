@@ -51,6 +51,9 @@ import Testing
         case "MatchingPairStat": let r = MatchingPairStatRecord(payload: g.payload); return (r.name.description, r.payload)
         case "MatchingRound": let r = MatchingRoundRecord(payload: g.payload); return (r.name.description, r.payload)
         case "HoerenRound": let r = HoerenRoundRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "StudyStory": let r = StudyStoryRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "StoryReadingSession": let r = StoryReadingSessionRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "StoryQuizAttempt": let r = StoryQuizAttemptRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -68,7 +71,7 @@ import Testing
                                                   "ChatConversation", "ChatMessage", "LearnedPhrase", "KasusRound",
                                                   "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound",
                                                   "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound",
-                                                  "HoerenRound"])
+                                                  "HoerenRound", "StudyStory", "StoryReadingSession", "StoryQuizAttempt"])
     }
 
     @Test(arguments: records.indices)
@@ -179,6 +182,74 @@ import Testing
         #expect(read.items.map(\.outcome) == [.right, .genderSlip, .caseMiss])
         #expect(read.perCase == [.dativ: KasusCaseTally(asked: 3, firstTry: 1)])
         #expect(KasusProgress(rounds: [read]).quickRoundDone(.dativ))
+    }
+
+    /// One question of each kind; the same as iOS's SyncGoldenTests `storyQuestions()`.
+    static func storyQuestions() -> [StoryQuestion] {
+        [
+            StoryQuestion(kind: .multipleChoice, question: "Was kauft Anna?", options: ["Äpfel", "Birnen", "Brot"],
+                          correctIndex: 0, answer: "Äpfel", evidence: "Was kosten die Äpfel?"),
+            StoryQuestion(kind: .fillInBlank, question: "Zwei Euro das ______.", options: [], correctIndex: nil,
+                          answer: "Kilo", evidence: "Zwei Euro das Kilo."),
+            StoryQuestion(kind: .fillInBlankChoices, question: "Was ______ die Äpfel?", options: ["kosten", "sind", "haben"],
+                          correctIndex: 0, answer: "kosten", evidence: nil),
+            StoryQuestion(kind: .freeResponse, question: "Wie viel kostet ein Kilo?", options: [], correctIndex: nil,
+                          answer: "Zwei Euro.", evidence: "Zwei Euro das Kilo."),
+        ]
+    }
+
+    /// A story kept on Android is the row iOS's `StoryStudyService` writes for the same story, and
+    /// reads back as the same facts; likewise a reading stretch and a quiz.
+    @Test func storiesMatchIOS() throws {
+        var story = StudyStoryRecord(topic: "Ein Tag am Markt", level: .a2, genre: .dialog, createdAt: Self.t(817_200_000))
+        story.id = try #require(UUID(uuidString: "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A"))
+        story.title = "Auf dem Markt"
+        story.storyText = "Anna: Guten Morgen! Was kosten die Äpfel?\n\nTom: Zwei Euro das Kilo."
+        story.englishText = "Anna: Good morning! How much are the apples?\n\nTom: Two euros a kilo."
+        story.setGlossary([GlossaryEntry(german: "der Apfel", english: "apple"), GlossaryEntry(german: "kosten", english: "to cost")])
+        story.setQuestions(Self.storyQuestions())
+        story.setSpeakers([StorySpeaker(name: "Anna", role: .female), StorySpeaker(name: "Tom", role: .boy)])
+        story.setImages([StoryImageRecord(fileName: "00.png", prompt: "a market stall", paragraphAnchorIndex: nil),
+                         StoryImageRecord(fileName: "01.png", prompt: "apples", paragraphAnchorIndex: 1)])
+        story.recordLookup(german: "Kilo", english: "kilo")
+        story.recordLookup(german: "Morgen", english: "morning")
+        story.modelRaw = MLXModel.gemma4_E4B_german.rawValue
+        story.deckIDRaw = "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B"
+        story.generationComplete = true
+        story.bestScore = 75
+        story.lastStudiedAsListening = true
+        story.setKeyPoints(["Anna buys apples.", "They cost two euros a kilo."])
+        story.easyReading = true
+        #expect(story.payload == Self.golden("StudyStory", "full"))
+
+        var bare = StudyStoryRecord(topic: "Im Zoo", level: .b1, genre: .alltag, createdAt: Self.t(817_200_100))
+        bare.id = try #require(UUID(uuidString: "5C5C5C5C-5C5C-4C5C-8C5C-5C5C5C5C5C5C"))
+        #expect(bare.payload == Self.golden("StudyStory", "bare"))
+
+        let read = StudyStoryRecord(payload: Self.golden("StudyStory", "full"))
+        #expect(read.level == .a2 && read.genre == .dialog)
+        #expect(read.questions == Self.storyQuestions())
+        #expect(read.lookups.map(\.german) == ["Morgen", "Kilo"])
+        #expect(read.coverImage?.fileName == "00.png" && read.headerImage?.fileName == "00.png")
+        #expect(read.keyPoints.count == 2 && read.hasKeyPoints)
+        #expect(read.wordCount == 12)
+
+        var reading = StoryReadingSessionRecord(storyID: story.id, storyTitle: story.title, levelRaw: story.levelRaw,
+                                                seconds: 95, wasListening: false, lookups: 2, wordsSaved: 1, date: Self.t(817_200_500))
+        reading.id = try #require(UUID(uuidString: "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D"))
+        reading.wordsRead = 12
+        #expect(reading.payload == Self.golden("StoryReadingSession", "full"))
+
+        var quiz = StoryQuizAttemptRecord(storyID: story.id, storyTitle: story.title, levelRaw: story.levelRaw,
+                                          questionCount: 4, correctCount: 3, durationSeconds: 140, wasListening: true,
+                                          writtenCount: 1, date: Self.t(817_200_700))
+        quiz.id = try #require(UUID(uuidString: "5E5E5E5E-5E5E-4E5E-8E5E-5E5E5E5E5E5E"))
+        #expect(quiz.payload == Self.golden("StoryQuizAttempt", "full"))
+        #expect(quiz.scorePercentage == 75 && !quiz.isPerfect)
+
+        let summary = StoryProgressService.summary(sessions: [reading], attempts: [quiz], asOf: Self.t(817_200_800))
+        #expect(summary.totalSeconds == 95 && summary.quizCount == 1 && summary.questionsCorrect == 3)
+        #expect(StoryReadingTotals.secondsByStory([reading, reading]) == [story.id: 190])
     }
 
     /// Hören items as the drills record them; the same as iOS's SyncGoldenTests `hoerenItems()`.

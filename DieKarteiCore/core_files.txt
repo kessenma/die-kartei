@@ -13,14 +13,14 @@ Models/CEFRLevel+Story.swift
 Models/CardImageTiming.swift
 Models/CardStudyPrefs.swift
 Models/ChatPrefs.swift
-Models/ChatRole.swift
 Models/ChatReviewDeck.swift
+Models/ChatRole.swift
 Models/ChatSetup.swift
 Models/CloudImageModel.swift
 Models/ClozeSession.swift
 Models/ConversationConfig.swift
-Models/ConversationSetupChoices.swift
 Models/ConversationListFilter.swift
+Models/ConversationSetupChoices.swift
 Models/ConversationSummary.swift
 Models/DeckKind.swift
 Models/DeckSession.swift
@@ -94,7 +94,9 @@ Models/Spiele/HangmanSession.swift
 Models/Spiele/SpielKind.swift
 Models/Spiele/SpieleRoundResult.swift
 Models/Stammtisch.swift
+Models/StoryContent.swift
 Models/StoryGenre.swift
+Models/StudyStoryFacts.swift
 Models/TutorAdvice.swift
 Models/VocabCard.swift
 Models/WordArt/WordArtKey.swift
@@ -198,11 +200,14 @@ Services/Spiele/HangmanClue.swift
 Services/Spiele/HangmanRun.swift
 Services/Spiele/HangmanState.swift
 Services/Spiele/WordSearchGenerator.swift
+Services/StoryProgressService+Read.swift
 Services/StoryReadingTimer.swift
 Services/StoryStarterService.swift
 Services/StoryStudyService+Prompt.swift
+Services/StoryStudyService+Steps.swift
 Services/StreakCalendar.swift
 Services/StudyDayCounts.swift
+Services/StudyStoryRecord+Facts.swift
 Services/Sync/Core/FakeSyncServer.swift
 Services/Sync/Core/Records/ChatRecords.swift
 Services/Sync/Core/Records/DeckRecords.swift
@@ -211,6 +216,7 @@ Services/Sync/Core/Records/KarteiRecord.swift
 Services/Sync/Core/Records/KasusRecords.swift
 Services/Sync/Core/Records/LearnerRecords.swift
 Services/Sync/Core/Records/StatsRecords.swift
+Services/Sync/Core/Records/StoryRecords.swift
 Services/Sync/Core/Records/StudyDayRecord.swift
 Services/Sync/Core/SyncCounter.swift
 Services/Sync/Core/SyncDigest.swift
@@ -224,6 +230,7 @@ Services/TodayPlanner.swift
 Services/Tutor/ConversationHost.swift
 Services/Tutor/ConversationSession.swift
 Services/Tutor/DueWordReview.swift
+Services/Tutor/ModelJSON.swift
 Services/Tutor/TutorGenerating.swift
 Services/Tutor/TutorStatus.swift
 Services/WhatsNewRelease.swift
