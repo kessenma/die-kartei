@@ -92,6 +92,49 @@ final class StudyStore {
         }
     }
 
+    // MARK: The box, as the hub reads it (iOS `WortschatzHubView` / `DeckStore`)
+
+    /// Every Goethe word iOS gives a card (one with a translation), fresh, in introduction order.
+    private static let freshBox: [CardRecord] = GoetheVocabService.orderedWords.enumerated()
+        .compactMap { WortschatzRecords.card(for: $0.element, sortOrder: $0.offset) }
+
+    /// The box as iOS's Wortschatz deck holds it: one card per word, its saved record once rated.
+    var box: [CardRecord] { Self.freshBox.map { cards[$0.germanWord] ?? $0 } }
+
+    /// Leitner's session number: the results saved on the Wortschatz deck (iOS `quizResults.count`).
+    var leitnerSession: Int {
+        records?.records(QuizResultRecord.self, parent: SyncSingletonDecks.wortschatzDeckID).count ?? 0
+    }
+
+    /// A Wortschatz session as iOS's `DeckStore.wortschatzSession` builds it: the reviews due in
+    /// scope under the study style (shuffled), then never-seen words in list order within the
+    /// budget and the session cap (`WortschatzSessionPlan`). Nil when there is nothing to study.
+    func session(scope: WortschatzScope, style: FlashcardStyle, newBudget: Int, sessionCap: Int,
+                 now: Date = Date()) -> (cards: [CardRecord], due: Int, fresh: Int)? {
+        let style = style == .default ? .anki : style
+        let session = leitnerSession
+        let inScope = box.filter { WortschatzService.inScope($0, scope) }
+        let (due, fresh) = WortschatzSessionPlan.choose(
+            due: inScope.filter { WortschatzService.isDue($0, style: style, leitnerSession: session, now: now) },
+            fresh: inScope.filter { WortschatzService.isNew($0) }.sorted { $0.sortOrder < $1.sortOrder },
+            newBudget: newBudget, sessionCap: sessionCap)
+        guard !due.isEmpty || !fresh.isEmpty else { return nil }
+        return (due + fresh, due.count, fresh.count)
+    }
+
+    /// The cards of a paused session, from its saved word order (iOS `DeckStore.resumeSession`);
+    /// nil if a word has since gone.
+    func cards(forWords words: [String]) -> [CardRecord]? {
+        let found = words.compactMap(card(forWord:))
+        return found.count == words.count && !found.isEmpty ? found : nil
+    }
+
+    private func card(forWord word: String) -> CardRecord? {
+        cards[word] ?? WortschatzRecords.card(for: word)
+    }
+
+    // MARK: Per level (Settings ▸ Flashcards)
+
     /// The level's words that have a card on iOS (those with a translation), each once.
     private func words(for level: GoetheLevel) -> [A1Entry] {
         var seen: Set<String> = []
@@ -101,50 +144,28 @@ final class StudyStore {
         }
     }
 
-    /// A session as iOS builds one (`WortschatzSessionPlan`, shared): every due card, shuffled, up
-    /// to the session cap, then new words in list order within today's budget and the room left.
-    func plan(for level: GoetheLevel, now: Date = Date()) -> (due: [A1Entry], fresh: [A1Entry]) {
-        var due: [A1Entry] = []
-        var fresh: [A1Entry] = []
-        for entry in words(for: level) {
-            if let card = cards[entry.word] {
-                if let next = card.nextReviewDate, next <= now { due.append(entry) }
-            } else {
-                fresh.append(entry)
-            }
-        }
-        fresh.sort { (WortschatzRecords.sortOrder[$0.word] ?? 0) < (WortschatzRecords.sortOrder[$1.word] ?? 0) }
-        return WortschatzSessionPlan.choose(due: due, fresh: fresh, newBudget: StudyLog.shared.newWordsLeftToday,
-                                            sessionCap: WortschatzPrefs.sessionCap())
-    }
-
-    /// A session's cards as records: a reviewed word's saved card, a new word's fresh one with
-    /// the iOS id and content.
-    func sessionCards(for level: GoetheLevel, now: Date = Date()) -> (cards: [CardRecord], due: Int, fresh: Int) {
-        let plan = plan(for: level, now: now)
-        let due = plan.due.compactMap(card(for:))
-        let fresh = plan.fresh.compactMap(card(for:))
-        return (due + fresh, due.count, fresh.count)
-    }
-
-    /// The word's card: its record once reviewed, else a fresh one with the iOS id and content.
-    private func card(for entry: A1Entry) -> CardRecord? {
-        cards[entry.word] ?? WortschatzRecords.card(for: entry.word)
-    }
-
     /// Schedule a Wortschatz card with the shared SM-2 code and save it.
     func rate(_ record: CardRecord, _ rating: AnkiRating) -> CardRecord {
-        let firstRating = cards[record.germanWord] == nil
+        save(record) { SRSScheduling.apply(rating: rating, to: $0) }
+    }
+
+    /// A Leitner answer moves the card's box (iOS `LeitnerService.markCorrect` / `markWrong`).
+    func leitner(_ record: CardRecord, correct: Bool) -> CardRecord {
+        save(record) { correct ? SRSScheduling.leitnerCorrect($0) : SRSScheduling.leitnerWrong($0) }
+    }
+
+    private func save(_ record: CardRecord, _ answer: (StudyCard) -> Void) -> CardRecord {
+        // As iOS: a first rating counts against today's new-word budget. (The review itself is
+        // logged with its session, CardPlayerView.)
+        let firstRating = record.totalReviews == 0
         let card = StudyCard(record)
-        SRSScheduling.apply(rating: rating, to: card)
+        answer(card)
         cards[record.germanWord] = card.record
         do {
             try records?.put(card.record)
         } catch {
             logger.error("StudyStore: could not save \(record.germanWord): \(error)")
         }
-        // As iOS: a first rating counts against today's new-word budget. (The review itself is
-        // logged with its session, CardPlayerView.)
         if firstRating { StudyLog.shared.recordNewWords(1) }
         return card.record
     }
@@ -159,6 +180,7 @@ final class StudyStore {
         if record.deck == SyncSingletonDecks.wortschatzDeckID { cards[record.germanWord] = record }
     }
 
+    /// Words of the level seen, due (Anki) and in all, for the level's Reset row.
     func stats(for level: GoetheLevel, now: Date = Date()) -> (seen: Int, due: Int, total: Int) {
         let words = words(for: level)
         let mine = words.compactMap { cards[$0.word] }

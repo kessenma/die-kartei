@@ -282,3 +282,18 @@ installs the current build.
 - [ ] **iOS: does a Schnellrunde get recorded?** On the iPhone play a Schnellrunde to the end,
   then look at the unit's Deine Runden. *Expect (if the code reading in 5.2's notes is right):*
   no new row, and the last answer never shows its verdict. Tell Kyle's next thread either way.
+
+
+## Wortschatz hub (task 5.3)
+
+- [ ] **A session on the phone.** Home ▸ Vocabulary ▸ Wortschatz · Goethe ▸ Start, rate a few
+  cards, Close. *Expect:* „Paused session · Card n of m“ above Start, Heute lists the words rated
+  (missed first), the Karteikasten bars moved; Resume opens the same card; all still there after
+  a restart.
+- [ ] **Learn 10 more.** Once Fällig heute reads „All done for today“ with words still unseen.
+  *Expect:* the dashed „Learn 10 more new words“ starts ten new words.
+- [ ] **Same box on both apps.** After a sync transport exists: rate words on one device.
+  *Expect:* the other's hub shows the same Heute, chart and status badges.
+- [ ] **iOS unchanged.** On the iPhone: the Wortschatz hub (all sections, Options open, the
+  Settings link), See all from today, Browse with its chips and the word sheet. *Expect:* as
+  before; VoiceOver reads today's marks as Right / Missed.

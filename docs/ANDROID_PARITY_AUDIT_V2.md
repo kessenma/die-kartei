@@ -434,6 +434,13 @@ unit screens are still Android's own, laid out as iOS's: those iOS files read Sw
 launch through iOS's router. Found on the way: the shell's summary comes up before its
 `record()` can run, on iOS too by the code (see the task's notes).
 
+The Wortschatz hub (task 5.3): `WortschatzService` is in the core, reading cards through a
+`WortschatzCard` protocol, so its counts, buckets and badges are one code on both apps. Rather
+than link the SwiftData-bound hub, its sections moved into a shared file
+(`WortschatzHubSections.swift`) and the browse list into another; each app's hub and browse view
+is now only the store reads and the launchers (96 files linked). That pattern (a thin
+per-app owner around shared sections) should fit the other SwiftData hubs too.
+
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.
 

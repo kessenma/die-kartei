@@ -69,4 +69,10 @@ import Testing
                                                  sessionCap: 40, shuffle: { $0 })
         #expect(light.fresh == Array(100...114))
     }
+
+    /// The box's "known" (shared with Android) is the pyramid's learned rule.
+    @Test func wortschatzKnownIsThePyramidsRule() {
+        #expect(WortschatzService.knownIntervalDays == PyramidService.matureIntervalDays)
+        #expect(WortschatzService.knownRepetitions == PyramidService.provenRepetitions)
+    }
 }

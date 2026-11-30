@@ -198,8 +198,8 @@ struct TodaySection: View {
     func row(_ rec: TodayRecommendation, hero: Bool = false) -> some View {
         switch rec.intent {
         case .wortschatz:
-            // Android's Karteikarten is the Goethe box: today's due words and new ones.
-            NavigationLink { KartenView() } label: { rowLabel(rec, hero: hero) }
+            // The Goethe box's hub, its Start one tap away (iOS starts the session from here).
+            NavigationLink { WortschatzHubView() } label: { rowLabel(rec, hero: hero) }
         case .chat:
             NavigationLink { GespraechView() } label: { rowLabel(rec, hero: hero) }
         case .grammar(let focus):
@@ -238,7 +238,10 @@ struct TodaySection: View {
     // MARK: Plan inputs
 
     var recommendations: [TodayRecommendation] {
-        let plan = store.plan(for: level)
+        // The box's counts under the learner's scope, style and daily budget, as iOS's Today.
+        let box = WortschatzService.summary(
+            cards: store.box, scope: WortschatzScope.load(), style: WortschatzPrefs.style(),
+            leitnerSession: store.leitnerSession, budgetRemaining: log.newWordsLeftToday)
         let memory = coach.memory
         let snapshot = TodaySnapshot(
             // Own decks' due cards wait for a review across decks on Android.
@@ -248,9 +251,9 @@ struct TodaySection: View {
             streak: log.streak,
             studiedToday: log.studiedToday,
             hasStartedLearning: log.days.contains(where: \.hasActivity) || memory.sessionCount > 0
-                || store.stats(for: level).seen > 0,
+                || !store.cards.isEmpty,
             dayIndex: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0,
-            wortschatz: .init(due: plan.due.count, new: plan.fresh.count)
+            wortschatz: .init(due: box.due, new: box.new)
         )
         return TodayPlanner.plan(snapshot).filter { Self.opens($0.intent) }
     }
@@ -319,11 +322,8 @@ struct ActivityCategoryView: View {
     var rows: some View {
         switch category {
         case .vocabulary:
-            NavigationLink { KartenView() } label: {
-                ActivityRow("Karteikarten", "The Goethe deck with spaced repetition", "rectangle.stack")
-            }
-            NavigationLink { WortschatzView() } label: {
-                ActivityRow("Wortschatz · Goethe", "The A1–B1 word lists, searchable", "archivebox")
+            NavigationLink { WortschatzHubView() } label: {
+                ActivityRow("Wortschatz · Goethe", "A1–B1 word lists · due today · your word box", "archivebox")
             }
         case .speaking:
             // iOS's Speaking tile opens the conversation list; Android also has Satz prüfen.

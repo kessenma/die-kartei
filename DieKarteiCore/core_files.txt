@@ -196,3 +196,4 @@ Services/WhatsNewRelease.swift
 Services/WordArt/PaintByNumber/GermanColorName.swift
 Services/Worksheet/WorksheetReviewPlan.swift
 Services/WortschatzRecords.swift
+Services/WortschatzService.swift

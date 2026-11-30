@@ -86,8 +86,12 @@ Features/Stories/StoryGenre+Style.swift
 Features/Stories/StoryStarterBrowseSheet.swift
 Features/Stories/StoryStyleSheet.swift
 Features/Wortschatz/GoetheEntryRow.swift
+Features/Wortschatz/KarteikastenChart.swift
+Features/Wortschatz/WortschatzBrowseList.swift
+Features/Wortschatz/WortschatzHubSections.swift
 Features/Wortschatz/WortschatzInfoSheet.swift
 Features/Wortschatz/WortschatzScopeChips.swift
+Features/Wortschatz/WortschatzService+Colors.swift
 Features/Zeichnen/ZeichnenTile.swift
 Models/AppTheme.swift
 Models/Grammar/GrammarPalette.swift

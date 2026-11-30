@@ -37,10 +37,17 @@ struct CardPlayerDeck: Identifiable {
 enum PausedSessions {
     static func key(_ deck: UUID) -> String { "cards.paused.\(deck.uuidString)" }
 
-    static func load(_ deck: UUID, cardCount: Int) -> DeckSessionProgress? {
-        guard let data = SharedDefaults.store.data(forKey: key(deck)),
-              let progress = try? JSONDecoder().decode(DeckSessionProgress.self, from: data),
-              progress.cardIndex < cardCount else { return nil }
+    /// The deck's paused session, if any (the Wortschatz hub's "Paused session" row).
+    static func load(_ deck: UUID) -> DeckSessionProgress? {
+        guard let data = SharedDefaults.store.data(forKey: key(deck)) else { return nil }
+        return try? JSONDecoder().decode(DeckSessionProgress.self, from: data)
+    }
+
+    /// The paused session, when it was paused on these cards: a Wortschatz session picks a new
+    /// set each time, so another set's place doesn't apply.
+    static func load(_ deck: UUID, words: [String]) -> DeckSessionProgress? {
+        guard let progress = load(deck), progress.cardIndex < words.count,
+              progress.cardGermanWords.map({ $0 == words }) ?? true else { return nil }
         return progress
     }
 
@@ -65,6 +72,8 @@ struct CardPlayerView: View {
     var initialStyle: FlashcardStyle = AnkiSessionRules.flashcardStyle()
     /// Keep a session left half done for the start screen's Continue.
     var keepsPause = true
+    /// Go straight back into the paused session (the Wortschatz hub's Resume, iOS `autoResume`).
+    var autoResume = false
     let onClose: () -> Void
 
     @Environment(\.colorScheme) var scheme
@@ -717,8 +726,12 @@ struct CardPlayerView: View {
         session = nil
         isPaused = false
         answered = []
-        savedProgress = keepsPause ? PausedSessions.load(deck.deckID, cardCount: cards.count) : nil
-        if autoStart, savedProgress == nil, !cards.isEmpty { begin() }
+        savedProgress = keepsPause ? PausedSessions.load(deck.deckID, words: cards.map(\.germanWord)) : nil
+        if autoResume, let savedProgress {
+            continueSession(savedProgress)
+        } else if autoStart, savedProgress == nil, !cards.isEmpty {
+            begin()
+        }
     }
 
     func begin() {

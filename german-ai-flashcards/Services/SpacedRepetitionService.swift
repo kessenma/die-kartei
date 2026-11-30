@@ -59,3 +59,6 @@ enum SpacedRepetitionService {
 
 /// `SavedCard` already carries every scheduling field (see `SRSScheduling`).
 extension SavedCard: SRSCardState {}
+
+/// …and every field the Wortschatz box reads (`WortschatzService`, shared with Android).
+extension SavedCard: WortschatzCard {}

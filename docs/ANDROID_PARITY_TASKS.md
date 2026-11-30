@@ -666,6 +666,34 @@ The data files already ship on Android.
 - Then build scope chips, the Karteikasten chart, today, the paused session, and status in
   Browse.
 
+- **Notes (done):** Home ▸ Vocabulary has one row, „Wortschatz · Goethe“, as on iOS; it and the
+  Up Next pick open the hub (the old Karteikarten screen and word list are gone). The hub has
+  Fällig heute with Start and „Learn 10 more“, the paused session with Resume, Heute, the level and
+  word-class chips, Der Karteikasten, Options (Anki or Leitner, new per day, per session, front
+  side, der/die/das first) and More (Browse, Der · Die · Das).
+  - Core: `WortschatzService` is in DieKarteiCore, Foundation only, reading a card through the
+    `WortschatzCard` protocol (`SavedCard` and `CardRecord` adopt it). Its colours moved to
+    `WortschatzService+Colors.swift`. Core tests `WortschatzServiceTests`; iOS
+    `StudyDayParityTests` checks „known“ is still the pyramid's rule.
+  - Shared, not copied: iOS's hub sections and rows moved into `WortschatzHubSections.swift`,
+    the browse list into `WortschatzBrowseList.swift`; both are linked with `KarteikastenChart`
+    and the colours. iOS's `WortschatzHubView`/`WortschatzBrowseView` keep their SwiftData reads
+    and pass counts in; Android's (WortschatzHubView.swift) read `StudyStore`. The only iOS
+    difference is VoiceOver: decorative icons are hidden and today's ✓/✗ read Right / Missed.
+  - Android sessions are built as iOS's `DeckStore.wortschatzSession` (scope, style, Leitner
+    session number = results on the deck), Leitner answers are saved, and a session left half
+    done is kept as on iOS. The player only offers a paused place on the same cards it was
+    paused on, and goes straight back in from Resume.
+  - Left: Vorschau (the player has no unscored browse mode), Perfekt Verbs, Card Matching (5.6),
+    the word sheet from Browse, and „Tricky“ from the der/die/das and matching stats (Android
+    keeps none per word, so Tricky means a lapse only). With no Heute section the gap above Scope
+    is a little taller than on iOS.
+  - Checked on the emulator: a Leitner session (Correct, Wrong), Close, the paused row, Resume at
+    the same card, a fresh Start, scope chips, Anki/Leitner chart labels, Browse with Today and
+    search, Der · Die · Das, a restart (scope, paused session and Today kept), TalkBack words. On
+    the Pixel: the hub and Browse, looked at only. Screens: `shared-views/emu-ws-*.png`,
+    `px-ws-*.png`.
+
 ### 5.4 Präpositionen depth
 - Hub, progress, variants, cards, rules sheet, and the Verb + Präposition track.
 
