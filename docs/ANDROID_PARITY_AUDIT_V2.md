@@ -251,7 +251,7 @@ screen converted once is fixed on both apps.
    (17). Android's `TutorStore` adopts the same protocol.
 3. **The Kasus drill types:** `GrammarDrillSession`, `KasusDrillKind`, `KasusDrillRound`,
    `KasusGradedAnswer` and friends, about 10 files each. This is the same `KasusService.swift`
-   split that the Kasus path needs anyway.
+   split that the Kasus path needs anyway. Done in 5.1; the view-side blockers left are below.
 4. **`SpeechService` → `SpeechPlayer`** (10 files): the voices plan's shared player.
 
 **Suggested first test (S):**
@@ -413,6 +413,18 @@ Lernpyramide on Android yet), the tutor's pitch, and copy that names stories or 
 (`PlacementCopy`). Android decides "new user" itself (`Onboarding.swift`): no flag yet *and* no
 sign of earlier use, so phones that had the app before the wizard never see it
 (`onboarding-*`, `placement-*` in `android-parity/shared-views/`).
+
+The Kasus split (task 5.1): the Kasus engine is in the core (146 → 197 files), as moves out of
+`KasusService.swift` and the drill module (`KasusTypes`, `KasusService+Rules`, `KasusPath`,
+`KasusDrillGrading`, `KasusRoundFacts`). The drill *types* no longer block any view file
+(`GrammarDrillSession` 13, `KasusDrillKind` 11, `KasusDrillRound` and `KasusSeededRandom` 10,
+`KasusGradedAnswer` 9, `KasusItemResult` 7 before). Counts after 5.1: 63 view files linked (one
+new, `KasusConfusionCard`); of the 118 others without SwiftData or Apple-only imports, 7 score 0
+and 14 score 1 (6 and 11 before). The Kasus views are now blocked by view code: a custom `Layout`
+in `KasusFeedback.swift` and `KasusSentences.swift` (the chips, the option grid, the sentence
+flow), which SkipUI lacks, then the SwiftUI half of the drill module and the shell. The one
+behaviour difference: Android has no Wiktionary database yet, so its Kasus lexicon uses the
+Goethe lists and suffix rules; the bundled stories validate and grade the same.
 
 If that works, set the rule for every screen still to port: share the iOS file and move its
 data onto the store first; write an Android-only view only where an Apple framework forces it.

@@ -52,10 +52,10 @@ step() {  # step "label" command...
 echo "check_android: shared iOS/Android code"
 step "core files are portable" python3 scripts/core_sync.py --check
 step "shared views are linked as listed" python3 scripts/shared_views_sync.py --check
-shared_defaults() {  # no UserDefaults.standard in shared code but SharedDefaults itself
+shared_defaults() {  # no UserDefaults.standard (nor a `= .standard` default) in shared code but SharedDefaults itself
   local bad
   bad=$( { sed 's|^|german-ai-flashcards/|' DieKarteiCore/core_files.txt; find DieKarteiCore/Sources -type f -name '*.swift'; } \
-    | grep -v 'SharedDefaults.swift' | while read -r f; do [ -f "$f" ] && grep -l 'UserDefaults\.standard' "$f"; done | sort -u)
+    | grep -v 'SharedDefaults.swift' | while read -r f; do [ -f "$f" ] && grep -lE 'UserDefaults\.standard|UserDefaults = \.standard' "$f"; done | sort -u)
   if [ -n "$bad" ]; then
     echo "$bad" | sed 's|$|: uses UserDefaults.standard; use SharedDefaults.store|'
     return 1

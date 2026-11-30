@@ -96,3 +96,5 @@ final class ArticleRound {
 
     var isPerfect: Bool { firstTryCount == questionCount && questionCount > 0 }
 }
+
+extension ArticleRound: GrammarRoundTotals {}

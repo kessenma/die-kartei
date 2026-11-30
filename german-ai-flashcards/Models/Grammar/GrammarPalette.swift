@@ -104,6 +104,16 @@ nonisolated extension KasusUnit {
     var color: Color { focusCase?.color ?? .secondary }
 }
 
+nonisolated extension GrammarTopic {
+    /// A topic that spans several cases never wears one case's colour.
+    var color: Color {
+        switch self {
+        case .kasus(let unit): unit.color
+        case .reflexiv:        .secondary
+        }
+    }
+}
+
 nonisolated extension PrepositionCase {
     /// This group's fixed identity color, used on the drill buttons, the card's case tab and the
     /// rules sheet so the color itself becomes a memory hook. From `CasePalette`, so a

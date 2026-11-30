@@ -5,6 +5,8 @@
 //  One pass over every grammar round, for the Grammatik hub's Fortschritt pane: time and
 //  accuracy per day, per exercise and per case. A pure value type — it takes the three round
 //  arrays and returns numbers, so it is testable without a store and holds no view state.
+//  Foundation only (shared with Android): it reads rounds through `KasusRoundFacts` and
+//  `GrammarRoundTotals`; `dayMetrics()` is in GrammarDayStrip.swift.
 //
 //  Why the rounds and not `StudyDay.grammarSeconds`, which looks like the obvious source:
 //    · `VerbPrepositionReviewView` logs its time as `.cards`, so verb-preposition review lands
@@ -27,6 +29,14 @@
 //
 
 import Foundation
+
+/// What the pane reads from a drill's own round model (`ArticleRound`, `PrepositionRound`).
+protocol GrammarRoundTotals {
+    var date: Date { get }
+    var questionCount: Int { get }
+    var firstTryCount: Int { get }
+    var durationSeconds: Int { get }
+}
 
 /// How an exercise is identified across rounds.
 nonisolated enum GrammarExerciseID: Hashable {
@@ -67,7 +77,7 @@ struct GrammarProgress {
     let exercises: [ExerciseTotals]
     /// The case path only: a reflexive pick (sich, uns, euch) can't demonstrate a case, which is
     /// the same rule Verlauf's all-time strip applies.
-    let perCase: [GrammarCase: KasusRound.CaseTally]
+    let perCase: [GrammarCase: KasusCaseTally]
 
     let rounds: Int
     let answers: Int
@@ -76,11 +86,11 @@ struct GrammarProgress {
 
     /// `kasus` is filtered on `countsAsStudy` here, not by the caller: a read lesson counts as
     /// grammar time, the DEBUG verify rounds count as nothing.
-    init(kasus: [KasusRound], articles: [ArticleRound], prepositions: [PrepositionRound],
+    init(kasus: [any KasusRoundFacts], articles: [any GrammarRoundTotals], prepositions: [any GrammarRoundTotals],
          calendar: Calendar = .current) {
         var days: [Date: DayTotals] = [:]
         var exercises: [GrammarExerciseID: ExerciseTotals] = [:]
-        var perCase: [GrammarCase: KasusRound.CaseTally] = [:]
+        var perCase: [GrammarCase: KasusCaseTally] = [:]
         var rounds = 0, answers = 0, firstTry = 0, totalSeconds = 0
 
         func add(day date: Date, seconds: Int, answers: Int) {
@@ -147,10 +157,4 @@ struct GrammarProgress {
 
     /// Days that hold anything at all.
     var activeDays: Int { days.count }
-
-    /// Home's own measure type, shaded by time, so the grammar heat grid and the Home one read
-    /// off one ramp (`StreakShade`) and can never drift apart.
-    func dayMetrics() -> DayMetrics {
-        DayMetrics(items: days.mapValues(\.answers), seconds: days.mapValues(\.seconds), byTime: true)
-    }
 }

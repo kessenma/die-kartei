@@ -14,7 +14,7 @@ struct KasusConfusionCard: View {
     let session: GrammarDrillSession
     let onPractise: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     /// The cases the drill spans, for the subtitle.
     private var cases: String {
@@ -32,6 +32,7 @@ struct KasusConfusionCard: View {
                     .foregroundStyle(.orange)
                     .frame(width: 34, height: 34)
                     .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(8), style: .continuous))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(pair.label)
                         .font(.title3.weight(.semibold))
@@ -49,6 +50,7 @@ struct KasusConfusionCard: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Image(systemName: "play.circle.fill")
+                        .accessibilityHidden(true)
                 }
                 .font(.subheadline.weight(.medium))
                 .padding(.vertical, 2)
@@ -61,6 +63,7 @@ struct KasusConfusionCard: View {
     }
 }
 
+#if !os(Android)
 #Preview("Verwechslungs-Paar") {
     List {
         if let session = KasusConfusion.drill(for: KasusConfusionPair(a: "dem", b: "den", count: 9)) {
@@ -72,3 +75,4 @@ struct KasusConfusionCard: View {
         }
     }
 }
+#endif

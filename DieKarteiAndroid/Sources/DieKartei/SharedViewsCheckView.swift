@@ -6,6 +6,7 @@ import SwiftUI
 /// Grid stand-in in SharedViews/IOSViewShims.swift.
 struct SharedViewsCheckView: View {
     @State var level: CEFRLevel = .b1
+    @State var practised = 0
 
     var body: some View {
         List {
@@ -28,6 +29,20 @@ struct SharedViewsCheckView: View {
             }
             Section("LevelChoiceList") {
                 LevelChoiceList(selection: $level)
+            }
+            // The hub's Verwechslungs-Paar card (5.1: KasusConfusion and the drill session are in
+            // the core now). Its button only says what it would start here.
+            Section("KasusConfusionCard") {
+                let pair = KasusConfusionPair(a: "dem", b: "den", count: 9)
+                if let session = KasusConfusion.drill(for: pair) {
+                    KasusConfusionCard(pair: pair, session: session) { practised += 1 }
+                    if practised > 0 {
+                        Text("Would start: \(session.kind.meta.germanTitle), \(session.topic.key)")
+                            .font(.caption)
+                    }
+                } else {
+                    Text("No drill for dem ↔ den")
+                }
             }
         }
         .navigationTitle("Shared views")

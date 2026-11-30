@@ -10,7 +10,7 @@
 
 import Foundation
 
-struct KasusDrillRound<Module: KasusDrillModule> {
+struct KasusDrillRound<Module: KasusDrillGrading> {
     /// Becomes `KasusRoundResult.id` and so `KasusRound.roundKey`.
     let id = UUID()
     private(set) var items: [Module.Item]

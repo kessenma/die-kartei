@@ -66,3 +66,11 @@ struct GrammarDayStrip: View {
         }
     }
 }
+
+extension GrammarProgress {
+    /// Home's own measure type, shaded by time, so the grammar heat grid and the Home one read
+    /// off one ramp (`StreakShade`) and can never drift apart.
+    func dayMetrics() -> DayMetrics {
+        DayMetrics(items: days.mapValues(\.answers), seconds: days.mapValues(\.seconds), byTime: true)
+    }
+}

@@ -6,3 +6,6 @@
 enum PrepositionService {}
 enum ArticleGameService {}
 enum ClassTutorContext {}
+enum KasusService {}
+enum VerbPrepositionService {}
+enum StoryStudyService {}

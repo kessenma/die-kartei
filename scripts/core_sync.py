@@ -46,8 +46,10 @@ def unportable(s):
 
 
 def candidates():
+    # `X+Platform.swift` is the iOS half of a per-platform pair: the other side has its own file
+    # (in the Android app, or a real file in the core), so it is never shared.
     return [p.relative_to(APP).as_posix() for p in sorted(APP.rglob("*.swift"))
-            if unportable(p.read_text(errors="ignore")) is None]
+            if not p.name.endswith("+Platform.swift") and unportable(p.read_text(errors="ignore")) is None]
 
 
 def check(files):

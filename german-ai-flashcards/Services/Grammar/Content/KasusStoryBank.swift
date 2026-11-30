@@ -112,7 +112,8 @@ struct KasusStoryBank {
 ///   4. a reliable derivational suffix (-ung, -heit, -keit …);
 ///   5. otherwise unverified.
 /// Wiktionary and Goethe disagreeing on a singular gender is a conflict. A Goethe „only pl.“ row
-/// never contradicts Wiktionary's singular (die Möbel · das Möbel).
+/// never contradicts Wiktionary's singular (die Möbel · das Möbel). Wiktionary is reached through
+/// `KasusWiktionary` (KasusWiktionary+Platform.swift, one per platform).
 struct AppKasusLexicon: KasusLexicon {
 
     /// Nonisolated so it can stand as a default argument (`lexicon: some KasusLexicon = AppKasusLexicon()`).
@@ -124,7 +125,7 @@ struct AppKasusLexicon: KasusLexicon {
             return .conflict(Gender.allCases.filter(dual.contains))
         }
         let goethe = Self.goethe[lemma]?.genders ?? []
-        if let wiktionary = WiktionaryValidator.shared.nounArticle(for: lemma)?.article.gender {
+        if let wiktionary = KasusWiktionary.nounGender(of: lemma) {
             let singular = goethe.subtracting([.plural])
             if singular.isEmpty || singular == [wiktionary] { return .verified(wiktionary) }
             return .conflict(Gender.allCases.filter { singular.contains($0) || $0 == wiktionary })
@@ -161,7 +162,7 @@ struct AppKasusLexicon: KasusLexicon {
     }
 
     func partsOfSpeech(_ word: String) -> Set<String>? {
-        WiktionaryValidator.shared.partsOfSpeech(of: word)
+        KasusWiktionary.partsOfSpeech(of: word)
     }
 
     // MARK: Goethe rows

@@ -94,3 +94,5 @@ final class PrepositionRound {
 
     var isPerfect: Bool { firstTryCount == questionCount && questionCount > 0 }
 }
+
+extension PrepositionRound: GrammarRoundTotals {}

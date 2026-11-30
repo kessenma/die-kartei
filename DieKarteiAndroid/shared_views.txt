@@ -12,6 +12,7 @@ Features/Conversation/ModelLoadingBanner.swift
 Features/Grammar/ArticleGame/ArticleGameView.swift
 Features/Grammar/ArticleGame/ArticleRulesSheet.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
+Features/Grammar/Hub/KasusConfusionCard.swift
 Features/Grammar/Prepositions/PrepositionCaseGameView.swift
 Features/Grammar/Prepositions/PrepositionExampleRows.swift
 Features/Grammar/Prepositions/PrepositionRulesSheet.swift
@@ -70,15 +71,12 @@ Models/ModelTheme.swift
 Models/ValidationResult.swift
 
 # Tried and dropped by the last --prune (first error):
-#   Features/Cards/CardDeck/CardDeckView+Validation.swift: cannot find type 'CardDeckView' in scope (line 3)
-#   Features/Cards/IllustratingDeckView.swift: cannot find type 'DeckIllustrationService' in scope (line 18)
-#   Features/Conversation/JobContextInfoSheet.swift: Private views cannot be bridged to Android. Consider making this view internal (line 78)
-#   Features/Conversation/StammtischBar.swift: cannot find type 'ConversationEngine' in scope (line 13)
 #   Features/Conversation/TappableText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 40)
-#   Features/Grammar/Shared/KasusReference.swift: Private views cannot be bridged to Android. Consider making this view internal (line 26)
-#   Features/Grammar/Topics/KasusMnemonicsView.swift: cannot find 'PrepositionScene' in scope (line 75)
-#   Features/ModelEmphasisUI.swift: type 'MLXModel' has no member 'hero' (line 22)
-#   Features/Settings/MeasurementsView.swift: Private views cannot be bridged to Android. Consider making this view internal (line 103)
-#   Features/Settings/ModelGuideSheet.swift: Private views cannot be bridged to Android. Consider making this view internal (line 129)
-#   Features/Stories/StoryListFilterBar.swift: Private views cannot be bridged to Android. Consider making this view internal (line 168)
-#   Features/Wortschatz/KarteikastenChart.swift: cannot find type 'WortschatzService' in scope (line 12)
+#   Features/Grammar/Drill/KasusDrillModule.swift: cannot find 'KasusConceptSentence' in scope (line 47)
+#   Features/Grammar/EndingBlocks/EndingBlocksFlat.swift: cannot find 'EndingBlocksInk' in scope (line 26)
+#   Features/Grammar/Shared/KasusFeedback.swift: cannot find type 'Subviews' in scope (line 334)
+#   Features/Grammar/Shared/KasusReference.swift: Private views cannot be bridged to Android. Consider making this view internal (line 5)
+#   Features/Grammar/Shared/KasusSentences.swift: cannot find type 'Subviews' in scope (line 69)
+#   Features/Grammar/Story/KasusPlayerParts.swift: cannot find 'KasusCappedScroll' in scope (line 65)
+#   Features/Grammar/Story/KasusText.swift: reference to member 'backgroundColor' cannot be resolved without a contextual type (line 106)
+#   Features/Grammar/Topics/KasusMnemonicsView.swift: type 'PrepositionScene' has no member 'image' (line 75)

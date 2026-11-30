@@ -576,6 +576,39 @@ Detail for each item: the audit's "Cheap UI differences" and the area files.
 - Add `GrammarArea`, `EndingBlocksState` and the 30-second lesson sheet to the core.
 - Run `core_sync.py --prune` and record what else joined.
 - Detail: `learning` "Grammatik", `ANDROID_PORT.md` "Kasus next".
+- **Notes (done):** The core went from 146 to 197 files; the whole Kasus engine is in it now
+  (stories, validator, marking, endings, Verstehen, gap choice, the planners, the drill round,
+  `GrammarTopic`, `GrammarArea`, `EndingBlocksState`, `GrammarProgress`, `KasusConfusion`).
+  iOS moves, no behaviour change (357 Grammar/sync tests pass):
+  - `KasusService.swift` split three ways: the value types (`KasusTypes.swift`), the rules
+    (`KasusService+Rules.swift`: blanks, grading, what counts, skill moves) and progress and the
+    path (`KasusPath.swift`). The SwiftData writes stay; `KasusPath.next(profile:)` is a wrapper
+    over the core's `next(shaky:)`.
+  - Rounds are read through `KasusRoundFacts` (KasusRound's derived members moved there), and the
+    article/preposition rounds through `GrammarRoundTotals`, so Android's `KasusRoundRecord`s can
+    feed the same progress, path and Verwechslungs-Paare (5.2 adds the conformance).
+  - `KasusDrillModule` is split: `KasusDrillGrading` (items, picks, grading) is Foundation-only and
+    `KasusDrillRound` takes it; the views stay in the SwiftUI protocol.
+  - Smaller moves: `KasusCaseTally` (was `KasusRound.CaseTally`, kept as an alias),
+    `GrammarTopic.color` into GrammarPalette, `KasusReferenceContent` out of a view file, the
+    verb-preposition JSON into `VerbPrepositionService+Content.swift`, `CEFRLevel`'s story shape
+    into `CEFRLevel+Story.swift`, Verstehen's lesson-read writes into KasusService.swift.
+  - Settings in the moved files read `SharedDefaults.store`; check_android now also rejects a
+    `= .standard` default argument. `core_sync.py` never picks `X+Platform.swift`.
+  - Android differs in one place: no Wiktionary database (42 MB) on Android, so
+    `KasusWiktionary` (iOS: `+Platform`, core: `Platform/KasusWiktionary+Android.swift`) answers
+    nothing and the lexicon uses the Goethe lists and suffix rules. All bundled stories still
+    validate and grade as on iOS (core `KasusCoreTests`, 12 tests). Whether to ship the database is
+    for 5.2 (the tutor-written stories' sentence checks need it).
+  - Shared views: only `KasusConfusionCard` links so far (on the debug page, emulator and Pixel,
+    `shared-views/*kasus-confusion-card.png`). The drill views wait on a custom `Layout` stand-in
+    (`KasusFeedback.swift`'s chips and option grid, `KasusSentences.swift`), and then on
+    `KasusConceptSentence`, `KasusCappedScroll`, `EndingBlocksInk` and `TappableText`'s
+    `AttributedString.backgroundColor`. iOS's `KasusLessonView` compiles but clashes with
+    Android's own lesson view of the same name: swapping it is 5.2.
+  - Left out: the tutor-written stories (`KasusStoryGenerator`, `KasusStoryPrompt`, `KasusLab`
+    need the MLX generation protocol) and `ArticleCrossCheck`. `training/kasus_cli` was already
+    broken on this branch before 5.1 (its source list predates earlier splits); not fixed here.
 
 ### 5.2 Kasus path (L)
 One sub-step per session:

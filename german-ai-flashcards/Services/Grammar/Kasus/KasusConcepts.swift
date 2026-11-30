@@ -18,7 +18,6 @@
 //
 
 import Foundation
-import SwiftData
 
 // MARK: - Playable item
 
@@ -683,28 +682,6 @@ extension KasusService {
         var rng = KasusSeededRandom(seed: seed)
         let items = KasusConceptRound.compose(pool, exercise: exercise, unit: unit, count: exercise.roundSize, rng: &rng)
         return KasusConceptRound(unit: unit, exercise: exercise, rolesMode: rolesMode, items: items)
-    }
-
-    /// The lesson was read through: one `lesson` round per unit (asked 0, answered 0), banking
-    /// the reading time and nothing else. Returns false when the unit already has one.
-    @discardableResult
-    static func recordLessonRead(unit: KasusUnit, seconds: Int, in context: ModelContext) -> Bool {
-        recordLessonRead(topicKey: unit.rawValue, seconds: seconds, in: context)
-    }
-
-    /// The same for any topic, filed under `concept-<topicKey>-lesson`.
-    @discardableResult
-    static func recordLessonRead(topicKey: String, seconds: Int, in context: ModelContext) -> Bool {
-        let id = KasusRoundStep.lesson.roundID(topicKey: topicKey)
-        if progress(in: context).lessonRead(topicKey: topicKey) { return false }
-        context.insert(KasusRound(storyID: id, unitRaw: topicKey, stepRaw: KasusRoundStep.lesson.rawValue,
-                                  askedCount: 0, firstTryCount: 0, durationSeconds: max(0, seconds),
-                                  roundKey: UUID().uuidString))
-        if seconds > 0 {
-            StudyLogService.recordTime(StudyActivity.grammar(0).timeBucket, seconds: seconds, in: context)
-        }
-        try? context.save()
-        return true
     }
 
     #if DEBUG

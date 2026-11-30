@@ -7,11 +7,11 @@
 //  what `KasusRound.unitRaw` stores, so the five units keep their raw values and nothing recorded
 //  changes; a topic that isn't a unit files under its own key and stays out of every unit screen.
 //
-//  Imports SwiftUI for `Color`, so this file stays out of training/kasus_cli; the CLI and the
-//  recording rail key on the String topic key instead.
+//  Foundation only (shared with Android); its `color` is in GrammarPalette.swift. Still out of
+//  training/kasus_cli: the CLI and the recording rail key on the String topic key instead.
 //
 
-import SwiftUI
+import Foundation
 
 nonisolated enum GrammarTopic: Hashable, Identifiable {
     /// One of the five units of the case path.
@@ -71,14 +71,6 @@ nonisolated enum GrammarTopic: Hashable, Identifiable {
         switch self {
         case .kasus(let unit): unit.symbol
         case .reflexiv:        "arrow.uturn.backward.circle.fill"
-        }
-    }
-
-    /// A topic that spans several cases never wears one case's colour.
-    var color: Color {
-        switch self {
-        case .kasus(let unit): unit.color
-        case .reflexiv:        .secondary
         }
     }
 
