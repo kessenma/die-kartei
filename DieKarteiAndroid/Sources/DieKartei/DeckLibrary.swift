@@ -186,6 +186,46 @@ final class DeckLibrary {
     /// iOS's `PhraseDeckStore.topic`.
     static let phraseDeckTopic = "Phrasen"
 
+    /// A word missed in a Diktat, with the sentence it was heard in, into the one Hören deck (iOS
+    /// `HoerenDeckStore.save` + `DeckCardAdder.add`: the same id on every device, generator
+    /// "hoeren", examples and gender shown). False when the deck already has the word.
+    @discardableResult
+    func addToHoerenDeck(german: String, english: String, sentence: String) -> Bool {
+        guard let records else { return false }
+        let id = SyncSingletonDecks.deckID(generatorRaw: Self.hoerenDeckGenerator, topic: Self.hoerenDeckTopic)
+        var deck = records.record(DeckRecord.self, id: id) ?? {
+            var made = DeckRecord(id: id, topic: Self.hoerenDeckTopic, generatorRaw: Self.hoerenDeckGenerator)
+            made.includeExamples = true
+            made.includeGender = true
+            return made
+        }()
+        let existing = records.records(CardRecord.self, parent: id)
+        let key = CardKind.matchKey(german)
+        guard !key.isEmpty, !existing.contains(where: { CardKind.matchKey($0.germanWord) == key }) else { return false }
+        let split = CardKind.split(german)
+        var card = CardRecord(deck: id, germanWord: split.word, englishTranslation: english,
+                              sortOrder: (existing.map(\.sortOrder).max() ?? -1) + 1)
+        card.wordType = split.wordType
+        card.article = split.article
+        card.exampleSentence = sentence
+        deck.wordCount = existing.count + 1
+        do {
+            try records.transaction {
+                try records.put(deck)
+                try records.put(card)
+            }
+        } catch {
+            logger.error("DeckLibrary: word not added to Hören: \(error)")
+            return false
+        }
+        reload()
+        return true
+    }
+
+    /// iOS's `HoerenDeckStore.generatorRaw` and `.topic`.
+    static let hoerenDeckGenerator = "hoeren"
+    static let hoerenDeckTopic = "Hören"
+
     // MARK: Studying
 
     /// Schedule one card with the shared SM-2 code, as iOS's Anki mode does.

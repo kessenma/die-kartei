@@ -38,9 +38,38 @@ import Testing
                                                      LearnedPhrase.self, KasusRound.self, ArchivedMemoryItem.self,
                                                      PrepositionStat.self, PrepositionRound.self,
                                                      ArticleWordStat.self, ArticleRound.self,
-                                                     MatchingPairStat.self, MatchingRound.self]
+                                                     MatchingPairStat.self, MatchingRound.self, HoerenRound.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
+
+    /// Hören items as the drills record them: a Hör-Check number missed by a tens/units swap after
+    /// a replay, and a dictated sentence with an ending slip. The same items are built in
+    /// DieKarteiCore's SyncRecordTests (`hoerenRoundsMatchIOS`).
+    static func hoerenItems() -> (zahlen: [HoerenItem], diktat: [HoerenItem]) {
+        var number = HoerenItem(id: 0, expected: "24", spoken: "Das kostet vierundzwanzig Euro.")
+        number.typed = "42"
+        number.replays = 1
+        number.numberKindRaw = "small"
+        number.numberValue = .integer(24)
+        number.typedValue = .integer(42)
+        number.confusionRaw = "tensUnitsSwap"
+        var time = HoerenItem(id: 1, expected: "7:30", spoken: "halb acht")
+        time.typed = "7:30"
+        time.correct = true
+        time.numberKindRaw = "time"
+        time.numberValue = .time(hour: 7, minute: 30)
+        time.typedValue = .time(hour: 7, minute: 30)
+        let sentence = "Ich fahre mit dem Bus."
+        var dictated = HoerenItem(id: 0, expected: sentence, spoken: sentence)
+        dictated.typed = "Ich fahre mit den Bus."
+        dictated.replays = 2
+        dictated.slow = true
+        dictated.diktat = DiktatScorer.score(reference: sentence, typed: dictated.typed, focusByWord: ["dem": .dativ])
+        dictated.sentenceSourceRaw = "kasus"
+        dictated.headword = "der Bus"
+        dictated.headwordEnglish = "bus"
+        return ([number, time], [dictated])
+    }
 
     /// A Schnellrunde, as the drill shell hands it up: one right, one gender slip, one case miss.
     /// The same result is built in DieKarteiCore's SyncRecordTests (`drillRoundMatchesIOS`).
@@ -317,6 +346,30 @@ import Testing
         archivedBroken.archivedAt = t(816_800_300)
         for a in [archivedWord, archivedSlip, archivedBroken] { context.insert(a) }
 
+        // Hören rounds as `ZahlenDiktatView` and `DiktatView` save them (a Hör-Check's Zahlen part,
+        // and a Diktat round); Android's `HoerenRoundRecord` writes the same payloads.
+        let items = Self.hoerenItems()
+        let zahlenRound = HoerenRound(kind: .zahlen, date: t(817_000_000.5), roundKey: "1B1B1B1B-1B1B-4B1B-8B1B-1B1B1B1B1B1B")
+        zahlenRound.modeRaw = "carrier"
+        zahlenRound.playbackRaw = "singlePass"
+        zahlenRound.levelRaw = "A2"
+        zahlenRound.sourceRaw = "check:small,time"
+        zahlenRound.askedCount = 2
+        zahlenRound.correctCount = 1
+        zahlenRound.firstPassCount = 1
+        zahlenRound.replayCount = 1
+        zahlenRound.durationSeconds = 41
+        zahlenRound.items = items.zahlen
+        let diktatRound = HoerenRound(kind: .diktat, date: t(817_000_100), roundKey: "1A1A1A1A-1A1A-4A1A-8A1A-1A1A1A1A1A1A")
+        diktatRound.playbackRaw = "study"
+        diktatRound.levelRaw = "A1"
+        diktatRound.sourceRaw = "kasus,perfekt,vocab"
+        diktatRound.askedCount = 1
+        diktatRound.replayCount = 2
+        diktatRound.durationSeconds = 75
+        diktatRound.items = items.diktat
+        for r in [zahlenRound, diktatRound] { context.insert(r) }
+
         return [
             Sample(kind: "SavedDeck", label: "full", name: SavedDeckCodec.recordName(for: full), payload: SavedDeckCodec.known(full)),
             Sample(kind: "SavedDeck", label: "bare", name: SavedDeckCodec.recordName(for: bare), payload: SavedDeckCodec.known(bare)),
@@ -351,6 +404,8 @@ import Testing
             Sample(kind: "MatchingPairStat", label: "full", name: MatchingPairStatCodec.recordName(for: pairStat), payload: MatchingPairStatCodec.known(pairStat)),
             Sample(kind: "MatchingPairStat", label: "bare", name: MatchingPairStatCodec.recordName(for: barePairStat), payload: MatchingPairStatCodec.known(barePairStat)),
             Sample(kind: "MatchingRound", label: "full", name: MatchingRoundCodec.recordName(for: matchingRound), payload: MatchingRoundCodec.known(matchingRound)),
+            Sample(kind: "HoerenRound", label: "zahlen", name: HoerenRoundCodec.recordName(for: zahlenRound), payload: HoerenRoundCodec.known(zahlenRound)),
+            Sample(kind: "HoerenRound", label: "diktat", name: HoerenRoundCodec.recordName(for: diktatRound), payload: HoerenRoundCodec.known(diktatRound)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

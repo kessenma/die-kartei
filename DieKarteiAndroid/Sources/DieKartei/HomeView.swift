@@ -192,6 +192,7 @@ struct TodaySection: View {
     @State var store = StudyStore.shared
     @State var log = StudyLog.shared
     @State var coach = CoachMemory.shared
+    @State var hoeren = HoerenHistory.shared
     /// Set to present the 30-second lesson for a weak spot with no drill on Android.
     @State var lessonFocus: GrammarFocus?
     /// Set to start a der/die/das round over everything, as iOS's Up Next does for Artikel.
@@ -266,6 +267,9 @@ struct TodaySection: View {
                 Button { lessonFocus = focus } label: { rowLabel(rec, hero: hero, chevron: true) }
                     .buttonStyle(.plain)
             }
+        case .hoerCheck:
+            // As iOS: the four-weekly Hör-Check (iOS's `HoerenCheckView`, linked).
+            NavigationLink { HoerenCheckView(modelManager: LearnerSettings.shared) } label: { rowLabel(rec, hero: hero) }
         default:
             EmptyView()
         }
@@ -283,7 +287,7 @@ struct TodaySection: View {
     /// The intents with a screen on Android.
     static func opens(_ intent: TodayIntent) -> Bool {
         switch intent {
-        case .wortschatz, .chat, .grammar: true
+        case .wortschatz, .chat, .grammar, .hoerCheck: true
         default: false
         }
     }
@@ -306,7 +310,8 @@ struct TodaySection: View {
             hasStartedLearning: log.days.contains(where: \.hasActivity) || memory.sessionCount > 0
                 || !store.cards.isEmpty,
             dayIndex: Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0,
-            wortschatz: .init(due: box.due, new: box.new)
+            wortschatz: .init(due: box.due, new: box.new),
+            hoerCheckDue: hoeren.isCheckDue()
         )
         return TodayPlanner.plan(snapshot).filter { Self.opens($0.intent) }
     }

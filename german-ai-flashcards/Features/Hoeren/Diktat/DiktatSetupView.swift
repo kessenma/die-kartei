@@ -6,36 +6,34 @@
 //  pass or study mode, how many. Sentences are bundled or the learner's own class material, never
 //  generated: a dictation has to be right word for word.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews). The
+//  courses come from each app's `DiktatSetupView+Platform.swift` (iOS: SwiftData; Android has no
+//  courses yet, so that section stays hidden).
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
-struct DiktatConfig: Identifiable, Hashable {
-    let id = UUID()
-    var level: CEFRLevel
-    var playback: HoerenPlayback
-    var sentences: [DiktatSentence]
-    /// "vocab,perfekt,kasus" or "course:<id>".
-    var sourceRaw: String
-}
-
 struct DiktatSetupView: View {
-    let modelManager: MLXModelManager
+    let modelManager: any GermanLevelAnchor
 
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \ClassCourse.name) private var courses: [ClassCourse]
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
 
-    @State private var level: CEFRLevel = .a1
-    @State private var sources: Set<DiktatSourceKind> = [.vocab, .perfekt, .kasus]
-    @State private var course: ClassCourse?
-    @State private var courseCounts: [PersistentIdentifier: Int] = [:]
-    @State private var playback: HoerenPlayback = .study
-    @State private var count = 5
-    @State private var seeded = false
-    @State private var running: DiktatConfig?
+    @State var level: CEFRLevel = .a1
+    @State var sources: Set<DiktatSourceKind> = [.vocab, .perfekt, .kasus]
+    @State var course: DiktatCourseChoice?
+    /// The learner's active courses, each with its sentence count at `level`.
+    @State var courses: [DiktatCourseChoice] = []
+    @State var playback: HoerenPlayback = .study
+    @State var count = 5
+    @State var seeded = false
+    @State var running: DiktatConfig?
 
     private static let levels: [CEFRLevel] = [.a1, .a2, .b1]
-    private var activeCourses: [ClassCourse] { courses.filter { !$0.isArchived } }
 
     var body: some View {
         List {
@@ -60,29 +58,31 @@ struct DiktatSetupView: View {
             }
             .themedListRow()
 
-            if !activeCourses.isEmpty {
+            if !courses.isEmpty {
                 Section {
-                    ForEach(activeCourses) { c in
-                        let n = courseCounts[c.persistentModelID] ?? 0
+                    ForEach(courses) { c in
+                        let n = c.sentenceCount
                         Button {
-                            course = course?.persistentModelID == c.persistentModelID ? nil : c
+                            course = course?.id == c.id ? nil : c
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(c.name).foregroundStyle(n >= DiktatCourseSource.minimum ? .primary : .secondary)
-                                    Text(n >= DiktatCourseSource.minimum ? "\(n) sentences from recent handouts and the course deck"
+                                    Text(c.name).foregroundStyle(n >= DiktatCourseChoice.minimum ? .primary : .secondary)
+                                    Text(n >= DiktatCourseChoice.minimum ? "\(n) sentences from recent handouts and the course deck"
                                                                          : "\(n) sentences so far. Add a handout to the course for more.")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                if course?.persistentModelID == c.persistentModelID {
+                                if course?.id == c.id {
                                     Image(systemName: "checkmark.circle.fill").foregroundStyle(HoerenTile.tint)
+                                        .accessibilityHidden(true)
                                 }
                             }
                             .contentShape(Rectangle())
+                            .accessibilityAddTraits(course?.id == c.id ? .isSelected : .noTraits)
                         }
                         .buttonStyle(.plain)
-                        .disabled(n < DiktatCourseSource.minimum)
+                        .disabled(n < DiktatCourseChoice.minimum)
                     }
                 } header: {
                     Text("Deutschkurs").themedSectionHeader()
@@ -107,7 +107,7 @@ struct DiktatSetupView: View {
 
             Section {
                 Button(action: start) {
-                    Label("Los geht's · Start", systemImage: "play.fill")
+                    Label("Los geht's · Start", decorativeSystemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                         .font(.headline)
                 }
@@ -130,7 +130,8 @@ struct DiktatSetupView: View {
         .onChange(of: level) { _, _ in countCourses() }
         .fullScreenCover(item: $running) { config in
             NavigationStack {
-                DiktatView(config: config)
+                // Keyed per round: Skip keeps a cover's @State between presentations.
+                DiktatView(config: config).id(config.id)
             }
         }
     }
@@ -150,17 +151,13 @@ struct DiktatSetupView: View {
     }
 
     private func countCourses() {
-        var counts: [PersistentIdentifier: Int] = [:]
-        for c in activeCourses {
-            counts[c.persistentModelID] = DiktatCourseSource.sentences(for: c, level: level, context: modelContext).count
-        }
-        courseCounts = counts
+        courses = courseChoices(at: level)
     }
 
     private func start() {
         var rng = SystemRandomNumberGenerator()
         if let course {
-            let pool = DiktatCourseSource.sentences(for: course, level: level, context: modelContext)
+            let pool = courseSentences(course.id, at: level)
             running = DiktatConfig(level: level, playback: playback,
                                    sentences: Array(pool.shuffled(using: &rng).prefix(count)),
                                    sourceRaw: "course:" + course.id.uuidString)

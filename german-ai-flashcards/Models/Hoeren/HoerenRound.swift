@@ -9,7 +9,8 @@
 //
 //  Additive, with every field defaulted: the store recreates itself when a migration fails, so a
 //  new model must never be the thing that makes one fail. Synced append-only by `HoerenRoundCodec`.
-//  The value types (the kind, the playback, one item) are in HoerenItem.swift, shared with Android.
+//  The value types (the kind, the playback, one item) are in HoerenItem.swift, and what a round
+//  means (kind, level, summary line) in HoerenRoundFacts.swift, both shared with Android.
 //
 
 import Foundation
@@ -48,36 +49,11 @@ final class HoerenRound {
         self.roundKey = roundKey
     }
 
-    var kind: HoerenRoundKind? { HoerenRoundKind(rawValue: kindRaw) }
-    var level: CEFRLevel? { CEFRLevel(rawValue: levelRaw) }
-    var playback: HoerenPlayback? { HoerenPlayback(rawValue: playbackRaw) }
-
     var items: [HoerenItem] {
         get { itemsData.flatMap { try? JSONDecoder().decode([HoerenItem].self, from: $0) } ?? [] }
         set { itemsData = try? JSONEncoder().encode(newValue) }
     }
-
-    /// One line for the day detail and Verlauf.
-    var summaryLine: String {
-        var parts: [String] = []
-        switch kind {
-        case .gist:
-            let points = items.first?.keyPoints?.count ?? 0
-            if points > 0 {
-                parts.append("\(HoerenStats.halfString(correctCount)) of \(points) points (self-checked)")
-            } else {
-                parts.append("Summary written")
-            }
-        case .diktat:
-            let words = items.compactMap(\.diktat).reduce(0) { $0 + $1.referenceCount }
-            let right = items.compactMap(\.diktat).reduce(0) { $0 + $1.rightCount }
-            parts.append("\(askedCount) sentences")
-            if words > 0 { parts.append("\(Int((Double(right) / Double(words) * 100).rounded()))% of words") }
-        default:
-            parts.append("\(correctCount)/\(askedCount) right")
-            if firstPassCount < correctCount { parts.append("\(firstPassCount) first pass") }
-        }
-        if replayCount > 0 { parts.append("\(replayCount) replay\(replayCount == 1 ? "" : "s")") }
-        return parts.joined(separator: " · ")
-    }
 }
+
+/// Its kind, level, playback and summary line: `HoerenRoundFacts`, shared with Android.
+extension HoerenRound: HoerenRoundFacts {}

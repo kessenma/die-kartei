@@ -50,6 +50,7 @@ import Testing
         case "ArticleRound": let r = ArticleRoundRecord(payload: g.payload); return (r.name.description, r.payload)
         case "MatchingPairStat": let r = MatchingPairStatRecord(payload: g.payload); return (r.name.description, r.payload)
         case "MatchingRound": let r = MatchingRoundRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "HoerenRound": let r = HoerenRoundRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -66,7 +67,8 @@ import Testing
         #expect(Set(Self.records.map(\.kind)) == ["SavedDeck", "SavedCard", "QuizResult", "StudyDay", "LearnerProfile",
                                                   "ChatConversation", "ChatMessage", "LearnedPhrase", "KasusRound",
                                                   "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound",
-                                                  "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound"])
+                                                  "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound",
+                                                  "HoerenRound"])
     }
 
     @Test(arguments: records.indices)
@@ -177,6 +179,70 @@ import Testing
         #expect(read.items.map(\.outcome) == [.right, .genderSlip, .caseMiss])
         #expect(read.perCase == [.dativ: KasusCaseTally(asked: 3, firstTry: 1)])
         #expect(KasusProgress(rounds: [read]).quickRoundDone(.dativ))
+    }
+
+    /// Hören items as the drills record them; the same as iOS's SyncGoldenTests `hoerenItems()`.
+    static func hoerenItems() -> (zahlen: [HoerenItem], diktat: [HoerenItem]) {
+        var number = HoerenItem(id: 0, expected: "24", spoken: "Das kostet vierundzwanzig Euro.")
+        number.typed = "42"
+        number.replays = 1
+        number.numberKindRaw = "small"
+        number.numberValue = .integer(24)
+        number.typedValue = .integer(42)
+        number.confusionRaw = "tensUnitsSwap"
+        var time = HoerenItem(id: 1, expected: "7:30", spoken: "halb acht")
+        time.typed = "7:30"
+        time.correct = true
+        time.numberKindRaw = "time"
+        time.numberValue = .time(hour: 7, minute: 30)
+        time.typedValue = .time(hour: 7, minute: 30)
+        let sentence = "Ich fahre mit dem Bus."
+        var dictated = HoerenItem(id: 0, expected: sentence, spoken: sentence)
+        dictated.typed = "Ich fahre mit den Bus."
+        dictated.replays = 2
+        dictated.slow = true
+        dictated.diktat = DiktatScorer.score(reference: sentence, typed: dictated.typed, focusByWord: ["dem": .dativ])
+        dictated.sentenceSourceRaw = "kasus"
+        dictated.headword = "der Bus"
+        dictated.headwordEnglish = "bus"
+        return ([number, time], [dictated])
+    }
+
+    /// A Hören round saved on Android is the row iOS's `HoerenScoringService.save` inserts for the
+    /// same round, and reads back as the same facts (Zuletzt, Verlauf and the stats use them).
+    @Test func hoerenRoundsMatchIOS() {
+        let items = Self.hoerenItems()
+        var zahlen = HoerenRoundRecord(kind: .zahlen, date: Self.t(817_000_000.5), roundKey: "1B1B1B1B-1B1B-4B1B-8B1B-1B1B1B1B1B1B")
+        zahlen.modeRaw = "carrier"
+        zahlen.playbackRaw = "singlePass"
+        zahlen.levelRaw = "A2"
+        zahlen.sourceRaw = "check:small,time"
+        zahlen.askedCount = 2
+        zahlen.correctCount = 1
+        zahlen.firstPassCount = 1
+        zahlen.replayCount = 1
+        zahlen.durationSeconds = 41
+        zahlen.setItems(items.zahlen)
+        #expect(zahlen.payload == Self.golden("HoerenRound", "zahlen"))
+
+        var diktat = HoerenRoundRecord(kind: .diktat, date: Self.t(817_000_100), roundKey: "1A1A1A1A-1A1A-4A1A-8A1A-1A1A1A1A1A1A")
+        diktat.playbackRaw = "study"
+        diktat.levelRaw = "A1"
+        diktat.sourceRaw = "kasus,perfekt,vocab"
+        diktat.askedCount = 1
+        diktat.replayCount = 2
+        diktat.durationSeconds = 75
+        diktat.setItems(items.diktat)
+        #expect(diktat.payload == Self.golden("HoerenRound", "diktat"))
+
+        let read = HoerenRoundRecord(payload: Self.golden("HoerenRound", "zahlen"))
+        #expect(read.kind == .zahlen && read.isCheck && read.level == .a2)
+        #expect(read.items == items.zahlen)
+        #expect(read.summaryLine == "1/2 right · 1 replay")
+        #expect(read.rowTitle == "Zahlen-Diktat · A2")
+        let readDiktat = HoerenRoundRecord(payload: Self.golden("HoerenRound", "diktat"))
+        #expect(readDiktat.items == items.diktat)
+        #expect(readDiktat.summaryLine == "1 sentences · 80% of words · 2 replays")
     }
 
     /// The profile is one record on every device, whatever the row.

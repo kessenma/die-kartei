@@ -1,69 +1,70 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// Zahlen-Diktat from the Hören room: hear a number, type it. The drill is iOS's own
-/// `ZahlenDiktatView` (linked into SharedViews: one play circle, replays counted, "Nicht ganz"
-/// with your answer struck through, the summary), presented over everything as iOS does. It plays
-/// through the core's `HoerenPlayer` on Android's voice. The level, playback and kind picked here
-/// stand in for iOS's `ZahlenSetupView`, which also mixes kinds and has "In a sentence" and the
-/// round size.
+/// The Hören room, as iOS's `HoerenHubView`: the exercises with iOS's rows (shared
+/// `HoerenExerciseRow`), Zuletzt from the saved rounds, and Statistik. The setups, the drills, the
+/// stats list and the Hör-Check are iOS's own files (linked into SharedViews); the rounds are
+/// `HoerenHistory`'s records. Left out: Worum geht's? (it needs stories, task 8.1) and iOS's line
+/// about rounds reaching other devices (Android doesn't sync yet).
 struct HoerenView: View {
-    @AppStorage("hoerenLevel") var levelRaw = CEFRLevel.a1.rawValue
-    /// iOS's setup starts on single pass each time too.
-    @State var playback: HoerenPlayback = .singlePass
-    @State var running: ZahlenConfig?
-
-    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a1 }
+    @State var history = HoerenHistory.shared
 
     var body: some View {
+        let recent = HoerenRoundRow.keyed(history.facts.prefix(5), "recent")
         List {
             Section {
-                Picker("Niveau", selection: $levelRaw) {
-                    ForEach([CEFRLevel.a1, .a2, .b1]) { level in
-                        Text(level.rawValue).tag(level.rawValue)
-                    }
+                NavigationLink {
+                    ZahlenSetupView(modelManager: LearnerSettings.shared)
+                } label: {
+                    HoerenExerciseRow(kind: .zahlen)
                 }
-                .pickerStyle(.segmented)
-            }
-            Section {
-                Picker("Playback", selection: $playback) {
-                    ForEach(HoerenPlayback.allCases) { Text($0.label).tag($0) }
+                NavigationLink {
+                    DiktatSetupView(modelManager: LearnerSettings.shared)
+                } label: {
+                    HoerenExerciseRow(kind: .diktat)
                 }
-                .pickerStyle(.segmented)
+            } header: {
+                Text("Hören").themedSectionHeader()
             } footer: {
-                Text(playback.detail)
+                Text("Listening is its own skill: the ear has to keep up without the text. These follow how the US Defense Language Institute tests it.")
             }
-            Section("Zahlen-Diktat") {
-                ForEach(HoerenNumberKind.kinds(for: level)) { kind in
-                    Button {
-                        start(kind)
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.germanLabel).foregroundStyle(.primary)
-                                Text(kind.englishLabel).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
+            .themedListRow()
+
+            if !recent.isEmpty {
+                Section {
+                    ForEach(recent) { row in
+                        HoerenRoundRow(round: row.round)
                     }
-                    .buttonStyle(.plain)
+                } header: {
+                    Text("Zuletzt · Recent").themedSectionHeader()
+                }
+                .themedListRow()
+            }
+
+            Section {
+                NavigationLink {
+                    HoerenStatsView()
+                } label: {
+                    Label {
+                        Text("Statistik · What you hear well")
+                    } icon: {
+                        Image(systemName: "chart.bar").foregroundStyle(HoerenTile.tint).accessibilityHidden(true)
+                    }
                 }
             }
+            .themedListRow()
         }
-        .navigationTitle("Hören")
-        .fullScreenCover(item: $running) { config in
-            NavigationStack {
-                // Keyed per round: Skip keeps a cover's @State between presentations.
-                ZahlenDiktatView(config: config).id(config.id)
-            }
-        }
+        .themedListScreen()
+        .navigationTitle(HoerenTile.title)
     }
+}
 
-    /// As iOS's setup builds a round: ten numbers of the one kind, bare (not in a sentence).
-    func start(_ kind: HoerenNumberKind) {
-        var rng = SystemRandomNumberGenerator()
-        let items = HoerenNumberGenerator.round(kinds: [kind], level: level, mode: .bare, count: 10, rng: &rng)
-        running = ZahlenConfig(level: level, kinds: [kind], mode: .bare, playback: playback, items: items)
+/// What the ear does well and where it slips (iOS's `HoerenStatsView`): the shared list over this
+/// phone's rounds.
+struct HoerenStatsView: View {
+    @State var history = HoerenHistory.shared
+
+    var body: some View {
+        HoerenStatsList(rounds: history.facts)
     }
 }

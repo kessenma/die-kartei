@@ -67,9 +67,15 @@ final class CoachMemory {
     }
 
     /// Words met and being built (iOS `LearnerMemoryService.noteVocabEncounters`).
-    func noteVocabEncounters(_ words: [(german: String, english: String)]) {
+    func noteVocabEncounters(_ words: [(german: String, english: String)], source: String? = nil) {
         guard !words.isEmpty else { return }
-        update { $0.noteVocabEncounters(words) }
+        update { $0.noteVocabEncounters(words, source: source) }
+    }
+
+    /// Slips from a drill, cloze-ready (iOS `LearnerMemoryService.noteSlips`; Diktat's endings).
+    func noteSlips(_ slips: [LexicalSlip]) {
+        guard !slips.isEmpty else { return }
+        update { $0.noteSlips(slips) }
     }
 
     func restore(_ item: ArchivedMemoryRecord) { write { try $0.restore(item) } }

@@ -1,6 +1,7 @@
 App/MenuTab.swift
 Features/Grammar/Drill/KasusDrillRound.swift
 Features/Grammar/EndingBlocks/EndingBlocksState.swift
+Features/Hoeren/Diktat/DiktatConfig.swift
 Features/Hoeren/HoerenPlayer.swift
 Features/Hoeren/Zahlen/ZahlenConfig.swift
 Features/Settings/SettingsPaneCatalog.swift
@@ -66,6 +67,7 @@ Models/Grammar/Prepositions/VerbPreposition.swift
 Models/HapticFeedbackMode.swift
 Models/Hoeren/HoerenItem.swift
 Models/Hoeren/HoerenNumberKind.swift
+Models/Hoeren/HoerenRoundFacts.swift
 Models/JobContextBudget.swift
 Models/JobPostingCapture.swift
 Models/LearnerLevel.swift
@@ -151,11 +153,16 @@ Services/Grammar/Prepositions/VerbPrepositionService+Rounds.swift
 Services/Grammar/Tutor/KasusConceptPlanner.swift
 Services/Grammar/Tutor/KasusConceptPrompt.swift
 Services/Grammar/Tutor/KasusStoryPlanner.swift
+Services/Hoeren/DiktatCoachNotes.swift
 Services/Hoeren/DiktatScorer.swift
+Services/Hoeren/DiktatSentenceBank.swift
 Services/Hoeren/GermanNumberSpeller.swift
 Services/Hoeren/GistPrompts.swift
+Services/Hoeren/HoerenCheck.swift
 Services/Hoeren/HoerenNumberAnswer.swift
 Services/Hoeren/HoerenNumberGenerator.swift
+Services/Hoeren/HoerenRoundRecord+Facts.swift
+Services/Hoeren/HoerenStats.swift
 Services/JobPostingScripts.swift
 Services/JobReadingScripts.swift
 Services/JobVocab/GermanBasicWords.swift
@@ -194,6 +201,7 @@ Services/StudyDayCounts.swift
 Services/Sync/Core/FakeSyncServer.swift
 Services/Sync/Core/Records/ChatRecords.swift
 Services/Sync/Core/Records/DeckRecords.swift
+Services/Sync/Core/Records/HoerenRecords.swift
 Services/Sync/Core/Records/KarteiRecord.swift
 Services/Sync/Core/Records/KasusRecords.swift
 Services/Sync/Core/Records/LearnerRecords.swift

@@ -930,6 +930,148 @@
       }
     },
     {
+      "kind" : "HoerenRound",
+      "label" : "zahlen",
+      "name" : "HoerenRound:6E474D5C-BDB8-5A8C-849B-7ED28BB3B0A3",
+      "payload" : {
+        "askedCount" : 2,
+        "correctCount" : 1,
+        "date" : 817000000.5,
+        "durationSeconds" : 41,
+        "firstPassCount" : 1,
+        "items" : [
+          {
+            "confusionRaw" : "tensUnitsSwap",
+            "correct" : false,
+            "expected" : "24",
+            "id" : 0,
+            "numberKindRaw" : "small",
+            "numberValue" : {
+              "integer" : {
+                "_0" : 24
+              }
+            },
+            "replays" : 1,
+            "slow" : false,
+            "spoken" : "Das kostet vierundzwanzig Euro.",
+            "typed" : "42",
+            "typedValue" : {
+              "integer" : {
+                "_0" : 42
+              }
+            }
+          },
+          {
+            "correct" : true,
+            "expected" : "7:30",
+            "id" : 1,
+            "numberKindRaw" : "time",
+            "numberValue" : {
+              "time" : {
+                "hour" : 7,
+                "minute" : 30
+              }
+            },
+            "replays" : 0,
+            "slow" : false,
+            "spoken" : "halb acht",
+            "typed" : "7:30",
+            "typedValue" : {
+              "time" : {
+                "hour" : 7,
+                "minute" : 30
+              }
+            }
+          }
+        ],
+        "kindRaw" : "zahlen",
+        "levelRaw" : "A2",
+        "modeRaw" : "carrier",
+        "playbackRaw" : "singlePass",
+        "replayCount" : 1,
+        "roundKey" : "1B1B1B1B-1B1B-4B1B-8B1B-1B1B1B1B1B1B",
+        "sourceRaw" : "check:small,time"
+      }
+    },
+    {
+      "kind" : "HoerenRound",
+      "label" : "diktat",
+      "name" : "HoerenRound:FAD3B18C-0B24-5839-8903-36CFC8CF0C5F",
+      "payload" : {
+        "askedCount" : 1,
+        "correctCount" : 0,
+        "date" : 817000100,
+        "durationSeconds" : 75,
+        "firstPassCount" : 0,
+        "items" : [
+          {
+            "correct" : false,
+            "diktat" : {
+              "tokens" : [
+                {
+                  "cls" : "right",
+                  "id" : 0,
+                  "leading" : "",
+                  "reference" : "Ich",
+                  "trailing" : "",
+                  "typed" : "Ich"
+                },
+                {
+                  "cls" : "right",
+                  "id" : 1,
+                  "leading" : "",
+                  "reference" : "fahre",
+                  "trailing" : "",
+                  "typed" : "fahre"
+                },
+                {
+                  "cls" : "right",
+                  "id" : 2,
+                  "leading" : "",
+                  "reference" : "mit",
+                  "trailing" : "",
+                  "typed" : "mit"
+                },
+                {
+                  "cls" : "ending",
+                  "focusRaw" : "dativ",
+                  "id" : 3,
+                  "leading" : "",
+                  "reference" : "dem",
+                  "trailing" : "",
+                  "typed" : "den"
+                },
+                {
+                  "cls" : "right",
+                  "id" : 4,
+                  "leading" : "",
+                  "reference" : "Bus",
+                  "trailing" : ".",
+                  "typed" : "Bus"
+                }
+              ]
+            },
+            "expected" : "Ich fahre mit dem Bus.",
+            "headword" : "der Bus",
+            "headwordEnglish" : "bus",
+            "id" : 0,
+            "replays" : 2,
+            "sentenceSourceRaw" : "kasus",
+            "slow" : true,
+            "spoken" : "Ich fahre mit dem Bus.",
+            "typed" : "Ich fahre mit den Bus."
+          }
+        ],
+        "kindRaw" : "diktat",
+        "levelRaw" : "A1",
+        "modeRaw" : "",
+        "playbackRaw" : "study",
+        "replayCount" : 2,
+        "roundKey" : "1A1A1A1A-1A1A-4A1A-8A1A-1A1A1A1A1A1A",
+        "sourceRaw" : "kasus,perfekt,vocab"
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

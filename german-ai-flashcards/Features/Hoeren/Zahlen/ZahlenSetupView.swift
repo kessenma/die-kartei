@@ -5,19 +5,22 @@
 //  Zahlen-Diktat's setup: the level, which kinds of number, bare or in a sentence, single pass or
 //  study mode, how many. The round is built here, so the drill opens with its items ready.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews): the
+//  level comes from any `GermanLevelAnchor` (iOS: `MLXModelManager`; Android: `LearnerSettings`).
+//
 
 import SwiftUI
 
 struct ZahlenSetupView: View {
-    let modelManager: MLXModelManager
+    let modelManager: any GermanLevelAnchor
 
-    @State private var level: CEFRLevel = .a1
-    @State private var picked: Set<HoerenNumberKind> = []
-    @State private var mode: HoerenNumberMode = .bare
-    @State private var playback: HoerenPlayback = .singlePass
-    @State private var count = 10
-    @State private var seeded = false
-    @State private var running: ZahlenConfig?
+    @State var level: CEFRLevel = .a1
+    @State var picked: Set<HoerenNumberKind> = []
+    @State var mode: HoerenNumberMode = .bare
+    @State var playback: HoerenPlayback = .singlePass
+    @State var count = 10
+    @State var seeded = false
+    @State var running: ZahlenConfig?
 
     private static let levels: [CEFRLevel] = [.a1, .a2, .b1]
 
@@ -59,9 +62,11 @@ struct ZahlenSetupView: View {
                             if chosen.contains(kind) {
                                 Image(systemName: picked.isEmpty ? "checkmark.circle" : "checkmark.circle.fill")
                                     .foregroundStyle(HoerenTile.tint)
+                                    .accessibilityHidden(true)
                             }
                         }
                         .contentShape(Rectangle())
+                        .accessibilityAddTraits(chosen.contains(kind) ? .isSelected : .noTraits)
                     }
                     .buttonStyle(.plain)
                 }
@@ -95,7 +100,7 @@ struct ZahlenSetupView: View {
                     let items = HoerenNumberGenerator.round(kinds: chosen, level: level, mode: mode, count: count, rng: &rng)
                     running = ZahlenConfig(level: level, kinds: chosen, mode: mode, playback: playback, items: items)
                 } label: {
-                    Label("Los geht's · Start", systemImage: "play.fill")
+                    Label("Los geht's · Start", decorativeSystemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                         .font(.headline)
                 }
@@ -115,7 +120,8 @@ struct ZahlenSetupView: View {
         .onChange(of: level) { _, _ in picked = picked.filter(available.contains) }
         .fullScreenCover(item: $running) { config in
             NavigationStack {
-                ZahlenDiktatView(config: config)
+                // Keyed per round: Skip keeps a cover's @State between presentations.
+                ZahlenDiktatView(config: config).id(config.id)
             }
         }
     }
