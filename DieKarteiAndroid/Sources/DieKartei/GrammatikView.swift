@@ -16,9 +16,53 @@ struct GrammatikView: View {
     @State var pendingConcept: GrammarDrillSession?
     /// Die 18 Regeln, a sheet as in iOS's Artikel room.
     @State var showArticleRules = false
+    /// Off = „Üben“ (the path and the rooms), on = „Fortschritt“ (what the rounds add up to). iOS's
+    /// key, device-local.
+    @AppStorage("grammar.showProgress") var showsProgress = false
 
     var body: some View {
         List {
+            // The mode picker as the list's first row: a segmented picker above a List draws blank.
+            Section {
+                Picker("Grammar mode", selection: $showsProgress) {
+                    Text("Üben").tag(false)
+                    Text("Fortschritt").tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+            .listRowBackground(Color.clear)
+            if showsProgress {
+                progressSections
+            } else {
+                uebenSections
+            }
+        }
+        .navigationTitle("Grammatik · Grammar")
+        .sheet(item: $lessonUnit, onDismiss: launchPendingConcept) { unit in
+            lessonSheet(unit)
+        }
+        .sheet(isPresented: $showArticleRules) { ArticleRulesSheet() }
+        .grammarLaunchCover($launch)
+    }
+
+    /// iOS's `GrammarProgressPane`: its sections (GrammarProgressSections.swift, linked) over the
+    /// rounds on this phone.
+    @ViewBuilder
+    var progressSections: some View {
+        let progress = GrammarProgress(kasus: rounds.facts, articles: ArticleHistory.shared.rounds,
+                                       prepositions: PrepositionHistory.shared.rounds)
+        if progress.rounds == 0 {
+            GrammarProgressEmptySection()
+        } else {
+            GrammarDaysSection(progress: progress)
+            GrammarExercisesSection(progress: progress)
+            GrammarCaseSection(progress: progress)
+        }
+        GrammarHistoryRowSection(latest: GrammarHistoryEntry.androidLatest)
+    }
+
+    @ViewBuilder
+    var uebenSections: some View {
             heroSection.themedListRow()
             confusionSection.themedListRow()
             unitsSection.themedListRow()
@@ -39,13 +83,6 @@ struct GrammatikView: View {
                 NavigationLink("Perfekt: haben oder sein?") { PerfektView() }
             }
             nachschlagenSection.themedListRow()
-        }
-        .navigationTitle("Grammatik · Grammar")
-        .sheet(item: $lessonUnit, onDismiss: launchPendingConcept) { unit in
-            lessonSheet(unit)
-        }
-        .sheet(isPresented: $showArticleRules) { ArticleRulesSheet() }
-        .grammarLaunchCover($launch)
     }
 
     /// iOS's Artikel room rows (`GrammarBereichView.drillRow` and `sheetRow`): Die Tabelle pushes

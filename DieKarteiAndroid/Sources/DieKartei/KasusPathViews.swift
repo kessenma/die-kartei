@@ -357,48 +357,32 @@ struct KasusUnitView: View {
 
     // MARK: Deine Runden
 
+    /// iOS's „Deine Runden“: the unit's last three rounds (iOS's rows, a tap opens the round), and
+    /// all of them in Verlauf.
     @ViewBuilder
     var roundsSection: some View {
         let played = rounds.listed(unit)
         if !played.isEmpty {
             Section {
-                ForEach(Array(played.prefix(3).enumerated()), id: \.offset) { _, round in
-                    KasusRoundLine(round: round)
+                ForEach(played.prefix(3), id: \.key) { round in
+                    NavigationLink {
+                        KasusRoundDetailView(round: round)
+                    } label: {
+                        KasusRoundRow(round: round, showsUnit: false)
+                    }
+                }
+                NavigationLink {
+                    KasusHistoryView(unit: unit)
+                } label: {
+                    Text(played.count > 3 ? "Alle anzeigen · All \(played.count)" : "Alle anzeigen · Show all")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.tint)
                 }
             } header: {
                 Text("Deine Runden · Your rounds")
                     .themedSectionHeader()
-            } footer: {
-                if played.count > 3 {
-                    Text("\(played.count) rounds in all. The full history comes with Verlauf.")
-                }
             }
         }
     }
 }
 
-/// One played round in „Deine Runden“: the exercise, when, and the first tries (iOS's
-/// `KasusRoundRow` without the per-case bars and the detail screen, which come with Verlauf).
-struct KasusRoundLine: View {
-    let round: KasusRoundRecord
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(round.stepLabel)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                Text(round.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            Text("\(round.firstTryCount) / \(round.askedCount)")
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 3)
-        .accessibilityElement(children: .combine)
-    }
-}

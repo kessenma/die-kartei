@@ -18,7 +18,7 @@ struct GrammarCaseSummary: View {
     let rounds: Int
     let answers: Int
     let firstTry: Int
-    let perCase: [GrammarCase: KasusRound.CaseTally]
+    let perCase: [GrammarCase: KasusCaseTally]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -50,6 +50,7 @@ struct GrammarCaseSummary: View {
 
 // MARK: - Preview
 
+#if !os(Android)
 #Preview("Case summary · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -75,3 +76,4 @@ struct GrammarCaseSummary: View {
         }
     }
 }
+#endif

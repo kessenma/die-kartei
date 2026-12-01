@@ -125,6 +125,7 @@ struct KasusCoreTests {
         var countsAsStudy = true
         var items: [KasusRoundItem] = []
         var perCase: [GrammarCase: KasusCaseTally] = [:]
+        var revealedAnswers = false
     }
 
     @Test func theHubsWeiterRowOverSyntheticHistory() throws {

@@ -42,6 +42,8 @@ protocol KasusRoundFacts {
     var items: [KasusRoundItem] { get }
     /// First tries per case.
     var perCase: [GrammarCase: KasusCaseTally] { get }
+    /// Lösung zeigen showed this round's answers after it was recorded.
+    var revealedAnswers: Bool { get }
 }
 
 extension KasusRoundFacts {
@@ -64,6 +66,24 @@ extension KasusRoundFacts {
                 item.revealed = true
             }
             return item
+        }
+    }
+
+    /// The coach's skills this round moved, read back from its stored answers the way
+    /// `recordRound` counted them: per case for a round of the case path (a case needs
+    /// `KasusService.minItemsPerCase` counting answers), pooled into the topic's focus for a topic
+    /// that isn't a case (the step's `minItemsPerFocus`). Empty for a round without answers.
+    var coachMoves: [GrammarFocus] {
+        let counting = items.filter(\.countsTowardSkill)
+        guard !counting.isEmpty, let step else { return [] }
+        if let topic, topic.unit == nil {
+            guard let focus = topic.focus, counting.count >= step.meta.minItemsPerFocus else { return [] }
+            return [focus]
+        }
+        return GrammarCase.allCases.compactMap { kasus in
+            guard let focus = kasus.focus,
+                  counting.filter({ $0.kasus == kasus }).count >= KasusService.minItemsPerCase else { return nil }
+            return focus
         }
     }
 

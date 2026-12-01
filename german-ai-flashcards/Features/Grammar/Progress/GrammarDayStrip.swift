@@ -32,6 +32,7 @@ struct GrammarDayStrip: View {
 
 // MARK: - Preview
 
+#if !os(Android)
 #Preview("Grammar day strip · 4 themes") {
     /// A plausible quarter: most weekdays touched, a gap, a heavy stretch.
     let metrics: DayMetrics = {
@@ -66,6 +67,7 @@ struct GrammarDayStrip: View {
         }
     }
 }
+#endif
 
 extension GrammarProgress {
     /// Home's own measure type, shaded by time, so the grammar heat grid and the Home one read

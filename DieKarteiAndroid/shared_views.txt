@@ -36,6 +36,9 @@ Features/Grammar/Drill/KasusConceptPanels.swift
 Features/Grammar/Drill/KasusDrillKind+Shell.swift
 Features/Grammar/Drill/KasusDrillModule.swift
 Features/Grammar/EndingBlocks/EndingBlocksFlat.swift
+Features/Grammar/History/GrammarCaseSummary.swift
+Features/Grammar/History/KasusHistoryRows.swift
+Features/Grammar/History/KasusRoundDetailView.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
 Features/Grammar/Hub/KasusConfusionCard.swift
 Features/Grammar/Hub/KasusHubRows.swift
@@ -46,6 +49,8 @@ Features/Grammar/Prepositions/PrepositionHubSections.swift
 Features/Grammar/Prepositions/PrepositionRulesSheet.swift
 Features/Grammar/Prepositions/VerbPrepositionCardsView.swift
 Features/Grammar/Prepositions/VerbPrepositionReviewView.swift
+Features/Grammar/Progress/GrammarDayStrip.swift
+Features/Grammar/Progress/GrammarProgressSections.swift
 Features/Grammar/Quiz/GrammarMultipleChoiceView.swift
 Features/Grammar/Reference/CaseEndingsTable.swift
 Features/Grammar/Reference/CaseEndingsView.swift
