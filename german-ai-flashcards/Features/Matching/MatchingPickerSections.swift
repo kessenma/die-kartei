@@ -246,7 +246,7 @@ struct TrickyPairsList: View {
             if let lastMissed = stat.lastMissedAt {
                 Text("Seen in \(stat.timesSeen) round\(stat.timesSeen == 1 ? "" : "s") · last missed \(Self.relative(lastMissed))")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)
