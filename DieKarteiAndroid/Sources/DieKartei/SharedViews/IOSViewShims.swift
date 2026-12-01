@@ -19,6 +19,7 @@ extension ShapeStyle where Self == HierarchicalShapeStyle {
     /// SwiftUI's third level (faded text). SkipFuseUI marks it unavailable and its levels can't be
     /// built from outside, so it falls back to `.secondary`: one step darker than iOS's, still
     /// lighter than the text around it. Shadows SkipFuseUI's unavailable one in this module.
+    /// `.secondary`'s light-mode grey is set once, in Main.kt's `readableSecondaryText`.
     static var tertiary: HierarchicalShapeStyle { .secondary }
 
     /// The fourth level (hairline fills), unavailable like `.tertiary`: the same fallback.
