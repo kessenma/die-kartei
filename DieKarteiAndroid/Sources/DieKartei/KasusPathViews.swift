@@ -10,7 +10,7 @@ import SwiftUI
 // `GrammarLaunch.grammarDrill`), the confusion card, and the progress and path rules
 // (`KasusProgress`, `KasusPath`, `KasusConfusion`) over the rounds in `KasusRounds`.
 //
-// Not here yet (task 5.2's notes): the tutor-written stories, „Mehr dazu“ (the preposition cards).
+// Not here yet (task 5.2's notes): the tutor-written stories.
 
 // MARK: - The path on the Grammar tab
 
@@ -143,8 +143,8 @@ extension GrammatikView {
 
 // MARK: - One unit
 
-/// One case on the path, as iOS's `KasusUnitView`: the rule, Verstehen, the stories, Üben and the
-/// unit's rounds.
+/// One case on the path, as iOS's `KasusUnitView`: the rule, Verstehen, the stories, Üben, the
+/// unit's rounds and „Mehr dazu“.
 /// Same name as iOS's, so shared screens that open a unit (the explainers' „Weiterüben“) link here.
 struct KasusUnitView: View {
     let unit: KasusUnit
@@ -172,6 +172,8 @@ struct KasusUnitView: View {
             }
             uebenSection.themedListRow()
             roundsSection.themedListRow()
+            KasusMoreSection(unit: unit, articles: AnyView(ArticleGameSetupView()))
+                .themedListRow()
         }
         .themedListScreen()
         .navigationTitle(unit.germanTitle)

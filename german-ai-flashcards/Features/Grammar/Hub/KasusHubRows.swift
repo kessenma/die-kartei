@@ -217,3 +217,161 @@ struct KasusStoriesSection: View {
         Image(systemName: done ? "checkmark.circle.fill" : "circle") // a11y-ok: the row's label says done / not yet
     }
 }
+
+/// A unit's „Mehr dazu · Also for this case“: the preposition cards opened on its group (and the
+/// two-way ones for Dativ), or der · die · das for the Nominativ, whose form is the one the
+/// dictionary gives. `articles` is each app's der · die · das setup screen (nil leaves it out).
+struct KasusMoreSection: View {
+    let unit: KasusUnit
+    var articles: AnyView? = nil
+
+    @Environment(\.appTheme) var appTheme
+
+    /// Where else this case gets practised: the preposition cards opened on its group (and the
+    /// two-way ones for Dativ), or der · die · das for the Nominativ, whose form is the one the
+    /// dictionary gives.
+    enum MoreLink: Hashable {
+        case cards(PrepositionCase?)
+        case articles
+    }
+
+    var moreLinks: [MoreLink] {
+        let articles: [MoreLink] = self.articles != nil ? [.articles] : []
+        switch unit {
+        case .nominativ:  return articles
+        case .akkusativ:  return [.cards(.akkusativ)]
+        case .dativ:      return [.cards(.dativ), .cards(.wechsel)]
+        case .genitiv:    return [.cards(.genitiv)]
+        case .alleFaelle: return [.cards(nil)] + articles
+        }
+    }
+
+    var body: some View {
+        let links = moreLinks
+        if !links.isEmpty {
+            Section {
+                ForEach(links, id: \.self) { link in
+                    NavigationLink {
+                        moreDestination(link)
+                    } label: {
+                        moreRow(link)
+                    }
+                }
+            } header: {
+                Text("Mehr dazu · Also for this case")
+                    .themedSectionHeader()
+            } footer: {
+                Text(links == [.articles]
+                     ? "The Nominativ is the dictionary form, so knowing a noun's gender is knowing its article."
+                     : "Cards with a 3D scene for each preposition: what it means, its case, and examples.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    func moreDestination(_ link: MoreLink) -> some View {
+        switch link {
+        case .cards(let group):
+            PrepositionCardsView(initialGroup: group)
+        case .articles:
+            articles
+        }
+    }
+
+    /// A tile for the still, the title, one line under it.
+    func moreRow(_ link: MoreLink) -> some View {
+        HStack(spacing: 12) {
+            moreIcon(link)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(moreTitle(link))
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.primary)
+                Text(kasusRich: moreSubtitle(link))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    func moreTitle(_ link: MoreLink) -> String {
+        switch link {
+        case .cards(.akkusativ?): "Präpositionen mit Akkusativ"
+        case .cards(.dativ?):     "Präpositionen mit Dativ"
+        case .cards(.wechsel?):   "Wo oder Wohin? · Two-way"
+        case .cards(.genitiv?):   "Präpositionen mit Genitiv"
+        case .cards(nil):         "Alle Präpositionen · Every group"
+        case .articles:           "Der · Die · Das"
+        }
+    }
+
+    /// In the `KasusRich` markup, so case words and forms carry their colors.
+    func moreSubtitle(_ link: MoreLink) -> String {
+        switch link {
+        case .cards(.wechsel?):
+            return "{wechsel:Wo?} → {dat:Dativ} · {wechsel:Wohin?} → {akk:Akkusativ}"
+        case .cards(.akkusativ?):
+            return "für · ohne · durch · gegen · um"
+        case .cards(.dativ?):
+            return "mit · nach · bei · seit · von · zu · aus"
+        case .cards(.genitiv?):
+            return "wegen · trotz · während · statt"
+        case .cards(nil):
+            return "{akk:Akk} · {dat:Dat} · {wechsel:Wechsel} · {gen:Gen}, in 3D"
+        case .articles:
+            return "Every noun's gender: {m:der}, {f:die} or {n:das}"
+        }
+    }
+
+    /// Which render a row shows, and where its subject sits: the renders leave a wide empty
+    /// margin, and each one's subject sits somewhere else in it.
+    struct Still {
+        let word: String
+        let state: String
+        let zoom: CGFloat
+        /// The subject's center, as a fraction of the render.
+        let focus: CGPoint
+    }
+
+    func sceneStill(for link: MoreLink) -> Still? {
+        switch link {
+        case .cards(.akkusativ?): Still(word: "für", state: "dat", zoom: 1.3, focus: CGPoint(x: 0.46, y: 0.56))
+        case .cards(.dativ?):     Still(word: "mit", state: "dat", zoom: 1.5, focus: CGPoint(x: 0.62, y: 0.56))
+        case .cards(.wechsel?):   Still(word: "wohinwo", state: "akk", zoom: 1.3, focus: CGPoint(x: 0.4, y: 0.5))
+        case .cards(.genitiv?):   Still(word: "wegen", state: "dat", zoom: 1.05, focus: CGPoint(x: 0.5, y: 0.55))
+        case .cards(nil):         Still(word: "auf", state: "dat", zoom: 1.25, focus: CGPoint(x: 0.42, y: 0.6))
+        case .articles:           nil
+        }
+    }
+
+    /// A still of the group's scene on a tile, never a live canvas (one RealityKit view per
+    /// screen). A plain chip when there is no still.
+    @ViewBuilder
+    func moreIcon(_ link: MoreLink) -> some View {
+        let tile = RoundedRectangle(cornerRadius: appTheme.innerRadius(8), style: .continuous)
+        let side: CGFloat = 60
+        let still = sceneStill(for: link)
+        if let still, let image = PrepositionScene.image(for: still.word, state: still.state) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: side, height: side)
+                .scaleEffect(still.zoom)
+                .offset(x: (0.5 - still.focus.x) * side * still.zoom,
+                        y: (0.5 - still.focus.y) * side * still.zoom)
+                .frame(width: side, height: 46)
+                .background(Color.secondary.opacity(0.06))
+                .clipShape(tile)
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: link == .articles ? "textformat.abc" : "arrow.triangle.branch")
+                .font(.title3)
+                .foregroundStyle(.tint)
+                .frame(width: 60, height: 46)
+                .background(.tint.opacity(0.12), in: tile)
+                .accessibilityHidden(true)
+        }
+    }
+}
