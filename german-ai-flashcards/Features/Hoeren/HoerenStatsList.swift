@@ -57,7 +57,7 @@ struct HoerenRoundRow: View {
             Spacer()
             Text(round.date, format: .dateTime.day().month(.abbreviated))
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
     }
 
