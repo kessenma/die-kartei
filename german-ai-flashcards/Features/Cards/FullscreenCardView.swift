@@ -296,8 +296,9 @@ struct FullscreenCardView: View {
                 wordTypeBadge(wordType)
             }
 
-            if isQuizMode && isFlipped {
+            if isQuizMode {
                 quizButtons
+                    .keepsPlace(shown: isFlipped)
             }
 
             Spacer()
@@ -354,10 +355,10 @@ struct FullscreenCardView: View {
             }
             .padding(.top, 8)
 
+            // Everything under the card keeps its slot on both sides (hidden, not absent), so the
+            // card doesn't move when it turns (UI_POLISH Phase 4).
             if let sentence = cards[currentIndex].exampleSentence,
-               cards[currentIndex].auxiliaryVerb == nil,
-               isShowingGermanSide == showExamplesOnGermanSide,
-               !exampleWouldLeakArticle {
+               cards[currentIndex].auxiliaryVerb == nil {
                 HStack(spacing: 6) {
                     Text(sentence)
                         .font(.subheadline)
@@ -365,33 +366,36 @@ struct FullscreenCardView: View {
                         .italic()
                         .multilineTextAlignment(.center)
 
-                    if isShowingGermanSide {
-                        Button {
-                            SpeechService.shared.speak(sentence)
-                        } label: {
-                            Image(systemName: "speaker.wave.2.fill")
-                                .font(.caption)
-                                .foregroundStyle(.blue)
-                                .minimumTapTarget()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Listen")
+                    // Laid out on both sides: its 44 pt tap target sets the row's height.
+                    Button {
+                        SpeechService.shared.speak(sentence)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.caption)
+                            .foregroundStyle(.blue)
+                            .minimumTapTarget()
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Listen")
+                    .keepsPlace(shown: isShowingGermanSide)
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
+                .keepsPlace(shown: isShowingGermanSide == showExamplesOnGermanSide && !exampleWouldLeakArticle)
             }
 
-            if isShowingGermanSide, let conjugations = cards[currentIndex].conjugations, !conjugations.isEmpty {
+            if let conjugations = cards[currentIndex].conjugations, !conjugations.isEmpty {
                 ScrollView {
                     conjugationGrid(conjugations)
                 }
                 .frame(maxHeight: 180)
+                .keepsPlace(shown: isShowingGermanSide)
             }
 
-            if isQuizMode && isFlipped {
+            if isQuizMode {
                 quizButtons
                     .padding(.top, 12)
+                    .keepsPlace(shown: isFlipped)
             }
 
             Spacer()
@@ -402,6 +406,9 @@ struct FullscreenCardView: View {
     }
 
     // MARK: - Shared components
+
+    /// ✗ / ✓ in the deck's tint, outlined until chosen (`RatingPalette`), as on the deck screen.
+    private var ratingTint: Color { model?.theme.accent ?? .accentColor }
 
     @ViewBuilder
     private var quizButtons: some View {
@@ -416,7 +423,7 @@ struct FullscreenCardView: View {
             } label: {
                 Image(systemName: cardResults[currentIndex] == false ? "xmark.circle.fill" : "xmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(ratingTint)
             }
             .accessibilityLabel("Didn't know")
             .accessibilityChoice(selected: cardResults[currentIndex] == false)
@@ -426,7 +433,7 @@ struct FullscreenCardView: View {
             } label: {
                 Image(systemName: cardResults[currentIndex] == true ? "checkmark.circle.fill" : "checkmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(ratingTint)
             }
             .accessibilityLabel("Knew it")
             .accessibilityChoice(selected: cardResults[currentIndex] == true)
@@ -435,16 +442,12 @@ struct FullscreenCardView: View {
 
     @ViewBuilder
     private func wordTypeBadge(_ type: String) -> some View {
+        // Neutral: green/blue here read as das/der next to the word (`neutralPill`).
         Text(type.capitalized)
             .font(.caption)
             .fontWeight(.medium)
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(wordTypeColor(type), in: Capsule())
+            .neutralPill()
     }
-
-    private func wordTypeColor(_ type: String) -> Color { WordClassPalette.color(for: type) }
 
     @ViewBuilder
     private func conjugationGrid(_ conjugations: [Conjugation]) -> some View {

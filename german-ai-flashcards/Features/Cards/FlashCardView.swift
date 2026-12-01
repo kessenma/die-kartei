@@ -78,6 +78,18 @@ enum FlashCardFlip {
     }
 }
 
+extension View {
+    /// Hidden, not absent: the view keeps its slot in the column while `shown` is false, so the
+    /// card above doesn't move when it turns (either flip). Out of reach for taps and VoiceOver
+    /// while hidden. Android's player does the same inline (CardPlayerView).
+    func keepsPlace(shown: Bool) -> some View {
+        self
+            .opacity(shown ? 1 : 0)
+            .allowsHitTesting(shown)
+            .accessibilityHidden(!shown)
+    }
+}
+
 struct FlashCardView: View {
     @Binding var isFlipped: Bool
     var germanWord: String = "Haus"
@@ -320,34 +332,26 @@ struct FlashCardView: View {
                     .padding(.top, 2)
             }
 
+            // Neutral pills: sein green / haben blue read as das / der (UI_POLISH Phase 4).
             HStack(spacing: 6) {
                 if let aux = auxiliaryVerb {
                     Text(aux)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(aux == "sein" ? Color.green : Color.blue, in: Capsule())
+                        .neutralPill()
                 }
                 if isSeparable == true {
                     let label = verbPrefix.map { "trennbar: \($0)-" } ?? "trennbar"
                     Text(label)
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.orange, in: Capsule())
+                        .neutralPill()
                 }
                 if isRegular == false {
                     Text("unregelmäßig")
                         .font(.caption)
                         .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.red.opacity(0.8), in: Capsule())
+                        .neutralPill()
                 }
             }
             .padding(.top, 2)

@@ -3,6 +3,8 @@ import SwiftData
 
 extension CardDeckView {
 
+    /// ✗ / ✓ in the screen's tint, outlined until chosen (`RatingPalette`): the gender colours
+    /// stay the card's own.
     @ViewBuilder
     var quizButtons: some View {
         HStack(spacing: 40) {
@@ -13,7 +15,7 @@ extension CardDeckView {
             } label: {
                 Image(systemName: cardResults[currentIndex] == false ? "xmark.circle.fill" : "xmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.tint)
             }
             // Android's player says the same (CardPlayerView); the bare symbols read "Close" /
             // "Selected".
@@ -26,7 +28,7 @@ extension CardDeckView {
             } label: {
                 Image(systemName: cardResults[currentIndex] == true ? "checkmark.circle.fill" : "checkmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(.tint)
             }
             .accessibilityLabel("Knew it")
             .accessibilityChoice(selected: cardResults[currentIndex] == true)

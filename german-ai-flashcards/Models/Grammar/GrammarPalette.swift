@@ -137,6 +137,54 @@ nonisolated extension PrepositionCase {
     }
 }
 
+// MARK: - RatingPalette
+
+/// The study screen's answer controls carry no coding of their own, so they can sit next to a
+/// gender-coloured word without one colour meaning two things (`docs/UI_POLISH.md` Phase 4):
+///
+///   ✗ / ✓ (Default, Leitner) — the screen's tint; outlined while unchosen, filled once chosen
+///   Anki's four             — one hue (ink indigo) at four strengths, Didn't know → Easy
+///
+/// Never red/green/blue/gold (the gender colours) and none of the case colours. The ramp is
+/// measured, not eyeballed: every step is ≥4.6:1 against the page in light (white) and dark
+/// (#1C1C1E), and `onFill` is ≥4.6:1 on every step, so a chosen tile's label stays readable.
+nonisolated enum RatingPalette {
+    static func color(_ rating: AnkiRating) -> Color {
+        switch rating {
+        case .again: Color(light: 0x7067CC, dark: 0x827BD3)
+        case .hard:  Color(light: 0x5B51C5, dark: 0x9D98DD)
+        case .good:  Color(light: 0x473CB5, dark: 0xBBB7E7)
+        case .easy:  Color(light: 0x372F8D, dark: 0xD8D6F1)
+        }
+    }
+
+    /// Text and glyphs on a chosen (filled) tile: white on the light ramp, ink on the dark one.
+    static let onFill = Color(light: 0xFFFFFF, dark: 0x15151F)
+}
+
+extension View {
+    /// A rating tile (Anki's four, Leitner's Wrong/Correct): outlined in `color` while unchosen,
+    /// filled with it once chosen, so the answer reads at a glance by shape as well as colour.
+    func ratingTile(_ color: Color, chosen: Bool) -> some View {
+        self
+            .foregroundStyle(chosen ? RatingPalette.onFill : color)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 10).fill(chosen ? color : Color.clear))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(color, lineWidth: chosen ? 2 : 1.5))
+    }
+
+    /// A pill that is not a code (word class, validation, Leitner box): grey, so the only coloured
+    /// pills near a card are the gender ones.
+    func neutralPill() -> some View {
+        self
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.secondary.opacity(0.14)))
+    }
+}
+
 nonisolated extension GermanArticle {
     /// The fixed identity color. Delegates to `GenderPalette` — previously this was plain
     /// `.blue`/`.red`/`.green`, which read *close* to the flashcard colors without matching them,

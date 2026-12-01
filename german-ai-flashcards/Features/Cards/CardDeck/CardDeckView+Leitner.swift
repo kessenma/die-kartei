@@ -91,21 +91,11 @@ extension CardDeckView {
                         .fontWeight(isWrongSelected ? .bold : .medium)
                     Text("→ Box 1")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.red.opacity(isWrongSelected ? 0.25 : 0.08))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.red.opacity(isWrongSelected ? 0.6 : 0.2), lineWidth: isWrongSelected ? 2 : 1)
-                )
+                // The screen's tint, not red/green: those are die/das on the card above.
+                .ratingTile(brandAccent, chosen: isWrongSelected)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.red)
             // Read as words: the symbol alone says "Close", and "→" as "right arrow".
             .accessibilityLabel("Wrong, back to box 1")
             .accessibilityChoice(selected: isWrongSelected)
@@ -126,21 +116,11 @@ extension CardDeckView {
                         .fontWeight(isCorrectSelected ? .bold : .medium)
                     Text("→ Box \(nextBox)")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.green.opacity(isCorrectSelected ? 0.25 : 0.08))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.green.opacity(isCorrectSelected ? 0.6 : 0.2), lineWidth: isCorrectSelected ? 2 : 1)
-                )
+                // The screen's tint, not red/green: those are die/das on the card above.
+                .ratingTile(brandAccent, chosen: isCorrectSelected)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.green)
             .accessibilityLabel(Text("Correct, to box \(correctNextBox)"))
             .accessibilityChoice(selected: isCorrectSelected)
         }
@@ -149,13 +129,12 @@ extension CardDeckView {
 
     @ViewBuilder
     func leitnerBoxBadge(_ box: Int) -> some View {
+        // Neutral on the study screen: box 1 red and box 4 green would read as die/das next to the
+        // card. The setup screen's box distribution keeps its colours.
         Text(LeitnerService.boxLabel(box))
             .font(.caption2)
             .fontWeight(.medium)
-            .foregroundStyle(leitnerBoxSwiftUIColor(box))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(leitnerBoxSwiftUIColor(box).opacity(0.15), in: Capsule())
+            .neutralPill()
     }
 
     func leitnerBoxSwiftUIColor(_ box: Int) -> Color {

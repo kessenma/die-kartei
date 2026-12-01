@@ -369,13 +369,11 @@ struct CardPlayerView: View {
             .padding(.horizontal)
 
             if let wordType = card.wordType, !wordType.isEmpty {
+                // Neutral: green/blue here read as das/der next to the word (`neutralPill`).
                 Text(wordType.capitalized)
                     .font(.caption)
                     .fontWeight(.medium)
-                    .foregroundStyle(Color.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(WordClassPalette.color(for: wordType)))
+                    .neutralPill()
                     .padding(.top, 8)
             }
 
@@ -423,13 +421,11 @@ struct CardPlayerView: View {
             if style == .leitner {
                 // In an HStack, or SkipUI stretches the pill across the screen after a flip back.
                 HStack {
+                    // Neutral on the study screen (box 1 red, box 4 green would read as die/das).
                     Text(LeitnerRules.boxLabel(card.leitnerBox))
                         .font(.caption2)
                         .fontWeight(.medium)
-                        .foregroundStyle(Self.boxColor(card.leitnerBox))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(Self.boxColor(card.leitnerBox).opacity(0.15)))
+                        .neutralPill()
                 }
                 .padding(.bottom, 4)
             }
@@ -455,12 +451,13 @@ struct CardPlayerView: View {
         }
     }
 
+    /// ✗ / ✓ in the tint, outlined until chosen (`RatingPalette`, as on iOS).
     func quizButtons(_ session: DeckSession) -> some View {
         HStack(spacing: 40) {
             Button { mark(false) } label: {
                 Image(systemName: session.pickedResult == false ? "xmark.circle.fill" : "xmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(Color.red)
+                    .foregroundStyle(Color.accentColor)
                     .spokenAs("Didn't know")
                     .minimumTapTarget()
             }
@@ -468,7 +465,7 @@ struct CardPlayerView: View {
             Button { mark(true) } label: {
                 Image(systemName: session.pickedResult == true ? "checkmark.circle.fill" : "checkmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(Color.green)
+                    .foregroundStyle(Color.accentColor)
                     .spokenAs("Knew it")
                     .minimumTapTarget()
             }
@@ -499,13 +496,8 @@ struct CardPlayerView: View {
                                 .minimumScaleFactor(0.7)
                             Text(previews[rating] ?? "")
                                 .font(.caption2)
-                                .foregroundStyle(.secondary)
                         }
-                        .foregroundStyle(color)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(color.opacity(selected ? 0.25 : 0.08)))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(color.opacity(selected ? 0.6 : 0.2), lineWidth: selected ? 2 : 1))
+                        .ratingTile(color, chosen: selected)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(selected ? .isSelected : .isButton)
@@ -525,7 +517,8 @@ struct CardPlayerView: View {
     }
 
     func leitnerButton(correct: Bool, selected: Bool, box: Int) -> some View {
-        let color = correct ? Color.green : Color.red
+        // The tint for both, not green/red: those are das/die on the card above.
+        let color = Color.accentColor
         return Button { mark(correct) } label: {
             VStack(spacing: 4) {
                 Image(systemName: correct ? (selected ? "checkmark.circle.fill" : "checkmark.circle")
@@ -537,13 +530,8 @@ struct CardPlayerView: View {
                     .fontWeight(selected ? .bold : .medium)
                 Text("→ Box \(box)")
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
             }
-            .foregroundStyle(color)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 10).fill(color.opacity(selected ? 0.25 : 0.08)))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(color.opacity(selected ? 0.6 : 0.2), lineWidth: selected ? 2 : 1))
+            .ratingTile(color, chosen: selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : .isButton)
@@ -746,14 +734,8 @@ struct CardPlayerView: View {
         .padding(.horizontal)
     }
 
-    static func ratingColor(_ rating: AnkiRating) -> Color {
-        switch rating {
-        case .again: Color.red
-        case .hard: Color.orange
-        case .good: Color.green
-        case .easy: Color.blue
-        }
-    }
+    /// One hue at four strengths, shared with iOS (`RatingPalette`).
+    static func ratingColor(_ rating: AnkiRating) -> Color { RatingPalette.color(rating) }
 
     static func boxColor(_ box: Int) -> Color {
         switch LeitnerRules.boxColor(box) {

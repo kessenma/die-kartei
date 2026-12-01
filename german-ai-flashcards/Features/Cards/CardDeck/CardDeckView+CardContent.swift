@@ -92,13 +92,11 @@ extension CardDeckView {
 
             HStack(spacing: 8) {
                 if let wordType = cards[currentIndex].wordType, !wordType.isEmpty {
+                    // Neutral: green/blue here read as das/der next to the word (`neutralPill`).
                     Text(wordType.capitalized)
                         .font(.caption)
                         .fontWeight(.medium)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(wordTypeColor(wordType), in: Capsule())
+                        .neutralPill()
                 }
 
                 if let validation = currentValidation {
@@ -109,12 +107,14 @@ extension CardDeckView {
             }
             .padding(.top, 8)
 
+            // Everything under the card keeps its slot on both sides (hidden, not absent), so the
+            // card doesn't move when it turns (UI_POLISH Phase 4; Android's player does the same).
             if let sentence = cards[currentIndex].exampleSentence,
-               cards[currentIndex].auxiliaryVerb == nil,
-               // A gap card shows it once answered: before, it would give the word away.
-               currentGapQuestion != nil
-                   ? isFlipped
-                   : isShowingGermanSide == showExamplesOnGermanSide && !exampleWouldLeakArticle {
+               cards[currentIndex].auxiliaryVerb == nil {
+                // A gap card shows it once answered: before, it would give the word away.
+                let shown = currentGapQuestion != nil
+                    ? isFlipped
+                    : isShowingGermanSide == showExamplesOnGermanSide && !exampleWouldLeakArticle
                 HStack(spacing: 6) {
                     highlightedSentence(sentence, vocabWord: cards[currentIndex].germanWord)
                         .font(.subheadline)
@@ -122,18 +122,18 @@ extension CardDeckView {
                         .italic()
                         .multilineTextAlignment(.center)
 
-                    if isShowingGermanSide {
-                        Button {
-                            SpeechService.shared.speak(sentence)
-                        } label: {
-                            Image(systemName: "speaker.wave.2.fill")
-                                .font(.caption)
-                                .foregroundStyle(brandAccent)
-                                .minimumTapTarget()
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Listen")
+                    // Laid out on both sides: its 44 pt tap target sets the row's height.
+                    Button {
+                        SpeechService.shared.speak(sentence)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.caption)
+                            .foregroundStyle(brandAccent)
+                            .minimumTapTarget()
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Listen")
+                    .keepsPlace(shown: isShowingGermanSide)
 
                     if canMakeSentenceCards {
                         Button {
@@ -150,28 +150,32 @@ extension CardDeckView {
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
+                .keepsPlace(shown: shown)
             }
 
-            if hasConjugations {
+            if let conjugations = cards[currentIndex].conjugations, !conjugations.isEmpty {
                 ScrollView {
-                    conjugationSection(cards[currentIndex].conjugations!)
+                    conjugationSection(conjugations)
                         .padding(.top, 12)
                 }
                 .frame(maxHeight: 200)
+                .keepsPlace(shown: hasConjugations)
             }
 
             Spacer()
 
-            if isLeitnerMode && isFlipped {
-                leitnerRatingButtons
-                    .padding(.bottom, 16)
-            } else if isAnkiMode && isFlipped {
-                ankiRatingButtons
-                    .padding(.bottom, 16)
-            } else if isQuizMode && isFlipped {
-                quizButtons
-                    .padding(.bottom, 16)
+            // The rating row holds its place on the front too.
+            Group {
+                if isLeitnerMode {
+                    leitnerRatingButtons
+                } else if isAnkiMode {
+                    ankiRatingButtons
+                } else if isQuizMode {
+                    quizButtons
+                }
             }
+            .padding(.bottom, 16)
+            .keepsPlace(shown: isFlipped)
 
             if isLeitnerMode, currentIndex < savedCards.count {
                 leitnerBoxBadge(savedCards[currentIndex].leitnerBox)
@@ -327,8 +331,6 @@ extension CardDeckView {
 
         return Text("\(Text(before))\(Text(match).bold().italic(false).underline().foregroundColor(.primary))\(Text(after))")
     }
-
-    func wordTypeColor(_ type: String) -> Color { WordClassPalette.color(for: type) }
 
     @ViewBuilder
     func conjugationSection(_ conjugations: [Conjugation]) -> some View {

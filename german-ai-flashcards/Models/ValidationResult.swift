@@ -71,23 +71,23 @@ enum ValidationStatus: Equatable {
         }
     }
 
+    /// Neutral, like every pill beside a card, unless the pill *is* a gender: "Should be der"
+    /// takes der's colour (UI_POLISH Phase 4). The symbol tells the states apart.
     var badgeColor: Color? {
         switch self {
-        case .verified, .autoCorrected: return .green
-        case .ambiguous: return .blue
-        case .genderMismatch: return .orange
-        case .notFound: return .secondary
         case .unchecked: return nil
+        case .genderMismatch(let expected):
+            return Gender(article: expected)?.color ?? .primary
+        default: return .primary
         }
     }
 
     var badgeBackgroundColor: Color? {
         switch self {
-        case .verified, .autoCorrected: return Color.green.opacity(0.15)
-        case .ambiguous: return Color.blue.opacity(0.15)
-        case .genderMismatch: return Color.orange.opacity(0.15)
-        case .notFound: return Color.gray.opacity(0.15)
         case .unchecked: return nil
+        case .genderMismatch(let expected):
+            return Gender(article: expected).map { $0.color.opacity(0.15) } ?? Color.secondary.opacity(0.14)
+        default: return Color.secondary.opacity(0.14)
         }
     }
 
