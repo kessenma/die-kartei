@@ -16,10 +16,20 @@ import Observation
 import SkipFuse
 #endif
 
-/// One sentence to read: its text and where it starts in the whole story (UTF-16).
+/// One sentence to read: its text, where it starts in the whole story (UTF-16), and the voice
+/// that reads it (a dialogue speaker's; nil: the app's voice).
 struct StoryReadAloudSegment: Equatable {
     let text: String
     let rangeOffset: Int
+    var voiceName: String? = nil
+}
+
+/// A voice that can read one utterance in a named voice (Android's `GermanVoicePlayer`): what a
+/// dialogue's speakers need. A plain `SpeechPlayer` reads every line in the app's voice.
+@MainActor
+protocol VoicedSpeechPlayer: SpeechPlayer {
+    func speak(_ text: String, slow: Bool, voiceName: String?, onWord: @escaping (NSRange) -> Void,
+               onFinish: @escaping () -> Void)
 }
 
 enum StoryReadAloudText {
@@ -33,11 +43,17 @@ enum StoryReadAloudText {
     /// trimmed, with its offset into `text`. A sentence ends at . ! ? or … (and any closing quote
     /// or bracket after it) before a space or the end of the line; not after a number („am 3.
     /// Mai“) or a short abbreviation („z. B.“, „Dr.“).
-    static func sentences(in text: String) -> [StoryReadAloudSegment] {
+    /// With `speakers`, a dialogue's lines carry their speaker's voice (iOS's
+    /// `StorySpeechSegmenter`), the sentences of one line all in that voice.
+    static func sentences(in text: String, speakers: StorySpeakerVoices? = nil) -> [StoryReadAloudSegment] {
         var result: [StoryReadAloudSegment] = []
+        var voices = speakers
         var lineStart = 0
         for line in text.components(separatedBy: "\n") {
-            result += sentences(inLine: line, offset: lineStart)
+            let voice = voices?.voice(forLine: line) ?? nil
+            result += sentences(inLine: line, offset: lineStart).map {
+                StoryReadAloudSegment(text: $0.text, rangeOffset: $0.rangeOffset, voiceName: voice)
+            }
             lineStart += line.utf16.count + 1
         }
         return result
@@ -106,9 +122,14 @@ final class StoryReadAloudPlayer {
     /// Bumped by every start and stop, so a replaced utterance's callbacks are ignored.
     @ObservationIgnored private var run = 0
 
-    init(text: String, voice: any SpeechPlayer) {
-        self.segments = StoryReadAloudText.sentences(in: text)
+    init(text: String, voice: any SpeechPlayer, speakers: StorySpeakerVoices? = nil) {
+        self.segments = StoryReadAloudText.sentences(in: text, speakers: speakers)
         self.voice = voice
+    }
+
+    /// The voice changed (the reading-voice sheet): the current sentence starts again in it.
+    func voiceChanged() {
+        if isPlaying, !isPaused { speakCurrent() }
     }
 
     /// Reads from sentence `index` to the end.
@@ -177,13 +198,19 @@ final class StoryReadAloudPlayer {
         let token = run
         spokenRange = nil
         let segment = segments[currentIndex]
-        voice.speak(segment.text, slow: slow, onWord: { [weak self] range in
+        let onWord: (NSRange) -> Void = { [weak self] range in
             guard let self, self.run == token else { return }
             self.spokenRange = NSRange(location: segment.rangeOffset + range.location, length: range.length)
-        }, onFinish: { [weak self] in
+        }
+        let onFinish: () -> Void = { [weak self] in
             guard let self, self.run == token else { return }
             self.advance()
-        })
+        }
+        if let voiced = voice as? any VoicedSpeechPlayer, segment.voiceName != nil {
+            voiced.speak(segment.text, slow: slow, voiceName: segment.voiceName, onWord: onWord, onFinish: onFinish)
+        } else {
+            voice.speak(segment.text, slow: slow, onWord: onWord, onFinish: onFinish)
+        }
     }
 
     private func advance() {

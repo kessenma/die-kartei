@@ -1,11 +1,12 @@
 import SwiftUI
 
 /// A self-contained inspector driver for screens without a conversation engine (story reading).
-/// The owner supplies where saved words go via `onSave`.
+/// The owner supplies where saved words go via `onSave`. Shared with the Android app (linked into
+/// its SharedViews), where the tutor is `TutorStore`.
 @Observable
 @MainActor
 final class WordInspectorModel: WordInspecting {
-    private let mlxService: MLXGenerationService
+    private let mlxService: any TutorGenerating
     private let model: MLXModel
     private let isWordSaved: (String) -> Bool
     private let onSave: (_ german: String, _ english: String?) -> Void
@@ -25,7 +26,7 @@ final class WordInspectorModel: WordInspecting {
 
     /// `onLookup` reports each word the model actually had to translate, for the owner to keep.
     init(
-        mlxService: MLXGenerationService,
+        mlxService: any TutorGenerating,
         model: MLXModel,
         isWordSaved: @escaping (String) -> Bool = { _ in false },
         onSave: @escaping (_ german: String, _ english: String?) -> Void,
@@ -111,7 +112,7 @@ struct WordInspectorSheet: View {
     /// One line under the actions explaining where saved words end up in this context.
     let footer: String
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         NavigationStack {
@@ -169,11 +170,11 @@ struct WordInspectorSheet: View {
                             Label(sameWord
                                   ? "From this story's glossary"
                                   : "From this story's glossary: \(glossary.german)",
-                                  systemImage: "character.book.closed")
+                                  decorativeSystemImage: "character.book.closed")
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                         case .earlierLookup:
-                            Label("You looked this up earlier", systemImage: "clock.arrow.circlepath")
+                            Label("You looked this up earlier", decorativeSystemImage: "clock.arrow.circlepath")
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                         }
@@ -193,16 +194,16 @@ struct WordInspectorSheet: View {
 
             HStack(spacing: 16) {
                 Button { SpeechService.shared.speak(inspected.word) } label: {
-                    Label("Hear it", systemImage: "speaker.wave.2.fill")
+                    Label("Hear it", decorativeSystemImage: "speaker.wave.2.fill")
                 }
                 .buttonStyle(.bordered)
 
                 if inspected.saved {
-                    Label("Saved", systemImage: "checkmark.circle.fill")
+                    Label("Saved", decorativeSystemImage: "checkmark.circle.fill")
                         .foregroundStyle(.green)
                 } else {
                     Button { source.saveInspectedWord() } label: {
-                        Label("Save to flashcard library", systemImage: "rectangle.stack.badge.plus")
+                        Label("Save to flashcard library", decorativeSystemImage: "rectangle.stack.badge.plus")
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(inspected.loading)
@@ -222,6 +223,8 @@ struct WordInspectorSheet: View {
 }
 
 // MARK: - Preview
+
+#if !os(Android)
 
 /// Static stand-in so the sheet can be previewed without an engine or model.
 @MainActor
@@ -244,3 +247,4 @@ private final class PreviewInspecting: WordInspecting {
         footer: "Saved words become flashcards."
     )
 }
+#endif

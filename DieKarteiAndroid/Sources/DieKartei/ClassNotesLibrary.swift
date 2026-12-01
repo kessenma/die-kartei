@@ -188,6 +188,22 @@ final class ClassNotesLibrary {
         return records?.record(DeckRecord.self, id: id)
     }
 
+    /// `CardKind.matchKey`s of the course deck's cards (marked in a handout).
+    func savedWords(courseID: UUID) -> Set<String> {
+        guard let course = course(courseID), let deck = deck(of: course) else { return [] }
+        return Set((records?.records(CardRecord.self, parent: deck.id) ?? []).map { CardKind.matchKey($0.germanWord) })
+    }
+
+    /// iOS's `ClassMaterial.recordLookup`: a word the tutor translated, kept with the handout once
+    /// (a repeat moves back to the top), with the tutor it came from.
+    func recordLookup(german: String, english: String, materialID: UUID, model: MLXModel) {
+        guard var material = material(materialID),
+              let entries = GlossaryEntry.lookups(material.lookups, adding: german, english: english) else { return }
+        material.setLookups(entries)
+        if material.modelRaw == nil { material.modelRaw = model.rawValue }
+        put(material)
+    }
+
     /// Save a word into the course's deck (made on the first word), and unless the learner turned
     /// the hand-off off, into the coach's vocabulary. False when it was already there.
     @discardableResult

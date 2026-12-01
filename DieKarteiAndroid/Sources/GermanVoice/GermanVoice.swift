@@ -184,6 +184,12 @@ public final class GermanVoice {
         say(text, slow: slow, voiceName: nil, onWord: onWord, onFinish: onFinish)
     }
 
+    /// Speaks `text` in voice `voiceName` (a dialogue speaker's; nil: the app's voice), reporting
+    /// words and the end as `speak` does. The next plain `speak` goes back to the app's voice.
+    public func speak(_ text: String, slow: Bool, voiceName: String?, onWord: @escaping (Int, Int) -> Void, onFinish: @escaping () -> Void) {
+        say(text, slow: slow, voiceName: voiceName, onWord: onWord, onFinish: onFinish)
+    }
+
     /// Plays `text` once in voice `voiceName` (Settings ▸ Voice's samples); the next `speak`
     /// goes back to the app's voice. A voice that isn't downloaded reads in the default voice.
     public func preview(_ text: String, voiceName: String) {

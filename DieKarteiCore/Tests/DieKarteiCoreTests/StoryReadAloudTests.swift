@@ -93,4 +93,61 @@ import Testing
         #expect(player.currentIndex == 2)
         #expect(voice.spoken.count == 3)
     }
+
+    final class VoicedFake: SpeechPlayer, VoicedSpeechPlayer {
+        var spoken: [(text: String, voice: String?)] = []
+        var onFinish: (() -> Void)?
+
+        func speak(_ text: String, slow: Bool, onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void) {
+            spoken.append((text, nil))
+            self.onFinish = onFinish
+        }
+
+        func speak(_ text: String, slow: Bool, voiceName: String?, onWord: @escaping (NSRange) -> Void,
+                   onFinish: @escaping () -> Void) {
+            spoken.append((text, voiceName))
+            self.onFinish = onFinish
+        }
+
+        func stop() {}
+
+        func finish() {
+            let finish = onFinish
+            onFinish = nil
+            finish?()
+        }
+    }
+
+    static func speakers() -> StorySpeakerVoices {
+        StorySpeakerVoices(
+            speakers: [StorySpeaker(name: "Anna", role: .female)],
+            roleVoice: { $0 == .female ? "frau" : "app" },
+            fallbacks: ["mann", "frau", "junge", "mädchen"]
+        )
+    }
+
+    /// iOS's `StorySpeechSegmenter` rules: the roster's role first, then the role voices in turn
+    /// by first appearance, narration in the app's voice.
+    @Test func eachSpeakerKeepsOneVoice() {
+        var voices = Self.speakers()
+        #expect(voices.voice(forLine: "Anna: Hallo!") == "frau")
+        #expect(voices.voice(forLine: "Tom: Hallo, Anna.") == "mann")
+        #expect(voices.voice(forLine: "Lisa: Und ich?") == "frau")
+        #expect(voices.voice(forLine: "TOM: Wieder ich.") == "mann")
+        #expect(voices.voice(forLine: "Es war ein schöner Tag.") == nil)
+        #expect(StorySpeakerVoices.speakerName(in: "Um 8:30 Uhr ging er.") == nil)
+    }
+
+    @Test func aDialogueIsReadInItsSpeakersVoices() {
+        let voice = VoicedFake()
+        let player = StoryReadAloudPlayer(text: "Anna: Hallo! Wie geht's?\nTom: Gut.\nSie lachen.",
+                                          voice: voice, speakers: Self.speakers())
+        #expect(player.segments.map(\.voiceName) == ["frau", "frau", "mann", nil])
+        player.start(at: 0)
+        voice.finish()
+        voice.finish()
+        voice.finish()
+        #expect(voice.spoken.map(\.voice) == ["frau", "frau", "mann", nil])
+        #expect(voice.spoken.last?.text == "Sie lachen.")
+    }
 }

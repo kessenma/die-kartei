@@ -116,8 +116,10 @@ struct StoryListView: View {
 /// hidden, say the gist, compare it with the key points (written by the tutor for a story that has
 /// none), the attempt saved as a Hören round. Both: the words looked up here, and iOS's quiz
 /// (`StoryQuizView`, linked) with written answers graded by the phone's tutor. Time with the story
-/// is logged as iOS logs it, under the mode it was spent in. Not here yet: double-tap lookups and
-/// saving words, pictures, a voice per speaker.
+/// is logged as iOS logs it, under the mode it was spent in. A double-tap on a word in the German
+/// text opens iOS's word inspector (`TappableGermanText`, `WordInspectorSheet`): its English, and
+/// a save into the story's deck; lookups and saves count with the reading, as iOS. Dialogue and
+/// E-Mail stories read each speaker in their role's voice. Not here yet: pictures.
 struct StoryDetailView: View {
     let storyID: UUID
 
@@ -155,6 +157,11 @@ struct StoryDetailView: View {
     /// Translation and key points are written by the phone's tutor on demand.
     @State var translationFailed = false
     @State var makingKeyPoints = false
+    /// Double-tap lookups (iOS's `StoryWordInspector`), and what this stretch of reading used.
+    @State var inspector: WordInspectorModel?
+    @State var savedWords: Set<String> = []
+    @State var lookups = 0
+    @State var wordsSaved = 0
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.appTheme) var appTheme
 
@@ -170,9 +177,17 @@ struct StoryDetailView: View {
         .onAppear {
             previousSeconds = library.secondsRead(storyID: storyID)
             readingTimer.start()
+            if inspector == nil {
+                inspector = StoryWordInspector.make(storyID: storyID) {
+                    wordsSaved += 1
+                    refreshSavedWords()
+                }
+            }
+            refreshSavedWords()
         }
         .onDisappear {
             listener?.stop()
+            inspector?.tearDown()
             // The read-aloud player covers this screen rather than replacing it; following along
             // there is still time with the story.
             guard !showReadAloud else { return }
@@ -254,8 +269,20 @@ struct StoryDetailView: View {
                     .id(quizRun)
             }
         }
+        .sheet(isPresented: Binding(
+            get: { inspector?.inspectedWord != nil },
+            set: { if !$0 { inspector?.dismissInspector() } }
+        )) {
+            if let inspector {
+                WordInspectorSheet(
+                    source: inspector,
+                    footer: "Saved words go into a flashcard deck for this story — find it under Library ▸ Decks."
+                )
+            }
+        }
         .fullScreenCover(isPresented: $showReadAloud) {
-            StoryReadAloudView(title: story.title, text: story.storyText, accent: theme(story).accent)
+            StoryReadAloudView(title: story.title, text: story.storyText, accent: theme(story).accent,
+                               speakers: story.genre.hasNamedSpeakers ? VoiceChoice.speakers(story.speakers) : nil)
         }
         .tint(appTheme.accent(model: theme(story)))
         .themedListScreen()
@@ -279,7 +306,7 @@ struct StoryDetailView: View {
             if language == .german {
                 VStack(alignment: .leading, spacing: 14) {
                     readAloudButton(story)
-                    paragraphs(story.storyText)
+                    tappableParagraphs(story)
                 }
                 .padding(.vertical, 4)
             } else if let english = story.englishText, !english.isEmpty {
@@ -307,7 +334,9 @@ struct StoryDetailView: View {
         } header: {
             Text("Geschichte").themedSectionHeader()
         } footer: {
-            if language == .english {
+            if language == .german {
+                Text("Double-tap a word for its English and to save it to this story's deck.")
+            } else if language == .english {
                 Text("The English is a check after reading.")
             } else if isTranslating {
                 Text("The English translation is being written in the background.")
@@ -316,6 +345,32 @@ struct StoryDetailView: View {
         .themedListRow()
 
         StoryGlossarySection(entries: story.glossary)
+    }
+
+    /// The German text, word by word: a double-tap inspects a word; saved words are in the accent,
+    /// looked-up words underlined in red, glossary words in grey (iOS's marks).
+    func tappableParagraphs(_ story: StudyStoryRecord) -> some View {
+        let glossary = Set(StoryGlossaryHighlighter.highlight(for: story.glossary, in: story.storyText).words.keys)
+        let looked = Set(story.lookups.map { $0.german.lowercased() })
+        let accent = appTheme.accent(model: theme(story))
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(Self.paragraphs(story.storyText), id: \.self) { paragraph in
+                TappableGermanText(text: paragraph, savedWords: savedWords, lookedUpWords: looked,
+                                   glossaryWords: glossary, accent: accent) { word in
+                    lookups += 1
+                    inspector?.inspect(word)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    func refreshSavedWords() {
+        guard let story = library.story(storyID) else { return }
+        savedWords = library.savedWords(for: story)
+        if let inspector {
+            inspector.knownTranslations = library.knownTranslations(for: story)
+        }
     }
 
     func paragraphs(_ text: String) -> some View {
@@ -472,7 +527,8 @@ struct StoryDetailView: View {
             gist.plays += 1
             if gist.phase == .predict { gist.startListening() }
         }
-        let player = StoryReadAloudPlayer(text: story.storyText, voice: AppVoice.player)
+        let player = StoryReadAloudPlayer(text: story.storyText, voice: AppVoice.player,
+                                          speakers: story.genre.hasNamedSpeakers ? VoiceChoice.speakers(story.speakers) : nil)
         player.setSlow(playSlow)
         // Heard to the end: on to the summary (never on a stop or a mode switch).
         player.onFinish = { [gist] in
@@ -539,8 +595,10 @@ struct StoryDetailView: View {
         let seconds = readingTimer.take()
         guard let story = library.story(storyID) else { return }
         if library.recordReading(story: story, seconds: seconds, wasListening: asListening ?? (mode == .listen),
-                                 lookups: 0, wordsSaved: 0) != nil {
+                                 lookups: lookups, wordsSaved: wordsSaved) != nil {
             previousSeconds += seconds
+            lookups = 0
+            wordsSaved = 0
         } else {
             readingTimer.giveBack(seconds)
         }

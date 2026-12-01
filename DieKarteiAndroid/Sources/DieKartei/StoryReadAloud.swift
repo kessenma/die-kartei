@@ -7,19 +7,24 @@ import SwiftUI
 /// Langsam. The player is the core's `StoryReadAloudPlayer`; Android's voice (`GermanVoice`)
 /// reports each word's range as Google's engine speaks it.
 ///
-/// Not here (iOS has them): a voice per speaker in dialogues, the voice picker (Android's voice is
-/// chosen under Settings ▸ Voice), word lookups and saving phrases, pictures, the lock screen.
+/// In a Dialogue or E-Mail story each speaker reads in their role's voice (Settings ▸ Voice ▸
+/// Dialogue Voices, `StorySpeakerVoices`). The voice button opens the voice list (iOS's reading-voice
+/// sheet); the sentence being read starts again in the new voice.
+///
+/// Not here (iOS has them): word lookups and saving phrases, pictures, the lock screen.
 struct StoryReadAloudView: View {
     let title: String
     let accent: Color
     @State var player: StoryReadAloudPlayer
+    @State var showVoices = false
+    @State var voiceName = ReadAloudVoiceLabel.current()
     @Environment(\.dismiss) var dismiss
     @Environment(\.appTheme) var appTheme
 
-    init(title: String, text: String, accent: Color) {
+    init(title: String, text: String, accent: Color, speakers: StorySpeakerVoices? = nil) {
         self.title = title
         self.accent = accent
-        _player = State(initialValue: StoryReadAloudPlayer(text: text, voice: AppVoice.player))
+        _player = State(initialValue: StoryReadAloudPlayer(text: text, voice: AppVoice.player, speakers: speakers))
     }
 
     var body: some View {
@@ -39,6 +44,20 @@ struct StoryReadAloudView: View {
         }
         .tint(accent)
         .onDisappear { player.stop() }
+        .sheet(isPresented: $showVoices, onDismiss: {
+            voiceName = ReadAloudVoiceLabel.current()
+            player.voiceChanged()
+        }) {
+            NavigationStack {
+                VoiceSettingsView()
+                    .navigationTitle("Reading voice")
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showVoices = false }
+                        }
+                    }
+            }
+        }
     }
 
     // MARK: - Story text
@@ -112,11 +131,21 @@ struct StoryReadAloudView: View {
             }
             .tint(.primary)
 
-            Toggle(isOn: Binding(get: { player.slow }, set: { player.setSlow($0) })) {
-                Label("Langsam", decorativeSystemImage: "tortoise.fill")
-                    .font(.subheadline)
+            HStack(spacing: 16) {
+                Button { showVoices = true } label: {
+                    Label(voiceName, decorativeSystemImage: "person.wave.2.fill")
+                        .font(.subheadline)
+                        .lineLimit(1)
+                }
+                .buttonStyle(.bordered)
+                Spacer(minLength: 8)
+                Toggle(isOn: Binding(get: { player.slow }, set: { player.setSlow($0) })) {
+                    Label("Langsam", decorativeSystemImage: "tortoise.fill")
+                        .font(.subheadline)
+                }
+                .fixedSize()
+                .tint(accent)
             }
-            .tint(accent)
         }
         .padding(.horizontal, 20)
         .padding(.top, 14)
@@ -126,5 +155,14 @@ struct StoryReadAloudView: View {
     var playIcon: String {
         if !player.isPlaying { return "play.fill" }
         return player.isPaused ? "play.fill" : "pause.fill"
+    }
+}
+
+/// The read-aloud bar's voice button: the app's voice by its plain name (iOS shows the voice's name).
+@MainActor
+enum ReadAloudVoiceLabel {
+    static func current() -> String {
+        guard let id = VoiceChoice.selectedID else { return "Voice" }
+        return VoiceChoice.voices().first { $0.id == id }.map { SystemVoiceCatalog.name(for: $0) } ?? "Voice"
     }
 }

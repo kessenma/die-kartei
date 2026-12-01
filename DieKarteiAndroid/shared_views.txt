@@ -147,6 +147,7 @@ Features/Shared/SettingsHeader.swift
 Features/Shared/ShakeEffect.swift
 Features/Shared/ThemeEnvironment.swift
 Features/Shared/WordClassBadge.swift
+Features/Shared/WordInspector.swift
 Features/Spiele/Hangman/HangmanFlatView.swift
 Features/Spiele/Hangman/HangmanKeyboardView.swift
 Features/Spiele/Hangman/HangmanPlayView.swift

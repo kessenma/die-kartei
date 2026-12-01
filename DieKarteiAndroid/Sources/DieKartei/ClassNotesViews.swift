@@ -5,8 +5,9 @@ import SwiftUI
 
 // Deutschkurs on Android: the hub, a course, a logged class, a pasted handout, over
 // `ClassNotesLibrary`. The course and entry editors, the rows, the help sheet and the teacher's
-// report are iOS's own views (SharedViews); the lists and the Save rules are the core's. Not here
-// yet: PDF and photo handouts, double-tap lookups and translation, worksheets, the intro wizard and
+// report are iOS's own views (SharedViews); the lists and the Save rules are the core's. A
+// handout's words are looked up with a double-tap (the shared inspector). Not here yet: PDF and
+// photo handouts, the handout's translation, worksheets, the intro wizard and
 // checklist, Vor/Nach der Stunde, Sprechen vorbereiten, questions for the teacher and her
 // corrections (shown when they come from another device, not edited), decks from documents.
 
@@ -1068,13 +1069,16 @@ struct ClassHandoutSheet: View {
     }
 }
 
-/// One handout (iOS `ClassMaterialDetailView`, without the tutor): the text to read, and the words
-/// looked up in it, which go into the course's deck.
+/// One handout (iOS `ClassMaterialDetailView`): the text to read, a double-tap on a word for its
+/// English (iOS's inspector, on the phone's tutor) and a save into the course's deck, and the words
+/// looked up in it.
 struct ClassMaterialDetailView: View {
     let materialID: UUID
     @State var library = ClassNotesLibrary.shared
     @State var addedCount: Int?
     @State var confirmDelete = false
+    @State var inspector: WordInspectorModel?
+    @State var savedWords: Set<String> = []
     @Environment(\.dismiss) var dismiss
 
     var material: ClassMaterialRecord? { library.material(materialID) }
@@ -1090,13 +1094,17 @@ struct ClassMaterialDetailView: View {
                     }
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    Text(material.text)
-                        .font(.body)
-                        .textSelection(.enabled)
+                    let looked = Set(material.lookups.map { $0.german.lowercased() })
+                    ForEach(Array(Self.paragraphs(material.text).enumerated()).keyed("para") { "\($0.offset)" }) { item in
+                        TappableGermanText(text: item.value.element, savedWords: savedWords, lookedUpWords: looked) { word in
+                            inspector?.inspect(word)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 } header: {
                     Text("Lesen · Read").themedSectionHeader()
                 } footer: {
-                    Text("Looking words up while you read needs the tutor reader, which isn't on Android yet.")
+                    Text("Double-tap a word for its English and to save it to the course deck.")
                         .font(.caption2)
                 }
                 .themedListRow()
@@ -1148,5 +1156,64 @@ struct ClassMaterialDetailView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        .sheet(isPresented: Binding(
+            get: { inspector?.inspectedWord != nil },
+            set: { if !$0 { inspector?.dismissInspector() } }
+        )) {
+            if let inspector {
+                WordInspectorSheet(source: inspector,
+                                   footer: "Saved words go into the course's deck — find it under Library ▸ Decks.")
+            }
+        }
+        .onAppear {
+            if inspector == nil { inspector = makeInspector() }
+            refreshSavedWords()
+        }
+        .onDisappear { inspector?.tearDown() }
+    }
+
+    /// The handout's paragraphs (blank lines apart; single line breaks stay within one).
+    static func paragraphs(_ text: String) -> [String] {
+        text.components(separatedBy: "\n\n")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+    }
+
+    var courseID: UUID? { library.entry(material?.entry)?.course }
+
+    func refreshSavedWords() {
+        savedWords = courseID.map { library.savedWords(courseID: $0) } ?? []
+    }
+
+    /// iOS's `ClassWordInspector.make`: lookups kept with the handout, saves into the course deck.
+    func makeInspector() -> WordInspectorModel {
+        let library = self.library
+        let materialID = self.materialID
+        let tutors = TutorStore.shared
+        let model = tutors.available ?? .gemma4_E2B_german
+        let course = courseID
+        let inspector = WordInspectorModel(
+            mlxService: tutors,
+            model: model,
+            isWordSaved: { word in
+                guard let course else { return false }
+                return library.savedWords(courseID: course).contains(CardKind.matchKey(word))
+            },
+            onSave: { german, english in
+                guard let course else { return }
+                library.saveWord(german: german, english: english, courseID: course)
+                refreshSavedWords()
+            },
+            onLookup: { german, english in
+                library.recordLookup(german: german, english: english, materialID: materialID, model: model)
+            }
+        )
+        var known: [String: KnownTranslation] = [:]
+        for entry in material?.lookups ?? [] where known[entry.german.lowercased()] == nil {
+            known[entry.german.lowercased()] = KnownTranslation(german: entry.german, english: entry.english,
+                                                                source: .earlierLookup)
+        }
+        inspector.knownTranslations = known
+        return inspector
     }
 }

@@ -9,6 +9,7 @@ Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
 Features/Stories/StoryGlossaryHighlighter.swift
+Features/Stories/StorySpeakerVoices.swift
 Models/Achievement.swift
 Models/AnkiRound.swift
 Models/CEFRLevel+Story.swift

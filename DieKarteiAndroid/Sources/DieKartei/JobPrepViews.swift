@@ -6,7 +6,7 @@ import SwiftUI
 // Formeln, the save sheet, Häufige Wörter and the Lebenslauf. The rows and the Home tile are
 // iOS's files (JobPrepRows.swift, JobPrepTile.swift); the counting, the formulas, the known
 // English, the tutor's batch translation and the basket are the core's (JobVocab*). Not here:
-// the link clipper and PDF/photo import (they need text intake), double-tap lookups and the
+// the link clipper and PDF/photo import (they need text intake) and the
 // Pencil.
 
 // MARK: - Hub (iOS JobPrepHubView)
@@ -329,6 +329,8 @@ struct JobPostingReaderView: View {
     @State var practising = false
     @State var openedChat: ChatConversationRecord?
     @State var savedWords: Set<String> = []
+    /// Double-tap lookups (iOS's `JobWordInspector`, the shared inspector sheet).
+    @State var inspector: WordInspectorModel?
     @Environment(\.scenePhase) var scenePhase
 
     var posting: JobPostingRecord? { library.posting(postingID) }
@@ -367,6 +369,15 @@ struct JobPostingReaderView: View {
         .safeAreaInset(edge: .bottom) {
             if collecting || collectNote != nil { collectTray }
         }
+        .sheet(isPresented: Binding(
+            get: { inspector?.inspectedWord != nil },
+            set: { if !$0 { inspector?.dismissInspector() } }
+        )) {
+            if let inspector {
+                WordInspectorSheet(source: inspector,
+                                   footer: "Saved words go into this posting's deck — find it under Library ▸ Decks.")
+            }
+        }
         .sheet(isPresented: $showSaveSheet) {
             JobVocabSaveSheet(picks: basket.picks, postingID: postingID) { added, deckTitle, keys in
                 basket.remove(keys: keys)
@@ -386,8 +397,14 @@ struct JobPostingReaderView: View {
         .onAppear {
             setUp()
             readingTimer.start()
+            if inspector == nil {
+                inspector = JobWordInspector.make(postingID: postingID) { refresh() }
+            }
         }
-        .onDisappear { flushReading() }
+        .onDisappear {
+            flushReading()
+            inspector?.tearDown()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { readingTimer.start() } else { flushReading() }
         }
@@ -434,8 +451,12 @@ struct JobPostingReaderView: View {
                     }
                     .padding(.vertical, 2)
                 } else {
-                    Text(marked(item.element))
-                        .font(.body)
+                    TappableGermanText(text: item.element, savedWords: savedWords,
+                                       lookedUpWords: Set((posting?.lookups ?? []).map { $0.german.lowercased() }),
+                                       glossaryWords: glossaryWords) { word in
+                        inspector?.inspect(word)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         } header: {
@@ -443,7 +464,7 @@ struct JobPostingReaderView: View {
         } footer: {
             Text(collecting
                  ? "Collecting: tap the words you don't know. Picked words are marked yellow; add them all from the bar below."
-                 : "Words you've saved are in color, the usual job-ad phrases underlined. To pick many words at once, turn on Collect (the list button above).")
+                 : "Double-tap a word for its English and to save it. Saved words are in color, looked-up words underlined in red, the usual job-ad phrases in grey. To pick many words at once, turn on Collect (the list button above).")
                 .font(.caption2)
         }
         .themedListRow()
@@ -464,36 +485,6 @@ struct JobPostingReaderView: View {
                             in: RoundedRectangle(cornerRadius: 4))
         }
         .buttonStyle(.plain)
-    }
-
-    /// A paragraph with saved words in the accent colour and the formulas' words underlined
-    /// (iOS washes and dots them; SkipUI's Text draws colour, weight and underline).
-    func marked(_ paragraph: String) -> AttributedString {
-        var out = AttributedString()
-        var current = ""
-        func flush() {
-            guard !current.isEmpty else { return }
-            var run = AttributedString(current)
-            let key = CardKind.matchKey(current)
-            if savedWords.contains(key) {
-                run.foregroundColor = Color.accentColor
-                run.font = .body.weight(.semibold)
-            } else if glossaryWords.contains(current.lowercased()) {
-                run.underlineStyle = .single
-            }
-            out += run
-            current = ""
-        }
-        for c in paragraph {
-            if c.isLetter || c.isNumber || c == "-" {
-                current.append(c)
-            } else {
-                flush()
-                out += AttributedString(String(c))
-            }
-        }
-        flush()
-        return out
     }
 
     func lookupSection(_ posting: JobPostingRecord) -> some View {
@@ -1494,5 +1485,43 @@ struct ResumeView: View {
         defer { working = nil }
         guard let raw = await ask(ResumePrompts.wordsSystem, maxTokens: 300) else { return }
         wordsAdded = library.addCareerWords(Array(StoryStudyService.parsePairs(raw).prefix(12)))
+    }
+}
+
+/// iOS's `JobWordInspector`: the shared inspector over a posting on Android's tutor. A looked-up
+/// word is kept with the posting; a saved one goes into the posting's deck.
+@MainActor
+enum JobWordInspector {
+    static func make(postingID: UUID, onSaved: @escaping () -> Void = {}) -> WordInspectorModel {
+        let library = JobPrepLibrary.shared
+        let tutors = TutorStore.shared
+        let model = tutors.available ?? .gemma4_E2B_german
+        let inspector = WordInspectorModel(
+            mlxService: tutors,
+            model: model,
+            isWordSaved: { word in
+                guard let posting = library.posting(postingID) else { return false }
+                return library.savedWords(for: posting).contains(CardKind.matchKey(word))
+            },
+            onSave: { german, english in
+                var row = JobVocabRow(german: german)
+                row.english = english ?? ""
+                _ = library.save([row], to: .posting(postingID), newDeckName: "")
+                onSaved()
+            },
+            onLookup: { german, english in
+                guard var posting = library.posting(postingID) else { return }
+                posting.recordLookup(german: german, english: english)
+                if posting.modelRaw == nil { posting.modelRaw = model.rawValue }
+                _ = library.save(posting)
+            }
+        )
+        var known: [String: KnownTranslation] = [:]
+        for entry in library.posting(postingID)?.lookups ?? [] where known[entry.german.lowercased()] == nil {
+            known[entry.german.lowercased()] = KnownTranslation(german: entry.german, english: entry.english,
+                                                                source: .earlierLookup)
+        }
+        inspector.knownTranslations = known
+        return inspector
     }
 }

@@ -8,8 +8,9 @@ import SwiftUI
 // VoiceSettingsView.swift) for the phone's speech engine. iOS can only list the voices the
 // learner downloaded in iOS Settings and explains how (VoiceGuideSheet); Android's engine lists
 // every German voice, plays samples and downloads one from here, so the list takes the guide's
-// place. The names, details and choice come from the core (SystemVoices+Android.swift). iOS's
-// Dialogue Voices wait for the dialogue stories (task 8.1).
+// place. The names, details and choice come from the core (SystemVoices+Android.swift). Dialogue
+// Voices (iOS's `DialogueVoicePickerSection`): a voice per role for the speakers of Dialogue and
+// E-Mail stories, under iOS's keys.
 
 /// The app's voice, under iOS's key (`selectedVoiceIdentifier`), handed to `GermanVoice`, which
 /// every speaker button, the tutor and the Hören player speak through.
@@ -27,6 +28,40 @@ enum VoiceChoice {
             UserDefaults.standard.removeObject(forKey: VoicePrefs.selectedKey)
         }
         GermanVoice.shared.preferredVoiceName = id
+    }
+
+    /// iOS's role voices (`MLXModelManager.voiceMaleIdentifier` …), by the same keys.
+    static func roleKey(_ role: StorySpeaker.Role) -> String {
+        switch role {
+        case .male:   "voiceMaleIdentifier"
+        case .female: "voiceFemaleIdentifier"
+        case .boy:    "voiceBoyIdentifier"
+        case .girl:   "voiceGirlIdentifier"
+        }
+    }
+
+    static func roleVoice(_ role: StorySpeaker.Role) -> String? {
+        let id = UserDefaults.standard.string(forKey: roleKey(role))
+        return id?.isEmpty == true ? nil : id
+    }
+
+    static func setRoleVoice(_ id: String?, for role: StorySpeaker.Role) {
+        if let id {
+            UserDefaults.standard.set(id, forKey: roleKey(role))
+        } else {
+            UserDefaults.standard.removeObject(forKey: roleKey(role))
+        }
+    }
+
+    /// Who reads which line of a dialogue (iOS `StorySpeechSegmenter`): a role's voice, else the
+    /// app's; speakers the story's roster doesn't name get the role voices in turn.
+    static func speakers(_ roster: [StorySpeaker]) -> StorySpeakerVoices {
+        let selected = selectedID
+        return StorySpeakerVoices(
+            speakers: roster,
+            roleVoice: { roleVoice($0) ?? selected },
+            fallbacks: [StorySpeaker.Role.male, .female, .boy, .girl].map { roleVoice($0) ?? selected }
+        )
     }
 
     /// At launch: the stored choice goes to the voice before anything speaks.
@@ -164,6 +199,8 @@ struct VoiceSettingsView: View {
                 Text(pronunciationFooter)
             }
             .themedListRow()
+
+            DialogueVoicesSection(voices: model.voices.filter(\.installed))
 
             Section {
                 Button("More voice options") {
@@ -322,5 +359,82 @@ struct VoiceSettingsView: View {
         case .systemDefault, .ready:
             EmptyView()
         }
+    }
+}
+
+/// iOS's Dialogue Voices: one voice per role for the speakers of Dialogue and E-Mail stories. A
+/// menu per role (a Picker whose rows arrive after it first drew crashed SkipUI); only voices on
+/// the phone are offered.
+struct DialogueVoicesSection: View {
+    let voices: [SystemVoice]
+    @State var choices: [String: String] = [:]
+    @State var showChildren = false
+
+    var body: some View {
+        Section {
+            row("Man's voice", .male)
+            row("Woman's voice", .female)
+            Button {
+                showChildren.toggle()
+            } label: {
+                HStack {
+                    Text("Children's voices")
+                    Spacer()
+                    Image(systemName: showChildren ? "chevron.up" : "chevron.down")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .buttonStyle(.plain)
+            if showChildren {
+                row("Boy's voice", .boy)
+                row("Girl's voice", .girl)
+            }
+        } header: {
+            Text("Dialogue Voices").themedSectionHeader()
+        } footer: {
+            Text("Give each speaker their own voice in Dialogue and E-Mail stories. Set just one and that voice reads everyone. Voices download in the list above.")
+        }
+        .themedListRow()
+        .onAppear { load() }
+    }
+
+    func load() {
+        var out: [String: String] = [:]
+        for role in StorySpeaker.Role.allCases {
+            if let id = VoiceChoice.roleVoice(role) { out[role.rawValue] = id }
+        }
+        choices = out
+    }
+
+    func name(_ id: String?) -> String {
+        guard let id else { return "Default voice" }
+        if let voice = voices.first(where: { $0.id == id }) { return SystemVoiceCatalog.name(for: voice) }
+        return "Not on this phone"
+    }
+
+    func row(_ title: String, _ role: StorySpeaker.Role) -> some View {
+        let current = choices[role.rawValue]
+        return Menu {
+            Button("Default voice") { set(nil, role) }
+            ForEach(voices) { voice in
+                Button(SystemVoiceCatalog.name(for: voice) + (voice.id == current ? " ✓" : "")) {
+                    set(voice.id, role)
+                    GermanVoice.shared.preview(VoicePrefs.sample, voiceName: voice.id)
+                }
+            }
+        } label: {
+            HStack {
+                Text(title).foregroundStyle(.primary)
+                Spacer()
+                Text(name(current)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    func set(_ id: String?, _ role: StorySpeaker.Role) {
+        VoiceChoice.setRoleVoice(id, for: role)
+        choices[role.rawValue] = id
     }
 }
