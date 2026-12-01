@@ -112,7 +112,7 @@ struct BatchQueueView: View {
                 if let detail = queue.currentDetail {
                     Text(detail)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)
