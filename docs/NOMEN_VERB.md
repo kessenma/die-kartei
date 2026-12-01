@@ -15,7 +15,7 @@ can be trusted with. The ideas that didn't make it, and why, are at the end.
 |---|---|---|---|
 | A | **Passende Verben** (sheet) | From any noun or verb, see the words it goes with and save them | B1–B2 |
 | B | **Welches Verb?** (better gap face) | A pair card hides the verb; the wrong choices are the verbs English would pick | B1 |
-| C | **Verbinde** (Pencil) | Draw lines from nouns to their verbs, then check | B1–B2 |
+| C | **Verbinde** (Pencil) | Draw lines from nouns to their verbs, then check: as a block at the end of a Schreibblatt, and as a drill of its own | B1–B2 |
 | D | **Im Satz** (drill) | The pair inside a real sentence, the verb conjugated and split off to the end | B1–B2 |
 | E | **Umformen** (drill) | Swap a plain verb for its noun + verb form and back: *entscheiden* ↔ *eine Entscheidung treffen* | B2 |
 
@@ -51,7 +51,7 @@ What follows from it:
 3. **The on-device model only suggests** for words the lexicon doesn't know, and what it
    suggests is labelled **ungeprüft** (unchecked) and starts unticked (Phase 1).
 4. **Grading never trusts a pair the lexicon doesn't know** to be the *only* right answer
-   (Verbinde's board rule, Phase 3).
+   (Verbinde's grader, Phase 3a).
 
 ---
 
@@ -223,99 +223,160 @@ cards, and the model's suggestions are measured.
 A small change to `PhraseGapPlanner`, which matters because it is where most practice will
 happen (flip, Anki, Leitner, deck mix).
 
-- When `NomenVerbParser` reads a phrase card as a pair the lexicon knows, the gap hides the
-  verb (it already does) and **the three wrong choices come from the entry's `traps` first**,
-  then other lexicon verbs, then the current pools.
-- **Never offer an alternative as wrong.** Filter every choice through
+- **Always on (a bug fix): never offer a correct verb as wrong.** Filter every choice through
   `NomenVerbLexicon.isValid(noun:verb:)`. Today the planner takes the deck's own verbs as
   wrong choices, so a deck with *fällen* in it can mark *eine Entscheidung fällen* wrong.
-  This fixes that for every deck, not only the new one.
-- After a pick, the back says why in one line built from the entry: „Not *machen*: German
-  *trifft* a decision.“ Only for a lexicon pair; otherwise the face is unchanged.
-- No new setting: this changes which wrong choices appear inside the existing „Gaps on phrase
-  cards“ toggle. Mention it to Kyle in the report, since new behaviour normally ships behind
-  one.
+  This fixes that for every deck.
+- **Behind a setting (off by default; Kyle agreed 2026-12-01):** „Typische Fehler als
+  Auswahl · Common mistakes as choices“, `CardStudyPrefs.phraseTrapsKey`
+  (`cards.phraseTraps`). With it on, when `NomenVerbParser` reads a phrase card as a pair the
+  lexicon knows, **the three wrong choices come from the entry's `traps` first**, then other
+  lexicon verbs, then the current pools. After a pick, the back says why in one line built
+  from the entry: „Not *machen*: German *trifft* a decision.“
+  - Shown where „Gaps on phrase cards“ is (the deck's start screen, the player's text menu,
+    Settings ▸ Flashcards), only when gaps are on and the deck has a lexicon pair.
+  - The topic's own Wiederholen (Phase 4) always uses the traps: it is new, so it changes
+    nothing that already works.
 
-Tests: extend `PhraseGapPlannerTests` (traps first, an alternative never offered, a non-lexicon
-phrase unchanged, seeding stable); re-render `PhraseGapCardRenderTests`.
+Tests: extend `PhraseGapPlannerTests` (an alternative never offered with the setting on or off;
+with it on, traps first; a non-lexicon phrase unchanged; seeding stable); re-render
+`PhraseGapCardRenderTests`.
 
-**Done when** a „Nomen + Verb“ deck in Anki mode asks *eine Entscheidung ___* with *machen*
-among the choices and never *fällen*.
+**Done when** a „Nomen + Verb“ deck never offers *fällen* as wrong, and with the setting on asks
+*eine Entscheidung ___* with *machen* among the choices.
 
 ### Phase 3 — Verbinde (the Pencil exercise)
 
 Nouns on the left, verbs on the right; the learner draws a line from each noun to its verb,
-then taps **Prüfen**. Recognition, but with a hand and a pen, which is why it's the game
-Kyle asked for.
+then checks. Recognition, but with a hand and a pen. It comes in two places: **on the
+Schreibblatt** (Kyle's most-used exercise, so it ships first) and **as a drill of its own**.
+Both run the same shared logic, built first.
 
-**Where it lives.** A `KasusDrillModule` on the grammar shell, modelled on Die Tabelle
-(`ArticleTableModule`): a whole board per step, feedback held until Prüfen, the right answer
-left in place after a miss. Kind `verbinde` (new `KasusRoundStep` raw value), topic key
-`nomenverb`. Reached from the Nomen + Verb topic (Phase 4), linked from the Spiele room like
-Card Matching, and from a deck („Verbinde“ on decks with ≥ 5 pairs), through a
-`DrillVariant.verbinde(VerbindeConfig)` whose source is `.lexicon(level)` or `.deck(id)`.
+#### 3a — The shared logic (Foundation, `DieKarteiCore`)
 
-**The board** (`VerbindeBoard`, Foundation, shared):
-- 5 pairs on a phone, 6 on an iPad. Verbs shuffled; nouns shown with their chunk
-  (*eine Entscheidung*, *zur Verfügung*). English under the noun only on Leicht.
-- **Exactly one correct way to connect the board.** Build the graph of every valid
-  (noun, verb) among the shown words (lexicon `isValid`), count the perfect matchings by
-  backtracking (n ≤ 6), and reroll until it is 1. Without this, a board with *Frage stellen*
-  and *Antrag stellen* plus *stellen* twice, or *Entscheidung treffen/fällen* with both verbs
-  shown, marks a right line wrong.
-- **Pairs the lexicon doesn't know** (a class pair saved from the workbook, an ungeprüft
-  suggestion): at most two per board, and only when no other verb on the board is a common
-  light verb (*machen, geben, nehmen, stellen, bringen, haben*), so a second reading is
-  unlikely. If a line on such a pair is marked wrong, a small „Passt auch“ action stores
-  (noun, verb) in a per-device allow list, and it's never marked wrong again.
-- Distractor rows: on Schwer, one extra verb that is a `trap` for a noun on the board
-  (6 nouns, 7 verbs). The trap is what makes it more than elimination.
+- **`VerbindeBoard`**: from a list of pairs, the nouns in order (numbered 1, 2, 3 …), the verbs
+  shuffled and lettered (A, B, C …), seeded so a board is the same every time it is rebuilt.
+  Nouns show their chunk (*eine Entscheidung*, *zur Verfügung*). A verb that appears twice
+  (*eine Frage stellen*, *einen Antrag stellen*) gets two tiles, and the tiles are
+  interchangeable.
+- **`VerbindeGrader`**: a line is right when (noun, verb) is the card's own pair, or
+  `NomenVerbLexicon.isValid`, or in the per-device „Passt auch“ allow list. The text of the
+  verb counts, not which tile. So a board can never mark a correct line wrong because a second
+  pair was possible, and the drill's board builder below only has to keep boards *fair*, not
+  *unique*.
+- **`VerbindeHitTest.resolve(start:end:anchors:radius:)`**: a stroke's first and last points
+  → a (noun, verb) pair when one lands within ~36 pt of a noun's dot and the other of a verb's,
+  either direction; nil otherwise. Pure, so both hosts and Android use it.
+- A trap row for Schwer: one extra verb that is a `trap` for a noun on the board (6 nouns,
+  7 verbs). The trap is what makes it more than elimination.
 
-**Drawing** (`Features/NomenVerb/Verbinde/`):
-- A small touch-capture view over the board, not the full `PencilSurface`: no dock, pens or
-  paging are needed, and it has to run on the Mac and later Android. On iOS a
-  `UIViewRepresentable` reads touches with their type: with Pencil seen, honour
-  `UIPencilInteraction.prefersPencilOnlyDrawing` and ignore finger touches while the Pencil
-  is down (the wrist guard's rule; reuse its code if it can be lifted out of
-  `Features/Shared/Pencil`). Elsewhere a `DragGesture`.
-- While drawing, the stroke is ink (pressure-width on Pencil). On lift,
-  `VerbindeHitTest.resolve(stroke:anchors:)` (pure, tested) takes the first and last points;
-  if one lands within ~36 pt of a noun's dot and the other of a verb's, the ink settles into
-  a clean curve between the two dots with a light haptic. Either direction counts. Otherwise
-  the ink fades: "Start at a dot."
-- A new line from a noun replaces its old line. A scribble across a line, or tapping it,
-  removes it.
-- **Tap path, always:** tap a noun, then a verb, and the same line appears. iPhone with a
-  thumb, the Mac, VoiceOver and Switch Control need it, and both paths call one `connect`
-  (Die Tabelle's rule).
-- Hover (iPad Pro Pencil hover) highlights the dot under the tip. Nice, not required.
-- **Prüfen:** right lines turn green; a wrong line turns red and dashed with the right line
-  drawn faintly beside it. The summary lists the misses as pairs with their English.
-  „Nochmal“ replays only the missed nouns as practice (not recorded).
+Tests: `VerbindeBoardTests` (seeded stability, duplicate verbs, the trap row never valid for a
+noun on the board), `VerbindeGraderTests` (own pair, an alternative, the allow list, an
+unknown wrong pair), `VerbindeHitTestTests` (near and far, reversed, both ends in one column,
+a stroke that starts in the middle).
 
-**Recording.** `coachPolicy: .never`: the set is closed and the last line is free, so it
-counts for the streak and XP, not the coach (same call as Die Tabelle). Per-pair misses go to
-the round's items, so the Schreibblatt's word picker and a later „schwierige Paare“ list can
-read them the way they read `matchingMisses`.
+#### 3b — Verbinde on the Schreibblatt (iPad, and the printed sheet)
 
-**Optional, only if the board rule holds:** a B2 three-column board for Funktionsverbgefüge,
-Präposition | Nomen | Verb (*zur | Verfügung | stellen*), two lines per item. The uniqueness
-check grows to paths. Skip it if it makes boards repeat.
+A block at the end of a sheet: after writing the pairs out five times, connect them from
+memory. It suits the sheet: it's pen on paper, it prints as a classic worksheet exercise, and
+reading a line's two ends is geometry, not handwriting, so it can be checked without breaking
+the sheet's rule that a misread must never mark a right answer wrong.
 
-Tests: `VerbindeBoardTests` (always one matching over 500 seeds per level, alternatives never
-both shown, unknown pairs capped, the trap row), `VerbindeHitTestTests` (endpoints near and
-far, reversed strokes, a stroke ending on its own column, replacing a line),
-`KasusDrillMetaTests` / `GrammarTaskArtTests` rows, `KasusDrillShellTests.modulesCompose`.
+- **Setup knob**, off by default: „Verbinde am Ende · Match the pairs at the end“
+  (`schreibblatt.verbinde`). Shown on `SchreibblattSetupView` only when at least 4 of the
+  selected words parse as pairs (`NomenVerbParser`). The block holds those pairs only; other
+  words on the sheet are written as usual. Up to 8 pairs (a sheet's words are 3–11 a part).
+- **Frozen with the sheet** (invariant 9): the block's pairs and its seed are stored on
+  `SchreibblattSheet` when it is made (a local-only model, so no codec), and the layout rebuilds
+  it byte for byte. A part of a set gets a block of its own pairs.
+- **Layout and rendering**: the block is one unit after the last writing table, never split
+  across a page break (invariant 5): on its own page when it doesn't fit under the tables, at
+  the end of an endless sheet, the last page of an Einzeln sheet. It is drawn by
+  `SchreibblattRenderer` like everything else on the sheet (invariant 1): the numbered nouns,
+  the lettered verbs, a dot beside each, a heading „Verbinde · Match“. Weiter/Zurück treat it as
+  one more stop after the last table.
+- **The printed PDF** gets the same block, and a small „Lösung“ line at the foot of the
+  sheet's last page (1–C · 2–A · …), the way a printed worksheet carries its key.
+- **Reading the lines**: the ink stays the learner's ink; nothing replaces or straightens it.
+  For each pen stroke whose middle is in the block (`PencilBoard.lastStroke` already reports
+  them in sheet space), `VerbindeHitTest` resolves its two ends. A resolved line fills its two
+  dots (a layer, like the Spickzettel's mark); a stroke that resolves to nothing is just ink and
+  is never called wrong. A second line from the same noun replaces the first in the reading;
+  erasing (eraser, circle to erase) takes a line back out.
+- **Prüfen**: once every noun has a line, the nudge pill offers „Alle verbunden · Prüfen“
+  (the same pill as a finished table). Prüfen draws ✓ or ✗ beside each noun on a layer, and for
+  a ✗ the right letter beside it; never on the ink. „Passt auch“ on a ✗ adds the pair to the
+  allow list. Prüfen is optional: Fertig works without it.
+- **Recording**: the first Prüfen on a sheet records a `verbinde` round (3c's kind, source
+  „Schreibblatt“), so the misses feed the next step. Fertig still logs the sheet's words as
+  today.
+- **Braucht Übung**: a pair missed in Verbinde (either host) ranks up in Wörter wählen, a new
+  `SchreibblattPractice` reason „missed in Verbinde N×“ beside `matchingMisses`. Check that
+  `joinKey` works for a phrase: it goes through `ArticleGameService.bareNoun`, which was built
+  for single nouns; key phrases by `CardKind.matchKey` if not.
+- **The checkpoint** (Fertig → `SchreibblattCheckpointSheet`): when the sheet has at least 4
+  pairs, an offer „Verbinde · N Paare“ beside Karten üben opens 3c's drill on the sheet's
+  pairs. That is the connection for a sheet made without the block.
+- **Not on a Mac or iPhone**: the canvas is iPad-only; the printed block works anywhere.
+
+Tests: `SchreibblattLayoutTests` (the block's rect, its own page when the tables fill the last
+one, Einzeln and endless; the A4 five-of-five without the block stays two pages),
+`SchreibblattPDFTests` (block and Lösung line in the PDF text, reading order), a reading test
+that feeds synthetic strokes through the block (right, wrong, unresolved, replaced, erased).
+
+Debug: `-schreibblatt.debugSeed 1 -schreibblatt.debugVerbinde right|mixed` (a seeded sheet
+with pairs and synthetic lines in the block, since the simulator can't draw a curve),
+`-schreibblatt.debugVerbindeChecked 1` (after Prüfen). Add both to SCHREIBBLATT.md's table and
+a „Verbinde am Ende“ section to that doc when it ships.
+
+**Kyle on the iPad:** whether the dots are easy to hit with real strokes, how the block feels at
+the end of a sheet, and whether the PDF block works on paper.
+
+#### 3c — Verbinde as a drill
+
+A `KasusDrillModule` on the grammar shell, modelled on Die Tabelle (`ArticleTableModule`): a
+whole board per step, feedback held until Prüfen, the right answer left in place after a miss.
+Kind `verbinde` (new `KasusRoundStep` raw value), topic key `nomenverb`. Reached from the Nomen
++ Verb topic (Phase 4), linked from the Spiele room like Card Matching, from a deck
+(„Verbinde“ on decks with ≥ 5 pairs), and from the Schreibblatt's checkpoint, through a
+`DrillVariant.verbinde(VerbindeConfig)` whose source is `.lexicon(level)`, `.deck(id)` or
+`.cards([id])`.
+
+- **Board**: 5 pairs on a phone, 6 on an iPad. English under the noun only on Leicht.
+  Here the builder picks the words, so it keeps boards fair: no two lexicon alternatives of
+  one noun on a board, and at most two pairs the lexicon doesn't know (a class pair, an
+  ungeprüft suggestion), never next to a common light verb (*machen, geben, nehmen, stellen,
+  bringen, haben*).
+- **Drawing**: a small touch-capture view over the board, not the full `PencilSurface` (no
+  dock, pens or paging needed, and it has to run on the Mac and later Android). On iOS a
+  `UIViewRepresentable` reads touches with their type: with a Pencil seen, honour
+  `UIPencilInteraction.prefersPencilOnlyDrawing` and ignore fingers while the Pencil is down
+  (`PalmGuard.blocks`; reuse it). Elsewhere a `DragGesture`. While drawing the stroke is ink;
+  on lift a resolved stroke settles into a clean curve between the two dots with a light
+  haptic, an unresolved one fades („Start at a dot“). A new line from a noun replaces its old
+  one; tapping a line removes it. Hover (Pencil hover) highlights the dot under the tip.
+- **Tap path, always:** tap a noun, then a verb, and the same line appears. iPhone, the Mac,
+  VoiceOver and Switch Control need it, and both paths call one `connect` (Die Tabelle's rule).
+- **Prüfen**: right lines turn green; a wrong one red and dashed, with the right line drawn
+  faintly beside it. The summary lists the misses with their English. „Nochmal“ replays only
+  the missed nouns as practice (not recorded).
+- **Recording**: `coachPolicy: .never` (a closed set; the last line is free), so it counts for
+  the streak and XP, not the coach, the same call as Die Tabelle. Per-pair misses are on the
+  round's items for Braucht Übung.
+- **Optional, only if it stays fair:** a B2 three-column board for Funktionsverbgefüge,
+  Präposition | Nomen | Verb (*zur | Verfügung | stellen*), two lines per item.
+
+Tests: `KasusDrillMetaTests` / `GrammarTaskArtTests` rows, `KasusDrillShellTests.modulesCompose`,
+the builder's fairness over 500 seeds per level.
 
 Debug: `-kasus.debugOpen verbinde:nomenverb`, `-nomenVerb.debugLines right|mixed` (lines
-pre-drawn, since the simulator has no Pencil), `-nomenVerb.debugChecked 1` (the board after
-Prüfen).
+pre-drawn), `-nomenVerb.debugChecked 1` (the board after Prüfen).
 
-**Kyle on the iPad:** how drawing feels (the 36 pt snap radius, palm resting on the glass,
-fast strokes), whether the ink-to-line settle reads well, and finger vs Pencil.
+**Kyle on the iPad:** the 36 pt snap radius, a palm on the glass, fast strokes, whether the
+ink-to-line settle reads well, finger vs Pencil.
 
-**Done when** a round plays end to end with the tap path on the simulator and the Mac, the
-board rule's test holds, and Kyle has drawn a few rounds on his iPad.
+**Done when** 3b's block reads lines on a seeded sheet and prints in the PDF, 3c plays end to
+end with the tap path on the simulator and the Mac, and Kyle has drawn both on his iPad.
 
 ### Phase 4 — The Grammatik topic, Im Satz and Umformen
 
@@ -430,6 +491,11 @@ plan's calls, which he can overrule:
 2. One synced „Nomen + Verb“ deck, plus „also add to this deck“.
 3. Verbinde has a tap path everywhere and Pencil drawing on iPad and iPhone.
 4. Verbinde never moves the coach; Im Satz and Umformen do.
+5. Kyle (2026-12-01): the trap-verb choices go behind a setting, off by default; the fix that
+   stops a correct verb being offered as wrong is always on.
+6. Kyle (2026-12-01): the Schreibblatt is his most-used exercise, so Verbinde joins it as an
+   optional block at the end of a sheet (off by default) and a checkpoint offer, and that
+   ships before the standalone drill.
 
 ## Debug launch arguments
 
@@ -437,8 +503,9 @@ plan's calls, which he can overrule:
 |---|---|
 | `-nomenVerb.debugOpen suggest:<word>` | Passende Verben on a word (Phase 1) |
 | `-nomenVerb.debugSuggestEval 1` | the model probe over 40 lexicon nouns (Phase 1) |
-| `-kasus.debugOpen verbinde:nomenverb` | a Verbinde board (Phase 3) |
-| `-nomenVerb.debugLines right\|mixed` · `-nomenVerb.debugChecked 1` | lines pre-drawn; the board after Prüfen (Phase 3) |
+| `-schreibblatt.debugSeed 1 -schreibblatt.debugVerbinde right\|mixed` · `-schreibblatt.debugVerbindeChecked 1` | a seeded sheet with lines in its Verbinde block; after Prüfen (Phase 3b) |
+| `-kasus.debugOpen verbinde:nomenverb` | a Verbinde board (Phase 3c) |
+| `-nomenVerb.debugLines right\|mixed` · `-nomenVerb.debugChecked 1` | lines pre-drawn; the board after Prüfen (Phase 3c) |
 | `-kasus.debugOpen lesson:nomenverb` · `nvsatz:nomenverb` · `nvumformen:nomenverb` | the lesson and the drills (Phase 4) |
 
 Fill in what each phase actually ships; remove rows that didn't.
@@ -450,7 +517,9 @@ Fill in what each phase actually ships; remove rows that didn't.
 | 0 Lexicon | not started | |
 | 1 Model, parser, deck, Passende Verben | not started | |
 | 2 Welches Verb? | not started | |
-| 3 Verbinde | not started | needs Kyle's iPad for feel |
+| 3a Verbinde logic | not started | |
+| 3b Verbinde on the Schreibblatt | not started | needs Kyle's iPad for feel |
+| 3c Verbinde drill | not started | needs Kyle's iPad for feel |
 | 4 Topic, Im Satz, Umformen | not started | |
 | 5 Using the pairs | not started | |
 | 6 Ship notes | not started | |

@@ -51,6 +51,11 @@ German for identity words and headings, plain English for explanation.
 - `docs/PREPOSITION_3D.md` — the 3D preposition scenes and die Figur.
 - `docs/VERB_PREPOSITIONS.md` — Verben mit Präpositionen: 42 verb pairs in the preposition hub's
   second track (cards, drills, Die Falle), their data, the baked 3D scenes, and what is still open.
+- `docs/NOMEN_VERB.md` — Nomen + Verb (noun–verb pairs, B1–B2): the plan in phases. The bundled
+  pair list (attested, human-read; no model decides what is correct), Passende Verben (save
+  pairs from any word; the on-device model only suggests, labelled ungeprüft), trap-verb choices
+  on the gap face (a setting), Verbinde (draw the lines: a block on the Schreibblatt and a
+  drill), Im Satz, Umformen, the Grammatik topic.
 - `docs/theme-upgrade.md` — the AppTheme system and its invariants.
 - `docs/MEMORY.md` — the memory budget, the one-heavy-resident invariant, Settings ▸ Speicher
   (crash/memory log), and how to measure on a device.
