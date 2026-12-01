@@ -97,7 +97,7 @@ struct JobPostingRow: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
             Spacer()
         }

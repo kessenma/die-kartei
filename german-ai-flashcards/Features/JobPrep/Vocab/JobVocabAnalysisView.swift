@@ -429,7 +429,7 @@ private struct JobVocabTermRow: View {
                             if let note = term.note {
                                 Text(note)
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         } else if !term.otherForms.isEmpty {
                             Text("also " + term.otherForms.prefix(4).joined(separator: ", "))

@@ -514,7 +514,7 @@ struct JobPostingDetailView: View {
                             Text(formula.german).font(.subheadline.weight(.medium))
                             Text(formula.english).font(.subheadline).foregroundStyle(.secondary)
                             if let note = formula.note {
-                                Text(note).font(.caption).foregroundStyle(.tertiary)
+                                Text(note).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                         Spacer(minLength: 6)

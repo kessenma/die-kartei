@@ -316,7 +316,7 @@ private struct JobVocabRowEditor: View {
                     if let label = row.origin.label, !row.english.isEmpty {
                         Text(label)
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 if let compoundParts {
@@ -327,7 +327,7 @@ private struct JobVocabRowEditor: View {
                 if row.german != row.fromText {
                     Text("In the ad: \(row.fromText)")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 if let example = row.example, example.caseInsensitiveCompare(row.fromText) != .orderedSame {
                     Text(example)
