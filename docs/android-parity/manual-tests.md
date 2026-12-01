@@ -279,9 +279,21 @@ installs the current build.
   the sheet has gone; the Lektion row shows done.
 - [ ] **TalkBack on a drill.** *Expect:* the answer buttons read their word and „Your pick,
   right“ / „The answer“; the dots read „n right of m answered“; no symbol names.
-- [ ] **iOS: does a Schnellrunde get recorded?** On the iPhone play a Schnellrunde to the end,
-  then look at the unit's Deine Runden. *Expect (if the code reading in 5.2's notes is right):*
-  no new row, and the last answer never shows its verdict. Tell Kyle's next thread either way.
+- [ ] **iOS: a Schnellrunde is recorded now** (since 5f37dfa). On the iPhone play a Schnellrunde
+  to the end, then look at the unit's Deine Runden. *Expect:* the new row is there (before the
+  fix it never was), and Home's grammar time moved.
+
+## Kasus stories, Verlauf, Fortschritt (task 5.2)
+
+- [ ] **A story on the phone.** Grammar ▸ ③ Dativ ▸ „Der verlorene Schlüssel“: read, answer the
+  question, Markieren (tap the Dativ words, Prüfen), Endungen to Ergebnis. *Expect:* the words
+  wrap inside the screen, the tray's buttons stay on screen, and the story row shows ✓ ✓ after.
+- [ ] **TalkBack in a story.** *Expect:* a gap reads „Gap, d blank, Schlüssel“; the step bar reads
+  Lesen / Markieren / Endungen; no symbol names.
+- [ ] **Fortschritt and Verlauf.** Grammar ▸ Fortschritt after a few rounds. *Expect:* today's cell
+  shaded, Zeit pro Übung rows, the per-case bars; Verlauf ▸ a round opens its answers.
+- [ ] **Mix-up card.** After several rounds that keep confusing dem and den. *Expect:* „Dein
+  Verwechslungs-Paar“ under Weiter, its Üben starts a two-button drill on those forms.
 
 
 ## Wortschatz hub (task 5.3)

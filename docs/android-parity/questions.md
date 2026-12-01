@@ -75,6 +75,8 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     iOS. (Android had the same problem and is fixed.) Should I check it on the simulator and fix
     it on main?
     *My pick:* yes.
+    *Done:* checked and fixed on android-port in 5f37dfa (on the simulator no round was saved
+    before, one after); it reaches main with the next merge. Follow-up: question 24.
     **Answer:**
 
 13. **Rate row** (3.2). Left out on Android (no store listing); a Version row is there instead.
@@ -144,4 +146,11 @@ From tasks 3.1–6.2. Each has my pick; write your answer after **Answer:** (a w
     still writes a corrected version. Count that as "prüfen" (a change to look at)? The rule is
     shared, so iOS would change too.
     *My pick:* yes.
+    **Answer:**
+
+24. **Show the last answer's verdict before the summary?** (5.2). The drill shell has an unused
+    „Ergebnis · Results“ button meant for that. Since the 5f37dfa fix both apps go straight to the
+    summary after the last answer, as iOS always did (the summary lists the misses with their
+    explanations). Showing the last verdict first costs one tap per round.
+    *My pick:* leave it as it is.
     **Answer:**

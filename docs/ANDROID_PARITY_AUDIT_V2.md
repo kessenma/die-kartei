@@ -490,6 +490,13 @@ unit screens are still Android's own, laid out as iOS's: those iOS files read Sw
 launch through iOS's router. Found on the way: the shell's summary comes up before its
 `record()` can run, on iOS too by the code (see the task's notes).
 
+The rest of the Kasus path (task 5.2): stories play on iOS's player, Verlauf, the round detail and
+Fortschritt are iOS's views over Android's rounds, and Kasus rounds move the coach. The pattern
+that made the SwiftData-bound history shareable: what a round *means* went onto `KasusRoundFacts`
+(title, detail, coach moves), the rows and sections into shared files typed on that protocol, and
+each app keeps a thin screen that queries its own store. The iOS drill shell bug was real (rounds
+on the shell were never saved on iOS) and is fixed on both apps.
+
 The Wortschatz hub (task 5.3): `WortschatzService` is in the core, reading cards through a
 `WortschatzCard` protocol, so its counts, buckets and badges are one code on both apps. Rather
 than link the SwiftData-bound hub, its sections moved into a shared file

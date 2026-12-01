@@ -75,7 +75,7 @@ their own sub-steps; take one sub-step per session.
 | 4.1 | Placement check in the core | S | 0.1 | 20792b6 |
 | 4.2 | Onboarding and the placement UI | M | 4.1, 3.2 | dbb63c6 |
 | 5.1 | Kasus value-type split | M | 0.1 | bf144f4 |
-| 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | part: 166c99a |
+| 5.2 | Kasus path: units, drills, stories, progress | L | 5.1 | 166c99a, 5f37dfa, 3d95d90, 0ccf313, e8497d2 |
 | 5.3 | Wortschatz hub | M | – | b9081a4 |
 | 5.4 | Präpositionen depth | M | 5.1 | ccec683 |
 | 5.5 | Endings reference and Die Tabelle | S–M | 5.1 | 4421966 |
@@ -660,6 +660,52 @@ The data files already ship on Android.
     dazu“, the coach's skill moves from Kasus rounds (no Android drill applies them yet), the
     other drills played through (Rollen, Wer, Probe, Brücke, Fehler, Dativ-Verben, Blitz),
     Weitere Bereiche, and sharing iOS's hub and unit screens themselves.
+
+- **Notes (done: 5f37dfa, 3d95d90, 0ccf313, e8497d2):**
+  - **Stories (3d95d90).** A unit has Geschichten · Stories, and a story plays on iOS's own
+    player (`KasusStoryView`, `KasusMarkView`, `KasusEndingsView`, `KasusText`, linked): Lesen with
+    its question, Markieren, Endungen (Sofort / Am Ende, the hint levels, Lösung zeigen), Ergebnis.
+    „Weiter“ runs on the whole story bank again, so it suggests stories as on iOS. The hero row,
+    the unit dots and the stories section moved out of iOS's hub and unit screens into a shared
+    `KasusHubRows.swift`; Android's copies are gone.
+  - **Confusion card (3d95d90).** „Dein Verwechslungs-Paar“ sits under Weiter, as on iOS. It only
+    shows once one mix-up stands out (6 misses and twice the runner-up); the emulator's test
+    rounds gave das ↔ den 8 against keinem ↔ keinen 5, so the card itself was seen only on the
+    debug page (5.1).
+  - **Coach (3d95d90).** Every Kasus round now applies `KasusService.skillMoves` to the coach, as
+    iOS's `recordRound`: after an Endungen round the Akkusativ skill moved, and the hero then
+    said „Coach: Akkusativ braucht Übung“ and offered the Akkusativ story. Lösung zeigen after a
+    round flags the saved round (`KasusRoundRecord.applyAnswersShown`, core test).
+  - **Verlauf, round detail, Fortschritt (0ccf313).** The Grammar tab has iOS's Üben / Fortschritt
+    picker; Fortschritt is iOS's pane (Grammatik-Tage, Zeit pro Übung, Pro Fall, the Verlauf
+    row); Verlauf lists Kasus, der/die/das and preposition rounds with the pills and the all-time
+    bars; a Kasus round opens iOS's `KasusRoundDetailView`. Shared: the rows, entries and formats
+    moved into `KasusHistoryRows.swift`, the pane's sections into `GrammarProgressSections.swift`;
+    iOS keeps only the screens that query SwiftData. Android's Verlauf screen is its own
+    (`KasusHistoryViews.swift`): SkipUI draws a ForEach of Sections as plain rows, so its days are
+    header rows in one section.
+  - **Mehr dazu (e8497d2).** The preposition cards on the unit's group (with the stills), or der ·
+    die · das, as iOS's `KasusMoreSection` (moved into `KasusHubRows.swift`).
+  - **The drills, played to the end on the emulator:** Schnellrunde, Bau das Wort, Rollen (21
+    steps), Wer macht was?, Die Probe, Pronomen-Brücke, Dativ-Verben, Finde den Fehler,
+    Blitzrunde, two stories (Markieren with Lösung zeigen, Endungen to Ergebnis). Each one left a
+    round in the store (checked in the SQLite file), study time and the dots; restart kept them.
+    The Pixel was only looked at (hub, a unit's stories, a story's Lesen, Fortschritt, Verlauf).
+  - **iOS bug, fixed (5f37dfa, own commit).** Confirmed on the simulator: a Schnellrunde · Dativ
+    played to the summary left no `KasusRound` and no grammar time. The shell showed its summary
+    on the last answer and only Weiter (which the summary replaces) recorded. Now the round is
+    recorded on the tap that grades the last step (`KasusDrillRound.isReadyToRecord`, test in
+    `KasusDrillShellTests`); after the fix the same round saved (1 round, 10 exercises, 47 s).
+    Android's workaround is gone, so both apps go straight to the summary, as iOS always did.
+  - Small Android differences: an icon inside a `Text` doesn't draw in SkipUI, so the story rows'
+    ✓/○ and Verlauf's eye sit beside the text there; the step bar's pill has no tint behind it
+    (a `.tint` background draws nothing); TalkBack reads Grammatik-Tage's cells one by one
+    (`accessibilityElement(children: .ignore)` is a no-op in SkipUI).
+  - Left on purpose: the tutor-written Kasus stories („Deine KI-Geschichten“, `KasusLab`): on iOS
+    they're a developer toggle, off in release builds. Weitere Bereiche as iOS's rooms
+    (Android's Grammar tab has the same rows under its own headings) and sharing iOS's hub and
+    unit screens themselves (they read SwiftData and launch through iOS's router).
+  Screens: `shared-views/emu52-*.png`, `px52-*.png`.
 
 ### 5.3 Wortschatz hub
 - Get `WortschatzService` off the iOS card model.
