@@ -19,7 +19,7 @@ struct DeckIconLegend: View {
             Label("Conjugations", decorativeSystemImage: "tablecells")
         }
         .font(.caption2)
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(.secondary)
         .padding(.vertical, 2)
     }
 }
@@ -111,7 +111,7 @@ struct LibraryDeckRow: View {
                 }
             }
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }
