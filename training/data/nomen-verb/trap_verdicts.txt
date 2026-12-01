@@ -1,0 +1,44 @@
+# Trap verdicts: a trap the build found next to its noun in Tatoeba or Wiktionary, read by hand.
+# id | trap | verdict. "noise" = the hits are another structure (the noun as subject, "es gibt",
+# "machen" + adjective, a fixed phrase that needs more words). "note" = kept, and the review shows
+# the line to the reader. A flagged trap with no verdict here stays a warning in review.md.
+entscheidung-treffen|machen|noise: „rückgängig machen“, „leichter machen“
+entscheidung-treffen|nehmen|noise: „zu schwer nehmen“
+frage-stellen|fragen|note: „Fragen fragen“ shows in two Tatoeba sentences translated from English; standard German says „eine Frage stellen“
+frage-stellen|machen|noise: „zum Gegenstand machen“, „Freude machen“
+bescheid-sagen|machen|noise: „Schwierigkeiten macht, sagt Bescheid“
+abschied-nehmen|sagen|noise: a line of verse
+abschied-nehmen|machen|noise: „schwer machen“
+erste-hilfe-leisten|tun|noise: „was sie tut“
+foto-machen|nehmen|note: „das Foto nehmen“ is right for picking a photo up, never for taking one
+notizen-machen|nehmen|note: „Notiz nehmen von“ means to take notice of; „Notizen nehmen“ for taking notes is the English trap
+kurs-besuchen|nehmen|noise: a ship „nimmt Kurs“ (a heading)
+kontakt-aufnehmen|bekommen|noise: „Kontakte zu bekommen“ (to make friends at a party)
+verantwortung-ubernehmen|nehmen|note: „die Verantwortung auf sich nehmen“ is right with „auf sich“; bare „Verantwortung nehmen“ is the English trap
+gedanken-machen|haben|note: „Gedanken haben“ is right without „sich“ (to have thoughts); with „sich“ only machen
+gedanken-machen|denken|note: „Gedanken denken“ is right without „sich“; with „sich“ only machen
+sorgen-machen|tun|noise: „Sorge tragen … tut“
+sorgen-machen|geben|noise: „es gibt keine Sorgen“
+muhe-geben|nehmen|note: „die Mühe auf sich nehmen“ is right with „auf sich“; „sich Mühe nehmen“ is wrong
+angst-haben|sein|noise: Angst as the subject („Angst ist ein schlechter Ratgeber“)
+gesprach-fuhren|machen|noise: „machte ein Gespräch unmöglich“
+gesprach-fuhren|halten|noise: „das Gespräch am Laufen halten“
+rede-halten|machen|noise: „macht seine Rede lebendiger“
+wort-halten|behalten|note: „das letzte Wort behalten“ is right (another meaning); „sein Wort behalten“ is wrong
+vertrag-abschliessen|machen|noise: a proverb, „Gewalt macht schnellen Vertrag“
+tisch-decken|stellen|noise: dropped as a trap (moving a table is „den Tisch stellen“)
+um-hilfe-bitten|fragen|note: „um Hilfe fragen“ shows in 4 Tatoeba sentences and in speech; written standard is „um Hilfe bitten“. Kyle: keep or drop?
+freundschaft-schliessen|machen|noise: a proverb, „Richtige Rechnung macht gute Freundschaft“
+in-frage-kommen|sein|noise: „in Fragen“ (in matters of)
+in-erfahrung-bringen|machen|noise: Wiktionary lists „Erfahrungen machen“, never with „in“
+in-kraft-treten|kommen|noise: „kommt in ihre Kraft“, one translated sentence
+aufs-spiel-setzen|stellen|note: one Tatoeba sentence says „aufs Spiel stellen“; the dictionaries only know „setzen“
+stellung-nehmen|geben|noise: „es gibt hohe Stellungen“
+kritik-uben|machen|noise: „was immer Sie machen, Kritik“
+kritik-uben|geben|noise: „es gibt Kritik“
+widerstand-leisten|geben|noise: „es gibt Widerstand“
+beitrag-leisten|machen|note: „Beiträge machen“ is right for forum posts (another meaning)
+beitrag-leisten|geben|noise: „es gibt … Beiträge“, „einen Daumen nach oben gegeben“
+entschluss-fassen|machen|noise: the noun is the subject
+wort-ergreifen|nehmen|noise: „das Wort aus dem Mund nehmen“ (a fixed phrase)
+risiko-eingehen|nehmen|note: „ein Risiko auf sich / in Kauf nehmen“ is right with those words; bare „ein Risiko nehmen“ is the English trap

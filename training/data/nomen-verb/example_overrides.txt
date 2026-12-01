@@ -1,0 +1,13 @@
+# Example sentences picked by hand over the ranking's choice (nomen_verb_build.py).
+# id | tatoeba:<sentence id> — the sentence must be one the build found showing the pair.
+kompliment-machen | tatoeba:2280737
+verantwortung-ubernehmen | tatoeba:1561853
+wahl-treffen | tatoeba:4438268
+wort-ergreifen | tatoeba:12961693
+forderungen-stellen | tatoeba:7796160
+zur-folge-haben | tatoeba:1365784
+initiative-ergreifen | tatoeba:10280983
+gelegenheit-nutzen | tatoeba:555848
+fuhrerschein-machen | tatoeba:427292
+notizen-machen | tatoeba:1632703
+reise-machen | tatoeba:688354

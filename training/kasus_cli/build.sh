@@ -32,11 +32,12 @@ xcrun --sdk macosx swiftc -O -swift-version 5 -target arm64-apple-macos26.2 \
   -enable-upcoming-feature DisableOutwardActorInference \
   -D DEBUG \
   -module-name KasusCLI \
-  "${SOURCES[@]}" "$HERE/Stubs.swift" "$HERE/concepts.swift" "$HERE/gaps.swift" "$HERE/endings.swift" "$HERE/main.swift" \
+  "${SOURCES[@]}" "$HERE/Stubs.swift" "$HERE/concepts.swift" "$HERE/gaps.swift" "$HERE/endings.swift" "$HERE/nomenverb.swift" "$HERE/main.swift" \
   -o "$OUT/kasus-cli"
 
 for resource in wiktionary_de.db a1_vocabulary.json a2_vocabulary.json b1_vocabulary.json \
-                kasus_stories.json kasus_concepts.json gap_choice_items.json kasus_triggers.json prepositions.json verb_prepositions.json; do
+                kasus_stories.json kasus_concepts.json gap_choice_items.json kasus_triggers.json prepositions.json verb_prepositions.json \
+                nomen_verb.json; do
   ln -sf "$APP/Resources/$resource" "$OUT/$resource"
 done
 echo "built $OUT/kasus-cli"

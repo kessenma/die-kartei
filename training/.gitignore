@@ -29,3 +29,4 @@ runpod/e2b_artifacts/
 
 # kasus-cli build output (training/kasus_cli/build.sh); resources are symlinks into the app
 kasus_cli/build/
+data/nomen-verb/cache/

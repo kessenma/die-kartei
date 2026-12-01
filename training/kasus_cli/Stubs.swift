@@ -37,3 +37,18 @@ enum VerbPrepositionService {
 
     static func all() -> [VerbPreposition] { file.verbs }
 }
+
+// KasusRoundStep's Die Tabelle row names the board's size; the board itself (ArticleTableGame.swift)
+// pulls in the endings engine and the Kasus service, none of which a check runs.
+enum ArticleTableRound { static let cellCount = 16 }
+
+// PhraseRepair.swift (SwiftData) holds this one-liner the dictionary check calls; the same rule.
+extension CardKind {
+    @MainActor static func isPhrase(_ card: VocabCard) -> Bool {
+        isPhrase(germanWord: card.germanWord, article: card.article, wordType: card.wordType)
+    }
+}
+
+// ClassTutorContext.swift reads the class from SwiftData; the prompt section the chat prompt
+// names is its pure extension (ClassTutorContext+Prompt.swift).
+enum ClassTutorContext {}

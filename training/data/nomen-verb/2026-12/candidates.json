@@ -1,0 +1,3140 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "entscheidung-treffen",
+   "noun": "Entscheidung",
+   "genus": "die",
+   "chunk": "eine Entscheidung",
+   "verb": "treffen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to make a decision",
+   "traps": [
+    "machen",
+    "nehmen"
+   ],
+   "alternatives": [
+    "fällen"
+   ],
+   "plainVerb": "entscheiden",
+   "forms": {
+    "3sg": "trifft",
+    "prät": "traf",
+    "part": "getroffen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Vor morgen früh müssen wir eine Entscheidung treffen.",
+    "source": "tatoeba:957690"
+   },
+   "attested": 310
+  },
+  {
+   "id": "frage-stellen",
+   "noun": "Frage",
+   "genus": "die",
+   "chunk": "eine Frage",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to ask a question",
+   "traps": [
+    "fragen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "fragen",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe dem Arzt ein paar Fragen gestellt.",
+    "source": "tatoeba:368266"
+   },
+   "attested": 803
+  },
+  {
+   "id": "sport-treiben",
+   "noun": "Sport",
+   "genus": "der",
+   "chunk": "Sport",
+   "verb": "treiben",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to do sport",
+   "traps": [
+    "spielen",
+    "tun"
+   ],
+   "alternatives": [
+    "machen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "treibt",
+    "prät": "trieb",
+    "part": "getrieben",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe seit langem mal wieder Sport getrieben und bin jetzt völlig kaputt.",
+    "source": "tatoeba:3698240"
+   },
+   "attested": 41
+  },
+  {
+   "id": "bescheid-sagen",
+   "noun": "Bescheid",
+   "genus": "der",
+   "chunk": "Bescheid",
+   "verb": "sagen",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to let someone know",
+   "traps": [
+    "lassen",
+    "machen"
+   ],
+   "alternatives": [
+    "geben"
+   ],
+   "plainVerb": "informieren",
+   "forms": {
+    "3sg": "sagt",
+    "prät": "sagte",
+    "part": "gesagt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich werde dir Bescheid sagen, wenn sie ankommt.",
+    "source": "tatoeba:365652"
+   },
+   "attested": 164
+  },
+  {
+   "id": "rucksicht-nehmen",
+   "noun": "Rücksicht",
+   "genus": "die",
+   "chunk": "Rücksicht",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "auf",
+    "case": "akk"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to show consideration for",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "berücksichtigen",
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er hätte auf sein Alter Rücksicht nehmen müssen.",
+    "source": "tatoeba:1514984"
+   },
+   "attested": 15
+  },
+  {
+   "id": "abschied-nehmen",
+   "noun": "Abschied",
+   "genus": "der",
+   "chunk": "Abschied",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "von",
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to say goodbye to",
+   "traps": [
+    "sagen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich verabschieden",
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe von ihm nicht einmal Abschied genommen.",
+    "source": "tatoeba:8384192"
+   },
+   "attested": 30
+  },
+  {
+   "id": "erste-hilfe-leisten",
+   "noun": "Hilfe",
+   "genus": "die",
+   "chunk": "Erste Hilfe",
+   "verb": "leisten",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to give first aid",
+   "traps": [
+    "machen",
+    "tun"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "leistet",
+    "prät": "leistete",
+    "part": "geleistet",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er leistete ihr bei dem Unfall Erste Hilfe.",
+    "source": "tatoeba:1131437"
+   },
+   "attested": 10
+  },
+  {
+   "id": "prufung-ablegen",
+   "noun": "Prüfung",
+   "genus": "die",
+   "chunk": "eine Prüfung",
+   "verb": "ablegen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take an exam",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "machen",
+    "schreiben"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "legt ab",
+    "prät": "legte ab",
+    "part": "abgelegt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Tatsächlich legte er die Prüfung gar nicht ab.",
+    "source": "tatoeba:13371959"
+   },
+   "attested": 7
+  },
+  {
+   "id": "foto-machen",
+   "noun": "Foto",
+   "genus": "das",
+   "chunk": "ein Foto",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take a photo",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "schießen",
+    "aufnehmen"
+   ],
+   "plainVerb": "fotografieren",
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich ließ ihn ein Foto von mir machen.",
+    "source": "tatoeba:1311203"
+   },
+   "attested": 164
+  },
+  {
+   "id": "pause-machen",
+   "noun": "Pause",
+   "genus": "die",
+   "chunk": "eine Pause",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take a break",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "einlegen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Es ist nötig, dass du genug Pausen machst.",
+    "source": "tatoeba:717471"
+   },
+   "attested": 153
+  },
+  {
+   "id": "spaziergang-machen",
+   "noun": "Spaziergang",
+   "genus": "der",
+   "chunk": "einen Spaziergang",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take a walk",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "unternehmen"
+   ],
+   "plainVerb": "spazieren gehen",
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe einen Spaziergang in den Park gemacht.",
+    "source": "tatoeba:2579864"
+   },
+   "attested": 90
+  },
+  {
+   "id": "reise-machen",
+   "noun": "Reise",
+   "genus": "die",
+   "chunk": "eine Reise",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take a trip",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "unternehmen"
+   ],
+   "plainVerb": "reisen",
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Eines Tages werden wir eine Reise nach Indien machen.",
+    "source": "tatoeba:688354"
+   },
+   "attested": 24
+  },
+  {
+   "id": "ausflug-machen",
+   "noun": "Ausflug",
+   "genus": "der",
+   "chunk": "einen Ausflug",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to go on an outing",
+   "traps": [
+    "nehmen",
+    "gehen"
+   ],
+   "alternatives": [
+    "unternehmen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Morgen machen wir einen Ausflug zur Burg von Osaka.",
+    "source": "tatoeba:368796"
+   },
+   "attested": 23
+  },
+  {
+   "id": "diat-machen",
+   "noun": "Diät",
+   "genus": "die",
+   "chunk": "eine Diät",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to go on a diet",
+   "traps": [
+    "gehen",
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie hat viel abgenommen, seitdem sie Diät macht.",
+    "source": "tatoeba:731284"
+   },
+   "attested": 32
+  },
+  {
+   "id": "notizen-machen",
+   "noun": "Notiz",
+   "genus": "die",
+   "chunk": "Notizen",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take notes",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Du solltest dir Notizen machen.",
+    "source": "tatoeba:1632703"
+   },
+   "attested": 36
+  },
+  {
+   "id": "hausaufgaben-machen",
+   "noun": "Hausaufgabe",
+   "genus": "die",
+   "chunk": "die Hausaufgaben",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to do one's homework",
+   "traps": [
+    "tun"
+   ],
+   "alternatives": [
+    "erledigen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich bin zu faul, meine Hausaufgaben zu machen.",
+    "source": "tatoeba:952"
+   },
+   "attested": 265
+  },
+  {
+   "id": "kurs-besuchen",
+   "noun": "Kurs",
+   "genus": "der",
+   "chunk": "einen Kurs",
+   "verb": "besuchen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take a course",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "machen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "besucht",
+    "prät": "besuchte",
+    "part": "besucht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir besuchen einige Kurse gemeinsam.",
+    "source": "tatoeba:3165232"
+   },
+   "attested": 2
+  },
+  {
+   "id": "fuhrerschein-machen",
+   "noun": "Führerschein",
+   "genus": "der",
+   "chunk": "den Führerschein",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take driving lessons, get a licence",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich werde den Führerschein machen, wenn ich achtzehn bin.",
+    "source": "tatoeba:427292"
+   },
+   "attested": 16
+  },
+  {
+   "id": "praktikum-machen",
+   "noun": "Praktikum",
+   "genus": "das",
+   "chunk": "ein Praktikum",
+   "verb": "machen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to do an internship",
+   "traps": [
+    "tun",
+    "nehmen"
+   ],
+   "alternatives": [
+    "absolvieren"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich mache gerade ein Praktikum.",
+    "source": "tatoeba:8620928"
+   },
+   "attested": 2
+  },
+  {
+   "id": "kontakt-aufnehmen",
+   "noun": "Kontakt",
+   "genus": "der",
+   "chunk": "Kontakt",
+   "verb": "aufnehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "mit",
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to get in touch with",
+   "traps": [
+    "machen",
+    "bekommen"
+   ],
+   "alternatives": [
+    "herstellen"
+   ],
+   "plainVerb": "kontaktieren",
+   "forms": {
+    "3sg": "nimmt auf",
+    "prät": "nahm auf",
+    "part": "aufgenommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich konnte keinen Kontakt mit ihm aufnehmen.",
+    "source": "tatoeba:663200"
+   },
+   "attested": 22
+  },
+  {
+   "id": "kontakt-halten",
+   "noun": "Kontakt",
+   "genus": "der",
+   "chunk": "Kontakt",
+   "verb": "halten",
+   "reflexive": false,
+   "object": {
+    "prep": "mit",
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to keep in touch with",
+   "traps": [
+    "behalten"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "hält",
+    "prät": "hielt",
+    "part": "gehalten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich hoffe, dass wir Kontakt halten können.",
+    "source": "tatoeba:431476"
+   },
+   "attested": 6
+  },
+  {
+   "id": "verantwortung-ubernehmen",
+   "noun": "Verantwortung",
+   "genus": "die",
+   "chunk": "die Verantwortung",
+   "verb": "übernehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "für",
+    "case": "akk"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to take responsibility for",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "tragen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "übernimmt",
+    "prät": "übernahm",
+    "part": "übernommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie übernahm die Verantwortung für das Projekt.",
+    "source": "tatoeba:1561853"
+   },
+   "attested": 53
+  },
+  {
+   "id": "gedanken-machen",
+   "noun": "Gedanke",
+   "genus": "der",
+   "chunk": "sich Gedanken",
+   "verb": "machen",
+   "reflexive": true,
+   "object": {
+    "prep": "über",
+    "case": "akk"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to think about, worry about",
+   "traps": [
+    "haben",
+    "denken"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Machen Sie sich keine Gedanken. Ich sage nichts.",
+    "source": "tatoeba:2710181"
+   },
+   "attested": 98
+  },
+  {
+   "id": "sorgen-machen",
+   "noun": "Sorge",
+   "genus": "die",
+   "chunk": "sich Sorgen",
+   "verb": "machen",
+   "reflexive": true,
+   "object": {
+    "prep": "um",
+    "case": "akk"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to worry about",
+   "traps": [
+    "tun",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich sorgen",
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Helen macht sich große Sorgen um ihre Tochter.",
+    "source": "tatoeba:371708"
+   },
+   "attested": 747
+  },
+  {
+   "id": "muhe-geben",
+   "noun": "Mühe",
+   "genus": "die",
+   "chunk": "sich Mühe",
+   "verb": "geben",
+   "reflexive": true,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to make an effort",
+   "traps": [
+    "nehmen",
+    "tun"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich bemühen",
+   "forms": {
+    "3sg": "gibt",
+    "prät": "gab",
+    "part": "gegeben",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie gab sich alle Mühe, aber fiel durch.",
+    "source": "tatoeba:2417162"
+   },
+   "attested": 189
+  },
+  {
+   "id": "angst-haben",
+   "noun": "Angst",
+   "genus": "die",
+   "chunk": "Angst",
+   "verb": "haben",
+   "reflexive": false,
+   "object": {
+    "prep": "vor",
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to be afraid of",
+   "traps": [
+    "sein"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich fürchten",
+   "forms": {
+    "3sg": "hat",
+    "prät": "hatte",
+    "part": "gehabt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe nicht die geringste Angst vor Schlangen.",
+    "source": "tatoeba:364979"
+   },
+   "attested": 1559
+  },
+  {
+   "id": "gesprach-fuhren",
+   "noun": "Gespräch",
+   "genus": "das",
+   "chunk": "ein Gespräch",
+   "verb": "führen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to have a conversation",
+   "traps": [
+    "machen",
+    "halten"
+   ],
+   "alternatives": [],
+   "plainVerb": "sprechen",
+   "forms": {
+    "3sg": "führt",
+    "prät": "führte",
+    "part": "geführt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir haben dieses Gespräch doch schon einmal geführt!",
+    "source": "tatoeba:1898518"
+   },
+   "attested": 33
+  },
+  {
+   "id": "rede-halten",
+   "noun": "Rede",
+   "genus": "die",
+   "chunk": "eine Rede",
+   "verb": "halten",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to give a speech",
+   "traps": [
+    "geben",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "hält",
+    "prät": "hielt",
+    "part": "gehalten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er hat eine Rede vor vielen Menschen gehalten.",
+    "source": "tatoeba:412235"
+   },
+   "attested": 112
+  },
+  {
+   "id": "vortrag-halten",
+   "noun": "Vortrag",
+   "genus": "der",
+   "chunk": "einen Vortrag",
+   "verb": "halten",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to give a talk",
+   "traps": [
+    "geben",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "vortragen",
+   "forms": {
+    "3sg": "hält",
+    "prät": "hielt",
+    "part": "gehalten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Muss ich wirklich einen Vortrag halten?",
+    "source": "tatoeba:13848770"
+   },
+   "attested": 19
+  },
+  {
+   "id": "versprechen-halten",
+   "noun": "Versprechen",
+   "genus": "das",
+   "chunk": "ein Versprechen",
+   "verb": "halten",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to keep a promise",
+   "traps": [
+    "behalten"
+   ],
+   "alternatives": [
+    "einhalten"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "hält",
+    "prät": "hielt",
+    "part": "gehalten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wenn man Versprechen nicht hält, nehmen einen die Leute nicht mehr ernst.",
+    "source": "tatoeba:1251450"
+   },
+   "attested": 117
+  },
+  {
+   "id": "wort-halten",
+   "noun": "Wort",
+   "genus": "das",
+   "chunk": "sein Wort",
+   "verb": "halten",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to keep one's word",
+   "traps": [
+    "behalten"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "hält",
+    "prät": "hielt",
+    "part": "gehalten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Soviel ich weiß, halten sie ihr Wort immer.",
+    "source": "tatoeba:7418412"
+   },
+   "attested": 83
+  },
+  {
+   "id": "kompliment-machen",
+   "noun": "Kompliment",
+   "genus": "das",
+   "chunk": "ein Kompliment",
+   "verb": "machen",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to pay a compliment",
+   "traps": [
+    "geben",
+    "zahlen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie machte mir ein Kompliment.",
+    "source": "tatoeba:2280737"
+   },
+   "attested": 13
+  },
+  {
+   "id": "gefallen-tun",
+   "noun": "Gefallen",
+   "genus": "der",
+   "chunk": "einen Gefallen",
+   "verb": "tun",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to do a favour",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "helfen",
+   "forms": {
+    "3sg": "tust",
+    "prät": "tat",
+    "part": "getan",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Diesen Gefallen kann ich Ihnen nicht tun.",
+    "source": "tatoeba:2130078"
+   },
+   "attested": 61
+  },
+  {
+   "id": "antrag-stellen",
+   "noun": "Antrag",
+   "genus": "der",
+   "chunk": "einen Antrag",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": {
+    "prep": "auf",
+    "case": "akk"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to submit an application",
+   "traps": [
+    "geben",
+    "senden"
+   ],
+   "alternatives": [
+    "einreichen"
+   ],
+   "plainVerb": "beantragen",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie können jederzeit einen formlosen Antrag stellen.",
+    "source": "tatoeba:1496025"
+   },
+   "attested": 8
+  },
+  {
+   "id": "termin-vereinbaren",
+   "noun": "Termin",
+   "genus": "der",
+   "chunk": "einen Termin",
+   "verb": "vereinbaren",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to make an appointment",
+   "traps": [
+    "nehmen",
+    "stellen"
+   ],
+   "alternatives": [
+    "machen",
+    "ausmachen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "vereinbart",
+    "prät": "vereinbarte",
+    "part": "vereinbart",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Vereinbaren Sie einen weiteren Termin an der Rezeption.",
+    "source": "tatoeba:820547"
+   },
+   "attested": 15
+  },
+  {
+   "id": "konto-eroffnen",
+   "noun": "Konto",
+   "genus": "das",
+   "chunk": "ein Konto",
+   "verb": "eröffnen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to open an account",
+   "traps": [
+    "öffnen"
+   ],
+   "alternatives": [
+    "aufmachen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "eröffnet",
+    "prät": "eröffnete",
+    "part": "eröffnet",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir haben ein Konto auf den Namen unserer Tochter eröffnet.",
+    "source": "tatoeba:8574529"
+   },
+   "attested": 14
+  },
+  {
+   "id": "vertrag-abschliessen",
+   "noun": "Vertrag",
+   "genus": "der",
+   "chunk": "einen Vertrag",
+   "verb": "abschließen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to conclude a contract",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [
+    "schließen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "schließt ab",
+    "prät": "schloss ab",
+    "part": "abgeschlossen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Verkäufer und Käufer haben sich endlich geeinigt und den Vertrag abgeschlossen.",
+    "source": "tatoeba:5227912"
+   },
+   "attested": 4
+  },
+  {
+   "id": "bestellung-aufgeben",
+   "noun": "Bestellung",
+   "genus": "die",
+   "chunk": "eine Bestellung",
+   "verb": "aufgeben",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to place an order",
+   "traps": [
+    "setzen",
+    "stellen"
+   ],
+   "alternatives": [],
+   "plainVerb": "bestellen",
+   "forms": {
+    "3sg": "gibt auf",
+    "prät": "gab auf",
+    "part": "aufgegeben",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Hast du die Bestellung schon aufgegeben?",
+    "source": "tatoeba:10018852"
+   },
+   "attested": 5
+  },
+  {
+   "id": "geld-ausgeben",
+   "noun": "Geld",
+   "genus": "das",
+   "chunk": "Geld",
+   "verb": "ausgeben",
+   "reflexive": false,
+   "object": {
+    "prep": "für",
+    "case": "akk"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to spend money on",
+   "traps": [
+    "verbringen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "gibt aus",
+    "prät": "gab aus",
+    "part": "ausgegeben",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Meine Mutter gibt viel Geld für Kleider aus.",
+    "source": "tatoeba:1070830"
+   },
+   "attested": 203
+  },
+  {
+   "id": "zeit-verbringen",
+   "noun": "Zeit",
+   "genus": "die",
+   "chunk": "Zeit",
+   "verb": "verbringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to spend time",
+   "traps": [
+    "ausgeben"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "verbringt",
+    "prät": "verbrachte",
+    "part": "verbracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich möchte mehr Zeit damit verbringen, Dinge zu tun, die mich wirklich glücklich machen.",
+    "source": "tatoeba:1913592"
+   },
+   "attested": 278
+  },
+  {
+   "id": "tisch-decken",
+   "noun": "Tisch",
+   "genus": "der",
+   "chunk": "den Tisch",
+   "verb": "decken",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to set the table",
+   "traps": [
+    "setzen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "deckt",
+    "prät": "deckte",
+    "part": "gedeckt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Simone, decke bitte schon mal den Tisch!",
+    "source": "tatoeba:2880151"
+   },
+   "attested": 58
+  },
+  {
+   "id": "zahne-putzen",
+   "noun": "Zahn",
+   "genus": "der",
+   "chunk": "sich die Zähne",
+   "verb": "putzen",
+   "reflexive": true,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to brush one's teeth",
+   "traps": [
+    "bürsten"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "putzt",
+    "prät": "putzte",
+    "part": "geputzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich putze mir nach dem Essen die Zähne.",
+    "source": "tatoeba:544633"
+   },
+   "attested": 144
+  },
+  {
+   "id": "tagebuch-fuhren",
+   "noun": "Tagebuch",
+   "genus": "das",
+   "chunk": "Tagebuch",
+   "verb": "führen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to keep a diary",
+   "traps": [
+    "halten",
+    "behalten"
+   ],
+   "alternatives": [
+    "schreiben"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "führt",
+    "prät": "führte",
+    "part": "geführt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie führte sonst immer Tagebuch, jetzt aber nicht mehr.",
+    "source": "tatoeba:3012907"
+   },
+   "attested": 41
+  },
+  {
+   "id": "witz-erzahlen",
+   "noun": "Witz",
+   "genus": "der",
+   "chunk": "einen Witz",
+   "verb": "erzählen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to tell a joke",
+   "traps": [
+    "sagen"
+   ],
+   "alternatives": [
+    "machen",
+    "reißen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "erzählt",
+    "prät": "erzählte",
+    "part": "erzählt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich lache immer, wenn jemand einen Witz erzählt.",
+    "source": "tatoeba:5299657"
+   },
+   "attested": 48
+  },
+  {
+   "id": "geschichte-erzahlen",
+   "noun": "Geschichte",
+   "genus": "die",
+   "chunk": "eine Geschichte",
+   "verb": "erzählen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to tell a story",
+   "traps": [
+    "sagen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "erzählt",
+    "prät": "erzählte",
+    "part": "erzählt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Der Vater erzählte den Kindern eine schöne Geschichte.",
+    "source": "tatoeba:332159"
+   },
+   "attested": 247
+  },
+  {
+   "id": "nachricht-hinterlassen",
+   "noun": "Nachricht",
+   "genus": "die",
+   "chunk": "eine Nachricht",
+   "verb": "hinterlassen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to leave a message",
+   "traps": [
+    "lassen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "hinterlässt",
+    "prät": "hinterließ",
+    "part": "hinterlassen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Hinterlassen Sie bitte eine Nachricht auf meinem Anrufbeantworter.",
+    "source": "tatoeba:917493"
+   },
+   "attested": 71
+  },
+  {
+   "id": "um-hilfe-bitten",
+   "noun": "Hilfe",
+   "genus": "die",
+   "chunk": "um Hilfe",
+   "verb": "bitten",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to ask for help",
+   "traps": [
+    "fragen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "bittet",
+    "prät": "bat",
+    "part": "gebeten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Es bringt nichts, ihn um Hilfe zu bitten.",
+    "source": "tatoeba:365261"
+   },
+   "attested": 205
+  },
+  {
+   "id": "freundschaft-schliessen",
+   "noun": "Freundschaft",
+   "genus": "die",
+   "chunk": "Freundschaft",
+   "verb": "schließen",
+   "reflexive": false,
+   "object": {
+    "prep": "mit",
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to make friends with",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich anfreunden",
+   "forms": {
+    "3sg": "schließt",
+    "prät": "schloss",
+    "part": "geschlossen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er schließt Freundschaften mit jedem, den er trifft.",
+    "source": "tatoeba:1104787"
+   },
+   "attested": 48
+  },
+  {
+   "id": "schluss-machen",
+   "noun": "Schluss",
+   "genus": "der",
+   "chunk": "Schluss",
+   "verb": "machen",
+   "reflexive": false,
+   "object": {
+    "prep": "mit",
+    "case": "dat"
+   },
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to break up with",
+   "traps": [
+    "brechen"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich trennen",
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er hat am Telefon Schluss mit mir gemacht.",
+    "source": "tatoeba:2736831"
+   },
+   "attested": 73
+  },
+  {
+   "id": "wahl-treffen",
+   "noun": "Wahl",
+   "genus": "die",
+   "chunk": "eine Wahl",
+   "verb": "treffen",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to make a choice",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "wählen",
+   "forms": {
+    "3sg": "trifft",
+    "prät": "traf",
+    "part": "getroffen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Du hast eine kluge Wahl getroffen.",
+    "source": "tatoeba:4438268"
+   },
+   "attested": 52
+  },
+  {
+   "id": "erfahrungen-sammeln",
+   "noun": "Erfahrung",
+   "genus": "die",
+   "chunk": "Erfahrungen",
+   "verb": "sammeln",
+   "reflexive": false,
+   "object": null,
+   "level": "B1",
+   "type": "kollokation",
+   "english": "to gain experience",
+   "traps": [
+    "gewinnen",
+    "nehmen"
+   ],
+   "alternatives": [
+    "machen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "sammelst",
+    "prät": "sammelte",
+    "part": "gesammelt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich finde, wir sollten erst etwas Erfahrung sammeln und uns nicht zu früh festlegen.",
+    "source": "tatoeba:2751881"
+   },
+   "attested": 10
+  },
+  {
+   "id": "zur-verfugung-stellen",
+   "noun": "Verfügung",
+   "genus": "die",
+   "chunk": "zur Verfügung",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to make available, provide",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "bereitstellen",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie sind aufgefordert, so viele Daten wie möglich zur Verfügung zu stellen.",
+    "source": "tatoeba:1121997"
+   },
+   "attested": 22
+  },
+  {
+   "id": "zur-verfugung-stehen",
+   "noun": "Verfügung",
+   "genus": "die",
+   "chunk": "zur Verfügung",
+   "verb": "stehen",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to be available",
+   "traps": [
+    "sein"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "steht",
+    "prät": "stand",
+    "part": "gestanden",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Das große Haus steht ihr ganz allein zur Verfügung.",
+    "source": "tatoeba:1366249"
+   },
+   "attested": 116
+  },
+  {
+   "id": "in-frage-stellen",
+   "noun": "Frage",
+   "genus": "die",
+   "chunk": "in Frage",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to call into question",
+   "traps": [
+    "bringen"
+   ],
+   "alternatives": [],
+   "plainVerb": "bezweifeln",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Die moderne Wissenschaft stellt diese Theorie in Frage.",
+    "source": "tatoeba:10812750"
+   },
+   "attested": 26
+  },
+  {
+   "id": "in-frage-kommen",
+   "noun": "Frage",
+   "genus": "die",
+   "chunk": "in Frage",
+   "verb": "kommen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to be an option",
+   "traps": [
+    "sein",
+    "gehen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "kommt",
+    "prät": "kam",
+    "part": "gekommen",
+    "aux": "sein"
+   },
+   "example": {
+    "text": "Eine Reise nach Amerika kommt nicht in Frage.",
+    "source": "tatoeba:136423"
+   },
+   "attested": 47
+  },
+  {
+   "id": "in-betracht-ziehen",
+   "noun": "Betracht",
+   "genus": "der",
+   "chunk": "in Betracht",
+   "verb": "ziehen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to take into consideration",
+   "traps": [
+    "nehmen",
+    "bringen"
+   ],
+   "alternatives": [],
+   "plainVerb": "erwägen",
+   "forms": {
+    "3sg": "zieht",
+    "prät": "zog",
+    "part": "gezogen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Politiker sollten die öffentliche Meinung in Betracht ziehen.",
+    "source": "tatoeba:463999"
+   },
+   "attested": 55
+  },
+  {
+   "id": "in-kauf-nehmen",
+   "noun": "Kauf",
+   "genus": "der",
+   "chunk": "in Kauf",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to accept (a downside)",
+   "traps": [
+    "bringen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Das Risiko kann ich nicht in Kauf nehmen.",
+    "source": "tatoeba:1973781"
+   },
+   "attested": 26
+  },
+  {
+   "id": "in-anspruch-nehmen",
+   "noun": "Anspruch",
+   "genus": "der",
+   "chunk": "in Anspruch",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to make use of, take up",
+   "traps": [
+    "bringen"
+   ],
+   "alternatives": [],
+   "plainVerb": "beanspruchen",
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Dieses Sofa nimmt zu viel Platz in Anspruch.",
+    "source": "tatoeba:360772"
+   },
+   "attested": 75
+  },
+  {
+   "id": "zum-ausdruck-bringen",
+   "noun": "Ausdruck",
+   "genus": "der",
+   "chunk": "zum Ausdruck",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to express",
+   "traps": [
+    "stellen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "ausdrücken",
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Der Dialekt bringt die Idee gut zum Ausdruck.",
+    "source": "tatoeba:2934803"
+   },
+   "attested": 60
+  },
+  {
+   "id": "zur-sprache-bringen",
+   "noun": "Sprache",
+   "genus": "die",
+   "chunk": "zur Sprache",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to bring up (a topic)",
+   "traps": [
+    "stellen"
+   ],
+   "alternatives": [],
+   "plainVerb": "ansprechen",
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich hätte das nicht zur Sprache bringen sollen.",
+    "source": "tatoeba:5499618"
+   },
+   "attested": 14
+  },
+  {
+   "id": "in-ordnung-bringen",
+   "noun": "Ordnung",
+   "genus": "die",
+   "chunk": "in Ordnung",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to sort out, put right",
+   "traps": [
+    "machen",
+    "stellen"
+   ],
+   "alternatives": [],
+   "plainVerb": "ordnen",
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich werde das mit ihm in Ordnung bringen.",
+    "source": "tatoeba:1814229"
+   },
+   "attested": 47
+  },
+  {
+   "id": "zu-ende-bringen",
+   "noun": "Ende",
+   "genus": "das",
+   "chunk": "zu Ende",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to finish",
+   "traps": [
+    "stellen"
+   ],
+   "alternatives": [
+    "führen"
+   ],
+   "plainVerb": "beenden",
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Was ich anfange, bringe ich meist zu Ende.",
+    "source": "tatoeba:7074092"
+   },
+   "attested": 55
+  },
+  {
+   "id": "zum-abschluss-bringen",
+   "noun": "Abschluss",
+   "genus": "der",
+   "chunk": "zum Abschluss",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to complete",
+   "traps": [
+    "stellen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "abschließen",
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe meine Arbeit zum Abschluss gebracht.",
+    "source": "tatoeba:4792116"
+   },
+   "attested": 4
+  },
+  {
+   "id": "in-erfahrung-bringen",
+   "noun": "Erfahrung",
+   "genus": "die",
+   "chunk": "in Erfahrung",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to find out",
+   "traps": [
+    "nehmen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "erfahren",
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir konnten noch nicht viel in Erfahrung bringen.",
+    "source": "tatoeba:1894214"
+   },
+   "attested": 51
+  },
+  {
+   "id": "in-gang-bringen",
+   "noun": "Gang",
+   "genus": "der",
+   "chunk": "in Gang",
+   "verb": "bringen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to get going",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [
+    "setzen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "bringt",
+    "prät": "brachte",
+    "part": "gebracht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir müssen die geplanten Neuerungen endlich in Gang bringen.",
+    "source": "tatoeba:7781785"
+   },
+   "attested": 2
+  },
+  {
+   "id": "in-kraft-treten",
+   "noun": "Kraft",
+   "genus": "die",
+   "chunk": "in Kraft",
+   "verb": "treten",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to come into force",
+   "traps": [
+    "kommen",
+    "gehen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "tritt",
+    "prät": "trat",
+    "part": "getreten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Das System wird bald in Kraft treten.",
+    "source": "tatoeba:369650"
+   },
+   "attested": 29
+  },
+  {
+   "id": "ausser-kraft-setzen",
+   "noun": "Kraft",
+   "genus": "die",
+   "chunk": "außer Kraft",
+   "verb": "setzen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to suspend, override",
+   "traps": [
+    "bringen",
+    "stellen"
+   ],
+   "alternatives": [],
+   "plainVerb": "aufheben",
+   "forms": {
+    "3sg": "setzt",
+    "prät": "setzte",
+    "part": "gesetzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ein Gesetz außer Kraft zu setzen heißt eigentlich es aufzuheben.",
+    "source": "tatoeba:2179132"
+   },
+   "attested": 7
+  },
+  {
+   "id": "in-verbindung-setzen",
+   "noun": "Verbindung",
+   "genus": "die",
+   "chunk": "sich in Verbindung",
+   "verb": "setzen",
+   "reflexive": true,
+   "object": {
+    "prep": "mit",
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to get in touch with",
+   "traps": [
+    "machen",
+    "kommen"
+   ],
+   "alternatives": [],
+   "plainVerb": "kontaktieren",
+   "forms": {
+    "3sg": "setzt",
+    "prät": "setzte",
+    "part": "gesetzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Alte Freunde setzten sich mit mir in Verbindung.",
+    "source": "tatoeba:2080853"
+   },
+   "attested": 52
+  },
+  {
+   "id": "zur-kenntnis-nehmen",
+   "noun": "Kenntnis",
+   "genus": "die",
+   "chunk": "zur Kenntnis",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to take note of",
+   "traps": [
+    "machen",
+    "bringen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Die Politiker sollen endlich mal die Sorgen der Bürger zur Kenntnis nehmen.",
+    "source": "tatoeba:6155426"
+   },
+   "attested": 19
+  },
+  {
+   "id": "in-kenntnis-setzen",
+   "noun": "Kenntnis",
+   "genus": "die",
+   "chunk": "in Kenntnis",
+   "verb": "setzen",
+   "reflexive": false,
+   "object": {
+    "case": "akk"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to inform",
+   "traps": [
+    "bringen",
+    "stellen"
+   ],
+   "alternatives": [],
+   "plainVerb": "informieren",
+   "forms": {
+    "3sg": "setzt",
+    "prät": "setzte",
+    "part": "gesetzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Warum hat die Polizei uns nicht in Kenntnis gesetzt?",
+    "source": "tatoeba:3548970"
+   },
+   "attested": 39
+  },
+  {
+   "id": "unter-druck-setzen",
+   "noun": "Druck",
+   "genus": "der",
+   "chunk": "unter Druck",
+   "verb": "setzen",
+   "reflexive": false,
+   "object": {
+    "case": "akk"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to put under pressure",
+   "traps": [
+    "stellen",
+    "legen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "setzt",
+    "prät": "setzte",
+    "part": "gesetzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich wurde von meinem Chef unter Druck gesetzt.",
+    "source": "tatoeba:793907"
+   },
+   "attested": 17
+  },
+  {
+   "id": "aufs-spiel-setzen",
+   "noun": "Spiel",
+   "genus": "das",
+   "chunk": "aufs Spiel",
+   "verb": "setzen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to put at risk",
+   "traps": [
+    "stellen",
+    "bringen"
+   ],
+   "alternatives": [],
+   "plainVerb": "riskieren",
+   "forms": {
+    "3sg": "setzt",
+    "prät": "setzte",
+    "part": "gesetzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir haben unser Leben dafür aufs Spiel gesetzt.",
+    "source": "tatoeba:2335107"
+   },
+   "attested": 37
+  },
+  {
+   "id": "zur-diskussion-stellen",
+   "noun": "Diskussion",
+   "genus": "die",
+   "chunk": "zur Diskussion",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to put up for discussion",
+   "traps": [
+    "bringen",
+    "setzen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Diese Punkte der Tagesordnung wurden zusammengefasst zur Diskussion gestellt.",
+    "source": "tatoeba:2083014"
+   },
+   "attested": 2
+  },
+  {
+   "id": "unter-beweis-stellen",
+   "noun": "Beweis",
+   "genus": "der",
+   "chunk": "unter Beweis",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to demonstrate, prove",
+   "traps": [
+    "bringen",
+    "setzen"
+   ],
+   "alternatives": [],
+   "plainVerb": "beweisen",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich werde es dir unter Beweis stellen.",
+    "source": "tatoeba:1842052"
+   },
+   "attested": 18
+  },
+  {
+   "id": "in-rechnung-stellen",
+   "noun": "Rechnung",
+   "genus": "die",
+   "chunk": "in Rechnung",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to invoice, charge",
+   "traps": [
+    "bringen"
+   ],
+   "alternatives": [],
+   "plainVerb": "berechnen",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Die Ausgabe ist ihm in Rechnung zu stellen.",
+    "source": "tatoeba:792634"
+   },
+   "attested": 7
+  },
+  {
+   "id": "zur-folge-haben",
+   "noun": "Folge",
+   "genus": "die",
+   "chunk": "zur Folge",
+   "verb": "haben",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to result in",
+   "traps": [
+    "bringen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "hat",
+    "prät": "hatte",
+    "part": "gehabt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sein Beruf hat zur Folge, dass er oft reisen muss.",
+    "source": "tatoeba:1365784"
+   },
+   "attested": 22
+  },
+  {
+   "id": "zum-einsatz-kommen",
+   "noun": "Einsatz",
+   "genus": "der",
+   "chunk": "zum Einsatz",
+   "verb": "kommen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to be used",
+   "traps": [
+    "gehen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "kommt",
+    "prät": "kam",
+    "part": "gekommen",
+    "aux": "sein"
+   },
+   "example": {
+    "text": "In der Molekularküche kommen völlig neue Geräte zum Einsatz.",
+    "source": "tatoeba:2607039"
+   },
+   "attested": 22
+  },
+  {
+   "id": "einfluss-nehmen",
+   "noun": "Einfluss",
+   "genus": "der",
+   "chunk": "Einfluss",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "auf",
+    "case": "akk"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to influence",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [
+    "ausüben"
+   ],
+   "plainVerb": "beeinflussen",
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wer nicht wählt, nimmt keinen Einfluss auf die Regeln in der EU.",
+    "source": "tatoeba:7873129"
+   },
+   "attested": 3
+  },
+  {
+   "id": "bezug-nehmen",
+   "noun": "Bezug",
+   "genus": "der",
+   "chunk": "Bezug",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "auf",
+    "case": "akk"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to refer to",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich beziehen",
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sein Brief nimmt indirekt Bezug auf die Angelegenheit.",
+    "source": "tatoeba:3097853"
+   },
+   "attested": 3
+  },
+  {
+   "id": "stellung-nehmen",
+   "noun": "Stellung",
+   "genus": "die",
+   "chunk": "Stellung",
+   "verb": "nehmen",
+   "reflexive": false,
+   "object": {
+    "prep": "zu",
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to comment on, take a position on",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich äußern",
+   "forms": {
+    "3sg": "nimmt",
+    "prät": "nahm",
+    "part": "genommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie nahmen nicht gegen das Projekt Stellung, weil sie die öffentliche Meinung fürchteten.",
+    "source": "tatoeba:1979692"
+   },
+   "attested": 4
+  },
+  {
+   "id": "kritik-uben",
+   "noun": "Kritik",
+   "genus": "die",
+   "chunk": "Kritik",
+   "verb": "üben",
+   "reflexive": false,
+   "object": {
+    "prep": "an",
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to criticise",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "kritisieren",
+   "forms": {
+    "3sg": "übt",
+    "prät": "übte",
+    "part": "geübt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Hören Sie auf, Kritik an mir zu üben!",
+    "source": "tatoeba:2196718"
+   },
+   "attested": 6
+  },
+  {
+   "id": "wert-legen",
+   "noun": "Wert",
+   "genus": "der",
+   "chunk": "Wert",
+   "verb": "legen",
+   "reflexive": false,
+   "object": {
+    "prep": "auf",
+    "case": "akk"
+   },
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to attach importance to",
+   "traps": [
+    "setzen",
+    "stellen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "legt",
+    "prät": "legte",
+    "part": "gelegt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie legten nicht viel Wert auf meine Meinung.",
+    "source": "tatoeba:372240"
+   },
+   "attested": 60
+  },
+  {
+   "id": "aufmerksamkeit-schenken",
+   "noun": "Aufmerksamkeit",
+   "genus": "die",
+   "chunk": "Aufmerksamkeit",
+   "verb": "schenken",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to pay attention to",
+   "traps": [
+    "zahlen",
+    "bezahlen"
+   ],
+   "alternatives": [],
+   "plainVerb": "beachten",
+   "forms": {
+    "3sg": "schenkt",
+    "prät": "schenkte",
+    "part": "geschenkt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Schenken Sie mir jetzt bitte Ihre ganze Aufmerksamkeit.",
+    "source": "tatoeba:6145750"
+   },
+   "attested": 38
+  },
+  {
+   "id": "bericht-erstatten",
+   "noun": "Bericht",
+   "genus": "der",
+   "chunk": "Bericht",
+   "verb": "erstatten",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to report",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "berichten",
+   "forms": {
+    "3sg": "erstattet",
+    "prät": "erstattete",
+    "part": "erstattet",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich werde heute Abend einen Bericht erstatten.",
+    "source": "tatoeba:1805449"
+   },
+   "attested": 3
+  },
+  {
+   "id": "widerstand-leisten",
+   "noun": "Widerstand",
+   "genus": "der",
+   "chunk": "Widerstand",
+   "verb": "leisten",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "funktionsverbgefuege",
+   "english": "to resist",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich wehren",
+   "forms": {
+    "3sg": "leistet",
+    "prät": "leistete",
+    "part": "geleistet",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Die Literatur gab mir den Mut, Widerstand zu leisten.",
+    "source": "tatoeba:12545962"
+   },
+   "attested": 16
+  },
+  {
+   "id": "beitrag-leisten",
+   "noun": "Beitrag",
+   "genus": "der",
+   "chunk": "einen Beitrag",
+   "verb": "leisten",
+   "reflexive": false,
+   "object": {
+    "prep": "zu",
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to make a contribution to",
+   "traps": [
+    "machen",
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "beitragen",
+   "forms": {
+    "3sg": "leistet",
+    "prät": "leistete",
+    "part": "geleistet",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich glaube, du hast noch keinen Beitrag geleistet.",
+    "source": "tatoeba:13730081"
+   },
+   "attested": 42
+  },
+  {
+   "id": "druck-ausuben",
+   "noun": "Druck",
+   "genus": "der",
+   "chunk": "Druck",
+   "verb": "ausüben",
+   "reflexive": false,
+   "object": {
+    "prep": "auf",
+    "case": "akk"
+   },
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to put pressure on",
+   "traps": [
+    "setzen",
+    "legen"
+   ],
+   "alternatives": [
+    "machen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "übt aus",
+    "prät": "übte aus",
+    "part": "ausgeübt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wer übt diesen Druck aus?",
+    "source": "tatoeba:9547606"
+   },
+   "attested": 7
+  },
+  {
+   "id": "entschluss-fassen",
+   "noun": "Entschluss",
+   "genus": "der",
+   "chunk": "einen Entschluss",
+   "verb": "fassen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to make a resolution",
+   "traps": [
+    "machen",
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": "sich entschließen",
+   "forms": {
+    "3sg": "fasst",
+    "prät": "fasste",
+    "part": "gefasst",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er fasste den Entschluss, seinen Plan geheim zu halten.",
+    "source": "tatoeba:383897"
+   },
+   "attested": 27
+  },
+  {
+   "id": "beschluss-fassen",
+   "noun": "Beschluss",
+   "genus": "der",
+   "chunk": "einen Beschluss",
+   "verb": "fassen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to pass a resolution",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "beschließen",
+   "forms": {
+    "3sg": "fasst",
+    "prät": "fasste",
+    "part": "gefasst",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Hinsichtlich der neuen Anlage in Brasilien haben wir noch keinen Beschluss gefasst.",
+    "source": "tatoeba:2160149"
+   },
+   "attested": 13
+  },
+  {
+   "id": "schritte-unternehmen",
+   "noun": "Schritt",
+   "genus": "der",
+   "chunk": "Schritte",
+   "verb": "unternehmen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to take steps",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "unternimmt",
+    "prät": "unternahm",
+    "part": "unternommen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Man hat sehr wichtige Schritte unternommen.",
+    "source": "tatoeba:13376481"
+   },
+   "attested": 8
+  },
+  {
+   "id": "massnahmen-ergreifen",
+   "noun": "Maßnahme",
+   "genus": "die",
+   "chunk": "Maßnahmen",
+   "verb": "ergreifen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to take measures",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "treffen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "ergreift",
+    "prät": "ergriff",
+    "part": "ergriffen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Man sollte die richtigen Maßnahmen zur richtigen Zeit ergreifen.",
+    "source": "tatoeba:4192348"
+   },
+   "attested": 26
+  },
+  {
+   "id": "initiative-ergreifen",
+   "noun": "Initiative",
+   "genus": "die",
+   "chunk": "die Initiative",
+   "verb": "ergreifen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to take the initiative",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "ergreift",
+    "prät": "ergriff",
+    "part": "ergriffen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Warum hast du nicht die Initiative ergriffen?",
+    "source": "tatoeba:10280983"
+   },
+   "attested": 10
+  },
+  {
+   "id": "wort-ergreifen",
+   "noun": "Wort",
+   "genus": "das",
+   "chunk": "das Wort",
+   "verb": "ergreifen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to take the floor",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "ergreift",
+    "prät": "ergriff",
+    "part": "ergriffen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Erlauben Sie mir, das Wort zu ergreifen.",
+    "source": "tatoeba:12961693"
+   },
+   "attested": 8
+  },
+  {
+   "id": "gelegenheit-nutzen",
+   "noun": "Gelegenheit",
+   "genus": "die",
+   "chunk": "die Gelegenheit",
+   "verb": "nutzen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to take the opportunity",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [
+    "ergreifen"
+   ],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "nutzt",
+    "prät": "nutzte",
+    "part": "genutzt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe die Gelegenheit genutzt, um das Museum zu besuchen.",
+    "source": "tatoeba:555848"
+   },
+   "attested": 40
+  },
+  {
+   "id": "risiko-eingehen",
+   "noun": "Risiko",
+   "genus": "das",
+   "chunk": "ein Risiko",
+   "verb": "eingehen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to take a risk",
+   "traps": [
+    "nehmen"
+   ],
+   "alternatives": [],
+   "plainVerb": "riskieren",
+   "forms": {
+    "3sg": "geht ein",
+    "prät": "ging ein",
+    "part": "eingegangen",
+    "aux": "sein"
+   },
+   "example": {
+    "text": "Das Risiko gehe ich nicht noch einmal ein.",
+    "source": "tatoeba:12895438"
+   },
+   "attested": 101
+  },
+  {
+   "id": "gefahr-laufen",
+   "noun": "Gefahr",
+   "genus": "die",
+   "chunk": "Gefahr",
+   "verb": "laufen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to run the risk",
+   "traps": [
+    "rennen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "läuft",
+    "prät": "lief",
+    "part": "gelaufen",
+    "aux": "sein"
+   },
+   "example": {
+    "text": "Sie läuft Gefahr, sich in Schwierigkeiten zu bringen.",
+    "source": "tatoeba:12602111"
+   },
+   "attested": 14
+  },
+  {
+   "id": "ruhe-bewahren",
+   "noun": "Ruhe",
+   "genus": "die",
+   "chunk": "die Ruhe",
+   "verb": "bewahren",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to keep calm",
+   "traps": [
+    "behalten",
+    "halten"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "bewahrt",
+    "prät": "bewahrte",
+    "part": "bewahrt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Was auch passiert: Sie müssen die Ruhe bewahren.",
+    "source": "tatoeba:12633227"
+   },
+   "attested": 32
+  },
+  {
+   "id": "stelle-antreten",
+   "noun": "Stelle",
+   "genus": "die",
+   "chunk": "eine Stelle",
+   "verb": "antreten",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to start a job",
+   "traps": [
+    "beginnen",
+    "starten"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "tritt an",
+    "prät": "trat an",
+    "part": "angetreten",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Ich habe diese Stelle vor vier Jahren angetreten.",
+    "source": "tatoeba:5187412"
+   },
+   "attested": 2
+  },
+  {
+   "id": "bedingungen-stellen",
+   "noun": "Bedingung",
+   "genus": "die",
+   "chunk": "Bedingungen",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to set conditions",
+   "traps": [
+    "setzen",
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Die wahre Liebe stellt keine Bedingungen.",
+    "source": "tatoeba:4931194"
+   },
+   "attested": 3
+  },
+  {
+   "id": "forderungen-stellen",
+   "noun": "Forderung",
+   "genus": "die",
+   "chunk": "Forderungen",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to make demands",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "fordern",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Wir stellten unsere Forderungen.",
+    "source": "tatoeba:7796160"
+   },
+   "attested": 4
+  },
+  {
+   "id": "rekord-aufstellen",
+   "noun": "Rekord",
+   "genus": "der",
+   "chunk": "einen Rekord",
+   "verb": "aufstellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to set a record",
+   "traps": [
+    "setzen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "stellt auf",
+    "prät": "stellte auf",
+    "part": "aufgestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Sie haben einen neuen Rekord für den längsten Kuss aufgestellt.",
+    "source": "tatoeba:2225581"
+   },
+   "attested": 2
+  },
+  {
+   "id": "diagnose-stellen",
+   "noun": "Diagnose",
+   "genus": "die",
+   "chunk": "eine Diagnose",
+   "verb": "stellen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to make a diagnosis",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": "diagnostizieren",
+   "forms": {
+    "3sg": "stellt",
+    "prät": "stellte",
+    "part": "gestellt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Der Arzt stellte die falsche Diagnose.",
+    "source": "tatoeba:8282592"
+   },
+   "attested": 3
+  },
+  {
+   "id": "vereinbarung-treffen",
+   "noun": "Vereinbarung",
+   "genus": "die",
+   "chunk": "eine Vereinbarung",
+   "verb": "treffen",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to make an agreement",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [
+    "schließen"
+   ],
+   "plainVerb": "vereinbaren",
+   "forms": {
+    "3sg": "trifft",
+    "prät": "traf",
+    "part": "getroffen",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Er hat eine geheime Vereinbarung getroffen.",
+    "source": "tatoeba:13606676"
+   },
+   "attested": 2
+  },
+  {
+   "id": "interesse-wecken",
+   "noun": "Interesse",
+   "genus": "das",
+   "chunk": "Interesse",
+   "verb": "wecken",
+   "reflexive": false,
+   "object": null,
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to arouse interest",
+   "traps": [
+    "machen"
+   ],
+   "alternatives": [],
+   "plainVerb": null,
+   "forms": {
+    "3sg": "weckt",
+    "prät": "weckte",
+    "part": "geweckt",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Der Lehrer hat unser Interesse geweckt.",
+    "source": "tatoeba:550237"
+   },
+   "attested": 13
+  },
+  {
+   "id": "vorwurfe-machen",
+   "noun": "Vorwurf",
+   "genus": "der",
+   "chunk": "Vorwürfe",
+   "verb": "machen",
+   "reflexive": false,
+   "object": {
+    "case": "dat"
+   },
+   "level": "B2",
+   "type": "kollokation",
+   "english": "to reproach",
+   "traps": [
+    "geben"
+   ],
+   "alternatives": [],
+   "plainVerb": "vorwerfen",
+   "forms": {
+    "3sg": "macht",
+    "prät": "machte",
+    "part": "gemacht",
+    "aux": "haben"
+   },
+   "example": {
+    "text": "Eigentlich hat mir meine Mutter Vorwürfe gemacht.",
+    "source": "tatoeba:2112427"
+   },
+   "attested": 71
+  }
+ ]
+}

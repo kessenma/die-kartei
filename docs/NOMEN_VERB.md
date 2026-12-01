@@ -89,7 +89,8 @@ What follows from it:
 
 ### Size and mix
 
-About **150 entries**: roughly 90 B1 *Kollokationen* (Entscheidung treffen, Frage stellen,
+About **150 entries** was the target; the first run kept **105** (B1 51, B2 54), because a pair
+only stays when it is attested and its traps are honest (Phase 0 below). Roughly 90 B1 *Kollokationen* (Entscheidung treffen, Frage stellen,
 Platz nehmen, Sport treiben, Bescheid sagen, eine Rolle spielen, Wert legen auf …) and 60 B2
 *Funktionsverbgefüge* (zur Verfügung stellen, in Frage stellen, in Kraft treten, Kritik
 üben, Einfluss nehmen auf, zum Ausdruck bringen …). Favour nouns on the Goethe B1 list; a
@@ -111,12 +112,16 @@ start from scratch.
      workbook's Übung 02 is six of these).
 2. **Attestation.** Tatoeba German (`training/data/raw/deu_sentences.tsv`, CC-BY 2.0 FR, ~774k
    sentences; not on this Mac today, so download it again, and see `past_tense_review.py` for how it is read). A candidate needs ≥ 2 sentences where the noun
-   and a form of the verb occur in one clause; spaCy (`de_core_news_sm`, as `past_tense_review.py` and `mine_tatoeba.py` use it) checks
-   the noun is the verb's object or the chunk's head. Keep the best sentence as `example`:
+   and a form of the verb occur in one clause; spaCy (`de_core_news_md`; the older scripts use `_sm`) checks the noun hangs off the verb as
+   an object, a passive subject, or inside the chunk's preposition — never as the subject of an
+   active verb („Die Nachricht ließ ihn kalt“ says nothing about *Nachricht lassen*). Keep the best sentence as `example`:
    short, Goethe vocabulary, LanguageTool-clean (the two gate rules in
    `docs/VOCAB_EXAMPLES.md` apply verbatim).
-3. **Traps.** Draft 1–3 per entry. A trap is rejected if it is attested with the noun in
-   Tatoeba (≥ 1 sentence) or listed for it in Wiktionary.
+3. **Traps.** Draft 1–3 per entry. A trap attested with the noun in Tatoeba or listed for it
+   in Wiktionary rejects the entry until a person reads the hits and records a verdict in
+   `trap_verdicts.txt` (noise: another structure; note: kept, and the review shows the line).
+   Most hits are noise („es gibt Kritik“, „macht das Gespräch unmöglich“); the real ones drop the
+   pair (*Frieden machen*, *einen Kredit nehmen*: listed in `seed_pairs.txt` as comments).
 4. **English, level, plainVerb**: drafted offline, then gated.
 5. **Gate** (`Services/Grammar/Check/NomenVerbCheck.swift`, Foundation, compiled into
    `training/kasus_cli` like `GapChoiceCheck`). Stable codes: `nv.noun.unknown`,
@@ -131,6 +136,11 @@ start from scratch.
    `Resources/nomen_verb.json` and prints the golden numbers for `NomenVerbFixtures`.
 7. `scripts/check_content.py` learns the new corpus (gender claims, the example contains
    its chunk). Re-baseline only on purpose.
+
+**Environment** (installed 2026-12-01): `training/.venv` (Python 3.12 via uv: spaCy +
+`de_core_news_md`, `language_tool_python`), LanguageTool locally (`brew install languagetool`,
+`languagetool-server --port 8010` while building; the public API otherwise), and the two corpora
+in `training/data/raw/`. Exact commands: the run README (`training/data/nomen-verb/2026-12/`).
 
 Credit: Settings ▸ Sources already lists Tatoeba and Wiktionary/Kaikki. Add the de.wiktionary
 dump to the Wiktionary line if the wording names Kaikki only.
@@ -514,7 +524,7 @@ Fill in what each phase actually ships; remove rows that didn't.
 
 | Phase | State | Notes |
 |---|---|---|
-| 0 Lexicon | not started | |
+| 0 Lexicon | built, waiting for Kyle's read | run `training/data/nomen-verb/2026-12/` (105 pairs; its README has the questions and the environment). Merge with `nomen_verb_review.py --merge`, then paste the golden row |
 | 1 Model, parser, deck, Passende Verben | not started | |
 | 2 Welches Verb? | not started | |
 | 3a Verbinde logic | not started | |

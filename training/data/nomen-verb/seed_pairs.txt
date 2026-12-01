@@ -1,0 +1,139 @@
+# Nomen + Verb candidate pairs — the drafted list (docs/NOMEN_VERB.md ▸ The pipeline, step 1).
+# Drafted offline from standard B1/B2 teaching lists (facts only, no copied sentences). Nothing
+# here ships on its own say-so: nomen_verb_build.py attests every pair in Tatoeba, checks every
+# trap is NOT attested, and Kyle reads the review before anything reaches Resources/.
+#
+# One pair per line, pipe-separated:
+#   noun | genus | chunk | verb | reflexive | object | level | type | english | traps | alternatives | plainVerb
+# object: empty, "dat" / "akk" (a person or thing beside the chunk), or "prep+case" ("auf+akk").
+# type: k = Kollokation, f = Funktionsverbgefüge. traps / alternatives: comma-separated verbs.
+#
+# --- B1: the verb is not the one English suggests -------------------------------------------
+Entscheidung|f|eine Entscheidung|treffen|0||B1|k|to make a decision|machen,nehmen|fällen|entscheiden
+Frage|f|eine Frage|stellen|0||B1|k|to ask a question|fragen,machen||fragen
+Sport|m|Sport|treiben|0||B1|k|to do sport|spielen,tun|machen|
+Bescheid|m|Bescheid|sagen|0|dat|B1|k|to let someone know|lassen,machen|geben|informieren
+Rücksicht|f|Rücksicht|nehmen|0|auf+akk|B1|k|to show consideration for|machen,geben||berücksichtigen
+Abschied|m|Abschied|nehmen|0|von+dat|B1|k|to say goodbye to|sagen,machen||sich verabschieden
+Hilfe|f|Erste Hilfe|leisten|0||B1|k|to give first aid|machen,tun||
+Prüfung|f|eine Prüfung|ablegen|0||B1|k|to take an exam|nehmen|machen,schreiben|
+Foto|n|ein Foto|machen|0||B1|k|to take a photo|nehmen|schießen,aufnehmen|fotografieren
+Pause|f|eine Pause|machen|0||B1|k|to take a break|nehmen|einlegen|
+Spaziergang|m|einen Spaziergang|machen|0||B1|k|to take a walk|nehmen|unternehmen|spazieren gehen
+Reise|f|eine Reise|machen|0||B1|k|to take a trip|nehmen|unternehmen|reisen
+Ausflug|m|einen Ausflug|machen|0||B1|k|to go on an outing|nehmen,gehen|unternehmen|
+Diät|f|eine Diät|machen|0||B1|k|to go on a diet|gehen,nehmen||
+Notiz|f|Notizen|machen|0||B1|k|to take notes|nehmen||
+Hausaufgabe|f|die Hausaufgaben|machen|0||B1|k|to do one's homework|tun|erledigen|
+Kurs|m|einen Kurs|besuchen|0||B1|k|to take a course|nehmen|machen|
+Führerschein|m|den Führerschein|machen|0||B1|k|to take driving lessons, get a licence|nehmen||
+Ausbildung|f|eine Ausbildung|machen|0||B1|k|to do vocational training|nehmen,tun|absolvieren|
+Praktikum|n|ein Praktikum|machen|0||B1|k|to do an internship|tun,nehmen|absolvieren|
+Kontakt|m|Kontakt|aufnehmen|0|mit+dat|B1|k|to get in touch with|machen,bekommen|herstellen|kontaktieren
+Kontakt|m|Kontakt|halten|0|mit+dat|B1|k|to keep in touch with|behalten||
+Verantwortung|f|die Verantwortung|übernehmen|0|für+akk|B1|k|to take responsibility for|nehmen|tragen|
+Gedanke|m|sich Gedanken|machen|1|über+akk|B1|k|to think about, worry about|haben,denken||
+Sorge|f|sich Sorgen|machen|1|um+akk|B1|k|to worry about|tun,geben||sich sorgen
+Mühe|f|sich Mühe|geben|1||B1|k|to make an effort|nehmen,tun||sich bemühen
+Angst|f|Angst|haben|0|vor+dat|B1|k|to be afraid of|sein||sich fürchten
+# dropped („Es war Glück“, „Das ist Glück“: sein is right with the bare noun, so the trap isn't honest): Glück|n|Glück|haben|0||B1|k|to be lucky|sein||
+# dropped („Das ist Pech“ is right German, so the trap isn't honest): Pech|n|Pech|haben|0||B1|k|to be unlucky|sein||
+# dropped („ein Erfolg sein“ is right German, so the trap isn't honest): Erfolg|m|Erfolg|haben|0||B1|k|to be successful|sein||
+Gespräch|n|ein Gespräch|führen|0||B1|k|to have a conversation|machen,halten||sprechen
+Rede|f|eine Rede|halten|0||B1|k|to give a speech|geben,machen||
+Vortrag|m|einen Vortrag|halten|0||B1|k|to give a talk|geben,machen||vortragen
+# dropped („ein Versprechen machen“ is attested (6 Tatoeba) and in use; no honest trap left): Versprechen|n|ein Versprechen|geben|0|dat|B1|k|to make a promise|machen|abgeben|versprechen
+Versprechen|n|ein Versprechen|halten|0||B1|k|to keep a promise|behalten|einhalten|
+Wort|n|sein Wort|halten|0||B1|k|to keep one's word|behalten||
+Kompliment|n|ein Kompliment|machen|0|dat|B1|k|to pay a compliment|geben,zahlen||
+Gefallen|m|einen Gefallen|tun|0|dat|B1|k|to do a favour|machen||helfen
+Antrag|m|einen Antrag|stellen|0|auf+akk|B1|k|to submit an application|geben,senden|einreichen|beantragen
+Termin|m|einen Termin|vereinbaren|0||B1|k|to make an appointment|nehmen,stellen|machen,ausmachen|
+Konto|n|ein Konto|eröffnen|0||B1|k|to open an account|öffnen|aufmachen|
+Versicherung|f|eine Versicherung|abschließen|0||B1|k|to take out insurance|nehmen,machen||sich versichern
+Vertrag|m|einen Vertrag|abschließen|0||B1|k|to conclude a contract|machen|schließen|
+Bestellung|f|eine Bestellung|aufgeben|0||B1|k|to place an order|setzen,stellen||bestellen
+Anzeige|f|eine Anzeige|aufgeben|0||B1|k|to place an advert|setzen,stellen|schalten|inserieren
+Geld|n|Geld|ausgeben|0|für+akk|B1|k|to spend money on|verbringen||
+Zeit|f|Zeit|verbringen|0||B1|k|to spend time|ausgeben||
+# dropped („Geld nehmen“ is right German (another meaning) and „Geld ziehen“ is everyday speech): Geld|n|Geld|abheben|0||B1|k|to withdraw money|nehmen,ziehen||
+Tisch|m|den Tisch|decken|0||B1|k|to set the table|setzen||
+Zahn|m|sich die Zähne|putzen|1||B1|k|to brush one's teeth|bürsten||
+Tagebuch|n|Tagebuch|führen|0||B1|k|to keep a diary|halten,behalten|schreiben|
+Witz|m|einen Witz|erzählen|0||B1|k|to tell a joke|sagen|machen,reißen|
+Geschichte|f|eine Geschichte|erzählen|0||B1|k|to tell a story|sagen||
+Nachricht|f|eine Nachricht|hinterlassen|0||B1|k|to leave a message|lassen||
+Hilfe|f|um Hilfe|bitten|0||B1|k|to ask for help|fragen||
+Freundschaft|f|Freundschaft|schließen|0|mit+dat|B1|k|to make friends with|machen||sich anfreunden
+Schluss|m|Schluss|machen|0|mit+dat|B1|k|to break up with|brechen||sich trennen
+Wahl|f|eine Wahl|treffen|0||B1|k|to make a choice|machen||wählen
+Erfahrung|f|Erfahrungen|sammeln|0||B1|k|to gain experience|gewinnen,nehmen|machen|
+# --- B2: Funktionsverbgefüge and formal pairs --------------------------------------------------
+Verfügung|f|zur Verfügung|stellen|0|dat|B2|f|to make available, provide|machen,geben||bereitstellen
+Verfügung|f|zur Verfügung|stehen|0|dat|B2|f|to be available|sein||
+Frage|f|in Frage|stellen|0||B2|f|to call into question|bringen||bezweifeln
+Frage|f|in Frage|kommen|0||B2|f|to be an option|sein,gehen||
+Betracht|m|in Betracht|ziehen|0||B2|f|to take into consideration|nehmen,bringen||erwägen
+Kauf|m|in Kauf|nehmen|0||B2|f|to accept (a downside)|bringen,machen||
+Anspruch|m|in Anspruch|nehmen|0||B2|f|to make use of, take up|bringen||beanspruchen
+Ausdruck|m|zum Ausdruck|bringen|0||B2|f|to express|stellen,machen||ausdrücken
+Sprache|f|zur Sprache|bringen|0||B2|f|to bring up (a topic)|stellen||ansprechen
+Ordnung|f|in Ordnung|bringen|0||B2|f|to sort out, put right|machen,stellen||ordnen
+Ende|n|zu Ende|bringen|0||B2|f|to finish|stellen|führen|beenden
+Abschluss|m|zum Abschluss|bringen|0||B2|f|to complete|stellen,machen||abschließen
+Erfahrung|f|in Erfahrung|bringen|0||B2|f|to find out|nehmen,machen||erfahren
+Gang|m|in Gang|bringen|0||B2|f|to get going|machen|setzen|
+Kraft|f|in Kraft|treten|0||B2|f|to come into force|kommen,gehen||
+Kraft|f|außer Kraft|setzen|0||B2|f|to suspend, override|bringen,stellen||aufheben
+Verbindung|f|sich in Verbindung|setzen|1|mit+dat|B2|f|to get in touch with|machen,kommen||kontaktieren
+Kenntnis|f|zur Kenntnis|nehmen|0||B2|f|to take note of|machen,bringen||
+Kenntnis|f|in Kenntnis|setzen|0|akk|B2|f|to inform|bringen,stellen||informieren
+Druck|m|unter Druck|setzen|0|akk|B2|f|to put under pressure|stellen,legen||
+Spiel|n|aufs Spiel|setzen|0||B2|f|to put at risk|stellen,bringen||riskieren
+Diskussion|f|zur Diskussion|stellen|0||B2|f|to put up for discussion|bringen,setzen||
+Beweis|m|unter Beweis|stellen|0||B2|f|to demonstrate, prove|bringen,setzen||beweisen
+Rechnung|f|in Rechnung|stellen|0|dat|B2|f|to invoice, charge|bringen||berechnen
+Folge|f|zur Folge|haben|0||B2|f|to result in|bringen,machen||
+Einsatz|m|zum Einsatz|kommen|0||B2|f|to be used|gehen||
+Einfluss|m|Einfluss|nehmen|0|auf+akk|B2|f|to influence|machen,geben|ausüben|beeinflussen
+Bezug|m|Bezug|nehmen|0|auf+akk|B2|f|to refer to|machen||sich beziehen
+Stellung|f|Stellung|nehmen|0|zu+dat|B2|f|to comment on, take a position on|machen,geben||sich äußern
+Kritik|f|Kritik|üben|0|an+dat|B2|f|to criticise|machen,geben||kritisieren
+Wert|m|Wert|legen|0|auf+akk|B2|k|to attach importance to|setzen,stellen||
+Aufmerksamkeit|f|Aufmerksamkeit|schenken|0|dat|B2|k|to pay attention to|zahlen,bezahlen||beachten
+Bericht|m|Bericht|erstatten|0||B2|f|to report|machen||berichten
+# dropped (Wiktionary lists „Anzeige machen/stellen“ (Strafanzeige stellen); no honest trap left): Anzeige|f|Anzeige|erstatten|0|gegen+akk|B2|f|to report to the police|machen,stellen||anzeigen
+Widerstand|m|Widerstand|leisten|0||B2|f|to resist|machen,geben||sich wehren
+Beitrag|m|einen Beitrag|leisten|0|zu+dat|B2|k|to make a contribution to|machen,geben||beitragen
+Druck|m|Druck|ausüben|0|auf+akk|B2|k|to put pressure on|setzen,legen|machen|
+Entschluss|m|einen Entschluss|fassen|0||B2|k|to make a resolution|machen,nehmen||sich entschließen
+Beschluss|m|einen Beschluss|fassen|0||B2|k|to pass a resolution|machen||beschließen
+# dropped („jemandem den Mut nehmen“ is right German; nehmen isn't an honest trap with the bare noun): Mut|m|Mut|fassen|0||B2|k|to pluck up courage|nehmen||
+Schritt|m|Schritte|unternehmen|0||B2|k|to take steps|nehmen||
+Maßnahme|f|Maßnahmen|ergreifen|0||B2|k|to take measures|nehmen|treffen|
+Initiative|f|die Initiative|ergreifen|0||B2|k|to take the initiative|nehmen||
+Wort|n|das Wort|ergreifen|0||B2|k|to take the floor|nehmen||
+# dropped (Wiktionary lists „Partei nehmen“ as well): Partei|f|Partei|ergreifen|0|für+akk|B2|k|to take sides with|nehmen||
+Gelegenheit|f|die Gelegenheit|nutzen|0||B2|k|to take the opportunity|nehmen|ergreifen|
+Risiko|n|ein Risiko|eingehen|0||B2|k|to take a risk|nehmen||riskieren
+Gefahr|f|Gefahr|laufen|0||B2|k|to run the risk|rennen||
+Ruhe|f|die Ruhe|bewahren|0||B2|k|to keep calm|behalten,halten||
+Überblick|m|den Überblick|behalten|0||B2|k|to keep track|halten||
+Rücksprache|f|Rücksprache|halten|0|mit+dat|B2|k|to consult with|nehmen,machen||
+Protokoll|n|Protokoll|führen|0||B2|k|to take the minutes|nehmen||protokollieren
+Stelle|f|eine Stelle|antreten|0||B2|k|to start a job|beginnen,starten||
+# dropped („einen Kredit nehmen“ is attested and common): Kredit|m|einen Kredit|aufnehmen|0||B2|k|to take out a loan|nehmen||
+# dropped („sich ein Urteil machen“ is in use; the remaining trap only showed in „es gibt ein Urteil“): Urteil|n|ein Urteil|fällen|0||B2|k|to pass judgement|machen,geben||urteilen
+Bilanz|f|Bilanz|ziehen|0||B2|k|to take stock|machen,nehmen||
+Bedingung|f|Bedingungen|stellen|0||B2|k|to set conditions|setzen,machen||
+Forderung|f|Forderungen|stellen|0||B2|k|to make demands|machen||fordern
+Behauptung|f|eine Behauptung|aufstellen|0||B2|k|to make a claim|machen||behaupten
+Rekord|m|einen Rekord|aufstellen|0||B2|k|to set a record|setzen||
+Diagnose|f|eine Diagnose|stellen|0||B2|k|to make a diagnosis|machen||diagnostizieren
+# dropped („Vorbereitungen machen“ is attested and acceptable): Vorbereitung|f|Vorbereitungen|treffen|0||B2|k|to make preparations|machen||vorbereiten
+Vereinbarung|f|eine Vereinbarung|treffen|0||B2|k|to make an agreement|machen|schließen|vereinbaren
+Auswahl|f|eine Auswahl|treffen|0||B2|k|to make a selection|machen||auswählen
+# dropped („Frieden machen (mit)“ is attested (8 Tatoeba) and listed in Wiktionary): Frieden|m|Frieden|schließen|0|mit+dat|B2|k|to make peace with|machen||
+# dropped („einen Kompromiss machen“ is common in speech; not an honest trap): Kompromiss|m|einen Kompromiss|schließen|0||B2|k|to make a compromise|machen|eingehen,finden|
+Interesse|n|Interesse|wecken|0||B2|k|to arouse interest|machen||
+Vorwurf|m|Vorwürfe|machen|0|dat|B2|k|to reproach|geben||vorwerfen
