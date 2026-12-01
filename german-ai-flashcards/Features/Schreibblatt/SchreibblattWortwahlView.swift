@@ -157,7 +157,7 @@ struct SchreibblattWortwahlView: View {
                     if lens.showsReasons {
                         Text(candidate.detail)
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                 }
