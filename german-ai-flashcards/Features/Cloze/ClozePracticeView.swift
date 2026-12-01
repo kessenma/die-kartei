@@ -232,7 +232,7 @@ struct ClozePracticeView: View {
                      ? "The ones you missed stay in Coach's Notes so you can try them again."
                      : "The ones you fixed retire from Coach's Notes; anything you missed stays for next time.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
 
                 Button {
