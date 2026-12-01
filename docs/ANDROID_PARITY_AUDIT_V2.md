@@ -223,6 +223,12 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    the report screen and the tile are iOS's files; the hub, course, entry and handout pages are
    Android's. Left: PDF/photo handouts and the tutor reader, worksheets, the intro and checklist,
    the loop around a session other than the report.)*
+   *(8.5, Job prep: pasted postings, the reader with Collect and the Formeln, Häufige Wörter and the
+   Lebenslauf on Android, plus the résumé and a posting in the interview setup. The JobVocab
+   cluster is core code (sentence split and card rule per platform); postings are records with
+   iOS's payload, the résumé a local-only record. The hub's rows and the tile are iOS's files; the
+   rest are Android views. Left: link clipper and PDF/photo import (text intake), double-tap
+   lookups, phrase selection, the Pencil.)*
 10. **Diktat, Matching, Galgenmännchen setup**: data or engines already shared. S–M each.
 
 Foundations still to build, in order: core splits (Kasus, Journal, Worksheet, Glossary/StudyStory,

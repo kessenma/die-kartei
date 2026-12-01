@@ -557,3 +557,24 @@ installs the current build.
   handout (PDF, photo, paste), the homework tick, Bericht ▸ Share as PDF, Diktat with a course.
   *Expect:* as before; VoiceOver reads „In the deck“ on a saved word.
 
+## Job prep (task 8.5: pasted postings, Collect, Häufige Wörter, Lebenslauf)
+
+- [ ] **A real posting on the Pixel.** Copy a German job ad from the browser ▸ Job prep ▸ Study a
+  job ad ▸ paste (long-press) ▸ Next ▸ Study. *Expect:* the title from the first line, the text in
+  paragraphs, the Formeln listed and underlined; Collect makes every word tappable without lag
+  worth noticing.
+- [ ] **The tutor in the save sheet.** Collect five words ▸ Add to deck ▸ „Translate n with …“.
+  *Expect:* English and dictionary forms („Kenntnissen“ → „die Kenntnis“) within a minute; Add
+  puts them into the posting's deck.
+- [ ] **Lebenslauf with the tutor.** Paste a résumé ▸ Write it with the tutor ▸ Split the facts ▸
+  Career words to a deck. *Expect:* a German Kurzprofil under 500 characters, one fact per line,
+  up to 12 words in the „Lebenslauf“ deck.
+- [ ] **An interview with the résumé.** Job prep ▸ Interview practice with „Use my résumé“ and no
+  posting. *Expect:* the recruiter asks about your own roles by name; reopening the chat from
+  Past interviews keeps going.
+- [ ] **A posting from the iPhone.** Once sync runs, a posting pasted on the iPhone with lookups.
+  *Expect:* it lists here with its lookups under „Unbekannte Wörter“; the résumé never travels.
+- [ ] **iOS unchanged.** On the iPhone: Job prep hub rows, a posting's reader (Collect, Formeln,
+  save sheet with the tutor), Häufige Wörter, Lebenslauf. *Expect:* as before; VoiceOver no
+  longer reads the row icons.
+

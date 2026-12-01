@@ -95,7 +95,7 @@ their own sub-steps; take one sub-step per session.
 | 8.2 | Schreiben typed | M | – | 24cfa6c |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | 926f7dd |
 | 8.4 | Deutschkurs basics | M | – | 85ae34b |
-| 8.5 | Job prep from pasted text, Lebenslauf | S → M | 3.6 | |
+| 8.5 | Job prep from pasted text, Lebenslauf | S → M | 3.6 | 8c02d25 |
 | 9.x | Platform modules (text intake, ink, 3D, themes and fonts, Drive sync, pictures) | L | – | |
 
 ---
@@ -1367,6 +1367,49 @@ One sub-step per session:
 - Interview from pasted text (if 3.6 didn't already do it).
 - Lebenslauf from pasted text.
 - Posting reading with Collect and Häufige Wörter.
+
+**Notes (done, 8c02d25):**
+- **What 3.6 left.** The pasted-text interview was there; 8.5 adds iOS's Job prep entry to it (the
+  setup locked to Interview, no type picker), a posting's text and details filled in from the
+  reader with the chat linked to the posting (`jobPostingID`), and „Use my résumé“ (the Kurzprofil
+  takes its slice of the posting budget, a résumé alone is enough to start, and a reopened chat
+  re-reads the résumé as iOS's `makeConfig` does).
+- **Core (iOS unchanged, moves).** The JobVocab cluster is core code: `GermanCompound`,
+  `JobAdGlossary`, `JobVocabAnalyzer`, `JobVocabCoverage`, `JobVocabDeck` (rows, known English,
+  the tutor's batch translation typed on `TutorGenerating`) and `JobVocabBasket`. Per platform:
+  the sentence split (`JobVocabSentences`: NLTokenizer on iOS, a stop-and-capital splitter with
+  the usual abbreviations on Android) and the card rule (`JobVocabCardRule`: iOS's document-deck
+  rule; Android's has no language recognizer, so an „English“ side of three German words without
+  an umlaut gets through). The SwiftData halves (deck words, the saver,
+  `index(postings:decks:)`) are iOS `+Platform` files. `JobPostingFacts` (+ `JobPostingSourceKind`)
+  is what the model and the record share; `ResumeFact` has its own file.
+- **Records.** `JobPostingRecord` with iOS's codec payload (golden „JobPosting paste“,
+  `SyncRecordTests.jobPrepMatchesIOS`). The résumé is `ResumeRecord`, local-only like iOS's
+  `Resume` (`LocalOnlyRecord`, Android-only file).
+- **Shared views.** The hub's rows (`JobPrepRows.swift`, moved out of the hub) and the Home tile.
+  The hub, paste flow, reader, save sheet, Häufige Wörter and Lebenslauf are Android views that
+  follow iOS's sections and copy: iOS's are SwiftData, WebKit and PDFKit through.
+- **Android.** Home ▸ All Activities ▸ Job prep, above Deutschkurs. Study a job ad: paste ▸ check
+  title, company, place ▸ the reader (saved words in colour, the Formeln underlined and listed with
+  ⊕, looked-up words from other devices, the posting's deck, „Your decks cover n %“, interviews for
+  the posting). Collect (the list button): the text becomes tappable words, picks turn yellow, the
+  bar's „Add to deck“ opens the save sheet (deck picker, English from lookups/decks/Formeln/Goethe,
+  „Translate n with the tutor“, editable rows). Häufige Wörter: Wörter / Wendungen / Formeln, the
+  ads to count, „in at least n of m ads“, iOS's filters (as ✓ buttons in a menu), tick ▸ Add to
+  deck. Lebenslauf: paste, Kurzprofil (typed or by the tutor), facts (split by the tutor or added),
+  career words into the „Lebenslauf“ deck.
+- **Checked on the emulator:** a pasted posting with company and place, the reader, Collect with
+  five picks, two saved into the posting's deck („Study 2 cards“, coverage 7 %), Häufige Wörter
+  for the ad, a résumé pasted with a Kurzprofil and a fact, the interview setup from the hub
+  (Lebenslauf section, posting budget 2,500) and from the posting (filled in), a restart (all
+  kept). TalkBack: no symbol names. Not run: the tutor calls (the save sheet's translation, the
+  Kurzprofil, facts, career words) and a full interview with the résumé. Screens:
+  `android-parity/jobprep/`.
+- **Left / differs:** the link clipper with its page copy and PDF import (need text intake, phase
+  9), PDF/photo résumés (same), double-tap lookups and the inspector, selecting a phrase to
+  collect (Formeln and Wendungen cover phrases), splitting compounds in the save sheet, the
+  context sheet for a counted word, the Pencil, the „All n“ postings list. In Collect the text
+  shows as words without punctuation (a chip per word; not timed on a long ad yet).
 
 ## Phase 9: platform modules (each L, own plan)
 

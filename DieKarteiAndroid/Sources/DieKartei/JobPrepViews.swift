@@ -948,7 +948,12 @@ struct JobVocabSaveSheet: View {
 
     func save() {
         let result = JobPrepLibrary.shared.save(rows, to: choice, newDeckName: newDeckName)
-        let keys = Set(picks.map(\.key))
+        // What went in, by the spelling it was picked as and the form it was saved as (as iOS).
+        var keys = Set<String>()
+        for row in rows where row.include && row.makesCard {
+            keys.insert(CardKind.matchKey(row.fromText))
+            keys.insert(CardKind.matchKey(row.german))
+        }
         dismiss()
         onSaved(result.added, result.title, keys)
     }
