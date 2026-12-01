@@ -40,10 +40,12 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
    *My pick:* keep.
    **Answer:**
 
-7. **What's New is full** (Phase 1). `unreleased` + 1.7 come to ~3,990 of 4,000 chars if 1.7 isn't on
-   the App Store yet. The polish run adds one short bullet ("Bedienung · Easier to use") and folds
-   later phases into it only if it fits. Is 1.7 live? If not, which 1.7 bullets may be trimmed?
-   *My pick:* trim two 1.7 bullets (e.g. merge the two Schreibblatt ones) to make room.
+7. **What's New is over the cap if 1.7 isn't live** (Phases 1–4). 1.7 alone renders 3,974 of
+   4,000 chars; the run's one `unreleased` bullet ("Bedienung · Easier to use", ~145 chars, now
+   covers names, tap targets, tab labels, card flip) would push the merged text to ~4,120 and
+   deploy would stop. If 1.7 is on the App Store, nothing to do. If not, which 1.7 bullets may be
+   trimmed? Later phases don't add to the bullet.
+   *My pick:* merge the two "Schreibblatt" bullets in 1.7 and shorten two details.
    **Answer:**
 
 8. **iOS deck card flip: keep iOS's own or use the shared one?** (Phase M1, item 5.) Today's: a fast
@@ -62,3 +64,11 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
    swipe pager the back still shows faintly in ~3 of 8 frames on iOS (`polish/m1/ios-prepan-after-strip.png`).
    *My pick:* keep; look at the pager ghost later only if you notice it.
    **Answer:**
+
+10. **Rating colours** (Phase 4). ✗/✓ and Leitner Wrong/Correct now use the deck's tint (outlined →
+    filled when chosen); Anki's four are one indigo at four strengths; pills grey unless a gender.
+    On iOS the deck tint is the generating model's colour: Gemma blue on Sanft light gives the ✗
+    outline 2.96:1 (just under 3:1). Alternative: ✗/✓ and Leitner in the strongest indigo too
+    (≥ 7.4:1 everywhere). `polish/p4/p4-before-after.png`, `polish/p4/p4-themes-rating.png`.
+    *My pick:* the strongest indigo for ✗/✓ and Leitner (one-line change).
+    **Answer:**
