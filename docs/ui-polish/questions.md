@@ -45,3 +45,20 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
    later phases into it only if it fits. Is 1.7 live? If not, which 1.7 bullets may be trimmed?
    *My pick:* trim two 1.7 bullets (e.g. merge the two Schreibblatt ones) to make room.
    **Answer:**
+
+8. **iOS deck card flip: keep iOS's own or use the shared one?** (Phase M1, item 5.) Today's: a fast
+   spring (edge-on ~98 ms), both faces show at once for the first ~80 ms, small overshoot. Shared
+   `FlipCard`: 0.45 s ease, front stays until edge-on (~200–230 ms), no ghost, no overshoot; calmer,
+   slower. Frame strips: [today's](../../../kartei-ui-review/polish/m1/side-by-side/ios-current-flip-strip.png),
+   [shared](../../../kartei-ui-review/polish/m1/side-by-side/ios-shared-flipcard-strip.png),
+   [side by side](../../../kartei-ui-review/polish/m1/side-by-side/ios-flip-side-by-side.png)
+   (`~/ws/kartei-ui-review/polish/m1/side-by-side/`). Switch: `FlashCardFlip.adoptsSharedFlipCard`
+   (false now); try it with launch arg `-flip.sharedCard 1` in a debug build.
+   *My pick:* shared flip (no ghost face); keep today's if the slower pace feels sluggish.
+   **Answer:**
+
+9. **iOS Präposition/verb cards now ease instead of spring** (Phase M1). They're shared with
+   Android, so they moved to the shared flip; the settle is an ease, not a spring bounce. Inside the
+   swipe pager the back still shows faintly in ~3 of 8 frames on iOS (`polish/m1/ios-prepan-after-strip.png`).
+   *My pick:* keep; look at the pager ghost later only if you notice it.
+   **Answer:**
