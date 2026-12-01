@@ -90,7 +90,7 @@ struct PlacementQuestionDetailView: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
             .padding(.vertical, 2)
         } header: {

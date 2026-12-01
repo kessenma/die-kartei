@@ -491,7 +491,7 @@ struct PlacementReviewRow: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
 
             Spacer(minLength: 4)
@@ -499,7 +499,7 @@ struct PlacementReviewRow: View {
             if missCount > 1 {
                 Text("×\(missCount)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 2)

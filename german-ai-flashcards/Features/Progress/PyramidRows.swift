@@ -81,7 +81,7 @@ struct PyramidLayerRowLabel: View {
                     .foregroundStyle(.secondary)
                 Text(layer.detail)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 if let tricky = PyramidGuide.trickyCount(for: layer.id, counts), tricky > 0 {
                     Label("\(tricky) tricky right now", decorativeSystemImage: "flame.fill")
                         .font(.caption2)
@@ -120,12 +120,12 @@ struct PyramidSummaryRow: View {
                 Spacer()
                 Text(PyramidGuide.completionCaption(layers))
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             if PyramidGuide.showsBlueprint(layers) {
                 Text("Dein Check hat den Bauplan gezeichnet · your check drew the blueprint — build it solid.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
     }

@@ -49,7 +49,7 @@ struct FortschrittLevelSection: View {
                     .tint(level.rank.tint)
                 Text("\(level.xpIntoLevel) / \(level.xpForNextLevel) XP to Level \(level.level + 1)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.vertical, 2)
         } header: {

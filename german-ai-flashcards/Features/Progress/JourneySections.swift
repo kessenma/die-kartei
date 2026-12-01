@@ -29,7 +29,7 @@ struct JourneyThenNowSection: View {
                         .fontWeight(.semibold)
                     Text(start.detail)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "arrow.right")
@@ -47,7 +47,7 @@ struct JourneyThenNowSection: View {
                         .fontWeight(.semibold)
                     Text(now.detail)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)
@@ -94,7 +94,7 @@ struct JourneyComebackSection: View {
                             .foregroundStyle(.secondary)
                         Text("Forgotten once, proven again — the hardest kind of learned.")
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
@@ -199,7 +199,7 @@ struct JourneyEventRow: View {
             Spacer(minLength: 8)
             Text(event.date.formatted(.dateTime.day().month()))
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
