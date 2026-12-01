@@ -352,7 +352,7 @@ struct PrepositionCard: View {
     var body: some View {
         // Each side is a whole card (paper, lines, text) turned once by `FlipCard`, so the text
         // keeps the card's perspective and the back shows up only once the card is edge-on.
-        FlipCard(isFlipped: isFlipped) {
+        FlipCard(isFlipped: $isFlipped) {
             cardSide { frontFace }
         } back: {
             // The case tab is the answer, so it only shows once the card is turned over.

@@ -262,7 +262,7 @@ struct VerbPrepositionCard: View {
 
     var body: some View {
         // Each side is a whole card turned once by `FlipCard` (no counter-rotated text).
-        FlipCard(isFlipped: isFlipped) {
+        FlipCard(isFlipped: $isFlipped) {
             cardSide { front }
         } back: {
             cardSide { back }

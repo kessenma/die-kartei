@@ -398,7 +398,7 @@ struct FlashCardView: View {
         Group {
             if FlashCardFlip.usesSharedCard {
                 // Each side is a whole card turned once by the shared `FlipCard`.
-                FlipCard(isFlipped: isFlipped) {
+                FlipCard(isFlipped: $isFlipped) {
                     cardSide(flipped: false)
                 } back: {
                     cardSide(flipped: true)

@@ -350,13 +350,16 @@ struct CardPlayerView: View {
             // Both faces of the card, turned once each (no instant swap, no counter-rotated text).
             // The front keeps its question while it turns away; it shows the checked article only
             // once the card is turned back.
-            FlipCard(isFlipped: flipped) {
+            // Read before the card is built: FlipCard's faces mustn't read animated state.
+            let frontRevealed = revealed && !flipped
+            let backRevealed = revealed
+            FlipCard(isFlipped: $flipped) {
                 StudyCardFace(word: card.germanWord, article: card.article, translation: card.englishTranslation,
                               forms: card.formsLine, germanFirst: germanFirst, flipped: false,
-                              revealed: revealed && !flipped)
+                              revealed: frontRevealed)
             } back: {
                 StudyCardFace(word: card.germanWord, article: card.article, translation: card.englishTranslation,
-                              forms: card.formsLine, germanFirst: germanFirst, flipped: true, revealed: revealed)
+                              forms: card.formsLine, germanFirst: germanFirst, flipped: true, revealed: backRevealed)
             }
             .id("\(session.position)-\(index)-\(germanFirst)-\(flipEpoch)")
             .onTapGesture {
