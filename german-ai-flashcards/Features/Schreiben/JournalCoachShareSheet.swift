@@ -165,7 +165,7 @@ struct JournalCoachShareSheet: View {
                                     .font(.caption)
                             }
                             if note.fromTutor {
-                                Text("read by the tutor").font(.caption2).foregroundStyle(.tertiary)
+                                Text("read by the tutor").font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Text("\(note.text.count)/\(SelfReportNote.maxLength)")

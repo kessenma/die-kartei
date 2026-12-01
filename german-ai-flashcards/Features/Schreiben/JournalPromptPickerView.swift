@@ -290,7 +290,7 @@ struct JournalPromptPickerView: View {
             .font(.caption2).foregroundStyle(.secondary)
             if let scaffold, !scaffold.isEmpty {
                 Text(scaffold.joined(separator: "  ·  "))
-                    .font(.caption2.italic()).foregroundStyle(.tertiary)
+                    .font(.caption2.italic()).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
