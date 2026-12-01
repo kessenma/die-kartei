@@ -1617,7 +1617,7 @@ private struct HintCard: View {
 
                         Text("\(pages.count - page)/\(pages.count)")
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
 
                         Button { page = max(page - 1, 0) } label: {
                             Image(systemName: "chevron.right")
