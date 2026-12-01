@@ -35,7 +35,7 @@ struct FlashcardPreviewOptionsView: View {
 
             Text(flashcardStyle.description)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 280)
         }
@@ -83,7 +83,7 @@ struct FlashcardPreviewOptionsView: View {
                     .frame(maxWidth: 280)
                 Text("A different order every time you start. Off: the deck's own order.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
             }
@@ -95,7 +95,7 @@ struct FlashcardPreviewOptionsView: View {
                     .frame(maxWidth: 280)
                 Text("A phrase shows with one word missing, the verb or the preposition, and four to choose from.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
             }
@@ -107,7 +107,7 @@ struct FlashcardPreviewOptionsView: View {
                     .frame(maxWidth: 280)
                 Text("Get a card wrong and it asks you to write the word with your Apple Pencil: once looking, once from memory.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
             }
@@ -118,7 +118,7 @@ struct FlashcardPreviewOptionsView: View {
                 .frame(maxWidth: 280)
             Text("Skip the Next button — moves to the next card as soon as you choose a rating.")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 280)
         }
@@ -129,7 +129,7 @@ struct FlashcardPreviewOptionsView: View {
                     .frame(maxWidth: 280)
                 Text("Highlights the verb and noun; shows the noun's gender below the blank.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
             }

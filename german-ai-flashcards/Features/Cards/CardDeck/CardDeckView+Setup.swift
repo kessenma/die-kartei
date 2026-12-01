@@ -95,7 +95,7 @@ extension CardDeckView {
                         if dueCount == 0 {
                             Text("All caught up! Come back later.")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -238,7 +238,7 @@ extension CardDeckView {
                     .foregroundStyle(.secondary)
                 Text("Card \(progress.cardIndex + 1) of \(cards.count) · \(formattedElapsed(progress.elapsedSeconds))")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
             Button {

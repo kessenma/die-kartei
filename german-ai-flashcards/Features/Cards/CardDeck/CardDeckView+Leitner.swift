@@ -45,7 +45,7 @@ extension CardDeckView {
             if dueCards.isEmpty {
                 Text("All caught up! Come back later.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 6) {

@@ -359,7 +359,7 @@ struct FlashCardView: View {
             if let example = exampleSentence {
                 Text(example)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 12)
                     .padding(.top, 4)
@@ -781,7 +781,7 @@ struct FlashCardView: View {
 
                 Text(flipped ? "Tap to see Question" : "Tap to see Answer")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .padding(.bottom, 16)
             }
         }

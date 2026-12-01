@@ -45,7 +45,7 @@ struct IllustratingDeckView: View {
                     if !topic.isEmpty {
                         Text(topic)
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -63,7 +63,7 @@ struct IllustratingDeckView: View {
 
                 Text("Your deck is saved. It opens as soon as the pictures are done.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
 
@@ -76,7 +76,7 @@ struct IllustratingDeckView: View {
 
                 Text("The rest keep drawing while you study.")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 32)
         }
