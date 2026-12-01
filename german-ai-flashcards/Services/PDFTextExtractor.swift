@@ -68,9 +68,10 @@ nonisolated enum PDFTextExtractor {
         let pageBounds = page.bounds(for: .mediaBox)
         guard pageBounds.width > 0, pageBounds.height > 0,
               let lines = page.selection(for: pageBounds)?.selectionsByLine() else { return nil }
-        return lines.compactMap { line in
-            guard let text = line.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-            let box = line.bounds(for: page)
+        let pageText = (page.string ?? "") as NSString
+        return lines.flatMap { cellPieces(of: $0, on: page, pageText: pageText) }.compactMap { piece in
+            guard let text = piece.string?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+            let box = piece.bounds(for: page)
             return OCRTableLayout.Line(text: text, box: CGRect(
                 x: (box.minX - pageBounds.minX) / pageBounds.width,
                 y: (box.minY - pageBounds.minY) / pageBounds.height,
@@ -78,6 +79,44 @@ nonisolated enum PDFTextExtractor {
                 height: box.height / pageBounds.height
             ))
         }
+    }
+
+    /// A space wider than this many line heights is the gutter between two table columns.
+    /// Measured on a borderless four-column sheet (`# | Deutsch | English | Plural`, Dec 2026):
+    /// a word space is ~0.3 line heights, the narrowest gutter (after the row number) 2.1.
+    static let columnGapLineHeights: CGFloat = 1.2
+
+    /// One line of the page cut at its column gutters. PDFKit hands a borderless table's whole row
+    /// over as one line ("1 die Voraussetzung prerequisite Voraussetzungen"), with nothing but a
+    /// single space for each gutter, so the table rebuild saw one column and the parser had to guess
+    /// where German ended. The gutter is still there in the geometry: the space character spans it.
+    /// `characterBounds(at:)` is no help here — on that sheet it drifts off the text by a few
+    /// characters at every umlaut — so each space is measured as a one-character selection, which
+    /// shares the index space of `page.string`.
+    private static func cellPieces(of line: PDFSelection, on page: PDFPage, pageText: NSString) -> [PDFSelection] {
+        let height = line.bounds(for: page).height
+        guard height > 0, line.numberOfTextRanges(on: page) == 1 else { return [line] }
+        let range = line.range(at: 0, on: page)
+        guard range.location != NSNotFound, range.length > 2,
+              NSMaxRange(range) <= pageText.length else { return [line] }
+        var pieces: [PDFSelection] = []
+        var start = range.location
+        for index in range.location..<NSMaxRange(range) {
+            let character = pageText.character(at: index)
+            guard character == 0x20 || character == 0x09 || character == 0xA0,
+                  let space = page.selection(for: NSRange(location: index, length: 1)),
+                  space.bounds(for: page).width > height * columnGapLineHeights else { continue }
+            if index > start, let piece = page.selection(for: NSRange(location: start, length: index - start)) {
+                pieces.append(piece)
+            }
+            start = index + 1
+        }
+        guard !pieces.isEmpty else { return [line] }
+        if NSMaxRange(range) > start,
+           let piece = page.selection(for: NSRange(location: start, length: NSMaxRange(range) - start)) {
+            pieces.append(piece)
+        }
+        return pieces
     }
 
     /// A vocabulary table's rows put back together from where its lines sit on the page. iOS's

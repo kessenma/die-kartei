@@ -193,6 +193,8 @@ nonisolated enum VocabListParser {
         /// The page's table explains German in German (`Page.isGloss`); set by its header row.
         var glossMode = false
         var glossRows = 0
+        /// What each column holds, from the last header that named them (`columnRoles`).
+        var headerRoles: [ColumnRole]?
         /// A German-only line waiting for the line that carries its English.
         var pendingGerman: String?
         var pendingMarked = false
@@ -212,6 +214,13 @@ nonisolated enum VocabListParser {
             // neither the Mac nor the simulator reads that page that way.
             if tableMode, isGlossHeader(line) {
                 glossMode = true
+                continue
+            }
+            // A header that names its columns ("# ⇥ DEUTSCH ⇥ ENGLISH ⇥ PLURAL") says what every
+            // row under it holds, which beats guessing from the cells: a progress sheet's
+            // "Knew it ⇥ 15×" columns are not a second pair, and its plural column is no example.
+            if tableMode, let roles = columnRoles(line) {
+                headerRoles = roles
                 continue
             }
             if isHeader(line) { continue }
@@ -236,6 +245,12 @@ nonisolated enum VocabListParser {
                 // A real row whose two columns happened to touch is the exception, and it has to
                 // earn its way back in on a split the scorer is sure of.
                 guard cells.count >= 2 else {
+                    // A noun's plural that the rebuild left on a line of its own ("Plural: die
+                    // Server" under "25 der Server") belongs to the row above.
+                    if line.hasPrefix("Plural:"), !rows.isEmpty {
+                        if rows[rows.count - 1].forms == nil { rows[rows.count - 1].forms = line }
+                        continue
+                    }
                     // Under a gloss table a one-cell line is its note ("Beispiel: … Windows = Muss."),
                     // and its "=" must not make it a row.
                     if glossMode { continue }
@@ -262,7 +277,8 @@ nonisolated enum VocabListParser {
                     continue
                 }
                 contentLines += 1
-                let produced = tableRows(fromCells: cells, marked: marked)
+                let produced = headerRoles.flatMap { roleRows(fromCells: cells, roles: $0, marked: marked) }
+                    ?? tableRows(fromCells: cells, marked: marked)
                 // Table rows are short; a line of prose that happens to have two cells is not a row.
                 if let first = produced.first, first.german.split(separator: " ").count <= 8 { pairedLines += 1 }
                 rows.append(contentsOf: produced)
@@ -319,6 +335,20 @@ nonisolated enum VocabListParser {
         }
         if let german = pendingGerman {
             rows.append(VocabListRow(german: german, english: "", marked: pendingMarked, confident: false))
+        }
+        // A numbered sheet read in reading order ("24 die Verfügbarkeit availability —"): its row
+        // numbers ride on the German. Three numbered rows make it a numbered list, not a word that
+        // happens to start with a figure. In a rebuilt table the numbers have a column of their
+        // own, and a number that crept into the German cell ("20 die Fehlerbehebung", too close
+        // to its column) is one of them.
+        let numberColumnLines = tableMode
+            ? rawLines.filter { isRowNumber(cells(of: $0).first ?? "") }.count : 0
+        let numbered = rows.filter { startsWithNumber($0.german) && !startsWithNumber($0.english) }.count
+        if numbered >= 3 || numberColumnLines >= 3 {
+            for index in rows.indices where !startsWithNumber(rows[index].english) {
+                rows[index].german = rows[index].german
+                    .replacingOccurrences(of: #"^\d{1,3}[.)]?\s+(?=\p{L})"#, with: "", options: .regularExpression)
+            }
         }
         return Page(
             number: number,
@@ -382,7 +412,77 @@ nonisolated enum VocabListParser {
     private static func tableRows(fromCells cells: [String], marked: Bool) -> [VocabListRow] {
         // A line to fill in is an exercise, not a word — every Übung on a worksheet has one.
         guard !cells.contains(where: { $0.contains("___") }) else { return [] }
+        var cells = cells
+        // A numbered table's "#" column ("24 ⇥ die Verfügbarkeit ⇥ availability ⇥ —"): the
+        // number is the row's place on the sheet, not a word, and left in it would pair with the
+        // German as a card of its own.
+        if cells.count >= 3, isRowNumber(cells[0]) { cells.removeFirst() }
         return built(fromCells: cells, marked: marked).filter(isUsable)
+    }
+
+    /// What a named column holds.
+    enum ColumnRole: Equatable { case number, german, english, plural, perfekt, example, other }
+
+    /// The columns a header row names, when it names a German and an English one among three or
+    /// more ("# ⇥ DEUTSCH ⇥ ENGLISH ⇥ PLURAL", "Wort ⇥ Meaning ⇥ Beispiel"). Any other column
+    /// ("FLASHCARDS", "WRITTEN") is `.other` and left off the card. Nil for anything else — a
+    /// two-cell header is the plain pair the cells say anyway, and a content row never names both.
+    static func columnRoles(_ line: String) -> [ColumnRole]? {
+        let parts = cells(of: line)
+        guard parts.count >= 3, parts.count <= 8 else { return nil }
+        let roles = parts.map { cell -> ColumnRole in
+            let lower = cell.lowercased().trimmingCharacters(in: .whitespaces)
+            switch lower {
+            case "#", "nr", "nr.", "no", "no.": return .number
+            case "deutsch", "german", "wort", "wörter", "begriff", "ausdruck", "wort und plural": return .german
+            case "english", "englisch", "meaning", "translation", "übersetzung": return .english
+            case "plural", "mehrzahl", "pluralform": return .plural
+            case "perfekt", "partizip ii", "partizip": return .perfekt
+            case "beispiel", "beispielsatz", "example", "example sentence": return .example
+            default: return .other
+            }
+        }
+        guard roles.filter({ $0 == .german }).count == 1, roles.filter({ $0 == .english }).count == 1,
+              // A header is short labels; a row of prose that mentions "English" is not one.
+              parts.allSatisfy({ $0.split(separator: " ").count <= 3 }) else { return nil }
+        return roles
+    }
+
+    /// A row read by its header's roles. Nil when the row doesn't have the header's shape (a
+    /// footer, a row whose empty cell was dropped), so the caller falls back to reading the cells.
+    private static func roleRows(fromCells cells: [String], roles: [ColumnRole], marked: Bool) -> [VocabListRow]? {
+        var cells = cells
+        // A two-digit number sits close enough to the word beside it to share its cell
+        // ("22 die Benutzerverwaltung"): give it its column back.
+        if cells.count == roles.count - 1, roles.first == .number,
+           let match = cells[0].range(of: #"^\d{1,3}[.)]?\s+"#, options: .regularExpression) {
+            cells[0] = String(cells[0][match.upperBound...])
+            cells.insert("#", at: 0)
+        }
+        guard cells.count == roles.count, !cells.contains(where: { $0.contains("___") }),
+              let germanIndex = roles.firstIndex(of: .german),
+              let englishIndex = roles.firstIndex(of: .english) else { return nil }
+        var row = pair(cells[germanIndex], cells[englishIndex], marked: marked)
+        for (index, role) in roles.enumerated() {
+            let cell = cells[index]
+            switch role {
+            case .plural:
+                row.forms = row.forms ?? formsCaption(cell, of: row.german)
+                    ?? (cell.contains(" ") ? "Plural: \(cell)" : "Plural: die \(cell)")
+            case .perfekt:
+                row.forms = row.forms ?? "Perfekt: \(cell)"
+            case .example:
+                row.example = cell
+            case .number, .german, .english, .other:
+                break
+            }
+        }
+        return [row].filter(isUsable)
+    }
+
+    /// "24", "24.", "24)": a row's number on a numbered sheet.
+    static func isRowNumber(_ cell: String) -> Bool {
+        cell.range(of: #"^\d{1,3}[.)]?$"#, options: .regularExpression) != nil
     }
 
     /// A card needs a word on each side. A contents table pairing "Üben" with "18–33" has no word
@@ -449,6 +549,13 @@ nonisolated enum VocabListParser {
         case 2:
             return [pair(cells[0], cells[1], marked: marked)]
         case 3:
+            // A third column can be the word's own grammar — its plural, a dash for "no plural",
+            // its Perfekt — rather than an example sentence. That goes on the caption.
+            if let caption = formsCaption(cells[2], of: cells[0]) {
+                var row = pair(cells[0], cells[1], marked: marked)
+                row.forms = row.forms ?? caption
+                return [row]
+            }
             // Positionally the middle cell is the meaning and the last is the example, but a sheet
             // ordered "Wort | Beispiel | Meaning" reads the other way. Only a clear margin flips
             // it: a lone noun like "computer" reads near 50/50 and must not decide anything.
@@ -469,6 +576,29 @@ nonisolated enum VocabListParser {
             }
             return out
         }
+    }
+
+    /// The caption a third cell gives the word when it is the word's own grammar, nil when it is
+    /// anything else (an example sentence). A sheet's `Deutsch | English | Plural` prints the
+    /// plural without its article ("Voraussetzungen", "Ausfälle", "Auftraggeber", a footnoted
+    /// "Betriebe*") and "—" where there is none; `Deutsch | English | Perfekt` prints
+    /// "hat umgesetzt".
+    static func formsCaption(_ cell: String, of german: String) -> String? {
+        let trimmed = cell.trimmingCharacters(in: .whitespaces)
+        if trimmed.range(of: #"^[—–\-]+$"#, options: .regularExpression) != nil {
+            // Only a noun can be said to have no plural; beside a verb or an adjective the dash is
+            // just an empty cell, and the empty caption is dropped by `tidy`.
+            return germanArticles.contains(german.lowercased().split(separator: " ").first.map(String.init) ?? "")
+                ? "kein Plural" : ""
+        }
+        if trimmed.range(of: #"^(hat|ist|haben|sein|hat/ist|ist/hat)\s+\S+$"#, options: .regularExpression) != nil {
+            return "Perfekt: \(trimmed)"
+        }
+        let plural = trimmed.trimmingCharacters(in: CharacterSet(charactersIn: "*†¹²³"))
+        guard !plural.contains(" "), let noun = german.split(separator: " ").last.map(String.init),
+              noun.first?.isUppercase == true, plural.first?.isUppercase == true,
+              VocabForms.isPlural(plural, of: noun) else { return nil }
+        return "Plural: die \(plural)"
     }
 
     /// How many cells make up one pair on a line of several: two (`Deutsch | English` twice over),
@@ -496,7 +626,14 @@ nonisolated enum VocabListParser {
         let trimmed = spaced.trimmingCharacters(in: CharacterSet(charactersIn: ", "))
         var german = trimmed.isEmpty ? spaced : trimmed
         var forms: String?
-        if let plural = VocabForms.pluralPair(german) {
+        // A noun cell that prints its plural on a second line under a label ("die Störung
+        // Plural: die Störungen", how Die Kartei's own word sheets print one).
+        if let label = german.range(of: #"\s+Plural:\s+"#, options: .regularExpression),
+           label.lowerBound > german.startIndex {
+            forms = "Plural: " + german[label.upperBound...].trimmingCharacters(in: .whitespaces)
+            german = String(german[..<label.lowerBound])
+        }
+        if forms == nil, let plural = VocabForms.pluralPair(german) {
             german = plural.singular
             forms = "Plural: \(plural.plural)"
         }
@@ -515,6 +652,14 @@ nonisolated enum VocabListParser {
         for prefix in ["vokabelliste", "wortliste", "vokabeln", "vocabulary", "wortschatz"] where lower.hasPrefix(prefix) {
             return line
         }
+        // "IT-Arbeit – Wortschatz", "Lektion 3: Vokabeln": a topic and the word for a word list,
+        // which the dash would otherwise split into a card with "Wortschatz" as its English.
+        let parts = lower.components(separatedBy: CharacterSet(charactersIn: "–—:|"))
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count == 2, ["wortschatz", "vokabeln", "wortliste", "vokabelliste"].contains(parts[1]),
+           !line.contains("\t") {
+            return line
+        }
         return nil
     }
 
@@ -530,6 +675,11 @@ nonisolated enum VocabListParser {
         let lower = line.lowercased().trimmingCharacters(in: .punctuationCharacters).trimmingCharacters(in: .whitespaces)
         let headers: Set<String> = ["deutsch", "englisch", "english", "german", "quiz", "study for", "study for quiz", "deutsch english", "deutsch englisch", "german english", "deutsch english study for", "deutsch englisch study for", "wort", "bedeutung", "word", "meaning", "wort und plural", "wörter", "beispiel", "beispielsatz", "situation", "so merkst du den unterschied", "du lernst"]
         if headers.contains(lower) { return true }
+        // "#", "Nr.": a numbered table's number column. A cell of nothing but punctuation
+        // trims down to nothing.
+        if lower.isEmpty || ["nr", "no", "plural", "perfekt", "präteritum", "partizip ii", "artikel", "wortart"].contains(lower) {
+            return !line.trimmingCharacters(in: .whitespaces).isEmpty
+        }
         if lower.hasPrefix("name:") { return true }
         if lower.range(of: #"^(deutsch|german)\s+(english|englisch)\b"#, options: .regularExpression) != nil { return true }
         if lower.range(of: #"^(seite|page)\s+\d+$"#, options: .regularExpression) != nil { return true }
@@ -549,6 +699,11 @@ nonisolated enum VocabListParser {
             return true
         }
         if cell.range(of: #"^\S+@\S+\.\S+$"#, options: .regularExpression) != nil { return true }
+        // A sheet's stats strip ("6 missed last time · 51 written by hand").
+        if cell.contains(" · ") { return true }
+        // An attachment list's file name ("KE-Bank.pdf").
+        if cell.range(of: #"\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|heic|txt|zip)$"#,
+                      options: [.regularExpression, .caseInsensitive]) != nil { return true }
         // A deck or version code: one long unspaced run with digits in it and no German letter.
         if !cell.contains(" "), cell.count >= 12, cell.filter(\.isNumber).count >= 2,
            cell.rangeOfCharacter(from: CharacterSet(charactersIn: "äöüßÄÖÜ")) == nil {
@@ -741,8 +896,19 @@ nonisolated enum VocabListParser {
             .trimmingCharacters(in: .whitespaces)
             // A scan reads the plural's umlaut mark "-¨e" as `-"e` or `-*e`.
             .replacingOccurrences(of: #",\s*-?\s*["*”“]\s*([a-zäöüß]{0,3})$"#, with: ", -¨$1", options: .regularExpression)
+        // "die Berufserfahrung —": a sheet's "no plural" dash on the noun. Left on, it is a
+        // different card from the same noun elsewhere without it.
+        if let dash = row.german.range(of: #"\s+[—–]$"#, options: .regularExpression) {
+            let noun = String(row.german[..<dash.lowerBound])
+            if germanArticles.contains(noun.lowercased().split(separator: " ").first.map(String.init) ?? "") {
+                row.german = noun
+                row.forms = row.forms ?? "kein Plural"
+            }
+        }
         row.english = row.english.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespaces)
+            // A Plural column's "—" (none) read onto the end of the English in reading order.
+            .replacingOccurrences(of: #"\s+[—–]$"#, with: "", options: .regularExpression)
         row.example = collapsed(row.example)
         row.forms = collapsed(row.forms)
         // "binden / band / hat gebunden" is the card "binden" with its forms as the caption, the
@@ -819,7 +985,7 @@ nonisolated enum VocabForms {
     /// Whether one word is plausibly the other's plural: German builds it by adding to the stem,
     /// sometimes umlauting it, so the singular is a prefix of the plural once both are written
     /// without umlauts ("Maus" → "Mäuse" → "mause"). Two unrelated nouns are not a pair.
-    private static func isPlural(_ plural: String, of singular: String) -> Bool {
+    static func isPlural(_ plural: String, of singular: String) -> Bool {
         guard singular.count >= 2 else { return false }
         if plural.lowercased().hasPrefix(singular.lowercased()) { return true }
         if plainVowels(plural).hasPrefix(plainVowels(singular)) { return true }
