@@ -279,11 +279,7 @@ extension CardDeckView {
                 currentIndex = ankiDueIndices[0]
             }
         } else if isLeitnerMode {
-            let isDue = leitnerIsDue
-            ankiDueIndices = savedCards.enumerated().compactMap { index, card in
-                isDue(card) ? index : nil
-            }
-            if shuffleCards { ankiDueIndices.shuffle() }
+            ankiDueIndices = AnkiSessionRules.leitnerOrder(savedCards.map(leitnerIsDue), shuffle: shuffleCards)
             ankiDuePosition = 0
             if !ankiDueIndices.isEmpty {
                 currentIndex = ankiDueIndices[0]
@@ -312,9 +308,7 @@ extension CardDeckView {
     }
 
     private func formattedElapsed(_ seconds: Int) -> String {
-        let m = seconds / 60
-        let s = seconds % 60
-        return String(format: "%d:%02d", m, s)
+        AnkiSessionRules.clock(seconds)
     }
 
     @ViewBuilder

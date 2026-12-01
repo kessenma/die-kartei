@@ -32,7 +32,7 @@ struct JobPostingListView: View {
                         NavigationLink {
                             JobPostingDetailView(posting: posting, modelManager: modelManager, mlxService: mlxService)
                         } label: {
-                            JobPostingRow(posting: posting, deck: JobDeckStore.deck(for: posting, context: modelContext))
+                            JobPostingRow(posting: posting, deckCardCount: JobDeckStore.deck(for: posting, context: modelContext)?.cards.count)
                         }
                     }
                     .onDelete(perform: delete)

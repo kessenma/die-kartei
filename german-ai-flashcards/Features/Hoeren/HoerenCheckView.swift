@@ -10,43 +10,18 @@
 //  The roadmap names DLI's Online Diagnostic Assessment as the model. Its site could not be reached
 //  (2026-11-20), so this cites nothing from it and claims no level: the stats show the numbers.
 //
+//  The rules (`HoerenCheck`) are HoerenCheck.swift. Shared with the Android app (linked into
+//  DieKarteiAndroid/Sources/DieKartei/SharedViews): the level comes from any `GermanLevelAnchor`
+//  (iOS: `MLXModelManager`; Android: `LearnerSettings`).
+//
 
-import SwiftData
 import SwiftUI
 
-enum HoerenCheck {
-    static let tag = "check"
-    static let intervalDays = 28
-
-    /// The newest check round's date, if any.
-    @MainActor
-    static func lastCheck(in context: ModelContext) -> Date? {
-        let prefix = tag + ":"
-        var d = FetchDescriptor<HoerenRound>(predicate: #Predicate { $0.sourceRaw.starts(with: prefix) },
-                                             sortBy: [SortDescriptor(\.date, order: .reverse)])
-        d.fetchLimit = 1
-        return (try? context.fetch(d))?.first?.date
-    }
-
-    /// Due for someone who uses Hören: never checked, or four weeks since the last check.
-    @MainActor
-    static func isDue(in context: ModelContext, now: Date = .now) -> Bool {
-        let anyRound = ((try? context.fetchCount(FetchDescriptor<HoerenRound>())) ?? 0) > 0
-        guard anyRound else { return false }
-        guard let last = lastCheck(in: context) else { return true }
-        return now.timeIntervalSince(last) >= Double(intervalDays) * 86_400
-    }
-
-    static func level(_ declared: CEFRLevel) -> CEFRLevel {
-        declared.hoerenRank > 2 ? .b1 : declared
-    }
-}
-
 struct HoerenCheckView: View {
-    let modelManager: MLXModelManager
+    let modelManager: any GermanLevelAnchor
 
-    @State private var zahlen: ZahlenConfig?
-    @State private var diktat: DiktatConfig?
+    @State var zahlen: ZahlenConfig?
+    @State var diktat: DiktatConfig?
 
     private var level: CEFRLevel { HoerenCheck.level(modelManager.germanLevel) }
 
@@ -65,7 +40,7 @@ struct HoerenCheckView: View {
                                           items: HoerenNumberGenerator.round(kinds: kinds, level: level, mode: .carrier, count: 8, rng: &rng),
                                           tag: HoerenCheck.tag)
                 } label: {
-                    Label("1 · Zahlen: eight numbers in sentences", systemImage: "number.circle")
+                    Label("1 · Zahlen: eight numbers in sentences", decorativeSystemImage: "number.circle")
                 }
                 Button {
                     var rng = SystemRandomNumberGenerator()
@@ -74,18 +49,19 @@ struct HoerenCheckView: View {
                                           sentences: DiktatSentenceBank.round(level: level, sources: sources, count: 3, rng: &rng),
                                           sourceRaw: HoerenCheck.tag + ":" + sources.map(\.rawValue).sorted().joined(separator: ","))
                 } label: {
-                    Label("2 · Diktat: three sentences", systemImage: "text.cursor")
+                    Label("2 · Diktat: three sentences", decorativeSystemImage: "text.cursor")
                 }
             }
             .themedListRow()
         }
         .themedListScreen()
         .navigationTitle("Hör-Check")
+        // Keyed per round: Skip keeps a cover's @State between presentations.
         .fullScreenCover(item: $zahlen) { config in
-            NavigationStack { ZahlenDiktatView(config: config) }
+            NavigationStack { ZahlenDiktatView(config: config).id(config.id) }
         }
         .fullScreenCover(item: $diktat) { config in
-            NavigationStack { DiktatView(config: config) }
+            NavigationStack { DiktatView(config: config).id(config.id) }
         }
     }
 }

@@ -1,0 +1,1 @@
+../../../../../german-ai-flashcards/Services/Hoeren/DiktatCourseSentences.swift

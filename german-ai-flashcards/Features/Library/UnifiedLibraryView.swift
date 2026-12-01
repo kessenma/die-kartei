@@ -277,18 +277,9 @@ struct UnifiedLibraryView: View {
 
 // MARK: - Deck row components (moved from the retired SavedDecksView)
 
-private struct DeckIconLegend: View {
-    var body: some View {
-        HStack(spacing: 16) {
-            Label("Examples", systemImage: "text.quote")
-            Label("Verbs", systemImage: "character.book.closed")
-            Label("Conjugations", systemImage: "tablecells")
-        }
-        .font(.caption2)
-        .foregroundStyle(.tertiary)
-        .padding(.vertical, 2)
-    }
-}
+// The legend, the row's look, the badges and the stats list are shared with Android:
+// `DeckIconLegend`, `LibraryDeckRow`, `DeckModeIcon`, `DeckStatsList` (LibraryRows.swift), drawn
+// from `DeckRowFacts` (Models/LibraryRowFacts.swift, which also holds `DeckSource`).
 
 /// What the Library says about where a deck belongs and where it came from: its course, and the
 /// story, paper, scan or handout behind it. Built once per list render from four queries.
@@ -345,11 +336,6 @@ private struct DeckLinks {
     }
 }
 
-private struct DeckSource {
-    let text: String
-    let symbol: String
-}
-
 private struct SavedDeckRow: View {
     let deck: SavedDeck
     var course: String? = nil
@@ -359,145 +345,38 @@ private struct SavedDeckRow: View {
         deck.quizResults.max(by: { $0.date < $1.date })
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Text(deck.topic)
-                    .font(.headline)
-                Spacer()
-                GeneratorBadge(deck: deck)
-            }
-            if course != nil || source != nil {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { links }
-                    VStack(alignment: .leading, spacing: 2) { links }
-                }
-                .font(.caption)
-            }
-            HStack(spacing: 10) {
-                Label("\(deck.cards.count) cards", systemImage: "rectangle.stack")
-                if deck.includeExamples {
-                    Label("Examples", systemImage: "text.quote")
-                        .labelStyle(.iconOnly)
-                        .accessibilityLabel("Examples")
-                }
-                if deck.wordTypeFilter.includesVerbs && deck.wordTypeFilter != .all {
-                    Label("Verbs", systemImage: "character.book.closed")
-                        .labelStyle(.iconOnly)
-                        .accessibilityLabel("Verbs")
-                }
-                if deck.includeConjugations {
-                    Label("Conjugations", systemImage: "tablecells")
-                        .labelStyle(.iconOnly)
-                        .accessibilityLabel("Conjugations")
-                }
-                if deck.hasPausedSession {
-                    Label("Paused", systemImage: "pause.circle.fill")
-                        .labelStyle(.iconOnly)
-                        .foregroundStyle(.orange)
-                        .accessibilityLabel("Paused session")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-
-            // This deck's pictures are being drawn (`DeckPicturesPill` shows the same run).
-            let illustration = DeckIllustrationService.shared
-            if illustration.illustratingDeckUUID == deck.id, illustration.isDeckRun {
-                HStack(spacing: 6) {
-                    ProgressView(value: illustration.progress)
-                        .frame(width: 60)
-                    Label(illustration.totalCount > 0
-                          ? "Drawing pictures · \(min(illustration.completedCount + 1, illustration.totalCount)) of \(illustration.totalCount)"
-                          : "Drawing pictures…",
-                          systemImage: "photo")
-                        .labelStyle(.titleAndIcon)
-                        .monospacedDigit()
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-
-            if let latest = latestResult {
-                HStack(spacing: 4) {
-                    ModeIcon(mode: latest.studyMode)
-                    Text("Last: \(latest.correctCount)/\(latest.totalCards) — \(latest.scorePercentage)%\(latest.durationSeconds > 0 ? " — \(latest.formattedDuration)" : "")")
-                        .fontWeight(.medium)
-                }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-
-            HStack(spacing: 8) {
-                Text(deck.createdAt, format: .dateTime.month(.abbreviated).day().year())
-                if deck.generationTimeSeconds > 0 {
-                    Text("·")
-                    Label(generationTimeLabel(deck), systemImage: "timer")
-                        .labelStyle(.titleAndIcon)
-                }
-            }
-            .font(.caption2)
-            .foregroundStyle(.tertiary)
-        }
-        .padding(.vertical, 4)
+    private var facts: DeckRowFacts {
+        DeckRowFacts(
+            topic: deck.topic,
+            cardCount: deck.cards.count,
+            includeExamples: deck.includeExamples,
+            includeConjugations: deck.includeConjugations,
+            showsVerbs: DeckRowFacts.showsVerbs(deck.wordTypeFilter),
+            hasPausedSession: deck.hasPausedSession,
+            createdAt: deck.createdAt,
+            generationTimeSeconds: deck.generationTimeSeconds,
+            logoName: deck.generatorLogoName,
+            kindSymbol: deck.kindSymbol,
+            course: course,
+            source: source,
+            latest: latestResult?.facts
+        )
     }
 
-    @ViewBuilder
-    private var links: some View {
-        if let course {
-            Label(course, systemImage: "graduationcap.fill")
-                .foregroundStyle(ClassNotesTile.tint)
-                .lineLimit(1)
-        }
-        if let source {
-            Label(source.text, systemImage: source.symbol)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-        }
+    /// This deck's pictures are being drawn (`DeckPicturesPill` shows the same run).
+    private var progress: DeckRowProgress? {
+        let illustration = DeckIllustrationService.shared
+        guard illustration.illustratingDeckUUID == deck.id, illustration.isDeckRun else { return nil }
+        return DeckRowProgress(
+            fraction: illustration.progress,
+            label: illustration.totalCount > 0
+                ? "Drawing pictures · \(min(illustration.completedCount + 1, illustration.totalCount)) of \(illustration.totalCount)"
+                : "Drawing pictures…"
+        )
     }
-
-    private func generationTimeLabel(_ deck: SavedDeck) -> String {
-        let s = deck.generationTimeSeconds
-        let cards = deck.cards.count
-        if s < 60 {
-            return cards > 0 ? "\(Int(s))s (\(String(format: "%.1f", s / Double(cards)))s/card)" : "\(Int(s))s"
-        }
-        let m = Int(s) / 60
-        let rem = Int(s) % 60
-        return "\(m)m \(rem)s"
-    }
-}
-
-private struct GeneratorBadge: View {
-    let deck: SavedDeck
 
     var body: some View {
-        if let logoName = deck.generatorLogoName {
-            Image(logoName)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 18)
-        } else if let symbol = deck.kindSymbol {
-            // Document decks (a story, a paper, a job posting) have no single generator to show.
-            Image(systemName: symbol)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-private struct ModeIcon: View {
-    let mode: FlashcardStyle
-
-    var body: some View {
-        switch mode {
-        case .default:
-            Image(systemName: "rectangle.on.rectangle")
-        case .anki:
-            Image(systemName: "brain")
-        case .leitner:
-            Image(systemName: "tray.2")
-        }
+        LibraryDeckRow(facts: facts, progress: progress, courseTint: ClassNotesTile.tint)
     }
 }
 
@@ -505,68 +384,10 @@ private struct DeckStatsSheet: View {
     let deck: SavedDeck
     let sortedResults: [QuizResult]
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
-
-    private var averageScore: Int? {
-        guard !sortedResults.isEmpty else { return nil }
-        return sortedResults.reduce(0) { $0 + $1.scorePercentage } / sortedResults.count
-    }
-
-    private var bestScore: Int? {
-        sortedResults.map(\.scorePercentage).max()
-    }
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    LabeledContent("Cards", value: "\(deck.cards.count)")
-                    LabeledContent("Quizzes taken", value: "\(sortedResults.count)")
-                    if let avg = averageScore {
-                        LabeledContent("Average score", value: "\(avg)%")
-                    }
-                    if let best = bestScore {
-                        LabeledContent("Best score", value: "\(best)%")
-                    }
-                } header: {
-                    Text("Overview").themedSectionHeader()
-                }
-                .themedListRow()
-
-                Section {
-                    ForEach(sortedResults, id: \.id) { result in
-                        HStack(spacing: 10) {
-                            ModeIcon(mode: result.studyMode)
-                                .frame(width: 16)
-                                .foregroundStyle(.secondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(result.date, format: .dateTime.month(.abbreviated).day().year().hour().minute())
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                if result.incorrectCount > 0 {
-                                    Text("\(result.incorrectCount) missed")
-                                        .font(.caption2)
-                                        .foregroundStyle(.red)
-                                }
-                            }
-                            Spacer()
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text("\(result.correctCount)/\(result.totalCards)")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                Text("\(result.scorePercentage)%")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
-                } header: {
-                    Text("Quiz History").themedSectionHeader()
-                }
-                .themedListRow()
-            }
-            .themedListScreen()
+            DeckStatsList(cardCount: deck.cards.count, results: sortedResults.map(\.facts))
             .navigationTitle(deck.topic)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

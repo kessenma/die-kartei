@@ -49,8 +49,6 @@ final class ArticleWordStat {
         self.lastMissedAt = nil
     }
 
-    var article: GermanArticle? { GermanArticle(rawValue: articleRaw) }
-
     var wrongPicks: [String: Int] {
         get {
             guard let wrongPicksData else { return [:] }
@@ -59,21 +57,11 @@ final class ArticleWordStat {
         set { wrongPicksData = try? JSONEncoder().encode(newValue) }
     }
 
-    /// The wrong article this noun keeps attracting (deterministic tie-break).
-    var topWrongPick: GermanArticle? {
-        let top = wrongPicks.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
-        return top.flatMap(GermanArticle.init(rawValue:))
-    }
-
-    /// Missed repeatedly and not yet re-proven — worth re-drilling.
-    var isTricky: Bool {
-        timesMissed >= ArticleGameService.troubleMinMisses
-            && firstTryStreak < ArticleGameService.graduationStreak
-    }
-
-    /// "die Gabel" for display.
-    var displayGerman: String { noun.withArticle(articleRaw) }
+    // `article`, `topWrongPick`, `isTricky`, `displayGerman` and the per-round fold are shared
+    // with Android (`ArticleWordStatFacts`, ArticleStatFacts.swift).
 }
+
+extension ArticleWordStat: ArticleWordStatFacts {}
 
 // MARK: - Per-round history
 
@@ -96,3 +84,5 @@ final class ArticleRound {
 
     var isPerfect: Bool { firstTryCount == questionCount && questionCount > 0 }
 }
+
+extension ArticleRound: GrammarRoundTotals {}

@@ -30,7 +30,7 @@ struct LevelChoiceList: View {
             // four unrelated fragments.
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(level.rawValue), \(level.englishLabel). \(level.selfAssessment)")
-            .accessibilityAddTraits(selection == level ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAddTraits(selection == level ? .isButton.union(.isSelected) : .isButton)
         }
     }
 
@@ -50,6 +50,7 @@ struct LevelChoiceList: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "checkmark")
+                .accessibilityHidden(true)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.tint)
                 .opacity(selection == level ? 1 : 0)

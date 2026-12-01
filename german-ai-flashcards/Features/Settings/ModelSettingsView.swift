@@ -29,16 +29,11 @@ struct ModelSettingsView: View {
     /// section as a full card.
     private var leadTutor: MLXModel? { MLXModel.leadTutor(ramGB: deviceRAMGB) }
 
-    /// Every tutor except the one on the card, runnable ones first.
-    ///
-    /// The two-pass partition is load-bearing, not tidiness: a single `filter` returns
-    /// `germanTutors` order, which on a 4 GB phone puts both Gemma tutors — neither of which it
-    /// can run — above the one alternative it can. Runnable first, over-tier last.
+    /// Every tutor except the one on the card, runnable ones first (``TutorAdvice/others``,
+    /// shared with Android).
     private var otherTutors: [MLXModel] {
-        guard let leadTutor else { return [] }
-        let rest = MLXModel.germanTutors.filter { $0 != leadTutor }
-        return rest.filter { $0.minimumRAMGB <= deviceRAMGB }
-             + rest.filter { $0.minimumRAMGB > deviceRAMGB }
+        guard leadTutor != nil else { return [] }
+        return DeviceCapability.tutorAdvice.others
     }
 
     private var oversizedTutorCount: Int {
@@ -768,7 +763,7 @@ struct ModelSettingsView: View {
     /// check informs rather than blocks: it's the user's phone, and a slow model they chose is
     /// better than a model they can't reach.
     private func requestLoad(_ model: MLXModel) {
-        if model.minimumRAMGB > deviceRAMGB {
+        if DeviceCapability.tutorAdvice.needsMemoryCheck(model) {
             modelNeedingMemoryCheck = model
         } else {
             loadAndSelect(model)
@@ -1284,132 +1279,5 @@ struct ClearAllModelsSheet: View {
         formatter.countStyle = .file
         formatter.allowedUnits = [.useGB, .useMB]
         return formatter.string(fromByteCount: bytes)
-    }
-}
-
-// MARK: - Memory Check Sheet
-
-/// Shown before loading a model this device doesn't have the memory for. It states the two numbers
-/// that matter and what follows from them, then lets the user decide — a big model on a small phone
-/// is slow and stops early, which is a trade some people will happily make.
-struct MemoryCheckSheet: View {
-    let model: MLXModel
-    /// The best model that does fit here, offered as the one-tap alternative.
-    let alternative: MLXModel
-    var onUseAnyway: () -> Void
-    var onUseAlternative: (MLXModel) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    private var neededMB: Int { MemoryBudget.requiredMB(for: model) }
-    private var budgetMB: Int { MemoryBudget.totalMB }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(spacing: 14) {
-                            Image(systemName: "memorychip")
-                                .font(.title)
-                                .foregroundStyle(.orange)
-                            Text("\(model.rawValue) needs more memory than this \(ThisDevice.name) gives an app.")
-                                .font(.headline)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-
-                        memoryBar
-                    }
-                    .padding(.vertical, 6)
-                }
-
-                Section("What that means") {
-                    Label("Replies come slowly.", systemImage: "tortoise")
-                    Label("Long answers stop early to stay within memory.", systemImage: "scissors")
-                    Label("The app may close if memory runs out.", systemImage: "xmark.circle")
-                    Label("Your decks and progress are saved either way.", systemImage: "checkmark.shield")
-                }
-                .font(.subheadline)
-
-                Section {
-                    Button {
-                        // Remembered, so features built on this model stay reachable from here on
-                        // rather than asking again on every screen.
-                        MemorySaver.allowsOversizedModels = true
-                        onUseAnyway()
-                        dismiss()
-                    } label: {
-                        Text("Use It Anyway")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .tint(.orange)
-
-                    if alternative != model {
-                        Button {
-                            onUseAlternative(alternative)
-                            dismiss()
-                        } label: {
-                            Text("Use \(alternative.rawValue) Instead")
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
-
-                    Button(role: .cancel) {
-                        dismiss()
-                    } label: {
-                        Text("Cancel")
-                            .frame(maxWidth: .infinity)
-                    }
-                } footer: {
-                    Text("Memory Saver turns on by itself for this model, so answers end cleanly "
-                         + "instead of the app closing. You can change that under This device.")
-                        .font(.caption2)
-                }
-            }
-            .macSheetSize()
-            .navigationTitle("Memory Check")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
-
-    /// Two bars on a shared scale: what the model wants, and what this device has to give.
-    private var memoryBar: some View {
-        let scale = Double(max(neededMB, budgetMB))
-        return VStack(alignment: .leading, spacing: 8) {
-            barRow(
-                label: "Needs",
-                value: MemoryBudget.formattedGB(neededMB),
-                fraction: scale > 0 ? Double(neededMB) / scale : 0,
-                color: .orange
-            )
-            barRow(
-                label: "You have",
-                value: MemoryBudget.formattedGB(budgetMB),
-                fraction: scale > 0 ? Double(budgetMB) / scale : 0,
-                color: .green
-            )
-        }
-    }
-
-    private func barRow(label: String, value: String, fraction: Double, color: Color) -> some View {
-        HStack(spacing: 10) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(width: 62, alignment: .leading)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color(.systemGray5))
-                    Capsule()
-                        .fill(color)
-                        .frame(width: max(4, geo.size.width * fraction))
-                }
-            }
-            .frame(height: 10)
-            Text(value)
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .frame(width: 56, alignment: .trailing)
-        }
     }
 }

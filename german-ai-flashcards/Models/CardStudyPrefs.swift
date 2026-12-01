@@ -26,19 +26,41 @@ enum CardStudyPrefs {
     /// iPad only: the iPhone and the Mac never show the switch or the sheet.
     static let writeAfterMissKey = "cards.writeAfterMiss"
 
-    /// Whether this device can offer the write-it sheet at all: an iPad, for the Pencil.
-    static var writeAfterMissAvailable: Bool { ThisDevice.kind == .iPad }
+    // `writeAfterMissAvailable` (an iPad, for the Pencil) lives in CardStudyPrefs+Device.swift,
+    // so this file stays Foundation-only and shared with Android.
 
-    static func germanFirst(_ defaults: UserDefaults = .standard) -> Bool {
+    static func germanFirst(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
         defaults.object(forKey: germanFirstKey) == nil ? true : defaults.bool(forKey: germanFirstKey)
     }
 
-    static func articleQuiz(_ defaults: UserDefaults = .standard) -> Bool {
+    static func articleQuiz(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
         defaults.object(forKey: articleQuizKey) == nil ? true : defaults.bool(forKey: articleQuizKey)
     }
 
-    static func repeatMissed(_ defaults: UserDefaults = .standard) -> Bool {
+    static func repeatMissed(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
         defaults.object(forKey: repeatMissedKey) == nil ? true : defaults.bool(forKey: repeatMissedKey)
+    }
+}
+
+/// The „der · die · das?“ quiz on a card's German side (Settings ▸ Cards ▸ Ask der / die / das
+/// first): the article and its gender colour wait for the flip. Shared with Android.
+nonisolated enum ArticleQuiz {
+    /// The article is withheld right now: quiz on, German side up, not flipped yet on this card
+    /// (and not flipped earlier: turning back shows the article just checked), and the card has
+    /// a gender to withhold.
+    static func withholds(quizOn: Bool, germanSideUp: Bool, flipped: Bool, revealed: Bool,
+                          hasGender: Bool) -> Bool {
+        quizOn && germanSideUp && !flipped && !revealed && hasGender
+    }
+
+    /// The noun without any article, including one baked into the word by an older deck
+    /// ("der Absender" stored as the word), so the question never contains its own answer.
+    static func bareNoun(_ word: String) -> String {
+        let trimmed = word.trimmingCharacters(in: .whitespaces)
+        for candidate in ["der ", "die ", "das "] where trimmed.lowercased().hasPrefix(candidate) {
+            return String(trimmed.dropFirst(candidate.count))
+        }
+        return trimmed
     }
 }
 

@@ -12,8 +12,8 @@ import SwiftUI
 struct GrammarLessonSheet: View {
     let focus: GrammarFocus
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
     /// Case lessons carry the endings table with their own row lit.
     private var kasus: GrammarCase? { GrammarCase(focus: focus) }
@@ -24,7 +24,7 @@ struct GrammarLessonSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         if let kasus {
-                            Label(focus.germanLabel, systemImage: kasus.symbol)
+                            Label(focus.germanLabel, decorativeSystemImage: kasus.symbol)
                                 .font(.title2.weight(.bold))
                                 .foregroundStyle(kasus.color)
                         } else {
@@ -50,7 +50,7 @@ struct GrammarLessonSheet: View {
                         .themedCard()
                     }
 
-                    Label("Try to use it in your next conversation — the coach is watching for it.", systemImage: "lightbulb")
+                    Label("Try to use it in your next conversation — the coach is watching for it.", decorativeSystemImage: "lightbulb")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.top, 4)

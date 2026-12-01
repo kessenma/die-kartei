@@ -83,20 +83,17 @@ in GrammarPalette. `DieKarteiCore/Sources/DieKarteiCore/AndroidShims/` holds rea
 links) that declare namespaces whose iOS declaration sits in a SwiftData file, e.g.
 `enum PrepositionService {}`, so their portable extensions compile.
 
-**Kasus next:** `KasusService.swift` (1,600 lines, SwiftData) declares the value types the
-whole Kasus engine uses (KasusHintLevel, KasusPickOutcome, KasusTipp, KasusRoundResult,
-KasusPrefill, …, lines ~36–470). Moving those into their own Foundation-only file unlocks most
-of `Services/Grammar/Kasus` and the drills; `KasusRound.CaseTally` (SwiftData) is the one
-dependency to cut.
+**Kasus (done in parity task 5.1):** `KasusService.swift`'s value types, rules and path are in
+Foundation-only files (`KasusTypes`, `KasusService+Rules`, `KasusPath`), rounds are read through
+`KasusRoundFacts`, and the drill module's grading half is `KasusDrillGrading`; the whole Kasus
+engine is in the core. `DieKarteiCore/Sources/DieKarteiCore/Platform/` holds real files that
+stand in for an iOS `X+Platform.swift` the core reads (`KasusWiktionary+Android.swift`: no
+Wiktionary database on Android yet).
 
 Next splits, by how much each one unlocks (the Kasus cluster is one dependency cycle, so one
 leaf blocks the whole group):
 
 - `PrepositionCase` (Preposition.swift) → VerbPreposition, WorksheetGrader
-- `KasusHintLevel` / `KasusPickOutcome` / `KasusTipp` / `KasusRoundResult` / `KasusPrefill`
-  (KasusService.swift) → KasusEndings and most of the Kasus engine
-- `KasusConceptPlayable` (KasusConcepts.swift) → EnglishAnchors, FehlerQuestion
-- `KasusRound` (a SwiftData model) → KasusConfusion, GrammarProgress
 - `ChatMessage` / `ChatRole` (ChatConversation.swift) → ConversationPrompts, ChatTurnNormalizer
 - `JournalKind` / `WritingSentenceCheck` (JournalEntry.swift) → the Schreiben prompt bank/check
 - `WordClass` / `VocabListRow` (VocabListParser.swift) → word-class tagging

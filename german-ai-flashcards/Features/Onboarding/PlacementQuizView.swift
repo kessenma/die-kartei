@@ -18,22 +18,23 @@
 import SwiftUI
 
 struct PlacementQuizView: View {
-    var modelManager: MLXModelManager
+    /// The learner's level and haptics (iOS: `MLXModelManager`; OnboardingHost.swift).
+    var modelManager: any PlacementLearner
 
     /// Called with the finished estimate, so the presenter can react (the pyramid re-reads it on
     /// its own; this exists for the retake flow to refresh in place).
     var onFinish: ((PlacementResult) -> Void)?
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
-    @State private var session: PlacementSession?
-    @State private var result: PlacementResult?
+    @State var session: PlacementSession?
+    @State var result: PlacementResult?
     /// Showing the hard-select door instead of the check. Reachable from the intro and from the
     /// result stage, since "the estimate is wrong" is the other moment someone wants it.
     ///
     /// Starts true under `-placement.debugOpenDeclare 1` (DEBUG), because the door is one tap past
     /// the intro and a simulator takes launch arguments but not taps.
-    @State private var declaring = {
+    @State var declaring = {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "placement.debugOpenDeclare")
         #else
@@ -42,7 +43,7 @@ struct PlacementQuizView: View {
     }()
     /// The attempt just recorded, so the review link opens straight onto *this* run's results
     /// rather than the whole history.
-    @State private var recordedAttempt: PlacementAttempt?
+    @State var recordedAttempt: PlacementAttempt?
 
     var body: some View {
         NavigationStack {
@@ -72,7 +73,7 @@ struct PlacementQuizView: View {
                 }
             }
             .navigationTitle(navigationTitle)
-            #if os(iOS)
+            #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
@@ -104,7 +105,7 @@ struct PlacementQuizView: View {
                 NavigationLink {
                     PlacementAttemptDetailView(attempt: recordedAttempt)
                 } label: {
-                    Label("See what you missed", systemImage: "list.bullet.rectangle")
+                    Label("See what you missed", decorativeSystemImage: "list.bullet.rectangle")
                         .font(.subheadline.weight(.medium))
                 }
                 .buttonStyle(.bordered)
@@ -124,6 +125,9 @@ struct PlacementQuizView: View {
                 hapticMode: modelManager.hapticFeedbackMode,
                 onAnswer: advance
             )
+            // Own identities for the two stages: on Android the finale otherwise inherits the
+            // questions' haptics trigger (a different type) and crashes.
+            .id("questions")
         } else if let cloze = session.currentCloze {
             PlacementClozeStage(
                 cloze: cloze,
@@ -133,6 +137,7 @@ struct PlacementQuizView: View {
                 session.answerCloze(picks)
                 finish(session)
             }
+            .id(cloze.id)
         } else {
             ProgressView().onAppear { finish(session) }
         }
@@ -170,18 +175,8 @@ struct PlacementQuizView: View {
     /// double-tap into two recorded attempts.
     private func apply(_ scored: PlacementResult, session: PlacementSession?) {
         guard result == nil else { return }
-        PlacementService.save(scored)
-        PlacementAttemptStore.record(
-            result: scored,
-            answers: session?.answers ?? [],
-            cloze: session?.finishedCloze
-        )
-        recordedAttempt = PlacementAttemptStore.attempts().first
-        // The level anchor follows the estimate — including for the beginner door, which used to be
-        // skipped here and so left a self-declared beginner reading A2 content. `.beginner()`
-        // credits the pyramid nothing either way; that's what keeps it honest, not the level.
-        modelManager.germanLevel = scored.estimatedLevel
-        modelManager.germanLevelIsDeclared = scored.declaredBeginner
+        // Save, record, adopt the level: `PlacementService.adopt` (PlacementAdoption.swift).
+        recordedAttempt = PlacementService.adopt(scored, session: session, into: modelManager)
         onFinish?(scored)
         withAnimation { result = scored }
     }
@@ -194,12 +189,12 @@ struct PlacementQuizView: View {
     /// `onFinish` deliberately doesn't fire: every presenter uses it to re-read
     /// `PlacementService.current`, and declaring leaves that untouched.
     private func declare(_ level: CEFRLevel) {
-        modelManager.germanLevel = level
-        modelManager.germanLevelIsDeclared = true
-        PlacementService.markOffered()
+        PlacementService.declare(level, into: modelManager)
     }
 }
 
+#if !os(Android)
 #Preview {
-    PlacementQuizView(modelManager: MLXModelManager())
+    PlacementQuizView(modelManager: PreviewOnboardingHost())
 }
+#endif

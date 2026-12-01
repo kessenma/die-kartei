@@ -48,7 +48,7 @@ enum DrillVariant: Hashable {
         switch kind {
         case .roles, .wer, .probe:
             let exercise = KasusConceptExercise(step: kind.step) ?? .roles
-            let stored = UserDefaults.standard.string(forKey: KasusRolesMode.storageKey) ?? ""
+            let stored = SharedDefaults.store.string(forKey: KasusRolesMode.storageKey) ?? ""
             return .concept(ConceptConfig(exercise: exercise, rolesMode: KasusRolesMode.resolve(stored: stored)))
         case .build:
             return .endings(EndingsConfig(style: .ending, cases: topic.casesInPlay, emphasis: topic.emphasis,
@@ -68,8 +68,8 @@ enum DrillVariant: Hashable {
         case .frage, .englischeFalle, .findeFall:
             // Nothing stored means the preset follows the declared level, which is mirrored in
             // UserDefaults by MLXModelManager. Touching the dial pins it; it is never written back.
-            let stored = UserDefaults.standard.string(forKey: KasusHelp.storageKey)
-            let level = CEFRLevel(rawValue: UserDefaults.standard.string(forKey: KasusHelp.levelKey) ?? "") ?? .a2
+            let stored = SharedDefaults.store.string(forKey: KasusHelp.storageKey)
+            let level = CEFRLevel(rawValue: SharedDefaults.store.string(forKey: KasusHelp.levelKey) ?? "") ?? .a2
             return .english(EnglishConfig(help: KasusHelp.resolve(stored: stored, level: level)))
         case .tabelle:
             // Nothing stored means the chart and the shape the setup screen last left behind; the
@@ -93,7 +93,7 @@ struct TableConfig: Hashable {
     static let shapeKey = "kasus.tabelle.shape"
 
     /// The last pick, or the whole definite table.
-    static func stored(_ defaults: UserDefaults = .standard) -> TableConfig {
+    static func stored(_ defaults: UserDefaults = SharedDefaults.store) -> TableConfig {
         TableConfig(chart: defaults.string(forKey: chartKey).flatMap(ArticleChart.init(rawValue:)) ?? .definite,
                     shape: defaults.string(forKey: shapeKey).flatMap(ArticleTableShape.init(rawValue:)) ?? .whole)
     }

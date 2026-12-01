@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 /// What a Today recommendation does when tapped. The view resolves each into a concrete
 /// action (a `router` launch, a tab switch, a pushed screen, or a lesson sheet) so this stays
@@ -45,7 +45,9 @@ struct TodayRecommendation: Identifiable {
     let title: String
     let subtitle: String
     let systemImage: String
-    let accent: Color
+    /// The row's colour, as a name: content, not chrome (it tells one kind of exercise from
+    /// another). The views turn it into a `Color` (`TodayAccent.color`, TodayRows.swift).
+    let accent: TodayAccent
 
     var id: String {
         switch intent {
@@ -67,6 +69,18 @@ struct TodayRecommendation: Identifiable {
         case .hoerCheck:        return "hoer-check"
         }
     }
+}
+
+/// The colours the plan's rows use. A name rather than a SwiftUI `Color`, so the planner is
+/// Foundation-only and shared with Android (DieKarteiCore).
+enum TodayAccent: Equatable {
+    case blue, orange, brown, green, indigo, purple, pink, teal
+    /// The Schreiben slice of a day's time (the streak calendar's day sheet).
+    case mint
+    /// The Hören room's ochre (`HoerenTile.tint`).
+    case hoeren
+    /// The Schreiben room's ink blue (`SchreibenTile.tint`).
+    case schreiben
 }
 
 /// The live facts the plan is built from — gathered by the view from its `@Query`s so the
@@ -242,7 +256,7 @@ enum TodayPlanner {
         if s.hoerCheckDue {
             recs.append(TodayRecommendation(intent: .hoerCheck, title: "Hör-Check · 5 minutes",
                                             subtitle: "Numbers and three sentences, heard once",
-                                            systemImage: HoerenTile.systemImage, accent: HoerenTile.tint))
+                                            systemImage: RoomSymbol.hoeren, accent: .hoeren))
         }
 
         // 2b. A few lines in the journal: every day once the habit has lapsed three days, else
@@ -359,8 +373,8 @@ enum TodayPlanner {
             intent: .write(prompt: w.prompt),
             title: (w.daysSinceLastEntry ?? 0) >= 3 ? "Schreib wieder ein paar Zeilen" : "Schreib ein paar Zeilen",
             subtitle: w.prompt ?? "Tagebuch · ~5 min, German, English or both",
-            systemImage: SchreibenTile.systemImage,
-            accent: SchreibenTile.tint
+            systemImage: RoomSymbol.schreiben,
+            accent: .schreiben
         )
     }
 

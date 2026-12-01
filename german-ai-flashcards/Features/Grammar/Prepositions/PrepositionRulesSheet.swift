@@ -10,7 +10,7 @@
 import SwiftUI
 
 struct PrepositionRulesSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     private let prepositions = PrepositionService.all()
 
@@ -26,16 +26,19 @@ struct PrepositionRulesSheet: View {
 
                 wechselTestSection
 
-                ForEach(PrepositionCase.allCases) { group in
-                    groupSection(group)
-                }
+                // One call per group, in `PrepositionCase.allCases` order: Android's List draws
+                // Sections made by a ForEach as single plain rows.
+                groupSection(.akkusativ)
+                groupSection(.dativ)
+                groupSection(.wechsel)
+                groupSection(.genitiv)
 
                 contractionSection
 
                 Section {
                     Label(
                         "In everyday speech trotz, während, wegen and statt often take the Dativ — „wegen dem Wetter“. The Genitiv is what writing and exams expect.",
-                        systemImage: "bubble.left.and.text.bubble.right"
+                        decorativeSystemImage: "bubble.left.and.text.bubble.right"
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -61,10 +64,13 @@ struct PrepositionRulesSheet: View {
             // it travels and teal once it stops. Demoing with `in` taught one preposition — a
             // ball dropping into a box — where the two-way rule covers all ten. Nothing else is
             // in frame, so movement-vs-rest is the only thing to read.
-            PrepositionSceneView(word: "wohinwo", mode: .resolved(.wechsel), loops: true)
-                .frame(height: 170)
-                .frame(maxWidth: .infinity)
-                .listRowInsets(EdgeInsets())
+            // Live on iOS; Android shows its still (no live 3D there yet).
+            if PrepositionScene.exists(for: "wohinwo") {
+                PrepositionSceneView(word: "wohinwo", mode: .resolved(.wechsel), loops: true)
+                    .frame(height: 170)
+                    .frame(maxWidth: .infinity)
+                    .listRowInsets(EdgeInsets())
+            }
 
             VStack(alignment: .leading, spacing: 10) {
                 testRow(
@@ -149,7 +155,7 @@ struct PrepositionRulesSheet: View {
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
+                        .background(ThemeSystemColor.tertiaryFill, in: Capsule())
                         .foregroundStyle(.secondary)
                 }
             }
@@ -194,6 +200,8 @@ struct PrepositionRulesSheet: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     PrepositionRulesSheet()
 }
+#endif

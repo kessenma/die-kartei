@@ -68,22 +68,15 @@ enum StoryNotificationService {
     /// `pictureProblem` is set when the story's cloud pictures stopped on something only the
     /// learner can fix (credit, key, the Muse confirmation): the story is fine, its pictures aren't.
     static func notifyReady(title: String, pictureProblem: String? = nil) async {
-        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        var body = name.isEmpty ? "Your German story finished generating." : "„\(name)“ is ready to read."
-        if let pictureProblem { body += " Its pictures stopped: " + pictureProblem + " Open the story to fix it." }
-        await LocalNotificationService.post(
-            id: "story-ready",
-            title: "Your story is ready",
-            body: body
-        )
+        await post(.storyReady(title: title, pictureProblem: pictureProblem))
     }
 
     static func notifyFailed() async {
-        await LocalNotificationService.post(
-            id: "story-failed",
-            title: "Story generation stopped",
-            body: "Something went wrong while writing your story. Open the app to try again."
-        )
+        await post(.storyFailed)
+    }
+
+    static func post(_ notice: GenerationNoticeText) async {
+        await LocalNotificationService.post(id: notice.id, title: notice.title, body: notice.body)
     }
 }
 
@@ -91,19 +84,8 @@ enum StoryNotificationService {
 /// point of the queue is walking away (or sleeping) through several generations.
 enum BatchNotificationService {
     static func notifyFinished(done: Int, failed: Int) async {
-        guard done + failed > 0 else { return }
-        let title: String
-        let body: String
-        if failed == 0 {
-            title = "Your batch queue is finished"
-            body = done == 1
-                ? "1 job finished. Everything is waiting in your Library."
-                : "\(done) jobs finished. Everything is waiting in your Library."
-        } else {
-            title = "Your batch queue finished with problems"
-            body = "\(done) job\(done == 1 ? "" : "s") finished, \(failed) didn't. Open the queue to see details."
-        }
-        await LocalNotificationService.post(id: "batch-queue-finished", title: title, body: body)
+        guard let notice = GenerationNoticeText.batchFinished(done: done, failed: failed) else { return }
+        await LocalNotificationService.post(id: notice.id, title: notice.title, body: notice.body)
     }
 }
 

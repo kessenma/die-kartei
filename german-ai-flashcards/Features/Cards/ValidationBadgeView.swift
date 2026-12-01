@@ -9,7 +9,7 @@ struct ValidationBadgeView: View {
            let icon = result.status.badgeSystemImage,
            let color = result.status.badgeColor,
            let background = result.status.badgeBackgroundColor {
-            let badge = Label(label, systemImage: icon)
+            let badge = Label(label, decorativeSystemImage: icon)
                 .font(.caption2)
                 .foregroundStyle(color)
                 .padding(.horizontal, 8)

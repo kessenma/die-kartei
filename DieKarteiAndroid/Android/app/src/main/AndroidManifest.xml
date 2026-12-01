@@ -16,6 +16,23 @@
     </queries>
     <!-- <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /> -->
 
+    <!-- Background work (GermanVoice/BackgroundWork.swift; the iOS counterparts are in
+         docs/android-parity/platform-capabilities.md). Notifications are asked for when a feature
+         needs them, never at launch. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Practice reminders are jobs kept across a restart of the phone (setPersisted), as iOS keeps
+         its pending notifications. No exact alarms: a reminder doesn't need the minute. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- The games' right/wrong buzz (SwiftUI's sensoryFeedback in the shared drill views; iOS's
+         Settings ▸ Cards ▸ Haptics key). Without it the first buzz throws and closes the app. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:label="${PRODUCT_NAME}"
         android:name=".AndroidAppMain"
@@ -45,6 +62,30 @@
                 <data android:mimeType="application/json" />
             </intent-filter>
         </activity>
+        <!-- A model download the learner started (Android 14+: a user-initiated data transfer job). -->
+        <service
+            android:name="german.voice.TransferJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+        <!-- The same before Android 14: a dataSync foreground service. -->
+        <service
+            android:name="german.voice.TransferService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+        <!-- A practice reminder coming due (Settings ▸ Reminders). -->
+        <service
+            android:name="german.voice.ReminderJob"
+            android:permission="android.permission.BIND_JOB_SERVICE"
+            android:exported="false" />
+        <!-- Tutor work the learner started (a story, a batch) that finishes with the screen off. -->
+        <service
+            android:name="german.voice.TutorWorkService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="The on-device language tutor finishes work the learner started (a story or a batch of cards) while the screen is off; it runs only on the phone, with a notification, and stops when the work is done." />
+        </service>
         <!-- Sharing a deck: the .kartei file is offered from the app's cache (DeckFiles.share). -->
         <provider
             android:name="androidx.core.content.FileProvider"

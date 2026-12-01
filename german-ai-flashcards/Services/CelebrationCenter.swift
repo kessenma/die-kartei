@@ -13,9 +13,17 @@
 //  *seeds silently* — a learner with three months of history shouldn't be ambushed by twelve
 //  overdue parties the first time they open Home.
 //
+//  Shared with Android (DieKarteiCore): the rules read any `StudyDayCounts` log and the settings
+//  through `GamificationHost`; the dedupe keys live in the app's defaults (`SharedDefaults.store`).
+//  A moment's colour is in CelebrationOverlay.swift; what happens after a dismissal (iOS: the
+//  rating prompt) is `CelebrationFollowUp`, one small file per platform.
+//
 
 import Foundation
-import SwiftUI
+import Observation
+#if os(Android)
+import SkipFuse
+#endif
 
 // MARK: - Celebration
 
@@ -44,16 +52,6 @@ enum Celebration: Identifiable {
         case .streak:                       "flame.fill"
         case .achievement(let a):           a.systemImage
         case .pyramidLayer(let layer):      layer.systemImage
-        }
-    }
-
-    var accent: Color {
-        switch self {
-        case .dailyGoal:                    .green
-        case .levelUp(_, let rank):         rank.tint
-        case .streak:                       .orange
-        case .achievement(let a):           a.accent
-        case .pyramidLayer(let layer):      layer.tint
         }
     }
 
@@ -100,17 +98,17 @@ final class CelebrationCenter {
     func dismiss() {
         guard let celebration = current else { return }
         current = nil
-        ReviewPromptService.shared.celebrationDismissed(celebration)
+        CelebrationFollowUp.dismissed(celebration)
     }
 
     // MARK: Dedupe
 
     private func fired(_ key: String) -> Bool {
-        UserDefaults.standard.bool(forKey: "celebration.\(key)")
+        SharedDefaults.store.bool(forKey: "celebration.\(key)")
     }
 
     private func markFired(_ key: String) {
-        UserDefaults.standard.set(true, forKey: "celebration.\(key)")
+        SharedDefaults.store.set(true, forKey: "celebration.\(key)")
     }
 
     // MARK: - Goal / level / streak (fed purely by the StudyDay log)
@@ -121,20 +119,22 @@ final class CelebrationCenter {
     /// Checks the Home-visible triggers against the current log. Call on appear and whenever
     /// the study days change; every branch dedupes, so calling often is cheap and safe.
     @MainActor
-    func evaluate(studyDays: [StudyDay], manager: MLXModelManager) {
+    func evaluate<D: StudyDayCounts>(studyDays: [D], manager: any GamificationHost) {
         guard manager.gamificationEnabled, manager.gamificationCelebrationsEnabled else { return }
 
         // Level-up — seeded silently on first run so an existing history doesn't throw a
         // surprise party for a level the learner reached weeks ago.
         let level = ExperienceService.level(for: studyDays)
         let maxSeenKey = "celebration.maxLevelSeen"
-        if let maxSeen = UserDefaults.standard.object(forKey: maxSeenKey) as? Int {
+        // Presence, then `integer`, which reads the number whatever type Android's defaults return.
+        if SharedDefaults.store.object(forKey: maxSeenKey) != nil {
+            let maxSeen = SharedDefaults.store.integer(forKey: maxSeenKey)
             if level.level > maxSeen {
-                UserDefaults.standard.set(level.level, forKey: maxSeenKey)
+                SharedDefaults.store.set(level.level, forKey: maxSeenKey)
                 present(.levelUp(level: level.level, rank: level.rank))
             }
         } else {
-            UserDefaults.standard.set(level.level, forKey: maxSeenKey)
+            SharedDefaults.store.set(level.level, forKey: maxSeenKey)
         }
 
         // Daily goal — once per day.
@@ -147,7 +147,7 @@ final class CelebrationCenter {
         }
 
         // Streak milestones — once each, ever.
-        let streak = StudyLogService.currentStreak(studyDays)
+        let streak = StudyStreak.currentStreak(studyDays)
         for milestone in Self.streakMilestones where streak >= milestone {
             let key = "streak.\(milestone)"
             if !fired(key) {
@@ -162,14 +162,14 @@ final class CelebrationCenter {
 
     /// A newly earned badge, called by `AchievementService.evaluate`. Dates are recorded by the
     /// service; this only decides whether the moment shows.
-    func presentAchievement(_ achievement: Achievement, manager: MLXModelManager) {
+    func presentAchievement(_ achievement: Achievement, manager: any GamificationHost) {
         guard manager.gamificationEnabled, manager.gamificationBadgesEnabled else { return }
         present(.achievement(achievement), allowed: manager.gamificationCelebrationsEnabled)
     }
 
     /// A pyramid layer that just completed. Deduped per layer — rebuilding the Fundament twice
     /// doesn't congratulate twice.
-    func presentLayerComplete(_ layer: PyramidLayerID, manager: MLXModelManager) {
+    func presentLayerComplete(_ layer: PyramidLayerID, manager: any GamificationHost) {
         guard manager.gamificationEnabled, manager.gamificationPyramidEnabled else { return }
         let key = "layer.\(layer.rawValue)"
         guard !fired(key) else { return }

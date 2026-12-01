@@ -239,9 +239,7 @@ struct CardDeckView: View {
     }
 
     var timerDisplay: String {
-        let m = elapsedSeconds / 60
-        let s = elapsedSeconds % 60
-        return String(format: "%d:%02d", m, s)
+        AnkiSessionRules.clock(elapsedSeconds)
     }
 
     /// Dismisses the activity cover, persisting an in-progress session first so the deck's

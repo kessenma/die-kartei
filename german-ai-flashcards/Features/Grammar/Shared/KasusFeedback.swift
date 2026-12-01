@@ -68,7 +68,7 @@ struct KasusFeedbackHeader: View {
     var detail: String? = nil
     var font: Font = .headline
 
-    @State private var bounce = false
+    @State var bounce = false
 
     var body: some View {
         // One line where it fits; at large text sizes the case moves under the verdict instead
@@ -98,6 +98,7 @@ struct KasusFeedbackHeader: View {
     private var verdictLabel: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: verdict.symbol)
+                .accessibilityHidden(true)
                 .foregroundStyle(verdict == .right ? AnyShapeStyle(kasus?.color ?? .accentColor) : AnyShapeStyle(.secondary))
                 .symbolEffect(.bounce, value: bounce)
             Text(verdict.title)
@@ -204,7 +205,7 @@ struct KasusOptionButton: View {
     var color: Color? = nil
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     /// The case color, or the override.
     private var tint: Color { color ?? kasus.color }
@@ -218,6 +219,7 @@ struct KasusOptionButton: View {
                 HStack(spacing: 5) {
                     if let symbol {
                         Image(systemName: symbol)
+                            .accessibilityHidden(true)
                             .font(.subheadline.weight(.bold))
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -351,6 +353,15 @@ private struct KasusCenteredRows: Layout {
     }
 }
 
+#if os(Android)
+/// Android's stand-in (as `ShakeEffect`'s): SkipUI has no `GeometryEffect`, so a wrong pick
+/// doesn't shake there; it still greys out, struck through, and the answer lights up.
+struct KasusShake: ViewModifier {
+    var shakes: CGFloat
+
+    func body(content: Content) -> some View { content }
+}
+#else
 /// A quick horizontal shake for a wrong pick, feedback without red. Animate `shakes` from 0 to 1.
 struct KasusShake: GeometryEffect {
     var shakes: CGFloat
@@ -363,6 +374,7 @@ struct KasusShake: GeometryEffect {
         ProjectionTransform(CGAffineTransform(translationX: sin(shakes * .pi * 6) * 7, y: 0))
     }
 }
+#endif
 
 // MARK: - Progress strip
 
@@ -407,9 +419,16 @@ struct KasusProgressStrip: View {
                 } else {
                     HStack(spacing: marks.count > 16 ? 3 : 6) {
                         ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
+                            #if os(Android)
+                            // SkipUI gives a flexible shape no height in a row: 20 fixed dots
+                            // still fit a phone's width (more wrap, above).
+                            dot(mark)
+                                .frame(width: 11, height: 11)
+                            #else
                             dot(mark)
                                 .frame(maxWidth: 11, maxHeight: 11)
                                 .aspectRatio(1, contentMode: .fit)
+                            #endif
                         }
                     }
                 }
@@ -419,6 +438,7 @@ struct KasusProgressStrip: View {
             if showsScore {
                 HStack(spacing: 3) {
                     Image(systemName: "checkmark")
+                        .accessibilityHidden(true)
                         .font(.caption.weight(.bold))
                     Text("\(rightCount)")
                         .contentTransition(.numericText())
@@ -490,6 +510,22 @@ struct KasusCappedScroll<Content: View>: View {
     var spacing: CGFloat = 8
     @ViewBuilder let content: () -> Content
 
+    #if os(Android)
+    /// SkipUI's ScrollView fills the height it's offered, so the cap is the content's own
+    /// height (measured inside the scroll), never more than `maxHeight`.
+    @State var contentHeight: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: spacing) {
+                content()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
+        }
+        .frame(height: min(max(contentHeight, 1), maxHeight))
+    }
+    #else
     var body: some View {
         KasusHeightCap(maxHeight: maxHeight) {
             ScrollView {
@@ -502,6 +538,7 @@ struct KasusCappedScroll<Content: View>: View {
             .scrollIndicatorsFlash(onAppear: true)
         }
     }
+    #endif
 }
 
 /// Its one child at the child's own height, never taller than `maxHeight`: a scroll view asked
@@ -523,6 +560,7 @@ private struct KasusHeightCap: Layout {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Kasus feedback · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -552,3 +590,4 @@ private struct KasusHeightCap: Layout {
         }
     }
 }
+#endif

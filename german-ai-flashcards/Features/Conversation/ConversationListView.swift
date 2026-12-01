@@ -225,10 +225,9 @@ struct ActiveChat: Identifiable {
 }
 
 /// One saved chat. Internal rather than private since the Job prep hub lists interviews with it.
+/// The row itself is `ConversationRowContent` (shared with Android).
 struct ConversationRow: View {
     let conversation: ChatConversation
-
-    @Environment(\.appTheme) private var appTheme
 
     private var hintsUsed: Int {
         conversation.summary?.hintsUsed ?? conversation.messages.filter { $0.usedHint }.count
@@ -238,83 +237,23 @@ struct ConversationRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: conversation.symbolName)
-                .font(.title3)
-                .foregroundStyle(.tint)
-                .frame(width: 32, height: 32)
-                .background(Color.accentColor.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(8)))
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(conversation.title)
-                    .font(.body)
-                    .lineLimit(1)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                HStack(spacing: 8) {
-                    Text(conversation.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    Label(conversation.durationLabel, systemImage: "clock")
-                        .labelStyle(.titleAndIcon)
-                    if hintsUsed > 0 {
-                        Label("\(hintsUsed)", systemImage: "lightbulb.fill")
-                            .labelStyle(.titleAndIcon)
-                            .foregroundStyle(.yellow)
-                    }
-                    if translationsUsed > 0 {
-                        Label("\(translationsUsed)", systemImage: "character.book.closed.fill")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    if conversation.inputMode == .type {
-                        Label("Typed", systemImage: "keyboard.fill")
-                            .labelStyle(.iconOnly)
-                    }
-                    if conversation.summary != nil {
-                        Label("Report", systemImage: "checkmark.seal.fill")
-                            .labelStyle(.iconOnly)
-                            .foregroundStyle(.indigo)
-                    }
-                }
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            }
-
-            Spacer()
-
-            if let model = conversation.model {
-                model.logoImage.resizable().scaledToFit()
-                    .frame(width: 22, height: 22)
-                    .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(5)))
-            }
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
-        }
-        .padding(.vertical, 2)
-    }
-
-    private var subtitle: String {
-        var parts: [String] = []
-        if conversation.mode == .scenario, let scenario = conversation.scenario {
-            parts.append(scenario.germanTitle)
-        } else if conversation.mode == .interview {
-            // "Interview prep · Technical round · Company · City": what the chat rehearsed.
-            parts.append(conversation.mode.libraryLabel)
-            if let round = conversation.interviewRound { parts.append(round.label) }
-            for detail in [conversation.jobCompany, conversation.jobLocation] {
-                if let detail = detail?.trimmingCharacters(in: .whitespacesAndNewlines), !detail.isEmpty {
-                    parts.append(detail)
-                }
-            }
-        } else {
-            parts.append(conversation.mode.rawValue)
-        }
-        parts.append(conversation.level.rawValue)
-        let focus = conversation.focusAreas
-        if !focus.isEmpty {
-            parts.append(focus.map(\.germanLabel).joined(separator: ", "))
-        }
-        return parts.joined(separator: " · ")
+        ConversationRowContent(facts: ConversationRowFacts(
+            symbolName: conversation.symbolName,
+            title: conversation.title,
+            subtitle: ConversationRowFacts.subtitle(
+                mode: conversation.mode, scenario: conversation.scenario,
+                interviewRound: conversation.interviewRound,
+                company: conversation.jobCompany, location: conversation.jobLocation,
+                level: conversation.level, focusAreas: conversation.focusAreas
+            ),
+            createdAt: conversation.createdAt,
+            durationLabel: conversation.durationLabel,
+            hintsUsed: hintsUsed,
+            translationsUsed: translationsUsed,
+            typed: conversation.inputMode == .type,
+            hasReport: conversation.summary != nil,
+            model: conversation.model
+        ))
     }
 }
 

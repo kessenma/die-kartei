@@ -13,16 +13,20 @@
 //
 
 import SwiftUI
+#if !os(Android)
 import SwiftData
+#endif
 
 struct KasusRoundDetailView: View {
-    let round: KasusRound
+    let round: any KasusRoundFacts
 
-    @Environment(\.appTheme) private var appTheme
-    /// For a tutor-written story's title.
-    @Environment(\.modelContext) private var modelContext
+    @Environment(\.appTheme) var appTheme
+    #if !os(Android)
+    /// For a tutor-written story's title (KasusHistoryRows+Platform.swift).
+    @Environment(\.modelContext) var modelContext
+    #endif
     /// The right answers whose why is showing, by position in `round.items`.
-    @State private var expanded: Set<Int> = []
+    @State var expanded: Set<Int> = []
 
     var body: some View {
         // Decoded once per render.
@@ -91,7 +95,7 @@ struct KasusRoundDetailView: View {
                                     in: RoundedRectangle(cornerRadius: appTheme.innerRadius(10), style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(round.displayTitle(showsUnit: true, in: modelContext))
+                        Text(round.historyTitle(showsUnit: true, generatedTitle: generatedStoryTitle))
                             .font(.headline)
                         Text(stepLine)
                             .font(.subheadline)
@@ -125,13 +129,13 @@ struct KasusRoundDetailView: View {
                 }
 
                 if round.revealedAnswers {
-                    Label(KasusRound.answersShownLabel, systemImage: "eye")
+                    Label(KasusRoundCopy.answersShown, decorativeSystemImage: "eye")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
 
                 if let coach = coachLine(items) {
-                    Label(coach, systemImage: "person.crop.circle.badge.checkmark")
+                    Label(coach, decorativeSystemImage: "person.crop.circle.badge.checkmark")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -200,7 +204,7 @@ struct KasusRoundDetailView: View {
                     .minimumScaleFactor(0.85)
                 if item.wasRevealed, item.outcome != .revealed {
                     Image(systemName: "eye")
-                        .accessibilityLabel("Answer shown")
+                        .spokenAs("Answer shown")
                 }
                 Spacer(minLength: 8)
                 // A wrongly marked word has no case; its item keeps the asked one, which the
@@ -401,33 +405,4 @@ struct KasusRoundDetailView: View {
     }
 }
 
-// MARK: - Previews
-
-#Preview("Round detail · 4 themes") {
-    let container = KasusHistoryPreview.container()
-    let round = try! container.mainContext.fetch(
-        FetchDescriptor<KasusRound>(sortBy: [SortDescriptor(\.date, order: .reverse)])
-    ).first!
-    return TabView {
-        ForEach(AppTheme.allCases) { theme in
-            NavigationStack {
-                KasusRoundDetailView(round: round)
-            }
-            .environment(\.appTheme, theme)
-            .tabItem { Text(theme.label) }
-        }
-    }
-    .modelContainer(container)
-}
-
-#Preview("Round detail · counts only") {
-    let round = KasusRound(storyID: "quick-dativ", unitRaw: KasusUnit.dativ.rawValue,
-                           stepRaw: KasusRoundStep.quick.rawValue, askedCount: 10, firstTryCount: 6,
-                           durationSeconds: 95,
-                           perCase: [.nominativ: .init(asked: 2, firstTry: 2), .akkusativ: .init(asked: 3, firstTry: 2),
-                                     .dativ: .init(asked: 5, firstTry: 2)])
-    return NavigationStack {
-        KasusRoundDetailView(round: round)
-    }
-    .inMemoryModelContainer(for: [KasusRound.self])
-}
+// Previews: KasusHistoryRows+Platform.swift (they need the SwiftData store).

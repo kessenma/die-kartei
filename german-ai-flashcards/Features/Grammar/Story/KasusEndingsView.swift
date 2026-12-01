@@ -159,25 +159,25 @@ struct KasusEndingsStepView: View {
     let onAnswersShown: (UUID) -> Void
     let onShowResult: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @AppStorage(KasusHintLevel.storageKey) private var hintRaw = ""
-    @AppStorage(KasusFeedbackMode.endingsStorageKey) private var modeRaw = ""
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @AppStorage(KasusHintLevel.storageKey) var hintRaw = ""
+    @AppStorage(KasusFeedbackMode.endingsStorageKey) var modeRaw = ""
     /// The endings table at Lernhilfe and Viel Hilfe, open or folded. Per viewer, remembered.
-    @AppStorage("kasus.endingsTableOpen") private var tableOpen = true
+    @AppStorage("kasus.endingsTableOpen") var tableOpen = true
 
     /// Sofort: a right pick waiting out its 800 ms before moving on, and the task that will.
-    @State private var pendingAdvance: Int?
+    @State var pendingAdvance: Int?
     /// Am Ende: Prüfen with gaps still empty asks first.
-    @State private var confirmCheck = false
-    @State private var advanceTask: Task<Void, Never>?
-    @State private var correctCount = 0
-    @State private var wrongCount = 0
-    @State private var slipCount = 0
+    @State var confirmCheck = false
+    @State var advanceTask: Task<Void, Never>?
+    @State var correctCount = 0
+    @State var wrongCount = 0
+    @State var slipCount = 0
     /// The tray's height, and when the round came on screen, so a fresh round's scroll can wait
     /// for the tray to settle.
-    @State private var trayHeight: CGFloat = 0
-    @State private var freshSince = Date()
+    @State var trayHeight: CGFloat = 0
+    @State var freshSince = Date()
 
     private var story: KasusStory { playable.story }
 
@@ -420,7 +420,7 @@ struct KasusEndingsStepView: View {
             gapLabel(gap, word: word, state: state)
         }
         .accessibilityLabel(gapAccessibility(gap, state: state))
-        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityAddTraits(isActive ? .isSelected : .noTraits)
         .accessibilityHint("Pick its ending below")
     }
 
@@ -657,7 +657,7 @@ struct KasusEndingsStepView: View {
             }
             if round.mode == .sofort, !round.isFinished {
                 Button(action: showAnswers) {
-                    Label("Lösung", systemImage: "eye")
+                    Label("Lösung", decorativeSystemImage: "eye")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -682,7 +682,7 @@ struct KasusEndingsStepView: View {
             }
         case .revealed:
             KasusCappedScroll(maxHeight: trayTextCap, spacing: 6) {
-                Label(KasusRound.answersShownLabel, systemImage: "eye")
+                Label(KasusRoundCopy.answersShown, decorativeSystemImage: "eye")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text(kasusRich: KasusService.explanation(for: gap.target, in: story))
@@ -855,11 +855,11 @@ struct KasusEndingsStepView: View {
                 }
             case .leftEmpty:
                 Label("\(KasusItemOutcome.unanswered.germanLabel) · \(KasusItemOutcome.unanswered.englishLabel)",
-                      systemImage: KasusItemOutcome.unanswered.symbol)
+                      decorativeSystemImage: KasusItemOutcome.unanswered.symbol)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
             case .revealed:
-                Label("\(gap.answerForm) \(gap.target.noun)", systemImage: "eye")
+                Label("\(gap.answerForm) \(gap.target.noun)", decorativeSystemImage: "eye")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(gap.genus.color)
                 Text(kasusRich: KasusService.explanation(for: gap.target, in: story))
@@ -922,10 +922,12 @@ struct KasusEndingsStepView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "tablecells")
+                        .accessibilityHidden(true)
                     Text(tableOpen ? "Endungstabelle" : "Tabelle zeigen · Show the table")
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                         .rotationEffect(.degrees(tableOpen ? 0 : -90))
+                        .accessibilityHidden(true)
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -948,6 +950,7 @@ struct KasusEndingsStepView: View {
                 HStack(spacing: 4) {
                     Image(systemName: gap.genus.symbol)
                         .font(.caption2)
+                        .accessibilityHidden(true)
                     Text(gap.genderChip)
                         .font(.subheadline.weight(.semibold))
                 }
@@ -977,7 +980,7 @@ struct KasusEndingsStepView: View {
         return Button {
             tipp(gap)
         } label: {
-            Label("Tipp", systemImage: "lightbulb")
+            Label("Tipp", decorativeSystemImage: "lightbulb")
                 .font(.subheadline.weight(.medium))
         }
         .buttonStyle(.bordered)

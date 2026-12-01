@@ -4,14 +4,15 @@
 //
 //  The six layers of the Lernpyramide — the learning path you build from foundation to peak.
 //  Identity and presentation live here; the *fill math* (which real mastery signals drive each
-//  layer) lives in `PyramidService`, and the 3D rendering in `PyramidView`.
+//  layer) lives in `PyramidService`, and the 3D rendering in `PyramidView`. Foundation-only and
+//  shared with Android (DieKarteiCore); the layer's colour is in PyramidLayer+Tint.swift.
 //
 //  The structure mirrors how the app teaches: prepositions are the literal foundation (every
 //  sentence stands on its case), vocabulary and stories build on that, the grammar core locks it
 //  in, A2 deepens it, and conversation — production, the hardest skill — is the peak.
 //
 
-import SwiftUI
+import Foundation
 
 enum PyramidLayerID: String, CaseIterable, Identifiable {
     /// Bottom → top, the order they stack.
@@ -54,19 +55,6 @@ enum PyramidLayerID: String, CaseIterable, Identifiable {
         case .grammatikKern:  "checklist"
         case .vertiefungA2:   "text.book.closed.fill"
         case .spitze:         "bubble.left.and.bubble.right.fill"
-        }
-    }
-
-    /// Follows the app's activity color language (matching the category tiles and the streak
-    /// calendar's timeline), so a layer reads the same wherever it appears.
-    var tint: Color {
-        switch self {
-        case .fundament:      .orange
-        case .wortschatzA1:   .blue
-        case .geschichtenA1:  .pink
-        case .grammatikKern:  .purple
-        case .vertiefungA2:   .indigo
-        case .spitze:         .green
         }
     }
 }

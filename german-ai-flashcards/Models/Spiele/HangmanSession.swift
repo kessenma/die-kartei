@@ -11,7 +11,6 @@
 //
 
 import Foundation
-import SwiftData
 
 struct HangmanSession: Identifiable {
     let id = UUID()
@@ -21,7 +20,7 @@ struct HangmanSession: Identifiable {
     /// Source label for the top bar and the saved result („Goethe A1“, a deck topic, a theme).
     var topic: String
     /// Backing `SavedDeck` id, so results can be credited. `nil` for bundled or generated sources.
-    var deckID: PersistentIdentifier?
+    var deckID: GameDeckID?
     /// `MLXModel.rawValue`, or "goethe" / "" for bundled content — drives the brand tint, exactly
     /// like a `StudySession`.
     var generatorRaw: String = ""

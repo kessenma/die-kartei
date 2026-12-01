@@ -125,14 +125,14 @@ struct SchreibenDebugScreen: View {
                 JournalEntryView(entry: entry, modelManager: modelManager, mlxService: mlxService)
             }
         case .prompts:
-            JournalPromptPickerView(modelManager: modelManager, mlxService: mlxService) { _ in }
+            JournalPromptPickerView(modelManager: modelManager, mlxService: mlxService, context: modelContext) { _ in }
         case .share:
             seeded(SchreibenDebugSeeder.journalTitle) { entry in
                 JournalCoachShareSheet(entry: entry, modelManager: modelManager, mlxService: mlxService)
             }
         case .check:
             seeded(SchreibenDebugSeeder.essayTitle) { entry in
-                JournalCheckView(entry: entry, modelManager: modelManager, mlxService: mlxService)
+                JournalCheckView(entry: entry, modelManager: modelManager, mlxService: mlxService, context: modelContext)
             }
         }
     }

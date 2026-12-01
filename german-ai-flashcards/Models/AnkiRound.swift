@@ -5,7 +5,8 @@
 //  How a spaced-repetition card session runs and what it adds up to: which cards are due, where a
 //  "Didn't know" card comes back, each card's first rating, and the session's score. Foundation
 //  only and shared with the Android app (DieKarteiCore). iOS's player (`CardDeckView`) keeps its
-//  own state and calls `AnkiSessionRules`; Android runs a whole session in `AnkiRound`.
+//  own state and calls `AnkiSessionRules`; Android's player runs a whole session in `DeckSession`
+//  (DeckSession.swift), which builds on these rules.
 //
 
 import Foundation

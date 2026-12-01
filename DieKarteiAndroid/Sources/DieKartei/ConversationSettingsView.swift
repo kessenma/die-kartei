@@ -23,6 +23,7 @@ struct ConversationSettingsView: View {
 
     var body: some View {
         List {
+            SettingsHeader(icon: "bubble.left.and.bubble.right", title: "Conversation")
             Section {
                 TextField("Your name", text: $learnerName)
             } header: {
@@ -91,7 +92,7 @@ struct ConversationSettingsView: View {
             Section {
                 Toggle("Personalized coaching", isOn: $personalizedCoaching)
                 NavigationLink { CoachNotesView() } label: {
-                    Label("Coach's Notes", systemImage: "brain.head.profile")
+                    Label("Coach's Notes", decorativeSystemImage: "brain.head.profile")
                 }
             } header: {
                 Text("Coaching")
@@ -109,7 +110,8 @@ struct ConversationSettingsView: View {
                 Text("Save German phrases you hear in the wild but don't understand. The AI weaves the active ones into matching scenario chats.")
             }
         }
-        .navigationTitle("Conversation")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     /// iOS's footer, word for word.

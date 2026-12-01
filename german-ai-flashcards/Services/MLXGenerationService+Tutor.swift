@@ -29,3 +29,28 @@ extension MLXGenerationService: TutorGenerating {
         return mlxError.errorDescription ?? "Something went wrong."
     }
 }
+
+/// Writing a story (StoryWriter.swift): the load check and the streamed call StoryStudyService
+/// always used.
+extension MLXGenerationService: StoryTutor {
+    func readyForStory(_ model: MLXModel) async -> Bool {
+        if isModelLoaded && currentModel == model { return true }
+        await loadModel(model)
+        return isModelLoaded && currentModel == model
+    }
+
+    func writeStreamed(system: String, user: String, model: MLXModel, maxTokens: Int,
+                       temperature: Float) async throws -> String {
+        try await generateStreamedText(system: system, user: user, model: model,
+                                       maxTokens: maxTokens, temperature: temperature)
+    }
+
+    func stopWriting() { isStopRequested = true }
+}
+
+// What screens read about the runtime (shared views take `any TutorStatus`). MLXGenerationService
+// already has every member under these names.
+extension MLXGenerationService: TutorStatus {}
+
+/// The first-launch wizard starts the tutor through this (OnboardingHost.swift).
+extension MLXGenerationService: TutorLoading {}

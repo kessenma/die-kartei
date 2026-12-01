@@ -1,25 +1,27 @@
 import SwiftUI
 
-/// The full, categorized scenario list. Tap one to select it and pop back.
+/// The full, categorized scenario list. Tap one to select it and pop back. Shared with the Android
+/// app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews); the phrase library, which each
+/// app has its own version of, comes in as `PhraseLibraryDestination`.
 struct ScenarioPickerView: View {
     @Binding var selected: ConversationScenario
-    var modelManager: MLXModelManager
-    var mlxService: MLXGenerationService
-    @Environment(\.dismiss) private var dismiss
+    var phraseLibrary: (ConversationScenario?) -> PhraseLibraryDestination
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         List {
+            #if os(Android)
+            // SkipUI's List draws Sections made by a ForEach as plain rows: one call each.
+            categorySection(.dining)
+            categorySection(.services)
+            categorySection(.social)
+            categorySection(.work)
+            categorySection(.travel)
+            #else
             ForEach(ScenarioCategory.allCases) { category in
-                Section {
-                    ForEach(category.scenarios) { scenario in
-                        row(scenario)
-                    }
-                } header: {
-                    Label("\(category.germanTitle) · \(category.englishTitle)", systemImage: category.systemImage)
-                        .themedSectionHeader()
-                }
-                .themedListRow()
+                categorySection(category)
             }
+            #endif
 
             Section {
                 row(.custom)
@@ -37,20 +39,34 @@ struct ScenarioPickerView: View {
                     selected = ConversationScenario.random()
                     dismiss()
                 } label: {
-                    Label("Surprise me", systemImage: "die.face.5.fill")
+                    Label("Surprise me", decorativeSystemImage: "die.face.5.fill")
+                        .spokenAs("Surprise me")
                 }
             }
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink {
-                    PhraseLibraryView(modelManager: modelManager, mlxService: mlxService)
+                    phraseLibrary(nil)
                 } label: {
-                    Label("Phrase library", systemImage: "ear.badge.waveform")
+                    Label("Phrase library", decorativeSystemImage: "ear.badge.waveform")
+                        .spokenAs("Phrase library")
                 }
             }
         }
     }
 
-    private func row(_ scenario: ConversationScenario) -> some View {
+    func categorySection(_ category: ScenarioCategory) -> some View {
+        Section {
+            ForEach(category.scenarios) { scenario in
+                row(scenario)
+            }
+        } header: {
+            Label("\(category.germanTitle) · \(category.englishTitle)", decorativeSystemImage: category.systemImage)
+                .themedSectionHeader()
+        }
+        .themedListRow()
+    }
+
+    func row(_ scenario: ConversationScenario) -> some View {
         Button {
             selected = scenario
             dismiss()
@@ -59,6 +75,7 @@ struct ScenarioPickerView: View {
                 Image(systemName: scenario.systemImage)
                     .frame(width: 26)
                     .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(scenario.germanTitle).foregroundStyle(.primary)
                     Text(scenario.englishDescription)
@@ -67,9 +84,11 @@ struct ScenarioPickerView: View {
                 Spacer()
                 if selected == scenario {
                     Image(systemName: "checkmark").foregroundStyle(.tint)
+                        .accessibilityHidden(true)
                 }
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected == scenario ? .isSelected : .noTraits)
     }
 }

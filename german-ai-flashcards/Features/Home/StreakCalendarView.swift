@@ -9,47 +9,30 @@
 //  `StudyDay` log the flame streak is built on — so a colored cell and a streak day are always the
 //  same thing. Tapping a day opens a breakdown of what was actually practiced that date.
 //
+//  Both apps compile this file. The rules (ranges, shade bands, the calendar maths) are in
+//  StreakCalendar.swift in the core; each app's `StreakCalendarSection` reads its own log into a
+//  `StreakLog` and hands it to `StreakCalendarSectionBody`, and each has its own `DayDetailSheet`
+//  loader (DayDetailSheet+Platform.swift).
+//
 
 import SwiftUI
-import SwiftData
-
-// MARK: - Range
-
-/// The four zoom levels the streak calendar offers, chosen by the segmented control.
-enum StreakRange: String, CaseIterable, Identifiable {
-    case week, month, threeMonths, year
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .week:        return "Week"
-        case .month:       return "Month"
-        case .threeMonths: return "3 Mo"
-        case .year:        return "Year"
-        }
-    }
-
-    /// The dense heatmap views use tiny cells; only the two calendar views (and 3-Month) are big
-    /// enough to tap comfortably, so Year stays an overview.
-    var isTappable: Bool { self != .year }
-}
 
 // MARK: - Section (drop-in for the Home hub's List)
 
-/// The streak calendar packaged as a self-contained `List` section: it owns its own `StudyDay`
-/// query, the range toggle, the Items/Time shading switch, and the day-detail sheet, so a caller
-/// only drops in `StreakCalendarSection()`.
+/// The streak calendar packaged as a self-contained `List` section: it owns the range toggle,
+/// the Items/Time shading switch, and the day-detail sheet, so a caller only drops in
+/// `StreakCalendarSection()` (each app's, which reads its log into the `StreakLog` here).
 ///
 /// The week/month page offsets live here rather than inside the child views, because the time
 /// summary underneath has to describe the range you're actually looking at.
-struct StreakCalendarSection: View {
-    @Query(sort: \StudyDay.dayStart) private var studyDays: [StudyDay]
-    @State private var selectedDay: CalendarDay?
-    @State private var weekOffset = 0
-    @State private var monthOffset = 0
-    @AppStorage("streak.calendarRange") private var range: StreakRange = .month
-    @AppStorage("streak.shadeByTime") private var shadeByTime = false
-    @Environment(\.appTheme) private var theme
+struct StreakCalendarSectionBody: View {
+    let log: StreakLog
+    @State var selectedDay: CalendarDay?
+    @State var weekOffset = 0
+    @State var monthOffset = 0
+    @AppStorage("streak.calendarRange") var range: StreakRange = .month
+    @AppStorage("streak.shadeByTime") var shadeByTime = false
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         Section {
@@ -101,7 +84,7 @@ struct StreakCalendarSection: View {
                 .themedSectionHeader()
             Spacer()
             if streak > 0 {
-                Label("\(streak) day\(streak == 1 ? "" : "s")", systemImage: "flame.fill")
+                Label("\(streak) day\(streak == 1 ? "" : "s")", decorativeSystemImage: "flame.fill")
                     .themedLabel(.caption.weight(.bold), size: 13)
                     .foregroundStyle(.orange)
                     .labelStyle(.titleAndIcon)
@@ -110,56 +93,24 @@ struct StreakCalendarSection: View {
         .textCase(nil)
     }
 
-    private var streak: Int { StudyLogService.currentStreak(studyDays) }
+    private var streak: Int { log.streak }
 
     // MARK: Metrics
 
-    private var metrics: DayMetrics {
-        var items: [Date: Int] = [:]
-        var seconds: [Date: Int] = [:]
-        for day in studyDays where day.hasActivity {
-            let key = studyCalendar.startOfDay(for: day.dayStart)
-            // Every signal the streak counts, summed into one "how much" number. Story reading
-            // joins as one unit per minute, which puts a ten-minute read in the same band as ten
-            // cards; a word copied out on a Schreibblatt counts like a card.
-            items[key, default: 0] += day.cardsReviewed + day.grammarExercises + day.conversations
-                + day.storyQuestions + day.storyMinutes + day.sheetWordsWritten + day.hoerenItems
-            seconds[key, default: 0] += day.totalSeconds
-        }
-        return DayMetrics(items: items, seconds: seconds, byTime: shadeByTime)
-    }
+    /// Every signal the streak counts, summed per day into one "how much" number (`StreakLog`).
+    private var metrics: DayMetrics { log.metrics(byTime: shadeByTime) }
 
     // MARK: Range summary
 
     /// The half-open span the summary describes — the page you're on for Week/Month, and the
     /// trailing window the heatmap draws for 3-Month/Year.
     private var summaryRange: (start: Date, end: Date) {
-        let cal = studyCalendar
-        let today = cal.startOfDay(for: Date())
-        let tomorrow = cal.date(byAdding: .day, value: 1, to: today) ?? today
-        switch range {
-        case .week:
-            let monday = cal.date(byAdding: .day, value: 7 * weekOffset,
-                                  to: mondayOfWeek(containing: today)) ?? today
-            return (monday, cal.date(byAdding: .day, value: 7, to: monday) ?? monday)
-        case .month:
-            let firstOfThis = cal.date(from: cal.dateComponents([.year, .month], from: today)) ?? today
-            let start = cal.date(byAdding: .month, value: monthOffset, to: firstOfThis) ?? firstOfThis
-            return (start, cal.date(byAdding: .month, value: 1, to: start) ?? start)
-        case .threeMonths:
-            let start = cal.date(byAdding: .day, value: -7 * 12,
-                                 to: mondayOfWeek(containing: today)) ?? today
-            return (start, tomorrow)
-        case .year:
-            let start = cal.date(byAdding: .day, value: -7 * 52,
-                                 to: mondayOfWeek(containing: today)) ?? today
-            return (start, tomorrow)
-        }
+        StreakCalendarMath.summaryRange(range, weekOffset: weekOffset, monthOffset: monthOffset)
     }
 
-    private var timeSummary: StudyLogService.TimeSummary {
+    private var timeSummary: StudyTimeSummary {
         let span = summaryRange
-        return StudyLogService.timeSummary(studyDays, from: span.start, to: span.end)
+        return log.timeSummary(from: span.start, to: span.end)
     }
 
     /// "this week" / "in October" / "in the last 3 months" — what the total is a total *of*.
@@ -188,69 +139,13 @@ struct StreakCalendarSection: View {
     }()
 }
 
-// MARK: - Per-day metrics
+// MARK: - Shade colours
 
-/// Both "how much" measures for every logged day, plus which one the calendar is currently shaded
-/// by. Passed down whole so a cell can shade by one and still describe the other out loud.
-struct DayMetrics {
-    let items: [Date: Int]
-    let seconds: [Date: Int]
-    /// Set by the Items/Time switch under the calendar.
-    let byTime: Bool
-
-    func itemCount(on date: Date) -> Int { items[studyCalendar.startOfDay(for: date)] ?? 0 }
-    func secondsSpent(on date: Date) -> Int { seconds[studyCalendar.startOfDay(for: date)] ?? 0 }
-
-    /// 0…4 shade band for a day, by whichever measure is selected.
-    func level(on date: Date) -> Int {
-        byTime ? StreakShade.level(forSeconds: secondsSpent(on: date))
-               : StreakShade.level(for: itemCount(on: date))
-    }
-
-    /// What VoiceOver reads for a cell — always both measures, whichever is being shaded.
-    func spokenValue(on date: Date) -> String {
-        let count = itemCount(on: date)
-        let secs = secondsSpent(on: date)
-        guard count > 0 || secs > 0 else { return "No study" }
-        var parts: [String] = []
-        if count > 0 { parts.append("\(count) items studied") }
-        if secs > 0 { parts.append(StudyTimeFormat.long(secs)) }
-        return parts.joined(separator: ", ")
-    }
-}
-
-// MARK: - Shade scale
-
-/// The empty → deep-blue ramp, shared by every view and the legend so they never drift.
-enum StreakShade {
-    /// 0 = nothing, 4 = a heavy day. Buckets are by total items studied.
-    static func level(for count: Int) -> Int {
-        switch count {
-        case 0:        return 0
-        case 1...4:    return 1
-        case 5...14:   return 2
-        case 15...29:  return 3
-        default:       return 4
-        }
-    }
-
-    /// The same ramp measured in time instead of items: a five-minute sitting is a light day, half
-    /// an hour or more is a heavy one. Anything under a minute reads as a light day rather than a
-    /// blank one, so a quick drill still shows up.
-    static func level(forSeconds seconds: Int) -> Int {
-        switch seconds / 60 {
-        case ..<0:     return 0
-        case 0:        return seconds > 0 ? 1 : 0
-        case 1...5:    return 1
-        case 6...15:   return 2
-        case 16...29:  return 3
-        default:       return 4
-        }
-    }
-
+/// The empty → deep-blue ramp's colours (the bands are `StreakShade.level` in the core).
+extension StreakShade {
     static func color(_ level: Int) -> Color {
         switch level {
-        case 0:  return Color(.tertiarySystemFill) // "you didn't study" — a faint, adaptive blank
+        case 0:  return ThemeSystemColor.tertiaryFill // "you didn't study" — a faint, adaptive blank
         case 1:  return Color.blue.opacity(0.28)
         case 2:  return Color.blue.opacity(0.48)
         case 3:  return Color.blue.opacity(0.70)
@@ -272,20 +167,17 @@ private let studyCalendar = Calendar.current
 
 /// Monday (locale-independent) of the week containing `date`, so rows/strips are always Mon…Sun.
 private func mondayOfWeek(containing date: Date) -> Date {
-    let day = studyCalendar.startOfDay(for: date)
-    let weekday = studyCalendar.component(.weekday, from: day) // 1 = Sun … 7 = Sat
-    let daysSinceMonday = (weekday + 5) % 7
-    return studyCalendar.date(byAdding: .day, value: -daysSinceMonday, to: day) ?? day
+    StreakCalendarMath.mondayOfWeek(containing: date, calendar: studyCalendar)
 }
 
 // MARK: - Legend
 
 /// The shade ramp, plus the switch that decides what the ramp measures: how many things you did,
 /// or how long you spent.
-private struct StreakLegend: View {
+struct StreakLegend: View {
     @Binding var shadeByTime: Bool
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 5) {
@@ -308,7 +200,11 @@ private struct StreakLegend: View {
                 Text("Time").tag(true)
             }
             .pickerStyle(.segmented)
+            #if os(Android)
+            .frame(width: 168)   // Material's segments need the room, or "Items" wraps
+            #else
             .frame(width: 116)
+            #endif
         }
     }
 }
@@ -318,8 +214,8 @@ private struct StreakLegend: View {
 /// The "how long have I actually spent" line under the calendar: the total for the range on
 /// screen, with the two numbers that keep it honest — how many days were active, and the average
 /// across those days.
-private struct StreakTimeSummary: View {
-    let summary: StudyLogService.TimeSummary
+struct StreakTimeSummary: View {
+    let summary: StudyTimeSummary
     /// "this week" / "in October" — what the total covers.
     let caption: String
 
@@ -330,6 +226,7 @@ private struct StreakTimeSummary: View {
                 .foregroundStyle(.blue)
                 .frame(width: 34, height: 34)
                 .background(Color.blue.opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(summary.hasTime ? StudyTimeFormat.long(summary.totalSeconds) : "No time logged")
@@ -364,7 +261,7 @@ private struct StreakTimeSummary: View {
 
 /// The `‹ title ›` strip above the paged calendar views. Chevrons are given a wide tap target and
 /// the "next" one is disabled at the present so you can't page into the future.
-private struct CalendarPager: View {
+struct CalendarPager: View {
     let title: String
     let canGoNext: Bool
     let onPrev: () -> Void
@@ -372,23 +269,24 @@ private struct CalendarPager: View {
 
     var body: some View {
         HStack {
-            chevron("chevron.left", enabled: true, action: onPrev)
+            chevron("chevron.left", spoken: "Previous", enabled: true, action: onPrev)
             Spacer()
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.primary)
             Spacer()
-            chevron("chevron.right", enabled: canGoNext, action: onNext)
+            chevron("chevron.right", spoken: "Next", enabled: canGoNext, action: onNext)
         }
     }
 
-    private func chevron(_ system: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func chevron(_ system: String, spoken: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: system)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(width: 44, height: 32)
                 .contentShape(Rectangle())
+                .spokenAs(spoken)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
@@ -398,13 +296,13 @@ private struct CalendarPager: View {
 
 // MARK: - Week strip (big, tappable)
 
-private struct WeekStrip: View {
+struct WeekStrip: View {
     let metrics: DayMetrics
     /// Owned by the section so the time summary can describe the week you paged to.
     @Binding var offset: Int
     let onSelect: (Date) -> Void
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     private let cal = studyCalendar
 
@@ -454,7 +352,7 @@ private struct WeekStrip: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(isFuture ? Color(.tertiarySystemFill).opacity(0.4) : StreakShade.color(level))
+                .fill(isFuture ? ThemeSystemColor.tertiaryFill.opacity(0.4) : StreakShade.color(level))
                 .frame(height: 50)
                 .overlay(
                     // The week view has room to say how long as well as which day.
@@ -484,13 +382,13 @@ private struct WeekStrip: View {
 
 // MARK: - Month grid (big, tappable)
 
-private struct MonthGrid: View {
+struct MonthGrid: View {
     let metrics: DayMetrics
     /// Owned by the section so the time summary can describe the month you paged to.
     @Binding var offset: Int
     let onSelect: (Date) -> Void
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     private let cal = studyCalendar
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
@@ -516,6 +414,18 @@ private struct MonthGrid: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            #if os(Android)
+            // SkipUI draws nothing for a LazyVGrid inside a List row: plain week rows instead.
+            VStack(spacing: 6) {
+                ForEach(0..<((cells.count + 6) / 7), id: \.self) { row in
+                    HStack(spacing: 6) {
+                        ForEach(0..<7, id: \.self) { column in
+                            slot(row * 7 + column)
+                        }
+                    }
+                }
+            }
+            #else
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(cells.indices, id: \.self) { i in
                     if let date = cells[i] {
@@ -525,8 +435,21 @@ private struct MonthGrid: View {
                     }
                 }
             }
+            #endif
         }
     }
+
+    #if os(Android)
+    /// One place in a week row: a day, or a blank before the 1st or after the last.
+    @ViewBuilder
+    func slot(_ i: Int) -> some View {
+        if i < cells.count, let date = cells[i] {
+            cell(date).frame(maxWidth: .infinity)
+        } else {
+            Color.clear.frame(height: 42).frame(maxWidth: .infinity)
+        }
+    }
+    #endif
 
     /// Midnight on the 1st of the currently-shown month.
     private var firstOfMonth: Date {
@@ -536,14 +459,7 @@ private struct MonthGrid: View {
 
     /// Leading `nil` pads (for the weekdays before the 1st) then one entry per day of the month.
     private var cells: [Date?] {
-        let weekday = cal.component(.weekday, from: firstOfMonth)
-        let leading = (weekday + 5) % 7
-        let dayCount = cal.range(of: .day, in: .month, for: firstOfMonth)?.count ?? 30
-        var result: [Date?] = Array(repeating: nil, count: leading)
-        for d in 0..<dayCount {
-            result.append(cal.date(byAdding: .day, value: d, to: firstOfMonth))
-        }
-        return result
+        StreakCalendarMath.monthCells(firstOfMonth: firstOfMonth, calendar: cal)
     }
 
     private func cell(_ date: Date) -> some View {
@@ -552,7 +468,7 @@ private struct MonthGrid: View {
         let level = metrics.level(on: date)
         let radius = theme.innerRadius(9)   // Grundform squares the day cells off
         return RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(isFuture ? Color(.tertiarySystemFill).opacity(0.4) : StreakShade.color(level))
+            .fill(isFuture ? ThemeSystemColor.tertiaryFill.opacity(0.4) : StreakShade.color(level))
             .frame(height: 42)
             .overlay(
                 Text(Self.dayNumFormatter.string(from: date))
@@ -571,7 +487,7 @@ private struct MonthGrid: View {
 // MARK: - Heatmap grid (3-Month / Year)
 
 /// Identifies a tapped cell for the day-detail sheet.
-private struct CalendarDay: Identifiable {
+struct CalendarDay: Identifiable {
     let date: Date
     var id: TimeInterval { date.timeIntervalSince1970 }
 }
@@ -591,7 +507,11 @@ struct StreakGrid: View {
     let metrics: DayMetrics
     let onSelect: (Date) -> Void
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
+    #if os(Android)
+    /// Bumped a few times after the grid appears: the lazy row takes a moment before it scrolls.
+    @State var scrollTick = 0
+    #endif
 
     private let spacing: CGFloat = 3
     private let labelWidth: CGFloat = 26
@@ -608,12 +528,25 @@ struct StreakGrid: View {
             weekdayColumn
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
+                    #if os(Android)
+                    // SkipUI's ScrollViewReader only scrolls lazy stacks (a plain HStack stays at
+                    // the oldest week), so Android lays the weeks out in a LazyHStack. Compose can't
+                    // ask a lazy row for its intrinsic height, so it gets a fixed one.
+                    LazyHStack(alignment: .top, spacing: spacing) {
+                        ForEach(columns) { col in
+                            column(col).id(col.index)
+                        }
+                    }
+                    .padding(.trailing, 2)
+                    .frame(height: 11 + 7 * (cell + spacing))
+                    #else
                     HStack(alignment: .top, spacing: spacing) {
                         ForEach(columns) { col in
                             column(col).id(col.index)
                         }
                     }
                     .padding(.trailing, 2)
+                    #endif
                 }
                 .onAppear {
                     guard let last = columns.last?.index else { return }
@@ -621,6 +554,19 @@ struct StreakGrid: View {
                         proxy.scrollTo(last, anchor: .trailing)
                     }
                 }
+                #if os(Android)
+                // Keyed on the span: switching 3 Mo ↔ Year keeps this view (and its scroll) on Android.
+                .task(id: weeks) {
+                    for _ in 0..<3 {
+                        try? await Task.sleep(nanoseconds: 150_000_000)
+                        scrollTick += 1
+                    }
+                }
+                .onChange(of: scrollTick) { _, _ in
+                    guard let last = columns.last?.index else { return }
+                    proxy.scrollTo(last, anchor: .trailing)
+                }
+                #endif
             }
         }
     }
@@ -726,487 +672,4 @@ private func todayRing(_ date: Date, cornerRadius: CGFloat) -> some View {
             studyCalendar.isDateInToday(date) ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear),
             lineWidth: 2
         )
-}
-
-// MARK: - Day detail
-
-/// One thing the learner did on the tapped day, ready to render as a row.
-private struct DayExercise: Identifiable {
-    let id = UUID()
-    let time: Date
-    let icon: String
-    let tint: Color
-    let title: String
-    let subtitle: String
-}
-
-/// One activity family's share of a day's time, for the sheet's breakdown.
-private struct TimeSlice: Identifiable {
-    let id = UUID()
-    let label: String
-    let icon: String
-    let tint: Color
-    let seconds: Int
-}
-
-/// The "what did I do that day" sheet. Fetches the timestamped records that fall on `dayStart`
-/// once, maps them to a unified timeline, and lists them under that day's time on task. Falls back
-/// to the `StudyDay` totals for the one case that leaves no per-record trail (cross-deck "Daily
-/// Review", which has no deck to hang a `QuizResult` on).
-struct DayDetailSheet: View {
-    let dayStart: Date
-
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var exercises: [DayExercise] = []
-    @State private var totalSeconds = 0
-    @State private var slices: [TimeSlice] = []
-    @State private var loaded = false
-
-    @Environment(\.appTheme) private var theme
-
-    private static let titleFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("EEEE MMMd")
-        return f
-    }()
-
-    private static let timeFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.timeStyle = .short
-        return f
-    }()
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if exercises.isEmpty && totalSeconds == 0 {
-                    ContentUnavailableView(
-                        "No study logged",
-                        systemImage: "moon.zzz",
-                        description: Text("You didn't record any learning on this day.")
-                    )
-                } else {
-                    List {
-                        if totalSeconds > 0 {
-                            Section {
-                                timeHeader
-                                ForEach(slices) { slice in
-                                    sliceRow(slice)
-                                }
-                            } header: {
-                                Text("Time on task").themedSectionHeader()
-                            }
-                            .themedListRow()
-                        }
-                        if !exercises.isEmpty {
-                            Section {
-                                ForEach(exercises) { ex in
-                                    row(ex)
-                                }
-                            } header: {
-                                Text("\(exercises.count) \(exercises.count == 1 ? "activity" : "activities")")
-                                    .themedSectionHeader()
-                            }
-                            .themedListRow()
-                        }
-                    }
-                    .themedListScreen()
-                }
-            }
-            .navigationTitle(Self.titleFormatter.string(from: dayStart))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .onAppear {
-            guard !loaded else { return }
-            loaded = true
-            exercises = Self.load(dayStart: dayStart, context: context)
-            let time = Self.loadTime(dayStart: dayStart, context: context)
-            totalSeconds = time.total
-            slices = time.slices
-        }
-    }
-
-    /// The day's headline number, with the share bar underneath it.
-    private var timeHeader: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(StudyTimeFormat.long(totalSeconds))
-                    .themedLabel(.title2.weight(.semibold), size: 22)
-                Text("studied")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            // A single stacked bar: each activity's share of the day, in its own color.
-            GeometryReader { geo in
-                HStack(spacing: 2) {
-                    ForEach(slices) { slice in
-                        Capsule()
-                            .fill(slice.tint)
-                            .frame(width: max(3, geo.size.width * shareOf(slice)))
-                    }
-                }
-            }
-            .frame(height: 8)
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func shareOf(_ slice: TimeSlice) -> Double {
-        guard totalSeconds > 0 else { return 0 }
-        return Double(slice.seconds) / Double(totalSeconds)
-    }
-
-    private func sliceRow(_ slice: TimeSlice) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: slice.icon)
-                .font(.footnote)
-                .foregroundStyle(slice.tint)
-                .frame(width: 22)
-            Text(slice.label)
-                .font(.subheadline)
-            Spacer(minLength: 8)
-            Text(StudyTimeFormat.long(slice.seconds))
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
-        }
-    }
-
-    private func row(_ ex: DayExercise) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: ex.icon)
-                .font(.title3)
-                .foregroundStyle(ex.tint)
-                .frame(width: 36, height: 36)
-                .background(ex.tint.opacity(0.14),
-                            in: RoundedRectangle(cornerRadius: theme.innerRadius(9), style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ex.title)
-                    .themedLabel(.subheadline, size: 15)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.primary)
-                Text(ex.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            Text(Self.timeFormatter.string(from: ex.time))
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-        }
-        .padding(.vertical, 2)
-    }
-
-    // MARK: Fetch
-
-    /// The day's time on task, split by activity family. Read straight off the `StudyDay` row —
-    /// the same numbers the calendar shades and the range summary totals, so the sheet can never
-    /// disagree with the grid above it.
-    private static func loadTime(dayStart: Date, context: ModelContext) -> (total: Int, slices: [TimeSlice]) {
-        let day = (try? context.fetch(FetchDescriptor<StudyDay>(
-            predicate: #Predicate<StudyDay> { $0.dayStart == dayStart }
-        )))?.first
-        guard let day, day.totalSeconds > 0 else { return (0, []) }
-
-        let candidates: [TimeSlice] = [
-            TimeSlice(label: "Cards", icon: "rectangle.on.rectangle.angled", tint: .blue,
-                      seconds: day.cardSeconds),
-            TimeSlice(label: "Grammar", icon: "checklist", tint: .purple,
-                      seconds: day.grammarSeconds),
-            TimeSlice(label: "Conversation", icon: "bubble.left.and.bubble.right.fill", tint: .green,
-                      seconds: day.conversationSeconds),
-            TimeSlice(label: "Stories", icon: "book.pages", tint: .pink,
-                      seconds: day.storySeconds),
-            TimeSlice(label: "Story questions", icon: "text.badge.checkmark", tint: .orange,
-                      seconds: day.storyQuizSeconds),
-            TimeSlice(label: "Spiele", icon: "gamecontroller.fill", tint: .teal,
-                      seconds: day.gameSeconds),
-            TimeSlice(label: "Zeichnen", icon: "pencil.and.scribble", tint: .indigo,
-                      seconds: day.drawingSeconds),
-            TimeSlice(label: "Schreiben", icon: "square.and.pencil", tint: .mint,
-                      seconds: day.writingSeconds),
-            TimeSlice(label: "Hören", icon: "headphones", tint: .brown,
-                      seconds: day.hoerenSeconds),
-        ]
-        return (day.totalSeconds, candidates.filter { $0.seconds > 0 }.sorted { $0.seconds > $1.seconds })
-    }
-
-    private static func load(dayStart: Date, context: ModelContext) -> [DayExercise] {
-        let cal = Calendar.current
-        guard let end = cal.date(byAdding: .day, value: 1, to: dayStart) else { return [] }
-        var out: [DayExercise] = []
-
-        // Flashcard reviews and grammar drills both persist as QuizResult (grammar ones hang off a
-        // deck tagged `generatorRaw == "grammar"`).
-        let quizzes = (try? context.fetch(FetchDescriptor<QuizResult>(
-            predicate: #Predicate<QuizResult> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for q in quizzes {
-            let isGrammar = q.deck?.generatorRaw == "grammar"
-            let name = q.deck?.topic ?? q.subDeckLabel ?? (isGrammar ? "Grammar drill" : "Flashcards")
-            var parts = ["\(q.totalCards) \(isGrammar ? "questions" : "cards")", "\(q.scorePercentage)%"]
-            if q.durationSeconds > 0 { parts.append(q.formattedDuration) }
-            out.append(DayExercise(
-                time: q.date,
-                icon: isGrammar ? "checklist" : "rectangle.on.rectangle.angled",
-                tint: isGrammar ? .purple : .blue,
-                title: isGrammar ? "Grammar · \(name)" : name,
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Conversations.
-        let chats = (try? context.fetch(FetchDescriptor<ChatConversation>(
-            predicate: #Predicate<ChatConversation> { $0.createdAt >= dayStart && $0.createdAt < end }
-        ))) ?? []
-        for c in chats {
-            out.append(DayExercise(
-                time: c.createdAt,
-                icon: "bubble.left.and.bubble.right.fill",
-                tint: .green,
-                title: c.title.isEmpty ? "Conversation" : c.title,
-                subtitle: "Conversation practice"
-            ))
-        }
-
-        // Matching rounds.
-        let rounds = (try? context.fetch(FetchDescriptor<MatchingRound>(
-            predicate: #Predicate<MatchingRound> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for r in rounds {
-            var parts = ["\(r.pairCount) pairs", "\(r.firstTryCount)/\(r.pairCount) first try"]
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: "square.grid.2x2.fill",
-                tint: .orange,
-                title: r.topic.isEmpty ? "Card matching" : "Matching · \(r.topic)",
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Der/die/das article rounds.
-        let articleRounds = (try? context.fetch(FetchDescriptor<ArticleRound>(
-            predicate: #Predicate<ArticleRound> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for r in articleRounds {
-            var parts = ["\(r.questionCount) nouns", "\(r.firstTryCount)/\(r.questionCount) first try"]
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: "textformat.abc",
-                tint: .indigo,
-                title: r.topic.isEmpty ? "Der · Die · Das" : "Der · Die · Das · \(r.topic)",
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Preposition Kasus rounds.
-        let prepositionRounds = (try? context.fetch(FetchDescriptor<PrepositionRound>(
-            predicate: #Predicate<PrepositionRound> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for r in prepositionRounds {
-            var parts = ["\(r.questionCount) prepositions", "\(r.firstTryCount)/\(r.questionCount) first try"]
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: "arrow.triangle.branch",
-                tint: .purple,
-                title: r.topic.isEmpty ? "Präpositionen" : "Präpositionen · \(r.topic)",
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Hören: a Zahlen-Diktat or Diktat set, or one story's Worum geht's?.
-        let hoerenRounds = (try? context.fetch(FetchDescriptor<HoerenRound>(
-            predicate: #Predicate<HoerenRound> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for r in hoerenRounds {
-            guard let kind = r.kind else { continue }
-            var subtitle = r.summaryLine
-            if r.durationSeconds > 0 { subtitle += " · \(r.durationSeconds / 60 > 0 ? "\(r.durationSeconds / 60) min" : "\(r.durationSeconds)s")" }
-            out.append(DayExercise(
-                time: r.date,
-                icon: kind.systemImage,
-                tint: .brown,
-                title: "Hören · \(kind.germanLabel)",
-                subtitle: subtitle
-            ))
-        }
-
-        // Kasus path: a story's Markieren or Endungen (Finden or Einsetzen on older days), or a
-        // unit's Schnellrunde. The title is looked up from the story id, so a renamed story still
-        // reads right on old days.
-        let kasusRounds = (try? context.fetch(FetchDescriptor<KasusRound>(
-            predicate: #Predicate<KasusRound> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for r in kasusRounds {
-            // The two story steps count by the round's own state; every other step by its meta.
-            // A step this build doesn't know counts plain answers.
-            let step = r.step
-            let noun: String = switch step {
-            case .find?:      r.isMarkingRound ? "words" : "phrases"
-            case .fill?:      r.isLegacyStoryRound ? "articles" : "endings"
-            case let known?:  known.meta.countNoun.en
-            case nil:         "answers"
-            }
-            var parts: [String] = []
-            if step?.meta.filing == .lesson {
-                // A read lesson: nothing asked, so „gelesen“ instead of 0/0.
-                parts.append("gelesen")
-            } else if let score = r.markScore {
-                parts.append("\(r.askedCount) \(noun)")
-                parts.append(score.scoreLabel)
-            } else {
-                parts.append("\(r.askedCount) \(noun)")
-                parts.append("\(r.firstTryCount)/\(r.askedCount) first try")
-            }
-            if let hint = r.hintLevel { parts.append(hint.germanLabel) }
-            if r.revealedAnswers { parts.append("Lösung angezeigt") }
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            // "Kasus · Der verlorene Schlüssel · Markieren · Dativ", "Kasus · Schnellrunde · Dativ",
-            // "Kasus · Rollen · Dativ" (Verstehen), "Kasus · Lektion · Dativ".
-            let title: [String?] = if let step, step.meta.filing != .story {
-                ["Kasus", step.germanLabel, r.topic?.germanTitle]
-            } else {
-                ["Kasus", KasusStoryBank.bundled.story(id: r.storyID)?.title
-                          ?? KasusStoryStore.title(id: r.storyID, in: context), r.stepLabel]
-            }
-            out.append(DayExercise(
-                time: r.date,
-                icon: r.topic?.symbol ?? "checklist",
-                tint: r.topic?.color ?? .purple,
-                title: title.compactMap { $0 }.joined(separator: " · "),
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Story reading / listening stretches.
-        let reading = (try? context.fetch(FetchDescriptor<StoryReadingSession>(
-            predicate: #Predicate<StoryReadingSession> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for r in reading {
-            var parts = [r.formattedDuration]
-            if r.lookups > 0 { parts.append("\(r.lookups) looked up") }
-            if r.wordsSaved > 0 { parts.append("\(r.wordsSaved) saved") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: r.wasListening ? "ear" : "book.pages",
-                tint: .pink,
-                title: r.wasListening ? "Hören · \(r.storyTitle)" : r.storyTitle,
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Story comprehension quizzes.
-        let storyQuizzes = (try? context.fetch(FetchDescriptor<StoryQuizAttempt>(
-            predicate: #Predicate<StoryQuizAttempt> { $0.date >= dayStart && $0.date < end }
-        ))) ?? []
-        for q in storyQuizzes {
-            var parts = ["\(q.questionCount) questions", "\(q.scorePercentage)%"]
-            if q.durationSeconds > 0 { parts.append(StoryProgressService.formatShort(q.durationSeconds)) }
-            out.append(DayExercise(
-                time: q.date,
-                icon: "checklist",
-                tint: .pink,
-                title: "Fragen · \(q.storyTitle)",
-                subtitle: parts.joined(separator: " · ")
-            ))
-        }
-
-        // Papers and photo scans.
-        let papers = (try? context.fetch(FetchDescriptor<StudyPaper>(
-            predicate: #Predicate<StudyPaper> { $0.createdAt >= dayStart && $0.createdAt < end }
-        ))) ?? []
-        for p in papers {
-            out.append(DayExercise(
-                time: p.createdAt,
-                icon: "doc.text.magnifyingglass",
-                tint: .teal,
-                title: p.title.isEmpty ? "Study material" : p.title,
-                subtitle: "Reading / scan"
-            ))
-        }
-
-        // Fallback: a day the streak counted but that left no per-record trail (a cross-deck
-        // Daily Review). Reconstruct rows from the day's totals so the sheet is never emptier
-        // than the calendar shade implies.
-        if out.isEmpty {
-            let day = (try? context.fetch(FetchDescriptor<StudyDay>(
-                predicate: #Predicate<StudyDay> { $0.dayStart == dayStart }
-            )))?.first
-            if let day, day.hasActivity {
-                if day.cardsReviewed > 0 {
-                    out.append(DayExercise(
-                        time: day.lastActivityAt, icon: "rectangle.on.rectangle.angled", tint: .blue,
-                        title: "Flashcard review", subtitle: "\(day.cardsReviewed) cards reviewed"
-                    ))
-                }
-                if day.grammarExercises > 0 {
-                    out.append(DayExercise(
-                        time: day.lastActivityAt, icon: "checklist", tint: .purple,
-                        title: "Grammar practice", subtitle: "\(day.grammarExercises) exercises"
-                    ))
-                }
-                if day.conversations > 0 {
-                    out.append(DayExercise(
-                        time: day.lastActivityAt, icon: "bubble.left.and.bubble.right.fill", tint: .green,
-                        title: "Conversation practice", subtitle: "\(day.conversations) finished"
-                    ))
-                }
-                if day.storySeconds > 0 {
-                    out.append(DayExercise(
-                        time: day.lastActivityAt, icon: "book.pages", tint: .pink,
-                        title: "Story reading",
-                        subtitle: StoryProgressService.formatShort(day.storySeconds)
-                    ))
-                }
-            }
-        }
-
-        // Schreibblatt sheets, on the day their words went into the log (their first Fertig).
-        // Sheets stay on the device that made them, so another device's (or a deleted one) are only
-        // in the day's total: one row from it below. After the fallback, which only runs on an
-        // otherwise empty day.
-        let sheets = (try? context.fetch(FetchDescriptor<SchreibblattSheet>(
-            predicate: #Predicate<SchreibblattSheet> { sheet in
-                sheet.loggedAt.flatMap { $0 >= dayStart && $0 < end } ?? false
-            }
-        ))) ?? []
-        var sheetWordsHere = 0
-        for sheet in sheets {
-            guard let loggedAt = sheet.loggedAt else { continue }
-            let count = sheet.writtenWords.count
-            sheetWordsHere += count
-            out.append(DayExercise(
-                time: loggedAt,
-                icon: "hand.draw",
-                tint: SchreibblattTile.tint,
-                title: "Schreibblatt · \(sheet.title)",
-                subtitle: "\(count) \(count == 1 ? "word" : "words") by hand, each \(sheet.repetitions)×"
-            ))
-        }
-        let dayRow = (try? context.fetch(FetchDescriptor<StudyDay>(
-            predicate: #Predicate<StudyDay> { $0.dayStart == dayStart }
-        )))?.first
-        if let dayRow, dayRow.sheetWordsWritten > sheetWordsHere {
-            let more = dayRow.sheetWordsWritten - sheetWordsHere
-            out.append(DayExercise(
-                time: dayRow.lastActivityAt, icon: "hand.draw", tint: SchreibblattTile.tint,
-                title: sheets.isEmpty ? "Schreibblatt" : "Schreibblatt · other sheets",
-                subtitle: "\(more) \(sheets.isEmpty ? "" : "more ")\(more == 1 ? "word" : "words") written by hand"
-            ))
-        }
-
-        return out.sorted { $0.time < $1.time }
-    }
 }

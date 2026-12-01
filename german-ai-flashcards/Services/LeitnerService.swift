@@ -13,7 +13,7 @@ import SwiftUI
 /// - **Wrong** → card drops back to Box 1.
 enum LeitnerService {
 
-    static let maxBox = SRSScheduling.leitnerMaxBox
+    static let maxBox = LeitnerRules.maxBox
 
     /// Promote a card after a correct answer.
     ///
@@ -44,38 +44,16 @@ enum LeitnerService {
         .sorted { $0.sortOrder < $1.sortOrder }
     }
 
-    /// Check if a given box should be reviewed this session.
+    /// Check if a given box should be reviewed this session (shared with Android, `LeitnerRules`).
     static func isDue(box: Int, sessionNumber: Int) -> Bool {
-        guard box > 0 else { return true } // Box 0 always due
-        let interval = 1 << (box - 1) // 1, 2, 4, 8, 16
-        return sessionNumber % interval == 0
+        LeitnerRules.isDue(box: box, sessionNumber: sessionNumber)
     }
 
     /// Human-readable label for a box number.
-    static func boxLabel(_ box: Int) -> String {
-        switch box {
-        case 0: "New"
-        case 1: "Box 1"
-        case 2: "Box 2"
-        case 3: "Box 3"
-        case 4: "Box 4"
-        case 5: "Box 5 (Mastered)"
-        default: "Box \(box)"
-        }
-    }
+    static func boxLabel(_ box: Int) -> String { LeitnerRules.boxLabel(box) }
 
     /// Color name for a box (used for tinting).
-    static func boxColor(_ box: Int) -> String {
-        switch box {
-        case 0: "gray"
-        case 1: "red"
-        case 2: "orange"
-        case 3: "yellow"
-        case 4: "green"
-        case 5: "blue"
-        default: "gray"
-        }
-    }
+    static func boxColor(_ box: Int) -> String { LeitnerRules.boxColor(box) }
 
     /// The box's tint, shared by the player's box badge and the Wortschatz chart.
     static func boxSwiftUIColor(_ box: Int) -> Color {
@@ -92,9 +70,6 @@ enum LeitnerService {
 
     /// Returns the distribution of cards across boxes for display.
     static func boxDistribution(_ cards: [SavedCard]) -> [(box: Int, count: Int)] {
-        (0...maxBox).map { box in
-            (box, cards.filter { $0.leitnerBox == box }.count)
-        }
-        .filter { $0.count > 0 }
+        LeitnerRules.boxDistribution(cards.map(\.leitnerBox))
     }
 }

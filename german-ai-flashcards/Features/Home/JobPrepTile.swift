@@ -19,7 +19,7 @@ struct JobPrepTile: View {
     /// Teal: the six category colors are taken, and this one reads as neither of the two it draws on.
     static let tint: Color = .teal
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -39,6 +39,7 @@ struct JobPrepTile: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
+                .accessibilityHidden(true)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -60,6 +61,7 @@ struct JobPrepTile: View {
                 .background(Self.tint)
         } else {
             Image(systemName: Self.systemImage)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Self.tint)
                 .frame(width: 40, height: 40)
@@ -71,6 +73,7 @@ struct JobPrepTile: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 @MainActor
 private func jobPrepTilePreview(_ theme: AppTheme) -> some View {
     ScrollView {
@@ -94,3 +97,4 @@ private func jobPrepTilePreview(_ theme: AppTheme) -> some View {
 #Preview("Job prep tile · Notebook") { jobPrepTilePreview(.kritzel) }
 #Preview("Job prep tile · Bauhaus")  { jobPrepTilePreview(.grundform) }
 #Preview("Job prep tile · Bauhaus dark") { jobPrepTilePreview(.grundform).preferredColorScheme(.dark) }
+#endif

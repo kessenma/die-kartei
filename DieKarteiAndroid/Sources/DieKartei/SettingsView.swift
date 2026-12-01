@@ -1,112 +1,220 @@
 @testable import DieKarteiCore
-import GermanVoice
 import SwiftUI
 
-/// The Settings tab, grouped like the iOS app's (App / Learning / About). Only settings that do
-/// something on Android are here; the rest are named at the bottom so nobody hunts for them.
+/// The Settings tab, as iOS's `SettingsView`: a header, then the groups and rows of the shared
+/// `SettingsPane` list (Account · App · Learning · Model · About · Developer), each row with iOS's
+/// icon and grey summary (the shared `SettingsPaneLabel`). Rows show only for panes Android has a
+/// screen for (`SettingsPane+Android.swift`); the footer names the rest, and the rooms not here yet.
 struct SettingsView: View {
     /// "", "light" or "dark"; ContentView applies it.
     @AppStorage("appearance") var appearance = ""
-    /// The level every Goethe screen opens at (Karteikarten, Wortschatz, Grammar, Spiele).
-    @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
-    /// Hören keeps its own level (it goes past B1 on iOS); Your Level moves it along.
-    @AppStorage("hoerenLevel") var hoerenLevelRaw = CEFRLevel.a1.rawValue
+    /// iOS's level anchor (`german.level`), which Your Level sets.
+    @AppStorage(ChatPrefs.levelKey) var levelRaw = CEFRLevel.a2.rawValue
+    @State var tutors = TutorStore.shared
+    /// Set by Home's tutor card: pushes Model & Downloads, as iOS's Settings route `.model` does.
+    @Binding var showTutorModel: Bool
+
+    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a2 }
 
     var body: some View {
         List {
-            Section("App") {
-                Picker("Appearance", selection: $appearance) {
-                    Text("System").tag("")
-                    Text("Light").tag("light")
-                    Text("Dark").tag("dark")
+            SettingsHeader(icon: "gearshape", title: "Settings")
+
+            // One call per group rather than a ForEach over `SettingsPane.Group`: SkipUI's List
+            // draws Sections made by a ForEach as single rows.
+            paneSection(.account)
+            paneSection(.app)
+            paneSection(.learning)
+            paneSection(.model)
+            paneSection(.about)
+
+            #if DEBUG
+            // Android's checks, where iOS's DEBUG builds list Screenshot Data.
+            Section(SettingsPane.Group.developer.rawValue) {
+                NavigationLink { BackgroundCheckView() } label: {
+                    Label("Background check", decorativeSystemImage: "hammer")
                 }
-                NavigationLink { VoiceSettingsView() } label: {
-                    Text("Voice")
+                NavigationLink { SharedViewsCheckView() } label: {
+                    Label("Shared views", decorativeSystemImage: "hammer")
                 }
-            }
-            Section("Learning") {
-                Picker("Your Level", selection: $levelRaw) {
-                    ForEach(GoetheLevel.allCases) { level in
-                        Text(level.rawValue).tag(level.rawValue)
-                    }
-                }
-                .onChange(of: levelRaw) { _, newValue in
-                    hoerenLevelRaw = newValue
-                    // iOS's level anchor, which chats start at (`ChatPrefs.level`).
-                    UserDefaults.standard.set(newValue, forKey: ChatPrefs.levelKey)
-                }
-                NavigationLink { FlashcardsSettingsView() } label: {
-                    Text("Flashcards")
-                }
-                NavigationLink { TutorModelView() } label: {
-                    Text("Tutor Model")
-                }
-                NavigationLink { ConversationSettingsView() } label: {
-                    Text("Conversation")
+                // iOS's `-onboarding.resetWizard 1`: the wizard runs as on a fresh install.
+                Button {
+                    OnboardingGate.resetForDebug()
+                } label: {
+                    Label("Show onboarding again", decorativeSystemImage: "hammer")
                 }
             }
-            Section("About") {
-                NavigationLink { SourcesView() } label: {
-                    Text("Sources & Credits")
-                }
-                HStack {
-                    Text("Version")
-                    Spacer()
-                    Text(Self.version).foregroundStyle(.secondary)
-                }
-            }
+            .themedListRow()
+            #endif
+
             Section {
-                Text("Not on Android yet: iCloud Sync, Reminders and themes.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+            } footer: {
+                Text(Self.notOnAndroidText)
             }
         }
-        .navigationTitle("Settings")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $showTutorModel) { TutorModelView() }
     }
 
-    static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
+    /// A group's rows, as iOS's: nothing when Android has none of its panes.
+    @ViewBuilder
+    func paneSection(_ group: SettingsPane.Group) -> some View {
+        let panes = SettingsPane.panes(in: group)
+        if !panes.isEmpty {
+            Section(group.rawValue) {
+                ForEach(panes) { pane in
+                    NavigationLink {
+                        pane.destination()
+                    } label: {
+                        SettingsPaneLabel(
+                            pane: pane,
+                            summary: pane.summary(appearance: appearance, level: level),
+                            showsBadge: pane == .model && tutors.isTransferring,
+                            badgeProgress: tutors.transferProgress
+                        )
+                    }
+                }
+                if group == .about {
+                    // In place of iOS's "Rate on the App Store": the Android app isn't in a store
+                    // yet, so there's nothing to rate.
+                    HStack {
+                        Label("Version", decorativeSystemImage: "info.circle")
+                        Spacer()
+                        Text(DeviceInfo.version).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .themedListRow()
+        }
+    }
+
+    /// "Not on Android yet: Reading, Batch, Job prep, … Settings for iCloud Sync, Reminders, … come
+    /// with them." From the shared lists, so it shrinks as rooms and panes arrive.
+    static var notOnAndroidText: String {
+        let rooms = HomeView.roomsNotOnAndroid.joined(separator: ", ")
+        let panes = SettingsPane.notOnAndroid.map(\.title).joined(separator: ", ")
+        return "Not on Android yet: \(rooms). Also still to come: \(panes)."
+    }
+}
+
+extension TutorStore {
+    /// A model downloading, waiting for the connection, or loading into memory: what the badges on
+    /// the Settings tab and the Model row show (iOS: `mlxService.isLoading`).
+    var isTransferring: Bool {
+        if state == .loading { return true }
+        return downloads.values.contains { download in
+            if case .failed = download { return false }
+            return true
+        }
+    }
+
+    /// The running download's share done, or nil while connecting, waiting or loading into memory
+    /// (the badge spins then).
+    var transferProgress: Double? {
+        for (model, download) in downloads {
+            if case .running(let bytes) = download, let total = model.gguf?.bytes, total > 0 {
+                return Double(bytes) / Double(total)
+            }
+        }
+        return nil
+    }
+}
+
+// MARK: - Appearance
+
+/// Settings ▸ Appearance. iOS picks a theme here; Android has System, Light and Dark for now.
+struct AppearanceSettingsView: View {
+    @AppStorage("appearance") var appearance = ""
+
+    /// The stored values: follow the system, or always light or dark.
+    static let options = ["", "light", "dark"]
+
+    static func label(_ raw: String) -> String {
+        switch raw {
+        case "light": "Light"
+        case "dark": "Dark"
+        default: "System"
+        }
+    }
+
+    var body: some View {
+        Form {
+            SettingsHeader(icon: "paintpalette", title: "Appearance")
+            Section {
+                ForEach(Self.options, id: \.self) { option in
+                    Button {
+                        appearance = option
+                    } label: {
+                        HStack {
+                            Text(Self.label(option))
+                                .foregroundStyle(Color.primary)
+                            Spacer()
+                            Image(systemName: "checkmark")
+                                .accessibilityHidden(true)
+                                .foregroundStyle(.tint)
+                                .opacity(appearance == option ? 1 : 0)
+                        }
+                    }
+                    .accessibilityAddTraits(appearance == option ? .isButton.union(.isSelected) : .isButton)
+                }
+            } footer: {
+                Text("The other themes (\(Self.themeNames)) aren't on Android yet.")
+            }
+            .themedListRow()
+        }
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// iOS's themes besides the System one: "Soft, Notebook, Bauhaus".
+    static var themeNames: String {
+        AppTheme.allCases.filter { $0 != .klar }.map(\.label).joined(separator: ", ")
+    }
+}
+
+// MARK: - Your Level
+
+// Settings ▸ Your Level is iOS's `LevelSettingsView` (shared), on `LearnerSettings`: the five
+// levels, and "Not sure" with the placement check.
+
+// MARK: - Feedback
+
+/// Settings ▸ Send Feedback: iOS's `FeedbackSection` (shared) under the header, as iOS's
+/// `FeedbackScreen`.
+struct FeedbackScreen: View {
+    let loadedModelName: String?
+    var body: some View {
+        Form {
+            SettingsHeader(icon: "envelope", title: "Feedback")
+            FeedbackSection(loadedModelName: loadedModelName)
+        }
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 // MARK: - Voice
 
-/// Settings ▸ Voice. The voice is Android's German text-to-speech, which is chosen and
-/// downloaded in Android's own settings, so this screen plays a sample and links there.
-struct VoiceSettingsView: View {
-    @State var couldNotOpen = false
-
-    static let sample = "Guten Tag! Ich lerne Deutsch mit der Kartei."
-
-    var body: some View {
-        List {
-            Section {
-                Button("Probehören") { GermanVoice.shared.speak(Self.sample, slow: false) }
-                Button("Langsam") { GermanVoice.shared.speak(Self.sample, slow: true) }
-            } footer: {
-                Text("Die Kartei speaks with Android's German voice.")
-            }
-            Section {
-                Button("Android voice settings") {
-                    couldNotOpen = !GermanVoice.shared.openSystemVoiceSettings()
-                }
-            } footer: {
-                Text(couldNotOpen
-                     ? "This device has no text-to-speech settings screen."
-                     : "Pick or download German voices there.")
-            }
-        }
-        .navigationTitle("Voice")
-    }
-}
+// Settings ▸ Voice: VoiceSettingsView.swift.
 
 // MARK: - Flashcards
 
-/// Settings ▸ Flashcards: iOS's Wortschatz settings (same keys, `WortschatzPrefs`), and starting a
-/// deck over.
+/// Settings ▸ Flashcards: iOS's card settings and Wortschatz settings (same keys,
+/// `AnkiSessionRules`, `CardStudyPrefs`, `WortschatzPrefs`), and starting a deck over.
 struct FlashcardsSettingsView: View {
     @AppStorage(WortschatzPrefs.newPerDayKey) var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) var sessionCap = WortschatzPrefs.sessionCapDefault
+    @AppStorage(AnkiSessionRules.flashcardStyleKey) var styleRaw = FlashcardStyle.default.rawValue
+    @AppStorage(AnkiSessionRules.autoAdvanceKey) var autoAdvance = false
+    @AppStorage(CardStudyPrefs.germanFirstKey) var germanFirst = true
+    @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
+    @AppStorage(CardStudyPrefs.repeatMissedKey) var repeatMissed = true
+    // The games (iOS's Settings ▸ Cards ▸ Card Matching and Der · Die · Das; `GamePrefs`).
+    @AppStorage(GamePrefs.matchingPairCountKey) var matchingPairCount = 8
+    @AppStorage(GamePrefs.matchingTrickyFirstKey) var matchingTrickyFirst = true
+    @AppStorage(GamePrefs.matchingFeedsCoachKey) var matchingFeedsCoach = true
+    @AppStorage(GamePrefs.articleFeedsCoachKey) var articleFeedsCoach = true
     @State var store = StudyStore.shared
     /// Kept apart from the alert's flag: Compose clears the flag before the button's action
     /// runs, so the level has to outlive it.
@@ -115,6 +223,43 @@ struct FlashcardsSettingsView: View {
 
     var body: some View {
         List {
+            SettingsHeader(icon: "rectangle.stack", title: "Flashcards")
+            // iOS's Settings ▸ Cards, the parts Android has.
+            Section {
+                Picker("Style", selection: $styleRaw) {
+                    ForEach(FlashcardStyle.allCases, id: \.rawValue) { style in
+                        Text(style.rawValue).tag(style.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                Text((FlashcardStyle(rawValue: styleRaw) ?? .default).description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Auto-advance", isOn: $autoAdvance)
+                Text("Moves to the next card automatically after selecting a rating — no need to tap Next.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Picker("Front side", selection: $germanFirst) {
+                    Text("German").tag(true)
+                    Text("English").tag(false)
+                }
+                .pickerStyle(.segmented)
+                Text("Which side a card shows first. You can still switch it inside any deck.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Ask der / die / das first", isOn: $articleQuiz)
+                Text("Nouns hide their article on the German side until you flip, so every noun is a small gender check.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Repeat missed cards", isOn: $repeatMissed)
+                Text("A card you mark Didn't know comes back a few cards later in the same session.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Section {
                 Picker("New words per day", selection: $newPerDay) {
                     ForEach(WortschatzPrefs.newPerDayOptions, id: \.self) { n in
@@ -128,6 +273,33 @@ struct FlashcardsSettingsView: View {
                 }
             } footer: {
                 Text("Due cards come first, then new words, up to the day's new words.")
+            }
+            Section {
+                Picker("Pairs per round", selection: $matchingPairCount) {
+                    ForEach(GamePrefs.matchingPairCountOptions, id: \.self) { count in
+                        Text("\(count)").tag(count)
+                    }
+                }
+
+                Toggle("Bring back tricky pairs", isOn: $matchingTrickyFirst)
+                Text("Rounds mix in words you've missed before until you match them first-try a few rounds in a row.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Share tricky words with the coach", isOn: $matchingFeedsCoach)
+                Text("Words you keep missing join the coach's memory, so conversations work them in and they show up in Coach's Notes.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Card Matching")
+            }
+            Section {
+                Toggle("Share missed nouns with the coach", isOn: $articleFeedsCoach)
+                Text("Nouns whose article keeps tripping you up join the coach's memory too, and every round nudges the profile's Artikel skill.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Der · Die · Das")
             }
             Section("Progress") {
                 ForEach(GoetheLevel.allCases) { level in
@@ -149,7 +321,8 @@ struct FlashcardsSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Flashcards")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
         .alert("Start Goethe \(levelToReset.rawValue) over?", isPresented: $confirmReset) {
             Button("Reset", role: .destructive) { store.reset(level: levelToReset) }
             Button("Cancel", role: .cancel) {}
@@ -165,10 +338,20 @@ struct FlashcardsSettingsView: View {
 struct SourcesView: View {
     var body: some View {
         List {
+            SettingsHeader(icon: "doc.text.magnifyingglass", title: "Sources & Credits")
             Section("Goethe-Institut Word Lists") {
-                Text("The A1, A2 and B1 decks are built from the official word lists the Goethe-Institut publishes for its exams.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    Image("logo-goethe", bundle: .module)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 40, height: 40)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .accessibilityHidden(true)
+                    Text("The A1, A2 and B1 decks are built from the official word lists the Goethe-Institut publishes for its exams.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 4)
                 Link("A1 · Start Deutsch 1", destination: URL(string: "https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortliste_02.pdf")!)
                 Link("A2 · Goethe-Zertifikat A2", destination: URL(string: "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_A2_Wortliste.pdf")!)
                 Link("B1 · Goethe-Zertifikat B1", destination: URL(string: "https://www.goethe.de/pro/relaunch/prf/de/Goethe-Zertifikat_B1_Wortliste.pdf")!)
@@ -185,7 +368,37 @@ struct SourcesView: View {
                     .foregroundStyle(.secondary)
                 Link("Tatoeba", destination: URL(string: "https://tatoeba.org")!)
             }
+            Section("Icons") {
+                Text("The icons on Android come from Material Symbols (Apache 2.0), Phosphor (MIT), Lucide (ISC) and Tabler (MIT).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                NavigationLink { IconLicensesView() } label: {
+                    Text("Icon licences")
+                }
+            }
         }
-        .navigationTitle("Sources & Credits")
+        .themedListScreen()
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Settings ▸ Sources & Credits ▸ Icon licences: the notices the icon sets' licences ask for
+/// (Resources/ICON_LICENSES.txt, written by scripts/android_symbols.py's sources).
+struct IconLicensesView: View {
+    @State var text = ""
+
+    var body: some View {
+        ScrollView {
+            Text(text)
+                .font(.system(size: 11, design: .monospaced))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .navigationTitle("Icon licences")
+        .onAppear {
+            if text.isEmpty, let url = Bundle.module.url(forResource: "ICON_LICENSES", withExtension: "txt") {
+                text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+            }
+        }
     }
 }

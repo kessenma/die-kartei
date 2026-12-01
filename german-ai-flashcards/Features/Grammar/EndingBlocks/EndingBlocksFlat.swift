@@ -13,9 +13,13 @@ import SwiftUI
 struct EndingBlocksFlat: View {
     let state: EndingBlocksState
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var wrong: String?
-    @State private var shakes: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @State var wrong: String?
+    @State var shakes: CGFloat = 0
+    #if os(Android)
+    /// The word's width, for the gender plate (see below).
+    @State var wordWidth: CGFloat = 0
+    #endif
 
     private static let font = Font.custom("Futura-Bold", size: 64, relativeTo: .largeTitle)
 
@@ -39,10 +43,18 @@ struct EndingBlocksFlat: View {
             .font(Self.font)
             .lineLimit(1)
             .minimumScaleFactor(0.3)
+            #if os(Android)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wordWidth = $0 }
+            #endif
             Capsule()
                 .fill(GenderPalette.color(state.genus))
+                #if os(Android)
+                // SkipUI gives a shape no width in a fixed-size stack: the word's width, measured.
+                .frame(width: wordWidth + 20, height: 6)
+                #else
                 .frame(height: 6)
                 .padding(.horizontal, -10)
+                #endif
         }
         .fixedSize(horizontal: true, vertical: false)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -89,6 +101,7 @@ struct EndingBlocksFlat: View {
     }
 }
 
+#if !os(Android)
 #Preview("Flat blocks") {
     VStack(spacing: 24) {
         EndingBlocksFlat(state: .built(KasusFormParts(stem: "d", ending: "em"), kasus: .dativ, genus: .der))
@@ -98,3 +111,4 @@ struct EndingBlocksFlat: View {
     }
     .frame(height: 500)
 }
+#endif

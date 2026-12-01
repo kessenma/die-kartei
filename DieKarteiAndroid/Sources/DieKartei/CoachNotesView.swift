@@ -27,6 +27,7 @@ struct CoachNotesView: View {
                 }
             } else {
                 stats
+                drillSection
                 grammar
                 notes
                 words
@@ -47,6 +48,22 @@ struct CoachNotesView: View {
         }
     }
 
+    /// iOS's „Build a drill deck“: the shared `DrillDeckForm` over the coach's words and slips.
+    @ViewBuilder var drillSection: some View {
+        if !memory.vocab.isEmpty || !memory.slips.isEmpty {
+            Section {
+                NavigationLink {
+                    DrillDeckView()
+                } label: {
+                    Label("Build a drill deck", decorativeSystemImage: "rectangle.stack.badge.plus")
+                }
+            } footer: {
+                Text("Turn your words and slip-ups into flashcards you can review with spaced repetition.")
+                    .font(.caption2)
+            }
+        }
+    }
+
     @ViewBuilder var stats: some View {
         Section {
             Text("\(memory.sessionCount) coached conversation\(memory.sessionCount == 1 ? "" : "s")")
@@ -59,14 +76,7 @@ struct CoachNotesView: View {
         if !grammarRows.isEmpty {
             Section {
                 ForEach(grammarRows, id: \.focus) { row in
-                    HStack {
-                        Text(row.focus.germanLabel)
-                        Spacer()
-                        Text(row.skill.struggle >= GrammarSkill.shakyThreshold ? "needs work"
-                             : row.skill.struggle < LearnerMemory.solidThreshold ? "solid" : "getting there")
-                            .font(.caption)
-                            .foregroundStyle(row.skill.struggle >= GrammarSkill.shakyThreshold ? Color.orange : Color.secondary)
-                    }
+                    GrammarStandingRow(focus: row.focus, skill: row.skill)
                 }
             } header: {
                 Text("Grammar")
@@ -145,11 +155,11 @@ struct CoachNotesView: View {
                         }
                         Spacer()
                         Button { coach.restore(item) } label: {
-                            Image(systemName: "arrow.uturn.backward")
+                            Image(systemName: "arrow.uturn.backward").spokenAs("Restore")
                         }
                         .buttonStyle(.borderless)
                         Button { coach.forget(item) } label: {
-                            Image(systemName: "trash")
+                            Image(systemName: "trash").spokenAs("Forget")
                         }
                         .buttonStyle(.borderless)
                     }
@@ -185,13 +195,67 @@ struct MemoryRow: View {
                 Text("×\(count)").font(.caption2).foregroundStyle(.secondary)
             }
             Button(action: pin) {
-                Image(systemName: pinned ? "pin.fill" : "pin")
+                Image(systemName: pinned ? "pin.fill" : "pin").spokenAs(pinned ? "Unpin" : "Pin")
             }
             .buttonStyle(.borderless)
             Button(action: remove) {
-                Image(systemName: "archivebox")
+                Image(systemName: "archivebox").spokenAs("Archive")
             }
             .buttonStyle(.borderless)
         }
+    }
+}
+
+/// One grammar structure, laid out as iOS's `GrammarConfidenceRow`: German and English name, the
+/// status word in its colour (the shared `GrammarStanding` bands), a confidence bar, and the
+/// latest "you said → better" sample. (iOS's mini-lesson for shaky rows isn't on Android yet.)
+struct GrammarStandingRow: View {
+    let focus: GrammarFocus
+    let skill: GrammarSkill
+
+    var standing: GrammarStanding { GrammarStanding(struggle: skill.struggle) }
+
+    var color: Color {
+        switch standing {
+        case .solid: Color.green
+        case .gettingThere: Color.yellow
+        case .needsWork: Color.orange
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(focus.germanLabel).font(.callout)
+                    Text(focus.englishLabel).font(.caption2).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(standing.label).font(.caption2).fontWeight(.medium).foregroundStyle(color)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.gray.opacity(0.2))
+                    Capsule().fill(color)
+                        .frame(width: max(4, geo.size.width * GrammarStanding.confidence(struggle: skill.struggle)))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+            if let sample = skill.samples.first {
+                Text(sample).font(.caption2).foregroundStyle(.secondary).italic()
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// iOS's drill deck (Coach's Notes, the pyramid's slip-up row): the shared `DrillDeckForm` over the
+/// coach's memory and Android's decks.
+struct DrillDeckView: View {
+    var body: some View {
+        DrillDeckForm(vocab: CoachMemory.shared.memory.vocab,
+                      slips: CoachMemory.shared.memory.slips,
+                      store: DeckLibrary.shared)
     }
 }

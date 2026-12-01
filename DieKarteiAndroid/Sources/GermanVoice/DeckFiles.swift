@@ -52,6 +52,11 @@ public final class DeckFiles {
 
     /// Offer a file to other apps (the share sheet). False when it couldn't be written.
     public func share(_ data: Data, fileName: String, title: String) -> Bool {
+        shareFile(data, fileName: fileName, title: title, mimeType: "application/octet-stream")
+    }
+
+    /// The same with the file's type, so apps that open it (a PDF viewer, a printer) are offered.
+    public func shareFile(_ data: Data, fileName: String, title: String, mimeType: String) -> Bool {
         #if SKIP
         do {
             let context = ProcessInfo.processInfo.androidContext
@@ -61,7 +66,7 @@ public final class DeckFiles {
             file.writeBytes(data.platformValue)
             let uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
             let send = Intent(Intent.ACTION_SEND)
-            send.setType("application/octet-stream")
+            send.setType(mimeType)
             send.putExtra(Intent.EXTRA_STREAM, uri)
             send.putExtra(Intent.EXTRA_SUBJECT, title)
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

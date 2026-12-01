@@ -13,12 +13,6 @@
 import Foundation
 import SwiftData
 
-nonisolated struct ResumeFact: Codable, Hashable, Identifiable, Sendable {
-    var id: String = UUID().uuidString
-    /// One short fact: a role, a project, a degree, a skill.
-    var text: String
-}
-
 @Model
 final class Resume {
     var id: UUID = UUID()

@@ -7,27 +7,35 @@
 //  at the ends of words (FSI lesson 8). DLI-STRAT 1c is the instruction on screen: write what you
 //  understand, then fill the gaps from the grammar.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews). How
+//  a finished round and a saved word are stored, and the dictionary behind „Save to the Hören
+//  deck“, are each app's `DiktatView+Platform.swift`.
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct DiktatView: View {
     let config: DiktatConfig
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.dismiss) var dismiss
 
-    @State private var sentences: [DiktatSentence]
-    @State private var player = HoerenPlayer()
-    @State private var index = 0
-    @State private var typed = ""
-    @State private var result: DiktatResult?
-    @State private var results: [HoerenItem] = []
-    @State private var startedAt = Date()
-    @State private var saved = false
-    @State private var slow = false
-    @State private var savedWords: Set<String> = []
-    @FocusState private var fieldFocused: Bool
+    @State var sentences: [DiktatSentence]
+    @State var player = HoerenPlayer()
+    @State var index = 0
+    @State var typed = ""
+    @State var result: DiktatResult?
+    @State var results: [HoerenItem] = []
+    @State var startedAt = Date()
+    @State var saved = false
+    @State var slow = false
+    @State var savedWords: Set<String> = []
+    @FocusState var fieldFocused: Bool
 
     init(config: DiktatConfig) {
         self.config = config
@@ -88,7 +96,7 @@ struct DiktatView: View {
                 }
             }
             .padding(20)
-            .frame(maxWidth: 640)
+            .readableWidth(640)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -105,13 +113,13 @@ struct DiktatView: View {
                         .foregroundStyle(.white)
                         .frame(width: 76, height: 76)
                         .background(HoerenTile.tint, in: Circle())
+                        .spokenAs(player.isPlaying ? "Stop" : "Play")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(player.isPlaying ? "Stop" : "Play")
 
                 if config.playback == .study {
                     Toggle(isOn: $slow) {
-                        Label("Langsam", systemImage: "tortoise")
+                        Label("Langsam", decorativeSystemImage: "tortoise")
                     }
                     .toggleStyle(.button)
                     .tint(HoerenTile.tint)
@@ -127,6 +135,7 @@ struct DiktatView: View {
     private func writingField(_ sentence: DiktatSentence) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Write what you hear", text: $typed, axis: .vertical)
+                .textFieldStyle(.plain)
                 .font(.title3)
                 .lineLimit(2...6)
                 .textInputAutocapitalization(.never)
@@ -166,7 +175,7 @@ struct DiktatView: View {
                     .font(.headline)
                 Spacer()
                 if result.isPerfect {
-                    Label("Perfekt", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                    Label("Perfekt", decorativeSystemImage: "checkmark.seal.fill").foregroundStyle(.green)
                 }
             }
 
@@ -200,12 +209,11 @@ struct DiktatView: View {
                 ForEach(candidates, id: \.german) { word in
                     let done = savedWords.contains(word.german)
                     Button {
-                        HoerenDeckStore.save(german: word.german, english: word.english, sentence: sentence.text,
-                                             context: modelContext)
+                        saveToHoerenDeck(german: word.german, english: word.english, sentence: sentence.text)
                         savedWords.insert(word.german)
                     } label: {
                         Label(done ? "„\(word.german)“ is in the Hören deck" : "Save „\(word.german)“ to the Hören deck",
-                              systemImage: done ? "checkmark" : "plus.rectangle.on.rectangle")
+                              decorativeSystemImage: done ? "checkmark" : "plus.rectangle.on.rectangle")
                             .font(.callout)
                     }
                     .disabled(done)
@@ -226,8 +234,8 @@ struct DiktatView: View {
             .filter { $0.count >= 4 && !DiktatScorer.isDeterminer($0) }
             .sorted { ($0.first?.isUppercase == true ? 0 : 1) < ($1.first?.isUppercase == true ? 0 : 1) }
         return words.prefix(3).compactMap { word in
-            guard let found = WiktionaryValidator.shared.translation(for: word) else { return nil }
-            let german = found.article.map { "\($0.rawValue) \(word)" } ?? word
+            guard let found = dictionaryEntry(word) else { return nil }
+            let german = found.article.map { "\($0) \(word)" } ?? word
             return (german: german, english: found.english)
         }
     }
@@ -291,17 +299,7 @@ struct DiktatView: View {
     private func saveIfNeeded() {
         guard !saved, !results.isEmpty else { return }
         saved = true
-        let round = HoerenRound(kind: .diktat)
-        round.playbackRaw = config.playback.rawValue
-        round.levelRaw = config.level.rawValue
-        round.sourceRaw = config.sourceRaw
-        round.askedCount = results.count
-        round.correctCount = results.filter(\.correct).count
-        round.firstPassCount = results.filter(\.firstPass).count
-        round.replayCount = results.reduce(0) { $0 + $1.replays }
-        round.durationSeconds = max(1, Int(Date().timeIntervalSince(startedAt)))
-        round.items = results
-        HoerenScoringService.save(round, in: modelContext)
+        saveRound()
     }
 }
 
@@ -485,7 +483,7 @@ struct DiktatSummaryView: View {
                 Button {
                     onAgain()
                 } label: {
-                    Label("Noch eine Runde · Another round", systemImage: "arrow.clockwise")
+                    Label("Noch eine Runde · Another round", decorativeSystemImage: "arrow.clockwise")
                         .frame(maxWidth: .infinity)
                 }
                 Button("Fertig · Done", action: onDone)

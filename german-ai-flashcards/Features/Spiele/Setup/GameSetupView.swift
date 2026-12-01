@@ -11,6 +11,9 @@
 //  the puzzle is built. "Not enough words" is a question answered on the one screen that can
 //  actually do something about it.
 //
+//  The rows are `GameSourceSection` (GameSetupSections.swift) and the round's words come from
+//  `GameSources`, both shared with the Android app, whose `GameSetupView` reads its own decks.
+//
 
 import SwiftUI
 import SwiftData
@@ -36,15 +39,9 @@ struct GameSetupView<Options: View>: View {
 
     private var requirements: GameWordRequirements { kind.requirements }
 
-    private var goetheRows: [GameSourceSummary] {
-        summaries.filter { if case .goethe = $0.source { true } else { false } }
-    }
-    private var deckRows: [GameSourceSummary] {
-        summaries.filter { if case .deck = $0.source { true } else { false } }
-    }
-    private var courseRows: [GameSourceSummary] {
-        summaries.filter { if case .course = $0.source { true } else { false } }
-    }
+    private var goetheRows: [GameSourceSummary] { summaries.filter(\.isGoethe) }
+    private var deckRows: [GameSourceSummary] { summaries.filter(\.isDeck) }
+    private var courseRows: [GameSourceSummary] { summaries.filter(\.isCourse) }
 
     var body: some View {
         List {
@@ -55,14 +52,14 @@ struct GameSetupView<Options: View>: View {
             }
             .themedListRow()
 
-            sourceSection(goetheRows, header: "Goethe · Wortlisten",
-                          footer: "Works before you have built a single deck.")
+            GameSourceSection(rows: goetheRows, header: "Goethe · Wortlisten",
+                              footer: "Works before you have built a single deck.", choose: choose)
 
             if !deckRows.isEmpty {
-                sourceSection(deckRows, header: "Deine Stapel · Your decks", footer: nil)
+                GameSourceSection(rows: deckRows, header: "Deine Stapel · Your decks", choose: choose)
             }
             if !courseRows.isEmpty {
-                sourceSection(courseRows, header: "Deutschkurs", footer: nil)
+                GameSourceSection(rows: courseRows, header: "Deutschkurs", choose: choose)
             }
 
             if !resolved {
@@ -92,40 +89,13 @@ struct GameSetupView<Options: View>: View {
             resolved = true
         }
         .sheet(item: $shortfall) { row in
-            GameShortfallSheet(kind: kind, row: row, decks: decks, courses: courses) { pool in
+            GameShortfallSheet(
+                kind: kind, row: row,
+                base: GameWordResolver.pool(for: row.source, decks: decks, courses: courses),
+                otherDecks: GameWordResolver.topUpDecks(for: row, decks: decks)
+            ) { pool in
                 launch(pool)
             }
-        }
-    }
-
-    @ViewBuilder
-    private func sourceSection(_ rows: [GameSourceSummary], header: String,
-                               footer: String?) -> some View {
-        Section {
-            ForEach(rows) { row in
-                Button {
-                    choose(row)
-                } label: {
-                    SourcePickerRow(title: row.title, subtitle: row.subtitle,
-                                    icon: icon(for: row.source), isEnough: row.isEnough)
-                }
-                .buttonStyle(.plain)
-            }
-        } header: {
-            Text(header).themedSectionHeader()
-        } footer: {
-            if let footer { Text(footer).font(.caption2) }
-        }
-        .themedListRow()
-    }
-
-    private func icon(for source: GameWordSource) -> String {
-        switch source {
-        case .goethe:   "text.book.closed"
-        case .deck:     "rectangle.stack"
-        case .deckMix:  "square.stack.3d.up"
-        case .course:   "graduationcap"
-        case .aiTopic:  "sparkles"
         }
     }
 
@@ -143,12 +113,7 @@ struct GameSetupView<Options: View>: View {
     }
 
     private func launch(_ pool: GameWordPool) {
-        let fit = GameWordFitter.fit(pool.words, to: requirements)
-        guard let words = GameWordFitter.round(requirements,
-                                               canBuild: { kind.canBuild($0, seed: $1) },
-                                               from: fit,
-                                               seed: UInt64.random(in: 0..<UInt64.max))
-        else {
+        guard let words = GameSources.roundWords(pool, kind: kind) else {
             errorMessage = "Those words wouldn't make a round. \(requirements.blurb)"
             return
         }

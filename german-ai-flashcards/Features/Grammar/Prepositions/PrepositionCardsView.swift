@@ -18,18 +18,18 @@ struct PrepositionCardsView: View {
     /// Optional starting filter, so a hub row can open straight into one group.
     var initialGroup: PrepositionCase?
 
-    @Environment(\.appTheme) private var appTheme
-    @AppStorage("prepositions.includeAdvanced") private var includeAdvanced = false
+    @Environment(\.appTheme) var appTheme
+    @AppStorage("prepositions.includeAdvanced") var includeAdvanced = false
 
-    @AppStorage(PrepositionPictureMode.defaultsKey) private var pictureModeRaw = PrepositionPictureMode.on.rawValue
+    @AppStorage(PrepositionPictureMode.defaultsKey) var pictureModeRaw = PrepositionPictureMode.on.rawValue
 
-    @State private var group: PrepositionCase?
-    @State private var index = 0
-    @State private var shuffleSeed = 0
-    @State private var showRules = false
+    @State var group: PrepositionCase?
+    @State var index = 0
+    @State var shuffleSeed = 0
+    @State var showRules = false
     /// Hoisted out of the card so the 3D canvas can react to it without living inside the
     /// card's `rotation3DEffect`.
-    @State private var isFlipped = false
+    @State var isFlipped = false
 
     init(initialGroup: PrepositionCase? = nil) {
         self.initialGroup = initialGroup
@@ -122,14 +122,14 @@ struct PrepositionCardsView: View {
                     shuffleSeed += 1
                     index = 0
                 } label: {
-                    Image(systemName: "shuffle")
+                    Image(systemName: "shuffle").spokenAs("Shuffle")
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showRules = true
                 } label: {
-                    Image(systemName: "questionmark.circle")
+                    Image(systemName: "questionmark.circle").spokenAs("Prepositions & cases")
                 }
             }
         }
@@ -267,6 +267,7 @@ struct PrepositionCardsView: View {
                 Image(systemName: "chevron.left")
                     .font(.headline)
                     .frame(width: 44, height: 44)
+                    .spokenAs("Previous card")
             }
             .disabled(index == 0)
 
@@ -284,6 +285,7 @@ struct PrepositionCardsView: View {
                 Image(systemName: "chevron.right")
                     .font(.headline)
                     .frame(width: 44, height: 44)
+                    .spokenAs("Next card")
             }
             .disabled(index >= cards.count - 1)
         }
@@ -297,7 +299,7 @@ struct PrepositionCardsView: View {
 // MARK: - The card
 
 /// One preposition as a flippable index card, in `FlashCardView`'s ruled-paper language.
-private struct PrepositionCard: View {
+struct PrepositionCard: View {
     let preposition: Preposition
     /// Handed down by the deck, which is the only thing that knows how much room is left once
     /// the filter bar, the illustration and the pager have taken theirs.
@@ -305,8 +307,8 @@ private struct PrepositionCard: View {
     /// Owned by the deck, because the 3D canvas above the card has to follow it.
     @Binding var isFlipped: Bool
 
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.colorScheme) var colorScheme
+    @Environment(\.appTheme) var appTheme
 
     private var cardRadius: CGFloat { appTheme.innerRadius(16) }
 
@@ -440,6 +442,7 @@ private struct PrepositionCard: View {
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.title3)
                         .foregroundStyle(preposition.governs.color)
+                        .spokenAs("Anhören")
                 }
                 .buttonStyle(.plain)
             }
@@ -517,6 +520,7 @@ private struct PrepositionCard: View {
 // `SeededGenerator` moved to `Models/SeededGenerator.swift` when the placement debug seeder needed
 // the same deterministic shuffle.
 
+#if !os(Android)
 #Preview("Preposition cards · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -528,3 +532,4 @@ private struct PrepositionCard: View {
         }
     }
 }
+#endif

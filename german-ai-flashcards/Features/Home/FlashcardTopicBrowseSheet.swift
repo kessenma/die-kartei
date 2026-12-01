@@ -6,8 +6,8 @@ struct FlashcardTopicBrowseSheet: View {
     /// Called with the chosen English topic; the sheet dismisses itself afterward.
     var onSelect: (String) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
+    @Environment(\.dismiss) var dismiss
+    @State var query = ""
 
     var body: some View {
         NavigationStack {
@@ -32,7 +32,7 @@ struct FlashcardTopicBrowseSheet: View {
                     Button {
                         if let pick = FlashcardTopics.random() { choose(pick.en) }
                     } label: {
-                        Label("Surprise me", systemImage: "die.face.5.fill")
+                        Label("Surprise me", decorativeSystemImage: "die.face.5.fill")
                     }
                 }
             }

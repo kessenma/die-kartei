@@ -2,10 +2,11 @@ import SwiftUI
 
 /// The inline loading detail shown while a model downloads / loads into memory: a status line,
 /// a progress bar (determinate when we have a real fraction, indeterminate otherwise), elapsed
-/// time + byte counts, and a Cancel button. Reads live state straight from the shared
-/// `MLXGenerationService`, so every screen that shows it (Home, Settings) stays in lock-step.
+/// time + byte counts, and a Cancel button. Reads live state straight from the shared runtime
+/// (`MLXGenerationService` on iOS, `TutorStore` on Android, through `TutorStatus`), so every
+/// screen that shows it (Home, Settings) stays in lock-step. Built into the Android app too.
 struct ModelLoadingPanel: View {
-    var mlxService: MLXGenerationService
+    var mlxService: any TutorStatus
 
     /// When true, prefixes the panel with the loading model's brand ring + status as a heading.
     /// Used in Settings, where there's no separate model button above the panel to anchor it.

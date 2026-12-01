@@ -6,6 +6,8 @@
 //  came from — if half of them were borrowed to fill out a thin deck, the learner should not be
 //  told they practised their own deck.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews).
+//
 
 import SwiftUI
 
@@ -14,7 +16,7 @@ struct HangmanSummaryView: View {
     let outcomes: [SpieleWordOutcome]
     let onDone: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     private var solved: Int { outcomes.count { $0.solved } }
     private var clean: Int { outcomes.count { $0.clean } }
@@ -46,6 +48,9 @@ struct HangmanSummaryView: View {
                                 .font(.caption)
                                 .foregroundStyle(outcome.solved ? AnyShapeStyle(.tint)
                                                                 : AnyShapeStyle(.tertiary))
+                                .spokenAs(outcome.solved
+                                          ? (outcome.clean ? "gelöst, ohne Fehler" : "gelöst")
+                                          : "nicht gelöst")
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(outcome.word.display).font(.subheadline)
                                 Text(outcome.word.english).font(.caption)

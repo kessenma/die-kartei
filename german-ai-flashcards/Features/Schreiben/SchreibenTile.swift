@@ -3,22 +3,22 @@
 //  german-ai-flashcards
 //
 //  The Schreiben room's wide card on Home, under Zeichnen. Styled like `ZeichnenTile`: same
-//  emblem logic, same title face, same card surface.
+//  emblem logic, same title face, same card surface. Shared with Android; the subtitle is each
+//  app's (SchreibenTile+Platform.swift).
 //
 
 import SwiftUI
 
 struct SchreibenTile: View {
     static let title = "Schreiben"
-    static let subtitle = "Keep a journal or write an essay, by keyboard or with the Pencil, and have it checked"
-    static let systemImage = "square.and.pencil"
+    static let systemImage = RoomSymbol.schreiben
     /// Grundform's mark: three rules, a page of writing.
     static let glyph = "≡"
     /// Ink blue. Teal (Job prep), brown (Deutschkurs), graphite (Schreibblatt) and carmine
     /// (Zeichnen) are taken.
     static let tint = Color(light: 0x2F4FA0, dark: 0x8FA6F0)
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -38,6 +38,7 @@ struct SchreibenTile: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
+                .accessibilityHidden(true)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -57,6 +58,7 @@ struct SchreibenTile: View {
                 .background(Self.tint)
         } else {
             Image(systemName: Self.systemImage)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Self.tint)
                 .frame(width: 40, height: 40)
@@ -66,6 +68,7 @@ struct SchreibenTile: View {
     }
 }
 
+#if !os(Android)
 #Preview("Schreiben tile") {
     VStack(spacing: 14) {
         ZeichnenTile()
@@ -74,3 +77,4 @@ struct SchreibenTile: View {
     .padding(20)
     .themedScreen()
 }
+#endif

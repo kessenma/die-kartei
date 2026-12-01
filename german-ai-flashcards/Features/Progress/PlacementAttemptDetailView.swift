@@ -24,8 +24,8 @@ struct PlacementAttemptDetailView: View {
     /// the run just finished *is* the current one).
     var onAdopt: (() -> Void)?
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.dismiss) var dismiss
 
     private var history: [PlacementAttempt] { allAttempts ?? [attempt] }
 
@@ -35,10 +35,6 @@ struct PlacementAttemptDetailView: View {
             guard !inBlock.isEmpty else { return nil }
             return (block: block, correct: inBlock.filter(\.isCorrect).count, asked: inBlock.count)
         }
-    }
-
-    private var exportDocument: PlacementExportDocument? {
-        PlacementExport.document(attempt: attempt)
     }
 
     var body: some View {
@@ -51,18 +47,8 @@ struct PlacementAttemptDetailView: View {
         .themedListScreen()
         .navigationTitle(attempt.takenAt.formatted(date: .abbreviated, time: .omitted))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let exportDocument {
-                ToolbarItem(placement: .primaryAction) {
-                    ShareLink(
-                        item: exportDocument,
-                        preview: SharePreview("Placement check", image: Image(systemName: "doc.text"))
-                    ) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                }
-            }
-        }
+        // The share button (per platform: PlacementAttemptDetailView+Platform.swift).
+        .placementExportToolbar(attempt)
     }
 
     // MARK: - Sections
@@ -70,7 +56,7 @@ struct PlacementAttemptDetailView: View {
     @ViewBuilder private var summarySection: some View {
         Section {
             if attempt.isBeginnerDeclaration {
-                Label("Starting from zero", systemImage: "leaf")
+                Label("Starting from zero", decorativeSystemImage: "leaf")
                     .font(.callout)
             } else {
                 HStack {
@@ -87,7 +73,7 @@ struct PlacementAttemptDetailView: View {
         } footer: {
             Text(attempt.isBeginnerDeclaration
                  ? "You chose the “I'm starting from zero” door, so nothing was asked and nothing was credited."
-                 : "\(attempt.result.estimatedLevel.englishLabel). This estimate only ever outlined the Lernpyramide — it was never counted as built.")
+                 : PlacementCopy.estimateNote(attempt.result.estimatedLevel))
                 .font(.caption2)
         }
         .themedListRow()
@@ -99,7 +85,7 @@ struct PlacementAttemptDetailView: View {
         if let onAdopt {
             Section {
                 if isCurrent {
-                    Label("This check is setting your level", systemImage: "checkmark.seal.fill")
+                    Label("This check is setting your level", decorativeSystemImage: "checkmark.seal.fill")
                         .font(.callout)
                         .foregroundStyle(.green)
                 } else {
@@ -107,7 +93,7 @@ struct PlacementAttemptDetailView: View {
                         onAdopt()
                         dismiss()
                     } label: {
-                        Label("Use this check's blueprint", systemImage: "checkmark.seal")
+                        Label("Use this check's blueprint", decorativeSystemImage: "checkmark.seal")
                             .font(.callout.weight(.medium))
                     }
                 }
@@ -166,6 +152,7 @@ struct PlacementAttemptDetailView: View {
                                              ? Color.secondary
                                              : (record.isCorrect ? .green : .orange))
                             .frame(width: 18)
+                            .spokenAs(record.wasSkipped ? "Skipped" : (record.isCorrect ? "Right" : "Wrong"))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(record.context ?? record.prompt)
                                 .font(.callout)

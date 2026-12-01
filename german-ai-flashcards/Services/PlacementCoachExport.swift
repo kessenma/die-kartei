@@ -18,6 +18,10 @@
 //  this belongs anyway: only the *misses* cross over, never the level estimate. The coach learns
 //  what the learner got wrong, and nothing about what the app guessed they are.
 //
+//  Foundation-only and shared with the Android app (DieKarteiCore): the plan, the mapping and the
+//  high-water mark. Each app writes the plan into its own coach memory (iOS:
+//  PlacementCoachExport+Platform.swift) and then calls `didSend`.
+//
 //  ## How each block maps
 //
 //  * **Words, der/die/das, prepositions → vocabulary.** All three are 3-or-4-option recognition, the
@@ -31,7 +35,6 @@
 //
 
 import Foundation
-import SwiftData
 
 @MainActor
 enum PlacementCoachExport {
@@ -70,7 +73,7 @@ enum PlacementCoachExport {
     /// with no new data wouldn't duplicate anything — it would quietly inflate `timesSeen`, which
     /// reads as "they missed this again" when they didn't.
     static func pendingPlan(in attempts: [PlacementAttempt]) -> Plan {
-        let sent = UserDefaults.standard.object(forKey: highWaterKey) as? Date
+        let sent = highWaterMark
         let fresh = attempts.filter { attempt in
             guard !attempt.records.isEmpty else { return false }
             guard let sent else { return true }
@@ -103,21 +106,27 @@ enum PlacementCoachExport {
 
     // MARK: - Send
 
-    /// Writes the plan and advances the high-water mark. Returns a line for the screen to show.
+    /// The newest check already handed over: a `Date` on iOS; seconds on Android, whose defaults
+    /// keep a `Date` only to the whole second (an ISO string), so the check just sent would still
+    /// read as newer than the mark.
+    static var highWaterMark: Date? {
+        let value = SharedDefaults.store.object(forKey: highWaterKey)
+        if let date = value as? Date { return date }
+        if let seconds = value as? Double { return Date(timeIntervalSinceReferenceDate: seconds) }
+        return nil
+    }
+
+    /// The plan was written into the coach's memory: advance the high-water mark. Returns a line
+    /// for the screen to show.
     @discardableResult
-    static func send(_ plan: Plan, in context: ModelContext) -> String {
+    static func didSend(_ plan: Plan) -> String {
         guard !plan.isEmpty else { return "" }
-
-        LearnerMemoryService.noteVocabEncounters(
-            plan.words,
-            source: MemorySource.placement,
-            in: context
-        )
-        LearnerMemoryService.noteSlips(plan.slips, in: context)
-        try? context.save()
-
         if let throughDate = plan.throughDate {
-            UserDefaults.standard.set(throughDate, forKey: highWaterKey)
+            #if os(Android)
+            SharedDefaults.store.set(throughDate.timeIntervalSinceReferenceDate, forKey: highWaterKey)
+            #else
+            SharedDefaults.store.set(throughDate, forKey: highWaterKey)
+            #endif
         }
 
         var parts: [String] = []
@@ -129,42 +138,7 @@ enum PlacementCoachExport {
 #if DEBUG
     /// Lets a debug run hand over the same material twice.
     static func resetHighWaterMark() {
-        UserDefaults.standard.removeObject(forKey: highWaterKey)
-    }
-
-    /// `-placement.debugVerify 1` — runs the hand-off and dumps the export beside `attempts.json`.
-    ///
-    /// Both actions sit behind buttons that a simulator can't press, and both are exactly what has
-    /// to be checked after touching this file: the hand-off is the only code path that can move a
-    /// pyramid number it must not move, and the export is the only one that leaves the device.
-    /// Returns a one-line summary for the run log.
-    @discardableResult
-    static func runDebugVerification(in context: ModelContext) -> String {
-        let attempts = PlacementAttemptStore.attempts()
-        let plan = pendingPlan(in: attempts)
-        let sent = send(plan, in: context)
-
-        if let document = PlacementExport.document(
-            attempts: attempts,
-            visible: attempts.flatMap { attempt in
-                attempt.records.enumerated().map { index, record in
-                    PlacementReviewItem(
-                        attemptID: attempt.id,
-                        attemptAt: attempt.takenAt,
-                        index: index,
-                        record: record
-                    )
-                }
-            },
-            filter: PlacementReviewFilter()
-        ) {
-            let url = URL.applicationSupportDirectory
-                .appendingPathComponent("Placement")
-                .appendingPathComponent("export-preview.json")
-            try? document.data.write(to: url, options: .atomic)
-        }
-
-        return "[placement] handoff: \(plan.words.count) words, \(plan.slips.count) slips — \(sent)"
+        SharedDefaults.store.removeObject(forKey: highWaterKey)
     }
 #endif
 

@@ -655,6 +655,26 @@ struct ConversationConfig {
             return paperTitle ?? "Paper-Gespräch"
         }
     }
+
+    /// Trimmed, nil when blank, capped: the shape every stored job detail takes.
+    static func jobDetail(_ text: String, cap: Int = jobDetailCap) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(cap))
+    }
+
+    /// The interview fields a setup screen fills in (both apps' setups): the title as the chat
+    /// name, the posting cut to `postingCap` (the tutor's `JobContextBudget`), employer, place,
+    /// round and format. The link, the page copy and the résumé are each app's own.
+    mutating func setInterview(title: String, posting: String, postingCap: Int, company: String,
+                               location: String, round: InterviewRound, format: InterviewFormat) {
+        jobTitle = Self.jobDetail(title, cap: Self.jobTitleCap)
+        let text = posting.trimmingCharacters(in: .whitespacesAndNewlines)
+        jobContext = String(text.prefix(max(postingCap, 0)))
+        jobCompany = Self.jobDetail(company)
+        jobLocation = Self.jobDetail(location)
+        interviewRound = round
+        interviewFormat = format
+    }
 }
 
 // MARK: - Interview round & format

@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "verb3d-streiten-neutral-dim.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

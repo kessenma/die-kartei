@@ -9,6 +9,8 @@
 //  back to the coach through the existing `noteSlips` rail.
 //
 //  Everything here is earned-only: placement rows read as blueprint events, never progress.
+//  The sections are shared with the Android app (JourneySections.swift); this owner reads the
+//  SwiftData models and draws the live climb at the top.
 //
 
 import SwiftUI
@@ -19,7 +21,6 @@ struct JourneyView: View {
     var modelManager: MLXModelManager
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.appTheme) private var theme
 
     @Query private var studyDays: [StudyDay]
     @Query(sort: \ArchivedMemoryItem.archivedAt, order: .reverse) private var archived: [ArchivedMemoryItem]
@@ -32,10 +33,7 @@ struct JourneyView: View {
     @State private var journeyRevision = 0
 
     // „Weißt du es noch?" — picked once per visit so the question can't re-roll mid-answer.
-    @State private var probeItemID: UUID?
-    @State private var probeSlip: LexicalSlip?
-    @State private var probeChoices: [String] = []
-    @State private var probeMonths = 1
+    @State private var probe: JourneyProbe?
     @State private var probeOutcome: Bool?
 
     private var document: JourneyDocument {
@@ -58,6 +56,7 @@ struct JourneyView: View {
     }
 
     var body: some View {
+        let document = document
         List {
             Section {
                 JourneyHeaderScene()
@@ -66,12 +65,16 @@ struct JourneyView: View {
             }
             .themedListRow()
 
-            if let probeSlip {
-                probeSection(probeSlip)
+            if let probe {
+                JourneyProbeSection(probe: probe, outcome: probeOutcome) { answerProbe($0) }
             }
-            headerSection
-            comebackSection
-            timelineSections
+            JourneyThenNowSection(
+                start: JourneyService.startAnchor(attempts: attempts, studyDays: studyDays),
+                now: JourneyService.nowAnchor(studyDays: studyDays, document: document),
+                trend: JourneyService.trendLine(document: document)
+            )
+            JourneyComebackSection(words: JourneyService.comebackWords(cards: cards))
+            JourneyTimelineSections(months: JourneyService.months(events))
         }
         .navigationTitle("Dein Weg")
         .navigationBarTitleDisplayMode(.inline)
@@ -79,328 +82,36 @@ struct JourneyView: View {
         .onAppear { pickProbe() }
     }
 
-    // MARK: - Then vs now
-
-    @ViewBuilder
-    private var headerSection: some View {
-        let start = startAnchor
-        let now = nowAnchor
-        Section {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Start")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Text(start.line)
-                        .themedLabel(.subheadline, size: 15)
-                        .fontWeight(.semibold)
-                    Text(start.detail)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-                Spacer(minLength: 4)
-                Image(systemName: "arrow.right")
-                    .font(.subheadline)
-                    .foregroundStyle(.tertiary)
-                    .padding(.top, 18)
-                Spacer(minLength: 4)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Heute · Now")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Text(now.line)
-                        .themedLabel(.subheadline, size: 15)
-                        .fontWeight(.semibold)
-                    Text(now.detail)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .padding(.vertical, 4)
-
-            if let trend = trendLine {
-                Label(trend, systemImage: "chart.line.uptrend.xyaxis")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            Text("Damals & heute · Then and Now").themedSectionHeader()
-        } footer: {
-            Text("Built means proven here — a blueprint from a check never counts. The rest of this screen is every step in between.")
-                .font(.caption2)
-        }
-        .themedListRow()
-    }
-
-    /// Where the journey began: the oldest real placement check, or the first study day.
-    private var startAnchor: (line: String, detail: String) {
-        if let first = attempts.last(where: { !$0.isBeginnerDeclaration }) {
-            return ("Eingestuft \(first.result.estimatedLevel.rawValue)",
-                    first.takenAt.formatted(date: .abbreviated, time: .omitted))
-        }
-        if let firstDay = studyDays.filter(\.hasActivity).map(\.dayStart).min() {
-            return ("Bei null · from zero", firstDay.formatted(date: .abbreviated, time: .omitted))
-        }
-        return ("Bei null · from zero", "Your first session starts the clock")
-    }
-
-    /// Today's standing, read from the latest snapshot (with a live fallback before one exists).
-    private var nowAnchor: (line: String, detail: String) {
-        let level = ExperienceService.level(for: studyDays)
-        let built: Double
-        if let latest = document.snapshots.last {
-            built = mean(latest.earnedFill)
-        } else {
-            built = 0
-        }
-        return ("Level \(level.level) · \(level.rank.germanName)",
-                "\(Int((built * 100).rounded())) % built")
-    }
-
-    private var trendLine: String? {
-        let snapshots = document.snapshots
-        guard let first = snapshots.first, let last = snapshots.last, snapshots.count >= 2 else { return nil }
-        let from = Int((mean(first.earnedFill) * 100).rounded())
-        let to = Int((mean(last.earnedFill) * 100).rounded())
-        guard to > from else { return nil }
-        return "\(from) % → \(to) % built since \(Self.monthFormatter.string(from: first.takenAt))"
-    }
-
-    private func mean(_ fills: [String: Double]) -> Double {
-        guard !fills.isEmpty else { return 0 }
-        return fills.values.reduce(0, +) / Double(fills.count)
-    }
-
-    // MARK: - Comeback words
-
-    /// Words forgotten at least once and re-proven — detectable live but not datable (cards carry
-    /// no history), so they get a summary card here rather than fake timeline dates. The weekly
-    /// recorder dates new ones from now on.
-    @ViewBuilder
-    private var comebackSection: some View {
-        let words = comebackWords
-        if !words.isEmpty {
-            Section {
-                HStack(alignment: .top, spacing: 12) {
-                    BauhausIcon(assetName: "pyramid-icon-zurueckgeholt",
-                                fallbackSystemImage: "arrow.uturn.backward.circle",
-                                fallbackTint: .indigo,
-                                fallbackBackground: Color.indigo.opacity(0.14),
-                                size: 44)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Zurückgeholt · Comeback words")
-                            .themedLabel(.subheadline, size: 15)
-                            .fontWeight(.semibold)
-                        Text(words.prefix(8).joined(separator: ", ")
-                             + (words.count > 8 ? " … \(words.count) in all" : ""))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Text("Forgotten once, proven again — the hardest kind of learned.")
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .themedListRow()
-        }
-    }
-
-    private var comebackWords: [String] {
-        var seen = Set<String>()
-        return cards
-            .filter { $0.lapses > 0 && $0.repetitions >= PyramidService.provenRepetitions }
-            .map(\.germanWord)
-            .filter { seen.insert($0.lowercased()).inserted }
-            .sorted()
-    }
-
-    // MARK: - Timeline
-
-    @ViewBuilder
-    private var timelineSections: some View {
-        let groups = monthGroups
-        if groups.isEmpty {
-            Section {
-                ContentUnavailableView {
-                    // The one icon on this screen that isn't a 44pt row mark, so it gets the
-                    // signpost at the size an empty state deserves.
-                    VStack(spacing: 10) {
-                        BauhausIcon(assetName: "pyramid-icon-wegweiser",
-                                    fallbackSystemImage: "signpost.right",
-                                    fallbackTint: .teal,
-                                    fallbackBackground: .clear,
-                                    size: 64)
-                        Text("Noch keine Meilensteine")
-                    }
-                } description: {
-                    Text("Your first session lays the first stone — everything you conquer lands here.")
-                }
-            }
-            .themedListRow()
-        } else {
-            ForEach(groups, id: \.id) { group in
-                Section {
-                    ForEach(group.events) { event in
-                        eventRow(event)
-                    }
-                } header: {
-                    Text(group.title).themedSectionHeader()
-                }
-                .themedListRow()
-            }
-        }
-    }
-
-    private var monthGroups: [(id: Date, title: String, events: [JourneyEvent])] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: events) { event in
-            calendar.date(from: calendar.dateComponents([.year, .month], from: event.date)) ?? event.date
-        }
-        return grouped.keys.sorted(by: >).map { key in
-            (id: key,
-             title: Self.monthFormatter.string(from: key),
-             events: grouped[key]?.sorted { $0.date > $1.date } ?? [])
-        }
-    }
-
-    private func eventRow(_ event: JourneyEvent) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            BauhausIcon(assetName: event.assetSlug.map { "pyramid-icon-\($0)" } ?? "",
-                        fallbackSystemImage: event.systemImage,
-                        fallbackTint: event.tint,
-                        fallbackBackground: event.tint.opacity(0.14),
-                        size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(event.title)
-                    .themedLabel(.subheadline, size: 15)
-                    .fontWeight(.semibold)
-                Text(event.subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            Text(event.date, format: .dateTime.day().month())
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(event.title). \(event.subtitle). \(event.date.formatted(date: .abbreviated, time: .omitted))")
-    }
-
-    private static let monthFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.setLocalizedDateFormatFromTemplate("MMMM yyyy")
-        return formatter
-    }()
-
     // MARK: - „Weißt du es noch?"
 
-    private func probeSection(_ slip: LexicalSlip) -> some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(blankedSentence(slip) ?? "Which form is right?")
-                    .themedLabel(.subheadline, size: 16)
-                    .fontWeight(.medium)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let probeOutcome {
-                    Label(
-                        probeOutcome
-                            ? "Sitzt noch! Still «\(slip.right)», \(probeMonths) month\(probeMonths == 1 ? "" : "s") later."
-                            : "It's «\(slip.right)» — back with the coach, it'll come around again.",
-                        systemImage: probeOutcome ? "checkmark.circle.fill" : "arrow.uturn.backward.circle.fill"
-                    )
-                    .font(.subheadline)
-                    .foregroundStyle(probeOutcome ? .green : .orange)
-                } else {
-                    HStack(spacing: 10) {
-                        ForEach(probeChoices, id: \.self) { choice in
-                            Button {
-                                answerProbe(choice)
-                            } label: {
-                                Text(choice)
-                                    .font(.subheadline.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(Color(.tertiarySystemFill),
-                                                in: RoundedRectangle(cornerRadius: theme.innerRadius(10), style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-        } header: {
-            Text("Weißt du es noch? · Still Know It?").themedSectionHeader()
-        } footer: {
-            Text(probeOutcome == nil
-                 ? "You mastered this \(probeMonths) month\(probeMonths == 1 ? "" : "s") ago. One tap — right keeps it retired, wrong sends it back to training."
-                 : "Answering counts as study. The next check comes along in a week or so.")
-                .font(.caption2)
-        }
-        .themedListRow()
-    }
-
-    /// Eligible = a mastered, unpinned-payload slip at least 30 days retired, at most one probe a
-    /// week (throttled on *answer*, so an ignored card just waits).
     private func pickProbe() {
-        guard modelManager.gamificationRememberProbeEnabled, probeSlip == nil else { return }
-        if let asked = document.probe?.lastAskedAt,
-           Date().timeIntervalSince(asked) < 7 * 86_400 { return }
-        let cutoff = Date().addingTimeInterval(-30 * 86_400)
-        let eligible = archived.filter {
-            $0.reason == .mastered && $0.kind == .slip && $0.archivedAt < cutoff && $0.payload != nil
-        }
-        guard let item = eligible.randomElement(),
-              let data = item.payload,
-              let slip = try? JSONDecoder().decode(LexicalSlip.self, from: data)
-        else { return }
-        probeItemID = item.id
-        probeSlip = slip
-        probeChoices = [slip.wrong, slip.right].shuffled()
-        probeMonths = max(1, Calendar.current.dateComponents([.month], from: item.archivedAt, to: Date()).month ?? 1)
+        guard probe == nil else { return }
+        probe = JourneyProbe.pick(
+            enabled: modelManager.gamificationRememberProbeEnabled,
+            document: document,
+            archived: archived
+        )
     }
 
     private func answerProbe(_ choice: String) {
-        guard let slip = probeSlip, probeOutcome == nil,
-              let item = archived.first(where: { $0.id == probeItemID })
+        guard let probe, probeOutcome == nil,
+              let item = archived.first(where: { $0.id == probe.itemID })
         else { return }
-        let right = choice == slip.right
+        let right = probe.isRight(choice)
         probeOutcome = right
 
-        if right {
-            ProgressSnapshotStore.appendMilestone(RecordedMilestone(
-                kind: .stillSolid, date: Date(),
-                title: "«\(slip.right)» sitzt noch",
-                subtitle: "Still solid, \(probeMonths) month\(probeMonths == 1 ? "" : "s") after the coach let it go"
-            ))
-        } else {
+        if !right {
             // The existing pre-built-slip rail: merges back into active memory, LRU-capped, and
             // the coach naturally resumes watching for it. The archive row goes — the item is no
             // longer mastered history, it's live again.
-            LearnerMemoryService.noteSlips([slip], in: modelContext)
+            LearnerMemoryService.noteSlips([probe.slip], in: modelContext)
             modelContext.delete(item)
-            ProgressSnapshotStore.appendMilestone(RecordedMilestone(
-                kind: .backInTraining, date: Date(),
-                title: "«\(slip.wrong) → \(slip.right)» zurück im Training",
-                subtitle: "It slipped away again — the coach has it back"
-            ))
         }
+        ProgressSnapshotStore.appendMilestone(probe.milestone(right: right))
         ProgressSnapshotStore.markProbeAsked()
         // Retrieval is study: one card's worth keeps the day honest without gaming the streak.
         StudyLogService.record(.cards(1), in: modelContext)
         journeyRevision += 1
-    }
-
-    private func blankedSentence(_ slip: LexicalSlip) -> String? {
-        guard let sentence = slip.sentence, let index = slip.blankIndex else { return nil }
-        var words = sentence.split(separator: " ").map(String.init)
-        guard words.indices.contains(index) else { return nil }
-        words[index] = "____"
-        return words.joined(separator: " ")
     }
 }
 

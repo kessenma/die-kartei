@@ -9,13 +9,15 @@ import Foundation
 /// separate: a live reading is the right thing to stop a generation with, and the wrong thing to
 /// show or hide a row with, since it falls as the app allocates.
 enum DeviceCapability {
-    /// Physical RAM in GB, as marketed. `physicalMemory` reports RAM minus the kernel/SoC
-    /// carveout — a 12 GB iPhone reads back around 11.2 GB — so rounding to nearest would
-    /// understate every device whose carveout tops half a GB. The carveout only ever subtracts,
-    /// so rounding *up* recovers the marketing number on every tier.
+    /// Physical RAM in GB, as marketed: `physicalMemory` lacks the kernel/SoC carveout, so it is
+    /// rounded up (``TutorAdvice/marketedGB(physicalBytes:)``).
     static var ramGB: Int {
-        Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded(.up))
+        TutorAdvice.marketedGB(physicalBytes: ProcessInfo.processInfo.physicalMemory)
     }
+
+    /// The tutor advice for this device (shared with Android: which tutor to suggest, which may
+    /// struggle, when to show the memory check).
+    static var tutorAdvice: TutorAdvice { TutorAdvice(ramGB: ramGB) }
 
     /// Whether this device can comfortably run `model` — RAM for MLX models, Apple Intelligence
     /// eligibility for the built-in one.

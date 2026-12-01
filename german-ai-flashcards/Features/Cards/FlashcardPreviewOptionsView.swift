@@ -44,7 +44,7 @@ struct FlashcardPreviewOptionsView: View {
             Button {
                 onShowWords()
             } label: {
-                Label("See all \(cards.count) words", systemImage: "tablecells")
+                Label("See all \(cards.count) words", decorativeSystemImage: "tablecells")
                     .font(.subheadline)
             }
         }

@@ -50,6 +50,11 @@ final class StudyLog {
         write { try $0.recordNewWords(n) }
     }
 
+    /// "Learn 10 more" on the Wortschatz hub: widen today's new-word budget.
+    func addNewWordBonus(_ n: Int) {
+        write { try $0.addNewWordBonus(n) }
+    }
+
     private func write(_ body: (RecordStore) throws -> Void) {
         guard let records else { return }
         do {

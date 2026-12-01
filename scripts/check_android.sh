@@ -7,12 +7,19 @@
 # Checks, in order:
 #   1. every file in DieKarteiCore/core_files.txt is still Foundation-only (core_sync.py --check),
 #      and reads settings through SharedDefaults.store (on Android the package's own
-#      UserDefaults.standard is a separate file the app never writes)
-#   2. DieKarteiCore cross-compiles for Android
-#   3. DieKarteiCore tests on the Mac: the sync golden contract (SyncRecordTests), the study-day
+#      UserDefaults.standard is a separate file the app never writes); the iOS views the Android
+#      app compiles are linked as DieKarteiAndroid/shared_views.txt lists (shared_views_sync.py
+#      --check; whether they still *build* shows in the Android build, `--prune` retries them)
+#   2. every SF Symbol name in the core and the Android UI has a symbolset (android_symbols.py
+#      --check), and the Android icons carry words for TalkBack (android_a11y_lint.py --strict);
+#      no iPhone / iCloud / Apple Intelligence in text Android shows (android_copy_lint.py);
+#      the app images copied into the Android catalog still match iOS (android_images.py --check),
+#      every Color(light:dark:) the Android module compiles has its colour asset (android_colors.py --check)
+#   3. DieKarteiCore cross-compiles for Android
+#   4. DieKarteiCore tests on the Mac: the sync golden contract (SyncRecordTests), the study-day
 #      rules, the tutor session
-#   4. KarteiSyncCore tests (the merge engine)
-#   5. with --full: KarteiStore tests (records in SQLite, the study log)
+#   5. KarteiSyncCore tests (the merge engine)
+#   6. with --full: KarteiStore tests (records in SQLite, the study log)
 # The iOS side of the contract (SyncGoldenTests, StudyDayParityTests) runs with the iOS tests.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -44,21 +51,30 @@ step() {  # step "label" command...
 
 echo "check_android: shared iOS/Android code"
 step "core files are portable" python3 scripts/core_sync.py --check
-shared_defaults() {  # no UserDefaults.standard in shared code but SharedDefaults itself
+step "shared views are linked as listed" python3 scripts/shared_views_sync.py --check
+shared_defaults() {  # no UserDefaults.standard (nor a `= .standard` default) in shared code but SharedDefaults itself
   local bad
   bad=$( { sed 's|^|german-ai-flashcards/|' DieKarteiCore/core_files.txt; find DieKarteiCore/Sources -type f -name '*.swift'; } \
-    | grep -v 'SharedDefaults.swift' | while read -r f; do [ -f "$f" ] && grep -l 'UserDefaults\.standard' "$f"; done | sort -u)
+    | grep -v 'SharedDefaults.swift' | while read -r f; do [ -f "$f" ] && grep -lE 'UserDefaults\.standard|UserDefaults = \.standard' "$f"; done | sort -u)
   if [ -n "$bad" ]; then
     echo "$bad" | sed 's|$|: uses UserDefaults.standard; use SharedDefaults.store|'
     return 1
   fi
 }
 step "shared settings go through SharedDefaults" shared_defaults
+step "every icon name has an Android symbolset" python3 scripts/android_symbols.py --check
+step "the app images on Android match iOS" python3 scripts/android_images.py --check
+step "every light/dark colour has an Android asset" python3 scripts/android_colors.py --check
+step "Android icons have words for TalkBack" python3 scripts/android_a11y_lint.py --strict
+step "no Apple words in Android copy" python3 scripts/android_copy_lint.py
 step "core builds for Android" swift build --package-path DieKarteiCore --swift-sdk "$SDK" --triple "$TRIPLE" --static-swift-stdlib
 step "core tests (golden contract, study days, tutor)" swift test --package-path DieKarteiCore
 step "sync engine tests" swift test --package-path KarteiSyncCore
 if [ $FULL = 1 ]; then
-  step "Android store tests" bash -c "cd DieKarteiAndroid && swift test --disable-keychain --filter KarteiStoreTests"
+  # Build only the store's test target: a plain `swift test` also builds the DieKartei app
+  # target for macOS, where iOS/Android-only SwiftUI (navigationBarTitleDisplayMode,
+  # fullScreenCover, .topBarTrailing) doesn't exist.
+  step "Android store tests" bash -c "cd DieKarteiAndroid && swift build --disable-keychain --target KarteiStoreTests && swift test --disable-keychain --skip-build --filter KarteiStoreTests"
 fi
 rm -f "$LOG"
 echo "check_android: all good"

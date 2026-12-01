@@ -84,6 +84,7 @@ extension Text {
     }
 }
 
+#if !os(Android)
 #Preview("Kasus rich text") {
     VStack(alignment: .leading, spacing: 12) {
         Text(kasusRich: "Only *masculine* changes: {m:der} → {m:den}, {m:ein} → {m:einen}.")
@@ -93,3 +94,4 @@ extension Text {
     }
     .padding()
 }
+#endif

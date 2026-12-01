@@ -10,9 +10,11 @@
 //  Evaluation *seeds silently* on first run: badges earned in the past get their dates recorded
 //  without a celebration, and only badges earned from then on throw one.
 //
+//  Shared with Android (DieKarteiCore): each app gathers the snapshot from its own store, and
+//  the dates live in the app's defaults (`SharedDefaults.store`), on each device as on iOS.
+//
 
 import Foundation
-import SwiftUI
 
 // MARK: - Snapshot
 
@@ -38,6 +40,24 @@ struct AchievementSnapshot {
     var solidGrammarSkills: Int
     /// Completed pyramid layers, bottom-up.
     var completedPyramidLayers: Int
+
+    /// Skills the coach has seen and currently rates below the shaky threshold.
+    static func solidGrammarSkills(_ grammar: [String: GrammarSkill]) -> Int {
+        GrammarFocus.allCases.filter { focus in
+            guard let skill = grammar[focus.rawValue] else { return false }
+            return skill.struggle < GrammarSkill.shakyThreshold
+        }.count
+    }
+}
+
+// The rounds' "perfect" rule on the synced records (Android's rounds), as iOS's models have it
+// (`PrepositionRoundRecord` has its own).
+extension MatchingRoundRecord {
+    var isPerfect: Bool { firstTryCount == pairCount && pairCount > 0 }
+}
+
+extension ArticleRoundRecord {
+    var isPerfect: Bool { firstTryCount == questionCount && questionCount > 0 }
 }
 
 // MARK: - Service
@@ -133,14 +153,21 @@ enum AchievementService {
     private static let seededKey = "achievements.seeded"
 
     private static func earnedDates() -> [String: Date] {
-        guard let data = UserDefaults.standard.data(forKey: earnedKey),
+        guard let data = storedDates(),
               let dict = try? JSONDecoder().decode([String: Date].self, from: data)
         else { return [:] }
         return dict
     }
 
+    private static func storedDates() -> Data? {
+        if let data = SharedDefaults.store.data(forKey: earnedKey) { return data }
+        // Android test builds briefly kept this JSON as a string; read that until the next save
+        // writes Data. iOS never stores a string here, so this finds nothing there.
+        return SharedDefaults.store.string(forKey: earnedKey).map { Data($0.utf8) }
+    }
+
     private static func store(_ dates: [String: Date]) {
-        UserDefaults.standard.set(try? JSONEncoder().encode(dates), forKey: earnedKey)
+        SharedDefaults.store.set(try? JSONEncoder().encode(dates), forKey: earnedKey)
     }
 
     // MARK: - Evaluation
@@ -160,12 +187,12 @@ enum AchievementService {
     @MainActor
     static func evaluate(
         snapshot: AchievementSnapshot,
-        manager: MLXModelManager,
+        manager: any GamificationHost,
         celebrate: Bool,
         onNewlyEarned: (Achievement) -> Void
     ) -> [State] {
         var dates = earnedDates()
-        let seeded = UserDefaults.standard.bool(forKey: seededKey)
+        let seeded = SharedDefaults.store.bool(forKey: seededKey)
         var changed = false
 
         for entry in catalog where dates[entry.achievement.id] == nil && entry.rule(snapshot) {
@@ -177,7 +204,7 @@ enum AchievementService {
             }
         }
         if changed { store(dates) }
-        if !seeded { UserDefaults.standard.set(true, forKey: seededKey) }
+        if !seeded { SharedDefaults.store.set(true, forKey: seededKey) }
 
         return catalog.map { State(achievement: $0.achievement, earnedAt: dates[$0.achievement.id]) }
     }
@@ -196,12 +223,12 @@ enum AchievementService {
 
     static func earnedDatesForBackup() -> [String: Date] { earnedDates() }
 
-    static var hasSeededBadges: Bool { UserDefaults.standard.bool(forKey: seededKey) }
+    static var hasSeededBadges: Bool { SharedDefaults.store.bool(forKey: seededKey) }
 
     /// Replaces the earned-date record wholesale. `seeded: true` keeps the next evaluation quiet,
     /// which is what stops a freshly seeded device throwing sixteen celebrations at once.
     static func replaceEarnedDates(_ dates: [String: Date], seeded: Bool) {
         store(dates)
-        UserDefaults.standard.set(seeded, forKey: seededKey)
+        SharedDefaults.store.set(seeded, forKey: seededKey)
     }
 }

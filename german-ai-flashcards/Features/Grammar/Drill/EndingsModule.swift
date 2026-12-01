@@ -79,7 +79,7 @@ struct EndingsModule: KasusDrillModule {
             } else {
                 EndingBlocksScene(state: blocks(ctx))
                     .frame(height: stageHeight(ctx.playHeight))
-                    .frame(maxWidth: 640)
+                    .readableWidth(640)
                     .opacity(ctx.picked == nil && !isBuilding ? 0.55 : 1)
             }
         }
@@ -157,15 +157,15 @@ struct BlitzTimerStage: View {
     let best: Int?
     let onExpire: () -> Void
 
-    @State private var start = Date()
-    @State private var expired = false
+    @State var start = Date()
+    @State var expired = false
 
     var body: some View {
         TimelineView(.periodic(from: start, by: 1)) { context in
             let elapsed = Int(context.date.timeIntervalSince(start))
             let remaining = max(0, seconds - elapsed)
             HStack(spacing: 14) {
-                Label(String(format: "%d:%02d", remaining / 60, remaining % 60), systemImage: "bolt.fill")
+                Label(String(format: "%d:%02d", remaining / 60, remaining % 60), decorativeSystemImage: "bolt.fill")
                     .font(.title2.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(remaining <= 10 ? .red : .primary)
@@ -182,7 +182,7 @@ struct BlitzTimerStage: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .frame(maxWidth: 640)
+            .readableWidth(640)
             .onChange(of: remaining) { _, left in
                 guard left == 0, !expired else { return }
                 expired = true
@@ -199,9 +199,9 @@ struct EndingsHero: View {
     let picked: String?
     let isBuilding: Bool
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.horizontalSizeClass) var sizeClass
     /// The sentence's size: Large Title on a phone, and it follows Dynamic Type.
-    @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .largeTitle) var heroSize: CGFloat = 34
 
     var body: some View {
         VStack(spacing: 22) {
@@ -266,6 +266,7 @@ struct EndingsHero: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Schnellrunde · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -275,7 +276,6 @@ struct EndingsHero: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
 
 #Preview("Bau das Wort · 4 themes") {
@@ -287,5 +287,5 @@ struct EndingsHero: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
+#endif

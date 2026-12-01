@@ -5,7 +5,7 @@
 //  The second wide card under the six category tiles, beneath Job prep. A German course the
 //  learner takes elsewhere is, like a job search, a goal that borrows from every skill rather than
 //  a seventh one, so it sits below the grid as a full-width row. Styled like `JobPrepTile`: same
-//  emblem logic, same title face, same card surface.
+//  emblem logic, same title face, same card surface. Shared with Android.
 //
 
 import SwiftUI
@@ -19,7 +19,7 @@ struct ClassNotesTile: View {
     /// Brown: the six category colors and Job prep's teal are taken, and brown reads as paper.
     static let tint: Color = .brown
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -39,6 +39,7 @@ struct ClassNotesTile: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
+                .accessibilityHidden(true)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -60,6 +61,7 @@ struct ClassNotesTile: View {
                 .background(Self.tint)
         } else {
             Image(systemName: Self.systemImage)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Self.tint)
                 .frame(width: 40, height: 40)
@@ -69,29 +71,4 @@ struct ClassNotesTile: View {
     }
 }
 
-// MARK: - Previews
-
-@MainActor
-private func classNotesTilePreview(_ theme: AppTheme) -> some View {
-    ScrollView {
-        VStack(spacing: 14) {
-            LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
-                spacing: 14
-            ) {
-                ForEach(ActivityCategory.allCases) { ActivityCategoryTile(category: $0) }
-            }
-            JobPrepTile()
-            ClassNotesTile()
-        }
-        .padding(20)
-    }
-    .themedScreen()
-    .environment(\.appTheme, theme)
-}
-
-#Preview("Class notes tile · System")   { classNotesTilePreview(.klar) }
-#Preview("Class notes tile · Soft")     { classNotesTilePreview(.sanft) }
-#Preview("Class notes tile · Notebook") { classNotesTilePreview(.kritzel) }
-#Preview("Class notes tile · Bauhaus")  { classNotesTilePreview(.grundform) }
-#Preview("Class notes tile · Bauhaus dark") { classNotesTilePreview(.grundform).preferredColorScheme(.dark) }
+// Previews: ClassNotesTile+Platform.swift (iOS; they show the tile beside iOS-only ones).

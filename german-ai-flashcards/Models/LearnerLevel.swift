@@ -4,19 +4,20 @@
 //
 //  The learner's XP level and German rank — the single score every activity feeds. Pure value
 //  math over a total XP figure; `ExperienceService` computes that figure from the `StudyDay`
-//  log, so leveling up needs no storage of its own.
+//  log, so leveling up needs no storage of its own. Shared with Android (DieKarteiCore); the
+//  rank's colour is in LearnerRank+Tint.swift.
 //
 //  The curve is deliberately gentle at the bottom (level 2 at 100 XP, a review session or two)
 //  and stretches out as ranks climb, so early wins come fast and later ranks mean something.
 //
 
-import SwiftUI
+import Foundation
 
 // MARK: - Rank
 
 /// The German rank names a level maps to. Bands widen as levels climb — the same shape as the
 /// XP curve — and the label pairs a German name (the identity) with a short English gloss.
-enum LearnerRank: String, CaseIterable, Identifiable {
+nonisolated enum LearnerRank: String, CaseIterable, Identifiable {
     case neuling, anfaenger, lernender, entdecker, kenner, sprachfreund, wortschmied, meister, grossmeister
 
     var id: String { rawValue }
@@ -64,22 +65,6 @@ enum LearnerRank: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Accent per rank, so climbing visibly changes the level card. Follows the app's existing
-    /// activity color language (blue/purple/green family), ending in a gold for the top ranks.
-    var tint: Color {
-        switch self {
-        case .neuling:      .blue
-        case .anfaenger:    .teal
-        case .lernender:    .green
-        case .entdecker:    .purple
-        case .kenner:       .indigo
-        case .sprachfreund: .pink
-        case .wortschmied:  .orange
-        case .meister:      Color(light: 0xB8860B, dark: 0xE6C15A)   // gold
-        case .grossmeister: Color(light: 0x8B6508, dark: 0xF0D77B)   // deep gold
-        }
-    }
-
     static func rank(for level: Int) -> LearnerRank {
         var result = LearnerRank.neuling
         for rank in allCases where level >= rank.firstLevel { result = rank }
@@ -91,7 +76,7 @@ enum LearnerRank: String, CaseIterable, Identifiable {
 
 /// Where a total XP figure lands on the curve: which level, which rank that level carries, and
 /// how far through the level the learner is.
-struct LearnerLevel: Equatable {
+nonisolated struct LearnerLevel: Equatable {
     let totalXP: Int
     let level: Int
     let rank: LearnerRank

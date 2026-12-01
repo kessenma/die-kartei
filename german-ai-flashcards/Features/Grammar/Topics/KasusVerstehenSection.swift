@@ -76,6 +76,7 @@ struct KasusVerstehenSection: View {
     }
 }
 
+#if !os(Android)
 #Preview("Verstehen · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -93,3 +94,4 @@ struct KasusVerstehenSection: View {
         }
     }
 }
+#endif

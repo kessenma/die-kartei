@@ -119,7 +119,7 @@ struct JournalEntryView: View {
         .toolbarTitleDisplayMode(.inline)
         .toolbar { toolbarItems }
         .sheet(isPresented: $showCheck, onDismiss: { draft = entry.text }) {
-            JournalCheckView(entry: entry, modelManager: modelManager, mlxService: mlxService)
+            JournalCheckView(entry: entry, modelManager: modelManager, mlxService: mlxService, context: modelContext)
         }
         .sheet(isPresented: $showShare) {
             JournalCoachShareSheet(entry: entry, modelManager: modelManager, mlxService: mlxService)
@@ -216,77 +216,18 @@ struct JournalEntryView: View {
     // MARK: - Header and toolbar
 
     private var header: some View {
-        HStack(spacing: 8) {
-            Label(entry.dateLine, systemImage: entry.kind.systemImage)
-                .labelStyle(.titleAndIcon)
-            Text("·")
-            Text(entry.level.rawValue)
-            Spacer()
-            Text(wordLine)
-                .monospacedDigit()
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        JournalEntryHeader(entry: entry, wordCount: wordCount)
     }
 
-    private var wordLine: String {
-        if entry.hasTarget {
-            return "\(wordCount) · Ziel \(entry.targetMin)–\(entry.targetMax)"
-        }
-        return "\(wordCount) \(wordCount == 1 ? "word" : "words")"
-    }
-
-    /// The essay's question, its English, and the bank's sentence starters, which type themselves
-    /// into the text. Folds to one line once the learner is writing.
+    /// The essay's question, its English, and the bank's sentence starters (JournalEntryParts.swift).
     private var promptCard: some View {
-        let scaffold = entry.promptID.flatMap(WritingPromptBank.find(id:))?.scaffold ?? []
-        return VStack(alignment: .leading, spacing: 6) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.15)) { promptExpanded.toggle() }
-            } label: {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "quote.opening").font(.caption).foregroundStyle(SchreibenTile.tint).padding(.top, 3)
-                    Text(entry.promptDE ?? "")
-                        .font(.subheadline.weight(.semibold))
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(promptExpanded ? nil : 1)
-                    Spacer(minLength: 4)
-                    Image(systemName: promptExpanded ? "chevron.up" : "chevron.down")
-                        .font(.caption2).foregroundStyle(.tertiary)
-                }
-            }
-            .buttonStyle(.plain)
-            if promptExpanded {
-                if let en = entry.promptEN, !en.isEmpty {
-                    Text(en).font(.caption).foregroundStyle(.secondary)
-                }
-                if !scaffold.isEmpty, input == .keyboard {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            ForEach(scaffold, id: \.self) { starter in
-                                Button(starter) {
-                                    controller.focus()
-                                    controller.insert(starter.hasSuffix("…") ? String(starter.dropLast()) : starter + " ")
-                                }
-                                .font(.caption)
-                                .buttonStyle(.bordered)
-                                .controlSize(.small)
-                            }
-                        }
-                    }
-                }
-            }
+        JournalPromptCard(entry: entry, expanded: $promptExpanded, showsStarters: input == .keyboard) { text in
+            controller.focus()
+            controller.insert(text)
         }
-        .padding(10)
-        .background(SchreibenTile.tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
-    private var placeholder: String {
-        switch entry.kind {
-        case .tagebuch: "Wie war's heute? · How did it go today? German, English or both."
-        case .aufsatz: "Schreib deinen Aufsatz · Write your essay here."
-        }
-    }
+    private var placeholder: String { entry.kind.editorPlaceholder }
 
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {

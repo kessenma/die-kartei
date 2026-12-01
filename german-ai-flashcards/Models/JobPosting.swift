@@ -53,31 +53,11 @@ final class JobPosting {
         self.sourceKindRaw = sourceKind.rawValue
     }
 
-    enum SourceKind: String, CaseIterable {
-        case link, pdf, paste, chat
-
-        var label: String {
-            switch self {
-            case .link:  "From a link"
-            case .pdf:   "PDF file"
-            case .paste: "Pasted text"
-            case .chat:  "From an interview"
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .link:  "safari"
-            case .pdf:   "doc.richtext"
-            case .paste: "doc.on.clipboard"
-            case .chat:  "bubble.left.and.bubble.right"
-            }
-        }
-    }
+    /// The shared enum (Models/JobPostingFacts.swift).
+    typealias SourceKind = JobPostingSourceKind
 
     // MARK: Derived
 
-    var sourceKind: SourceKind { SourceKind(rawValue: sourceKindRaw) ?? .paste }
     var model: MLXModel? { modelRaw.flatMap { MLXModel(rawValue: $0) } }
 
     var deckID: UUID? {
@@ -94,19 +74,6 @@ final class JobPosting {
     var pageURL: URL? {
         guard let sourceURL, !sourceURL.isEmpty else { return nil }
         return URL(string: sourceURL)
-    }
-
-    /// "Company · Location", whichever parts are filled in.
-    var detailLine: String {
-        [company, location]
-            .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
-    }
-
-    /// Approximate word count, for the list rows.
-    var wordCount: Int {
-        text.split { $0 == " " || $0 == "\n" }.count
     }
 
     /// Words looked up while reading this posting, newest first.
@@ -147,8 +114,9 @@ final class JobPosting {
     /// Strip the `[Seite N]` page markers `PDFTextExtractor` inserts, and collapse runs of blank
     /// lines, so extracted PDF text reads as paragraphs.
     static func cleanedText(_ raw: String) -> String {
-        raw.replacingOccurrences(of: #"\n?\[Seite \d+\]\n?"#, with: "\n\n", options: .regularExpression)
-            .replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        ClassNotesText.cleaned(raw)
     }
 }
+
+/// `sourceKind`, `detailLine`, `wordCount` and `asVocabSource` come from the shared facts.
+extension JobPosting: JobPostingFacts {}

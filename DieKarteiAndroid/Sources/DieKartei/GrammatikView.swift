@@ -1,35 +1,240 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// The grammar drills that need no language model: the iOS app's own content and rules.
+/// The Grammar tab: the Kasus path as iOS's hub has it (KasusPathViews.swift), then the drills
+/// that need no language model and the look-up rows. The der/die/das game, the Kasus drills and
+/// the preposition drill are iOS's own views (linked), launched full screen as iOS launches them.
 struct GrammatikView: View {
+    @State var launch: GrammarLaunch?
+    // The Kasus path's (KasusPathViews.swift).
+    @State var rounds = KasusRounds.shared
+    @State var settings = LearnerSettings.shared
+    @State var coach = CoachMemory.shared
+    /// The hero's „Lektion“, a sheet as on iOS.
+    @State var lessonUnit: KasusUnit?
+    /// The exercise the lesson's Üben asked for, launched once the sheet has gone.
+    @State var pendingConcept: GrammarDrillSession?
+    /// Die 18 Regeln, a sheet as in iOS's Artikel room.
+    @State var showArticleRules = false
+    /// Off = „Üben“ (the path and the rooms), on = „Fortschritt“ (what the rounds add up to). iOS's
+    /// key, device-local.
+    @AppStorage("grammar.showProgress") var showsProgress = false
+
     var body: some View {
         List {
-            Section("Artikel & Fälle") {
-                NavigationLink("Kasus-Lektionen") { KasusLessonsView() }
-                NavigationLink("der, die oder das?") { ArtikelView() }
-                NavigationLink("Präpositionen: welcher Fall?") { PraepositionenView() }
-                NavigationLink("Die vier Fälle") { FaelleView() }
-            }
-            Section("Lückensätze") {
-                ForEach(GrammarExerciseService.loadCategories()) { category in
-                    NavigationLink {
-                        LueckenView(category: category)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(category.title)
-                            Text("\(category.exercises.count) Sätze · \(category.subtitle)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+            // The mode picker as the list's first row: a segmented picker above a List draws blank.
+            Section {
+                Picker("Grammar mode", selection: $showsProgress) {
+                    Text("Üben").tag(false)
+                    Text("Fortschritt").tag(true)
                 }
+                .pickerStyle(.segmented)
+            }
+            .listRowBackground(Color.clear)
+            if showsProgress {
+                progressSections
+            } else {
+                uebenSections
+            }
+        }
+        .navigationTitle("Grammatik · Grammar")
+        .sheet(item: $lessonUnit, onDismiss: launchPendingConcept) { unit in
+            lessonSheet(unit)
+        }
+        .sheet(isPresented: $showArticleRules) { ArticleRulesSheet() }
+        .grammarLaunchCover($launch)
+    }
+
+    /// iOS's `GrammarProgressPane`: its sections (GrammarProgressSections.swift, linked) over the
+    /// rounds on this phone.
+    @ViewBuilder
+    var progressSections: some View {
+        let progress = GrammarProgress(kasus: rounds.facts, articles: ArticleHistory.shared.rounds,
+                                       prepositions: PrepositionHistory.shared.rounds)
+        if progress.rounds == 0 {
+            GrammarProgressEmptySection()
+        } else {
+            GrammarDaysSection(progress: progress)
+            GrammarExercisesSection(progress: progress)
+            GrammarCaseSection(progress: progress)
+        }
+        GrammarHistoryRowSection(latest: GrammarHistoryEntry.androidLatest)
+    }
+
+    @ViewBuilder
+    var uebenSections: some View {
+            heroSection.themedListRow()
+            confusionSection.themedListRow()
+            unitsSection.themedListRow()
+            Section("Artikel & Fälle") {
+                // iOS's Artikel room pushes the game's setup screen (sources, options, progress).
+                NavigationLink {
+                    ArticleGameSetupView()
+                } label: {
+                    GrammarTaskRow(icon: .art(.labelOneWord), title: "Der · Die · Das",
+                                   subtitle: "Every noun's gender", tail: .none,
+                                   shaky: shaky.contains(.artikel), level: "A1")
+                }
+                tabelleRow
+                articleRulesRow
+                praepositionenRow
             }
             Section("Verben") {
                 NavigationLink("Perfekt: haben oder sein?") { PerfektView() }
             }
+            nachschlagenSection.themedListRow()
+    }
+
+    /// iOS's Artikel room rows (`GrammarBereichView.drillRow` and `sheetRow`): Die Tabelle pushes
+    /// its setup screen (iOS's own, linked), which starts the round through `ActivityRouter`.
+    var tabelleRow: some View {
+        let kind = KasusDrillKind.tabelle
+        return NavigationLink {
+            TabelleSetupView(kind: kind)
+        } label: {
+            GrammarTaskRow(icon: .art(kind.meta.art),
+                           title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                           subtitle: "\(kind.meta.blurb) · about \(kind.meta.minutes) min",
+                           done: rounds.progress.drillDone(kind.step, topicKey: KasusUnit.alleFaelle.rawValue),
+                           tail: .play)
         }
-        .navigationTitle("Grammatik")
+    }
+
+    /// iOS's hub row for the Präpositionen area (`GrammarHubView`'s „Weitere Bereiche“), with its
+    /// still of the auf scene.
+    var praepositionenRow: some View {
+        let area = GrammarArea.praepositionen
+        return NavigationLink {
+            PraepositionenHubView()
+        } label: {
+            GrammarShelfRow(title: area.germanTitle, subtitle: area.englishRole,
+                            shaky: area.isShaky(shaky), level: area.levelLabel) {
+                if let image = PrepositionScene.image(for: "auf", state: "dat") {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .accessibilityHidden(true)
+                } else {
+                    GrammarRowChip(symbol: area.symbol)
+                }
+            }
+        }
+    }
+
+    var articleRulesRow: some View {
+        Button {
+            showArticleRules = true
+        } label: {
+            GrammarShelfRow(title: "Die 18 Regeln · The gender patterns",
+                            subtitle: "How far each ending can be trusted") {
+                GrammarRowChip(symbol: "list.bullet.rectangle")
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Präpositionen
+
+/// The Präpositionen hub, as iOS's `PrepositionHubView`: its own sections (PrepositionHubSections
+/// .swift, linked), fed from Android's stores (`PrepositionHistory`, `VerbReviewStore`), with the
+/// matching rounds on iOS's Card Matching board. The scenes are iOS's stills (no live 3D yet, task
+/// 9.x). Left out on Android: the In Arbeit section (a scene gallery for tuning the live scenes).
+struct PraepositionenHubView: View {
+    @State var launch: GrammarLaunch?
+    @State var showRules = false
+    @State var errorMessage: String?
+    @State var history = PrepositionHistory.shared
+    /// The verb box's counts for the Wiederholen row, read on appear (and so again on the way back
+    /// from a review), as iOS reads them.
+    @State var reviewCounts = VerbPrepositionService.boxCounts([CardRecord]())
+
+    @AppStorage("prepositions.questionCount") var questionCount = 10
+    @AppStorage("prepositions.trickyFirst") var trickyFirst = true
+    @AppStorage("prepositions.includeAdvanced") var includeAdvanced = false
+    @AppStorage("prepositions.showHints") var showHints = false
+    @AppStorage("prepositions.matchColorCoded") var matchColorCoded = true
+    /// Remembered, as on iOS.
+    @AppStorage("prepositions.track") var track: PrepositionTrack = .ort
+    /// iOS's Pictures option (`MLXModelManager.prepositionPictureMode`, the same key).
+    @AppStorage(PrepositionPictureMode.defaultsKey) var pictureMode: PrepositionPictureMode = .on
+
+    var body: some View {
+        let trackRounds = history.rounds(track)
+        List {
+            PrepositionTrackSection(track: $track).themedListRow()
+            if !trackRounds.isEmpty {
+                PrepositionProgressSection(
+                    rounds: trackRounds.count,
+                    accuracy: PrepositionRoundRules.recentAccuracy(trackRounds),
+                    trickyCount: history.trickyCount(track),
+                    onDrillTricky: track == .ort ? {
+                        start(GrammarLaunch.trickyPrepositionRound(),
+                              orSay: "Not enough prepositions in this group for a round.")
+                    } : nil
+                )
+                .themedListRow()
+            }
+            PrepositionOptionsSection(questionCount: $questionCount, trickyFirst: $trickyFirst,
+                                      includeAdvanced: $includeAdvanced, showHints: $showHints,
+                                      pictureMode: $pictureMode)
+                .themedListRow()
+            switch track {
+            case .ort:
+                PrepositionDrillSection(includeAdvanced: includeAdvanced) { drill in
+                    start(GrammarLaunch.prepositionRound(drill),
+                          orSay: "Not enough prepositions in this group for a round.")
+                }
+                .themedListRow()
+                PrepositionBlankSection { category in
+                    launch = .multipleChoice(category, showHints: showHints)
+                }
+                .themedListRow()
+                PrepositionStudySection(includeAdvanced: includeAdvanced, matchColorCoded: $matchColorCoded) { topic, groups in
+                    start(PrepositionService.matchingSession(topic: topic, groups: groups, includeAdvanced: includeAdvanced,
+                                                             limit: 8, colorCoded: matchColorCoded).map(GrammarLaunch.matching),
+                          orSay: "Not enough prepositions in this group for a matching round.")
+                }
+                .themedListRow()
+            case .verb:
+                VerbPrepositionLearnSection(reviewCounts: reviewCounts, matchColorCoded: matchColorCoded) {
+                    start(VerbPrepositionService.matchingSession(limit: 8, colorCoded: matchColorCoded).map(GrammarLaunch.matching),
+                          orSay: "Not enough verb pairs for a matching round.")
+                }
+                .themedListRow()
+                VerbPrepositionPracticeSection {
+                    start(GrammarLaunch.verbPrepositionRound(), orSay: "Not enough verb pairs for a round.")
+                } onFillIn: { category in
+                    launch = .multipleChoice(category, showHints: showHints)
+                }
+                .themedListRow()
+            }
+            if let errorMessage {
+                Section {
+                    Label(errorMessage, decorativeSystemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.red)
+                }
+                .themedListRow()
+            }
+        }
+        .themedListScreen()
+        .navigationTitle("Präpositionen")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showRules = true } label: {
+                    Image(systemName: "questionmark.circle").spokenAs("Prepositions & cases")
+                }
+            }
+        }
+        .sheet(isPresented: $showRules) { PrepositionRulesSheet() }
+        .grammarLaunchCover($launch)
+        .onAppear { reviewCounts = VerbReviewStore.shared.counts() }
+    }
+
+    func start(_ round: GrammarLaunch?, orSay message: String) {
+        launch = round
+        errorMessage = round == nil ? message : nil
     }
 }
 
@@ -74,231 +279,6 @@ struct ScoreLine: View {
         Text("\(min(done + 1, total)) von \(total) · richtig: \(right)")
             .font(.footnote)
             .foregroundStyle(.secondary)
-    }
-}
-
-// MARK: - der, die, das
-
-/// The der/die/das game on the Goethe nouns, with the same pattern hints as iOS (`ArticleRules`).
-struct ArtikelView: View {
-    @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
-    @State var round: [A1Entry] = []
-    /// Logged when the round is done, as iOS logs its grammar rounds.
-    @State var studyRound = StudyRound { .grammar($0) }
-    @State var index = 0
-    @State var right = 0
-    @State var picked: String?
-    @Environment(\.colorScheme) var scheme
-
-    var level: GoetheLevel { GoetheLevel(rawValue: levelRaw) ?? .a1 }
-
-    var body: some View {
-        VStack(spacing: 20) {
-            if index < round.count {
-                let entry = round[index]
-                let article = GermanArticle(text: entry.article) ?? .der
-                ScoreLine(done: index, right: right, total: round.count)
-                Spacer()
-                Text(entry.word).font(.largeTitle)
-                Text(entry.translation ?? "").foregroundStyle(.secondary)
-                Spacer()
-                AnswerButtons(options: GermanArticle.allCases.map(\.rawValue),
-                              correct: article.rawValue, picked: $picked,
-                              tint: { AndroidPalette.gender(GermanArticle(rawValue: $0)!.gender, dark: scheme == .dark) })
-                if let picked {
-                    feedback(entry: entry, article: article, wasRight: picked == article.rawValue)
-                }
-            } else {
-                Spacer()
-                Text("\(right) von \(round.count) richtig").font(.title2)
-                Button("Neue Runde") { newRound() }.buttonStyle(.borderedProminent)
-                Spacer()
-            }
-        }
-        .padding()
-        .navigationTitle("der, die, das")
-        .onAppear { if round.isEmpty { newRound() } }
-    }
-
-    func feedback(entry: A1Entry, article: GermanArticle, wasRight: Bool) -> some View {
-        VStack(spacing: 8) {
-            Text(wasRight ? "Richtig!" : "\(article.rawValue) \(entry.word)")
-                .font(.headline)
-                .foregroundStyle(wasRight ? Color.green : AndroidPalette.gender(article.gender, dark: scheme == .dark))
-            if let rule = ArticleRules.hint(for: entry.word, article: article) {
-                Text("\(rule.title) · \(rule.examples)")
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-            } else {
-                Text(ArticleRules.noRuleHint(for: entry.word, article: article))
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-            }
-            Button("Weiter") {
-                if wasRight { right += 1 }
-                picked = nil
-                studyRound.add()
-                if index + 1 == round.count { studyRound.finish() }
-                index += 1
-            }
-            .buttonStyle(.borderedProminent)
-        }
-    }
-
-    func newRound() {
-        studyRound.start()
-        let nouns = GoetheVocabService.entries(for: level).filter { GermanArticle(text: $0.article) != nil }
-        round = Array(nouns.shuffled().prefix(15))
-        index = 0
-        right = 0
-        picked = nil
-    }
-}
-
-// MARK: - Präpositionen
-
-/// Which case does the preposition take? The iOS drill's question, from prepositions.json.
-struct PraepositionenView: View {
-    @State var round: [Preposition] = []
-    /// Logged when the round is done, as iOS logs its grammar rounds.
-    @State var studyRound = StudyRound { .grammar($0) }
-    @State var index = 0
-    @State var right = 0
-    @State var picked: String?
-    @Environment(\.colorScheme) var scheme
-
-    var body: some View {
-        VStack(spacing: 20) {
-            if index < round.count {
-                let prep = round[index]
-                ScoreLine(done: index, right: right, total: round.count)
-                Spacer()
-                Text(prep.word).font(.largeTitle)
-                Text(prep.meaningLine).foregroundStyle(.secondary)
-                Spacer()
-                AnswerButtons(options: PrepositionCase.allCases.map(\.germanLabel),
-                              correct: prep.governs.germanLabel, picked: $picked,
-                              tint: { label in caseColor(PrepositionCase.allCases.first { $0.germanLabel == label }) })
-                if let picked {
-                    VStack(spacing: 8) {
-                        Text("\(prep.word): \(prep.governs.germanLabel) (\(prep.governs.englishLabel))")
-                            .font(.headline)
-                        ForEach(prep.revealExamples()) { example in
-                            VStack(spacing: 2) {
-                                Text(example.german)
-                                Text(example.english).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                        if let line = prep.contractionLine {
-                            Text(line).font(.footnote)
-                        }
-                        Button("Weiter") {
-                            if picked == prep.governs.germanLabel { right += 1 }
-                            self.picked = nil
-                            studyRound.add()
-                            if index + 1 == round.count { studyRound.finish() }
-                            index += 1
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    .multilineTextAlignment(.center)
-                }
-            } else {
-                Spacer()
-                Text("\(right) von \(round.count) richtig").font(.title2)
-                Button("Neue Runde") { newRound() }.buttonStyle(.borderedProminent)
-                Spacer()
-            }
-        }
-        .padding()
-        .navigationTitle("Präpositionen")
-        .onAppear { if round.isEmpty { newRound() } }
-    }
-
-    func caseColor(_ group: PrepositionCase?) -> Color {
-        switch group {
-        case .akkusativ: AndroidPalette.kasus(.akkusativ, dark: scheme == .dark)
-        case .dativ: AndroidPalette.kasus(.dativ, dark: scheme == .dark)
-        case .genitiv: AndroidPalette.kasus(.genitiv, dark: scheme == .dark)
-        case .wechsel: AndroidPalette.hex(scheme == .dark ? 0xA98BF5 : 0x7B4FD6)
-        case nil: Color.accentColor
-        }
-    }
-
-    func newRound() {
-        studyRound.start()
-        let core = PrepositionService.all().filter { $0.tier != .advanced }
-        round = Array(core.shuffled().prefix(10))
-        index = 0
-        right = 0
-        picked = nil
-    }
-}
-
-// MARK: - Lückensätze
-
-/// One category of grammar_exercises.json: a sentence with a gap and the category's options.
-struct LueckenView: View {
-    let category: GrammarCategory
-    @State var round: [GrammarExercise] = []
-    /// Logged when the round is done, as iOS logs its grammar rounds.
-    @State var studyRound = StudyRound { .grammar($0) }
-    @State var index = 0
-    @State var right = 0
-    @State var picked: String?
-
-    var body: some View {
-        VStack(spacing: 20) {
-            if index < round.count {
-                let exercise = round[index]
-                ScoreLine(done: index, right: right, total: round.count)
-                Spacer()
-                Text(exercise.sentence)
-                    .font(.title2)
-                    .multilineTextAlignment(.center)
-                if let english = exercise.english {
-                    Text(english).font(.footnote).foregroundStyle(.secondary)
-                }
-                Spacer()
-                AnswerButtons(options: exercise.options ?? category.options,
-                              correct: exercise.correctAnswer, picked: $picked)
-                if let picked {
-                    VStack(spacing: 8) {
-                        Text(exercise.sentence.replacingOccurrences(of: "______", with: exercise.correctAnswer))
-                            .font(.headline)
-                        if let why = exercise.why {
-                            Text(why).font(.footnote)
-                        }
-                        Button("Weiter") {
-                            if picked == exercise.correctAnswer { right += 1 }
-                            self.picked = nil
-                            studyRound.add()
-                            if index + 1 == round.count { studyRound.finish() }
-                            index += 1
-                        }
-                        .buttonStyle(.borderedProminent)
-                    }
-                    .multilineTextAlignment(.center)
-                }
-            } else {
-                Spacer()
-                Text("\(right) von \(round.count) richtig").font(.title2)
-                Text(category.ruleNote).font(.footnote).multilineTextAlignment(.center)
-                Button("Nochmal") { newRound() }.buttonStyle(.borderedProminent)
-                Spacer()
-            }
-        }
-        .padding()
-        .navigationTitle(category.title)
-        .onAppear { if round.isEmpty { newRound() } }
-    }
-
-    func newRound() {
-        studyRound.start()
-        round = category.exercises.shuffled()
-        index = 0
-        right = 0
-        picked = nil
     }
 }
 

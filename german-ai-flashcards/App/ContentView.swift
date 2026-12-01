@@ -965,7 +965,7 @@ struct ContentView: View {
                 visitedTabs.insert(newTab)
                 // Pressing Home always lands on the hub root, even when arriving from
                 // another tab with screens still pushed on Home's stack.
-                if newTab == .home { homeResetToken += 1 }
+                if newTab.popsToRootOnArrival { popToRoot(newTab) }
             }
             // The NavBar floats over the tabs, so the tabs stop at its top edge: every screen on
             // every tab, pushed or root, ends above the bar with no margin of its own. Padding,
@@ -1011,12 +1011,7 @@ struct ContentView: View {
                     onReselect: { tab in
                         // Re-tapping the active tab pops any pushed sub-screen back to
                         // that tab's root view.
-                        switch tab {
-                        case .home: homeResetToken += 1
-                        case .grammar: grammarResetToken += 1
-                        case .settings: settingsResetToken += 1
-                        case .library: break
-                        }
+                        if tab.popsToRootOnReselect { popToRoot(tab) }
                     }
                 )
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.shellSpace)).minY } action: {
@@ -1124,6 +1119,17 @@ struct ContentView: View {
     /// first for the same reason it does in `showSettingsRoute`: the tab is lazily gated, and
     /// `onChange(of: selectedTab)` only inserts after the body pass. The token bump lands on the
     /// hub root, the way pressing the tab itself does.
+    /// A fresh identity for the tab's stack (or its root's reset token), which pops it to the root.
+    /// The rule for when (`MenuTab.popsToRootOnReselect` / `…OnArrival`) is shared with Android.
+    private func popToRoot(_ tab: MenuTab) {
+        switch tab {
+        case .home: homeResetToken += 1
+        case .grammar: grammarResetToken += 1
+        case .settings: settingsResetToken += 1
+        case .library: break
+        }
+    }
+
     private func showGrammarTab() {
         visitedTabs.insert(.grammar)
         selectedTab = .grammar

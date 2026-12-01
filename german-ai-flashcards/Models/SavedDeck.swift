@@ -108,13 +108,7 @@ final class SavedDeck {
 
     /// Asset name for the generator logo, or nil if no custom image is available.
     /// The built-in Apple model has no logo asset, so decks generated with it show no badge.
-    var generatorLogoName: String? {
-        if let model = MLXModel(rawValue: generatorRaw) {
-            return model.usesSFSymbolLogo ? nil : model.logoName
-        }
-        if generatorRaw == "goethe" { return "logo-goethe" }
-        return nil
-    }
+    var generatorLogoName: String? { DeckRowFacts.logoName(generatorRaw: generatorRaw) }
 
     var isPastTenseDeck: Bool {
         kind == .pastTense || kind == .pastTenseSRS
@@ -129,18 +123,7 @@ final class SavedDeck {
 
     /// An SF Symbol standing for the deck's source when it has no model logo to show — the
     /// document kinds, which no single model generated.
-    var kindSymbol: String? {
-        switch kind {
-        case .job: "briefcase.fill"
-        case .classNotes: "graduationcap.fill"
-        case .document: "doc.plaintext"
-        case .story: "book.pages"
-        case .paper: "doc.text"
-        case .conversation: "bubble.left.and.bubble.right"
-        case .phrase: "ear.badge.waveform"
-        default: nil
-        }
-    }
+    var kindSymbol: String? { kind.rowSymbol }
 
     /// Decks that belong in the Library's browsable "Decks" list. Excludes the internal
     /// stats/SRS holders for Goethe / Past-tense / Grammar (which are activity plumbing,
@@ -200,24 +183,4 @@ final class SavedDeck {
     }
 }
 
-struct DeckSessionProgress: Codable {
-    var cardIndex: Int
-    var elapsedSeconds: Int
-    var studyModeRaw: String
-    var cardResults: [Int: Bool]?
-    var ankiRatingValues: [Int: Int]?
-    var leitnerResults: [Int: Bool]?
-    var ankiDueIndices: [Int]?
-    var ankiDuePosition: Int?
-    var cardGermanWords: [String]?
-    // Added with the Again re-queue and the persisted direction; optional so older blobs decode.
-    /// Distinct cards the SRS session set out to review (`ankiDueIndices` grows with re-queues).
-    var sessionDueCount: Int?
-    /// Card indices missed at least once this session.
-    var sessionLapses: [Int]?
-    /// Position in the plain/quiz play order, so a resume lands on the same card.
-    var cardPosition: Int?
-    var showGermanFirst: Bool?
-    /// The plain/quiz play order itself (a shuffled deal), so a resume keeps the same sequence.
-    var cardOrder: [Int]?
-}
+// `DeckSessionProgress` lives in DeckSession.swift, shared with Android.

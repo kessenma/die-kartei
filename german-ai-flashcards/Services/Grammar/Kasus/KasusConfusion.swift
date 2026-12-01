@@ -45,7 +45,7 @@ nonisolated enum KasusConfusion {
     /// pick is a form, only answers the learner gave (never a revealed one), and only picks that
     /// are forms of the same family as the answer (den for dem; „meinem“ for „dem“ is a different
     /// word, not a mix-up of endings).
-    static func pairs(rounds: [KasusRound]) -> [KasusConfusionPair] {
+    static func pairs(rounds: [any KasusRoundFacts]) -> [KasusConfusionPair] {
         var counts: [String: (pair: KasusConfusionPair, count: Int, genders: [Gender: Int])] = [:]
         for round in rounds where round.step?.meta.pickIsForm == true && round.isListed {
             for item in round.items {
@@ -73,7 +73,7 @@ nonisolated enum KasusConfusion {
 
     /// The pair worth a card: the top one, with at least `minimumMisses` and at least
     /// `standoutRatio` times the runner-up.
-    static func standout(rounds: [KasusRound]) -> KasusConfusionPair? {
+    static func standout(rounds: [any KasusRoundFacts]) -> KasusConfusionPair? {
         let ranked = pairs(rounds: rounds)
         guard let top = ranked.first, top.count >= minimumMisses else { return nil }
         if let next = ranked.dropFirst().first, Double(top.count) < Double(next.count) * standoutRatio { return nil }

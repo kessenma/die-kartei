@@ -39,9 +39,9 @@ struct GrammarTaskArtView: View {
     var tint: Color? = nil
     var size: CGFloat = 52
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.modelTheme) private var modelTheme
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.modelTheme) var modelTheme
+    @Environment(\.colorScheme) var colorScheme
 
     private var ink: Color { tint ?? appTheme.accent(model: modelTheme) }
     /// Context strength. A wash over a dark ground reads a notch weaker than over a light one, so
@@ -424,6 +424,7 @@ private extension GrammarTaskDraw {
 /// The preview that answers the legibility question: every drawing at the row size (52) and at the
 /// old chip size (34), in both a case colour and the theme accent, across all four themes. 34 is
 /// here as a check, never as a row size.
+#if !os(Android)
 #Preview("Task art · every drawing · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -450,8 +451,10 @@ private extension GrammarTaskDraw {
         }
     }
 }
+#endif
 
 /// Grundform and Kritzel on a near-black ground: the two themes the dark-mode strengths exist for.
+#if !os(Android)
 #Preview("Task art · dark") {
     TabView {
         ForEach([AppTheme.grundform, .kritzel]) { theme in
@@ -478,3 +481,4 @@ private extension GrammarTaskDraw {
     }
     .preferredColorScheme(.dark)
 }
+#endif

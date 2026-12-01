@@ -15,8 +15,10 @@
 //  The flow lives here; `StoryDetailView` hosts its sections in listen mode. The cards take the
 //  story screen's own tint, not the Hören room's, so they read as part of the story.
 //
+//  Shared with the Android app (DieKarteiAndroid/shared_views.txt): the cards read the story
+//  through `StudyStoryFacts`; saving the attempt is each app's (StoryGistFlow+Platform.swift).
+//
 
-import SwiftData
 import SwiftUI
 
 @MainActor
@@ -55,7 +57,7 @@ final class StoryGistSession {
     }
 
     /// The story played to its end, or the learner said they were done.
-    func finishListening(story: StudyStory) {
+    func finishListening(story: any StudyStoryFacts) {
         guard phase == .listening || phase == .predict else { return }
         hits = StoryGlossaryHighlighter.hits(for: predictions, in: story.storyText)
         phase = .summary
@@ -69,18 +71,22 @@ final class StoryGistSession {
     /// Halves of a point the learner ticked (ja 2, teilweise 1).
     var halves: Int { ticks.compactMap { $0 }.reduce(0, +) }
 
-    /// Writes the attempt once. Credits one Hören item for the summary.
-    func save(story: StudyStory, points: [String], context: ModelContext) {
-        guard !saved, phase == .compare || phase == .done else { return }
+    /// Claims the attempt's one save: false when it's saved already or not compared yet.
+    func claimSave() -> Bool {
+        guard !saved, phase == .compare || phase == .done else { return false }
         saved = true
-        let round = HoerenRound(kind: .gist)
-        round.levelRaw = story.levelRaw
-        round.sourceRaw = "story:" + story.id.uuidString
-        round.playbackRaw = HoerenPlayback.study.rawValue
-        round.askedCount = 1
-        round.correctCount = halves
-        round.replayCount = max(0, plays - 1)
-        round.durationSeconds = max(1, Int(Date().timeIntervalSince(startedAt)))
+        return true
+    }
+
+    /// Replays after the first listen.
+    var replays: Int { max(0, plays - 1) }
+
+    /// Seconds since the attempt began, at least one.
+    var seconds: Int { max(1, Int(Date().timeIntervalSince(startedAt))) }
+
+    /// The attempt as its round's one Hören item. Saving it is each app's (`save`,
+    /// StoryGistFlow+Platform.swift), which credits one Hören item for the summary.
+    func item(story: any StudyStoryFacts, points: [String]) -> HoerenItem {
         var item = HoerenItem(id: 0, expected: story.title, spoken: "")
         item.predictions = predictions
         item.predictionHits = predictions.filter { hits[$0] != nil }
@@ -88,24 +94,23 @@ final class StoryGistSession {
         item.keyPoints = points
         item.selfTicks = ticks.map { $0 ?? 0 }
         item.revealedEarly = revealedEarly
-        item.replays = max(0, plays - 1)
+        item.replays = replays
         // "Correct" here means every point caught; the stats read the halves, not this.
         item.correct = !points.isEmpty && halves == points.count * 2
-        round.items = [item]
-        HoerenScoringService.save(round, in: context)
+        return item
     }
 }
 
 // MARK: - 1. Predict
 
 struct GistPredictCard: View {
-    let story: StudyStory
+    let story: any StudyStoryFacts
     @Bindable var session: StoryGistSession
     let onListen: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Erst raten · Predict first", systemImage: "lightbulb")
+            Label("Erst raten · Predict first", decorativeSystemImage: "lightbulb")
                 .font(.headline)
                 .foregroundStyle(.tint)
             Text("„\(story.title)“")
@@ -127,6 +132,7 @@ struct GistPredictCard: View {
                     session.addPrediction()
                 } label: {
                     Image(systemName: "plus.circle.fill").font(.title2)
+                        .spokenAs("Add the word")
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.tint)
@@ -142,6 +148,7 @@ struct GistPredictCard: View {
                             HStack(spacing: 4) {
                                 Text(word)
                                 Image(systemName: "xmark").font(.caption2)
+                                    .accessibilityHidden(true)
                             }
                             .font(.callout)
                             .padding(.horizontal, 10)
@@ -159,7 +166,7 @@ struct GistPredictCard: View {
                     session.startListening()
                     onListen()
                 } label: {
-                    Label("Los, hören · Listen", systemImage: "play.fill")
+                    Label("Los, hören · Listen", decorativeSystemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -182,7 +189,7 @@ struct GistHiddenTranscript: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("The text stays hidden while you listen", systemImage: "eye.slash")
+            Label("The text stays hidden while you listen", decorativeSystemImage: "eye.slash")
                 .font(.callout.weight(.medium))
             Text("Listen as often as you need. When you've got the gist, say what it was about.")
                 .font(.caption)
@@ -191,7 +198,7 @@ struct GistHiddenTranscript: View {
                 Button {
                     onDoneListening()
                 } label: {
-                    Label("Fertig gehört · Done listening", systemImage: "checkmark")
+                    Label("Fertig gehört · Done listening", decorativeSystemImage: "checkmark")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -210,11 +217,11 @@ struct GistHiddenTranscript: View {
 struct GistSummaryCard: View {
     @Bindable var session: StoryGistSession
     let onCompare: () -> Void
-    @FocusState private var focused: Bool
+    @FocusState var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Worum geht's? · What was it about?", systemImage: "text.bubble")
+            Label("Worum geht's? · What was it about?", decorativeSystemImage: "text.bubble")
                 .font(.headline)
                 .foregroundStyle(.tint)
             Text("In one or two sentences, in English. Who, what happened, how it ended.")
@@ -230,7 +237,7 @@ struct GistSummaryCard: View {
                     focused = false
                     onCompare()
                 } label: {
-                    Label("Vergleichen", systemImage: "list.bullet.clipboard")
+                    Label("Vergleichen", decorativeSystemImage: "list.bullet.clipboard")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -251,7 +258,7 @@ struct GistSummaryCard: View {
 // MARK: - 4. Compare
 
 struct GistCompareCard: View {
-    let story: StudyStory
+    let story: any StudyStoryFacts
     @Bindable var session: StoryGistSession
     /// True while the tutor writes key points for an older story.
     let makingPoints: Bool
@@ -280,6 +287,7 @@ struct GistCompareCard: View {
                             let forms = session.hits[word]
                             HStack(spacing: 4) {
                                 Image(systemName: forms == nil ? "circle" : "checkmark.circle.fill")
+                                    .accessibilityHidden(true)
                                 Text(forms.map { f in f.contains(where: { $0.lowercased() != word.lowercased() }) ? "\(word) (\(f.joined(separator: ", ")))" : word } ?? word)
                             }
                             .font(.callout)

@@ -1,0 +1,105 @@
+//
+//  HoerenItem.swift
+//  german-ai-flashcards
+//
+//  The Hören room's value types: which room a round is from, how it plays, and one item of a
+//  round. Foundation only, so Android's DieKarteiCore compiles them too; the SwiftData round that
+//  stores them is `HoerenRound`.
+//
+
+import Foundation
+
+nonisolated enum HoerenRoundKind: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
+    case zahlen
+    case diktat
+    case gist
+
+    var id: String { rawValue }
+
+    var germanLabel: String {
+        switch self {
+        case .zahlen: "Zahlen-Diktat"
+        case .diktat: "Diktat"
+        case .gist:   "Worum geht's?"
+        }
+    }
+
+    var englishLabel: String {
+        switch self {
+        case .zahlen: "Numbers, heard once"
+        case .diktat: "Write what you hear"
+        case .gist:   "The gist in your own words"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .zahlen: "number.circle"
+        case .diktat: "text.cursor"
+        case .gist:   "text.bubble"
+        }
+    }
+}
+
+/// Study mode lets the learner pause, replay and slow down (all counted). Single pass plays once.
+nonisolated enum HoerenPlayback: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
+    case singlePass
+    case study
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .singlePass: "Single pass"
+        case .study:      "Study mode"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .singlePass: "Heard once, as in the DLI test. A replay is allowed and counted."
+        case .study:      "Replay and slow down as often as you like. Each one is counted."
+        }
+    }
+}
+
+/// One item of a round. Fields that belong to one kind are optional, so a round of any kind
+/// decodes the same way and older rounds survive new fields.
+nonisolated struct HoerenItem: Codable, Hashable, Sendable, Identifiable {
+    var id: Int
+    /// The expected answer as shown: a number's written form, the dictated sentence, a story title.
+    var expected: String
+    /// What the voice read.
+    var spoken: String
+    /// What the learner typed.
+    var typed: String = ""
+    var correct: Bool = false
+    var replays: Int = 0
+    var slow: Bool = false
+
+    // Zahlen-Diktat
+    var numberKindRaw: String? = nil
+    var numberValue: HoerenNumberValue? = nil
+    var typedValue: HoerenNumberValue? = nil
+    var confusionRaw: String? = nil
+
+    // Diktat
+    var diktat: DiktatResult? = nil
+    var sentenceSourceRaw: String? = nil
+    var headword: String? = nil
+    var headwordEnglish: String? = nil
+
+    // Worum geht's?
+    var predictions: [String]? = nil
+    var predictionHits: [String]? = nil
+    var summary: String? = nil
+    var keyPoints: [String]? = nil
+    /// Per key point: 0 nein, 1 teilweise, 2 ja (self-checked).
+    var selfTicks: [Int]? = nil
+    var revealedEarly: Bool? = nil
+
+    var numberKind: HoerenNumberKind? { numberKindRaw.flatMap(HoerenNumberKind.init(rawValue:)) }
+    var confusion: HoerenConfusion? { confusionRaw.flatMap(HoerenConfusion.init(rawValue:)) }
+    /// Heard on the first play, with no replay.
+    var firstPass: Bool { correct && replays == 0 }
+}

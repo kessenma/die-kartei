@@ -52,8 +52,8 @@ struct ArticleTableGridView: View {
     let drag: ArticleTableDrag
     let onPlace: (ArticleTablePlacement) -> Void
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.colorScheme) var colorScheme
 
     var body: some View {
         Grid(alignment: .center, horizontalSpacing: 5, verticalSpacing: 5) {
@@ -62,6 +62,7 @@ struct ArticleTableGridView: View {
                 ForEach(Gender.allCases) { gender in
                     HStack(spacing: 3) {
                         Image(systemName: gender.symbol)
+                            .accessibilityHidden(true)
                             .font(.caption2)
                         Text(gender.columnLabel)
                             .font(.caption.weight(.bold))
@@ -88,6 +89,7 @@ struct ArticleTableGridView: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 3) {
                 Image(systemName: kasus.symbol)
+                    .accessibilityHidden(true)
                 Text(kasus.short)
             }
             Text(kasus.short)
@@ -137,11 +139,16 @@ struct ArticleTableGridView: View {
             drag.selected = nil
             onPlace(ArticleTablePlacement(cell: cell, form: form))
         }
+        #if os(Android)
+        // The Grid stand-in draws invisible copies of each cell to measure it; only this one counts.
+        .onGlobalFrameChange { drag.cellFrames[cell] = $0 }
+        #else
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { drag.cellFrames[cell] = $0 }
+        #endif
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label(for: cell, isOpen: isOpen))
         .accessibilityHint(isOpen && drag.selected != nil ? "Places \(drag.selected ?? "")" : "")
-        .accessibilityAddTraits(isOpen && drag.selected != nil ? .isButton : [])
+        .accessibilityAddTraits(isOpen && drag.selected != nil ? .isButton : .noTraits)
     }
 
     /// A filled cell: the right form in its gender colour on the case's wash, with a wrong pick
@@ -183,10 +190,10 @@ struct ArticleTableTrayView: View {
     let drag: ArticleTableDrag
     let onPlace: (ArticleTablePlacement) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     /// The tray's own origin on screen, so the lifted tile can be placed from a global point.
-    @State private var origin: CGPoint = .zero
+    @State var origin: CGPoint = .zero
 
     var body: some View {
         let stacks = board.tray
@@ -203,11 +210,16 @@ struct ArticleTableTrayView: View {
                 tile(form: stack.form, count: stack.count > 1 ? left : nil, lifted: false)
                     .opacity(left == 0 ? 0.3 : 1)
                     .scaleEffect(drag.lifted == stack.form ? 0.96 : 1)
+                    #if os(Android)
+                    // SkipFuseUI has no optional gesture (`Optional<Gesture>` traps when drawn).
+                    .gesture(gesture(for: stack.form), isEnabled: left > 0)
+                    #else
                     .gesture(left == 0 ? nil : gesture(for: stack.form))
+                    #endif
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(stack.form), \(left) left")
                     .accessibilityHint(left == 0 ? "" : "Taps to pick it up, then tap its cell")
-                    .accessibilityAddTraits(drag.selected == stack.form ? [.isButton, .isSelected] : .isButton)
+                    .accessibilityAddTraits(drag.selected == stack.form ? .isButton.union(.isSelected) : .isButton)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -320,6 +332,7 @@ struct ArticleTableTrayView: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Die Tabelle · board · 4 themes") {
     let board = ArticleTableBoard(chart: .definite, shape: .whole,
                                   blanks: ArticleChart.allCells, index: 0)
@@ -342,3 +355,4 @@ struct ArticleTableTrayView: View {
         }
     }
 }
+#endif

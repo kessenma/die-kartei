@@ -110,39 +110,23 @@ final class SchreibblattSheet {
 
 // MARK: - Derived
 
+// What the fields mean (words, layout, parts, …) is `SchreibblattSheetFacts`, shared with Android.
+extension SchreibblattSheet: SchreibblattSheetFacts {}
+
 extension SchreibblattSheet {
-    /// The frozen words. Empty when the blob is missing or from a version that cannot be read,
-    /// which `layout` then turns into an empty sheet rather than a broken one.
-    var words: [SchreibblattWord] {
-        guard let wordsData,
-              let decoded = try? JSONDecoder().decode([SchreibblattWord].self, from: wordsData)
-        else { return [] }
-        return decoded
-    }
-
-    var sourceDeckIDs: [UUID] {
-        guard let sourceDeckIDsData,
-              let decoded = try? JSONDecoder().decode([UUID].self, from: sourceDeckIDsData)
-        else { return [] }
-        return decoded
-    }
-
     /// Turning the page re-lays out every table, so a sheet with ink on it is never turned in
     /// place; the screen offers a blank copy the other way up instead.
     var orientation: SchreibblattOrientation {
-        get { paperRaw == Self.paperRaw(for: .landscape) ? .landscape : .portrait }
+        get { SchreibblattSheetCodes.orientation(paperRaw: paperRaw) }
         set { paperRaw = Self.paperRaw(for: newValue) }
     }
 
     static func paperRaw(for orientation: SchreibblattOrientation) -> String {
-        switch orientation {
-        case .portrait: "a4"
-        case .landscape: "a4-landscape"
-        }
+        SchreibblattSheetCodes.paperRaw(for: orientation)
     }
 
     var arrangement: SchreibblattArrangement {
-        get { SchreibblattArrangement(rawValue: arrangementRaw) ?? .pages }
+        get { SchreibblattSheetCodes.arrangement(raw: arrangementRaw) }
         set { arrangementRaw = newValue.rawValue }
     }
 
@@ -155,35 +139,6 @@ extension SchreibblattSheet {
             arrangement = newValue.arrangement
         }
     }
-
-    var paper: SchreibblattLayout.Paper {
-        format.paper(wordCount: words.count, repetitions: repetitions)
-    }
-
-    /// Endless and Einzeln sheets are written on the iPad only: there is no paper to print them on.
-    var canExport: Bool { !arrangement.isScreenOnly }
-
-    /// The geometry for this sheet. Rebuilt rather than stored, and deterministic from the frozen
-    /// knobs — that is what lets the ink keep sitting where it was written.
-    var layout: SchreibblattLayout {
-        SchreibblattLayout(words: words, repetitions: repetitions, prefillEnglish: prefillEnglish,
-                           englishColumnWidth: englishColumnWidth > 0 ? CGFloat(englishColumnWidth) : nil,
-                           paper: paper)
-    }
-
-    var isFinished: Bool { finishedAt != nil }
-
-    /// The words actually on the sheet: a selection bigger than a page keeps only what fits
-    /// (`SchreibblattLayout` clamps the same way), so this is what was written, and what
-    /// "practise these words" means.
-    var writtenWords: [SchreibblattWord] {
-        Array(words.prefix(SchreibblattLayout.maxWordCount(paper: paper)))
-    }
-
-    var isPart: Bool { seriesID != nil }
-
-    /// "Teil 3 von 5".
-    var partLabel: String { "Teil \(partIndex + 1) von \(max(partCount, partIndex + 1))" }
 
     /// Every part of this sheet's set, in order; just this sheet when it is on its own.
     func parts(in context: ModelContext) -> [SchreibblattSheet] {
@@ -199,14 +154,6 @@ extension SchreibblattSheet {
 
     /// The ink bytes, or nil for a blank sheet.
     var ink: Data? { SchreibblattInkStore.read(inkFileName) }
-
-    /// How many times each word gets written, said the way the setup screen says it.
-    var summary: String {
-        let words = self.words.count
-        let wordLabel = words == 1 ? "1 Wort" : "\(words) Wörter"
-        let passLabel = repetitions == 1 ? "1×" : "\(repetitions)×"
-        return "\(wordLabel) · \(passLabel)"
-    }
 
     /// Store `data` as this sheet's ink, minting a file name on the first write and reusing it
     /// afterwards. False when the bytes did not land, in which case the sheet is left untouched

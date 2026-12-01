@@ -1,5 +1,8 @@
 import SwiftUI
 
+// Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews), which
+// shows its own notes through its own `WhatsNew`.
+
 /// Release notes: the current version expanded, everything older folded into accordions.
 ///
 /// Pushed from Settings ▸ About with its own header, or wrapped by `WhatsNewSheet` at launch where
@@ -25,7 +28,7 @@ struct WhatsNewView: View {
             if let expanded {
                 Section {
                     ForEach(expanded.highlights) { highlight in
-                        HighlightRow(highlight: highlight)
+                        WhatsNewHighlightRow(highlight: highlight)
                     }
                 } header: {
                     Text(expanded.isUnreleased
@@ -45,7 +48,7 @@ struct WhatsNewView: View {
                     ForEach(earlier) { release in
                         DisclosureGroup {
                             ForEach(release.highlights) { highlight in
-                                HighlightRow(highlight: highlight)
+                                WhatsNewHighlightRow(highlight: highlight)
                             }
                         } label: {
                             HStack {
@@ -79,7 +82,7 @@ struct WhatsNewView: View {
 
 /// Symbol + title + optional one-line detail. Same layout as the badge rows in
 /// `ValidationInfoSheet`, so the two info screens read alike.
-private struct HighlightRow: View {
+struct WhatsNewHighlightRow: View {
     let highlight: WhatsNewHighlight
 
     var body: some View {
@@ -87,6 +90,7 @@ private struct HighlightRow: View {
             Image(systemName: highlight.resolvedSymbol)
                 .foregroundStyle(.tint)
                 .frame(width: 24)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(highlight.title)
@@ -106,7 +110,7 @@ private struct HighlightRow: View {
 /// The launch presentation: the same list under a Done button.
 struct WhatsNewSheet: View {
     let current: WhatsNewRelease
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
@@ -121,6 +125,7 @@ struct WhatsNewSheet: View {
     }
 }
 
+#if !os(Android)
 #Preview("Pushed") {
     NavigationStack {
         WhatsNewView(current: WhatsNew.current)
@@ -132,3 +137,4 @@ struct WhatsNewSheet: View {
         WhatsNewSheet(current: first)
     }
 }
+#endif

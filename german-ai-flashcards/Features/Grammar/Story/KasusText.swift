@@ -187,6 +187,7 @@ extension KasusText {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Kasus text") {
     let paragraph = "Er spielt mit dem Schlüssel! Jonas gibt dem Hund einen Keks."
     VStack(alignment: .leading, spacing: 16) {
@@ -217,3 +218,4 @@ extension KasusText {
     }
     .padding()
 }
+#endif

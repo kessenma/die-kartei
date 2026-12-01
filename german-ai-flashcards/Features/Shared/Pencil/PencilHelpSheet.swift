@@ -13,9 +13,9 @@ struct PencilHelpSheet<ScreenTips: View>: View {
     var accent: Color = .accentColor
     /// The screen's own rows: its paper, its settings.
     @ViewBuilder var screenTips: ScreenTips
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -79,7 +79,7 @@ struct PencilHelpSheet<ScreenTips: View>: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemBackground),
+                    .background(ThemeSystemColor.secondaryBackground,
                                 in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16), style: .continuous))
                 }
                 .padding()
@@ -109,6 +109,7 @@ struct PencilTipRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: symbol)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(accent)
                 .frame(width: 30)
@@ -127,12 +128,12 @@ struct PencilTipRow: View {
 
 // MARK: - Demo: circle to erase
 
-private struct CircleEraseDemo: View {
+struct CircleEraseDemo: View {
     let accent: Color
     let reduceMotion: Bool
 
-    @State private var drawn: CGFloat = 0
-    @State private var erased = false
+    @State var drawn: CGFloat = 0
+    @State var erased = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -174,13 +175,13 @@ private struct CircleEraseDemo: View {
 
 // MARK: - Demo: rub out part of a word
 
-private struct RubOutDemo: View {
+struct RubOutDemo: View {
     let accent: Color
     let reduceMotion: Bool
 
-    @State private var rubbed = false
-    @State private var rubbing = false
-    @State private var wiggle = false
+    @State var rubbed = false
+    @State var rubbing = false
+    @State var wiggle = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -189,6 +190,7 @@ private struct RubOutDemo: View {
                 .opacity(rubbed ? 0.06 : 1)
                 .overlay {
                     Image(systemName: "eraser.fill")
+                        .accessibilityHidden(true)
                         .font(.title3)
                         .foregroundStyle(accent)
                         .rotationEffect(.degrees(-30))

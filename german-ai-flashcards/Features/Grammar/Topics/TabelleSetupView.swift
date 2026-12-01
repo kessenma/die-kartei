@@ -9,15 +9,14 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct TabelleSetupView: View {
     let kind: KasusDrillKind
 
-    @AppStorage(TableConfig.chartKey) private var chartRaw = ArticleChart.definite.rawValue
-    @AppStorage(TableConfig.shapeKey) private var shapeRaw = ArticleTableShape.whole.rawValue
+    @AppStorage(TableConfig.chartKey) var chartRaw = ArticleChart.definite.rawValue
+    @AppStorage(TableConfig.shapeKey) var shapeRaw = ArticleTableShape.whole.rawValue
 
-    @Environment(ActivityRouter.self) private var router
+    @Environment(ActivityRouter.self) var router
 
     private var chart: ArticleChart { ArticleChart(rawValue: chartRaw) ?? .definite }
     private var shape: ArticleTableShape { ArticleTableShape(rawValue: shapeRaw) ?? .whole }
@@ -107,7 +106,7 @@ struct TabelleSetupView: View {
                 router.launch(.grammarDrill(GrammarDrillSession(kind: kind, topic: .kasus(.alleFaelle),
                                                                 variant: .table(config))))
             } label: {
-                Label("Starten", systemImage: "play.fill")
+                Label("Starten", decorativeSystemImage: "play.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -117,6 +116,7 @@ struct TabelleSetupView: View {
     }
 }
 
+#if !os(Android)
 #Preview("Die Tabelle · setup · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -128,5 +128,5 @@ struct TabelleSetupView: View {
         }
     }
     .environment(ActivityRouter())
-    .modelContainer(for: [KasusRound.self], inMemory: true)
 }
+#endif

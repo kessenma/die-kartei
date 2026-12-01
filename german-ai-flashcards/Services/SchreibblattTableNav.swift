@@ -14,7 +14,10 @@
 //  Tested in `SchreibblattTableNavTests`.
 //
 
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
+import Foundation
 
 nonisolated extension SchreibblattLayout {
 

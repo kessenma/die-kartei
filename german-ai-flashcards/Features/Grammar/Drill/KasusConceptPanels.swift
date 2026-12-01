@@ -30,7 +30,7 @@ struct KasusRolesHero: View {
     let answers: [Int: KasusConceptAnswer]
     @Binding var showEnglish: Bool
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -89,7 +89,7 @@ struct KasusRolesHero: View {
 struct KasusEnglishToggle: View {
     @Binding var isOn: Bool
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Button {
@@ -153,7 +153,7 @@ struct KasusRoleButton: View {
     let kasus: GrammarCase
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: appTheme.innerRadius(12), style: .continuous)
@@ -162,9 +162,11 @@ struct KasusRoleButton: View {
                 HStack(spacing: 5) {
                     if let symbol {
                         Image(systemName: symbol)
+                            .accessibilityHidden(true)
                             .font(.caption.weight(.bold))
                     } else {
                         Image(systemName: role.symbol)
+                            .accessibilityHidden(true)
                             .font(.caption)
                     }
                     Text(role.germanLabel)
@@ -270,7 +272,7 @@ struct KasusWalkPanel: View {
     let graded: Bool
     let onPick: (Bool) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         VStack(spacing: 10) {
@@ -307,8 +309,8 @@ struct KasusWerHero: View {
     let answer: KasusConceptAnswer?
     @Binding var showEnglish: Bool
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @ScaledMetric(relativeTo: .title) private var heroSize: CGFloat = 28
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @ScaledMetric(relativeTo: .title) var heroSize: CGFloat = 28
 
     var body: some View {
         VStack(alignment: .center, spacing: 18) {
@@ -381,7 +383,7 @@ struct KasusPictureChoice: View {
     let picked: Int?
     let onPick: (Int) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         HStack(spacing: 10) {
@@ -424,6 +426,7 @@ struct KasusPictureChoice: View {
                 .clipped()
                 if answered, isAnswer || isPicked {
                     Image(systemName: isAnswer ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .spokenAs(isAnswer ? "The answer" : "Your pick")
                         .font(.title3)
                         .foregroundStyle(isAnswer ? kasus.color : Color.secondary)
                         .background(Circle().fill(appTheme.surface))
@@ -460,8 +463,8 @@ struct KasusProbeHero: View {
     let probe: KasusProbeQuestion
     let answer: KasusConceptAnswer?
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @ScaledMetric(relativeTo: .title) private var heroSize: CGFloat = 28
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @ScaledMetric(relativeTo: .title) var heroSize: CGFloat = 28
 
     var body: some View {
         VStack(spacing: 18) {

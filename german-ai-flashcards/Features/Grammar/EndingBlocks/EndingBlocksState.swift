@@ -13,6 +13,13 @@
 
 import Foundation
 
+#if os(Android)
+// Android's C library overlay has only the Double versions (the Android app compiles this file in
+// DieKarteiCore). Apple platforms use their own Float ones, as before.
+private func sin(_ x: Float) -> Float { Float(sin(Double(x))) }
+private func tan(_ x: Float) -> Float { Float(tan(Double(x))) }
+#endif
+
 /// One word on the plate.
 nonisolated enum EndingBlocksState: Hashable, Sendable {
     /// The stem with an empty grey slot: a question still open. Grey, so the slot never gives the

@@ -17,6 +17,11 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
         // package's own separate UserDefaults file.
         SharedDefaults.store = UserDefaults.standard
         AppDatabase.open()
+        // The voice chosen in Settings ▸ Voice, before anything speaks.
+        VoiceChoice.applyAtLaunch()
+        // Before anything below writes a setting: a phone that used the app before the wizard
+        // existed counts as onboarded (Onboarding.swift).
+        OnboardingGate.settleAtLaunch()
         // iOS keeps the learner's level under `german.level`; Android's level picker wrote only
         // its own key before, so carry that over once.
         if UserDefaults.standard.string(forKey: ChatPrefs.levelKey) == nil {
@@ -28,7 +33,7 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
     public var body: some View {
         ContentView()
             .task {
-                logger.info("Skip app logs are viewable in the Xcode console for iOS; Android logs can be viewed in Studio or using adb logcat")
+                logger.info("Skip app logs are viewable in the Xcode console for iOS; Android logs can be viewed in Studio or using adb logcat")  // android-copy-ok: a developer log
             }
     }
 }
@@ -52,11 +57,17 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
 
     /* SKIP @bridge */public func onResume() {
         logger.debug("onResume")
+        // Practice reminders re-plan when the app comes and goes (iOS: on scene phase active and
+        // background): coming back picks up settings and permission, leaving captures today's study.
+        Task { @MainActor in PracticeReminders.refresh() }
     }
 
     /* SKIP @bridge */public func onPause() {
         logger.debug("onPause")
-        Task { @MainActor in AppDatabase.checkpoint() }
+        Task { @MainActor in
+            AppDatabase.checkpoint()
+            PracticeReminders.refresh()
+        }
     }
 
     /* SKIP @bridge */public func onStop() {

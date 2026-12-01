@@ -9,6 +9,9 @@
 //  of rectangles and circles, which is both the Bauhaus vocabulary and cheap enough to sit under a
 //  keyboard without costing a frame.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews), where
+//  the `Canvas` is the shim's (IOSViewShims+Layout.swift).
+//
 
 import SwiftUI
 
@@ -186,6 +189,7 @@ struct HangmanFlatView: View {
     }
 }
 
+#if !os(Android)
 #Preview("Turm") {
     VStack {
         ForEach(0..<4) { misses in
@@ -200,3 +204,4 @@ struct HangmanFlatView: View {
         HangmanFlatView(motif: .geruest, misses: 4).frame(height: 200)
     }
 }
+#endif
