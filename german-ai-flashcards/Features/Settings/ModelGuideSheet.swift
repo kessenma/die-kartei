@@ -163,7 +163,7 @@ private struct GuideRow: View {
 
                     Label(model.deviceNote, systemImage: "iphone")
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
 
                     HStack(spacing: 4) {
                         if !model.isAppleIntelligence {
@@ -177,7 +177,7 @@ private struct GuideRow: View {
                         Text(model.quantization)
                     }
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 }
             }
 

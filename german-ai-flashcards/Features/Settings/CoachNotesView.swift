@@ -175,12 +175,12 @@ struct CoachNotesView: View {
                                 }
                                 Text("you wrote this in your journal · \(note.notedAt.formatted(.dateTime.day().month(.abbreviated)))")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         if note.timesNoted > 1 {
-                            Text("×\(note.timesNoted)").font(.caption2).foregroundStyle(.tertiary)
+                            Text("×\(note.timesNoted)").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                     .swipeActions(edge: .leading) {
@@ -221,11 +221,11 @@ struct CoachNotesView: View {
                             if item.source == MemorySource.placement {
                                 Text("from your placement check")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else if item.source == MemorySource.diktat {
                                 Text("missed in a Diktat")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
@@ -282,20 +282,20 @@ struct CoachNotesView: View {
                             if slip.source == MemorySource.placement {
                                 Text("you picked this in your placement check")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else if slip.source == MemorySource.diktat {
                                 Text("you wrote this in a Diktat: the ending you heard")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else if slip.source == MemorySource.teacher {
                                 Text("corrected by your teacher")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         if slip.timesSeen > 1 {
-                            Text("×\(slip.timesSeen)").font(.caption2).foregroundStyle(.tertiary)
+                            Text("×\(slip.timesSeen)").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                     .swipeActions(edge: .leading) {
@@ -526,7 +526,7 @@ struct MemoryArchiveView: View {
                                     Text(item.subtitle).font(.caption2).foregroundStyle(.secondary)
                                 }
                                 Text("\(item.reason.label) · \(item.archivedAt.formatted(.relative(presentation: .named)))")
-                                    .font(.caption2).foregroundStyle(.tertiary)
+                                    .font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
                         }

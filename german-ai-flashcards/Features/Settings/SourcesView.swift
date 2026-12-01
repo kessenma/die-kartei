@@ -119,7 +119,7 @@ struct SourcesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Academic Citations")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                     Text("Nick Henry, Hillah Culman, Bill VanPatten: More on the effects of explicit information in instructed SLA: A partial replication and a response to Fernández (2008). Studies in Second Language Acquisition 31(4), 2009.")
                         .font(.caption2)
@@ -188,7 +188,7 @@ struct SourcesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Citations")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                     Text("Frederick H. Jackson, Marsha A. Kaplan: Lessons learned from fifty years of theory and practice in government language teaching. In James E. Alatis, Ai-Hui Tan (eds.): Georgetown University Round Table on Languages and Linguistics 1999, pp. 71–87. Georgetown University Press, 2001.")
                         .font(.caption2)
@@ -234,7 +234,7 @@ struct SourcesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Academic Citation")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                     Text(
                         "Tatu Ylonen: Wiktextract: Wiktionary as Machine-Readable Structured Data, Proceedings of the 13th Conference on Language Resources and Evaluation (LREC), pp. 1317–1325, Marseille, 20–25 June 2022."
@@ -266,7 +266,7 @@ struct SourcesView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("License")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                     Text("Tatoeba sentence data is released under CC BY 2.0 FR.")
                         .font(.caption2)
