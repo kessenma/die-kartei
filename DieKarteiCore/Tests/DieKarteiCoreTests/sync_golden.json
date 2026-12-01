@@ -1490,6 +1490,38 @@
       }
     },
     {
+      "kind" : "JobPosting",
+      "label" : "paste",
+      "name" : "JobPosting:8A8A8A8A-8A8A-4A8A-8A8A-8A8A8A8A8A8A",
+      "payload" : {
+        "adoptedFromChatIDRaw" : null,
+        "company" : "Kartei GmbH",
+        "createdAt" : 817500000,
+        "deckIDRaw" : "8D8D8D8D-8D8D-4D8D-8D8D-8D8D8D8D8D8D",
+        "id" : "8A8A8A8A-8A8A-4A8A-8A8A-8A8A8A8A8A8A",
+        "lastOpenedAt" : 817500300,
+        "location" : "Berlin",
+        "lookups" : [
+          {
+            "english" : "solid",
+            "german" : "fundiert"
+          },
+          {
+            "english" : "starting immediately",
+            "german" : "ab sofort"
+          }
+        ],
+        "modelRaw" : null,
+        "readingSeconds" : 95,
+        "snapshotFile" : null,
+        "sourceKindRaw" : "paste",
+        "sourceURL" : null,
+        "text" : "Wir suchen ab sofort eine:n Entwickler:in.\nFundierte Kenntnisse in Swift.",
+        "title" : "Softwareentwickler (m/w/d)",
+        "updatedAt" : 817500200
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

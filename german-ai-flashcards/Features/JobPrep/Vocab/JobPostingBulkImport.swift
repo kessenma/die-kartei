@@ -52,7 +52,7 @@ struct JobPostingMultiPicker: View {
                                 Image(systemName: selection.contains(posting.id) ? "checkmark.circle.fill" : "circle")
                                     .font(.title3)
                                     .foregroundStyle(selection.contains(posting.id) ? Color.accentColor : .secondary)
-                                JobPostingRow(posting: posting, deck: JobDeckStore.deck(for: posting, context: modelContext))
+                                JobPostingRow(posting: posting, deckCardCount: JobDeckStore.deck(for: posting, context: modelContext)?.cards.count)
                             }
                             .contentShape(Rectangle())
                         }

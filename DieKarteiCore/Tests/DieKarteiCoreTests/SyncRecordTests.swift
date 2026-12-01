@@ -58,6 +58,7 @@ import Testing
         case "ClassCourse": let r = ClassCourseRecord(payload: g.payload); return (r.name.description, r.payload)
         case "ClassEntry": let r = ClassEntryRecord(payload: g.payload); return (r.name.description, r.payload)
         case "ClassMaterial": let r = ClassMaterialRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "JobPosting": let r = JobPostingRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -76,7 +77,8 @@ import Testing
                                                   "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound",
                                                   "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound",
                                                   "HoerenRound", "StudyStory", "StoryReadingSession", "StoryQuizAttempt",
-                                                  "JournalEntry", "ClassCourse", "ClassEntry", "ClassMaterial"])
+                                                  "JournalEntry", "ClassCourse", "ClassEntry", "ClassMaterial",
+                                                  "JobPosting"])
     }
 
     @Test(arguments: records.indices)
@@ -338,6 +340,39 @@ import Testing
 
     /// A course, an entry and a pasted handout made on Android through the editors' writes are the
     /// rows iOS's Deutschkurs room writes for them, and read back as the same facts.
+    /// The pasted posting of iOS's golden samples, built as Android's paste saves it.
+    @MainActor @Test func jobPrepMatchesIOS() throws {
+        var posting = JobPostingRecord(id: try #require(UUID(uuidString: "8A8A8A8A-8A8A-4A8A-8A8A-8A8A8A8A8A8A")),
+                                       title: "Softwareentwickler (m/w/d)",
+                                       text: "Wir suchen ab sofort eine:n Entwickler:in.\nFundierte Kenntnisse in Swift.",
+                                       createdAt: Self.t(817_500_000))
+        posting.company = "Kartei GmbH"
+        posting.location = "Berlin"
+        posting.recordLookup(german: "ab sofort", english: "starting immediately")
+        posting.recordLookup(german: " fundiert ", english: "solid")
+        posting.deckID = try #require(UUID(uuidString: "8D8D8D8D-8D8D-4D8D-8D8D-8D8D8D8D8D8D"))
+        posting.readingSeconds = 95
+        posting.lastOpenedAt = Self.t(817_500_300)
+        posting.updatedAt = Self.t(817_500_200)
+        #expect(posting.payload == Self.golden("JobPosting", "paste"))
+
+        let read = JobPostingRecord(payload: Self.golden("JobPosting", "paste"))
+        #expect(read == posting)
+        #expect(read.lookups.map(\.german) == ["fundiert", "ab sofort"])
+        #expect(read.detailLine == "Kartei GmbH · Berlin" && read.wordCount == 10 && read.sourceKind == .paste)
+
+        // The résumé stays on the device: its own kind, never in a sync list.
+        var resume = ResumeRecord(now: Self.t(817_500_400))
+        resume.fullText = "Lebenslauf"
+        resume.facts = [ResumeFact(id: "f1", text: "5 Jahre iOS")]
+        let back = ResumeRecord(payload: resume.payload)
+        #expect(back == resume && back.facts.map(\.text) == ["5 Jahre iOS"])
+        resume.facts = []
+        #expect(resume.factsJSON == nil)
+        #expect(!SyncKinds.all.contains { $0.kind == ResumeRecord.spec.kind })
+        #expect((resume as Any) is LocalOnlyRecord)
+    }
+
     @MainActor @Test func classNotesMatchIOS() throws {
         let edit = ClassCourseEdit(
             name: " Deutsch A2 an der Uni ", kind: .course, teacher: "Frau Müller", teacherEmail: "mueller@uni.example",

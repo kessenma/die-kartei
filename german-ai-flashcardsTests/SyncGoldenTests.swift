@@ -41,7 +41,7 @@ import Testing
                                                      MatchingPairStat.self, MatchingRound.self, HoerenRound.self,
                                                      StudyStory.self, StoryReadingSession.self, StoryQuizAttempt.self,
                                                      JournalEntry.self, ClassCourse.self, ClassEntry.self,
-                                                     ClassMaterial.self]
+                                                     ClassMaterial.self, JobPosting.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
@@ -539,6 +539,20 @@ import Testing
         context.insert(handout)
         handout.entry = classEntry
 
+        // Job prep: a pasted posting with two lookups, a linked deck and reading time. The same
+        // values are built in DieKarteiCore's SyncRecordTests (`jobPrepMatchesIOS`).
+        let posting = JobPosting(title: "Softwareentwickler (m/w/d)", text: "Wir suchen ab sofort eine:n Entwickler:in.\nFundierte Kenntnisse in Swift.",
+                                 sourceKind: .paste, createdAt: t(817_500_000))
+        posting.id = UUID(uuidString: "8A8A8A8A-8A8A-4A8A-8A8A-8A8A8A8A8A8A")!
+        posting.company = "Kartei GmbH"
+        posting.location = "Berlin"
+        posting.setLookups([GlossaryEntry(german: "fundiert", english: "solid"), GlossaryEntry(german: "ab sofort", english: "starting immediately")])
+        posting.deckIDRaw = "8D8D8D8D-8D8D-4D8D-8D8D-8D8D8D8D8D8D"
+        posting.readingSeconds = 95
+        posting.lastOpenedAt = t(817_500_300)
+        posting.updatedAt = t(817_500_200)
+        context.insert(posting)
+
         return [
             Sample(kind: "SavedDeck", label: "full", name: SavedDeckCodec.recordName(for: full), payload: SavedDeckCodec.known(full)),
             Sample(kind: "SavedDeck", label: "bare", name: SavedDeckCodec.recordName(for: bare), payload: SavedDeckCodec.known(bare)),
@@ -585,6 +599,7 @@ import Testing
             Sample(kind: "ClassCourse", label: "bare", name: ClassCourseCodec.recordName(for: bareCourse), payload: ClassCourseCodec.known(bareCourse)),
             Sample(kind: "ClassEntry", label: "full", name: ClassEntryCodec.recordName(for: classEntry), payload: ClassEntryCodec.known(classEntry)),
             Sample(kind: "ClassMaterial", label: "paste", name: ClassMaterialCodec.recordName(for: handout), payload: ClassMaterialCodec.known(handout)),
+            Sample(kind: "JobPosting", label: "paste", name: JobPostingCodec.recordName(for: posting), payload: JobPostingCodec.known(posting)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

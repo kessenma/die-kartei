@@ -336,6 +336,11 @@ typealias ConversationEngine = AndroidConversation
 struct GespraechView: View {
     /// A saved chat to reopen (Library ▸ Chats); nil starts at the setup.
     var resume: ChatConversationRecord? = nil
+    /// Job prep: the setup is locked to Interview, with no type picker (iOS `fixedMode: .interview`).
+    var fixedInterview = false
+    /// Job prep ▸ a posting ▸ „Practice an interview“: its text and details filled in, and the chat
+    /// linked to it (iOS `initialCapture` + `jobPostingID`).
+    var posting: JobPostingRecord? = nil
     @State var store = TutorStore.shared
     @State var session: AndroidConversation?
     @State var host: MemoryConversationHost?
@@ -358,6 +363,10 @@ struct GespraechView: View {
     @State var listenerPhrasesSaved = false
     @AppStorage("interviewRoundDefault") var interviewRoundRaw = InterviewRound.screening.rawValue
     @AppStorage("interviewFormatDefault") var interviewFormatRaw = InterviewFormat.video.rawValue
+    /// iOS's „Use my résumé“ (Job prep ▸ Lebenslauf; on this phone only).
+    @State var useResume = true
+    @State var prefilled = false
+    @State var jobPrep = JobPrepLibrary.shared
 
     var body: some View {
         Group {
@@ -375,6 +384,16 @@ struct GespraechView: View {
         .onAppear {
             store.refreshFiles()
             if session == nil, let resume { reopen(resume) }
+            if session == nil, !prefilled {
+                prefilled = true
+                if fixedInterview || posting != nil { choices.mode = .interview }
+                if let posting {
+                    jobPostingText = posting.text
+                    jobTitleText = posting.title
+                    jobCompanyText = posting.company ?? ""
+                    jobLocationText = posting.location ?? ""
+                }
+            }
         }
         .onDisappear { session?.tearDown() }
         // As iOS: time stops (and is saved) while the app is in the background.
@@ -388,11 +407,19 @@ struct GespraechView: View {
 
     /// The posting as the recruiter will get it, before the cap.
     var jobDescriptionText: String { jobPostingText.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var jobContextCap: Int { JobContextBudget.characters(for: store.available ?? .gemma4_E2B_german) }
+    /// The tutor's posting budget, less the Kurzprofil's slice when the résumé rides along (as iOS).
+    var jobContextCap: Int { JobContextBudget.characters(for: store.available ?? .gemma4_E2B_german) - resumeSlice }
+
+    /// The résumé when it has a Kurzprofil (iOS's `resume`).
+    var interviewResume: ResumeRecord? { jobPrep.resume.flatMap { $0.kurzprofil.isEmpty ? nil : $0 } }
+    var resumeSlice: Int {
+        choices.mode == .interview && useResume && interviewResume != nil ? ResumePrompts.kurzprofilSlice(saver: false) : 0
+    }
 
     var canStart: Bool {
         guard store.available != nil else { return false }
-        return choices.canStart(hasPosting: !jobDescriptionText.isEmpty)
+        // With the résumé, a posting is optional: a general "tell me about yourself" interview.
+        return choices.canStart(hasPosting: !jobDescriptionText.isEmpty, hasResume: useResume && interviewResume != nil)
     }
 
     /// Active phrases the chosen scenario works in (iOS's count beside „Phrases for this scenario“).
@@ -404,7 +431,9 @@ struct GespraechView: View {
     /// Android chats on the one tutor chosen in Settings ▸ Model & Downloads, named at the end.
     var setup: some View {
         List {
-            ConversationTypeSection(mode: $choices.mode).themedListRow()
+            if !fixedInterview {
+                ConversationTypeSection(mode: $choices.mode).themedListRow()
+            }
 
             if choices.mode == .decks {
                 DeckMultiSelectSection(decks: deckChoices, selectedIDs: $choices.deckIDs)
@@ -423,6 +452,7 @@ struct GespraechView: View {
 
             if choices.mode == .interview {
                 interviewSection
+                resumeSection
                 interviewStyleSection
             }
 
@@ -514,6 +544,33 @@ struct GespraechView: View {
         .themedListRow()
     }
 
+    /// iOS's „Lebenslauf“ section of the interview setup.
+    var resumeSection: some View {
+        Section {
+            if let r = interviewResume {
+                Toggle("Use my résumé", isOn: $useResume)
+                if useResume {
+                    Text("Kurzprofil \(JobContextBudget.label(used: min(r.kurzprofil.count, resumeSlice), cap: resumeSlice)) · posting gets \(jobContextCap.formatted())")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(r.kurzprofil.count > resumeSlice ? Color.orange : Color.secondary)
+                }
+            } else {
+                Text("No résumé yet. Add one in Job prep ▸ Lebenslauf and the recruiter asks about your own career.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Lebenslauf").themedSectionHeader()
+        } footer: {
+            if interviewResume != nil, useResume {
+                Text(jobDescriptionText.isEmpty
+                     ? "No posting: a general interview about your career, your strengths, a gap in your CV and your goals."
+                     : "The recruiter reads your Kurzprofil and gets one matching fact per question. Your résumé stays on this device.")
+                    .font(.caption2)
+            }
+        }
+        .themedListRow()
+    }
+
     /// Which round and over which channel: sets who interviews and how it opens (as iOS).
     var interviewStyleSection: some View {
         Section {
@@ -584,6 +641,11 @@ struct GespraechView: View {
             config.setInterview(title: jobTitleText, posting: jobDescriptionText, postingCap: jobContextCap,
                                 company: jobCompanyText, location: jobLocationText,
                                 round: interviewRound, format: interviewFormat)
+            config.jobPostingID = posting?.id
+            if useResume, let r = interviewResume {
+                config.resumeProfile = String(r.kurzprofil.prefix(resumeSlice))
+                config.resumeFacts = r.facts.map(\.text)
+            }
         default:
             break
         }
@@ -611,6 +673,11 @@ struct GespraechView: View {
         // As iOS's `makeConfig`: a deck chat reads its decks' words as they are now.
         config.deckWords = deckWords(for: Set(config.deckIDs)).flatMap { $0.words }
         ChatPrefs.applyDeviceSettings(to: &config)
+        // As iOS's `makeConfig`: the résumé stays on the phone and is re-read here.
+        if record.usesResume, let r = jobPrep.resume, !r.kurzprofil.isEmpty {
+            config.resumeProfile = String(r.kurzprofil.prefix(ResumePrompts.kurzprofilSlice(saver: false)))
+            config.resumeFacts = r.facts.map(\.text)
+        }
         run(config, chat: ChatHistory.shared.open(record), base: record)
     }
 

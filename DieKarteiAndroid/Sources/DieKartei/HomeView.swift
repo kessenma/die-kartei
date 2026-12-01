@@ -28,7 +28,7 @@ struct HomeView: View {
     /// out above, then iOS's wide cards other than Hören (their tiles' titles).
     static var roomsNotOnAndroid: [String] {
         ActivityCategory.allCases.filter { !categories.contains($0) }.map(\.title)
-            + ["Job prep", "Zeichnen"]
+            + ["Zeichnen"]
     }
 
     /// The category tiles two by two, as iOS's two-column grid.
@@ -126,8 +126,15 @@ struct HomeView: View {
                         }
                     }
 
-                    // iOS's order: Deutschkurs (under Job prep there), then Schreibblatt above
-                    // Zeichnen and Schreiben.
+                    // iOS's order: Job prep, Deutschkurs, then Schreibblatt above Zeichnen and
+                    // Schreiben.
+                    NavigationLink {
+                        JobPrepHubView()
+                    } label: {
+                        JobPrepTile()
+                    }
+                    .buttonStyle(.plain)
+
                     NavigationLink {
                         ClassNotesHubView()
                     } label: {

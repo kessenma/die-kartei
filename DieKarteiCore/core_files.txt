@@ -4,6 +4,7 @@ Features/Grammar/EndingBlocks/EndingBlocksState.swift
 Features/Hoeren/Diktat/DiktatConfig.swift
 Features/Hoeren/HoerenPlayer.swift
 Features/Hoeren/Zahlen/ZahlenConfig.swift
+Features/JobPrep/Vocab/JobVocabBasket.swift
 Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
@@ -74,6 +75,7 @@ Models/Hoeren/HoerenNumberKind.swift
 Models/Hoeren/HoerenRoundFacts.swift
 Models/JobContextBudget.swift
 Models/JobPostingCapture.swift
+Models/JobPostingFacts.swift
 Models/JournalEntryFacts.swift
 Models/JournalTypes.swift
 Models/LearnerLevel.swift
@@ -89,6 +91,7 @@ Models/PhraseRotation.swift
 Models/PlacementAttempt.swift
 Models/PlacementResult.swift
 Models/PyramidLayer.swift
+Models/ResumeFact.swift
 Models/RoomSymbol.swift
 Models/SchreibblattSheetFacts.swift
 Models/SeededGenerator.swift
@@ -180,10 +183,16 @@ Services/Hoeren/HoerenNumberAnswer.swift
 Services/Hoeren/HoerenNumberGenerator.swift
 Services/Hoeren/HoerenRoundRecord+Facts.swift
 Services/Hoeren/HoerenStats.swift
+Services/JobPostingRecord+Facts.swift
 Services/JobPostingScripts.swift
 Services/JobReadingScripts.swift
 Services/JobVocab/GermanBasicWords.swift
+Services/JobVocab/GermanCompound.swift
 Services/JobVocab/GermanStem.swift
+Services/JobVocab/JobAdGlossary.swift
+Services/JobVocab/JobVocabAnalyzer.swift
+Services/JobVocab/JobVocabCoverage.swift
+Services/JobVocab/JobVocabDeck.swift
 Services/OnboardingHost.swift
 Services/PastTenseVerbService.swift
 Services/PhraseGapPlanner.swift
@@ -238,6 +247,7 @@ Services/Sync/Core/Records/ChatRecords.swift
 Services/Sync/Core/Records/ClassRecords.swift
 Services/Sync/Core/Records/DeckRecords.swift
 Services/Sync/Core/Records/HoerenRecords.swift
+Services/Sync/Core/Records/JobRecords.swift
 Services/Sync/Core/Records/JournalRecords.swift
 Services/Sync/Core/Records/KarteiRecord.swift
 Services/Sync/Core/Records/KasusRecords.swift
