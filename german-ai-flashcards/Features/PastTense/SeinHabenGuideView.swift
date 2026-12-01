@@ -59,7 +59,7 @@ struct SeinHabenGuideView: View {
                         dialectRow("sitzen", austrianForm: "ist gesessen", germanForm: "hat gesessen")
                         Text("The flashcard decks in this app use standard German (haben) for these verbs.")
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .padding(.top, 4)
                     }
                     .padding(.vertical, 4)
