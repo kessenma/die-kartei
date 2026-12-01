@@ -294,6 +294,12 @@ extension View {
 }
 
 extension View {
+    /// `.dynamicTypeSize(...DynamicTypeSize.xLarge)` (cap the text size), unavailable in
+    /// SkipFuseUI: Android keeps the system's size (the story player's step bar).
+    func dynamicTypeSize(_ range: PartialRangeThrough<DynamicTypeSize>) -> some View { self }
+}
+
+extension View {
     /// Missing in SkipFuseUI: the stack sizes its children in its own order (the drill shell's
     /// answer panel still sits under the hero, which scrolls).
     func layoutPriority(_ value: Double) -> some View { self }

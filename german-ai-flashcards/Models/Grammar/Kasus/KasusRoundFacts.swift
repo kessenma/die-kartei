@@ -11,6 +11,12 @@
 
 import Foundation
 
+/// Copy about a recorded round that both apps' screens show.
+enum KasusRoundCopy {
+    /// „Lösung angezeigt · Answers shown“, for a round whose answers Lösung zeigen showed.
+    static let answersShown = "Lösung angezeigt · Answers shown"
+}
+
 protocol KasusRoundFacts {
     var date: Date { get }
     /// The story's id, or a drill's filing id (`KasusRoundStep.roundID(topicKey:)`).
@@ -39,6 +45,28 @@ protocol KasusRoundFacts {
 }
 
 extension KasusRoundFacts {
+    /// The answers after Lösung zeigen on a recorded round: what was left open counts as shown,
+    /// and every answer that wasn't right is flagged as shown too (Markieren's wrong picks and
+    /// marks stay as they were: they were the learner's own).
+    var itemsWithAnswersShown: [KasusRoundItem] {
+        let marking = isMarkingRound
+        return items.map { item in
+            var item = item
+            switch item.outcome {
+            case .unanswered:
+                item.outcomeRaw = KasusItemOutcome.revealed.rawValue
+                item.revealed = true
+            case .right, .revealed:
+                break
+            case .wrongPick where marking, .wrongMark where marking:
+                break
+            default:
+                item.revealed = true
+            }
+            return item
+        }
+    }
+
     var unit: KasusUnit? { KasusUnit(rawValue: unitRaw) }
     /// The topic the round files under: a unit of the case path, or a topic of its own.
     var topic: GrammarTopic? { GrammarTopic(key: unitRaw) }

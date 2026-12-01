@@ -29,6 +29,13 @@ extension KasusRoundRecord {
         wrongCount = result.wrongCount
         revealedAnswers = result.revealedAnswers
     }
+
+    /// Lösung zeigen after the round was recorded, as iOS's `KasusRound.applyAnswersShown()`.
+    mutating func applyAnswersShown() {
+        let shown = itemsWithAnswersShown
+        revealedAnswers = true
+        itemsJSON = shown.isEmpty ? nil : (try? JSONEncoder().encode(shown)).flatMap { try? SyncJSON(data: $0) }
+    }
 }
 
 /// Android's rounds feed the same progress, path and Verwechslungs-Paare as iOS's `KasusRound`.

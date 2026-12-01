@@ -218,65 +218,12 @@ struct KasusUnitView: View {
 
     private var stories: [KasusStory] { KasusStoryBank.bundled.stories(for: unit) }
 
-    /// One row per bundled story for this unit, launched through the router as `.kasusStory`.
-    /// Units without a story show nothing here.
-    @ViewBuilder
+    /// One row per bundled story for this unit (KasusHubRows.swift), launched through the router
+    /// as `.kasusStory`. Units without a story show nothing here.
     private var storiesSection: some View {
-        let stories = self.stories
-        if !stories.isEmpty {
-            let progress = KasusProgress(rounds: rounds)
-            Section {
-                ForEach(stories) { story in
-                    storyRow(story, progress: progress)
-                }
-            } header: {
-                Text("Geschichten · Stories")
-                    .themedSectionHeader()
-            } footer: {
-                Text("Read the story, mark the cases, then fill in the endings. About 8 minutes.")
-            }
-            .themedListRow()
+        KasusStoriesSection(unit: unit, progress: KasusProgress(rounds: rounds)) { session in
+            router.launch(.kasusStory(session))
         }
-    }
-
-    private func storyRow(_ story: KasusStory, progress: KasusProgress) -> some View {
-        let found = progress.isDone(storyID: story.id, unit: unit, step: .find)
-        let filled = progress.isDone(storyID: story.id, unit: unit, step: .fill)
-        return Button {
-            // Pick up where it was left: Endungen once Markieren is done, otherwise from the top.
-            let start: KasusStep = found && !filled ? .einsetzen : .lesen
-            router.launch(.kasusStory(KasusSession(storyID: story.id, unit: unit, startStep: start)))
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "book.pages")
-                    .font(.title3)
-                    .foregroundStyle(unit.color)
-                    .frame(width: 34, height: 34)
-                    .background(unit.color.opacity(0.12), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(8), style: .continuous))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("„\(story.title)“")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .foregroundStyle(.primary)
-                    Text("\(story.level) · Markieren \(stepMark(found)) · Endungen \(stepMark(filled))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "play.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(.tint)
-            }
-            .padding(.vertical, 4)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(story.title), \(story.level). Markieren \(found ? "done" : "not yet"), Endungen \(filled ? "done" : "not yet").")
-    }
-
-    /// ✓ once the step has been played, ○ before.
-    private func stepMark(_ done: Bool) -> Image {
-        Image(systemName: done ? "checkmark.circle.fill" : "circle")
     }
 
     // MARK: - Deine KI-Geschichten

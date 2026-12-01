@@ -20,6 +20,7 @@ struct GrammatikView: View {
     var body: some View {
         List {
             heroSection.themedListRow()
+            confusionSection.themedListRow()
             unitsSection.themedListRow()
             Section("Artikel & Fälle") {
                 // iOS's Artikel room pushes the game's setup screen (sources, options, progress).

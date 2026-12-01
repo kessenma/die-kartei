@@ -13,6 +13,8 @@ enum GrammarLaunch: Identifiable {
     /// A Kasus drill on iOS's drill shell (`KasusDrillKind.makeView`): the Schnellrunde, Bau das
     /// Wort, Rollen …
     case grammarDrill(GrammarDrillSession)
+    /// A Kasus story on iOS's player (`KasusStoryView`): Lesen → Markieren → Endungen → Ergebnis.
+    case kasusStory(KasusSession)
     /// A Galgenmännchen round (iOS's `HangmanPlayView`), started from its setup screen.
     case hangman(HangmanSession)
 
@@ -24,6 +26,7 @@ enum GrammarLaunch: Identifiable {
         case .prepositionCase(let session): "prepositionCase-\(session.id.uuidString)"
         case .multipleChoice(let category, _): "grammarMC-\(category.id)"
         case .grammarDrill(let session): "grammarDrill-\(session.id.uuidString)"
+        case .kasusStory(let session): "kasusStory-\(session.id.uuidString)"
         case .hangman(let session): "hangman-\(session.id.uuidString)"
         }
     }
@@ -130,6 +133,15 @@ struct GrammarLaunchCover: View {
         case .grammarDrill(let session):
             session.kind.makeView(session, hapticMode: haptics, onComplete: { result in
                 KasusRounds.shared.record(result)
+            }, onDismiss: dismiss)
+        case .kasusStory(let session):
+            // Each scored round (Markieren, Endungen) once, as iOS's ContentView hands it to
+            // KasusService.recordRound; Lösung zeigen afterwards flags the same round.
+            KasusStoryView(session: session, hapticMode: haptics, germanLevel: LearnerSettings.shared.germanLevel,
+                           onComplete: { result in
+                KasusRounds.shared.record(result)
+            }, onAnswersShown: { roundID in
+                KasusRounds.shared.markAnswersShown(roundID: roundID)
             }, onDismiss: dismiss)
         case .hangman(let session):
             // The day's games time and the missed words, as iOS's SpieleScoringService.

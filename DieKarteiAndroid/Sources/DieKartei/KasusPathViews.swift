@@ -1,26 +1,18 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-// The Grammatik path on Android, laid out as iOS's `GrammarHubView` (Üben: Weiter · Up next and
-// Die vier Fälle) and `KasusUnitView` (one unit: Die Regel, Verstehen, Üben, Deine Runden). Those
-// two iOS files read SwiftData and launch through iOS's router and tutor, so these are Android's
-// screens; everything in them is shared: the rows (GrammarLauncherRow.swift), Verstehen
-// (KasusVerstehenSection), the lesson (KasusLessonView), the drills (iOS's drill shell through
-// `GrammarLaunch.grammarDrill`), and the progress and path rules (`KasusProgress`, `KasusPath`)
-// over the rounds in `KasusRounds`.
+// The Grammatik path on Android, laid out as iOS's `GrammarHubView` (Üben: Weiter · Up next,
+// Dein Verwechslungs-Paar, Die vier Fälle) and `KasusUnitView` (one unit: Die Regel, Verstehen,
+// Geschichten, Üben, Deine Runden). Those two iOS files read SwiftData and launch through iOS's
+// router and tutor, so these are Android's screens; everything in them is shared: the rows
+// (GrammarLauncherRow.swift, KasusHubRows.swift), Verstehen (KasusVerstehenSection), the lesson
+// (KasusLessonView), the story player (KasusStoryView), the drills (iOS's drill shell through
+// `GrammarLaunch.grammarDrill`), the confusion card, and the progress and path rules
+// (`KasusProgress`, `KasusPath`, `KasusConfusion`) over the rounds in `KasusRounds`.
 //
-// Not here yet (task 5.2's later steps): the stories (Lesen → Markieren → Endungen), the tutor-
-// written stories, Verlauf and the round detail, the Fortschritt pane, Verwechslungs-Paare on the
-// hub, „Mehr dazu“ (the preposition cards).
+// Not here yet (task 5.2's notes): the tutor-written stories, „Mehr dazu“ (the preposition cards).
 
 // MARK: - The path on the Grammar tab
-
-@MainActor
-enum KasusPathStories {
-    /// No stories until Android plays them (task 5.2, step 3).
-    static let playable: KasusStoryBank =
-        (try? KasusStoryBank(data: Data(#"{"version":1,"stories":[]}"#.utf8))) ?? .bundled
-}
 
 /// iOS's hub sections „Weiter · Up next“ and „Die vier Fälle · The four cases“, on the Grammar
 /// tab's list (its state is declared in GrammatikView.swift). Sections straight in the list: SkipUI
@@ -29,11 +21,11 @@ extension GrammatikView {
     /// The coach's shaky cases, as iOS's hub reads them (`LearnerMemoryService.shakyFocuses`).
     var shaky: [GrammarFocus] { CoachMemory.isOn ? coach.memory.shakyFocuses : [] }
 
-    /// iOS's „Weiter“ pick, over what Android plays: the stories aren't here yet, so the path
-    /// runs without them (the lesson, Verstehen, the Schnellrunde).
+    /// iOS's „Weiter“ pick: a shaky case's story, an unplayed story, the first unfinished step,
+    /// or the story played longest ago (`KasusPath.next`).
     var hero: KasusHero {
         KasusPath.next(shaky: shaky, level: settings.germanLevel, rounds: rounds.facts,
-                       bank: KasusPathStories.playable, concepts: KasusConceptBank.bundled)
+                       bank: KasusStoryBank.bundled, concepts: KasusConceptBank.bundled)
     }
 
     func lessonSheet(_ unit: KasusUnit) -> some View {
@@ -59,40 +51,15 @@ extension GrammatikView {
         let hero = hero
         return Section {
             Button {
-                if let session = hero.drillSession {
+                if let session = hero.storySession {
+                    launch = .kasusStory(session)
+                } else if let session = hero.drillSession {
                     launch = .grammarDrill(session)
                 } else {
                     lessonUnit = hero.unit
                 }
             } label: {
-                HStack(spacing: 12) {
-                    if let art = heroArt(hero) {
-                        GrammarTaskArtView(art: art, tint: hero.unit.color)
-                    } else {
-                        GrammarRowChip(symbol: hero.unit.symbol, tint: hero.unit.color, size: 44)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(heroTitle(hero))
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text(heroSubtitle(hero))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        if case .shaky(let focus) = hero.reason {
-                            Label("Coach: \(GrammarCase(focus: focus)?.name ?? hero.unit.germanTitle) braucht Übung",
-                                  decorativeSystemImage: "flame.fill")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: { if case .lesson = hero.action { "book.pages" } else { "play.circle.fill" } }())
-                        .font(.title2)
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                }
-                .padding(.vertical, 4)
-                .contentShape(Rectangle())
+                KasusHeroRow(hero: hero)
             }
             .buttonStyle(.plain)
         } header: {
@@ -101,32 +68,20 @@ extension GrammatikView {
         }
     }
 
-    /// As iOS's hub: the lesson's, a Verstehen exercise's or the Schnellrunde's task drawing.
-    func heroArt(_ hero: KasusHero) -> GrammarTaskArt? {
-        switch hero.action {
-        case .lesson:                 KasusRoundStep.lesson.meta.art
-        case .concept(let exercise):  exercise.art
-        case .quickRound:             KasusRoundStep.quick.meta.art
-        case .story:                  nil
-        }
-    }
+    // MARK: Dein Verwechslungs-Paar
 
-    func heroTitle(_ hero: KasusHero) -> String {
-        switch hero.action {
-        case .lesson:                 "\(hero.unit.germanTitle) · Lektion"
-        case .concept(let exercise):  "\(hero.unit.germanTitle) · \(exercise.germanTitle)"
-        case .story, .quickRound:     "\(hero.unit.germanTitle) · Schnellrunde"
-        }
-    }
-
-    func heroSubtitle(_ hero: KasusHero) -> String {
-        switch hero.action {
-        case .lesson:
-            "Verstehen · What this case is · about 2 min"
-        case .concept(let exercise):
-            "Verstehen · \(exercise.englishTitle) · about \(exercise.minutes) min"
-        case .story, .quickRound:
-            "\(KasusRoundStep.quick.meta.roundSize) Sätze · \(hero.unit.casesInPlay.map(\.short).joined(separator: " + "))"
+    /// The two forms mixed up most, once one pair stands out (`KasusConfusion`), as on iOS.
+    @ViewBuilder
+    var confusionSection: some View {
+        if let pair = KasusConfusion.standout(rounds: rounds.facts), let session = KasusConfusion.drill(for: pair) {
+            Section {
+                KasusConfusionCard(pair: pair, session: session) {
+                    launch = .grammarDrill(session)
+                }
+            } header: {
+                Text("Dein Verwechslungs-Paar · Your mix-up")
+                    .themedSectionHeader()
+            }
         }
     }
 
@@ -186,38 +141,10 @@ extension GrammatikView {
     }
 }
 
-/// iOS's unit row dots: one for Verstehen (the lesson read and every offered drill played), one per
-/// story (Markieren and Endungen both played) and one for the Schnellrunde.
-struct KasusUnitDots: View {
-    let unit: KasusUnit
-    let progress: KasusProgress
-
-    var done: [Bool] {
-        [progress.verstehenDone(unit, offered: KasusConceptBank.bundled.offered(for: unit))]
-            + KasusStoryBank.bundled.stories(for: unit).map { story in
-                progress.isDone(storyID: story.id, unit: unit, step: .find)
-                    && progress.isDone(storyID: story.id, unit: unit, step: .fill)
-            } + [progress.quickRoundDone(unit)]
-    }
-
-    var body: some View {
-        let done = self.done
-        HStack(spacing: 3) {
-            ForEach(Array(done.enumerated()), id: \.offset) { _, filled in
-                Circle()
-                    .strokeBorder(unit.color, lineWidth: 1.2)
-                    .background(Circle().fill(filled ? unit.color : .clear))
-                    .frame(width: 7, height: 7)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(done.filter { $0 }.count) of \(done.count) done")
-    }
-}
-
 // MARK: - One unit
 
-/// One case on the path, as iOS's `KasusUnitView`: the rule, Verstehen, Üben and the unit's rounds.
+/// One case on the path, as iOS's `KasusUnitView`: the rule, Verstehen, the stories, Üben and the
+/// unit's rounds.
 /// Same name as iOS's, so shared screens that open a unit (the explainers' „Weiterüben“) link here.
 struct KasusUnitView: View {
     let unit: KasusUnit
@@ -240,6 +167,9 @@ struct KasusUnitView: View {
             headerSection.themedListRow()
             ruleSection.themedListRow()
             verstehenSection.themedListRow()
+            KasusStoriesSection(unit: unit, progress: rounds.progress) { session in
+                launch = .kasusStory(session)
+            }
             uebenSection.themedListRow()
             roundsSection.themedListRow()
         }

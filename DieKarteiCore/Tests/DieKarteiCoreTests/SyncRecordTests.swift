@@ -189,6 +189,15 @@ import Testing
         #expect(read.items.map(\.outcome) == [.right, .genderSlip, .caseMiss])
         #expect(read.perCase == [.dativ: KasusCaseTally(asked: 3, firstTry: 1)])
         #expect(KasusProgress(rounds: [read]).quickRoundDone(.dativ))
+
+        // Lösung zeigen afterwards (iOS KasusRound.applyAnswersShown): the misses are flagged as
+        // shown, the right answer stays as it was, and the round keeps its key.
+        var shown = read
+        shown.applyAnswersShown()
+        #expect(shown.revealedAnswers && shown.key == read.key)
+        #expect(shown.items.map(\.wasRevealed) == [false, true, true])
+        #expect(shown.items.map(\.outcome) == [.right, .genderSlip, .caseMiss])
+        #expect(KasusRoundRecord(payload: shown.payload).items.map(\.wasRevealed) == [false, true, true])
     }
 
     /// One question of each kind; the same as iOS's SyncGoldenTests `storyQuestions()`.

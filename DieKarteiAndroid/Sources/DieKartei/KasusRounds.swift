@@ -30,18 +30,42 @@ final class KasusRounds {
         rounds.filter { $0.unitRaw == unit.rawValue && $0.isListed }.sorted { $0.date > $1.date }
     }
 
-    /// iOS's `KasusService.recordRound`: the streak and grammar time (every answer given), and one
-    /// round for the dots, the path and Verlauf. The coach's skill moves aren't applied on Android
-    /// yet (no drill does that here).
-    func record(_ result: KasusRoundResult) {
-        guard !result.isEmpty else { return }
+    /// iOS's `KasusService.recordRound`: the streak and grammar time (every answer given), one
+    /// round for the dots, the path and Verlauf, and the coach's case skills from the answers that
+    /// count (`KasusService.skillMoves`: Endungen, the Schnellrunde …; Markieren moves none).
+    /// Returns the moves, as iOS does.
+    @discardableResult
+    func record(_ result: KasusRoundResult) -> [KasusSkillMove] {
+        guard !result.isEmpty else { return [] }
         StudyLog.shared.record(.grammar(result.answeredCount), seconds: result.durationSeconds)
         do {
             try records?.put(KasusRoundRecord(result: result))
         } catch {
             logger.error("KasusRounds: could not save: \(error)")
         }
+        let moves = KasusService.skillMoves(for: result)
+        for move in moves {
+            CoachMemory.shared.applyDrillResult(focus: move.focus, correct: move.correct, total: move.total)
+        }
         reload()
+        return moves
+    }
+
+    /// Lösung zeigen after the round was recorded (iOS `KasusService.markAnswersShown`): flags the
+    /// stored round with that id. Nothing else moves: the streak and the coach already heard only
+    /// what was answered before.
+    @discardableResult
+    func markAnswersShown(roundID: UUID) -> Bool {
+        guard var round = rounds.first(where: { $0.roundKey == roundID.uuidString }) else { return false }
+        round.applyAnswersShown()
+        do {
+            try records?.put(round)
+        } catch {
+            logger.error("KasusRounds: could not flag: \(error)")
+            return false
+        }
+        reload()
+        return true
     }
 
     /// The lesson read through (iOS `KasusService.recordLessonRead`): once per unit.

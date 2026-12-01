@@ -111,7 +111,7 @@ final class KasusRound {
     }
 
     /// „Lösung angezeigt · Answers shown“, for a round whose answers Lösung zeigen showed.
-    static let answersShownLabel = "Lösung angezeigt · Answers shown"
+    static let answersShownLabel = KasusRoundCopy.answersShown
 
     /// The coach's skills this round moved, read back from its stored answers the way
     /// `recordRound` counted them: per case for a round of the case path (a case needs
@@ -138,22 +138,7 @@ final class KasusRound {
     /// `KasusService.markResult` does it. The counts don't change.
     func applyAnswersShown() {
         revealedAnswers = true
-        let marking = isMarkingRound
-        items = items.map { item in
-            var item = item
-            switch item.outcome {
-            case .unanswered:
-                item.outcomeRaw = KasusItemOutcome.revealed.rawValue
-                item.revealed = true
-            case .right, .revealed:
-                break
-            case .wrongPick where marking, .wrongMark where marking:
-                break
-            default:
-                item.revealed = true
-            }
-            return item
-        }
+        items = itemsWithAnswersShown
     }
 
     /// The answers, in reading order. Empty for a round recorded before the history kept them.

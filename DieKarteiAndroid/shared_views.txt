@@ -38,6 +38,7 @@ Features/Grammar/Drill/KasusDrillModule.swift
 Features/Grammar/EndingBlocks/EndingBlocksFlat.swift
 Features/Grammar/Hub/GrammarLessonSheet.swift
 Features/Grammar/Hub/KasusConfusionCard.swift
+Features/Grammar/Hub/KasusHubRows.swift
 Features/Grammar/Prepositions/PrepositionCardsView.swift
 Features/Grammar/Prepositions/PrepositionCaseGameView.swift
 Features/Grammar/Prepositions/PrepositionExampleRows.swift
@@ -57,7 +58,11 @@ Features/Grammar/Shared/KasusReference.swift
 Features/Grammar/Shared/KasusRichText.swift
 Features/Grammar/Shared/KasusSentences.swift
 Features/Grammar/Story/KasusCheckSheet.swift
+Features/Grammar/Story/KasusEndingsView.swift
+Features/Grammar/Story/KasusMarkView.swift
 Features/Grammar/Story/KasusPlayerParts.swift
+Features/Grammar/Story/KasusStoryView.swift
+Features/Grammar/Story/KasusText.swift
 Features/Grammar/Topics/KasusExplainerView.swift
 Features/Grammar/Topics/KasusLessonView.swift
 Features/Grammar/Topics/KasusMnemonicsView.swift

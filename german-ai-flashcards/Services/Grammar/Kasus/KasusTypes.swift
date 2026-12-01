@@ -259,7 +259,7 @@ nonisolated enum KasusTipp: Int, CaseIterable, Comparable, Hashable {
 }
 
 /// What a first pick was.
-enum KasusPickOutcome: Hashable {
+nonisolated enum KasusPickOutcome: Hashable {
     case right
     /// The right case for another singular gender („dem“ for „der“ in „in ___ Tasche“). Carries
     /// the gender whose form was picked, when there is one. A form the noun's own gender takes in
