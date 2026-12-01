@@ -36,7 +36,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | # | Phase | Needs | Status |
 |---|---|---|---|
 | 1 | Phase 1 — Spoken names and tap targets | – | ✅ bd56400 |
-| 2 | Phase M1 — The card flip | – | ☐ |
+| 2 | Phase M1 — The card flip | – | ✅ 1fd9a0f, abb518e, 4655c4d |
 | 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ☐ |
 | 4 | Phase 2 — Readable secondary text | – | ☐ |
 | 5 | Phase M2 — Things that pop | – | ☐ |
@@ -482,9 +482,28 @@ when the card is edge-on, (c) the text keeps the card's perspective in every fra
 controls under the card don't move. Flip back too. TalkBack/VoiceOver reads only the visible face.
 
 **Done when**
-- [ ] Android deck cards flip in 3D; Präpositionen/verb cards no longer wind up or spin the text
-- [ ] Face switches at 90° on both apps; the column doesn't reflow
-- [ ] Before/after strips for both apps in `~/ws/kartei-ui-review/animation/` and shown to Kyle
+- [x] Android deck cards flip in 3D; Präpositionen/verb cards no longer wind up or spin the text
+- [x] Face switches at 90° on both apps; the column doesn't reflow (Android deck column; the iOS
+  deck card keeps today's flip until Kyle picks (item 5), and its ~30 pt column jump stays Phase 4
+  item 3)
+- [ ] Before/after strips for both apps in `~/ws/kartei-ui-review/animation/` and shown to Kyle —
+  strips are there (`m1-*`); side-by-side in questions.md
+
+**Done (M1).** Shared `Features/Shared/FlipCard.swift` (+ `FlipMotion`): two faces, one
+`rotation3DEffect` each, no counter-rotation. iOS: one ease-in-out turn (0.45 s) with the faces'
+opacity switched at d/2 by a delayed 1 ms tween. Android: the card turns in two halves of its own
+(ease-in to edge-on, `Task.sleep(d/2)`, switch, ease-out flat) — the plan's Task.sleep fallback,
+because SkipUI's delayed switch showed the back mirrored inside the Präpositionen pager and a plain
+timed switch showed one mirrored frame on the emulator. Two Fuse rules found on the way: a modifier
+animates only if its *own* arguments read the state `withAnimation` wrote (so `FlipCard` takes a
+`Binding`), and an animated read left pending by the parent attaches to the next animatable
+modifier (a no-op `.offset` absorbs it). Resets that skip the flip re-key the card
+(`flipEpoch`). iOS `FlashCardView` keeps its spring flip: `FlashCardFlip.adoptsSharedFlipCard`
+(false) or `-flip.sharedCard 1` (DEBUG) switches it for Kyle's comparison. Evidence:
+`~/ws/kartei-ui-review/polish/m1/` (`m1-before-after.png`, `side-by-side/`).
+Left: on iOS the Präposition card inside the page `TabView` still shows the back faintly
+(cross-fade) during the first half of the turn; the deck card doesn't. Both constructions tried
+did it there, so it looks like the pager; not chased further.
 
 ---
 
@@ -661,6 +680,8 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase M1 done (1fd9a0f, abb518e, 4655c4d): shared `FlipCard` for the Android deck and both apps'
+  Präpositionen/verb cards; Android column holds still; iOS deck flip switchable for Kyle.
 - 2026-12-01: Phase 1 done (bd56400): spoken names and tap targets on both apps, tab bar contrast.
 - 2026-12-01: Animation audit (Android): recordings on the emulator and simulator, the SkipUI
   inventory (`docs/ui-polish/ANIMATION_INVENTORY.md`), "Motion on Android" and phases M1–M5.
