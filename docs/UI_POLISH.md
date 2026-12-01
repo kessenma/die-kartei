@@ -37,7 +37,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 |---|---|---|---|
 | 1 | Phase 1 — Spoken names and tap targets | – | ✅ bd56400 |
 | 2 | Phase M1 — The card flip | – | ✅ 1fd9a0f, abb518e, 4655c4d |
-| 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ☐ |
+| 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ✅ fe39678, 1ade90c |
 | 4 | Phase 2 — Readable secondary text | – | ☐ |
 | 5 | Phase M2 — Things that pop | – | ☐ |
 | 6 | Phase M3 — Answer feedback motion | – | ☐ |
@@ -336,9 +336,33 @@ work; stats reachable on both.
 Anki and Leitner on both apps, and full screen on iOS. Light and dark.
 
 **Done when**
-- [ ] No gender hue on rating controls or pills, both apps
-- [ ] No jump on flip, every mode, both apps
-- [ ] Before/after shots shown to Kyle (the rating must still be obvious at a glance)
+- [x] No gender hue on rating controls or pills, both apps
+- [x] No jump on flip, every mode, both apps
+- [ ] Before/after shots shown to Kyle (the rating must still be obvious at a glance) — sheets in
+  `polish/p4/`; the colour pick is in questions.md
+
+**Done (Phase 4).** Shared `RatingPalette` (`GrammarPalette.swift`): Anki's four are one ink-indigo
+hue at four strengths (light 6158C7→332C84, dark 8780D5→D8D6F1; ld- assets on Android), every
+step ≥4.5:1 as text on every theme's page; ✗/✓ and Leitner's Wrong/Correct are in the screen's tint. Shared
+`ratingTile(_:chosen:)` draws every rating tile outlined while unchosen and filled once chosen
+(label in `RatingPalette.onFill`); `neutralPill()` makes the word-class, validation and in-session
+Leitner-box pills grey, and only "Should be der/die/das" keeps its gender colour
+(`ValidationResult`). iOS: the rating row, the example line (speaker button laid out on both sides)
+and the conjugations keep their slot on both faces (`keepsPlace(shown:)`, FlashCardView.swift), on
+the deck screen and in full screen; this works for today's flip and for `adoptsSharedFlipCard`.
+The verb back's sein/haben/trennbar/unregelmäßig pills are neutral too. Android's column already
+held still (M1); it got the colours. Measured (label/card frame front → back, before → after):
+iOS Default 283→251.7 pt (31 pt jump) → 251.7/251.7, Anki 284→221 (63) → 221/221, Leitner
+271.3→214.7 (57) → 213.7/213.7, full screen 288.7→255.3 (33) → 255.3/255.3, light and dark, all
+four themes, and `-flip.sharedCard 1`; Android card 709/764/676 px top, equal front/back before
+and after. Evidence: `~/ws/kartei-ui-review/polish/p4/` (`p4-before-after.png`,
+`p4-themes-rating.png`, `ios-flip-before-after-strips.png`).
+Left: on Klar/Sanft/Kritzel/Grundform the deck screen's tint is the generating model's accent, not
+the theme's (pre-existing `.tint(brandAccent)`); Gemma blue on Sanft's light beige measures 2.96:1
+for the unchosen ✗ outline (the Next button there too), and white caption text on a chosen
+Leitner tile in that blue is 3.56:1 (like the app's prominent buttons). Anki's "Didn't know" still wraps to two
+lines on iOS (Phase 5). The setup screen's Leitner box distribution and the Library's word-class
+colours keep their hues.
 
 ---
 
@@ -680,6 +704,8 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 4 done (fe39678, 1ade90c): shared `RatingPalette` (tint ✗/✓, one-hue Anki), outlined/filled
+  rating tiles and neutral pills on both apps; the iOS deck and full-screen card no longer jump on flip.
 - 2026-12-01: Phase M1 done (1fd9a0f, abb518e, 4655c4d): shared `FlipCard` for the Android deck and both apps'
   Präpositionen/verb cards; Android column holds still; iOS deck flip switchable for Kyle.
 - 2026-12-01: Phase 1 done (bd56400): spoken names and tap targets on both apps, tab bar contrast.
