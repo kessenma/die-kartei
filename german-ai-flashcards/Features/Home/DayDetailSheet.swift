@@ -187,7 +187,7 @@ struct DayDetailSheet: View {
             Spacer(minLength: 8)
             Text(Self.timeFormatter.string(from: ex.time))
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .padding(.vertical, 2)
     }
