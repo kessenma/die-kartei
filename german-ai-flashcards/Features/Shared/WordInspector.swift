@@ -154,7 +154,7 @@ struct WordInspectorSheet: View {
                     if inspected.loadingModel {
                         Text("The first word after opening the app waits for the model to load into memory. After that, lookups are quick.")
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -172,11 +172,11 @@ struct WordInspectorSheet: View {
                                   : "From this story's glossary: \(glossary.german)",
                                   decorativeSystemImage: "character.book.closed")
                                 .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                         case .earlierLookup:
                             Label("You looked this up earlier", decorativeSystemImage: "clock.arrow.circlepath")
                                 .font(.caption2)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
