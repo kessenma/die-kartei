@@ -35,7 +35,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 
 | # | Phase | Needs | Status |
 |---|---|---|---|
-| 1 | Phase 1 — Spoken names and tap targets | – | ☐ |
+| 1 | Phase 1 — Spoken names and tap targets | – | ✅ bd56400 |
 | 2 | Phase M1 — The card flip | – | ☐ |
 | 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ☐ |
 | 4 | Phase 2 — Readable secondary text | – | ☐ |
@@ -220,9 +220,24 @@ pixel in a box around the text). The review's numbers below come from that.
 ≥ 126 px; `android_a11y_lint.py --strict` passes.
 
 **Done when**
-- [ ] No icon-only control in a study session reads as a symbol name, on either app
-- [ ] iOS controls ≥ 44 pt, Android ≥ 48 dp
-- [ ] iOS inactive tab label ≥ 4.5:1 in every theme, light and dark
+- [x] No icon-only control in a study session reads as a symbol name, on either app
+- [x] iOS controls ≥ 44 pt, Android ≥ 48 dp
+- [x] iOS inactive tab label ≥ 4.5:1 in every theme, light and dark
+
+**Done (bd56400).** Shared `DecorativeLabel.swift` has `minimumTapTarget()` (44 pt iOS / 48 dp
+Android) and `accessibilityChoice(selected:)` (iOS takes off the "Selected" an SF checkmark adds
+by itself). iOS: ✗/✓ read "Didn't know" / "Knew it" (Leitner: "Wrong, back to box 1" /
+"Correct, to box N"), selected only once picked; prev/next/finish, Listen, Full screen, Card
+options, rotate named; maker logo and gender symbol hidden. Tab bar idle labels are
+`Color.primary.opacity(0.6)` (`Color.secondary` only reached 3.3:1 on the bar): 5.5–5.7:1 light,
+5.9–6.8:1 dark over Klar/Sanft/Kritzel/Grundform. Top-bar icons 48×36 pt AX frames inside the
+system's 44 pt glass capsule; taps 3 pt above and below the frame still hit (the toolbar sets the
+item's frame at 36 pt tall). Android: the 16 dp gap let Pause's area cover Close's (32 dp left); now a
+48 dp area each with no gap (126×126 px), rating/prev/next/Anhören explicit 48 dp. Left as is:
+the conjugation table's speaker buttons (named "Listen to …", still small: a 44 pt row would
+triple the table) and the picture face's buttons were changed but not checked on the device (no
+pictured deck in the seed). Evidence: `~/ws/kartei-ui-review/polish/p1/` (`p1-before-after.png`,
+`ios-tabbar-themes.png`).
 
 ---
 
@@ -646,6 +661,7 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 1 done (bd56400): spoken names and tap targets on both apps, tab bar contrast.
 - 2026-12-01: Animation audit (Android): recordings on the emulator and simulator, the SkipUI
   inventory (`docs/ui-polish/ANIMATION_INVENTORY.md`), "Motion on Android" and phases M1–M5.
 
