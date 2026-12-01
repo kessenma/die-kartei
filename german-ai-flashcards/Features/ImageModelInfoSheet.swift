@@ -33,28 +33,28 @@ struct ImageModelInfoSheet: View {
                         GridRow {
                             Text("Parameters")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                             Text(model.parameterCount)
                                 .font(.subheadline)
                         }
                         GridRow {
                             Text("Quantization")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                             Text(model.quantization)
                                 .font(.subheadline)
                         }
                         GridRow {
                             Text("Output")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                             Text(model.outputResolution)
                                 .font(.subheadline)
                         }
                         GridRow {
                             Text("Download Size")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                             Text("~\(formattedSize(model.approximateSizeMB))")
                                 .font(.subheadline)
                         }
@@ -62,7 +62,7 @@ struct ImageModelInfoSheet: View {
                             GridRow {
                                 Text("On Disk")
                                     .font(.caption)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                                 Text(formattedBytes(bytes))
                                     .font(.subheadline)
                             }

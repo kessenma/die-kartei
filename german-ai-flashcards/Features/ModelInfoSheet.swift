@@ -31,14 +31,14 @@ struct ModelInfoSheet: View {
                         GridRow {
                             Text("Parameters")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                             Text(model.parameterCount)
                                 .font(.subheadline)
                         }
                         GridRow {
                             Text("Quantization")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                             Text(model.quantization)
                                 .font(.subheadline)
                         }
@@ -46,7 +46,7 @@ struct ModelInfoSheet: View {
                             GridRow {
                                 Text("Download Size")
                                     .font(.caption)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                                 Text("~\(formattedSize(model.approximateSizeMB))")
                                     .font(.subheadline)
                             }
@@ -55,7 +55,7 @@ struct ModelInfoSheet: View {
                             GridRow {
                                 Text("On Disk")
                                     .font(.caption)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                                 Text(formattedBytes(bytes))
                                     .font(.subheadline)
                             }
