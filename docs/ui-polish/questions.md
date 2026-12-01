@@ -72,3 +72,17 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     (≥ 7.4:1 everywhere). `polish/p4/p4-before-after.png`, `polish/p4/p4-themes-rating.png`.
     *My pick:* the strongest indigo for ✗/✓ and Leitner (one-line change).
     **Answer:**
+
+11. **iOS secondary grey in light mode** (Phase 2, left open). After moving 108 sentences/values
+    from `.tertiary` to `.secondary`, iOS light reaches 3.2–4.1:1, not 4.5:1: the system
+    `.secondary` itself is that pale on the themes' grounds (~1,250 uses). Dark is now 4.6–8.3:1.
+    Fix: an app-wide secondary = the theme's text colour at ~60 % (what the tab bar got in Phase 1),
+    applied at the theme root or swept in. `polish/p2/p2-before-after.png`.
+    *My pick:* yes, app-wide; I can run it as a last phase once you say so.
+    **Answer:**
+
+12. **Android light text is now near-black** (Phase 2). Secondary text went 3.5–3.7:1 → 5.4–5.6:1 by
+    darkening Material's `onBackground` in light mode (`Main.kt`, `readableSecondaryText`); a side
+    effect is that body text is near-black instead of #30323B. Dark unchanged.
+    *My pick:* keep.
+    **Answer:**
