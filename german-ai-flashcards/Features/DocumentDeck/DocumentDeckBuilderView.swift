@@ -480,7 +480,7 @@ struct DocumentDeckBuilderView: View {
                         Text(example)
                             .font(.caption2)
                             .italic()
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                 }
