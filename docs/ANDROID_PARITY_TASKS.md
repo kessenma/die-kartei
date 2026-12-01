@@ -93,7 +93,7 @@ their own sub-steps; take one sub-step per session.
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
 | 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4 |
 | 8.2 | Schreiben typed | M | – | 24cfa6c |
-| 8.3 | Schreibblatt on the phone | M | 0.1 | |
+| 8.3 | Schreibblatt on the phone | M | 0.1 | 926f7dd |
 | 8.4 | Deutschkurs basics | M | – | |
 | 8.5 | Job prep from pasted text, Lebenslauf | S → M | 3.6 | |
 | 9.x | Platform modules (text intake, ink, 3D, themes and fonts, Drive sync, pictures) | L | – | |
@@ -1270,6 +1270,48 @@ One sub-step per session:
 - Pick, setup, PDF (Android `PdfDocument`), Fertig, then practise as cards.
 - No AI and no ink: it's iOS's iPhone flow.
 - `SchreibblattLayout` needs an import guard and a local-only record path.
+
+**Notes (done, 926f7dd):**
+- **Core (iOS unchanged, moves).** `SchreibblattLayout` and `SchreibblattTableNav` import
+  CoreGraphics under `#if canImport(CoreGraphics)` (core_sync allows that guard now), and with
+  `SchreibblattPractice` they are core files. What a sheet's fields mean (words, layout, parts,
+  summary) is `SchreibblattSheetFacts`, adopted by iOS's `SchreibblattSheet` and Android's sheet.
+  `SchreibblattPrint.swift` holds the drawing's arithmetic the iOS renderer now reads (text fit,
+  English column width, notebook lines, the paper colours) and the page in the renderer's order
+  for a platform without Core Graphics. The checkpoint's and finish screen's headings are
+  `SchreibblattParts.checkpointSummary` / `finishSummary`; a mixed session's split per deck is
+  `DeckMixCredit` (iOS's `creditDeckMix` calls it). PyramidService's two maturity bars moved to
+  `PyramidService+Maturity.swift`.
+- **Local-only record.** `SchreibblattSheetRecord` (core `Platform/…+Android.swift`) is
+  `LocalOnlyRecord`: `RecordStore` keeps no server or pending copy for it, so no transport sends
+  it and a delete leaves no tombstone (`RecordStoreTests.localOnlyRecords`). As on iOS, sheets
+  stay on the device. Not in the golden file: iOS has no codec for it.
+- **Shared views.** Wörter wählen, the setup screen, the format picker (Hochformat and Querformat
+  only on Android), the iPhone sheet screen (`SchreibblattSheetDetails`, split out of
+  `SchreibblattSheetView`), the checkpoint with Mehr Karten, the finish screen and the tile are
+  iOS's files. Store pieces are in `+Platform.swift` per side; the 3D cheer has an Android stand-in
+  (the scene's still, as iOS shows it with Reduce Motion), and the confetti falls on Android too.
+- **Android.** Home ▸ All Activities ▸ Schreibblatt (above Schreiben, as iOS): the hub (in
+  progress, Fertig, a set of parts as one row with its series screen, delete with a question for a
+  set), the sheet screen with Fertig, share (PDF mit / ohne Heftlinien through the share sheet:
+  `SheetPDF` in GermanVoice draws the shared page on `PdfDocument`, shared with
+  `DeckFiles.shareFile` as `application/pdf`), the „…“ menu (format, Heftlinien, Nochmal schreiben,
+  Karten üben, Weiter, Wieder öffnen), Fertig ▸ checkpoint ▸ Karten üben in the card player
+  (flip-and-mark, no pause, results split per deck as iOS's deck mix), back to the checkpoint with
+  Mehr Karten, next part in place, Abschließen ▸ finish ▸ back to the hub.
+- **Checked on the emulator:** a 4-word sheet (PDF with lines: 2 A4 pages, header, „1 / 2“,
+  Vorlage and three tables, ruling around them) and a 7-word set in 2 landscape parts (PDF on its
+  side, two by two); Fertig, the cards (3 of 4, results as three deck shares „Mix · n of 4
+  cards“, the miss at its deck place), the day's `sheetWordsWritten`, Mehr Karten and Karten
+  auswählen, Weiter: Teil 2, Abschließen with the confetti, back to the hub past the flow, a
+  format change on a finished sheet, deletes, a restart (sheets kept). TalkBack: no symbol names.
+- **Left / differs:** no writing on the screen (stylus step); Endlos and Einzeln aren't offered on
+  Android. The player has no „Weiter: Teil n“ button of its own at the end (iOS's `StudyOnward`):
+  closing it shows the checkpoint again, which leads with the way on. Hub rows have no deck chips
+  or deck filter strip yet. A long deck name in Wörter wählen pushes its row a little past the edge
+  (SkipUI ignores `layoutPriority`). The primary button's icon in the checkpoint keeps the tint.
+  SkipUI pops `navigationDestination(isPresented:)` only when it is on top, so leaving the flow
+  steps back one screen at a time. Screens: `android-parity/schreibblatt/`.
 
 ### 8.4 Deutschkurs basics
 - Courses, entries and homework, with no AI and no PDF. Then pasted handouts and the teacher

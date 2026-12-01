@@ -522,3 +522,20 @@ installs the current build.
   Bank by topic), Prüfen with a tutor (Übernehmen, lesson chip, „Edited since the last check.“),
   Alle Einträge with its filter, and the Today row „Schreib ein paar Zeilen“. *Expect:* as before;
   VoiceOver reads a sentence's mark as „Correct“, „Corrected“, „Unsure“ or „Left alone“.
+
+## Schreibblatt (task 8.3: pick, setup, PDF, Fertig, cards)
+
+- [ ] **Print a sheet.** Home ▸ All Activities ▸ Schreibblatt ▸ Neues Blatt, tick a few words,
+  Weiter, Blatt erstellen, share ▸ PDF mit Heftlinien ▸ Print (or open it in Drive). *Expect:* A4
+  pages with the title and „1 / 2“, the Vorlage and the numbered tables, pale blue ruling around
+  them; the German fits its column.
+- [ ] **Umlauts and long phrases in the PDF.** A sheet with „Übung“, „die Möglichkeit“ and a long
+  phrase. *Expect:* umlauts print; a long English shrinks or ends in „…“ inside its cell.
+- [ ] **Fertig and the cards on the Pixel.** On a sheet of your own words: Fertig ▸ Karten üben,
+  answer them, close. *Expect:* the checkpoint again („Karten geübt“, Mehr Karten); each deck's
+  stats show a „Mix · n of N cards“ result.
+- [ ] **iOS unchanged.** On the iPhone: Schreibblatt ▸ Neues Blatt (all four lenses, the Decks
+  menu), setup (all four formats), a sheet's share menu and Fertig ▸ checkpoint ▸ Karten üben ▸
+  Abschließen; on the iPad a sheet written with the Pencil and its PDF. *Expect:* as before;
+  VoiceOver says „selected“ on ticked words.
+

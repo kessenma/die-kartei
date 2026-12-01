@@ -213,6 +213,10 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    iOS's files on Android; the hub, timeline and typed editor are Android's. Left: the Pencil page,
    Nachschlagen, Mit dem Coach teilen.)*
 9. **Schreibblatt on the phone** (pick, setup, PDF, Fertig, practise as cards): no AI, no ink. M.
+   *(8.3: done. Layout, practice ranking, print arithmetic and the sheet's facts are core code;
+   sheets are local-only `SchreibblattSheetRecord`s. Wörter wählen, setup, the iPhone sheet screen,
+   checkpoint and finish are iOS's files; the PDF is drawn on `PdfDocument`. Left: writing on the
+   screen (stylus), Endlos/Einzeln, the hub's deck chips.)*
 10. **Diktat, Matching, Galgenmännchen setup**: data or engines already shared. S–M each.
 
 Foundations still to build, in order: core splits (Kasus, Journal, Worksheet, Glossary/StudyStory,
