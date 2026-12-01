@@ -127,16 +127,10 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
 
     // MARK: - The step on screen
 
-    /// The play screen is up. On iOS until the last answer, which goes straight to the summary.
-    /// On Android it stays until Weiter („Ergebnis · Results“), so the last verdict shows and
-    /// `next()` records the round: with the summary up first, `record()` never ran there (the
-    /// same holds on iOS; left as it is until Kyle decides, see docs/ANDROID_PARITY_TASKS.md 5.2).
+    /// The play screen is up: until the last answer, which goes straight to the summary (the
+    /// round is recorded on that answer, `choose`).
     private func isPlaying(_ round: KasusDrillRound<Module>) -> Bool {
-        #if os(Android)
-        !round.isFinished || answer != nil || partialLine != nil
-        #else
         !round.isFinished
-        #endif
     }
 
     /// The step the screen is on: the one just answered until Weiter, else the round's current.
@@ -278,6 +272,8 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             self.round = round
             picked = pick
             answer = graded
+            // The summary replaces the play screen now, so its Weiter never comes: record here.
+            if round.isReadyToRecord(after: outcome) { record() }
             if haptics {
                 if graded.cardRight ?? graded.isRight { rightCount += 1 } else if graded.isSlip { slipCount += 1 } else { wrongCount += 1 }
             }

@@ -79,6 +79,28 @@ struct KasusDrillShellTests {
         #expect(result.items.count == 2 && result.firstTryCount == 1 && result.id == round.id)
     }
 
+    @Test("The round is ready to record on the tap that grades its last step, and only then")
+    @MainActor
+    func readyToRecordOnLastGradedTap() {
+        let module = TwoTapModule()
+        let session = GrammarDrillSession(kind: .fehler, topic: .kasus(.dativ))
+        var rng = KasusSeededRandom(seed: 1)
+        var round = KasusDrillRound<TwoTapModule>(items: module.compose(session, rng: &rng)!)
+        var ready: [Bool] = []
+        for _ in 0..<round.items.count {
+            for pick in ["find", "dem"] {
+                let outcome = round.answer(pick, with: module)
+                ready.append(round.isReadyToRecord(after: outcome))
+            }
+        }
+        // Partial, graded per step: only the last graded tap finishes the round.
+        #expect(ready == [false, false, false, false, false, false, false, true])
+        #expect(round.isFinished)
+        // Taps after the end are ignored and never ask for a second record.
+        let after = round.answer("dem", with: module)
+        #expect(!round.isReadyToRecord(after: after))
+    }
+
     @Test("The DEBUG play-through makes every n-th step wrong and finishes the round")
     @MainActor
     func playThrough() {
