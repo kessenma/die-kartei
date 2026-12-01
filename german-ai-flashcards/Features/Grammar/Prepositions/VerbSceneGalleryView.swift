@@ -117,14 +117,14 @@ struct VerbSceneGalleryView: View {
                 // Which scene is playing: this screen exists to tune them.
                 Text(pair.scene)
                     .font(.caption.monospaced())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.top, 4)
 
             if let shared = sharedLine(pair) {
                 Text(shared)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
             if let example = pair.example {

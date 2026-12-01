@@ -547,7 +547,7 @@ struct ArticleGameView: View {
             if feedback.misses.count > 4 {
                 Text("+ \(feedback.misses.count - 4) more")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

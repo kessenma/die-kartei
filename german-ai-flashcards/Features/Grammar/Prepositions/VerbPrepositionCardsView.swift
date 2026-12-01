@@ -318,7 +318,7 @@ struct VerbPrepositionCard: View {
             Spacer()
             Text("Tap for the preposition and case")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 16)
         }
     }
@@ -362,7 +362,7 @@ struct VerbPrepositionCard: View {
             if let note = pair.note {
                 Text(note)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.top, 2)
@@ -371,7 +371,7 @@ struct VerbPrepositionCard: View {
             Spacer(minLength: 0)
             Text("Tap to flip back")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 14)
         }
     }

@@ -468,7 +468,7 @@ struct PrepositionCard: View {
 
             Text("Tap to see the case")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 16)
         }
     }
@@ -518,7 +518,7 @@ struct PrepositionCard: View {
             if let note = preposition.note {
                 Text(note)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.top, 2)
@@ -528,7 +528,7 @@ struct PrepositionCard: View {
 
             Text("Tap to flip back")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 14)
         }
     }

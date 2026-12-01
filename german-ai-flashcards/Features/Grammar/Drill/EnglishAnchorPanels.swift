@@ -79,7 +79,7 @@ struct EnglishAnchorHero: View {
         Text(text)
             .font(.caption2.weight(.bold))
             .textCase(.uppercase)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
     }
 
     /// The paragraph the asked span sits in, in English.

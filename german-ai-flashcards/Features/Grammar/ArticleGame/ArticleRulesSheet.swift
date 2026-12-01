@@ -79,7 +79,7 @@ struct ArticleRulesSheet: View {
             if let exceptions = rule.exceptions {
                 Text("but: \(exceptions)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 3)

@@ -167,7 +167,7 @@ struct PrepositionRulesSheet: View {
             if let note = prep.note {
                 Text(note)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 3)
