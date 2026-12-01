@@ -89,7 +89,9 @@ struct FullscreenCardView: View {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.title2)
                                 .foregroundStyle(.secondary)
+                                .minimumTapTarget()
                         }
+                        .accessibilityLabel("Close")
 
                         Spacer()
 
@@ -107,7 +109,9 @@ struct FullscreenCardView: View {
                             Image(systemName: isRotated ? "rotate.left" : "rotate.right")
                                 .font(.title2)
                                 .foregroundStyle(.secondary)
+                                .minimumTapTarget()
                         }
+                        .accessibilityLabel(isRotated ? "Turn card back upright" : "Turn card sideways")
                     }
                     .padding(.horizontal)
                     .padding(.top, 8)
@@ -225,6 +229,7 @@ struct FullscreenCardView: View {
                     Image(systemName: "chevron.left.circle.fill")
                         .font(.system(size: 40))
                 }
+                .accessibilityLabel("Previous card")
                 .disabled(currentIndex == 0)
 
                 Button {
@@ -243,6 +248,7 @@ struct FullscreenCardView: View {
                     Image(systemName: "chevron.right.circle.fill")
                         .font(.system(size: 40))
                 }
+                .accessibilityLabel("Next card")
                 .disabled(currentIndex >= cards.count - 1)
             }
         }
@@ -366,8 +372,10 @@ struct FullscreenCardView: View {
                             Image(systemName: "speaker.wave.2.fill")
                                 .font(.caption)
                                 .foregroundStyle(.blue)
+                                .minimumTapTarget()
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Listen")
                     }
                 }
                 .padding(.horizontal)
@@ -410,6 +418,8 @@ struct FullscreenCardView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(.red)
             }
+            .accessibilityLabel("Didn't know")
+            .accessibilityChoice(selected: cardResults[currentIndex] == false)
 
             Button {
                 cardResults[currentIndex] = true
@@ -418,6 +428,8 @@ struct FullscreenCardView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(.green)
             }
+            .accessibilityLabel("Knew it")
+            .accessibilityChoice(selected: cardResults[currentIndex] == true)
         }
     }
 
@@ -477,6 +489,7 @@ struct FullscreenCardView: View {
                     .foregroundStyle(.blue)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Listen to \(form)")
         }
     }
 
@@ -487,12 +500,14 @@ struct FullscreenCardView: View {
                 Image(systemName: "chevron.left.circle.fill")
                     .font(.system(size: 50))
             }
+            .accessibilityLabel("Previous card")
             .disabled(currentIndex == 0)
 
             Button(action: goNext) {
                 Image(systemName: "chevron.right.circle.fill")
                     .font(.system(size: 50))
             }
+            .accessibilityLabel("Next card")
             .disabled(currentIndex >= cards.count - 1)
         }
     }

@@ -52,4 +52,27 @@ extension View {
         accessibilityLabel(Text(label))
         #endif
     }
+
+    /// Grows an icon-only control's tap area to the platform minimum, keeping the icon's size:
+    /// 44 × 44 pt on iOS (HIG), 48 × 48 dp on Android (Material). Put it on the Button's label.
+    func minimumTapTarget() -> some View {
+        #if os(Android)
+        frame(minWidth: 48, minHeight: 48).contentShape(Rectangle())
+        #else
+        frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        #endif
+    }
+
+    /// One of a set of answers the learner picks (✗ / ✓, a rating): "selected" once picked, and
+    /// only then. On iOS an SF checkmark adds "Selected" by itself, so it is taken off while the
+    /// choice isn't picked. No array literals: they crash Android.
+    @ViewBuilder
+    func accessibilityChoice(selected: Bool) -> some View {
+        #if os(Android)
+        accessibilityAddTraits(selected ? .isButton.union(.isSelected) : .isButton)
+        #else
+        accessibilityAddTraits(selected ? .isSelected : .noTraits)
+            .accessibilityRemoveTraits(selected ? .noTraits : .isSelected)
+        #endif
+    }
 }

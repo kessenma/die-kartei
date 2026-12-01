@@ -311,23 +311,28 @@ struct CardDeckView: View {
             .tint(brandAccent)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 16) {
+                    // Each icon gets a 44 pt tap area; no spacing, so the icons sit where the old
+                    // 16 pt gaps put them.
+                    HStack(spacing: 0) {
                         Button {
                             closeActivity()
                         } label: {
-                            Image(systemName: "xmark")
+                            Image(systemName: "xmark").minimumTapTarget()
                         }
+                        .accessibilityLabel("Close")
                         if hasStarted && !cards.isEmpty {
                             Button {
                                 isFullscreen = true
                             } label: {
-                                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                Image(systemName: "arrow.up.left.and.arrow.down.right").minimumTapTarget()
                             }
+                            .accessibilityLabel("Full screen")
                             Button {
                                 isPaused ? resumeSession() : pauseSession()
                             } label: {
-                                Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                                Image(systemName: isPaused ? "play.fill" : "pause.fill").minimumTapTarget()
                             }
+                            .accessibilityLabel(isPaused ? "Resume" : "Pause")
                         }
                     }
                 }
@@ -379,8 +384,9 @@ struct CardDeckView: View {
                                 }
                             }
                         } label: {
-                            Image(systemName: "textformat.size")
+                            Image(systemName: "textformat.size").minimumTapTarget()
                         }
+                        .accessibilityLabel("Card options")
                     }
                 }
             }

@@ -170,7 +170,10 @@ struct NavBar: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
-            .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            // Not `.secondary`: inside a Button the hierarchical style is drawn from the tint, which
+            // made the idle labels pale blue (1.8:1 on Klar light), and `Color.secondary` still
+            // only reaches 3.3:1 on the bar. Primary at 60 % clears 4.5:1 on every theme's bar.
+            .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.primary.opacity(0.6)))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background {

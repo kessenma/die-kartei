@@ -129,8 +129,10 @@ extension CardDeckView {
                             Image(systemName: "speaker.wave.2.fill")
                                 .font(.caption)
                                 .foregroundStyle(brandAccent)
+                                .minimumTapTarget()
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Listen")
                     }
 
                     if canMakeSentenceCards {
@@ -140,6 +142,7 @@ extension CardDeckView {
                             Image(systemName: "plus.rectangle.on.rectangle")
                                 .font(.caption)
                                 .foregroundStyle(brandAccent)
+                                .minimumTapTarget()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Make this sentence a card")
@@ -181,6 +184,7 @@ extension CardDeckView {
                         Image(systemName: "chevron.left.circle.fill")
                             .font(.system(size: 44))
                     }
+                    .accessibilityLabel("Previous card")
                     .disabled(ankiDuePosition == 0)
 
                     if !localAutoAdvance {
@@ -188,6 +192,8 @@ extension CardDeckView {
                             Image(systemName: ankiDuePosition >= ankiDueIndices.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                 .font(.system(size: 44))
                         }
+                        .accessibilityLabel(ankiDuePosition >= ankiDueIndices.count - 1 ? "Finish" : "Next card")
+                        .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
                         .disabled(isAnkiMode ? ankiRatings[currentIndex] == nil : leitnerResults[currentIndex] == nil)
                     }
                 }
@@ -198,6 +204,7 @@ extension CardDeckView {
                         Image(systemName: "chevron.left.circle.fill")
                             .font(.system(size: 44))
                     }
+                    .accessibilityLabel("Previous card")
                     .disabled(cardPosition == 0)
 
                     if isQuizMode {
@@ -206,6 +213,8 @@ extension CardDeckView {
                                 Image(systemName: cardPosition >= playOrder.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                     .font(.system(size: 44))
                             }
+                            .accessibilityLabel(cardPosition >= playOrder.count - 1 ? "Finish" : "Next card")
+                            .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
                             .disabled(cardResults[currentIndex] == nil)
                         }
                     } else {
@@ -213,6 +222,7 @@ extension CardDeckView {
                             Image(systemName: "chevron.right.circle.fill")
                                 .font(.system(size: 44))
                         }
+                        .accessibilityLabel("Next card")
                         .disabled(cardPosition >= cards.count - 1)
                     }
                 }
@@ -369,6 +379,7 @@ extension CardDeckView {
                     .foregroundStyle(brandAccent)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Listen to \(form)")
         }
     }
 
@@ -443,6 +454,7 @@ extension CardDeckView {
                     Image(systemName: "chevron.left.circle.fill")
                         .font(.system(size: 40))
                 }
+                .accessibilityLabel("Previous card")
                 .disabled(isSRSMode ? ankiDuePosition == 0 : cardPosition == 0)
 
                 Button {
@@ -463,18 +475,23 @@ extension CardDeckView {
                             Image(systemName: ankiDuePosition >= ankiDueIndices.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                 .font(.system(size: 40))
                         }
+                        .accessibilityLabel(ankiDuePosition >= ankiDueIndices.count - 1 ? "Finish" : "Next card")
+                        .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
                         .disabled(isAnkiMode ? ankiRatings[currentIndex] == nil : leitnerResults[currentIndex] == nil)
                     } else if isQuizMode {
                         Button(action: advanceOrFinish) {
                             Image(systemName: cardPosition >= playOrder.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                 .font(.system(size: 40))
                         }
+                        .accessibilityLabel(cardPosition >= playOrder.count - 1 ? "Finish" : "Next card")
+                        .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
                         .disabled(cardResults[currentIndex] == nil)
                     } else {
                         Button(action: nextCard) {
                             Image(systemName: "chevron.right.circle.fill")
                                 .font(.system(size: 40))
                         }
+                        .accessibilityLabel("Next card")
                         .disabled(cardPosition >= cards.count - 1)
                     }
                 }

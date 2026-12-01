@@ -15,6 +15,10 @@ extension CardDeckView {
                     .font(.system(size: 40))
                     .foregroundStyle(.red)
             }
+            // Android's player says the same (CardPlayerView); the bare symbols read "Close" /
+            // "Selected".
+            .accessibilityLabel("Didn't know")
+            .accessibilityChoice(selected: cardResults[currentIndex] == false)
 
             Button {
                 cardResults[currentIndex] = true
@@ -24,6 +28,8 @@ extension CardDeckView {
                     .font(.system(size: 40))
                     .foregroundStyle(.green)
             }
+            .accessibilityLabel("Knew it")
+            .accessibilityChoice(selected: cardResults[currentIndex] == true)
         }
     }
 

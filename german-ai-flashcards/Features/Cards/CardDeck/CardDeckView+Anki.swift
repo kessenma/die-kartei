@@ -45,6 +45,7 @@ extension CardDeckView {
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityChoice(selected: isSelected)
                 .foregroundStyle(ankiButtonColor(rating))
             }
         }

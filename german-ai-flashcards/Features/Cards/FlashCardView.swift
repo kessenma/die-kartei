@@ -378,6 +378,7 @@ struct FlashCardView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(height: 22)
+                            .accessibilityHidden(true)   // decoration; VoiceOver read the asset name
                             .padding(7)
                             .background(
                                 Circle()
@@ -506,8 +507,10 @@ struct FlashCardView: View {
                                 .font(.title3)
                                 .foregroundStyle(.white)
                                 .shadow(color: .black.opacity(0.5), radius: 3)
+                                .minimumTapTarget()
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Listen")
                     }
 
                     Spacer(minLength: 0)
@@ -517,6 +520,7 @@ struct FlashCardView: View {
                             .font(.title2)
                             .foregroundStyle(.white)
                             .shadow(color: .black.opacity(0.5), radius: 3)
+                            .accessibilityHidden(true)   // the article is spoken with the word
                     }
                 }
                 .padding(.horizontal, 20)
@@ -538,8 +542,10 @@ struct FlashCardView: View {
                                 .padding(9)
                                 .background(.ultraThinMaterial, in: Circle())
                                 .environment(\.colorScheme, .dark)
+                                .minimumTapTarget()
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("Show picture full screen")
                         Spacer()
                     }
                     Spacer()
@@ -636,8 +642,10 @@ struct FlashCardView: View {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.title3)
                                     .foregroundStyle(theme?.accent ?? .blue)
+                                    .minimumTapTarget()
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel("Listen")
                         }
                     }
 
@@ -663,6 +671,7 @@ struct FlashCardView: View {
                             .font(.title2)
                             .foregroundStyle(badge.color)
                             .padding(.bottom, 4)
+                            .accessibilityHidden(true)   // the article is spoken with the word
                     }
                 }
 

@@ -73,6 +73,9 @@ extension CardDeckView {
     var leitnerRatingButtons: some View {
         let isCorrectSelected = leitnerResults[currentIndex] == true
         let isWrongSelected = leitnerResults[currentIndex] == false
+        let correctNextBox = currentIndex < savedCards.count
+            ? LeitnerRules.nextBox(after: savedCards[currentIndex].leitnerBox)
+            : 1
 
         HStack(spacing: 20) {
             Button {
@@ -103,6 +106,9 @@ extension CardDeckView {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.red)
+            // Read as words: the symbol alone says "Close", and "→" as "right arrow".
+            .accessibilityLabel("Wrong, back to box 1")
+            .accessibilityChoice(selected: isWrongSelected)
 
             Button {
                 leitnerResults[currentIndex] = true
@@ -135,6 +141,8 @@ extension CardDeckView {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.green)
+            .accessibilityLabel(Text("Correct, to box \(correctNextBox)"))
+            .accessibilityChoice(selected: isCorrectSelected)
         }
         .padding(.horizontal)
     }

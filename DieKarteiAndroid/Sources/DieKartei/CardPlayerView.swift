@@ -131,13 +131,16 @@ struct CardPlayerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                HStack(spacing: 16) {
+                // A 48 dp tap area each and no gap: with 16 dp gaps Pause's area covered most of
+                // Close's (32 dp left), while the icons sat where they sit now.
+                HStack(spacing: 0) {
                     Button { close() } label: {
-                        Image(systemName: "xmark").spokenAs("Close")
+                        Image(systemName: "xmark").spokenAs("Close").minimumTapTarget()
                     }
                     if let session, !session.isFinished {
                         Button { isPaused ? resume() : pause() } label: {
                             Image(systemName: isPaused ? "play.fill" : "pause.fill").spokenAs(isPaused ? "Resume" : "Pause")
+                                .minimumTapTarget()
                         }
                     }
                 }
@@ -359,7 +362,7 @@ struct CardPlayerView: View {
                         .multilineTextAlignment(.center)
                     if isShowingGerman(flipped) {
                         Button { GermanVoice.shared.speak(sentence, slow: false) } label: {
-                            Image(systemName: "speaker.wave.2.fill").font(.caption).spokenAs("Anhören")
+                            Image(systemName: "speaker.wave.2.fill").font(.caption).spokenAs("Anhören").minimumTapTarget()
                         }
                         .buttonStyle(.plain)
                     }
@@ -395,6 +398,7 @@ struct CardPlayerView: View {
             HStack(spacing: 60) {
                 Button { previous() } label: {
                     Image(systemName: "chevron.left.circle.fill").font(.system(size: 44)).spokenAs("Previous card")
+                        .minimumTapTarget()
                 }
                 .disabled(!session.canGoBack)
                 if !autoAdvance {
@@ -402,6 +406,7 @@ struct CardPlayerView: View {
                         Image(systemName: session.isLastPosition ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                             .font(.system(size: 44))
                             .spokenAs(session.isLastPosition ? "Finish" : "Next card")
+                            .minimumTapTarget()
                     }
                     .disabled(!session.canAdvance)
                 }
@@ -418,6 +423,7 @@ struct CardPlayerView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(Color.red)
                     .spokenAs("Didn't know")
+                    .minimumTapTarget()
             }
             .accessibilityAddTraits(session.pickedResult == false ? .isSelected : .isButton)
             Button { mark(true) } label: {
@@ -425,6 +431,7 @@ struct CardPlayerView: View {
                     .font(.system(size: 40))
                     .foregroundStyle(Color.green)
                     .spokenAs("Knew it")
+                    .minimumTapTarget()
             }
             .accessibilityAddTraits(session.pickedResult == true ? .isSelected : .isButton)
         }
@@ -523,7 +530,7 @@ struct CardPlayerView: View {
                 Label("Examples on English side", decorativeSystemImage: examplesOnGerman ? "e.circle" : "checkmark")
             }
         } label: {
-            Image(systemName: "textformat.size").spokenAs("Card options")
+            Image(systemName: "textformat.size").spokenAs("Card options").minimumTapTarget()
         }
     }
 
