@@ -27,3 +27,21 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
    as a blank pale shape on Android (`android/a50-setup.png`). Fix it, or drop it on Android?
    *My pick:* drop it on Android until a fix is cheap.
    **Answer:**
+
+## Choices made during the run (say if you want them otherwise)
+
+5. **Inactive tab labels, iOS** (Phase 1). They were pale blue at 1.79:1; system secondary grey
+   only reached 3.3:1 on the bar, so they're now black/white at 60 % (5.5–6.8:1, all four themes).
+   `polish/p1/ios-tabbar-themes.png`. *My pick:* keep.
+   **Answer:**
+
+6. **Wider study top bar** (Phase 1). To give Close/Pause/Aa 44 pt (iOS) and 48 dp (Android), the
+   iOS group got ~30 pt wider and Android's icons sit 16 dp further apart. `polish/p1/p1-before-after.png`.
+   *My pick:* keep.
+   **Answer:**
+
+7. **What's New is full** (Phase 1). `unreleased` + 1.7 come to ~3,990 of 4,000 chars if 1.7 isn't on
+   the App Store yet. The polish run adds one short bullet ("Bedienung · Easier to use") and folds
+   later phases into it only if it fits. Is 1.7 live? If not, which 1.7 bullets may be trimmed?
+   *My pick:* trim two 1.7 bullets (e.g. merge the two Schreibblatt ones) to make room.
+   **Answer:**
