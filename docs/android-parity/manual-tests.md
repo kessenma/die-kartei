@@ -625,3 +625,13 @@ installs the current build.
 ## Stories: a voice per speaker (8.1 part 3)
 - [ ] Settings ▸ Voice ▸ Dialogue Voices: give the two roles different voices, open a Dialogue story,
   Vorlesen & mitlesen ▸ Play: each speaker reads in their own voice; narration in the app's voice.
+
+## Stories: queue, notices, progress (8.1 done)
+- [ ] **Batch queue overnight.** Queue two or three stories (New Story ▸ Add to Batch Queue instead),
+  Short Stories ▸ Batch Queue ▸ Run, lock the phone. *Expect:* the „Running your batch queue“
+  notification while it works, then „Your batch queue is finished“; the stories are in Short Stories.
+- [ ] **Story ready.** New Story ▸ Write My Story, switch to another app. *Expect:* „Your story is
+  ready“ with the title; with the app open, the notice sits in the shade without a sound.
+- [ ] **Reading progress against the iPhone.** Same history on both (once sync runs). *Expect:* the
+  same totals, levels and recent sessions.
+

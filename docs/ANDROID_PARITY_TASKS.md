@@ -91,7 +91,7 @@ their own sub-steps; take one sub-step per session.
 | 7.5 | Chat report depth | S–M | – | 5b019c4 |
 | 7.6 | Diktat and Hören stats | M | – | e36729e |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
-| 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4, 2641b21 |
+| 8.1 | Stories (Lesen) | L | 2.4 | 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4, 2641b21, d8717f0, b4a3d55 (pictures, layouts: phase 9) |
 | 8.2 | Schreiben typed | M | – | 24cfa6c |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | 926f7dd |
 | 8.4 | Deutschkurs basics | M | – | 85ae34b |
@@ -1332,8 +1332,35 @@ One sub-step per session:
   on the emulator (lookup, save, Hear it, read-aloud of a dialogue, no fatal). With no role voices
   set, a role reads in the app's voice (as iOS), so both speakers sounded the same there; a manual
   check with Dialogue Voices set is in manual-tests.
-- **Still left:** pictures and layouts (phase 9 pictures), the batch queue, the „story ready“
-  notification, the story progress screen, and the AI-written Kasus stories (off in iOS release).
+- **Still left (after part 3):** pictures and layouts (phase 9 pictures), the batch queue, the „story
+  ready“ notification, the story progress screen, and the AI-written Kasus stories (off in iOS release).
+
+**Notes (done: d8717f0, b4a3d55):**
+- **Reading progress.** iOS's screen content moved into `StoryProgressContent.swift` (linked, typed on
+  `StoryReadingFacts` / `StoryQuizFacts`); iOS's `StoryProgressView` keeps its two queries and wraps
+  it. Android opens it from Short Stories ▸ Reading progress (iOS: Settings ▸ Stories). The row icons
+  are now hidden from VoiceOver/TalkBack (the text beside them says it).
+- **Notifications.** The words of iOS's „Your story is ready“, „Story generation stopped“ and „Your
+  batch queue is finished“ moved to the core (`GenerationNoticeText`, tested); iOS's services post
+  them as before. Android posts them with `BackgroundWork.postNotice` on a „Finished work“ channel,
+  or quietly on the tutor channel while the app is in front (iOS shows no banner then either). The
+  permission is asked once, when a story or a batch starts (shared with the download ask).
+- **Batch queue, stories only.** Short Stories ▸ Batch Queue and New Story ▸ „Add to Batch Queue
+  instead“ (iOS's button). `StoryQueue` keeps the jobs in `files/Queue/stories.json` (iOS keeps its
+  `BatchJob`s off sync too), writes them top to bottom with `StoryWriter` (as New Story, translation
+  per the setting), Pause/Stop as iOS (a stopped job goes back to the queue, nothing half-written is
+  kept), a job the app was closed during is queued again, and one notice at the end. Emulator: two
+  dialogue stories queued, run with the app in the background, both saved, „2 jobs finished“ posted.
+- **Not ported, on purpose:** iOS's queue also makes flashcard decks and card pictures and has the
+  planner („Plan It for Me“) and reordering; Android has no deck generator or pictures yet, so its
+  queue is stories only, jobs run in the order added (remove with the minus button). The queue's run
+  loop is Android's own: iOS's is tied to SwiftData and its three job kinds; worth moving to the
+  core when decks come to the queue.
+- **Found:** a tutor glossary can list a word twice, and SkipUI's List aborts on the repeated row
+  key, so such a story crashed the reader on open. The shared `StoryWordKey` now keys by position too.
+- **Phase 9:** story pictures and picture layouts. AI-written Kasus stories stay off (off in iOS
+  release). Screens: `android-parity/stories/emu81q-*` (progress, queue, running, finished, notice),
+  Pixel `px81q-progress` (empty), `px81q-queue` (empty; nothing queued on the Pixel).
 
 ### 8.2 Schreiben typed
 - Split `JournalKind` and the writing-check types out of `JournalEntry.swift`.
