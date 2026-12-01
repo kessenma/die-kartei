@@ -33,7 +33,7 @@ struct GoetheEntryRow: View {
                    !plural.hasPrefix("only") {
                     Text(", \(plural)")
                         .font(.subheadline)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if let badge {
