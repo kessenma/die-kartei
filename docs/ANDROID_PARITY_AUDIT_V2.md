@@ -188,7 +188,9 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    are in the core too; Your Streak with the day sheet, Fortschritt (level and badges) and the
    celebration card run on Android. Left: the pyramid, Der Weg, This Week, Monatsbericht.
    6.2 part 2: the Lernpyramide (2D), Gespräche, This Week and the Monatsbericht are shared too,
-   and the day sheet lists rounds. Left: Dein Weg.)*
+   and the day sheet lists rounds. 6.2 done: Dein Weg (rules in the core, sections shared, die
+   Figur as a still on a flat climb), the check history and the drill deck are on Android too.
+   Live 3D (the pyramid, the climb) waits for 9.x.)*
 5. **Stories (Lesen),** which also carry Worum geht's? and read-aloud: StudyStory records and the
    `StoryStudyService` split. L. *(8.1, part: the records, the steps' prompts and parsers in the
    core, and a list, reader and quiz that are iOS's views over Android's records; reading time,

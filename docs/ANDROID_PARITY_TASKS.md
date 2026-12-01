@@ -82,7 +82,7 @@ their own sub-steps; take one sub-step per session.
 | 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | 678933e |
 | 5.7 | 3D stills | S | – | 217f197 |
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | 5286341 |
-| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1, 60a3466, c461a3d, 905a24c, 72a18da, 1fd0edf |
+| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | ef7cea1, 60a3466, c461a3d, 905a24c, 72a18da, 1fd0edf, c29da4f |
 | 6.3 | Reminders | S–M | 0.4 | 0557359 |
 | 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | 6eea561 |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | 3d2c4c2, da8f557 |
@@ -968,6 +968,35 @@ The data files already ship on Android.
   Monatsbericht. Screens: `shared-views/emu62-pyramid-*.png`, `emu62-der-weg.png`,
   `emu62-this-week.png`, `emu62-monatsbericht.png`, `emu62-day-sheet-rounds.png`; on the Pixel (look
   only, dark mode) `px62-pyramid-dark.png`.
+- **Notes (done, c29da4f):** **Dein Weg** is on Android. Its rules moved to the core unchanged
+  (`JourneyService`: the events from study days, checks, mastered slips, badges, stories, chats and
+  recorded milestones; the month groups; then and now; comeback words; `JourneyProbe` for „Weißt du
+  es noch?“), typed on `ArchivedMemoryFacts`, which iOS's `ArchivedMemoryItem` and Android's
+  `ArchivedMemoryRecord` adopt; a row's colour is a `JourneyTint` name (JourneyEvent+Tint.swift).
+  The sections are one shared file (JourneySections.swift); each app's `JourneyView` reads its own
+  stores. Fortschritt has the Dein Weg row (not gated on the pyramid switch, as iOS), and Settings ▸
+  Gamification has the „Weißt du es noch?“ switch. A wrong probe answer sends the slip back to the
+  coach and takes it off the mastered list, as iOS. iOS draws die Figur walking up a live 3D
+  mountain; Android draws her rendered still walking along a flat switchback (three bars), held
+  still under Reduce Motion. On Android the timeline is one section with the months as header rows
+  (SkipUI draws Sections made by a ForEach as plain rows).
+  The **check history** (`PlacementReviewView`) is iOS's file, linked: the pyramid's „See what you
+  missed“ opens it. The hand-off's plan and high-water mark moved to the core
+  (`PlacementCoachExport`; iOS's SwiftData write is in its +Platform file); Android writes into its
+  coach memory. Android stores the mark in seconds: its defaults keep a Date only to the whole
+  second, so the check just sent still read as unsent. No share button on Android (iOS's export
+  is CoreTransferable); the Checks/Questions picker is the list's first row there.
+  The **slip-up deck** is a shared form (`DrillDeckForm`) over `ReviewDeckStore`, which now hands
+  back counts (`addCards`, `createDeck`) so each screen words its own line; Coach's Notes („Build a
+  drill deck“) and the pyramid's slip-up row open it.
+  The big pyramid glyph's unbuilt layers were near-invisible on the Pixel's dark card: Android
+  draws them in the text colour at 22 % (`ThemeSystemColor.emptyLayer`; iOS keeps its fill, its big
+  pyramid is 3D). Left for 9.x: the live 3D pyramid and the 3D climb. Tests: `JourneyTests`.
+  Checked on the emulator: Dein Weg with badges and a check, the walk; a placement check taken, Your
+  answers, „Send to the coach“ (then shown as sent after a restart), a drill deck made (2 cards) and
+  merged (63 added, 2 skipped). The probe needs a slip mastered 30 days ago; core tests cover it
+  (manual check below). On the Pixel (look only, dark mode): the empty pyramid, Dein Weg. Screens:
+  `shared-views/emu62-dein-weg.png`, `px62-pyramid-empty-dark.png`, `px62-dein-weg-dark.png`.
 
 ### 6.3 Reminders
 - On 0.4's module: a WorkManager schedule (no exact alarms, see `caps`).

@@ -607,3 +607,17 @@ installs the current build.
   Fortschritt ▸ Der Weg, This Week (range, recap), the Monatsbericht, a day sheet, the placement
   result's Bauplan card. *Expect:* as before; VoiceOver no longer reads the pyramid's icons.
 
+## Dein Weg, the check history, the drill deck (task 6.2, done)
+
+- [ ] **„Weißt du es noch?“ on a real history.** A slip the coach let go more than 30 days ago,
+  Fortschritt ▸ Dein Weg. *Expect:* the one-question card on top; right adds „… sitzt noch“ to
+  the timeline, wrong puts the slip back under Coach's Notes; the card doesn't come back for a
+  week; the switch in Settings ▸ Gamification hides it.
+- [ ] **Dein Weg against the iPhone.** Same history on both (once sync runs). *Expect:* the same
+  rows by month, the same Start and Heute lines.
+- [ ] **Send to the coach, twice.** Your answers ▸ Send …, leave, come back. *Expect:* „Everything's
+  been sent“; a new check offers only its own misses.
+- [ ] **iOS unchanged.** On the iPhone: Dein Weg (the climb, probe, timeline), Your checks (share,
+  swipe to use or delete, send to the coach), Build a drill deck (new and merged), a chat's
+  review deck. *Expect:* as before; VoiceOver no longer reads the history's row icons.
+
