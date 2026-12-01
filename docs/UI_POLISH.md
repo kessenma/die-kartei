@@ -8,8 +8,12 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
   merged in, because the Android refactor split many iOS screens into shared row files. Work on
   this branch, and merge `origin/android-port` in again before each phase.
 - **Evidence:** `~/ws/kartei-ui-review/`. iOS shots in `shots/`, Android shots in `android/`
-  (`a*` light, `b*` dark, `c*` font scale 200 %). Cited per phase.
-- **Status:** ☐ not started. Phases 1–7 are agent-ready. **Phase 8 needs Kyle's choice first.**
+  (`a*` light, `b*` dark, `c*` font scale 200 %), screen recordings and frame strips in
+  `animation/`. Cited per phase.
+- **Animation inventory:** `docs/ui-polish/ANIMATION_INVENTORY.md`: every animation the Android
+  app compiles, checked against the SkipUI source, with file:line evidence. Phases M1–M5 fix it.
+- **Status:** ☐ not started. Phases 1–7 and M1–M5 are agent-ready. **Phase 8 needs Kyle's choice
+  first.**
 
 ### How to work this doc
 
@@ -74,6 +78,49 @@ files) get the same change; the Mac build must stay green.
 
 ---
 
+## Motion on Android: how Skip animates
+
+SwiftUI animation code runs on Android, but SkipUI implements it differently, so the same code
+feels different. The full table with evidence is in `docs/ui-polish/ANIMATION_INVENTORY.md` §0–1.
+What every motion phase needs to know:
+
+1. **Transitions only run in a stack whose children all have an `.id`.** SkipUI's H/V/ZStack
+   switch to Compose `AnimatedContent` (what applies `.transition`) only when every child carries
+   an `.id` (`skip-ui …/Containers/ZStack.swift` ~L42–56, `VStack.swift` ~L90–157). `ForEach`
+   children, `if/else` branches, `.overlay {}` and `ScrollView` content never qualify, so most
+   `.transition(...)` calls and SwiftUI's default fade **pop** on Android. A lone `.id`'d child in its
+   own `ZStack` does animate in and out.
+2. **Every spring is a tween with `EaseInOutBack`.** `.spring`, `.snappy`, `.bouncy`, `.smooth`
+   (`Animation/Spring.swift` ~L23–118): damping is ignored, the value first moves ~10 % the
+   *wrong way*, then overshoots. Only `.interpolatingSpring(mass:stiffness:damping:)` is a real
+   spring (no delay or repeat on it). `.easeInOut`/`.easeOut`/`.linear` are faithful.
+3. **No custom interpolation.** No `GeometryEffect`, `animatableData`, `keyframeAnimator`,
+   `phaseAnimator`, `withAnimation(completion:)`, `contentTransition`, `symbolEffect`,
+   `matchedGeometryEffect`. The app's shims for them are no-ops (`SharedViews/IOSViewShims*.swift`,
+   `ShakeEffect.swift` L5–12). What does animate: opacity, offset, scaleEffect (anchor honoured),
+   rotationEffect, rotation3DEffect, blur, colours, frame, padding, `Shape.trim`.
+4. **`rotation3DEffect` is a per-view Compose `graphicsLayer`** whose camera distance comes from
+   that view's own size, so nested rotations (card + counter-rotated face) get different
+   perspectives and drift apart mid-turn.
+5. Smaller: `scrollTo(_, anchor:)` ignores the anchor; Fuse puts `.delay` inside every
+   `.repeatForever` cycle (staggered loops drift); `.sensoryFeedback(.impact(weight: .light))` is a
+   full-strength thud.
+
+**Rules for the motion phases**
+- **One construction that's right on both platforms**, in the shared file, when it keeps iOS's feel
+  (show Kyle a side-by-side). Otherwise an `#if os(Android)` branch or a `+Platform` file, so iOS
+  is untouched.
+- **A small shared `Motion` helper** (e.g. `Features/Shared/Motion.swift`, shared) holds the
+  per-platform curves: on iOS the springs as now, on Android `.easeOut(duration:)` or
+  `.interpolatingSpring(...)`. Call sites ask for `Motion.snappy`, not `.snappy`.
+- **Material motion** for Android-only choices: easing out for things entering, in for things
+  leaving, 200–300 ms for small elements, 300–500 ms for large ones; nothing winds up before it
+  moves.
+- **Record, don't guess.** Every motion phase records before and after on both platforms (Phase 0,
+  "Recording") and compares frame strips. A build that compiles hasn't proven a motion fix.
+
+---
+
 ## Phase 0 — Setup and baseline (once per agent)
 
 **iOS simulator**
@@ -110,6 +157,12 @@ files) get the same change; the Mac build must stay green.
   and read `bounds`; 48 dp = **126 px** on this emulator.
 - Spoken names: `docs/android-parity/tools/device/a11y_dump.py`.
 - Gates before pushing: `scripts/check_android.sh` (`--full` if KarteiStore changed).
+
+**Recording (motion phases).** The mobile-ui-audit skill has the scripts: `rec_android.sh` /
+`rec_ios.sh` (record while tapping), `motion.py` (which frames move), `strip.py` (frames side by
+side). Android: `adb shell screenrecord --size 540x1200` while px.py taps, then ffmpeg at 20 fps
+(`~/.hermes/tools/ffmpeg-*/ffmpeg`). iOS: `xcrun simctl io <udid> recordVideo` in the background,
+stopped with SIGINT. Look at the frame strip of the moving frames, not the video.
 
 **Contrast:** measure with PIL on the screenshots (darkest text pixel vs most common background
 pixel in a box around the text). The review's numbers below come from that.
@@ -339,6 +392,208 @@ have no grouped clip, so square rows come for free through the same modifier.
 
 ---
 
+## Phase M1 — The card flip (both apps; do first)
+
+**Objective:** a flashcard turns over like a real index card on both phones. The text is printed on
+the card: it turns with it, the back appears at the halfway point, and nothing winds up or spins
+on its own.
+
+**Found** (recordings in `~/ws/kartei-ui-review/animation/`)
+- **Android deck cards don't flip at all.** The text swaps in one frame and the column around the
+  card reflows (word-type pill, example line, rating row appear): `android-deck-flip-frames.png`,
+  `flip1.mp4`. `CardPlayerView.swift` L333–336 calls `withAnimation { flipped.toggle() }`, but
+  `StudyCardFace` (`DeckViews.swift` L106–220, Android-only) has no `rotation3DEffect`, so nothing
+  animates.
+- **Android Präpositionen and verb cards** (shared `PrepositionCardsView.swift` ~L355–381,
+  `VerbPrepositionCardsView.swift` ~L263–273): the card first tilts the wrong way (EaseInOutBack
+  standing in for the spring), overshoots past flat, the back face shows from the first frame, and
+  the counter-rotated text gets a different perspective from the card, so it squeezes and turns out
+  of step: `android-preposition-flip-frames.png`, `android-preposition-flip-mid.png`, `flip2.mp4`.
+  **This is the "text spins on its own" effect.**
+- **iOS** (`FlashCardView.swift` ~L358–431, the same nested construction): reads as one card
+  turning, settling with a spring, but the two faces cross-fade during the first quarter
+  (`ios-flip-frames.png`, `ios-flip.mp4`).
+
+**Changes**
+1. A shared `FlipCard` view (`Features/Shared/FlipCard.swift`, add to `shared_views.txt`): two faces
+   in a `ZStack`, each with its own card background and **one** `rotation3DEffect`, the front from
+   0° to 180°, the back from −180° to 0°. Opacity flips at 90° with
+   `.animation(.linear(duration: 0).delay(d / 2), value: flipped)` on each face's opacity.
+   Driven by `withAnimation(.easeInOut(duration: d))`, d ≈ 0.45. Sketch and SkipUI evidence:
+   ANIMATION_INVENTORY.md §4.1. No counter-rotation, no nested 3D layers.
+2. Android `CardPlayerView`/`StudyCardFace`: render the two faces through `FlipCard`. Hoist
+   `revealed` (the article-quiz state) into the player so both faces read it. The hidden face
+   gets `.accessibilityHidden(true)`.
+3. Keep the column still: the word-type pill, example line and rating row hold their slots
+   (`.opacity` instead of `if`, or fixed-height containers), the same fix as Phase 4 item 3.
+4. Präpositionen + verb cards: replace the nested rotations with `FlipCard` (shared files, so
+   both apps change; check the RealityKit scene on iOS still sits on the front face, see the
+   comment at `PrepositionCardsView.swift` ~L144).
+5. iOS `FlashCardView`: adopt `FlipCard` too **only if** Kyle prefers it in a side-by-side
+   (it removes the early cross-fade, but the spring settle becomes an ease). Otherwise leave iOS
+   alone. iOS can keep its spring through the `Motion` helper as long as the opacity switch
+   still lands at 90°. Measure where 90° falls in the iOS recording.
+6. If the delayed-opacity trick misbehaves on Android, the fallback is a `Task.sleep(d/2)` that
+   flips a `showBack` state (timing-fragile; say so in the commit).
+
+**Verify:** record the flip on both apps (deck card, Präposition card) in light and dark. In the
+frame strip: (a) no frame shows the card turning the wrong way first, (b) the face changes only
+when the card is edge-on, (c) the text keeps the card's perspective in every frame, (d) the
+controls under the card don't move. Flip back too. TalkBack/VoiceOver reads only the visible face.
+
+**Done when**
+- [ ] Android deck cards flip in 3D; Präpositionen/verb cards no longer wind up or spin the text
+- [ ] Face switches at 90° on both apps; the column doesn't reflow
+- [ ] Before/after strips for both apps in `~/ws/kartei-ui-review/animation/` and shown to Kyle
+
+---
+
+## Phase M2 — Things that pop instead of appearing (both apps' shared files)
+
+**Objective:** feedback and summary cards fade/slide in on Android the way they do on iOS.
+
+**Found** (ANIMATION_INVENTORY.md §2b): the transitions below don't run on Android because of the
+`.id` rule (Motion on Android, point 1):
+- **Verdict / why card in every Kasus drill** (`GrammarDrillShell.swift` ~L184–197): pops in and
+  the inputs jump. **High: every answer.**
+- Game summary cards (`ArticleGameView.swift` ~L81, `PrepositionCaseGameView.swift` ~L96,
+  `MatchingGameView.swift` ~L76).
+- Matching: matched tiles vanish and the column snaps (`MatchingGameView.swift` ~L188–191).
+- Article/preposition game hint row (`ArticleGameView.swift` ~L220–226, same in
+  `PrepositionCaseGameView`).
+- Lesson paging (`KasusLessonView.swift` ~L62–66, inside a ScrollView), ending blocks' wrong
+  block (`EndingBlocksFlat.swift` ~L36–40), the endings table reveal (`KasusEndingsView.swift`
+  ~L921–941).
+
+**Changes**
+1. Put each conditional view in **its own** `ZStack` with an `.id` (e.g.
+   `ZStack { if let answer { card.id(answer.id).transition(...) } }`), so the stack holds only
+   id'd children. Driven by `withAnimation` or `.animation(_, value:)` on the stack.
+2. ForEach children that leave with a transition: `.id(tile.id)` on each.
+3. Lesson paging: move the page out of the ScrollView's direct content into
+   `ZStack { page.id(index) }`.
+4. `.scale(anchor:)` ignores the anchor on Android; accept centre scaling, or use
+   `.opacity.combined(with: .offset(y: 8))` on both.
+5. These are shared files: `.id` on an already-conditional view changes nothing visible on iOS
+   (it only resets state when the id changes). Record iOS before/after to prove it.
+
+**Verify:** record a right and a wrong answer in a Kasus drill, a game finish, a matching pair and
+a lesson page turn on both apps. The card fades/scales in over 3+ frames and nothing below it jumps.
+
+**Done when**
+- [ ] The verdict card animates in on Android; inputs don't jump
+- [ ] Summary cards, matching tiles, lesson pages animate on Android
+- [ ] iOS recordings unchanged
+
+---
+
+## Phase M3 — Answer feedback motion (Android branches of shared files)
+
+**Objective:** a wrong answer shakes and a right one pops on Android as on iOS, and haptics match
+the moment.
+
+**Found:** the shake is a no-op on Android at 7 sites. `ShakeEffect.swift` L5–12 and
+`KasusFeedback.swift` ~L357–364 return the content unchanged (iOS uses `GeometryEffect`). The
+right-answer pop (`KasusFeedback.swift` ~L242–247, `keyframeAnimator`) draws nothing. A "light"
+haptic slip buzzes at full strength (SkipUI maps `.impact` to a full THUD).
+
+**Changes** (all inside the existing `#if os(Android)` branches, so iOS is untouched)
+1. Shake: on `shakes` change, a `.task(id: shakes)` steps `@State var dx` through
+   `[-7, 7, -5, 5, -2, 0]` with `withAnimation(.linear(duration: 0.06))` + 60 ms sleeps, and
+   applies `.offset(x: dx)`. One change covers all 7 call sites.
+2. Pop: `withAnimation(.easeOut(duration: 0.14)) { pop = 1.08 }`, then
+   `.interpolatingSpring(mass: 1, stiffness: 300, damping: 18)` back to 1, with `.scaleEffect(pop)`.
+3. Haptics: where iOS uses `.impact(weight: .light)`, use `.selection` on Android (a light tick).
+4. Respect reduce-motion on both: Android's "Remove animations" setting
+   (`Settings.Global.ANIMATOR_DURATION_SCALE == 0`) and iOS `accessibilityReduceMotion` skip the
+   shake and pop and keep colour + haptic.
+
+**Verify:** record a miss and a hit in der/die/das, the preposition game and a Kasus drill on
+Android. The shake shows as ±offset across ~6 frames, the pop as a scale bump.
+
+**Done when**
+- [ ] Shake and pop visible on Android at every listed site
+- [ ] Light slips tick, errors buzz
+- [ ] Reduce-motion respected on both apps
+
+---
+
+## Phase M4 — Springs, rings and the motion helper (both)
+
+**Objective:** nothing on Android winds up before it moves.
+
+**Found:** ~60 call sites use `.spring`/`.snappy`/`.bouncy`. On Android each becomes
+EaseInOutBack (wind-up + overshoot). Most visible: the Tagesziel ring dips before it fills
+(`LevelCardRows.swift` ~L91–95, Home); article table drag scales (`ArticleTableBoardView.swift`);
+the drill progress dots (`KasusFeedback.swift` ~L437); chips and filter bars.
+
+**Changes**
+1. Add the shared `Motion` helper (see "Rules for the motion phases"): `Motion.snappy`,
+   `Motion.spring(response:)`, `Motion.bouncy`. iOS returns the same springs as today. Android
+   returns `.easeOut(duration:)` (same duration) or `.interpolatingSpring` where there's no delay or
+   repeat.
+2. Replace the call sites in shared files with the helper, highest-visibility first: the ring,
+   drill progress, article table, flips (M1 already uses ease), chips. `grep -rnE
+   '\.(spring|snappy|bouncy|smooth)\b'` over the files in `shared_views.txt` lists them.
+3. `GeneratingStoryAnimations.swift` ~L170–173, L216–219: staggered loops drift on Android
+   (Fuse's delay-inside-repeat). Start each loop after a staggered `Task.sleep(i * 0.8)` instead
+   of `.repeatForever().delay()`.
+
+**Verify:** record the Home ring filling (log study time first, or the debug args in
+`docs/GAMIFICATION.md`) and a drill's progress dots on Android: no frame where the value moves
+backwards. iOS recordings unchanged.
+
+**Done when**
+- [ ] No spring, snappy or bouncy left in shared files outside `Motion`
+- [ ] Ring and dots fill without a dip on Android; iOS unchanged
+
+---
+
+## Phase M5 — Download progress, read-aloud, small gaps (Android)
+
+**Objective:** Android shows what's happening as clearly as iOS, in Material's way.
+
+**Found**
+- **Model download on the tab bar.** iOS draws a progress pie / spinning arc on the Settings tab
+  (`App/NavBar.swift` `DownloadBadge`). Android shows a static "↓" or "…" Material badge
+  (`ContentView.swift` L53–59, L89), because a tab badge only holds `Text`, so the progress
+  never moves. The shared `DownloadBadge` does animate inside Settings ▸ Model & Downloads
+  (`SettingsPaneLabel.swift`), and a progress notification exists (`GermanVoice/BackgroundWork.swift`
+  ~L337).
+- Read-aloud scrolls the spoken sentence to the top, not the centre (`StoryReadAloud.swift`
+  ~L86–90; SkipUI ignores the `scrollTo` anchor).
+- Navigation push appears in one frame; back slides out over ~0.4 s (`animation/push1.mp4`).
+- Cross-fades and symbol effects that are no-ops: subtitle swaps, `SettingsHeader` symbol morph,
+  toggle-revealed rows (`Binding.animation`), number rolls. Low; list in ANIMATION_INVENTORY.md §2c.
+
+**Changes**
+1. Download progress on the tab: SkipUI's tab item renders a `Label`'s image
+   (`skip-ui …/Containers/TabView.swift` ~L909–930), so swap the Settings tab's icon while a model
+   downloads: `Label("Settings", image: "dl-pie-N")` with N = 0…8 from `transferProgress`, as
+   asset images on Android (`scripts/android_images.py` / the symbolset tooling), and a spinner
+   frame for the indeterminate phase. Keep the badge dot as the "something is happening" cue. Spike
+   it first: confirm the tab icon updates live while a download runs. **Fallback (Material's own
+   pattern):** a thin `LinearProgressIndicator`-style bar pinned above the tab bar while a
+   transfer runs.
+2. Read-aloud: scroll to `index - 1` so the spoken line sits second from the top, or a tiny
+   transpiled helper calling `LazyListState.animateScrollToItem(i, scrollOffset = -viewport/2)`.
+3. Navigation push: check whether Skip's Navigation 3 transition is off for `NavigationLink`s
+   pushed from a `List` (README says slide+fade). If it's an app-side cause, fix; if SkipUI, note
+   it in the skill and leave.
+4. Cheap cross-fades: `Text(x).id(x).transition(.opacity)` in a lone-child `ZStack` (the M2
+   pattern) for the story-generation subtitle and the recruiter warm-up subtitle. Leave the rest.
+
+**Verify:** a real model download on the **emulator** (the smallest model or voice on offer; check
+`adb shell df -h /data` first, see the swift-android-skip skill's storage recipe) with the tab bar
+recorded. Read-aloud on a story, recorded.
+
+**Done when**
+- [ ] The Settings tab shows moving progress during a download (or the fallback bar), on Android
+- [ ] Read-aloud keeps the spoken line in view near the middle
+- [ ] Push animation checked (fixed or documented)
+
+---
+
 ## Phase 8 — Needs Kyle (proposals only until he picks)
 
 Product choices for **both apps**: the Android refactor gave Android iOS's Home and setup screen,
@@ -365,6 +620,9 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 ---
 
 ## Changelog
+
+- 2026-12-01: Animation audit (Android): recordings on the emulator and simulator, the SkipUI
+  inventory (`docs/ui-polish/ANIMATION_INVENTORY.md`), "Motion on Android" and phases M1–M5.
 
 - 2026-12-01: Android review (android-port @ `6e8758c`, emulator, light/dark/200 %) added; phases
   rewritten for the shared views; branch merged with android-port.
