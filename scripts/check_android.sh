@@ -71,7 +71,10 @@ step "core builds for Android" swift build --package-path DieKarteiCore --swift-
 step "core tests (golden contract, study days, tutor)" swift test --package-path DieKarteiCore
 step "sync engine tests" swift test --package-path KarteiSyncCore
 if [ $FULL = 1 ]; then
-  step "Android store tests" bash -c "cd DieKarteiAndroid && swift test --disable-keychain --filter KarteiStoreTests"
+  # Build only the store's test target: a plain `swift test` also builds the DieKartei app
+  # target for macOS, where iOS/Android-only SwiftUI (navigationBarTitleDisplayMode,
+  # fullScreenCover, .topBarTrailing) doesn't exist.
+  step "Android store tests" bash -c "cd DieKarteiAndroid && swift build --disable-keychain --target KarteiStoreTests && swift test --disable-keychain --skip-build --filter KarteiStoreTests"
 fi
 rm -f "$LOG"
 echo "check_android: all good"
