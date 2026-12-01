@@ -58,7 +58,7 @@ struct PlacementIntroStage: View {
                 if let blueprintText = Self.blueprintText {
                     Text(blueprintText)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -190,7 +190,7 @@ struct PlacementDeclareStage<Footer: View>: View {
 
             Text(reassurance)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -212,7 +212,7 @@ struct PlacementDeclareStage<Footer: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(reassurance)
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
