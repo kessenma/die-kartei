@@ -1,7 +1,7 @@
 // The placement stages' Android parts (iOS has its own file of this name): no RealityKit figure
-// and no Lernpyramide here yet, so a symbol stands in for die Figur and the level climb, the
-// result has no Bauplan card, and the copy doesn't name the pyramid. The stages themselves
-// (PlacementQuizStages.swift) are iOS's file.
+// here yet, so a symbol stands in for die Figur and the level climb. The stages themselves
+// (PlacementQuizStages.swift) and the result's Bauplan card (PlacementBlueprintCard.swift) are
+// iOS's files.
 
 import SwiftUI
 @testable import DieKarteiCore
@@ -10,9 +10,10 @@ extension PlacementIntroStage {
     static var purposeText: String {
         "About three minutes of quick questions. It sets the level for conversations and the level Flashcards, Grammar, Spiele and Hören open at."
     }
-    static var retakeText: String { "Retake it any time from Settings ▸ Your Level." }
-    /// iOS explains the pyramid's blueprint here; there's no pyramid on Android yet.
-    static var blueprintText: String? { nil }
+    static var retakeText: String { "Retake it any time from Settings ▸ Your Level or the Lernpyramide." }
+    static var blueprintText: String? {
+        "What you already know becomes the pyramid's blueprint — a dashed outline that fills in solid once you prove it here."
+    }
 
     var figurHero: some View {
         Image(systemName: "figure.stairs")
@@ -33,12 +34,7 @@ extension PlacementDeclareStage {
     }
 }
 
-extension PlacementResultStage {
-    /// iOS's Bauplan card draws the Lernpyramide's blueprint; it comes with the pyramid.
-    var blueprintCard: some View { EmptyView() }
-}
-
-/// The check's copy where iOS names rooms Android doesn't have yet (stories, the Lernpyramide).
+/// The check's copy, worded for Android's rooms.
 enum PlacementCopy {
     static var reassurance: String {
         "Nothing is locked in. Change it any time in Settings ▸ Your Level, or pick a different level inside any single conversation or drill as you go."
@@ -60,6 +56,6 @@ enum PlacementCopy {
         "\(model.displayName) is ready. Conversations now run on it."
     }
     static func estimateNote(_ level: CEFRLevel) -> String {
-        "\(level.englishLabel). What this check estimated."
+        "\(level.englishLabel). This estimate only ever outlined the Lernpyramide — it was never counted as built."
     }
 }

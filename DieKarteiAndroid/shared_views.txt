@@ -98,14 +98,17 @@ Features/ModelLoadingIndicator.swift
 Features/ModelLoadingPanel.swift
 Features/ModelLogoImage.swift
 Features/Onboarding/OnboardingWizardView.swift
+Features/Onboarding/PlacementBlueprintCard.swift
 Features/Onboarding/PlacementQuizStages.swift
 Features/Onboarding/PlacementQuizView.swift
 Features/Paper/ExtractedTextReviewView.swift
 Features/PastTense/SeinHabenGuideView.swift
+Features/Progress/ConversationQualityList.swift
 Features/Progress/FortschrittSections.swift
 Features/Progress/PlacementAttemptDetailView.swift
 Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
+Features/Progress/PyramidRows.swift
 Features/Schreibblatt/SchreibblattCelebration.swift
 Features/Schreibblatt/SchreibblattCheckpointSheet.swift
 Features/Schreibblatt/SchreibblattFormatPicker.swift

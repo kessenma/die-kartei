@@ -194,11 +194,12 @@ struct HomeView: View {
 
 /// iOS's `LevelCardSection` on Android's study log: the level card (opening Fortschritt) and the
 /// Tagesziel ring (iOS's rows, LevelCardRows.swift). XP is read off every logged day, as on iOS,
-/// so a phone with history starts at the level that history earned. Not here yet: the pyramid
-/// teaser.
+/// so a phone with history starts at the level that history earned. The pyramid row opens the
+/// Lernpyramide (its label is iOS's, PyramidRows.swift); its layers are read on appear.
 struct LevelCardSection: View {
     @State var log = StudyLog.shared
     @State var settings = LearnerSettings.shared
+    @State var pyramid: [PyramidLayerState] = []
 
     var body: some View {
         let days = log.days
@@ -209,6 +210,14 @@ struct LevelCardSection: View {
                 LevelCardLabel(level: ExperienceService.level(for: days), todayXP: ExperienceService.todayXP(days))
             }
             DailyGoalRow(todaySeconds: ExperienceService.todaySeconds(days), goalMinutes: settings.dailyGoalMinutes)
+            if settings.gamificationPyramidEnabled {
+                NavigationLink {
+                    PyramidView()
+                } label: {
+                    PyramidHomeTeaserLabel(layers: pyramid)
+                }
+                .onAppear { pyramid = PyramidInputs.read().layers }
+            }
         } header: {
             Text("Fortschritt · Progress").themedSectionHeader()
         }

@@ -2,8 +2,8 @@
 //  PlacementQuizStages+Platform.swift
 //  german-ai-flashcards
 //
-//  The placement stages' iOS-only parts: die Figur and the level climb (RealityKit), the Bauplan
-//  card (the Lernpyramide), and the copy that names them. The Android app has its own file of this
+//  The placement stages' iOS-only parts: die Figur and the level climb (RealityKit), and the copy
+//  that names them. The Bauplan card is PlacementBlueprintCard.swift (shared). The Android app has its own file of this
 //  name; the stages themselves (`PlacementQuizStages.swift`) are shared.
 //
 
@@ -60,66 +60,6 @@ extension PlacementDeclareStage {
     var climbScene: some View {
         LevelClimbScene(selection: level)
             .frame(height: 190)
-    }
-}
-
-extension PlacementResultStage {
-    var blueprintCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // The quiz's payoff, visible the moment it's earned: the blueprint this
-            // check just drew, rendered with the same glyph the pyramid uses. Built
-            // from the result alone (empty stats), so it shows pure blueprint — the
-            // real pyramid folds it into any earned progress the moment this closes.
-            HStack(spacing: 14) {
-                PyramidGlyph(layers: blueprintPreview)
-                    .frame(width: 64, height: 56)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Dein Bauplan · Your blueprint")
-                        .font(.subheadline)
-                        .fontWeight(.semibold)
-                    Text("The dashed outline this check drew on your Lernpyramide.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            ForEach(GoetheLevel.allCases) { level in
-                let known = result.vocabKnown(level)
-                if known > 0.01 {
-                    HStack {
-                        Text("\(level.rawValue) vocabulary")
-                            .font(.subheadline)
-                        Spacer()
-                        Text("\(Int((known * 100).rounded()))%")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            if result.estimatedLevel == .b2 {
-                Text("B2 comes from your grammar. Vocabulary credit tops out at the B1 list — the bundled word lists end there.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text("A blueprint is drawn, not built: it stays a dashed outline until you prove it here, and building is what makes it solid. Stories and conversations are never on the blueprint.")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16)))
-    }
-
-    /// The pyramid as this result alone would outline it — the same credit math the real screen
-    /// runs, fed empty stats: no earned fill, no refuted items, just the fresh blueprint.
-    var blueprintPreview: [PyramidLayerState] {
-        PyramidService.layers(from: PyramidService.snapshot(
-            prepositionStats: [], cards: [], storyAttempts: [], profile: nil,
-            studyDays: [], articleStats: [], matchingStats: [],
-            placement: result, conversations: []
-        ))
     }
 }
 

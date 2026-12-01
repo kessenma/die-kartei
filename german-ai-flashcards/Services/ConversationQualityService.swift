@@ -11,6 +11,8 @@
 //  what makes it the honest top of the structure.
 //
 //  Nothing is stored — this derives from `ChatConversation.summary`, which is already saved.
+//  Foundation only and shared with Android (DieKarteiCore): the rules read a conversation's
+//  summary. iOS's calls with its `ChatConversation`s are in ConversationQualityService+Platform.swift.
 //
 
 import Foundation
@@ -37,22 +39,19 @@ enum ConversationQualityService {
     // MARK: - Per conversation
 
     /// Corrections per learner turn, or nil when the conversation is too short to judge.
-    static func density(_ conversation: ChatConversation) -> Double? {
-        guard let summary = conversation.summary, summary.turnCount >= minimumTurns else { return nil }
+    static func density(_ summary: ConversationSummary?) -> Double? {
+        guard let summary, summary.turnCount >= minimumTurns else { return nil }
         return Double(summary.correctionCount) / Double(summary.turnCount)
     }
 
     /// Long enough to count, and held without being corrected on most turns.
-    static func isWellHeld(_ conversation: ChatConversation) -> Bool {
-        guard let density = density(conversation) else { return false }
+    static func isWellHeld(_ summary: ConversationSummary?) -> Bool {
+        guard let density = density(summary) else { return false }
         return density <= qualityDensityBar
     }
 
-    static func wellHeldCount(_ conversations: [ChatConversation]) -> Int {
-        // Closure literals rather than bare function references: `ChatConversation` is a
-        // MainActor-isolated `@Model`, so passing `isWellHeld` directly hands an isolated function
-        // to a nonisolated higher-order call. A literal inherits the caller's isolation instead.
-        conversations.filter { isWellHeld($0) }.count
+    static func wellHeldCount(_ summaries: [ConversationSummary?]) -> Int {
+        summaries.filter { isWellHeld($0) }.count
     }
 
     // MARK: - Distribution
@@ -73,12 +72,13 @@ enum ConversationQualityService {
 
     static let candidateBars: [Double] = [0.15, 0.25, 0.35, 0.50, 0.75]
 
-    static func distribution(_ conversations: [ChatConversation]) -> Distribution {
-        let densities = conversations.compactMap { density($0) }.sorted()
-        let tooShort = conversations.filter { $0.summary != nil && density($0) == nil }.count
+    /// One entry per conversation, nil where it has no summary.
+    static func distribution(_ summaries: [ConversationSummary?]) -> Distribution {
+        let densities = summaries.compactMap { density($0) }.sorted()
+        let tooShort = summaries.filter { $0 != nil && density($0) == nil }.count
 
         return Distribution(
-            total: conversations.count,
+            total: summaries.count,
             judged: densities.count,
             tooShort: tooShort,
             median: quantile(densities, 0.5),

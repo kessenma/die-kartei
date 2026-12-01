@@ -6,8 +6,8 @@
 //  the level (rank, progress to the next), the Abzeichen grid (badges earned from real
 //  milestones — evaluated here on appear, where new ones celebrate), and the pyramid teaser
 //  into the Lernpyramide. Everything is derived from the study log + stats; this screen stores
-//  nothing of its own. The level and badge sections are FortschrittSections.swift (shared with
-//  Android).
+//  nothing of its own. The level and badge sections are FortschrittSections.swift, the teasers
+//  PyramidRows.swift (both shared with Android).
 //
 
 import SwiftUI
@@ -83,49 +83,17 @@ struct FortschrittView: View {
     // MARK: - Pyramid teaser
 
     private var pyramidSection: some View {
-        let layers = pyramidLayers
-        let fill = PyramidService.overallEarnedFill(layers)
-        let estimated = PyramidService.overallFill(layers) - fill
-        return Section {
+        Section {
             NavigationLink {
                 PyramidView(coordinator: coordinator)
             } label: {
-                HStack(spacing: 12) {
-                    PyramidGlyph(layers: layers)
-                        .frame(width: 44, height: 38)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Lernpyramide · Learning Pyramid")
-                            .themedLabel(.subheadline, size: 15)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.primary)
-                        Text("\(Int((fill * 100).rounded()))% built — \(layers.filter(\.isComplete).count) of \(layers.count) layers"
-                             + (estimated > 0.005 ? " · blueprint applied" : ""))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.vertical, 4)
+                PyramidTeaserLabel(layers: pyramidLayers)
             }
             if !conversations.isEmpty {
                 NavigationLink {
                     ConversationQualityView()
                 } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "bubble.left.and.bubble.right")
-                            .font(.title3)
-                            .foregroundStyle(PyramidLayerID.spitze.tint)
-                            .frame(width: 44, height: 38)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Gespräche · Conversations")
-                                .themedLabel(.subheadline, size: 15)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.primary)
-                            Text("How well you're holding them, and what the Spitze asks for")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.vertical, 4)
+                    ConversationQualityTeaserLabel()
                 }
             }
         } header: {

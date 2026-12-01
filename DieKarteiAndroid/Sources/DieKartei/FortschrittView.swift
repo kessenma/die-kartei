@@ -3,13 +3,14 @@
 import SwiftUI
 
 /// iOS's Fortschritt screen (pushed from the level card on Home): the level and the Abzeichen
-/// grid, iOS's sections (FortschrittSections.swift). Badges are evaluated here on appear, as on
-/// iOS, by the shared rules (`AchievementService`); new ones throw a celebration. iOS's pyramid
-/// teaser, Gespräche and Dein Weg aren't on Android yet.
+/// grid, iOS's sections (FortschrittSections.swift), then Der Weg: the Lernpyramide and Gespräche
+/// (rows from PyramidRows.swift). Badges are evaluated here on appear, as on iOS, by the shared
+/// rules (`AchievementService`); new ones throw a celebration. iOS's Dein Weg isn't on Android yet.
 struct FortschrittView: View {
     @State var log = StudyLog.shared
     @State var settings = LearnerSettings.shared
     @State var badgeStates: [AchievementService.State] = []
+    @State var pyramid = PyramidInputs()
 
     var body: some View {
         let days = log.days
@@ -19,6 +20,21 @@ struct FortschrittView: View {
             if settings.gamificationBadgesEnabled {
                 BadgeGridSection(states: badgeStates)
             }
+            if settings.gamificationPyramidEnabled {
+                Section {
+                    NavigationLink { PyramidView() } label: {
+                        PyramidTeaserLabel(layers: pyramid.layers)
+                    }
+                    if pyramid.hasConversations {
+                        NavigationLink { ConversationQualityView() } label: {
+                            ConversationQualityTeaserLabel()
+                        }
+                    }
+                } header: {
+                    Text("Der Weg · The Path").themedSectionHeader()
+                }
+                .themedListRow()
+            }
         }
         .navigationTitle("Fortschritt")
         .navigationBarTitleDisplayMode(.inline)
@@ -26,9 +42,9 @@ struct FortschrittView: View {
         .onAppear { evaluateAchievements() }
     }
 
-    /// iOS's `evaluateAchievements`, from Android's stores. Stories and the pyramid aren't here, so
-    /// their badges wait.
+    /// iOS's `evaluateAchievements`, from Android's stores.
     func evaluateAchievements() {
+        pyramid = PyramidInputs.read()
         let days = log.days
         let snapshot = AchievementSnapshot(
             streak: log.streak,
@@ -41,7 +57,7 @@ struct FortschrittView: View {
             storyQuizzes: StoryLibrary.shared.attempts.count,
             perfectStoryQuiz: StoryLibrary.shared.attempts.contains(where: \.isPerfect),
             solidGrammarSkills: AchievementSnapshot.solidGrammarSkills(CoachMemory.shared.memory.grammar),
-            completedPyramidLayers: 0
+            completedPyramidLayers: pyramid.layers.filter(\.isComplete).count
         )
         badgeStates = AchievementService.evaluate(snapshot: snapshot, manager: settings, celebrate: true) { _ in }
     }

@@ -11,6 +11,8 @@
 //  - `PyramidView` — the full screen: one live RealityKit canvas (the app's one-live-scene rule)
 //    over a tappable layer list that routes into each layer's activity.
 //  - `PyramidGlyph` — a 2D trapezoid stack for rows and teasers (the "stills in lists" rule).
+//    It, the layer rows, the summary and the Einstufung section are PyramidRows.swift (shared
+//    with Android, which draws the glyph where iOS draws the scene).
 //  - `PyramidSceneView` — the canvas. Procedural slabs for now, in the preposition scenes'
 //    Bauhaus vocabulary (charcoal, flat shading, same camera/light rig). When Blender renders
 //    land (`tools/blender/pyramid_render.py`, see docs/GAMIFICATION.md), they swap in here —
@@ -84,32 +86,12 @@ struct PyramidView: View {
                     }
                     .animation(reduceMotion ? nil : .spring(duration: 0.35), value: focusedLayer)
 
-                // One number, and it only ever means proven. The blueprint (placement credit)
-                // deliberately has no percentage here — two percentages of the same pyramid read
-                // as a contradiction. It appears as a sentence, and its numbers live in the
-                // Einstufung section below, where they're explained.
-                VStack(alignment: .leading, spacing: 4) {
-                    let earned = PyramidService.overallEarnedFill(layers)
-                    let total = PyramidService.overallFill(layers)
-                    HStack {
-                        Label("\(percent(earned)) gebaut · built", systemImage: "pyramid.fill")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text(completionCaption)
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
-                    if total > earned + 0.005 {
-                        Text("Dein Check hat den Bauplan gezeichnet · your check drew the blueprint — build it solid.")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
-                }
+                // One number, and it only ever means proven (PyramidRows.swift).
+                PyramidSummaryRow(layers: layers)
             } header: {
-                Text("Deine Pyramide · Your Pyramid").themedSectionHeader()
+                Text(PyramidSummaryRow.header).themedSectionHeader()
             } footer: {
-                Text("Each layer is built from real skill — prepositions, matured words, understood stories, real conversations. Tap a layer to keep building it.")
+                Text(PyramidSummaryRow.footer)
                     .font(.caption2)
             }
             .themedListRow()
@@ -120,17 +102,13 @@ struct PyramidView: View {
                 placement: placement
             )
 
-            Section {
-                // Top of the pyramid first on screen — the peak is what you're working toward.
-                ForEach(layers.reversed()) { layer in
-                    layerRow(layer)
-                }
-            } header: {
-                Text("Ebenen · Layers").themedSectionHeader()
+            PyramidLayersSection(layers: layers, counts: guideCounts) { id in
+                PyramidLayerDestination(coordinator: coordinator, id: id)
             }
-            .themedListRow()
 
-            placementSection
+            PyramidPlacementSection(placement: placement, layers: layers, host: coordinator.modelManager) {
+                showPlacement = true
+            }
         }
         .navigationTitle("Lernpyramide")
         .navigationBarTitleDisplayMode(.inline)
@@ -143,90 +121,16 @@ struct PyramidView: View {
         }
     }
 
-    // MARK: - Placement
-
-    /// The way in and out of the blueprint. Lives on this screen because this is where a check
-    /// visibly does something: the dashed blueprint fill above is the only thing it produces —
-    /// and this section is where its numbers live, so the header can stay one honest percentage.
-    private var placementSection: some View {
-        Section {
-            Button { showPlacement = true } label: {
-                HStack(spacing: 12) {
-                    BauhausIcon(assetName: "pyramid-icon-bauplan",
-                                fallbackSystemImage: "person.crop.circle.badge.questionmark",
-                                size: 48)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(placementTitle)
-                            .themedLabel(.subheadline, size: 15)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.primary)
-                        Text(placementSubtitle)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.vertical, 4)
-            }
-            .buttonStyle(.plain)
-
-            // The history screen owns everything else — taking another check, switching which one
-            // applies, reviewing answers, and the (now non-destructive) "stop applying". This
-            // section used to end in a destructive "Remove the estimate", which framed the estimate
-            // as a single slot you had to clear before you could move on; every check is kept now,
-            // so the honest framing is a list you add to.
-            if !PlacementAttemptStore.isEmpty {
-                NavigationLink {
-                    PlacementReviewView(modelManager: coordinator.modelManager)
-                } label: {
-                    Label(reviewLabel, systemImage: "list.bullet.rectangle")
-                        .font(.subheadline)
-                }
-            }
-        } header: {
-            Text("Einstufung · Placement").themedSectionHeader()
-        } footer: {
-            Text("The check draws a blueprint — the dashed outline above — and a blueprint is never counted as built; only studying makes it solid. Every check you take is kept, so you can compare them, switch which blueprint is applied, or put the blueprint away entirely without losing a single brick.")
-                .font(.caption2)
-        }
-        .themedListRow()
-    }
-
-    private var reviewLabel: String {
-        let count = PlacementAttemptStore.attempts().count
-        return count > 1 ? "See what you missed · \(count) checks" : "See what you missed"
-    }
-
-    private var placementTitle: String {
-        guard let placement = PlacementService.current else { return "Already know some German?" }
-        if placement.declaredBeginner { return "Starting from zero" }
-        return "Placed at \(placement.estimatedLevel.rawValue)"
-    }
-
-    private var placementSubtitle: String {
-        guard let placement = PlacementService.current else {
-            return "Take a three-minute check to draft a blueprint of what you already know."
-        }
-        if placement.declaredBeginner {
-            return "No blueprint — you're building from scratch. Take the check any time."
-        }
-        let when = placement.takenAt.formatted(date: .abbreviated, time: .omitted)
-        // This is where the blueprint's number lives — beside its explanation, not in the header.
-        let current = layers
-        let blueprint = PyramidService.overallFill(current) - PyramidService.overallEarnedFill(current)
-        guard blueprint > 0.005 else {
-            return "Checked \(when) — the blueprint is fully built over. Retake it to re-measure."
-        }
-        return "Checked \(when) · the blueprint covers about \(percent(blueprint)) of the pyramid. Retake any time — it redraws."
-    }
-
-    private func percent(_ value: Double) -> String { "\(Int((value * 100).rounded())) %" }
-
-    /// A friendly sense of where the build stands — German flavor, English gloss.
-    private var completionCaption: String {
-        let done = layers.filter(\.isComplete).count
-        if done == layers.count { return "Vollendet! · Complete — stark!" }
-        if done > 0 { return "\(done) of \(layers.count) layers complete" }
-        return "Der Grundstein ist gelegt · The foundation stone is laid"
+    /// What the layer rows count (PyramidGuide.swift words them).
+    private var guideCounts: PyramidGuide.Counts {
+        let now = Date()
+        return PyramidGuide.Counts(
+            trickyPrepositions: prepositionStats.filter(\.isTricky).count,
+            trickyNouns: articleStats.filter(\.isTricky).count,
+            trickyPairs: matchingStats.filter(\.isTricky).count,
+            dueCards: cards.filter { ($0.nextReviewDate ?? .distantFuture) <= now }.count,
+            grammar: profiles.first?.grammar ?? [:]
+        )
     }
 
     // MARK: - Focus chip
@@ -250,7 +154,7 @@ struct PyramidView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
-            NavigationLink { destination(for: layer.id) } label: {
+            NavigationLink { PyramidLayerDestination(coordinator: coordinator, id: layer.id) } label: {
                 Text("Öffnen")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.white)
@@ -280,265 +184,6 @@ struct PyramidView: View {
         for layer in layers where layer.isComplete {
             CelebrationCenter.shared.presentLayerComplete(layer.id, manager: manager)
         }
-    }
-
-    // MARK: - Layer rows
-
-    /// The lowest unfinished layer — the same rule the 3D scene's breathing slab follows, so the
-    /// list and the canvas always point at the same "build here next".
-    private var activeLayerID: PyramidLayerID? {
-        layers.first(where: { !$0.isComplete })?.id
-    }
-
-    @ViewBuilder
-    private func layerRow(_ layer: PyramidLayerState) -> some View {
-        let isActive = layer.id == activeLayerID
-        NavigationLink { destination(for: layer.id) } label: {
-            HStack(spacing: 12) {
-                // The rendered icon stands bare; only the SF fallback keeps a chip, where the
-                // active row flips it to solid tint. (An active row with an asset is still
-                // unmistakable: the weiterbauen tag and the tinted suggestion line carry it.)
-                BauhausIcon(assetName: "pyramid-icon-\(layer.id.rawValue)",
-                            fallbackSystemImage: layer.id.systemImage,
-                            fallbackTint: isActive ? .white : layer.id.tint,
-                            fallbackBackground: isActive ? layer.id.tint : layer.id.tint.opacity(0.14),
-                            size: 52)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(layer.id.germanTitle)
-                            .themedLabel(.subheadline, size: 15)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.primary)
-                        if layer.isComplete {
-                            Image(systemName: "checkmark.seal.fill")
-                                .font(.caption)
-                                .foregroundStyle(.green)
-                        }
-                        if isActive {
-                            Text("Hier weiterbauen")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(layer.id.tint)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 2)
-                                .background(layer.id.tint.opacity(0.14), in: Capsule())
-                        }
-                    }
-                    Text(layer.id.englishSubtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(layer.detail)
-                        .font(.caption)
-                        .foregroundStyle(.tertiary)
-                    if let tricky = trickyCount(for: layer.id), tricky > 0 {
-                        Label("\(tricky) tricky right now", systemImage: "flame.fill")
-                            .font(.caption2)
-                            .foregroundStyle(.orange)
-                    }
-                    if layer.id == .grammatikKern {
-                        CoreStructureDots(grammar: profiles.first?.grammar ?? [:])
-                    }
-                    LayerFillBar(earned: layer.earnedFill, blueprint: layer.provisionalFill, tint: layer.id.tint)
-                    if isActive {
-                        Label(suggestion(for: layer.id), systemImage: "arrow.turn.down.right")
-                            .font(.caption)
-                            .foregroundStyle(layer.id.tint)
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-        }
-        .accessibilityLabel(accessibilityLabel(for: layer))
-    }
-
-    /// Tricky-item counts where a layer has a live "keeps being missed" list. Word tricky lists
-    /// aren't level-tagged, so they surface on the vocabulary home layer (A1) only — showing the
-    /// same number on A2 too would double-report it.
-    private func trickyCount(for id: PyramidLayerID) -> Int? {
-        switch id {
-        case .fundament:
-            return prepositionStats.filter(\.isTricky).count
-        case .wortschatzA1:
-            return articleStats.filter(\.isTricky).count + matchingStats.filter(\.isTricky).count
-        default:
-            return nil
-        }
-    }
-
-    /// The one concrete next thing for the active layer — the reason to tap, ahead of the row's
-    /// existing destination. Concrete where the data is cheap, honest-generic where it isn't.
-    private func suggestion(for id: PyramidLayerID) -> String {
-        switch id {
-        case .fundament:
-            let tricky = prepositionStats.filter(\.isTricky).count
-            return tricky > 0 ? "Next: drill the cases — \(tricky) tricky" : "Next: a Kasus round"
-        case .wortschatzA1:
-            let now = Date()
-            let due = cards.filter { ($0.nextReviewDate ?? .distantFuture) <= now }.count
-            return due > 0 ? "Next: review \(due) due cards" : "Next: learn new A1 words"
-        case .geschichtenA1:
-            return "Next: read one more A1 story"
-        case .grammatikKern:
-            let grammar = profiles.first?.grammar ?? [:]
-            let weakest = PyramidService.coreGrammar
-                .compactMap { focus in grammar[focus.rawValue].map { (focus, $0.struggle) } }
-                .filter { $0.1 >= GrammarSkill.shakyThreshold }
-                .max { $0.1 < $1.1 }
-            if let weakest { return "Next: drill \(weakest.0.germanLabel)" }
-            return "Next: drill Akkusativ & Dativ"
-        case .vertiefungA2:
-            return "Next: A2 words · A2 stories"
-        case .spitze:
-            return "Next: hold a conversation"
-        }
-    }
-
-    private func accessibilityLabel(for layer: PyramidLayerState) -> String {
-        let earned = "\(Int((layer.earnedFill * 100).rounded())) percent built"
-        guard layer.hasEstimate else { return "\(layer.id.germanTitle), \(earned)" }
-        return "\(layer.id.germanTitle), \(earned), \(Int((layer.provisionalFill * 100).rounded())) percent on the blueprint"
-    }
-
-    /// Each layer routes to its own activity — the same destinations the Activity hub uses.
-    @ViewBuilder
-    private func destination(for id: PyramidLayerID) -> some View {
-        switch id {
-        case .fundament:
-            PrepositionHubView(modelManager: coordinator.modelManager)
-        case .wortschatzA1:
-            WortschatzHubView(coordinator: coordinator, initialLevels: [.a1])
-        case .geschichtenA1:
-            StoryListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
-        case .grammatikKern:
-            GrammarHubView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
-        case .vertiefungA2:
-            WortschatzHubView(coordinator: coordinator, initialLevels: [.a2])
-        case .spitze:
-            ConversationListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
-        }
-    }
-}
-
-// MARK: - Bauhaus icon (Blender still, SF Symbol fallback)
-
-/// A rendered Bauhaus icon when its asset has landed in the catalog, the SF Symbol otherwise —
-/// the Blender pipeline (`tools/blender/pyramid_icons.py`) can trail the code without ever
-/// leaving a hole in the UI. Assets carry their own Any/Dark appearance variants, separately lit.
-///
-/// The render shows **bare and generous** — the stills carry their own depth and ground shadow,
-/// so a tinted chip behind them just muddies the alpha edge. Only the flat SF fallback keeps the
-/// chip treatment; without it a bare glyph would leave the row looking unfinished.
-struct BauhausIcon: View {
-    let assetName: String
-    let fallbackSystemImage: String
-    var fallbackTint: Color = .secondary
-    var fallbackBackground: Color = Color(.tertiarySystemFill)
-    var size: CGFloat = 48
-
-    @Environment(\.appTheme) private var theme
-
-    var body: some View {
-        if UIImage(named: assetName) != nil {
-            Image(assetName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: size, height: size)
-        } else {
-            Image(systemName: fallbackSystemImage)
-                .font(.title3)
-                .foregroundStyle(fallbackTint)
-                .frame(width: size * 0.8, height: size * 0.8)
-                .background(fallbackBackground,
-                            in: RoundedRectangle(cornerRadius: theme.innerRadius(9), style: .continuous))
-        }
-    }
-}
-
-// MARK: - Two-channel fill bar
-
-/// The list's rendering of the solid-vs-blueprint distinction: earned fill draws solid in the
-/// layer's tint; blueprint fill continues past it as a faint, dash-edged segment. The single
-/// solid `ProgressView` this replaces drew the *total* fill, which quietly contradicted the
-/// glyph and the 3D scene — the one place the two channels looked like one.
-private struct LayerFillBar: View {
-    let earned: Double
-    let blueprint: Double
-    let tint: Color
-
-    var body: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            let credited = min(1, earned + blueprint)
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color(.tertiarySystemFill))
-                // The blueprint spans the full credited width; the solid segment covers its
-                // proven left edge, so what stays visible is exactly the unproven remainder.
-                if blueprint > 0.0001 {
-                    Capsule()
-                        .fill(tint.opacity(0.16))
-                        .overlay(
-                            Capsule().strokeBorder(
-                                tint.opacity(0.5),
-                                style: StrokeStyle(lineWidth: 1, dash: [3, 2.5])
-                            )
-                        )
-                        .frame(width: max(6, width * credited))
-                }
-                if earned > 0.0001 {
-                    Capsule().fill(tint).frame(width: max(4, width * min(1, earned)))
-                }
-            }
-        }
-        .frame(height: 5)
-        .accessibilityHidden(true)
-    }
-}
-
-// MARK: - 2D glyph (rows, teasers)
-
-/// The pyramid as a flat trapezoid stack — the list-safe rendering, same fill logic as the 3D
-/// scene: ghost layers read as empty outline, partial layers carry their tint at low strength,
-/// complete layers are solid.
-struct PyramidGlyph: View {
-    let layers: [PyramidLayerState]
-
-    var body: some View {
-        Canvas { context, size in
-            let count = layers.count
-            guard count > 0 else { return }
-            let gap: CGFloat = max(1, size.height * 0.02)
-            let layerHeight = (size.height - gap * CGFloat(count - 1)) / CGFloat(count)
-
-            // Draw top → bottom; the top slice is the narrowest.
-            for (row, layer) in layers.reversed().enumerated() {
-                let k = CGFloat(row)
-                let topFraction = 0.14 + 0.72 * (k / CGFloat(count))
-                let bottomFraction = 0.14 + 0.72 * ((k + 1) / CGFloat(count))
-                let y = k * (layerHeight + gap)
-
-                var path = Path()
-                path.move(to: CGPoint(x: size.width * (1 - topFraction) / 2, y: y))
-                path.addLine(to: CGPoint(x: size.width * (1 + topFraction) / 2, y: y))
-                path.addLine(to: CGPoint(x: size.width * (1 + bottomFraction) / 2, y: y + layerHeight))
-                path.addLine(to: CGPoint(x: size.width * (1 - bottomFraction) / 2, y: y + layerHeight))
-                path.closeSubpath()
-
-                // Solid = proven. A dashed outline marks a layer standing partly on an estimate,
-                // so the glyph carries the same earned/estimated distinction as the full screen.
-                let color: Color = layer.earnedFill > 0
-                    ? layer.id.tint.opacity(layer.isComplete ? 1 : 0.3 + 0.45 * layer.earnedFill)
-                    : Color(.tertiarySystemFill)
-                context.fill(path, with: .color(color))
-
-                if layer.hasEstimate {
-                    context.stroke(
-                        path,
-                        with: .color(layer.id.tint.opacity(0.6)),
-                        style: StrokeStyle(lineWidth: 1.2, dash: [2.5, 2])
-                    )
-                }
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 
@@ -813,36 +458,4 @@ private struct PyramidRealityScene: View {
         material.baseColor = .init(tint: UIColor(color))
         entity.model?.materials[0] = material
     }
-}
-
-// MARK: - Previews
-
-#Preview("Glyph") {
-    let layers = PyramidService.layers(from: PyramidSnapshot(
-        masteredPrepositions: 20, corePrepositions: 28,
-        learnedA1Words: 130, a1WordGoal: 585,
-        a1StoriesPassed: 3,
-        solidCoreGrammar: 2, coreGrammarCount: 4,
-        learnedA2Words: 40, a2WordGoal: 200, a2StoriesPassed: 1,
-        conversations: 7, conversationGoal: 20
-    ))
-    PyramidGlyph(layers: layers)
-        .frame(width: 120, height: 100)
-        .padding()
-}
-
-/// A learner who placed at B1 on day one: vocabulary and grammar credited as estimate (ghost),
-/// stories and conversation still untouched — the shape that proves placement can't buy the peak.
-#Preview("Glyph · placed, nothing proven") {
-    let layers = PyramidService.layers(from: PyramidSnapshot(
-        masteredPrepositions: 0, estimatedPrepositions: 24, corePrepositions: 28,
-        learnedA1Words: 0, estimatedA1Words: 520, a1WordGoal: 585,
-        a1StoriesPassed: 0,
-        solidCoreGrammar: 0, estimatedCoreGrammar: 3, coreGrammarCount: 4,
-        learnedA2Words: 0, estimatedA2Words: 120, a2WordGoal: 200, a2StoriesPassed: 0,
-        conversations: 0, conversationGoal: 20
-    ))
-    PyramidGlyph(layers: layers)
-        .frame(width: 120, height: 100)
-        .padding()
 }
