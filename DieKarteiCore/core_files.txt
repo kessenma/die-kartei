@@ -136,6 +136,7 @@ Services/DeckTransferRecords.swift
 Services/ExperienceService.swift
 Services/FlashcardTopicService.swift
 Services/GamificationHost.swift
+Services/GenerationNoticeText.swift
 Services/GermanGenderInference.swift
 Services/Grammar/Check/GapChoiceCheck.swift
 Services/Grammar/Check/KasusConceptCheck.swift

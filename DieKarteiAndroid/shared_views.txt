@@ -131,6 +131,7 @@ Features/Settings/LevelSettingsView.swift
 Features/Settings/MemoryCheckSheet.swift
 Features/Settings/ReminderSettingsView.swift
 Features/Settings/SettingsPaneLabel.swift
+Features/Settings/StoryProgressContent.swift
 Features/Settings/WhatsNewView.swift
 Features/Shared/CelebrationOverlay.swift
 Features/Shared/DecorativeLabel.swift

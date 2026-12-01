@@ -124,7 +124,7 @@ final class TutorStore {
 
     /// The download's notification needs the permission on Android 13+. Asked once, when the
     /// learner starts the first download; a "no" doesn't stop the download.
-    private func askForNotificationsOnce() async {
+    func askForNotificationsOnce() async {
         let key = "tutor.askedNotifications"
         guard let permission = BackgroundWork.shared.notificationPermission,
               !UserDefaults.standard.bool(forKey: key) else { return }

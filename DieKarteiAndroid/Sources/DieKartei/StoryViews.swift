@@ -24,6 +24,20 @@ struct StoryListView: View {
             }
             .themedListRow()
 
+            Section {
+                NavigationLink {
+                    StoryQueueView()
+                } label: {
+                    Label(queueTitle, decorativeSystemImage: "moon.stars.fill")
+                }
+                NavigationLink {
+                    StoryProgressView()
+                } label: {
+                    Label("Reading progress", decorativeSystemImage: "chart.bar.xaxis")
+                }
+            }
+            .themedListRow()
+
             if stories.count > 1 {
                 filterSection(stories)
             }
@@ -36,6 +50,12 @@ struct StoryListView: View {
         .navigationTitle("Short Stories")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { library.reload() }
+    }
+
+    /// „Batch Queue“, with how many stories wait (iOS: Home ▸ All Activities ▸ Batch).
+    var queueTitle: String {
+        let waiting = StoryQueue.shared.queued.count
+        return waiting > 0 ? "Batch Queue · \(waiting) waiting" : "Batch Queue"
     }
 
     func filterSection(_ stories: [StudyStoryRecord]) -> some View {

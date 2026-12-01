@@ -8,9 +8,10 @@ import SwiftUI
 /// under iOS's overlay (`GeneratingStoryView`, linked), and the finished story opened.
 ///
 /// Android has one tutor for everything (Settings ▸ Model & Downloads), so the tutor row links
-/// there instead of a story-only picker. Not here: pictures (no picture engine on Android) and the
-/// batch queue. The run holds the tutor's foreground service, so it keeps going with the screen
-/// off; a story is saved only once it's complete, so a stopped or failed run leaves nothing.
+/// there instead of a story-only picker. Not here: pictures (no picture engine on Android).
+/// „Add to Batch Queue instead“ hands the same settings to `StoryQueue`. The run holds the tutor's
+/// foreground service, so it keeps going with the screen off; a story is saved only once it's
+/// complete, so a stopped or failed run leaves nothing. A finished or failed story posts iOS's notice.
 struct StorySetupView: View {
     @State var settings = LearnerSettings.shared
     @State var tutors = TutorStore.shared
@@ -26,6 +27,8 @@ struct StorySetupView: View {
     @State var finishedStoryID: UUID?
     @State var showStarters = false
     @State var showStyleSheet = false
+    /// Briefly true after „Add to Batch Queue“, to flash the confirmation.
+    @State var justQueued = false
     @FocusState var topicFocused: Bool
     @Environment(\.appTheme) var appTheme
 
@@ -56,7 +59,15 @@ struct StorySetupView: View {
                 .themedListRow()
                 StoryWriteSection(isDisabled: trimmedTopic.isEmpty || writer?.isRunning == true, theme: theme,
                                   onWrite: generate) {
-                    EmptyView()
+                    // Same settings, but queued for later (Short Stories ▸ Batch Queue), as iOS.
+                    Button(action: addToQueue) {
+                        Label(justQueued ? "Added to the Batch Queue" : "Add to Batch Queue instead",
+                              decorativeSystemImage: justQueued ? "checkmark.circle.fill" : "text.badge.plus")
+                            .font(.subheadline)
+                    }
+                    .disabled(trimmedTopic.isEmpty || justQueued)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 4)
                 }
                 if case .failed(let message) = writer?.phase {
                     Section {
@@ -154,6 +165,19 @@ struct StorySetupView: View {
 
     // MARK: - Generation
 
+    /// iOS's `addToQueue`: a regular story with these settings, written later by the batch queue.
+    func addToQueue() {
+        topicFocused = false
+        StoryQueue.shared.add(topic: trimmedTopic, level: level, genre: settings.storyGenre,
+                              questionCount: settings.storyQuestionCount, kinds: settings.storyQuestionKinds)
+        justQueued = true
+        topic = ""
+        Task {
+            try? await Task.sleep(nanoseconds: 1_600_000_000)
+            justQueued = false
+        }
+    }
+
     func generate() {
         guard let model = storyModel, writer?.isRunning != true else { return }
         topicFocused = false
@@ -171,6 +195,8 @@ struct StorySetupView: View {
         Task {
             let work = BackgroundWork.shared
             _ = work.beginTutorWork(Self.workID, title: "Writing your story")
+            // For the „story ready“ notice (iOS asks at the same moment); a „no“ changes nothing.
+            await TutorStore.shared.askForNotificationsOnce()
             let pump = Task {
                 while !Task.isCancelled {
                     work.updateTutorWork(Self.workID, text: run.statusText)
@@ -182,6 +208,7 @@ struct StorySetupView: View {
             if written {
                 run.finish()
                 finishedStoryID = draft.id
+                GenerationNotices.post(.storyReady(title: draft.record.title))
                 // The story is on screen by now; the English is written behind the reader, which
                 // picks it up when it's saved.
                 if translateAfter, !run.stopRequested {
@@ -190,6 +217,7 @@ struct StorySetupView: View {
                 }
             } else if case .failed(let message) = run.phase {
                 logger.error("New story failed: \(message)")
+                GenerationNotices.post(.storyFailed)
             }
             work.endTutorWork(Self.workID)
         }

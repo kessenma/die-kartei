@@ -39,6 +39,7 @@ public final class BackgroundWork {
     public static let downloadsChannel = "downloads"
     public static let tutorChannel = "tutor"
     public static let remindersChannel = "reminders"
+    public static let noticesChannel = "notices"
 
     #if SKIP
     /// id → what's running for it.
@@ -182,6 +183,7 @@ public final class BackgroundWork {
 
     /// Job (and notification) ids for the practice reminders: `reminderBase + slot`.
     public static let reminderBase = 7300
+    public static let noticeBase = 7400
 
     /// Posts a practice reminder after `delayMillis` (iOS: a pending local notification). An
     /// ordinary job with a minimum latency, so Android picks the moment (no exact alarm; a few
@@ -210,6 +212,33 @@ public final class BackgroundWork {
         }
         #else
         return false
+        #endif
+    }
+
+    /// Posts a one-off notice now (iOS: `LocalNotificationService.post`), e.g. „Your story is
+    /// ready“. `slot` keeps one notice per kind (posting a slot again replaces it). Silent while the
+    /// app is in front, as iOS delivers it then (into the shade, no banner); without the
+    /// permission it does nothing. Tapping it opens the app.
+    public func postNotice(_ slot: Int, title: String, body: String) {
+        #if SKIP
+        makeChannels()
+        let context = ProcessInfo.processInfo.androidContext
+        let manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as! NotificationManager
+        guard manager.areNotificationsEnabled() else { return }
+        let state = android.app.ActivityManager.RunningAppProcessInfo()
+        android.app.ActivityManager.getMyMemoryState(state)
+        let inFront = state.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+        // In front: the quiet channel, so it lands in the shade without a sound or banner.
+        let builder = Notification.Builder(context, inFront ? BackgroundWork.tutorChannel : BackgroundWork.noticesChannel)
+        builder.setSmallIcon(android.R.drawable.ic_dialog_info)
+        builder.setContentTitle(title)
+        builder.setContentText(body)
+        builder.setStyle(Notification.BigTextStyle().bigText(body))
+        builder.setAutoCancel(true)
+        if let launch = context.packageManager.getLaunchIntentForPackage(context.packageName) {
+            builder.setContentIntent(PendingIntent.getActivity(context, BackgroundWork.noticeBase + slot, launch, PendingIntent.FLAG_IMMUTABLE))
+        }
+        manager.notify(BackgroundWork.noticeBase + slot, builder.build())
         #endif
     }
 
@@ -279,6 +308,7 @@ public final class BackgroundWork {
         manager.createNotificationChannel(NotificationChannel(BackgroundWork.downloadsChannel, "Downloads", NotificationManager.IMPORTANCE_LOW))
         manager.createNotificationChannel(NotificationChannel(BackgroundWork.tutorChannel, "Tutor at work", NotificationManager.IMPORTANCE_LOW))
         manager.createNotificationChannel(NotificationChannel(BackgroundWork.remindersChannel, "Reminders", NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(BackgroundWork.noticesChannel, "Finished work", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     func startService(_ session: WorkSession, serviceClass: String) -> Bool {
