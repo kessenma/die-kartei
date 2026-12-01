@@ -38,7 +38,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 1 | Phase 1 — Spoken names and tap targets | – | ✅ bd56400 |
 | 2 | Phase M1 — The card flip | – | ✅ 1fd9a0f, abb518e, 4655c4d |
 | 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ✅ fe39678, 1ade90c |
-| 4 | Phase 2 — Readable secondary text | – | ☐ |
+| 4 | Phase 2 — Readable secondary text | – | part: e255266…07bcd7e (iOS, 24 commits), 652165c (Android); iOS light grey is Kyle's call |
 | 5 | Phase M2 — Things that pop | – | ☐ |
 | 6 | Phase M3 — Answer feedback motion | – | ☐ |
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ☐ |
@@ -81,7 +81,7 @@ shares, and in most places one fix in a shared file lands on both phones.
 | Tab bar | Die Kartei's custom `NavBar` (`App/NavBar.swift`) | Material `NavigationBar` from Skip's `TabView`. Leave it to the system |
 | Titles | large title that collapses | top app bar; Skip maps `navigationTitle` |
 | Lists | grouped inset sections (the iOS 27 ~21pt clip is iOS-only) | flat Material list, no grouped clip |
-| Secondary text | `.secondary`/`.tertiary` label colours | SkipUI's `.secondary`; the shim maps `.tertiary`/`.quaternary` → `.secondary` (`SharedViews/IOSViewShims.swift`) |
+| Secondary text | `.secondary`/`.tertiary` label colours | SkipUI's `.secondary` (Material `onBackground` at 60 %; its light-mode value is set in `Main.kt` `readableSecondaryText`); the shim maps `.tertiary`/`.quaternary` → `.secondary` (`SharedViews/IOSViewShims.swift`) |
 | Back | Close button, edge swipe | system back gesture. `CardPlayerView` keeps the place on back (`.onDisappear { leave() }`); keep it that way |
 | Spoken name | `.accessibilityLabel` | `.spokenAs("…")` / `Label(_, decorativeSystemImage:)`. A plain `accessibilityLabel` on an image adds a node *next to* the symbol name. `scripts/android_a11y_lint.py --strict` enforces it |
 | Big text | Dynamic Type, AX sizes | font scale to 200 % (`adb shell settings put system font_scale 2.0`, back to `1.0`) |
@@ -267,8 +267,27 @@ pictured deck in the seed). Evidence: `~/ws/kartei-ui-review/polish/p1/` (`p1-be
 
 **Done when**
 - [ ] iOS measured spots ≥ 4.5:1; remaining tertiary uses are decorative (count in the changelog)
-- [ ] Android secondary text ≥ 4.5:1 in light, dark unchanged
-- [ ] Hierarchy still reads on Settings, Library, the flashcard setup
+  - [x] remaining tertiary uses are decorative (90 left: glyphs, chevrons, dividers, placeholders,
+    fills, unselected/disabled states, the PDF export palette)
+  - [ ] **left: iOS light mode.** Dark now 4.6–8.3:1, but light reaches 3.2–4.1:1 only, because
+    iOS's own `.secondary` (secondaryLabel) is 3.2–3.7:1 on white/grouped grounds in every theme.
+    Reaching 4.5 means an app-wide darker secondary grey on iOS (Kyle's call, questions file).
+- [x] Android secondary text ≥ 4.5:1 in light, dark unchanged
+- [x] Hierarchy still reads on Settings, Library, the flashcard setup
+
+**Done in part (e255266…07bcd7e iOS, 652165c Android).** iOS: 108 sentence/value uses of
+`.tertiary` → `.secondary` in 59 files (one commit per feature folder; glyphs, chevrons, dividers
+and placeholders such as the composer/journal placeholders, `•`, `=`, `/`, `· · ·` kept). Measured
+(contrast.py, iPhone 17 sim, Klar/Sanft/Kritzel/Grundform): Library legend and setup helper lines
+light 1.7–2.3 → 3.2–4.1:1, dark 2.2–2.7 → 5.7–8.3:1; Library dates light 1.8 → 3.9–4.0:1,
+dark 2.2–2.3 → 4.6–5.2:1. Android: SkipUI draws `.secondary` as Material `onBackground` at 60 %
+alpha (M2 `ContentAlpha.medium`), so one change in `Main.kt` (`Material3ColorScheme`, light only:
+`onBackground` 80 % of the way to black) lifts every secondary line: Home subtitles 3.53 → 5.35,
+legend 3.51 → 5.38, dates/card counts/setup helper/Settings values 3.67 → 5.58, „Tap to see
+Answer“ on the card 3.62 → 5.52:1; dark re-measured unchanged (4.90–5.99:1). Primary text goes from
+#30323B to near-black (12 → 19.8:1); titles still read clearly above the grey. Evidence:
+`~/ws/kartei-ui-review/polish/p2/` (`p2-before-after.png` setup, `p2-library-before-after.png`,
+`ios-*-ratios.txt`, `and-*-ratios.txt`).
 
 ---
 
@@ -704,6 +723,9 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 2 in part (e255266…07bcd7e, 652165c): 108 iOS `.tertiary` sentences/values → `.secondary`
+  (90 `.tertiary`/`.quaternary` references left, all decorative); Android light secondary 3.5–3.7 → 5.4–5.6:1.
+  Left: iOS light secondary (system grey 3.2–3.7:1), Kyle's call.
 - 2026-12-01: Phase 4 done (fe39678, 1ade90c): shared `RatingPalette` (tint ✗/✓, one-hue Anki), outlined/filled
   rating tiles and neutral pills on both apps; the iOS deck and full-screen card no longer jump on flip.
 - 2026-12-01: Phase M1 done (1fd9a0f, abb518e, 4655c4d): shared `FlipCard` for the Android deck and both apps'
