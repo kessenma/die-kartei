@@ -152,7 +152,7 @@ struct ClassCourseDetailView: View {
                         }
                     }
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)

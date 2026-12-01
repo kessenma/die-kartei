@@ -53,7 +53,7 @@ struct ClassCourseRow: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
             Spacer()
         }
@@ -152,7 +152,7 @@ struct ClassMaterialRow: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
             Spacer()
         }
