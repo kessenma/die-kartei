@@ -81,7 +81,9 @@ struct StoryWordKey: Identifiable {
     let entry: GlossaryEntry
 
     static func keyed(_ entries: [GlossaryEntry], _ section: String) -> [StoryWordKey] {
-        entries.map { StoryWordKey(id: section + "|" + $0.id, entry: $0) }
+        // The offset too: a tutor's glossary can list a word twice, and SkipUI's List aborts on a
+        // repeated key („Key … was already used“).
+        entries.enumerated().map { StoryWordKey(id: section + "|\($0.offset)|" + $0.element.id, entry: $0.element) }
     }
 }
 
