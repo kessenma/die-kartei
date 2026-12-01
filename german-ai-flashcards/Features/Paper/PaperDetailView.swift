@@ -123,7 +123,7 @@ struct PaperDetailView: View {
                                 Text(answer).font(.callout).foregroundStyle(.secondary)
                             } else {
                                 Text("Try answering out loud, then discuss it with the AI.")
-                                    .font(.caption).foregroundStyle(.tertiary)
+                                    .font(.caption).foregroundStyle(.secondary)
                             }
                         } label: {
                             Text(question.question).font(.callout)
@@ -361,7 +361,7 @@ private struct DeckGeneratingView: View {
                     Text(service.statusText).foregroundStyle(.secondary)
                     if service.phase == .loadingModel {
                         Text("First-time use downloads \(service.model.rawValue).")
-                            .font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center)
+                            .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                 }
             }
