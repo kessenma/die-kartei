@@ -94,7 +94,7 @@ their own sub-steps; take one sub-step per session.
 | 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4 |
 | 8.2 | Schreiben typed | M | – | 24cfa6c |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | 926f7dd |
-| 8.4 | Deutschkurs basics | M | – | |
+| 8.4 | Deutschkurs basics | M | – | 85ae34b |
 | 8.5 | Job prep from pasted text, Lebenslauf | S → M | 3.6 | |
 | 9.x | Platform modules (text intake, ink, 3D, themes and fonts, Drive sync, pictures) | L | – | |
 
@@ -1093,7 +1093,7 @@ The data files already ship on Android.
   SwiftData parts in `+Platform` files (`DiktatCourseSource`, `HoerenCheck+Platform`). The
   setups and the check take any `GermanLevelAnchor` instead of `MLXModelManager`.
   Left, on purpose: Worum geht's? (needs stories, 8.1); the Deutschkurs source in Diktat's setup
-  (no courses on Android yet, 8.4: the section stays hidden); saving a missed word that isn't the
+  (no courses on Android yet, 8.4: the section stays hidden; wired in 8.4); saving a missed word that isn't the
   sentence's own headword (iOS looks it up in its bundled Wiktionary, which Android doesn't ship);
   the day sheet still shows Hören as a daily total, not per round; iOS's line about rounds
   reaching other devices. Differences on Android: the Diktat field isn't focused after the
@@ -1316,6 +1316,52 @@ One sub-step per session:
 ### 8.4 Deutschkurs basics
 - Courses, entries and homework, with no AI and no PDF. Then pasted handouts and the teacher
   report.
+
+**Notes (done, 85ae34b):**
+- **Core (iOS unchanged, moves).** `ClassCourse.Kind` / `ClassMaterial.SourceKind` are typealiases
+  for `ClassCourseKind` / `ClassMaterialSourceKind`; `ClassWord`, the week arithmetic
+  (`ClassCourseDates`) and `ClassLoop.swift` are core files. What a course's, an entry's and a
+  handout's fields mean is `ClassCourseFacts` / `ClassEntryFacts` / `ClassMaterialFacts`, adopted
+  by the SwiftData models and Android's records (a course's name is `courseName` there: a
+  record's `name` is its sync name). `ClassNotesLists` holds the homework order, the week, the
+  course page's groups, today's entry id and what the two editors save (`ClassEntryEdit`,
+  `ClassCourseEdit`); the report's text is `TeacherReport` (iOS's builder gathers, then calls it);
+  Diktat's course source is `DiktatCourseSentences`.
+- **Records.** `ClassCourseRecord`, `ClassEntryRecord` (parent = course), `ClassMaterialRecord`
+  (parent = entry), so a delete takes the entries and handouts along as on iOS. Golden samples
+  (course full and bare, an entry with words, corrections and recall, a pasted handout) and
+  `SyncRecordTests.classNotesMatchIOS`; `ClassNotesTests` for the lists, the edits and the report.
+- **Shared views.** The course and entry editors (with „Paste a list“), the rows, the help sheet,
+  the report screen and the Home tile are iOS's files; each side's store and share pieces are in
+  `+Platform.swift` (`ClassCourseRef` / `ClassEntryRef` / `TeacherReportCourse` are iOS's models,
+  Android's records). The editors' keyboard „Done“ bar is iOS-only (on Android it landed in the top
+  bar and pushed Save onto Cancel). DatePicker ranges are shimmed away on Android.
+- **Android.** Home ▸ All Activities ▸ Deutschkurs (first of the wide cards; iOS has Job prep above
+  it): the hub (courses, Log a class, Add a handout, homework with its tick, this week, class
+  decks, finished courses, „How it works“), a course (header with links, its deck, the report,
+  homework, entries by „Woche N“ or month, handouts, Edit with Finished and Delete), an entry
+  (grammar pills open the quick lesson, words with the voice, „Add n to the course deck“ into the
+  course's own deck as iOS makes it, notes, homework, handouts, the teacher's corrections read
+  only), pasted handouts (paste ▸ check the title ▸ attach to today's entry or the entry it was
+  opened from; read the text and save the words looked up on another device), and the report
+  (shared as text, or as an A4 PDF drawn with `SheetPDF`). Diktat's „Deutschkurs“ source now lists
+  Android's courses. Home's category grid is rows of two now: as a LazyVGrid inside the page's
+  ScrollView it stopped the page scrolling and squeezed the wide cards (already visible in 8.3).
+- **Checked on the emulator:** a first class logged with a new course (grammar, a topic, a pasted
+  word list of three, notes, homework with a due date), the entry page, two words into the course
+  deck and the deck in the player, a pasted handout, the course edited (teacher, A2, 14 weeks from
+  2 Nov, Mon and Wed at 18:00) giving „Woche 5 von 14“ and the entry under „Woche 5“, the report
+  („Seit dem 25. November“) and its PDF, the homework ticked off, a second course and the „Which
+  course?“ question, that course deleted, a restart (all kept), Diktat's course row. TalkBack: no
+  symbol names. Screens: `android-parity/deutschkurs/`.
+- **Left / differs:** PDF and photo handouts, double-tap lookups and the translation reader (need
+  text intake and the tutor reader), worksheets, the intro wizard and Erste Schritte checklist,
+  Vor/Nach der Stunde and Today's class rows, Sprechen vorbereiten, asking the teacher and editing
+  her corrections, decks from a document or linked from the Library, the Kasus/Präpositionen
+  practice rows under „Behandelt“, „Use my class notes“ for the tutor. The handout page has a
+  Delete button (iOS deletes from the list by swipe). Android's `Calendar.current` starts weeks on
+  Monday on the en-US emulator (iOS: Sunday), so the weekday row and a Sunday start's „Woche“
+  count follow that. A long entry title is cut without „…“ in its row (SkipUI).
 
 ### 8.5 Job prep
 - Interview from pasted text (if 3.6 didn't already do it).

@@ -217,6 +217,12 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    sheets are local-only `SchreibblattSheetRecord`s. Wörter wählen, setup, the iPhone sheet screen,
    checkpoint and finish are iOS's files; the PDF is drawn on `PdfDocument`. Left: writing on the
    screen (stylus), Endlos/Einzeln, the hub's deck chips.)*
+   *(8.4, Deutschkurs basics: courses, entries, homework, pasted handouts and the teacher's report
+   on Android. The facts, lists, editors' saves and the report's text are core code; courses,
+   entries and handouts are records with iOS's payloads. The two editors, the rows, the help sheet,
+   the report screen and the tile are iOS's files; the hub, course, entry and handout pages are
+   Android's. Left: PDF/photo handouts and the tutor reader, worksheets, the intro and checklist,
+   the loop around a session other than the report.)*
 10. **Diktat, Matching, Galgenmännchen setup**: data or engines already shared. S–M each.
 
 Foundations still to build, in order: core splits (Kasus, Journal, Worksheet, Glossary/StudyStory,
@@ -379,8 +385,8 @@ side (Android credits the day; saved rounds wait for 7.6). Checked on the emulat
 **Hören room (task 7.6).** Diktat, iOS's Zahlen setup, the Hör-Check and Statistik are iOS's files on
 Android too, and rounds are kept as `HoerenRoundRecord`s (iOS's `HoerenRound` rows). The stats, the
 check's rule and the Diktat coach notes are core code over `HoerenRoundFacts`, which both the
-SwiftData model and the record adopt. Worum geht's? came with stories (8.1). Still missing: the
-Deutschkurs source and the dictionary behind saving any missed word.
+SwiftData model and the record adopt. Worum geht's? came with stories (8.1), and the Deutschkurs
+source with courses (8.4). Still missing: the dictionary behind saving any missed word.
 
 Checked: iOS's Notebook theme still draws its ruling, margin and hand-drawn titles after the move
 (simulator, `ios-kritzel-after-move`); Android's Wortschatz sheet on the Pixel in dark mode

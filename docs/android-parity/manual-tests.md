@@ -539,3 +539,21 @@ installs the current build.
   Abschließen; on the iPad a sheet written with the Pencil and its PDF. *Expect:* as before;
   VoiceOver says „selected“ on ticked words.
 
+## Deutschkurs (task 8.4: courses, entries, homework, pasted handouts, the report)
+
+- [ ] **A class logged on the Pixel.** Home ▸ All Activities ▸ Deutschkurs ▸ Log your first class:
+  a title, two grammar points, „Paste a list“ with a few words (one with an „ä“), notes, homework
+  with a due date, Save. *Expect:* the entry opens; the hub shows the course, the homework and the
+  entry under „This week“; „Add n to the course deck“ puts the words into a deck that is also in
+  Library ▸ Decks.
+- [ ] **A course from the iPhone.** Once sync runs, a course made on the iPhone with dates, a
+  schedule, an entry with words and a handout. *Expect:* the same „Woche N“, chips, words and
+  handout on the phone; ticking the homework on one shows on the other.
+- [ ] **The report.** A course with a schedule ▸ Bericht für die Lehrerin ▸ Share as PDF ▸ Drive
+  or Print. *Expect:* one A4 page (more for a long report) with the text as shown, umlauts and „·“
+  printed, nothing past the margins.
+- [ ] **iOS unchanged.** On the iPhone: Deutschkurs hub, a new course (all three kinds, dates with
+  Quarter/Semester, weekdays), Log a class (paste a list, topics, homework), the entry page, a
+  handout (PDF, photo, paste), the homework tick, Bericht ▸ Share as PDF, Diktat with a course.
+  *Expect:* as before; VoiceOver reads „In the deck“ on a saved word.
+
