@@ -368,89 +368,20 @@ private struct SchreibblattSheetPage: View {
         }
     }
 
-    /// iPhone and Mac: what the sheet is, and the one thing to do with it here.
+    /// iPhone and Mac: what the sheet is, and the one thing to do with it here (shared with
+    /// Android's sheet screen).
     private var details: some View {
-        List {
-            Section {
-                LabeledContent("Wörter", value: "\(layout.wordCount)")
-                LabeledContent("Wiederholungen", value: "\(sheet.repetitions)")
-                LabeledContent("Seiten", value: sheet.canExport ? "\(layout.pageCount)"
-                               : sheet.arrangement.isSingle ? "Einzeln" : "Endlos")
-                LabeledContent("Format", value: sheet.format.title)
-                if sheet.isPart {
-                    LabeledContent("Teil", value: "\(sheet.partIndex + 1) von \(sheet.partCount)")
-                }
-            } header: {
-                Text("Das Blatt").themedSectionHeader()
-            } footer: {
-                if !sheet.canExport {
-                    Text(sheet.arrangement.isSingle
-                         ? "A one-table-at-a-time sheet is written on the iPad with the Apple Pencil; it is not printed or shared."
-                         : "An endless sheet is written on the iPad with the Apple Pencil; it is not printed or shared.")
-                } else {
-                    Text(ThisDevice.kind == .mac
-                         ? "Writing on the sheet needs an iPad and an Apple Pencil. Share it as a PDF and write on paper."
-                         : "Share it as a PDF to print, or open this sheet on your iPad to write on it with the Apple Pencil.")
-                }
-            }
-            .themedListRow()
-
-            Section {
-                if let finishedAt = sheet.finishedAt {
-                    Label("Fertig · \(finishedAt.formatted(.dateTime.day().month(.abbreviated)))",
-                          systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                    if let next = nextPart {
-                        Button {
-                            openPart(next)
-                        } label: {
-                            Label("Weiter: \(next.partLabel)", systemImage: "arrow.right.circle.fill")
-                        }
-                    } else if setIsDone {
-                        Button {
-                            celebrate()
-                        } label: {
-                            Label("Abschließen · Finish", systemImage: "flag.checkered")
-                        }
-                    }
-                    if canPractice {
-                        Button {
-                            practiceOrAsk()
-                        } label: {
-                            Label(sheet.isPart ? "Karten üben…" : "Karten üben", systemImage: "rectangle.on.rectangle.angled")
-                        }
-                    }
-                    Button("Wieder öffnen") { setFinished(false) }
-                    Button("Nochmal schreiben") { writeAgain(sheet.format) }
-                } else {
-                    Button {
-                        finish()
-                    } label: {
-                        Label("Fertig", systemImage: "checkmark.circle")
-                    }
-                }
-            } footer: {
-                Text(sheet.isFinished
-                     ? (canPractice
-                        ? "Done. Practice these words as flashcards, open the sheet again to keep writing, or start a blank copy to do the drill again."
-                        : "Done. Open it again to keep writing, or start a blank copy to do the drill again.")
-                     : "Written it out on paper? Mark it done so your list shows it.")
-            }
-            .themedListRow()
-
-            Section {
-                ForEach(sheet.words) { word in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(word.german).font(.body.weight(.medium))
-                        Text(word.english).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-            } header: {
-                Text("Vorlage").themedSectionHeader()
-            }
-            .themedListRow()
-        }
-        .themedListScreen()
+        SchreibblattSheetDetails(
+            sheet: sheet,
+            nextPartLabel: nextPart?.partLabel,
+            setIsDone: setIsDone,
+            canPractice: canPractice,
+            onFinish: finish,
+            onOpenNext: { if let next = nextPart { openPart(next) } },
+            onCelebrate: celebrate,
+            onPractice: practiceOrAsk,
+            onReopen: { setFinished(false) },
+            onWriteAgain: { writeAgain(sheet.format) })
     }
 
     /// The PDF is written when someone shares, with the ink on disk then.
@@ -540,23 +471,14 @@ private struct SchreibblattSheetPage: View {
         let stats = SchreibblattStats.load(in: modelContext)
         let more = practised && router != nil ? moreCards(parts: parts) : nil
 
-        guard sheet.isPart else {
-            return SchreibblattCheckpoint(
-                title: practised ? "Karten geübt" : "Fertig",
-                subtitle: "\(SchreibblattParts.words(sheet.writtenWords.count)) written",
-                progress: nil, options: options, next: nil, practised: practised, stats: stats, more: more)
-        }
-        let done = parts.filter(\.isFinished)
-        let wordsDone = done.reduce(0) { $0 + $1.writtenWords.count }
-        let wordsAll = parts.reduce(0) { $0 + $1.writtenWords.count }
-        let title = practised
-            ? "Karten geübt"
-            : (done.count == parts.count ? "Alle Teile geschafft" : "\(sheet.partLabel) geschafft")
+        // The heading is the shared `SchreibblattParts.checkpointSummary`.
+        let summary = SchreibblattParts.checkpointSummary(
+            isPart: sheet.isPart, partLabel: sheet.partLabel, sheetWords: sheet.writtenWords.count,
+            parts: parts.map { .init(words: $0.writtenWords.count, isFinished: $0.isFinished) },
+            practised: practised)
         return SchreibblattCheckpoint(
-            title: title,
-            subtitle: "\(wordsDone) of \(wordsAll) words written · \(done.count) of \(parts.count) parts",
-            progress: parts.isEmpty ? nil : Double(done.count) / Double(parts.count),
-            options: options, next: next, practised: practised, stats: stats, more: more)
+            title: summary.title, subtitle: summary.subtitle, progress: summary.progress,
+            options: options, next: sheet.isPart ? next : nil, practised: practised, stats: stats, more: more)
     }
 
     /// The rest of the decks the words came from, beyond the round just practised. Decks that only
@@ -644,14 +566,11 @@ private struct SchreibblattSheetPage: View {
     /// The finish screen, then out of the flow.
     private func celebrate() {
         let parts = sheet.parts(in: modelContext)
-        let words = parts.reduce(0) { $0 + $1.writtenWords.count }
-        let passes = sheet.repetitions == 1 ? "once" : "\(sheet.repetitions) times"
-        finishScreen = SchreibblattFinish(
-            title: sheet.isPart ? "Alle Teile geschafft!" : "Blatt geschafft!",
-            subtitle: sheet.isPart
-                ? "\(SchreibblattParts.words(words)) in \(parts.count) parts, each written \(passes)"
-                : "\(SchreibblattParts.words(words)), each written \(passes)",
-            stats: SchreibblattStats.load(in: modelContext))
+        let text = SchreibblattParts.finishSummary(
+            isPart: sheet.isPart, words: parts.reduce(0) { $0 + $1.writtenWords.count },
+            parts: parts.count, repetitions: sheet.repetitions)
+        finishScreen = SchreibblattFinish(title: text.title, subtitle: text.subtitle,
+                                          stats: SchreibblattStats.load(in: modelContext))
     }
 
     /// Back to where the writing started: the hub, past Wörter wählen and the setup screen when
@@ -761,64 +680,6 @@ struct SchreibblattCribButton: View {
         }
         .accessibilityLabel(shown ? "Hide the crib sheet" : "Show the crib sheet")
         .accessibilityHint("Spickzettel: the sheet's words floating over the page")
-    }
-}
-
-// MARK: - Format
-
-/// A sheet's format, chosen with a picture of it. A blank sheet changes in place; a written one is
-/// told it gets a blank copy instead (the screen asks once more before making it).
-private struct SchreibblattFormatSheet: View {
-    let current: SchreibblattFormat
-    let wordCount: Int
-    let repetitions: Int
-    let isBlank: Bool
-    let onApply: (SchreibblattFormat) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var format: SchreibblattFormat
-
-    init(current: SchreibblattFormat, wordCount: Int, repetitions: Int, isBlank: Bool,
-         onApply: @escaping (SchreibblattFormat) -> Void) {
-        self.current = current
-        self.wordCount = wordCount
-        self.repetitions = repetitions
-        self.isBlank = isBlank
-        self.onApply = onApply
-        _format = State(initialValue: current)
-    }
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    SchreibblattFormatPicker(format: $format, wordCount: wordCount, repetitions: repetitions)
-                        .padding(.vertical, 4)
-                } footer: {
-                    Text(isBlank
-                         ? "Nothing is written yet, so the sheet changes in place."
-                         : "Your writing stays on this sheet. A new format starts a blank copy with the same words.")
-                }
-                .themedListRow()
-            }
-            .themedListScreen()
-            .navigationTitle("Format")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Übernehmen") {
-                        dismiss()
-                        // After the sheet is down, so a confirmation can show over the screen.
-                        DispatchQueue.main.async { onApply(format) }
-                    }
-                    .disabled(format == current)
-                }
-            }
-        }
-        .presentationDetents([.large])
     }
 }
 

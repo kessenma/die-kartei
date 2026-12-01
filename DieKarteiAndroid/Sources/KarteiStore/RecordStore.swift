@@ -141,10 +141,15 @@ final class RecordStore {
 
     private func write<R: KarteiRecord>(_ record: R, now: Date) throws {
         let name = record.name
-        var copies = copies(of: name) ?? SyncRecordCopies()
         let known = record.payload
-        SyncRecordLogic.noteLocal(&copies, known: known, spec: R.spec, slot: replica,
-                                  now: now.timeIntervalSinceReferenceDate)
+        var copies = SyncRecordCopies()
+        if !(record is LocalOnlyRecord) {
+            copies = self.copies(of: name) ?? SyncRecordCopies()
+            SyncRecordLogic.noteLocal(&copies, known: known, spec: R.spec, slot: replica,
+                                      now: now.timeIntervalSinceReferenceDate)
+        }
+        // A local-only record (a Schreibblatt sheet) keeps no server or pending copy, so nothing
+        // ever sends it and deleting it leaves no tombstone.
         let index = record.index
         try db.exec(sql: """
             INSERT INTO record (kind, id, payload, parent, natural_key, day, due, sort, updated_at, server, pending, needs_upload)

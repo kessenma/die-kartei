@@ -19,6 +19,10 @@ struct CardPlayerDeck: Identifiable {
     let applyLeitner: (CardRecord, Bool) -> CardRecord
     /// A Default-mode answer, stamped when the session ends.
     let noteAnswer: (CardRecord, Bool) -> Void
+    /// Saves a finished session's result in place of one row on `deckID`: a practice set of
+    /// cards from several decks credits each deck its share (`DeckMixCredit`), as iOS's deck mix.
+    /// Gets the session, the cards as played, the seconds and the study mode.
+    var saveSession: ((DeckSession, [CardRecord], Int, FlashcardStyle) -> Void)? = nil
 
     /// One of the learner's decks, saved through `DeckLibrary`.
     static func library(_ deck: DeckRecord) -> CardPlayerDeck {
@@ -74,6 +78,9 @@ struct CardPlayerView: View {
     var keepsPause = true
     /// Go straight back into the paused session (the Wortschatz hub's Resume, iOS `autoResume`).
     var autoResume = false
+    /// The summary's Done closes the player rather than going back to the start screen (a
+    /// Schreibblatt's practice round, which has its own way on).
+    var doneCloses = false
     let onClose: () -> Void
 
     @Environment(\.colorScheme) var scheme
@@ -801,10 +808,14 @@ struct CardPlayerView: View {
             deck.noteAnswer(cards[index], knew)
         }
         if !session.isReviewingMissed {
-            DeckLibrary.shared.saveResult(.cardSession(
-                deck: deck.deckID, correct: tally.correct, total: tally.total, missed: tally.missed,
-                seconds: elapsed, mode: style, ankiRatings: style == .anki ? session.firstRatings : nil,
-                subDeckLabel: deck.subDeckLabel))
+            if let save = deck.saveSession {
+                save(session, cards, elapsed, style)
+            } else {
+                DeckLibrary.shared.saveResult(.cardSession(
+                    deck: deck.deckID, correct: tally.correct, total: tally.total, missed: tally.missed,
+                    seconds: elapsed, mode: style, ankiRatings: style == .anki ? session.firstRatings : nil,
+                    subDeckLabel: deck.subDeckLabel))
+            }
             leitnerSession += 1
         }
         StudyLog.shared.record(.cards(tally.total), seconds: elapsed)
@@ -848,7 +859,7 @@ struct CardPlayerView: View {
     }
 
     func done() {
-        if autoStart {
+        if autoStart || doneCloses {
             onClose()
             return
         }

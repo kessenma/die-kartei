@@ -47,16 +47,28 @@ nonisolated enum SchreibblattRenderer {
         /// A school exercise book's pale blue ruling.
         var notebookLine: CGColor
 
-        static let paper = Palette(
-            page: CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1),
-            // Light enough to write over, dark enough to aim at.
-            rule: CGColor(srgbRed: 0.76, green: 0.78, blue: 0.82, alpha: 1),
-            tableBorder: CGColor(srgbRed: 0.55, green: 0.58, blue: 0.63, alpha: 1),
-            printedText: CGColor(srgbRed: 0.13, green: 0.14, blue: 0.17, alpha: 1),
-            label: CGColor(srgbRed: 0.45, green: 0.48, blue: 0.53, alpha: 1),
-            headerTitle: CGColor(srgbRed: 0.13, green: 0.14, blue: 0.17, alpha: 1),
-            notebookLine: CGColor(srgbRed: 0.71, green: 0.80, blue: 0.93, alpha: 1)
-        )
+        /// The printed sheet's colours, shared with platforms that print without Core Graphics.
+        static let paper = Palette(SchreibblattPrint.Ink.paper)
+
+        init(page: CGColor, rule: CGColor, tableBorder: CGColor, printedText: CGColor, label: CGColor,
+             headerTitle: CGColor, notebookLine: CGColor) {
+            self.page = page
+            self.rule = rule
+            self.tableBorder = tableBorder
+            self.printedText = printedText
+            self.label = label
+            self.headerTitle = headerTitle
+            self.notebookLine = notebookLine
+        }
+
+        init(_ ink: SchreibblattPrint.Ink) {
+            func color(_ c: SchreibblattRGB) -> CGColor {
+                CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
+            }
+            self.init(page: color(ink.page), rule: color(ink.rule), tableBorder: color(ink.tableBorder),
+                      printedText: color(ink.printedText), label: color(ink.label),
+                      headerTitle: color(ink.headerTitle), notebookLine: color(ink.notebookLine))
+        }
 
         /// Cream paper and brown ink, easier on the eyes for a long sheet. On screen only.
         static let sepia = Palette(
@@ -82,8 +94,8 @@ nonisolated enum SchreibblattRenderer {
         )
     }
 
-    static let ruleWidth: CGFloat = 0.5
-    static let borderWidth: CGFloat = 1
+    static let ruleWidth: CGFloat = SchreibblattPrint.ruleWidth
+    static let borderWidth: CGFloat = SchreibblattPrint.borderWidth
 
     // MARK: - Drawing
 
@@ -135,39 +147,20 @@ nonisolated enum SchreibblattRenderer {
     }
 
     /// Exercise-book ruling that carries the tables' own rows out to the paper's edges, so every
-    /// line beside a table is one of its row lines: across the margins and between tables side by
-    /// side, and on down the free paper below the last tables. None in the narrow strip between
-    /// one row of tables and the next (it holds the next table's label), so nothing sits off the
-    /// grid. Inset half a margin from the paper's edges.
+    /// line beside a table is one of its row lines (`SchreibblattLayout.notebookLineYs`, shared).
     private static func drawNotebookLines(
         _ layout: SchreibblattLayout, page: Int, palette: Palette, in ctx: CGContext
     ) {
-        let paper = layout.paper
-        let pageRect = layout.pageRect(page)
-        let tables = layout.tables(onPage: page)
-        guard !tables.isEmpty else { return }
-        let left = pageRect.minX + paper.margin / 2
-        let right = pageRect.maxX - paper.margin / 2
-        let bottom = pageRect.maxY - paper.margin / 2
-
-        var lines: [CGFloat] = []
-        // Tables side by side share a top and their rows: one band of lines each.
-        for top in Set(tables.map(\.frame.minY)).sorted() {
-            let rows = tables.first { $0.frame.minY == top }?.rows.count ?? 0
-            lines += (0...rows).map { top + CGFloat($0) * paper.rowHeight }
-        }
-        var y = (tables.map(\.frame.maxY).max() ?? bottom) + paper.rowHeight
-        while y <= bottom {
-            lines.append(y)
-            y += paper.rowHeight
-        }
+        let lines = layout.notebookLineYs(page: page)
+        guard !lines.isEmpty else { return }
+        let span = layout.notebookLineSpan(page: page)
 
         ctx.setStrokeColor(palette.notebookLine)
         ctx.setLineWidth(ruleWidth)
         ctx.beginPath()
         for y in lines {
-            ctx.move(to: CGPoint(x: left, y: y))
-            ctx.addLine(to: CGPoint(x: right, y: y))
+            ctx.move(to: CGPoint(x: span.left, y: y))
+            ctx.addLine(to: CGPoint(x: span.right, y: y))
         }
         ctx.strokePath()
     }
@@ -237,8 +230,8 @@ nonisolated enum SchreibblattRenderer {
             let line = makeLine(word.english, size: paper.textSize, color: Palette.paper.printedText)
             return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         }.max() ?? 0
-        let handwriting: CGFloat = prefillEnglish ? 1 : 1.5
-        return (longest * handwriting + paper.cellPadding * 2).rounded(.up)
+        return SchreibblattTextFit.englishColumnWidth(longestEnglish: longest, prefillEnglish: prefillEnglish,
+                                                      paper: paper)
     }
 
     // MARK: - Text
@@ -293,19 +286,15 @@ nonisolated enum SchreibblattRenderer {
     }
 
     /// The point size at which text that measured `measuredWidth` fits `available`, never below
-    /// `floor`. Pure arithmetic, split out so it can be tested without a font on hand.
+    /// `floor` (`SchreibblattTextFit`, shared).
     static func fittedSize(
         measuredWidth: CGFloat,
         available: CGFloat,
         base: CGFloat,
         floor minimum: CGFloat = 7
     ) -> CGFloat {
-        guard measuredWidth > 0, available > 0, base > 0 else { return max(minimum, base) }
-        guard measuredWidth > available else { return base }
-        let scaled = base * (available / measuredWidth)
-        // Round down to a tenth: a size that rounds up can measure wide again on the next pass.
-        let stepped = (scaled * 10).rounded(.down) / 10
-        return Swift.max(minimum, Swift.min(base, stepped))
+        SchreibblattTextFit.fittedSize(measuredWidth: measuredWidth, available: available, base: base,
+                                       floor: minimum)
     }
 
     // MARK: - Ink

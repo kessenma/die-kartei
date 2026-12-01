@@ -38,6 +38,8 @@ def unportable(s):
     allowed = {"Foundation", "Observation", "SkipFuse"}
     if "canImport(CryptoKit)" in s:  # CryptoKit on Apple, swift-crypto elsewhere
         allowed |= {"CryptoKit", "Crypto"}
+    if "canImport(CoreGraphics)" in s:  # CGRect & co. come with Foundation off Apple
+        allowed |= {"CoreGraphics"}
     extra = set(IMPORT.findall(s)) - allowed
     if extra:
         return "imports " + ", ".join(sorted(extra))

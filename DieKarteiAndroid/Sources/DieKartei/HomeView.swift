@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// The Home tab, as iOS's `HomeHubView`: "For You" (the tutor card, then Up Next from the shared
-/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Schreiben and Hören cards). The tiles,
+/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Schreibblatt, Schreiben and Hören cards). The tiles,
 /// rows, the Up Next card, the tutor card and the level card's rows are iOS's own views
 /// (SharedViews). Only the categories Android has are tiled; iOS's This Week and Monatsbericht
 /// aren't here yet.
@@ -28,7 +28,7 @@ struct HomeView: View {
     /// out above, then iOS's wide cards other than Hören (their tiles' titles).
     static var roomsNotOnAndroid: [String] {
         ActivityCategory.allCases.filter { !categories.contains($0) }.map(\.title)
-            + ["Job prep", "Deutschkurs", "Schreibblatt", "Zeichnen"]
+            + ["Job prep", "Deutschkurs", "Zeichnen"]
     }
 
     let tileColumns = [
@@ -107,6 +107,14 @@ struct HomeView: View {
                             }
                         }
                     }
+
+                    // iOS's order: Schreibblatt above Zeichnen and Schreiben.
+                    NavigationLink {
+                        SchreibblattHubView()
+                    } label: {
+                        SchreibblattTile()
+                    }
+                    .buttonStyle(.plain)
 
                     NavigationLink {
                         SchreibenHubView()

@@ -87,6 +87,7 @@ Models/PlacementAttempt.swift
 Models/PlacementResult.swift
 Models/PyramidLayer.swift
 Models/RoomSymbol.swift
+Models/SchreibblattSheetFacts.swift
 Models/SeededGenerator.swift
 Models/Spiele/GameWord.swift
 Models/Spiele/GameWordRequirements.swift
@@ -117,6 +118,7 @@ Services/CelebrationCenter.swift
 Services/ChatTurnNormalizer.swift
 Services/ClassTutorContext+Prompt.swift
 Services/ConversationPrompts.swift
+Services/DeckMixCredit.swift
 Services/DeckTransferFormat.swift
 Services/DeckTransferRecords.swift
 Services/ExperienceService.swift
@@ -184,10 +186,15 @@ Services/PlacementGrammarBank.swift
 Services/PlacementService.swift
 Services/PlacementSession.swift
 Services/PracticeReminderPlan.swift
+Services/PyramidService+Maturity.swift
 Services/Resume/ResumePrompts.swift
 Services/SRSScheduling.swift
+Services/SchreibblattLayout.swift
 Services/SchreibblattParts.swift
+Services/SchreibblattPractice.swift
+Services/SchreibblattPrint.swift
 Services/SchreibblattStats.swift
+Services/SchreibblattTableNav.swift
 Services/Schreiben/JournalEntryRecord+Facts.swift
 Services/Schreiben/SchreibenHosts.swift
 Services/Schreiben/WritingCannedTutor.swift

@@ -11,3 +11,4 @@ enum VerbPrepositionService {}
 enum StoryStudyService {}
 enum StoryProgressService {}
 enum MatchingStatsService {}
+enum PyramidService {}

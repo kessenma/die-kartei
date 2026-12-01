@@ -13,8 +13,13 @@
 //  `schreibblatt.partSize` words at a time (balanced, `SchreibblattParts.sizes`), all made at once
 //  and listed in the hub as one set. A selection bigger than a page is always split, never cut.
 //
+//  Shared with Android: the store (saving the new sheets, a deck's name) is each app's own, in
+//  `SchreibblattSetupView+Platform.swift`.
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct SchreibblattSetupView: View {
@@ -23,17 +28,19 @@ struct SchreibblattSetupView: View {
     /// Each word's deck, so each part names only its own decks. Empty: every part gets all of them.
     var deckOfWord: [UUID: UUID] = [:]
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.dismiss) var dismiss
 
-    @AppStorage("schreibblatt.repetitions") private var repetitions = 5
-    @AppStorage("schreibblatt.prefillEnglish") private var prefillEnglish = true
-    @AppStorage("schreibblatt.orientation") private var orientation: SchreibblattOrientation = .portrait
-    @AppStorage("schreibblatt.arrangement") private var arrangement: SchreibblattArrangement = .pages
-    @AppStorage("schreibblatt.notebookLines") private var notebookLines = true
-    @AppStorage("schreibblatt.partSize") private var partSize = 10
+    @AppStorage("schreibblatt.repetitions") var repetitions = 5
+    @AppStorage("schreibblatt.prefillEnglish") var prefillEnglish = true
+    @AppStorage("schreibblatt.orientation") var orientation: SchreibblattOrientation = .portrait
+    @AppStorage("schreibblatt.arrangement") var arrangement: SchreibblattArrangement = .pages
+    @AppStorage("schreibblatt.notebookLines") var notebookLines = true
+    @AppStorage("schreibblatt.partSize") var partSize = 10
 
-    @State private var sheet: SchreibblattSheet?
+    @State var sheet: SchreibblattSheet?
 
     private var format: Binding<SchreibblattFormat> {
         Binding {
@@ -150,7 +157,7 @@ struct SchreibblattSetupView: View {
             } header: {
                 Text("Format").themedSectionHeader()
             } footer: {
-                Text("Long German phrases get the widest rows upright, or in an endless list.")
+                Text(SchreibblattFormatPicker.setupFooter)
             }
             .themedListRow()
 
@@ -158,7 +165,7 @@ struct SchreibblattSetupView: View {
                 Button {
                     start()
                 } label: {
-                    Label(startTitle, systemImage: "hand.draw")
+                    Label(startTitle, decorativeSystemImage: "hand.draw")
                 }
                 .disabled(words.isEmpty)
             }
@@ -189,8 +196,7 @@ struct SchreibblattSetupView: View {
         guard groups.count > 1 else {
             let made = makeSheet(title: Self.defaultTitle(for: words), words: words,
                                  repetitions: reps, deckIDs: sourceDeckIDs)
-            modelContext.insert(made)
-            try? modelContext.save()
+            insert([made])
             sheet = made
             return
         }
@@ -210,8 +216,7 @@ struct SchreibblattSetupView: View {
             part.seriesTitle = base
             return part
         }
-        made.forEach(modelContext.insert)
-        try? modelContext.save()
+        insert(made)
         sheet = made.first
     }
 
@@ -240,17 +245,14 @@ struct SchreibblattSetupView: View {
     /// A set from one deck is named after it; from several, after its first word.
     private var seriesTitle: String {
         if sourceDeckIDs.count == 1, let id = sourceDeckIDs.first,
-           let deck = try? modelContext.fetch(FetchDescriptor<SavedDeck>(predicate: #Predicate { $0.id == id })).first,
-           !deck.topic.isEmpty {
-            return deck.topic
+           let topic = deckTitle(id), !topic.isEmpty {
+            return topic
         }
         return Self.defaultTitle(for: words)
     }
 
     /// The first word, so a list of sheets reads as something rather than a row of dates.
     static func defaultTitle(for words: [SchreibblattWord]) -> String {
-        guard let first = words.first else { return "Schreibblatt" }
-        let noun = ArticleGameService.bareNoun(first.german)
-        return words.count == 1 ? noun : "\(noun) +\(words.count - 1)"
+        SchreibblattSheetCodes.defaultTitle(for: words)
     }
 }

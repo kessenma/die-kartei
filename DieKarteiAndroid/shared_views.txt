@@ -71,6 +71,7 @@ Features/Home/ActivityCategoryTile.swift
 Features/Home/DayDetailSheet.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/LevelCardRows.swift
+Features/Home/SchreibblattTile.swift
 Features/Home/StreakCalendarView.swift
 Features/Home/TodayRows.swift
 Features/Library/LibraryRows.swift
@@ -88,6 +89,12 @@ Features/Progress/FortschrittSections.swift
 Features/Progress/PlacementAttemptDetailView.swift
 Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
+Features/Schreibblatt/SchreibblattCelebration.swift
+Features/Schreibblatt/SchreibblattCheckpointSheet.swift
+Features/Schreibblatt/SchreibblattFormatPicker.swift
+Features/Schreibblatt/SchreibblattSetupView.swift
+Features/Schreibblatt/SchreibblattSheetDetails.swift
+Features/Schreibblatt/SchreibblattWortwahlView.swift
 Features/Schreiben/JournalCheckView.swift
 Features/Schreiben/JournalEntryParts.swift
 Features/Schreiben/JournalEntryRow.swift

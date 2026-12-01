@@ -6,6 +6,7 @@
 //  hand is a habit rather than a seventh skill — the teacher's own homework, a page of tables
 //  copied again and again — so it sits below the grid as a full-width row. Styled like
 //  `JobPrepTile` and `ClassNotesTile`: same emblem logic, same title face, same card surface.
+//  Shared with Android.
 //
 
 import SwiftUI
@@ -22,7 +23,7 @@ struct SchreibblattTile: View {
     /// Graphite is also what the sheet is written in.
     static let tint = Color(light: 0x3A3F4A, dark: 0xC9CFD8)
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         HStack(spacing: 12) {
@@ -42,6 +43,7 @@ struct SchreibblattTile: View {
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
+                .accessibilityHidden(true)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tertiary)
         }
@@ -63,6 +65,7 @@ struct SchreibblattTile: View {
                 .background(Self.tint)
         } else {
             Image(systemName: Self.systemImage)
+                .accessibilityHidden(true)
                 .font(.title3)
                 .foregroundStyle(Self.tint)
                 .frame(width: 40, height: 40)
@@ -72,30 +75,4 @@ struct SchreibblattTile: View {
     }
 }
 
-// MARK: - Previews
-
-@MainActor
-private func schreibblattTilePreview(_ theme: AppTheme) -> some View {
-    ScrollView {
-        VStack(spacing: 14) {
-            LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
-                spacing: 14
-            ) {
-                ForEach(ActivityCategory.allCases) { ActivityCategoryTile(category: $0) }
-            }
-            JobPrepTile()
-            ClassNotesTile()
-            SchreibblattTile()
-        }
-        .padding(20)
-    }
-    .themedScreen()
-    .environment(\.appTheme, theme)
-}
-
-#Preview("Schreibblatt tile · System")   { schreibblattTilePreview(.klar) }
-#Preview("Schreibblatt tile · Soft")     { schreibblattTilePreview(.sanft) }
-#Preview("Schreibblatt tile · Notebook") { schreibblattTilePreview(.kritzel) }
-#Preview("Schreibblatt tile · Bauhaus")  { schreibblattTilePreview(.grundform) }
-#Preview("Schreibblatt tile · Bauhaus dark") { schreibblattTilePreview(.grundform).preferredColorScheme(.dark) }
+// Previews: SchreibblattTile+Platform.swift (they show iOS-only tiles beside this one).

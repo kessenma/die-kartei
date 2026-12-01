@@ -151,10 +151,10 @@ struct DeckStore {
                 totalCards: share.total,
                 correctCount: share.correct,
                 incorrectCardIndices: share.missedIndices,
-                durationSeconds: durationSeconds * share.total / total,
+                durationSeconds: DeckMixCredit.seconds(durationSeconds, share: share.total, of: total),
                 studyMode: mode,
                 ankiRatings: nil,
-                subDeckLabel: "Mix · \(share.total) of \(total) cards"
+                subDeckLabel: DeckMixCredit.label(share: share.total, of: total)
             )
             result.deck = share.deck
             modelContext.insert(result)

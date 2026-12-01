@@ -60,7 +60,7 @@ struct SchreibblattCheckpointSheet: View {
     let checkpoint: SchreibblattCheckpoint
     let onChoose: (SchreibblattCheckpoint.Choice) -> Void
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     /// The last round leads at the top, so it is not listed again below.
     private var leadingRound: SchreibblattParts.PracticeOption? {
@@ -152,7 +152,7 @@ struct SchreibblattCheckpointSheet: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(checkpoint.title, systemImage: checkpoint.practised ? "rectangle.on.rectangle.angled" : "checkmark.seal.fill")
+            Label(checkpoint.title, decorativeSystemImage: checkpoint.practised ? "rectangle.on.rectangle.angled" : "checkmark.seal.fill")
                 .font(.headline)
                 .foregroundStyle(.green)
             Text(checkpoint.subtitle)
@@ -181,7 +181,7 @@ struct SchreibblattCheckpointSheet: View {
             Button {
                 choose(.finish)
             } label: {
-                Label("Abschließen · Finish", systemImage: "flag.checkered")
+                Label("Abschließen · Finish", decorativeSystemImage: "flag.checkered")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -241,7 +241,7 @@ struct SchreibblattCheckpointSheet: View {
 
     private func primary(_ title: String, symbol: String, hint: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol)
+            Label(title, decorativeSystemImage: symbol)
                 .font(.body.weight(.semibold))
                 .frame(maxWidth: .infinity)
         }
@@ -263,8 +263,8 @@ struct SchreibblattMoreCardsPicker: View {
     let more: SchreibblattParts.MoreCards
     let onPractice: ([UUID]) -> Void
 
-    @State private var picked: Set<UUID> = []
-    @State private var search = ""
+    @State var picked: Set<UUID> = []
+    @State var search = ""
 
     private var shown: [SchreibblattParts.MoreCards.Card] {
         let query = search.trimmingCharacters(in: .whitespaces)
@@ -317,7 +317,7 @@ struct SchreibblattMoreCardsPicker: View {
                 onPractice(more.others.map(\.id).filter(picked.contains))
             } label: {
                 Label("Üben · \(SchreibblattParts.words(more.base.count)) + \(picked.count)",
-                      systemImage: "rectangle.on.rectangle.angled")
+                      decorativeSystemImage: "rectangle.on.rectangle.angled")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -347,6 +347,7 @@ struct SchreibblattMoreCardsPicker: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
+                    .accessibilityHidden(true)
                     .foregroundStyle(isPicked ? SchreibblattTile.tint : Color.secondary)
                     .font(.title3)
                 VStack(alignment: .leading, spacing: 2) {
@@ -358,6 +359,6 @@ struct SchreibblattMoreCardsPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isPicked ? .isSelected : [])
+        .accessibilityAddTraits(isPicked ? .isSelected : .noTraits)
     }
 }

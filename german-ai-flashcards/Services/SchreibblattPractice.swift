@@ -18,7 +18,7 @@
 //  anything: right for a filter chip, wrong here, because it hides a word that was known three
 //  weeks ago and has since been forgotten. `isKnown` only de-emphasizes.
 //
-//  Everything below takes plain value structs rather than `@Model` types. Two reasons: a filtered
+//  Everything below takes plain value structs rather than SwiftData models. Two reasons: a filtered
 //  `@Query` whose cards are read in `body` re-renders forever once the screen is pushed, and this
 //  is the app's largest list, so the screen snapshots once on appear and sorts the snapshot; and
 //  `PyramidService.refutedWords` takes model arrays, which is exactly why it has no test.

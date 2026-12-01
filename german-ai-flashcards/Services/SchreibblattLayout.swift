@@ -24,7 +24,9 @@
 //  See docs/SCHREIBBLATT.md.
 //
 
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 import Foundation
 
 /// One word pair on a sheet. A snapshot, not a card: a sheet freezes its words so that editing or
