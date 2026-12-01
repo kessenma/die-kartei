@@ -34,6 +34,10 @@ enum ThemeSystemColor {
     /// A small pill's fill: iOS's tertiarySystemFill is a grey at about 12 % (light) / 24 % (dark);
     /// the text colour at 10 % reads the same on either ground.
     static var tertiaryFill: Color { Color.primary.opacity(0.1) }
+    /// An unbuilt layer of the pyramid glyph. iOS draws its big pyramid in 3D and keeps the glyph
+    /// small; Android's Lernpyramide draws the glyph full size, where the pill fill all but vanished
+    /// on the dark card. The text colour at 22 % reads on either ground.
+    static var emptyLayer: Color { Color.primary.opacity(0.22) }
     /// A tile on a plain screen: as the card fill, a step off the ground.
     static var secondaryBackground: Color { Color.primary.opacity(0.06) }
     /// Hairlines and quiet outlines: iOS's separator is the text colour at about 30 %.

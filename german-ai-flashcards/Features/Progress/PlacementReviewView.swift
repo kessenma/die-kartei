@@ -14,8 +14,13 @@
 //  Reads `PlacementAttemptStore` and nothing else. The one path from here into the app's memory is
 //  the explicit hand-off button, which goes through `PlacementCoachExport`.
 //
+//  Shared with the Android app (linked into its SharedViews). Each app's write into the coach and
+//  its share button are in PlacementReviewView+Platform.swift.
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct PlacementReviewView: View {
@@ -25,7 +30,7 @@ struct PlacementReviewView: View {
     /// way you'd think about "how did I do in March vs. now". *Questions* flattens every run into
     /// one filterable list, which is the only shape that can answer "what do I keep getting wrong",
     /// since that's a fact about the history rather than about any single check.
-    private enum Tab: String, CaseIterable, Identifiable {
+    enum Tab: String, CaseIterable, Identifiable {
         case checks, questions
         var id: String { rawValue }
         var label: String {
@@ -41,19 +46,21 @@ struct PlacementReviewView: View {
     /// read-only log hanging off it.
     var modelManager: any PlacementLearner
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.appTheme) private var appTheme
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.appTheme) var appTheme
 
-    @State private var tab: Tab = .checks
-    @State private var attempts: [PlacementAttempt] = []
-    @State private var filter = PlacementReviewFilter()
-    @State private var exportDocument: PlacementExportDocument?
-    @State private var showDeleteAllConfirm = false
-    @State private var handoffMessage: String?
-    @State private var showQuiz = false
+    @State var tab: Tab = .checks
+    @State var attempts: [PlacementAttempt] = []
+    @State var filter = PlacementReviewFilter()
+    @State var exportDocument: PlacementExportDocument?
+    @State var showDeleteAllConfirm = false
+    @State var handoffMessage: String?
+    @State var showQuiz = false
     /// Bumped after anything that changes which estimate is live, since it lives in UserDefaults
     /// and SwiftUI can't observe it.
-    @State private var estimateRevision = 0
+    @State var estimateRevision = 0
 
     /// The check whose estimate is currently steering the pyramid and the content levels.
     /// `PlacementResult` is `Equatable`, so this is an exact match rather than a date heuristic.
@@ -112,6 +119,19 @@ struct PlacementReviewView: View {
                 )
             } else {
                 List {
+                    #if os(Android)
+                    // Android draws a toolbar picker beside the title, not over it: the picker is
+                    // the list's first row there.
+                    if !allItems.isEmpty {
+                        Section {
+                            Picker("View", selection: $tab) {
+                                ForEach(Tab.allCases) { Text($0.label).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                        .listRowBackground(Color.clear)
+                    }
+                    #endif
                     switch tab {
                     case .checks:
                         takeCheckSection
@@ -129,6 +149,7 @@ struct PlacementReviewView: View {
         .navigationTitle("Your answers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            #if !os(Android)
             if !attempts.isEmpty, allItems.isEmpty == false {
                 ToolbarItem(placement: .principal) {
                     Picker("View", selection: $tab) {
@@ -138,16 +159,10 @@ struct PlacementReviewView: View {
                     .frame(maxWidth: 240)
                 }
             }
+            #endif
             if !attempts.isEmpty {
                 ToolbarItem(placement: .primaryAction) {
-                    if let exportDocument {
-                        ShareLink(
-                            item: exportDocument,
-                            preview: SharePreview("Placement results", image: Image(systemName: "doc.text"))
-                        ) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                    }
+                    exportShareButton
                 }
             }
         }
@@ -236,7 +251,7 @@ struct PlacementReviewView: View {
         Section {
             if visible.isEmpty {
                 ContentUnavailableView {
-                    Label("Nothing matches", systemImage: "line.3.horizontal.decrease.circle")
+                    Label("Nothing matches", decorativeSystemImage: "line.3.horizontal.decrease.circle")
                 } description: {
                     Text("No question fits every filter you've set.")
                 } actions: {
@@ -280,7 +295,7 @@ struct PlacementReviewView: View {
                 showQuiz = true
             } label: {
                 Label(attempts.isEmpty ? "Take the check" : "Take the check again",
-                      systemImage: "person.crop.circle.badge.questionmark")
+                      decorativeSystemImage: "person.crop.circle.badge.questionmark")
                     .font(.callout.weight(.medium))
             }
         } footer: {
@@ -317,7 +332,7 @@ struct PlacementReviewView: View {
                         Button {
                             adopt(attempt)
                         } label: {
-                            Label("Use this", systemImage: "checkmark.seal")
+                            Label("Use this", decorativeSystemImage: "checkmark.seal")
                         }
                         .tint(.green)
                     }
@@ -329,7 +344,7 @@ struct PlacementReviewView: View {
                         if filter.attemptID == attempt.id { filter.attemptID = nil }
                         rebuildExport()
                     } label: {
-                        Label("Delete", systemImage: "trash")
+                        Label("Delete", decorativeSystemImage: "trash")
                     }
                 }
             }
@@ -360,15 +375,15 @@ struct PlacementReviewView: View {
         let plan = PlacementCoachExport.pendingPlan(in: attempts)
         Section {
             Button {
-                let summary = PlacementCoachExport.send(plan, in: modelContext)
+                let summary = sendToCoach(plan)
                 withAnimation { handoffMessage = summary }
             } label: {
-                Label(plan.buttonTitle, systemImage: "brain.head.profile")
+                Label(plan.buttonTitle, decorativeSystemImage: "brain.head.profile")
             }
             .disabled(plan.isEmpty)
 
             if let handoffMessage {
-                Label(handoffMessage, systemImage: "checkmark.circle.fill")
+                Label(handoffMessage, decorativeSystemImage: "checkmark.circle.fill")
                     .font(.caption)
                     .foregroundStyle(.green)
             }
@@ -396,14 +411,14 @@ struct PlacementReviewView: View {
                     PlacementService.clear()
                     withAnimation { estimateRevision += 1 }
                 } label: {
-                    Label("Put the blueprint away", systemImage: "eye.slash")
+                    Label("Put the blueprint away", decorativeSystemImage: "eye.slash")
                 }
             }
 
             Button(role: .destructive) {
                 showDeleteAllConfirm = true
             } label: {
-                Label("Delete recorded answers", systemImage: "trash")
+                Label("Delete recorded answers", decorativeSystemImage: "trash")
             }
         } footer: {
             Text("Putting the blueprint away empties the pyramid's dashed outline and leaves everything you've proven untouched — your checks stay in the list, so you can apply one again whenever you like. Deleting is the only thing here that actually loses anything.")
@@ -429,7 +444,7 @@ struct PlacementReviewView: View {
 
 /// One question, in the same shape Coach's Notes uses for a slip — struck-through wrong form, arrow,
 /// right form — so the two screens read as one family.
-private struct PlacementReviewRow: View {
+struct PlacementReviewRow: View {
     let record: PlacementRecord
     let missCount: Int
 
@@ -439,6 +454,7 @@ private struct PlacementReviewRow: View {
                 .font(.caption)
                 .foregroundStyle(outcomeColor)
                 .frame(width: 18)
+                .spokenAs(record.wasSkipped ? "Skipped" : (record.isCorrect ? "Right" : "Missed"))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(record.context ?? record.prompt)
@@ -457,6 +473,7 @@ private struct PlacementReviewRow: View {
                         Image(systemName: "arrow.right")
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                         Text(record.correctChoice)
                             .foregroundStyle(.primary)
                     }
@@ -502,7 +519,7 @@ private struct PlacementReviewRow: View {
 /// One check in the history list — the screen's front door, so it carries a little more than a
 /// date: the score as a bar you can compare down the column, and how many of its misses are ones
 /// the learner keeps making.
-private struct PlacementAttemptRow: View {
+struct PlacementAttemptRow: View {
     let attempt: PlacementAttempt
     /// The next-older check, for the "how did this compare" line. Nil on the very first one.
     let previous: PlacementAttempt?
@@ -614,32 +631,18 @@ private struct PlacementAttemptRow: View {
 }
 
 /// A thin capsule filled to `fraction`, matching the confidence bars in Coach's Notes.
-private struct ScoreBar: View {
+struct ScoreBar: View {
     let fraction: Double
     let color: Color
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color(.systemGray5))
+                Capsule().fill(ThemeSystemColor.gray5)
                 Capsule().fill(color)
                     .frame(width: max(4, geo.size.width * fraction))
             }
         }
         .frame(height: 5)
     }
-}
-
-// MARK: - Preview
-
-#Preview("Placement review · 4 themes") {
-    TabView {
-        ForEach(AppTheme.allCases) { theme in
-            NavigationStack {
-                PlacementReviewView(modelManager: MLXModelManager())
-            }
-            .environment(\.appTheme, theme)
-        }
-    }
-    .tabViewStyle(.page)
 }

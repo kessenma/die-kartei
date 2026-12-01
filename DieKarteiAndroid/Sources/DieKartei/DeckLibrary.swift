@@ -291,7 +291,7 @@ extension DeckLibrary: ReviewDeckStore {
         return dict
     }
 
-    func addReviewWords(_ words: [ReviewWord], toDeck id: UUID) -> String? {
+    func addCards(_ words: [ReviewWord], toDeck id: UUID) -> (added: Int, topic: String)? {
         guard let records, var deck = records.record(DeckRecord.self, id: id) else { return nil }
         let existing = cards(of: deck)
         let made = ChatReviewDeck.cards(words, mergingInto: existing.map(\.germanWord),
@@ -306,11 +306,11 @@ extension DeckLibrary: ReviewDeckStore {
             logger.error("DeckLibrary: chat words not added: \(error)")
         }
         reload()
-        return ChatReviewDeck.addedSummary(made.count, deck: deck.topic)
+        return (made.count, deck.topic)
     }
 
-    func createReviewDeck(named topic: String, words: [ReviewWord]) -> String {
-        let made = ChatReviewDeck.newDeckRecords(words, name: topic)
+    func createDeck(named topic: String, words: [ReviewWord], generator: String) -> (count: Int, topic: String) {
+        let made = ChatReviewDeck.newDeckRecords(words, name: topic, generator: generator)
         do {
             try records?.transaction {
                 try records?.put(made.deck)
@@ -320,6 +320,6 @@ extension DeckLibrary: ReviewDeckStore {
             logger.error("DeckLibrary: chat deck not saved: \(error)")
         }
         reload()
-        return ChatReviewDeck.createdSummary(made.cards.count, deck: made.deck.topic)
+        return (made.cards.count, made.deck.topic)
     }
 }

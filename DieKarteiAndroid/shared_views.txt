@@ -107,9 +107,11 @@ Features/Paper/ExtractedTextReviewView.swift
 Features/PastTense/SeinHabenGuideView.swift
 Features/Progress/ConversationQualityList.swift
 Features/Progress/FortschrittSections.swift
+Features/Progress/JourneySections.swift
 Features/Progress/PlacementAttemptDetailView.swift
 Features/Progress/PlacementQuestionDetailView.swift
 Features/Progress/PlacementReviewFilterBar.swift
+Features/Progress/PlacementReviewView.swift
 Features/Progress/PyramidRows.swift
 Features/Schreibblatt/SchreibblattCelebration.swift
 Features/Schreibblatt/SchreibblattCheckpointSheet.swift
@@ -122,6 +124,7 @@ Features/Schreiben/JournalEntryParts.swift
 Features/Schreiben/JournalEntryRow.swift
 Features/Schreiben/JournalPromptPickerView.swift
 Features/Schreiben/SchreibenTile.swift
+Features/Settings/DrillDeckForm.swift
 Features/Settings/FeedbackSection.swift
 Features/Settings/GamificationSettingsView.swift
 Features/Settings/LevelSettingsView.swift
@@ -175,6 +178,7 @@ Features/Zeichnen/ZeichnenTile.swift
 Models/Achievement+Tint.swift
 Models/AppTheme.swift
 Models/Grammar/GrammarPalette.swift
+Models/JourneyEvent+Tint.swift
 Models/LearnerRank+Tint.swift
 Models/ModelTheme.swift
 Models/PyramidLayer+Tint.swift

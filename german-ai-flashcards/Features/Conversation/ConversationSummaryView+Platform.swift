@@ -91,7 +91,7 @@ final class SwiftDataReviewDeckStore: ReviewDeckStore {
         return dict
     }
 
-    func addReviewWords(_ words: [ReviewWord], toDeck id: UUID) -> String? {
+    func addCards(_ words: [ReviewWord], toDeck id: UUID) -> (added: Int, topic: String)? {
         guard let deck = allDecks().first(where: { $0.id == id && $0.isBrowsableContent }) else { return nil }
         let cards = ChatReviewDeck.cards(words, mergingInto: deck.cards.map(\.germanWord),
                                          lastOrder: deck.cards.map(\.sortOrder).max())
@@ -109,10 +109,10 @@ final class SwiftDataReviewDeckStore: ReviewDeckStore {
         }
         deck.wordCount = deck.cards.count
         try? context.save()
-        return ChatReviewDeck.addedSummary(cards.count, deck: deck.topic)
+        return (cards.count, deck.topic)
     }
 
-    func createReviewDeck(named topic: String, words: [ReviewWord]) -> String {
+    func createDeck(named topic: String, words: [ReviewWord], generator: String) -> (count: Int, topic: String) {
         let vocab = ChatReviewDeck.newDeckCards(words).map { made in
             VocabCard(
                 germanWord: made.german,
@@ -130,10 +130,10 @@ final class SwiftDataReviewDeckStore: ReviewDeckStore {
             includeGender: vocab.contains { $0.article != nil },
             vocabCards: vocab
         )
-        deck.generatorRaw = ChatReviewDeck.generator
+        deck.generatorRaw = generator
         context.insert(deck)
         try? context.save()
-        return ChatReviewDeck.createdSummary(vocab.count, deck: deck.topic)
+        return (vocab.count, deck.topic)
     }
 }
 

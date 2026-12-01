@@ -195,12 +195,14 @@ Services/JobVocab/JobAdGlossary.swift
 Services/JobVocab/JobVocabAnalyzer.swift
 Services/JobVocab/JobVocabCoverage.swift
 Services/JobVocab/JobVocabDeck.swift
+Services/JourneyService.swift
 Services/MonthlyNote.swift
 Services/OnboardingHost.swift
 Services/PastTenseVerbService.swift
 Services/PhraseGapPlanner.swift
 Services/PlacementAdoption.swift
 Services/PlacementAttemptStore.swift
+Services/PlacementCoachExport.swift
 Services/PlacementGrammarBank.swift
 Services/PlacementService.swift
 Services/PlacementSession.swift

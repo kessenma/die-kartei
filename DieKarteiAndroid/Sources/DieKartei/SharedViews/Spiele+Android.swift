@@ -22,4 +22,6 @@ enum CardImageStore {
 /// light ground, Grundform cream on a dark one, as the flat Galgenmännchen motifs draw it.
 enum FigurScene {
     static let defaultTint = Color(light: 0x33383D, dark: 0xECE7DA)
+    /// iOS's flat stand-in for the canvas: the rendered still, light and dark (Dein Weg's header).
+    static let still = "figur-still"
 }

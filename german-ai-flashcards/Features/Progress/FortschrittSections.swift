@@ -158,3 +158,28 @@ struct BadgeCell: View {
         }
     }
 }
+
+// MARK: - Dein Weg
+
+/// The Dein Weg row on Fortschritt (the link into the journey timeline).
+struct JourneyTeaserLabel: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            BauhausIcon(assetName: "pyramid-icon-weiterbauen",
+                        fallbackSystemImage: "point.topleft.down.to.point.bottomright.curvepath",
+                        fallbackTint: .orange,
+                        fallbackBackground: Color.orange.opacity(0.14),
+                        size: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Dein Weg · Your Journey")
+                    .themedLabel(.subheadline, size: 15)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.primary)
+                Text("Where you started, what you've conquered, how far you've come")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}

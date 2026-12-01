@@ -144,7 +144,7 @@ extension PyramidSummaryRow {
 struct PyramidPlacementSection: View {
     let placement: PlacementResult?
     let layers: [PyramidLayerState]
-    /// The host the check history opens with (iOS's link; Android has none yet).
+    /// The host the check history opens with.
     var host: any PlacementLearner
     let takeCheck: () -> Void
 
@@ -440,7 +440,7 @@ struct PyramidGlyph: View {
                 // so the glyph carries the same earned/estimated distinction as the full screen.
                 let color: Color = layer.earnedFill > 0
                     ? layer.id.tint.opacity(layer.isComplete ? 1 : 0.3 + 0.45 * layer.earnedFill)
-                    : ThemeSystemColor.tertiaryFill
+                    : ThemeSystemColor.emptyLayer
                 context.fill(path, with: .color(color))
 
                 if layer.hasEstimate {

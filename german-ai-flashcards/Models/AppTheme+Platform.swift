@@ -32,6 +32,8 @@ nonisolated enum ThemeSystemColor {
     static var materialCard: some ShapeStyle { Material.regularMaterial }
     /// A small pill's fill (the rules sheet's "formal" tag).
     static var tertiaryFill: Color { Color(.tertiarySystemFill) }
+    /// An unbuilt layer of the pyramid glyph: the pill fill (Android's own glyph needs more).
+    static var emptyLayer: Color { tertiaryFill }
     /// A tile on a plain screen (the Tips sheet's demo cards).
     static var secondaryBackground: Color { Color(.secondarySystemBackground) }
     /// Hairlines and quiet outlines.

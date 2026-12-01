@@ -5,7 +5,7 @@ import SwiftUI
 /// iOS's Fortschritt screen (pushed from the level card on Home): the level and the Abzeichen
 /// grid, iOS's sections (FortschrittSections.swift), then Der Weg: the Lernpyramide and Gespräche
 /// (rows from PyramidRows.swift). Badges are evaluated here on appear, as on iOS, by the shared
-/// rules (`AchievementService`); new ones throw a celebration. iOS's Dein Weg isn't on Android yet.
+/// rules (`AchievementService`); new ones throw a celebration. Then Dein Weg (JourneyView).
 struct FortschrittView: View {
     @State var log = StudyLog.shared
     @State var settings = LearnerSettings.shared
@@ -35,6 +35,12 @@ struct FortschrittView: View {
                 }
                 .themedListRow()
             }
+            // „Dein Weg" isn't gated on the pyramid switch (iOS: the journey is broader than one
+            // visualization).
+            Section {
+                NavigationLink { JourneyView() } label: { JourneyTeaserLabel() }
+            }
+            .themedListRow()
         }
         .navigationTitle("Fortschritt")
         .navigationBarTitleDisplayMode(.inline)

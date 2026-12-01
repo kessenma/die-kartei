@@ -27,6 +27,7 @@ struct CoachNotesView: View {
                 }
             } else {
                 stats
+                drillSection
                 grammar
                 notes
                 words
@@ -44,6 +45,22 @@ struct CoachNotesView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This clears everything the coach remembers about you — strengths, words, slip-ups, and the archive. It can't be undone.")
+        }
+    }
+
+    /// iOS's „Build a drill deck“: the shared `DrillDeckForm` over the coach's words and slips.
+    @ViewBuilder var drillSection: some View {
+        if !memory.vocab.isEmpty || !memory.slips.isEmpty {
+            Section {
+                NavigationLink {
+                    DrillDeckView()
+                } label: {
+                    Label("Build a drill deck", decorativeSystemImage: "rectangle.stack.badge.plus")
+                }
+            } footer: {
+                Text("Turn your words and slip-ups into flashcards you can review with spaced repetition.")
+                    .font(.caption2)
+            }
         }
     }
 
@@ -230,5 +247,15 @@ struct GrammarStandingRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// iOS's drill deck (Coach's Notes, the pyramid's slip-up row): the shared `DrillDeckForm` over the
+/// coach's memory and Android's decks.
+struct DrillDeckView: View {
+    var body: some View {
+        DrillDeckForm(vocab: CoachMemory.shared.memory.vocab,
+                      slips: CoachMemory.shared.memory.slips,
+                      store: DeckLibrary.shared)
     }
 }

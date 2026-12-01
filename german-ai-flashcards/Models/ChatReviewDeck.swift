@@ -102,11 +102,25 @@ protocol ReviewDeckStore: AnyObject {
     func reviewDeckChoices() -> [ChatDeckChoice]
     /// German (lowercased) → English over every deck's cards, newest deck first; the first wins.
     func reviewDeckTranslations() -> [String: String]
+    /// The chosen words onto the end of a deck, skipping any it has: how many went in and the
+    /// deck's topic. Nil when the deck is gone.
+    func addCards(_ words: [ReviewWord], toDeck id: UUID) -> (added: Int, topic: String)?
+    /// A new deck made by `generator` holding the chosen words: its card count and topic.
+    func createDeck(named topic: String, words: [ReviewWord], generator: String) -> (count: Int, topic: String)
+}
+
+extension ReviewDeckStore {
     /// The chosen words onto the end of a deck, skipping any it has; the summary line. Nil when
     /// the deck is gone.
-    func addReviewWords(_ words: [ReviewWord], toDeck id: UUID) -> String?
+    func addReviewWords(_ words: [ReviewWord], toDeck id: UUID) -> String? {
+        addCards(words, toDeck: id).map { ChatReviewDeck.addedSummary($0.added, deck: $0.topic) }
+    }
+
     /// A new deck ("conversation") holding the chosen words; the summary line.
-    func createReviewDeck(named topic: String, words: [ReviewWord]) -> String
+    func createReviewDeck(named topic: String, words: [ReviewWord]) -> String {
+        let made = createDeck(named: topic, words: words, generator: ChatReviewDeck.generator)
+        return ChatReviewDeck.createdSummary(made.count, deck: made.topic)
+    }
 }
 
 enum ChatReviewDeck {
@@ -257,8 +271,8 @@ enum ChatReviewDeck {
 
     /// Android: the records of a new deck made from a chat (iOS `SavedDeck(… vocabCards:)`,
     /// generator "conversation", gender shown when any card has an article).
-    static func newDeckRecords(_ words: [ReviewWord], name: String, createdAt: Date = Date(),
-                               id: UUID = UUID()) -> (deck: DeckRecord, cards: [CardRecord]) {
+    static func newDeckRecords(_ words: [ReviewWord], name: String, generator: String = ChatReviewDeck.generator,
+                               createdAt: Date = Date(), id: UUID = UUID()) -> (deck: DeckRecord, cards: [CardRecord]) {
         let cards = newDeckCards(words)
         var deck = DeckRecord(id: id, topic: name, generatorRaw: generator, createdAt: createdAt)
         deck.wordCount = cards.count

@@ -486,17 +486,56 @@ extension EmptyView: GridFlattening {
 
 #if os(Android)
 /// SkipFuseUI has no `ContentUnavailableView`: the symbol and title, centred and grey, and iOS's
-/// description line under them (the shared `WhatsNewView`'s and the Library's empty states).
-struct ContentUnavailableView: View {
+/// description line under them (the shared `WhatsNewView`'s and the Library's empty states). The
+/// builder forms (a custom label, a description, actions: Dein Weg, the placement history) draw
+/// the same way.
+struct ContentUnavailableView<Label: View, Description: View, Actions: View>: View {
+    let label: Label
+    let description: Description
+    let actions: Actions
+
+    init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Description,
+         @ViewBuilder actions: () -> Actions) {
+        self.label = label()
+        self.description = description()
+        self.actions = actions()
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            label
+                .font(.headline)
+                .foregroundStyle(.secondary)
+            description
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            actions
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 32)
+    }
+}
+
+extension ContentUnavailableView where Actions == EmptyView {
+    init(@ViewBuilder label: () -> Label, @ViewBuilder description: () -> Description) {
+        self.init(label: label, description: description, actions: { EmptyView() })
+    }
+}
+
+extension ContentUnavailableView where Label == ContentUnavailableLabel, Description == ContentUnavailableDescription,
+                                       Actions == EmptyView {
+    init(_ title: String, systemImage: String, description: Text? = nil) {
+        self.init(label: { ContentUnavailableLabel(title: title, systemImage: systemImage) },
+                  description: { ContentUnavailableDescription(text: description) },
+                  actions: { EmptyView() })
+    }
+}
+
+/// The plain form's label: the symbol (hidden from TalkBack) over the title.
+struct ContentUnavailableLabel: View {
     let title: String
     let systemImage: String
-    let description: Text?
-
-    init(_ title: String, systemImage: String, description: Text? = nil) {
-        self.title = title
-        self.systemImage = systemImage
-        self.description = description
-    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -507,15 +546,15 @@ struct ContentUnavailableView: View {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(.secondary)
-            if let description {
-                description
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 32)
+    }
+}
+
+struct ContentUnavailableDescription: View {
+    let text: Text?
+
+    var body: some View {
+        if let text { text }
     }
 }
 #endif

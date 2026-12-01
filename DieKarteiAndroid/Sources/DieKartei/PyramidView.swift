@@ -195,8 +195,9 @@ struct PyramidView: View {
             }
         case .trickyPairs:
             NavigationLink { TrickyPairsView() } label: { PyramidCoachAreaLabel(area: row) }
-        case .drillDeck, .none:
-            // iOS's slip-up deck isn't on Android yet: the row reads, it doesn't open.
+        case .drillDeck:
+            NavigationLink { DrillDeckView() } label: { PyramidCoachAreaLabel(area: row) }
+        case .none:
             PyramidCoachAreaLabel(area: row)
         }
     }
