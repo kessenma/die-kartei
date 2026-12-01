@@ -56,7 +56,7 @@ struct StoryRow: View {
                         Text(story.createdAt, format: .dateTime.month(.abbreviated).day().year())
                     }
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
 
                     if let courses {
                         StoryRowCourses(courses: courses)

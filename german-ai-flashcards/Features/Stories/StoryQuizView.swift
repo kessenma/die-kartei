@@ -574,7 +574,7 @@ struct StoryQuizView: View {
                     if !item.learnerAnswer.isEmpty {
                         Text("Deine Antwort: \(item.learnerAnswer)")
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .padding(12)
