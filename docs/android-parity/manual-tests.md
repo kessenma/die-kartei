@@ -590,3 +590,20 @@ installs the current build.
   save sheet with the tutor), Häufige Wörter, Lebenslauf. *Expect:* as before; VoiceOver no
   longer reads the row icons.
 
+## Lernpyramide, This Week, Monatsbericht (task 6.2, part 2)
+
+- [ ] **The pyramid with real history.** On the Pixel: Home ▸ Deine Pyramide, then Fortschritt ▸
+  Der Weg ▸ Lernpyramide. *Expect:* the same percentages and layer lines as the iPhone shows for
+  the same history (once sync runs); each layer opens its room; Wo du stehst's taps open the
+  drill, the hub or the lesson.
+- [ ] **A layer completes.** Finish a layer (or lower a goal in a debug build). *Expect:* the
+  „fertig!“ card once, and the „Fundament gelegt“ badge for the first layer.
+- [ ] **The Monatsbericht, a month on.** Four weeks after installing this build, Home ▸ For You.
+  *Expect:* „Monatsbericht · Your month“ under This Week, with only earned progress in it.
+- [ ] **The day sheet.** Tap a busy day in Your Streak. *Expect:* one row per round (Kasus,
+  Präpositionen, der/die/das, matching, Hören, stories, chats) at its time; flashcards and Spiele
+  as one totals row each.
+- [ ] **iOS unchanged.** On the iPhone: Lernpyramide (3D, layers, Wo du stehst, Einstufung),
+  Fortschritt ▸ Der Weg, This Week (range, recap), the Monatsbericht, a day sheet, the placement
+  result's Bauplan card. *Expect:* as before; VoiceOver no longer reads the pyramid's icons.
+

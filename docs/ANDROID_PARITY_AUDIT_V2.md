@@ -186,7 +186,9 @@ shared-screens plan that's already solved. Items 3 and 4 keep it that way.
    Settings ▸ Gamification are iOS's view files on Android. XP is read off the study log, so
    nothing new is stored or synced. 6.2: badges, celebrations and the streak calendar's rules
    are in the core too; Your Streak with the day sheet, Fortschritt (level and badges) and the
-   celebration card run on Android. Left: the pyramid, Der Weg, This Week, Monatsbericht.)*
+   celebration card run on Android. Left: the pyramid, Der Weg, This Week, Monatsbericht.
+   6.2 part 2: the Lernpyramide (2D), Gespräche, This Week and the Monatsbericht are shared too,
+   and the day sheet lists rounds. Left: Dein Weg.)*
 5. **Stories (Lesen),** which also carry Worum geht's? and read-aloud: StudyStory records and the
    `StoryStudyService` split. L. *(8.1, part: the records, the steps' prompts and parsers in the
    core, and a list, reader and quiz that are iOS's views over Android's records; reading time,

@@ -82,7 +82,7 @@ their own sub-steps; take one sub-step per session.
 | 5.6 | Der · Die · Das setup and stats; Card Matching | S–M | – | 678933e |
 | 5.7 | 3D stills | S | – | 217f197 |
 | 6.1 | XP, level card, goal ring | S–M | 3.1 | 5286341 |
-| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1, 60a3466, c461a3d |
+| 6.2 | Badges, celebrations, streak calendar, Fortschritt | M | 6.1 | part: ef7cea1, 60a3466, c461a3d, 905a24c, 72a18da, 1fd0edf |
 | 6.3 | Reminders | S–M | 0.4 | 0557359 |
 | 7.1 | RAM check and model advice (the download moved to 1.1) | S | 1.1 | 6eea561 |
 | 7.2 | Voices: system voice picker with in-app download | S–M | 2.4 | 3d2c4c2, da8f557 |
@@ -942,6 +942,32 @@ The data files already ship on Android.
   grid and survives a restart, the day sheet, all four ranges, TalkBack reads no symbol names.
   On the Pixel (look only): Home in dark mode, Fortschritt with his badges, a badge's date, the
   day sheet, the pane. Screens: `shared-views/emu62-*.png`, `px62-*.png`.
+- **Notes (part 2):** The Lernpyramide's rules are in the core now: `PyramidService` reads the
+  facts protocols both apps' stats adopt (iOS's SwiftData call moved to
+  PyramidService+Platform.swift), `ConversationQualityService` reads conversation summaries, and
+  the coach's area verdicts (`PyramidCoachAreas`) and the screen's words (`PyramidGuide`) left the
+  iOS views. Shared views: PyramidRows.swift (glyph, layer rows, summary, Einstufung, coach rows,
+  teasers), ConversationQualityList.swift and PlacementBlueprintCard.swift. Android has
+  Fortschritt ▸ Der Weg (Lernpyramide, Gespräche), the Lernpyramide screen (the 2D glyph where
+  iOS has the 3D stack), Home's pyramid row, the pyramid badge and layer celebrations, the
+  Learning pyramid switch, and the Bauplan card in the placement check (4.2 had left it out).
+  The story badges already counted since 8.1. This Week (`WeekInReviewService` in the core,
+  WeekInReviewContent.swift shared; the Weekly recap starts a „Wochenrückblick“ chat) and the
+  Monatsbericht (`MonthlyNote`, MonthlyNoteSection.swift): Android now writes iOS's weekly
+  journey snapshots on Home (`ProgressSnapshotLog`, files/Progress/journey.json), so its first
+  Monatsbericht comes about a month after this build. The day sheet lists each saved round with
+  its time, as iOS (`DayRoundRows` in the core words them for both loaders); Android keeps a
+  totals row for flashcards and the Spiele, which save no per-session record, and for any family
+  no round stands for. Tests: PyramidRulesTests, WeekAndMonthTests, DayRoundRowsTests.
+  Left (6.2 stays „part“): **Dein Weg** (iOS's JourneyView: the walking Figur, „Weißt du es
+  noch?“ and its switch, Damals & heute, milestones by month; JourneyService still reads
+  SwiftData models), the pyramid's link to the check history (iOS's PlacementReviewView isn't
+  on Android), the slip-up row's deck (DrillDeckView; the row reads but doesn't open), and the
+  3D pyramid (task 9.x). Checked on the emulator: the pyramid screen and its rows open their
+  rooms, Der Weg, Gespräche, This Week with a custom range and the recap chat, a seeded
+  Monatsbericht. Screens: `shared-views/emu62-pyramid-*.png`, `emu62-der-weg.png`,
+  `emu62-this-week.png`, `emu62-monatsbericht.png`, `emu62-day-sheet-rounds.png`; on the Pixel (look
+  only, dark mode) `px62-pyramid-dark.png`.
 
 ### 6.3 Reminders
 - On 0.4's module: a WorkManager schedule (no exact alarms, see `caps`).
