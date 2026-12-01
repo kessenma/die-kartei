@@ -139,7 +139,7 @@ struct FullscreenCardView: View {
                     let threshold: CGFloat = 80
 
                     if vertical < -threshold && abs(vertical) > abs(horizontal) {
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                        withAnimation(FlashCardFlip.animation) {
                             isFlipped.toggle()
                         }
                     } else if horizontal < -threshold {
@@ -233,7 +233,7 @@ struct FullscreenCardView: View {
                 .disabled(currentIndex == 0)
 
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { isFlipped.toggle() }
+                    withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
                 } label: {
                     Text(isFlipped ? "Question" : "Answer")
                         .font(.subheadline.weight(.semibold))

@@ -30,6 +30,10 @@ struct PrepositionCardsView: View {
     /// Hoisted out of the card so the 3D canvas can react to it without living inside the
     /// card's `rotation3DEffect`.
     @State var isFlipped = false
+    /// Bumped with every reset to the front that isn't a tap (paging, filters). The cards are keyed
+    /// on it, so they come back front-up at once: `FlipCard` switches faces at the halfway point
+    /// even when nothing animates, which would show a mirrored back for a moment.
+    @State var flipEpoch = 0
 
     init(initialGroup: PrepositionCase? = nil) {
         self.initialGroup = initialGroup
@@ -73,9 +77,9 @@ struct PrepositionCardsView: View {
                                 isFlipped: $isFlipped
                             )
                             .padding(.vertical, Self.cardPagePadding / 2)
-                            .id(cards[index].word)
+                            .id("\(cards[index].word)-\(flipEpoch)")
                             .transition(.opacity)
-                            .onChange(of: index) { isFlipped = false }
+                            .onChange(of: index) { unflip() }
                         }
                         #else
                         TabView(selection: $index) {
@@ -85,13 +89,14 @@ struct PrepositionCardsView: View {
                                     height: layout.card,
                                     isFlipped: $isFlipped
                                 )
+                                .id("\(prep.word)-\(flipEpoch)")
                                 .padding(.vertical, Self.cardPagePadding / 2)
                                 .tag(position)
                             }
                         }
                         .tabViewStyle(.page(indexDisplayMode: .never))
                         .id(deckIdentity)
-                        .onChange(of: index) { isFlipped = false }
+                        .onChange(of: index) { unflip() }
                         #endif
                     }
                 }
@@ -141,9 +146,9 @@ struct PrepositionCardsView: View {
     // MARK: - The scene canvas
     //
     // One RealityView for the whole deck, sitting *above* the card rather than inside it. The
-    // card flips with a `rotation3DEffect`, and a RealityKit surface inside a 3D-transformed
-    // container is unreliable — so the illustration lives outside the transform and simply
-    // re-poses as you turn the card over or page to the next word.
+    // card's faces flip with a `rotation3DEffect` each (`FlipCard`), and a RealityKit surface
+    // inside a 3D-transformed container is unreliable — so the illustration lives outside the
+    // transform and simply re-poses as you turn the card over or page to the next word.
 
     private var showsPictures: Bool {
         (PrepositionPictureMode(rawValue: pictureModeRaw) ?? .on).showsSceneOnQuestion
@@ -237,8 +242,14 @@ struct PrepositionCardsView: View {
                 .padding(.horizontal)
         }
         .padding(.top, 8)
-        .onChange(of: group) { index = 0; isFlipped = false }
-        .onChange(of: includeAdvanced) { index = 0; isFlipped = false }
+        .onChange(of: group) { index = 0; unflip() }
+        .onChange(of: includeAdvanced) { index = 0; unflip() }
+    }
+
+    /// Front up again without a flip (see `flipEpoch`).
+    func unflip() {
+        isFlipped = false
+        flipEpoch += 1
     }
 
     private func filterChip(_ candidate: PrepositionCase?, label: String) -> some View {
@@ -339,46 +350,52 @@ struct PrepositionCard: View {
     }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
-                .fill(cardColor)
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
-                .stroke(
-                    cardStroke,
-                    lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1
-                )
-
-            ruledLines
-
-            // The case tab is the answer, so it only shows once the card is turned over — and it
-            // rides inside the counter-rotated group, or the flip would mirror it onto the
-            // trailing edge.
-            Group {
-                if isFlipped {
-                    ZStack {
-                        backFace
-                        caseTab
-                    }
-                } else {
-                    frontFace
+        // Each side is a whole card (paper, lines, text) turned once by `FlipCard`, so the text
+        // keeps the card's perspective and the back shows up only once the card is edge-on.
+        FlipCard(isFlipped: isFlipped) {
+            cardSide { frontFace }
+        } back: {
+            // The case tab is the answer, so it only shows once the card is turned over.
+            cardSide {
+                ZStack {
+                    backFace
+                    caseTab
                 }
             }
-            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
         }
         .frame(height: height)
-        // Nothing may draw outside the card. The ruled lines are nine fixed rows on a fixed
-        // rhythm and the back face can run long on a wordy preposition; without this both spill
-        // past the edge, which is how ink ends up on top of the illustration above.
-        .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
-        .shadow(color: preposition.governs.color.opacity(0.22), radius: 10, x: 0, y: 4)
         .padding(.horizontal)
         .contentShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
         .onTapGesture {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+            withAnimation(FlipMotion.animation) {
                 isFlipped.toggle()
             }
         }
-        .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+    }
+
+    /// One side of the card: paper, border, ruled lines and the side's content.
+    func cardSide<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+        return ZStack {
+            shape.fill(cardColor)
+            shape.stroke(
+                cardStroke,
+                lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1
+            )
+
+            ruledLines
+
+            content()
+        }
+        // Nothing may draw outside the card. The ruled lines are nine fixed rows on a fixed
+        // rhythm and the back face can run long on a wordy preposition; without this both spill
+        // past the edge, which is how ink ends up on top of the illustration above.
+        .clipShape(shape)
+        // The shadow sits on the paper alone (SkipUI's `.shadow` draws its content twice).
+        .background(
+            shape.fill(cardColor)
+                .shadow(color: preposition.governs.color.opacity(0.22), radius: 10, x: 0, y: 4)
+        )
     }
 
     private var ruledLines: some View {

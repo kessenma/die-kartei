@@ -101,8 +101,8 @@ struct DeckSessionView: View {
 /// its article in gender colour, or the English), the speaker on the German side, and "Tap to see
 /// Answer". With Settings ▸ Flashcards ▸ Ask der / die / das first on, a noun's German front
 /// shows the bare word under „der · die · das?“, with no gender colour, and the speaker reads the
-/// bare word; the flip shows the article in its colour. Callers give each card its own `.id` so
-/// `revealed` starts over per card.
+/// bare word; the flip shows the article in its colour. `CardPlayerView` draws one per side in a
+/// `FlipCard` and owns `revealed` (both faces are on screen during a flip).
 struct StudyCardFace: View {
     let word: String
     let article: String?
@@ -111,9 +111,9 @@ struct StudyCardFace: View {
     var germanFirst = true
     let flipped: Bool
     @Environment(\.colorScheme) var scheme
+    /// The article has been checked on this card already (the player sets it on the first flip).
+    var revealed = false
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
-    /// Set on the first flip, so turning the card back shows the article just checked.
-    @State var revealed = false
 
     var hasGender: Bool { article.flatMap { Gender(article: $0) } != nil }
     var isShowingGerman: Bool { germanFirst != flipped }
@@ -212,10 +212,8 @@ struct StudyCardFace: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.gray.opacity(scheme == .dark ? 0.5 : 0.3), lineWidth: 1))
-        .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
-        .onChange(of: flipped) { _, isFlipped in
-            if isFlipped { revealed = true }
-        }
+        // The shadow sits on the paper alone: SkipUI's `.shadow` draws its content twice.
+        .background(RoundedRectangle(cornerRadius: 16).fill(paper).shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4))
     }
 }
 

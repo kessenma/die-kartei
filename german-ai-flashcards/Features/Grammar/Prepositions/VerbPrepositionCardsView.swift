@@ -29,6 +29,9 @@ struct VerbPrepositionCardsView: View {
     /// Hoisted out of the card so the canvas above can follow it without living inside the
     /// card's `rotation3DEffect`, the same arrangement as `PrepositionCardsView`.
     @State var isFlipped = false
+    /// Bumped with every reset to the front that isn't a tap; the cards are keyed on it so they
+    /// come back front-up at once (same as `PrepositionCardsView.flipEpoch`).
+    @State var flipEpoch = 0
 
     private var cards: [VerbPreposition] {
         var pool = VerbPrepositionService.all()
@@ -69,13 +72,14 @@ struct VerbPrepositionCardsView: View {
                     TabView(selection: $index) {
                         ForEach(Array(cards.enumerated()), id: \.element.verb) { position, pair in
                             VerbPrepositionCard(pair: pair, height: layout.card, isFlipped: $isFlipped)
+                                .id("\(pair.verb)-\(flipEpoch)")
                                 .padding(.vertical, 12)
                                 .tag(position)
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .id("\(caseFilter?.rawValue ?? "-")-\(prepositionFilter ?? "-")-\(shuffleSeed)")
-                    .onChange(of: index) { isFlipped = false }
+                    .onChange(of: index) { unflip() }
                 }
             }
 
@@ -162,8 +166,14 @@ struct VerbPrepositionCardsView: View {
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .onChange(of: caseFilter) { index = 0; isFlipped = false }
-        .onChange(of: prepositionFilter) { index = 0; isFlipped = false }
+        .onChange(of: caseFilter) { index = 0; unflip() }
+        .onChange(of: prepositionFilter) { index = 0; unflip() }
+    }
+
+    /// Front up again without a flip (see `flipEpoch`).
+    func unflip() {
+        isFlipped = false
+        flipEpoch += 1
     }
 
     private func chip(_ label: String, tint: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
@@ -251,26 +261,32 @@ struct VerbPrepositionCard: View {
     }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous).fill(cardColor)
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
-                .stroke(appTheme.cardBorderWidth > 0 ? appTheme.cardBorderColor : pair.governs.color.opacity(0.35),
-                        lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1)
-
-            Group {
-                if isFlipped { back } else { front }
-            }
-            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+        // Each side is a whole card turned once by `FlipCard` (no counter-rotated text).
+        FlipCard(isFlipped: isFlipped) {
+            cardSide { front }
+        } back: {
+            cardSide { back }
         }
         .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
-        .shadow(color: pair.governs.color.opacity(0.22), radius: 10, x: 0, y: 4)
         .padding(.horizontal)
         .contentShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
         .onTapGesture {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { isFlipped.toggle() }
+            withAnimation(FlipMotion.animation) { isFlipped.toggle() }
         }
-        .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+    }
+
+    /// One side of the card: paper and border under the side's content. The shadow sits on the
+    /// paper alone (SkipUI's `.shadow` draws its content twice).
+    func cardSide<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+        return ZStack {
+            shape.fill(cardColor)
+            shape.stroke(appTheme.cardBorderWidth > 0 ? appTheme.cardBorderColor : pair.governs.color.opacity(0.35),
+                         lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1)
+            content()
+        }
+        .clipShape(shape)
+        .background(shape.fill(cardColor).shadow(color: pair.governs.color.opacity(0.22), radius: 10, x: 0, y: 4))
     }
 
     private var front: some View {

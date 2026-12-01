@@ -48,6 +48,36 @@ enum FlashcardPictureSide: String, CaseIterable, Identifiable {
     }
 }
 
+/// Which flip the deck's flashcard uses. Docs/UI_POLISH.md Phase M1 item 5 is Kyle's call:
+/// today's flip (the whole card turns with a spring, its face counter-rotated and picked at the
+/// tap) or the shared `FlipCard` both apps' Präpositionen cards use (each side turns once with an
+/// ease-in-out, the back appears when the card is edge-on).
+enum FlashCardFlip {
+    /// `false` keeps today's flip. Flip to `true` to adopt the shared `FlipCard`.
+    static let adoptsSharedFlipCard = false
+
+    /// The setting in effect. Debug builds can try the other flip for one launch with
+    /// `-flip.sharedCard 1` (or `0`), so the two can be compared side by side.
+    static var usesSharedCard: Bool {
+        #if DEBUG
+        if let forced = UserDefaults.standard.object(forKey: "flip.sharedCard") as? Bool { return forced }
+        if let forced = UserDefaults.standard.string(forKey: "flip.sharedCard") { return forced == "1" }
+        #endif
+        return adoptsSharedFlipCard
+    }
+
+    /// The animation that turns the card. The shared flip needs `FlipMotion`'s symmetric ease so
+    /// its faces switch at 90°; today's flip keeps its spring.
+    static var animation: Animation {
+        usesSharedCard ? FlipMotion.animation : .spring(response: 0.5, dampingFraction: 0.7)
+    }
+
+    /// For the deck's Question/Answer button, which has always turned the card faster.
+    static var buttonAnimation: Animation {
+        usesSharedCard ? FlipMotion.animation : .easeInOut(duration: 0.2)
+    }
+}
+
 struct FlashCardView: View {
     @Binding var isFlipped: Bool
     var germanWord: String = "Haus"
@@ -133,34 +163,50 @@ struct FlashCardView: View {
 
     private var hasGender: Bool { article.flatMap(Gender.init(article:)) != nil }
 
+    // The helpers below take the side they draw (`flipped`) rather than reading `isFlipped`:
+    // with the shared flip (`FlashCardFlip`) both faces are on screen during a turn.
+
+    /// Whether the article counts as already checked on a given face. With the shared flip the
+    /// front is still visible for the first half of the turn, so it keeps its question until the
+    /// card has been turned over *and back*.
+    private func countsAsRevealed(flipped: Bool) -> Bool {
+        FlashCardFlip.usesSharedCard && !flipped ? (revealed && !isFlipped) : revealed
+    }
+
     /// The article is being withheld right now: quiz on, German side up, not yet flipped on this
     /// card, and there is an article to withhold.
-    private var articleHidden: Bool {
+    private func articleHidden(flipped: Bool) -> Bool {
         ArticleQuiz.withholds(quizOn: hidesArticleUntilFlipped, germanSideUp: showGermanFirst,
-                              flipped: isFlipped, revealed: revealed, hasGender: hasGender)
+                              flipped: flipped, revealed: countsAsRevealed(flipped: flipped),
+                              hasGender: hasGender)
     }
 
     /// The English side of a quizzed noun carries the answer, since with German first the flip is
     /// the only place the learner can check the gender they just guessed.
-    private var revealsGenderOnBack: Bool {
-        hidesArticleUntilFlipped && showGermanFirst && isFlipped && hasGender
+    private func revealsGenderOnBack(flipped: Bool) -> Bool {
+        hidesArticleUntilFlipped && showGermanFirst && flipped && hasGender
     }
 
     /// This card's grammatical gender, when it's a noun with a readable article. Nil while the
     /// article is withheld, which is the one switch that silences the tab and the badge too.
-    private var gender: Gender? { articleHidden ? nil : article.flatMap(Gender.init(article:)) }
+    private func gender(flipped: Bool) -> Gender? {
+        articleHidden(flipped: flipped) ? nil : article.flatMap(Gender.init(article:))
+    }
 
     /// The noun without any article, including one baked into the word by an older deck
     /// ("der Absender" stored as the word), so the question never contains its own answer.
     private var bareGerman: String { ArticleQuiz.bareNoun(germanWord) }
 
     /// What the card says out loud and captions with: the bare noun while the article is withheld.
-    private var spokenGerman: String { articleHidden ? bareGerman : germanDisplay }
+    private var spokenGerman: String { spokenGerman(flipped: isFlipped) }
+    private func spokenGerman(flipped: Bool) -> String {
+        articleHidden(flipped: flipped) ? bareGerman : germanDisplay
+    }
 
     /// The German word as the card shows it: gender-colored article + noun, or the bare noun under
     /// the "der · die · das?" prompt.
-    private var germanText: Text {
-        articleHidden ? Text(bareGerman) : Text.gendered(germanWord, article: article)
+    private func germanText(flipped: Bool) -> Text {
+        articleHidden(flipped: flipped) ? Text(bareGerman) : Text.gendered(germanWord, article: article)
     }
 
     /// The question, on its own line so it cannot be read as part of the word.
@@ -175,7 +221,9 @@ struct FlashCardView: View {
     }
 
     /// The forms caption belongs to the answer, so it waits with the article.
-    private var showsForms: Bool { isShowingGerman && !articleHidden && forms != nil }
+    private func showsForms(flipped: Bool) -> Bool {
+        isShowingGerman(flipped: flipped) && !articleHidden(flipped: flipped) && forms != nil
+    }
     private var lineColor: Color {
         colorScheme == .dark
             ? Color(red: 0.35, green: 0.38, blue: 0.45).opacity(0.3)
@@ -196,8 +244,8 @@ struct FlashCardView: View {
     private var backLabel: String { showGermanFirst ? "ENGLISH" : "GERMAN" }
 
     /// Whether the German side is currently showing.
-    private var isShowingGerman: Bool {
-        (showGermanFirst && !isFlipped) || (!showGermanFirst && isFlipped)
+    private func isShowingGerman(flipped: Bool) -> Bool {
+        (showGermanFirst && !flipped) || (!showGermanFirst && flipped)
     }
 
     /// The picture is a memory hook for the German word, and `pictureSide` decides which faces it
@@ -205,20 +253,22 @@ struct FlashCardView: View {
     ///
     /// A verb's answer side is the one face it never takes, whatever the setting: the Perfekt panel
     /// there (auxiliary, participle, trennbar) is grammar that can't be floated over a picture.
-    private var showsImageFace: Bool {
+    private func showsImageFace(flipped: Bool) -> Bool {
         guard cardImage != nil else { return false }
-        if isFlipped && auxiliaryVerb != nil { return false }
+        if flipped && auxiliaryVerb != nil { return false }
         switch pictureSide {
         case .both: return true
-        case .german: return isShowingGerman
-        case .english: return !isShowingGerman
+        case .german: return isShowingGerman(flipped: flipped)
+        case .english: return !isShowingGerman(flipped: flipped)
         }
     }
 
     /// The English side is the answer on a German-first card, so repeating the German over the
     /// picture there is a check — and with the der/die/das quiz on, it is *the* answer. With
     /// English first that side is the question, and nothing German may appear on it.
-    private var showsGermanUnderEnglish: Bool { showGermanFirst && !isShowingGerman }
+    private func showsGermanUnderEnglish(flipped: Bool) -> Bool {
+        showGermanFirst && !isShowingGerman(flipped: flipped)
+    }
 
     /// Whether this card has a picture at all — not whether one is showing. Every size below is
     /// keyed off this, so the card doesn't resize halfway through the flip.
@@ -318,8 +368,8 @@ struct FlashCardView: View {
     /// The figure glyph stays, but its color now comes from `GenderPalette` instead of the old
     /// blue/pink/purple — those read as a *third* gender coding next to the article text and the
     /// corner tab. One palette, three places.
-    private var genderBadge: (symbol: String, color: Color)? {
-        guard isShowingGerman, let gender else { return nil }
+    private func genderBadge(flipped: Bool) -> (symbol: String, color: Color)? {
+        guard isShowingGerman(flipped: flipped), let gender = gender(flipped: flipped) else { return nil }
         guard gender != .plural else { return nil }
         return (gender.symbol, gender.color)
     }
@@ -330,8 +380,8 @@ struct FlashCardView: View {
     /// German side only: on the answer side of an English→German card it would hand over half the
     /// answer, which is the same reason `genderBadge` is gated.
     @ViewBuilder
-    private var genderTab: some View {
-        if isShowingGerman, let gender {
+    private func genderTab(flipped: Bool) -> some View {
+        if isShowingGerman(flipped: flipped), let gender = gender(flipped: flipped) {
             HStack(spacing: 0) {
                 Rectangle()
                     .fill(gender.color)
@@ -345,51 +395,16 @@ struct FlashCardView: View {
     }
 
     var body: some View {
-        ZStack {
-            // Card background — the base for the ruled (text) face; the image face covers it.
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
-                .fill(cardColor)
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
-                .stroke(
-                    cardStroke,
-                    lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1
-                )
-
-            // The two faces, counter-rotated together so text/word reads correctly on the flip.
-            Group {
-                if showsImageFace {
-                    imageFace
-                } else {
-                    textFace
+        Group {
+            if FlashCardFlip.usesSharedCard {
+                // Each side is a whole card turned once by the shared `FlipCard`.
+                FlipCard(isFlipped: isFlipped) {
+                    cardSide(flipped: false)
+                } back: {
+                    cardSide(flipped: true)
                 }
-            }
-            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
-
-            // Above both faces so it reads over the picture too.
-            genderTab
-
-            // Maker badge in the top-right corner: the generating model's logo when known,
-            // otherwise the deck's asset badge (e.g. Goethe).
-            if let badge = makerBadge {
-                VStack {
-                    HStack {
-                        Spacer()
-                        badge
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 22)
-                            .accessibilityHidden(true)   // decoration; VoiceOver read the asset name
-                            .padding(7)
-                            .background(
-                                Circle()
-                                    .fill(.white)
-                                    .opacity(0.55)
-                                    .blur(radius: 6)
-                            )
-                            .padding(8)
-                    }
-                    Spacer()
-                }
+            } else {
+                todaysCard
             }
         }
         .frame(maxWidth: cardMaxWidth)
@@ -422,14 +437,15 @@ struct FlashCardView: View {
         .padding(.horizontal)
         .contentShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
         .onTapGesture {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+            withAnimation(FlashCardFlip.animation) {
                 isFlipped.toggle()
             }
         }
         .onChange(of: isFlipped) { _, flipped in
             if flipped { revealed = true }
         }
-        .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+        .rotation3DEffect(.degrees(!FlashCardFlip.usesSharedCard && isFlipped ? 180 : 0),
+                          axis: (x: 0, y: 1, z: 0))
         .fullScreenCover(isPresented: $showingFullScreenImage) {
             if let cardImage {
                 FullScreenImageView(image: cardImage, caption: spokenGerman)
@@ -437,10 +453,92 @@ struct FlashCardView: View {
         }
     }
 
+    /// Today's flip: the whole card turns (the outer `rotation3DEffect` in `body`), with the face
+    /// picked from `isFlipped` and counter-rotated so it reads the right way round.
+    private var todaysCard: some View {
+        ZStack {
+            // Card background — the base for the ruled (text) face; the image face covers it.
+            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                .fill(cardColor)
+            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                .stroke(
+                    cardStroke,
+                    lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1
+                )
+
+            // The two faces, counter-rotated together so text/word reads correctly on the flip.
+            Group {
+                if showsImageFace(flipped: isFlipped) {
+                    imageFace(flipped: isFlipped)
+                } else {
+                    textFace(flipped: isFlipped)
+                }
+            }
+            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+
+            // Above both faces so it reads over the picture too.
+            genderTab(flipped: isFlipped)
+
+            // Maker badge in the top-right corner: the generating model's logo when known,
+            // otherwise the deck's asset badge (e.g. Goethe).
+            makerBadgeCorner
+        }
+    }
+
+    /// One side of the card for the shared flip: paper, border, the side's face, its gender tab and
+    /// the maker badge, all turning together.
+    private func cardSide(flipped: Bool) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                .fill(cardColor)
+            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                .stroke(
+                    cardStroke,
+                    lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1
+                )
+
+            if showsImageFace(flipped: flipped) {
+                imageFace(flipped: flipped)
+            } else {
+                textFace(flipped: flipped)
+            }
+
+            genderTab(flipped: flipped)
+            makerBadgeCorner
+        }
+    }
+
+    /// Maker badge in the top-right corner: the generating model's logo when known, otherwise the
+    /// deck's asset badge (e.g. Goethe).
+    @ViewBuilder
+    private var makerBadgeCorner: some View {
+        if let badge = makerBadge {
+            VStack {
+                HStack {
+                    Spacer()
+                    badge
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 22)
+                        .accessibilityHidden(true)   // decoration; VoiceOver read the asset name
+                        .padding(7)
+                        .background(
+                            Circle()
+                                .fill(.white)
+                                .opacity(0.55)
+                                .blur(radius: 6)
+                        )
+                        .padding(8)
+                }
+                Spacer()
+            }
+        }
+    }
+
     // MARK: - Image face (German side, full-bleed picture)
 
     @ViewBuilder
-    private var imageFace: some View {
+    private func imageFace(flipped: Bool) -> some View {
         if let cardImage {
             ZStack(alignment: .bottom) {
                 // The picture fills an overlay on a sizeless base so it can't grow the ZStack. A bare
@@ -461,18 +559,18 @@ struct FlashCardView: View {
                 // here too — only the noun takes the white the photo needs.
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        if isShowingGerman {
-                            if articleHidden {
+                        if isShowingGerman(flipped: flipped) {
+                            if articleHidden(flipped: flipped) {
                                 articlePrompt
                                     .environment(\.colorScheme, .dark)
                             }
-                            germanText
+                            germanText(flipped: flipped)
                                 .font(.system(size: 32, weight: .bold, design: .serif))
                                 .foregroundStyle(.white)
                                 .shadow(color: .black.opacity(0.55), radius: 4, x: 0, y: 1)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.6)
-                            if showsForms, let forms {
+                            if showsForms(flipped: flipped), let forms {
                                 Text(forms)
                                     .font(.caption)
                                     .foregroundStyle(.white.opacity(0.85))
@@ -488,7 +586,7 @@ struct FlashCardView: View {
                                 .shadow(color: .black.opacity(0.55), radius: 4, x: 0, y: 1)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.6)
-                            if showsGermanUnderEnglish {
+                            if showsGermanUnderEnglish(flipped: flipped) {
                                 Text.gendered(germanWord, article: article)
                                     .font(.system(size: 19, weight: .semibold, design: .serif))
                                     .foregroundStyle(.white.opacity(0.9))
@@ -499,9 +597,9 @@ struct FlashCardView: View {
                         }
                     }
 
-                    if isShowingGerman || showsGermanUnderEnglish {
+                    if isShowingGerman(flipped: flipped) || showsGermanUnderEnglish(flipped: flipped) {
                         Button {
-                            SpeechService.shared.speak(spokenGerman)
+                            SpeechService.shared.speak(spokenGerman(flipped: flipped))
                         } label: {
                             Image(systemName: "speaker.wave.2.fill")
                                 .font(.title3)
@@ -515,7 +613,7 @@ struct FlashCardView: View {
 
                     Spacer(minLength: 0)
 
-                    if let badge = genderBadge {
+                    if let badge = genderBadge(flipped: flipped) {
                         Image(systemName: badge.symbol)
                             .font(.title2)
                             .foregroundStyle(.white)
@@ -584,7 +682,7 @@ struct FlashCardView: View {
 
     // MARK: - Text face (ruled index card: answer side, or cards without a picture)
 
-    private var textFace: some View {
+    private func textFace(flipped: Bool) -> some View {
         ZStack {
             // Ruled lines
             VStack(spacing: 0) {
@@ -608,7 +706,7 @@ struct FlashCardView: View {
             .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
 
             VStack(spacing: 0) {
-                Text(isFlipped ? backLabel : frontLabel)
+                Text(flipped ? backLabel : frontLabel)
                     .font(.caption2)
                     .fontWeight(.semibold)
                     .tracking(1.5)
@@ -617,10 +715,10 @@ struct FlashCardView: View {
 
                 Spacer()
 
-                if isFlipped && auxiliaryVerb != nil {
+                if flipped && auxiliaryVerb != nil {
                     verbBackContent
                 } else {
-                    if articleHidden {
+                    if articleHidden(flipped: flipped) {
                         articlePrompt
                             .padding(.bottom, 8)
                     }
@@ -628,16 +726,16 @@ struct FlashCardView: View {
                     HStack(spacing: 10) {
                         // Only the German side carries an article to color; the English side is a
                         // plain word, so it renders through the same helper unchanged.
-                        (isShowingGerman
-                            ? germanText
-                            : Text(isFlipped ? backText : frontText))
+                        (isShowingGerman(flipped: flipped)
+                            ? germanText(flipped: flipped)
+                            : Text(flipped ? backText : frontText))
                             .font(.system(size: 38, weight: .bold, design: .serif))
                             .foregroundStyle(.primary)
                             .multilineTextAlignment(.center)
 
-                        if isShowingGerman {
+                        if isShowingGerman(flipped: flipped) {
                             Button {
-                                SpeechService.shared.speak(spokenGerman)
+                                SpeechService.shared.speak(spokenGerman(flipped: flipped))
                             } label: {
                                 Image(systemName: "speaker.wave.2.fill")
                                     .font(.title3)
@@ -649,7 +747,7 @@ struct FlashCardView: View {
                         }
                     }
 
-                    if showsForms, let forms {
+                    if showsForms(flipped: flipped), let forms {
                         Text(forms)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -659,14 +757,14 @@ struct FlashCardView: View {
                     }
 
                     // The answer to "der · die · das?", where the flip lands.
-                    if revealsGenderOnBack {
+                    if revealsGenderOnBack(flipped: flipped) {
                         Text.gendered(bareGerman, article: article)
                             .font(.system(size: 20, weight: .semibold, design: .serif))
                             .foregroundStyle(.secondary)
                             .padding(.top, 6)
                     }
 
-                    if let badge = genderBadge {
+                    if let badge = genderBadge(flipped: flipped) {
                         Image(systemName: badge.symbol)
                             .font(.title2)
                             .foregroundStyle(badge.color)
@@ -677,7 +775,7 @@ struct FlashCardView: View {
 
                 Spacer()
 
-                Text(isFlipped ? "Tap to see Question" : "Tap to see Answer")
+                Text(flipped ? "Tap to see Question" : "Tap to see Answer")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .padding(.bottom, 16)

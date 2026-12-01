@@ -458,7 +458,7 @@ extension CardDeckView {
                 .disabled(isSRSMode ? ankiDuePosition == 0 : cardPosition == 0)
 
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { isFlipped.toggle() }
+                    withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
                 } label: {
                     Text(isFlipped ? "Question" : "Answer")
                         .font(.subheadline.weight(.semibold))

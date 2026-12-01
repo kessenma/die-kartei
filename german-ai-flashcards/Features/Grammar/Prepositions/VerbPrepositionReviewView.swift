@@ -177,7 +177,7 @@ struct VerbPrepositionReviewView: View {
             .padding(.horizontal)
         } else {
             Button {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { isFlipped = true }
+                withAnimation(FlipMotion.animation) { isFlipped = true }
             } label: {
                 Text("Show answer")
                     .font(.headline)

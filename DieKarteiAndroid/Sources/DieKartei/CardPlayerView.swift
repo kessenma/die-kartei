@@ -94,6 +94,13 @@ struct CardPlayerView: View {
     @State var examplesOnGerman = true
     @State var session: DeckSession?
     @State var flipped = false
+    /// Set on the first flip of a card, so turning it back shows the article just checked. Held
+    /// here, not in the face, because both faces are drawn during a flip.
+    @State var revealed = false
+    /// Bumped with every reset to the front that isn't a tap. The card is keyed on it, so it comes
+    /// back front-up at once: `FlipCard` switches faces at the halfway point even when nothing
+    /// animates, which would show a mirrored back for a moment.
+    @State var flipEpoch = 0
     @State var sessionStart: Date?
     @State var elapsed = 0
     @State var isPaused = false
@@ -314,6 +321,13 @@ struct CardPlayerView: View {
 
     func isShowingGerman(_ flipped: Bool) -> Bool { germanFirst != flipped }
 
+    /// Front up again without a flip (see `flipEpoch`), with the article asked afresh.
+    func unflip() {
+        flipped = false
+        revealed = false
+        flipEpoch += 1
+    }
+
     func cardContent(_ session: DeckSession, index: Int) -> some View {
         let card = cards[index]
         return VStack(spacing: 0) {
@@ -333,11 +347,23 @@ struct CardPlayerView: View {
 
             Spacer()
 
-            StudyCardFace(word: card.germanWord, article: card.article, translation: card.englishTranslation,
-                          forms: card.formsLine, germanFirst: germanFirst, flipped: flipped)
-                .id("\(session.position)-\(index)-\(germanFirst)")
-                .onTapGesture { withAnimation { flipped.toggle() } }
-                .padding(.horizontal)
+            // Both faces of the card, turned once each (no instant swap, no counter-rotated text).
+            // The front keeps its question while it turns away; it shows the checked article only
+            // once the card is turned back.
+            FlipCard(isFlipped: flipped) {
+                StudyCardFace(word: card.germanWord, article: card.article, translation: card.englishTranslation,
+                              forms: card.formsLine, germanFirst: germanFirst, flipped: false,
+                              revealed: revealed && !flipped)
+            } back: {
+                StudyCardFace(word: card.germanWord, article: card.article, translation: card.englishTranslation,
+                              forms: card.formsLine, germanFirst: germanFirst, flipped: true, revealed: revealed)
+            }
+            .id("\(session.position)-\(index)-\(germanFirst)-\(flipEpoch)")
+            .onTapGesture {
+                withAnimation(FlipMotion.animation) { flipped.toggle() }
+                if flipped { revealed = true }
+            }
+            .padding(.horizontal)
 
             if let wordType = card.wordType, !wordType.isEmpty {
                 Text(wordType.capitalized)
@@ -350,17 +376,18 @@ struct CardPlayerView: View {
                     .padding(.top, 8)
             }
 
-            // The example waits with the article: it usually contains it.
-            if let sentence = card.exampleSentence, !sentence.isEmpty,
-               isShowingGerman(flipped) == examplesOnGerman,
-               !(articleQuiz && germanFirst && !flipped && card.article != nil) {
+            // The example waits with the article: it usually contains it. It keeps its slot on
+            // both sides (hidden, not absent), so the column doesn't jump when the card turns.
+            if let sentence = card.exampleSentence, !sentence.isEmpty {
+                let shown = isShowingGerman(flipped) == examplesOnGerman
+                    && !(articleQuiz && germanFirst && !flipped && card.article != nil)
                 HStack(spacing: 6) {
                     Text(sentence)
                         .font(.subheadline)
                         .italic()
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    if isShowingGerman(flipped) {
+                    if examplesOnGerman {
                         Button { GermanVoice.shared.speak(sentence, slow: false) } label: {
                             Image(systemName: "speaker.wave.2.fill").font(.caption).spokenAs("Anhören").minimumTapTarget()
                         }
@@ -369,17 +396,26 @@ struct CardPlayerView: View {
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
+                .opacity(shown ? 1 : 0)
+                .allowsHitTesting(shown)
+                .accessibilityHidden(!shown)
             }
 
             Spacer()
 
-            if flipped {
+            // The rating row holds its place on the front too, so the card doesn't move on a flip.
+            Group {
                 switch style {
-                case .leitner: leitnerButtons(session, card: card).padding(.bottom, 16)
-                case .anki: ankiButtons(session, card: card).padding(.bottom, 16)
-                case .default: quizButtons(session).padding(.bottom, 16)
+                case .leitner: leitnerButtons(session, card: card)
+                case .anki: ankiButtons(session, card: card)
+                case .default: quizButtons(session)
                 }
             }
+            .padding(.bottom, 16)
+            .opacity(flipped ? 1 : 0)
+            .disabled(!flipped)
+            .allowsHitTesting(flipped)
+            .accessibilityHidden(!flipped)
 
             if style == .leitner {
                 // In an HStack, or SkipUI stretches the pill across the screen after a flip back.
@@ -768,7 +804,7 @@ struct CardPlayerView: View {
     func startClock(from seconds: Int) {
         elapsed = seconds
         sessionStart = Date().addingTimeInterval(-Double(seconds))
-        flipped = false
+        unflip()
         isPaused = false
     }
 
@@ -796,13 +832,13 @@ struct CardPlayerView: View {
             break
         }
         session = current
-        flipped = false
+        unflip()
         if current.isFinished { finish(current) }
     }
 
     func previous() {
         session?.previous()
-        flipped = false
+        unflip()
     }
 
     /// The end (iOS `finishQuiz` / `finishAnkiSession` / `finishLeitnerSession`): Default stamps
@@ -849,7 +885,7 @@ struct CardPlayerView: View {
         }
         session = nil
         isPaused = false
-        flipped = false
+        unflip()
         elapsed = 0
         sessionStart = nil
         savedProgress = nil
@@ -871,7 +907,7 @@ struct CardPlayerView: View {
             return
         }
         session = nil
-        flipped = false
+        unflip()
         elapsed = 0
         sessionStart = nil
     }

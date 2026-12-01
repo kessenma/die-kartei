@@ -137,6 +137,7 @@ Features/Shared/CelebrationOverlay.swift
 Features/Shared/DecorativeLabel.swift
 Features/Shared/EverySecond.swift
 Features/Shared/FilterPill.swift
+Features/Shared/FlipCard.swift
 Features/Shared/FlowChips.swift
 Features/Shared/GestureHelpSheet.swift
 Features/Shared/LevelChoiceList.swift
