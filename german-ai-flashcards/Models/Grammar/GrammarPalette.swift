@@ -146,15 +146,16 @@ nonisolated extension PrepositionCase {
 ///   Anki's four             — one hue (ink indigo) at four strengths, Didn't know → Easy
 ///
 /// Never red/green/blue/gold (the gender colours) and none of the case colours. The ramp is
-/// measured, not eyeballed: every step is ≥4.6:1 against the page in light (white) and dark
-/// (#1C1C1E), and `onFill` is ≥4.6:1 on every step, so a chosen tile's label stays readable.
+/// measured, not eyeballed: every step is ≥4.5:1 as text on every theme's page (iOS Klar/Sanft/
+/// Kritzel/Grundform, Android Material) in light and dark, and `onFill` is ≥5.2:1 on every step,
+/// so a chosen tile's label stays readable.
 nonisolated enum RatingPalette {
     static func color(_ rating: AnkiRating) -> Color {
         switch rating {
-        case .again: Color(light: 0x7067CC, dark: 0x827BD3)
-        case .hard:  Color(light: 0x5B51C5, dark: 0x9D98DD)
-        case .good:  Color(light: 0x473CB5, dark: 0xBBB7E7)
-        case .easy:  Color(light: 0x372F8D, dark: 0xD8D6F1)
+        case .again: Color(light: 0x6158C7, dark: 0x8780D5)
+        case .hard:  Color(light: 0x5147C2, dark: 0xA19CDE)
+        case .good:  Color(light: 0x4138A7, dark: 0xBBB7E7)
+        case .easy:  Color(light: 0x332C84, dark: 0xD8D6F1)
         }
     }
 
