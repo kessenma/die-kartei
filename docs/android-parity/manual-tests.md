@@ -621,3 +621,7 @@ installs the current build.
   swipe to use or delete, send to the coach), Build a drill deck (new and merged), a chat's
   review deck. *Expect:* as before; VoiceOver no longer reads the history's row icons.
 
+
+## Stories: a voice per speaker (8.1 part 3)
+- [ ] Settings ▸ Voice ▸ Dialogue Voices: give the two roles different voices, open a Dialogue story,
+  Vorlesen & mitlesen ▸ Play: each speaker reads in their own voice; narration in the app's voice.

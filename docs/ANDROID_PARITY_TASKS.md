@@ -91,7 +91,7 @@ their own sub-steps; take one sub-step per session.
 | 7.5 | Chat report depth | S–M | – | 5b019c4 |
 | 7.6 | Diktat and Hören stats | M | – | e36729e |
 | 7.7 | Galgenmännchen setup, motifs, summary | S–M | – | 507c38b, 93178bf |
-| 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4 |
+| 8.1 | Stories (Lesen) | L | 2.4 | part: 0255eb9, 55b0f71, 8238023, 7dbd091, af59602, deb11df, 3fa8af4, 2641b21 |
 | 8.2 | Schreiben typed | M | – | 24cfa6c |
 | 8.3 | Schreibblatt on the phone | M | 0.1 | 926f7dd |
 | 8.4 | Deutschkurs basics | M | – | 85ae34b |
@@ -1324,6 +1324,16 @@ One sub-step per session:
   (`StoryProgressView`; its summary is shared), and 5.2's Kasus stories (that task's step 3).
   Screens: `android-parity/stories/` (`emu81g-*` New Story, `emu81r-*` read-aloud, `emu81h-*`
   Hören, `emu81l-reading`, Pixel `px81g-setup`, `px81h-hoeren`).
+- **Part 3 (2641b21):** double-tap lookups as one shared piece: `TappableGermanText` with iOS's
+  `WordInspectorSheet` (linked), in Stories, Job prep and Deutschkurs; the inspector shows the
+  glossary's English, Hear it, and saves the word (marked afterwards). A voice per speaker:
+  `StorySpeakerVoices` (core, shared with iOS's `StorySpeechSegmenter`) hands each dialogue line to
+  `GermanVoicePlayer`'s voiced `speak`; the read-aloud's voice button opens Settings ▸ Voice. Checked
+  on the emulator (lookup, save, Hear it, read-aloud of a dialogue, no fatal). With no role voices
+  set, a role reads in the app's voice (as iOS), so both speakers sounded the same there; a manual
+  check with Dialogue Voices set is in manual-tests.
+- **Still left:** pictures and layouts (phase 9 pictures), the batch queue, the „story ready“
+  notification, the story progress screen, and the AI-written Kasus stories (off in iOS release).
 
 ### 8.2 Schreiben typed
 - Split `JournalKind` and the writing-check types out of `JournalEntry.swift`.
