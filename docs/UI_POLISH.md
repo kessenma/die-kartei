@@ -26,6 +26,31 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 5. Commit per phase. Commits that touch iOS files must keep `scripts/check_android.sh` green
    (the pre-push hook runs it). Push the branch. **Don't merge to main or android-port**; Kyle
    decides when.
+6. **One agent at a time.** Phases share this worktree, the SwiftPM/gradle caches, the
+   simulator and the emulator. Don't run two phases in parallel.
+7. Fill in the Progress table below when a phase is done (commit hash) or partly done ("part:
+   hash" plus what's left in that phase's Done-when list).
+
+### Order and progress
+
+| # | Phase | Needs | Status |
+|---|---|---|---|
+| 1 | Phase 1 — Spoken names and tap targets | – | ☐ |
+| 2 | Phase M1 — The card flip | – | ☐ |
+| 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ☐ |
+| 4 | Phase 2 — Readable secondary text | – | ☐ |
+| 5 | Phase M2 — Things that pop | – | ☐ |
+| 6 | Phase M3 — Answer feedback motion | – | ☐ |
+| 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ☐ |
+| 8 | Phase 3 — Library deck list | – | ☐ |
+| 9 | Phase 5 — Truncation and wraps | – | ☐ |
+| 10 | Phase M5 — Download progress, read-aloud | – | ☐ |
+| 11 | Phase 6 — Header consistency | Kyle's title-language answer | ☐ |
+| 12 | Phase 7 — Bauhaus without the pills | Phase 3 | ☐ |
+| – | Phase 8 — Needs Kyle | Kyle's picks; prototype only | ☐ |
+
+Phase 0 is setup, done once per agent, not a row. The order puts the most-seen problems first;
+any row whose Needs are done may go earlier.
 
 ---
 
