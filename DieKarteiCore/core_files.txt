@@ -128,6 +128,7 @@ Services/ClassNotes/TeacherReport.swift
 Services/ClassTutorContext+Prompt.swift
 Services/ConversationPrompts.swift
 Services/ConversationQualityService.swift
+Services/DayRoundRows.swift
 Services/DeckMixCredit.swift
 Services/DeckTransferFormat.swift
 Services/DeckTransferRecords.swift

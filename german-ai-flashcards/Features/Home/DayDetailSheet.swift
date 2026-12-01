@@ -205,4 +205,13 @@ extension DayExercise {
     init(_ fact: DayTotalsFact, time: Date) {
         self.init(time: time, icon: fact.icon, tint: fact.accent.color, title: fact.title, subtitle: fact.subtitle)
     }
+
+    /// One saved round (`DayRoundRows`).
+    init(_ row: DayRoundRow) {
+        let tint: Color = switch row.tint {
+        case .accent(let accent): accent.color
+        case .topic(let topic):   topic?.color ?? .purple
+        }
+        self.init(time: row.time, icon: row.icon, tint: tint, title: row.title, subtitle: row.subtitle)
+    }
 }

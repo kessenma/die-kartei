@@ -92,3 +92,26 @@ import Testing
         #expect(note.next.contains("Keep building Fundament, the lowest layer not yet full."))
     }
 }
+
+/// The day sheet's round rows (`DayRoundRows`), as both apps list them.
+@MainActor
+@Suite struct DayRoundRowsTests {
+    @Test func roundsReadAsOnIOS() {
+        let article = ArticleRoundRecord(date: Date(timeIntervalSince1970: 0), topic: "Küche",
+                                         questionCount: 12, firstTryCount: 9, durationSeconds: 48)
+        let row = DayRoundRows.article(article, topic: article.topic)
+        #expect(row.title == "Der · Die · Das · Küche")
+        #expect(row.subtitle == "12 nouns · 9/12 first try · 48s")
+        #expect(row.tint == .accent(.indigo))
+        #expect(row.family == .grammar)
+
+        let chat = DayRoundRows.conversation(createdAt: Date(), title: "")
+        #expect(chat.title == "Conversation")
+        #expect(chat.family == .conversation)
+
+        let quiz = StoryQuizAttemptRecord(storyID: UUID(), storyTitle: "Neuer Job", levelRaw: "A1", questionCount: 5,
+                                          correctCount: 4, durationSeconds: 0, wasListening: false, writtenCount: 0)
+        #expect(DayRoundRows.storyQuiz(quiz).title == "Fragen · Neuer Job")
+        #expect(DayRoundRows.storyQuiz(quiz).subtitle == "5 questions · 80%")
+    }
+}

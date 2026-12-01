@@ -4,6 +4,7 @@
 //
 //  iOS's loader for the streak calendar's day sheet (DayDetailSheet.swift, shared with Android):
 //  the timestamped SwiftData records that fall on the day, and its time from the `StudyDay` row.
+//  How each kind of round reads is the core's `DayRoundRows`, shared with Android's loader.
 //  The Android app has its own file of this name.
 //
 
@@ -57,13 +58,7 @@ extension DayDetailSheet {
             predicate: #Predicate<ChatConversation> { $0.createdAt >= dayStart && $0.createdAt < end }
         ))) ?? []
         for c in chats {
-            out.append(DayExercise(
-                time: c.createdAt,
-                icon: "bubble.left.and.bubble.right.fill",
-                tint: .green,
-                title: c.title.isEmpty ? "Conversation" : c.title,
-                subtitle: "Conversation practice"
-            ))
+            out.append(DayExercise(DayRoundRows.conversation(createdAt: c.createdAt, title: c.title)))
         }
 
         // Matching rounds.
@@ -71,15 +66,7 @@ extension DayDetailSheet {
             predicate: #Predicate<MatchingRound> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for r in rounds {
-            var parts = ["\(r.pairCount) pairs", "\(r.firstTryCount)/\(r.pairCount) first try"]
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: "square.grid.2x2.fill",
-                tint: .orange,
-                title: r.topic.isEmpty ? "Card matching" : "Matching · \(r.topic)",
-                subtitle: parts.joined(separator: " · ")
-            ))
+            out.append(DayExercise(DayRoundRows.matching(r, date: r.date)))
         }
 
         // Der/die/das article rounds.
@@ -87,15 +74,7 @@ extension DayDetailSheet {
             predicate: #Predicate<ArticleRound> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for r in articleRounds {
-            var parts = ["\(r.questionCount) nouns", "\(r.firstTryCount)/\(r.questionCount) first try"]
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: "textformat.abc",
-                tint: .indigo,
-                title: r.topic.isEmpty ? "Der · Die · Das" : "Der · Die · Das · \(r.topic)",
-                subtitle: parts.joined(separator: " · ")
-            ))
+            out.append(DayExercise(DayRoundRows.article(r, topic: r.topic)))
         }
 
         // Preposition Kasus rounds.
@@ -103,15 +82,7 @@ extension DayDetailSheet {
             predicate: #Predicate<PrepositionRound> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for r in prepositionRounds {
-            var parts = ["\(r.questionCount) prepositions", "\(r.firstTryCount)/\(r.questionCount) first try"]
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: "arrow.triangle.branch",
-                tint: .purple,
-                title: r.topic.isEmpty ? "Präpositionen" : "Präpositionen · \(r.topic)",
-                subtitle: parts.joined(separator: " · ")
-            ))
+            out.append(DayExercise(DayRoundRows.preposition(r, topic: r.topic)))
         }
 
         // Hören: a Zahlen-Diktat or Diktat set, or one story's Worum geht's?.
@@ -119,16 +90,7 @@ extension DayDetailSheet {
             predicate: #Predicate<HoerenRound> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for r in hoerenRounds {
-            guard let kind = r.kind else { continue }
-            var subtitle = r.summaryLine
-            if r.durationSeconds > 0 { subtitle += " · \(r.durationSeconds / 60 > 0 ? "\(r.durationSeconds / 60) min" : "\(r.durationSeconds)s")" }
-            out.append(DayExercise(
-                time: r.date,
-                icon: kind.systemImage,
-                tint: .brown,
-                title: "Hören · \(kind.germanLabel)",
-                subtitle: subtitle
-            ))
+            if let row = DayRoundRows.hoeren(r) { out.append(DayExercise(row)) }
         }
 
         // Kasus path: a story's Markieren or Endungen (Finden or Einsetzen on older days), or a
@@ -138,44 +100,10 @@ extension DayDetailSheet {
             predicate: #Predicate<KasusRound> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for r in kasusRounds {
-            // The two story steps count by the round's own state; every other step by its meta.
-            // A step this build doesn't know counts plain answers.
-            let step = r.step
-            let noun: String = switch step {
-            case .find?:      r.isMarkingRound ? "words" : "phrases"
-            case .fill?:      r.isLegacyStoryRound ? "articles" : "endings"
-            case let known?:  known.meta.countNoun.en
-            case nil:         "answers"
-            }
-            var parts: [String] = []
-            if step?.meta.filing == .lesson {
-                // A read lesson: nothing asked, so „gelesen“ instead of 0/0.
-                parts.append("gelesen")
-            } else if let score = r.markScore {
-                parts.append("\(r.askedCount) \(noun)")
-                parts.append(score.scoreLabel)
-            } else {
-                parts.append("\(r.askedCount) \(noun)")
-                parts.append("\(r.firstTryCount)/\(r.askedCount) first try")
-            }
-            if let hint = r.hintLevel { parts.append(hint.germanLabel) }
-            if r.revealedAnswers { parts.append("Lösung angezeigt") }
-            if r.durationSeconds > 0 { parts.append("\(r.durationSeconds)s") }
-            // "Kasus · Der verlorene Schlüssel · Markieren · Dativ", "Kasus · Schnellrunde · Dativ",
-            // "Kasus · Rollen · Dativ" (Verstehen), "Kasus · Lektion · Dativ".
-            let title: [String?] = if let step, step.meta.filing != .story {
-                ["Kasus", step.germanLabel, r.topic?.germanTitle]
-            } else {
-                ["Kasus", KasusStoryBank.bundled.story(id: r.storyID)?.title
-                          ?? KasusStoryStore.title(id: r.storyID, in: context), r.stepLabel]
-            }
-            out.append(DayExercise(
-                time: r.date,
-                icon: r.topic?.symbol ?? "checklist",
-                tint: r.topic?.color ?? .purple,
-                title: title.compactMap { $0 }.joined(separator: " · "),
-                subtitle: parts.joined(separator: " · ")
-            ))
+            out.append(DayExercise(DayRoundRows.kasus(r) {
+                KasusStoryBank.bundled.story(id: r.storyID)?.title
+                    ?? KasusStoryStore.title(id: r.storyID, in: context)
+            }))
         }
 
         // Story reading / listening stretches.
@@ -183,16 +111,7 @@ extension DayDetailSheet {
             predicate: #Predicate<StoryReadingSession> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for r in reading {
-            var parts = [r.formattedDuration]
-            if r.lookups > 0 { parts.append("\(r.lookups) looked up") }
-            if r.wordsSaved > 0 { parts.append("\(r.wordsSaved) saved") }
-            out.append(DayExercise(
-                time: r.date,
-                icon: r.wasListening ? "ear" : "book.pages",
-                tint: .pink,
-                title: r.wasListening ? "Hören · \(r.storyTitle)" : r.storyTitle,
-                subtitle: parts.joined(separator: " · ")
-            ))
+            out.append(DayExercise(DayRoundRows.reading(r)))
         }
 
         // Story comprehension quizzes.
@@ -200,15 +119,7 @@ extension DayDetailSheet {
             predicate: #Predicate<StoryQuizAttempt> { $0.date >= dayStart && $0.date < end }
         ))) ?? []
         for q in storyQuizzes {
-            var parts = ["\(q.questionCount) questions", "\(q.scorePercentage)%"]
-            if q.durationSeconds > 0 { parts.append(StoryProgressService.formatShort(q.durationSeconds)) }
-            out.append(DayExercise(
-                time: q.date,
-                icon: "checklist",
-                tint: .pink,
-                title: "Fragen · \(q.storyTitle)",
-                subtitle: parts.joined(separator: " · ")
-            ))
+            out.append(DayExercise(DayRoundRows.storyQuiz(q)))
         }
 
         // Papers and photo scans.
