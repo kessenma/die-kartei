@@ -55,6 +55,9 @@ import Testing
         case "StoryReadingSession": let r = StoryReadingSessionRecord(payload: g.payload); return (r.name.description, r.payload)
         case "StoryQuizAttempt": let r = StoryQuizAttemptRecord(payload: g.payload); return (r.name.description, r.payload)
         case "JournalEntry": let r = JournalEntryRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "ClassCourse": let r = ClassCourseRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "ClassEntry": let r = ClassEntryRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "ClassMaterial": let r = ClassMaterialRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -73,7 +76,7 @@ import Testing
                                                   "ArchivedMemoryItem", "PrepositionStat", "PrepositionRound",
                                                   "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound",
                                                   "HoerenRound", "StudyStory", "StoryReadingSession", "StoryQuizAttempt",
-                                                  "JournalEntry"])
+                                                  "JournalEntry", "ClassCourse", "ClassEntry", "ClassMaterial"])
     }
 
     @Test(arguments: records.indices)
@@ -310,6 +313,88 @@ import Testing
         edited.text += " Es war schön."
         #expect(edited.checkIsStale)
         #expect(JournalEntries.todayTagebuch(in: [read, page], now: Self.t(817_300_000))?.id == page.id)
+    }
+
+    /// Local midnight of a calendar date (iOS's SyncGoldenTests `day`).
+    static func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: year, month: month, day: day))!
+    }
+
+    /// The same as iOS's SyncGoldenTests `classWords()` / `classCorrections()` / `classQuestions()`.
+    static func classWords() -> [ClassWord] {
+        [ClassWord(id: UUID(uuidString: "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E01")!, german: "der Schrank", english: "wardrobe", addedToDeck: true),
+         ClassWord(id: UUID(uuidString: "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E02")!, german: "hängen")]
+    }
+
+    static func classCorrections() -> [TeacherCorrection] {
+        [TeacherCorrection(id: "corr-1", said: "Ich stelle die Lampe auf dem Tisch.", better: "Ich stelle die Lampe auf den Tisch.",
+                           note: "wohin? + Akkusativ", at: t(817_400_250))]
+    }
+
+    static func classQuestions() -> [String: ClassQuestion] {
+        ["q-1": ClassQuestion(id: "q-1", text: "Warum „auf den Tisch“?", context: "Übung Dativ D1",
+                              createdAt: t(817_400_150), at: t(817_400_150))]
+    }
+
+    /// A course, an entry and a pasted handout made on Android through the editors' writes are the
+    /// rows iOS's Deutschkurs room writes for them, and read back as the same facts.
+    @MainActor @Test func classNotesMatchIOS() throws {
+        let edit = ClassCourseEdit(
+            name: " Deutsch A2 an der Uni ", kind: .course, teacher: "Frau Müller", teacherEmail: "mueller@uni.example",
+            courseURL: "moodle.uni.example/a2", goal: "B1 bis zum Sommer", levelRaw: "A2", hasDates: true,
+            startDate: Self.day(2026, 10, 12), endDate: Self.day(2027, 1, 17), isArchived: false, weekdays: [4, 2],
+            hasTime: true, time: Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: Self.day(2026, 11, 1))!,
+            hasNextSession: false, nextSession: Self.day(2026, 11, 6)
+        )
+        var course = ClassCourseRecord(edit: edit, sortOrder: 2, now: Self.t(817_400_000))
+        course.id = try #require(UUID(uuidString: "7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A"))
+        course.deckIDRaw = "7D7D7D7D-7D7D-4D7D-8D7D-7D7D7D7D7D7D"
+        course.nextSessionAt = Self.t(815_634_000)
+        course.questionsJSON = ClassRecordJSON.encoded(Self.classQuestions())
+        course.updatedAt = Self.t(817_400_500)
+        #expect(course.payload == Self.golden("ClassCourse", "full"))
+
+        var bare = ClassCourseRecord(courseName: "Deutschkurs", now: Self.t(817_400_100))
+        bare.id = try #require(UUID(uuidString: "7B7B7B7B-7B7B-4B7B-8B7B-7B7B7B7B7B7B"))
+        #expect(bare.payload == Self.golden("ClassCourse", "bare"))
+
+        let entryID = try #require(UUID(uuidString: "7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C"))
+        var entry = ClassEntryRecord(course: course.id, date: Self.day(2026, 11, 2), id: entryID, now: Self.t(817_400_200))
+        entry.apply(ClassEntryEdit(
+            date: Self.day(2026, 11, 2), title: "Kapitel 4 · Wechselpräpositionen ", foci: [.dativ, .wechselpraepositionen],
+            topics: ["Wohnen", "Im Zimmer"], words: Self.classWords() + [ClassWord(german: "  ")],
+            notes: "Wo? + Dativ, wohin? + Akkusativ.\n", homework: "Arbeitsbuch S. 42, Übung 3", hasDue: true,
+            due: Self.day(2026, 11, 4)
+        ), now: Self.t(817_400_300))
+        entry.recallJSON = ClassRecordJSON.encoded(["Wechselpräpositionen", "der Schrank"])
+        entry.teacherCorrectionsJSON = ClassRecordJSON.encoded(Self.classCorrections())
+        #expect(entry.payload == Self.golden("ClassEntry", "full"))
+
+        var handout = ClassMaterialRecord(id: try #require(UUID(uuidString: "7F7F7F7F-7F7F-4F7F-8F7F-7F7F7F7F7F7F")),
+                                          entry: entryID, title: "Wohnungsanzeige",
+                                          text: "Schöne 2-Zimmer-Wohnung, die Miete ist 800 Euro.", now: Self.t(817_400_400))
+        handout.setLookups([GlossaryEntry(german: "die Miete", english: "rent")])
+        #expect(handout.payload == Self.golden("ClassMaterial", "paste"))
+
+        let readCourse = ClassCourseRecord(payload: Self.golden("ClassCourse", "full"))
+        #expect(readCourse.courseName == "Deutsch A2 an der Uni" && readCourse.kind == .course)
+        #expect(readCourse.startDate == Self.day(2026, 10, 12) && readCourse.endDate == Self.day(2027, 1, 17))
+        #expect(readCourse.level == .a2 && readCourse.meetingWeekdays == [2, 4] && readCourse.meetingMinutes == 18 * 60)
+        #expect(readCourse.subtitleLine == "Course · Frau Müller")
+        #expect(readCourse.pageURL?.absoluteString == "https://moodle.uni.example/a2")
+        #expect(readCourse.teacherMailURL?.absoluteString == "mailto:mueller@uni.example")
+        #expect(readCourse.totalWeeks == ClassCourseDates.weeks(start: Self.day(2026, 10, 12), end: Self.day(2027, 1, 17), calendar: .current))
+        #expect(readCourse.openQuestions.map(\.text) == ["Warum „auf den Tisch“?"])
+
+        let read = ClassEntryRecord(payload: Self.golden("ClassEntry", "full"))
+        #expect(read.date == Self.day(2026, 11, 2) && read.homeworkDue == Self.day(2026, 11, 4))
+        #expect(read.words == Self.classWords() && read.teacherCorrections == Self.classCorrections())
+        #expect(read.recall == ["Wechselpräpositionen", "der Schrank"])
+        #expect(read.grammarFoci == GrammarFocus.allCases.filter { [.wechselpraepositionen, .dativ].contains($0) })
+        #expect(read.hasOpenHomework && !read.isEmpty)
+        #expect(read.displayTitle(courseStart: nil) == "Kapitel 4 · Wechselpräpositionen")
+        #expect(read.summaryParts(materialCount: 1).count == 5)
+        #expect(ClassMaterialRecord(payload: Self.golden("ClassMaterial", "paste")).lookups.map(\.german) == ["die Miete"])
     }
 
     /// Hören items as the drills record them; the same as iOS's SyncGoldenTests `hoerenItems()`.

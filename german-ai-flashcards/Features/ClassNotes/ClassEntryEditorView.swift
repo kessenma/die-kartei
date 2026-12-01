@@ -4,48 +4,54 @@
 //
 //  Logging one class, or editing the log later: which course and day, what grammar and topics
 //  were covered, the new words, notes, and the homework. Built as a draft in local state and
-//  written back in one go on Save, so Cancel leaves the entry as it was.
+//  written back in one go on Save, so Cancel leaves the entry as it was. Shared with Android: what
+//  Save writes is the core's `ClassEntryEdit`, and each app stores it (and reads its courses) in
+//  ClassEntryEditorView+Platform.swift (`ClassEntryRef` is iOS's `ClassEntry`, Android's record).
 //
 
-import SwiftUI
+#if !os(Android)
 import SwiftData
+#endif
+import SwiftUI
 
 struct ClassEntryEditorView: View {
     /// Nil creates a new entry.
-    var entry: ClassEntry?
+    var entry: ClassEntryRef?
     /// The course a new entry starts under; the picker can change it while several exist.
-    var course: ClassCourse?
-    var onSaved: (ClassEntry) -> Void = { _ in }
+    var course: ClassCourseRef?
+    var onSaved: (ClassEntryRef) -> Void = { _ in }
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.appTheme) private var appTheme
-    @Query(sort: \ClassCourse.sortOrder) private var allCourses: [ClassCourse]
-    @AppStorage("classNotes.lastCourseID") private var lastCourseID = ""
+    @Environment(\.dismiss) var dismiss
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.appTheme) var appTheme
+    @AppStorage("classNotes.lastCourseID") var lastCourseID = ""
 
-    @State private var selectedCourseID: UUID?
-    @State private var newCourseName = "Deutschkurs"
-    @State private var newCourseKind: ClassCourse.Kind = .course
-    @State private var date = Date()
-    @State private var title = ""
-    @State private var foci: Set<GrammarFocus> = []
-    @State private var topics: [String] = []
-    @State private var topicDraft = ""
-    @State private var words: [ClassWord] = []
-    @State private var notes = ""
-    @State private var homework = ""
-    @State private var hasDue = false
-    @State private var due = Date()
-    @State private var showPasteList = false
-    @State private var loaded = false
-    @FocusState private var focused: Field?
+    @State var selectedCourseID: UUID?
+    @State var newCourseName = "Deutschkurs"
+    @State var newCourseKind: ClassCourseKind = .course
+    @State var date = Date()
+    @State var title = ""
+    @State var foci: Set<GrammarFocus> = []
+    @State var topics: [String] = []
+    @State var topicDraft = ""
+    @State var words: [ClassWord] = []
+    @State var notes = ""
+    @State var homework = ""
+    @State var hasDue = false
+    @State var due = Date()
+    @State var showPasteList = false
+    @State var loaded = false
+    @FocusState var focused: EntryEditorField?
 
-    private enum Field: Hashable {
+    enum EntryEditorField: Hashable {
         case courseName, title, topic, notes, homework
         case wordGerman(UUID), wordEnglish(UUID)
     }
 
-    private var courses: [ClassCourse] { allCourses.filter { !$0.isArchived } }
+    /// The courses still running, in the hub's order (`allCourses` is each app's).
+    var courses: [ClassCourseRef] { allCourses.filter { !$0.isArchived } }
     private var isNew: Bool { entry == nil }
 
     /// Nothing worth saving yet.
@@ -85,10 +91,13 @@ struct ClassEntryEditorView: View {
                         .fontWeight(.semibold)
                         .disabled(draftIsEmpty || needsCourseName)
                 }
+                // Android: a keyboard group lands in the top bar (its Spacer pushes Save onto Cancel).
+                #if !os(Android)
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { focused = nil }
                 }
+                #endif
             }
             .sheet(isPresented: $showPasteList) {
                 ClassWordListPasteSheet { parsed in
@@ -104,21 +113,21 @@ struct ClassEntryEditorView: View {
     @ViewBuilder
     private var courseSection: some View {
         Section {
-            if let entry, let course = entry.course {
-                LabeledContent("Course", value: course.name)
+            if let entry, let courseName = courseName(of: entry) {
+                LabeledContent("Course", value: courseName)
             } else if courses.isEmpty {
                 TextField("Course name", text: $newCourseName)
                     .focused($focused, equals: .courseName)
                 Picker("Kind", selection: $newCourseKind) {
-                    ForEach(ClassCourse.Kind.allCases) { kind in
+                    ForEach(ClassCourseKind.allCases) { kind in
                         Text(kind.label).tag(kind)
                     }
                 }
                 .pickerStyle(.segmented)
             } else {
                 Picker("Course", selection: $selectedCourseID) {
-                    ForEach(courses) { course in
-                        Text(course.name).tag(Optional(course.id))
+                    ForEach(courses, id: \.id) { course in
+                        Text(course.courseName).tag(Optional(course.id))
                     }
                 }
             }
@@ -219,7 +228,7 @@ struct ClassEntryEditorView: View {
                     if word.addedToDeck {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundStyle(ClassNotesTile.tint)
-                            .accessibilityLabel("In the deck")
+                            .spokenAs("In the deck")
                     }
                 }
             }
@@ -228,13 +237,13 @@ struct ClassEntryEditorView: View {
             Button {
                 addWord()
             } label: {
-                Label("Add a word", systemImage: "plus.circle")
+                Label("Add a word", decorativeSystemImage: "plus.circle")
             }
             Button {
                 focused = nil
                 showPasteList = true
             } label: {
-                Label("Paste a list", systemImage: "doc.on.clipboard")
+                Label("Paste a list", decorativeSystemImage: "doc.on.clipboard")
             }
         } header: {
             Text("Neue Wörter · New words").themedSectionHeader()
@@ -282,8 +291,9 @@ struct ClassEntryEditorView: View {
     private func addTopic() {
         let topic = topicDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !topic.isEmpty else { return }
-        if !topics.contains(where: { $0.caseInsensitiveCompare(topic) == .orderedSame }) {
-            withAnimation(.snappy(duration: 0.2)) { topics.append(String(topic.prefix(60))) }
+        let added = ClassEntryEdit.adding(topic: topic, to: topics)
+        if added != topics {
+            withAnimation(.snappy(duration: 0.2)) { topics = added }
         }
         topicDraft = ""
     }
@@ -302,15 +312,8 @@ struct ClassEntryEditorView: View {
     /// Fold a pasted list into the rows: new keys appended, an existing row gains a translation it
     /// was missing.
     private func merge(_ parsed: [ClassWord]) {
-        var existing = words.filter { !$0.trimmedGerman.isEmpty }
-        for word in parsed {
-            if let index = existing.firstIndex(where: { $0.key == word.key }) {
-                if existing[index].trimmedEnglish.isEmpty { existing[index].english = word.english }
-            } else {
-                existing.append(word)
-            }
-        }
-        withAnimation(.snappy(duration: 0.2)) { words = existing }
+        let merged = ClassWord.merge(parsed, into: words)
+        withAnimation(.snappy(duration: 0.2)) { words = merged }
     }
 
     // MARK: - Load / save
@@ -340,52 +343,11 @@ struct ClassEntryEditorView: View {
     private func save() {
         focused = nil
         addTopic()
-        let cleanWords = words
-            .map { ClassWord(id: $0.id, german: $0.trimmedGerman, english: $0.trimmedEnglish, addedToDeck: $0.addedToDeck) }
-            .filter { !$0.german.isEmpty }
-
-        let target: ClassEntry
-        if let entry {
-            target = entry
-        } else {
-            target = ClassEntry(date: date)
-            modelContext.insert(target)
-        }
-        target.date = Calendar.current.startOfDay(for: date)
-        target.title = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(90))
-        target.notes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        target.grammarFoci = GrammarFocus.allCases.filter { foci.contains($0) }
-        target.topics = topics
-        target.setWords(cleanWords)
-        target.homework = homework.trimmingCharacters(in: .whitespacesAndNewlines)
-        target.homeworkDue = hasDue && target.hasHomework ? Calendar.current.startOfDay(for: due) : nil
-        if !target.hasHomework { target.homeworkDone = false }
-
-        if entry == nil {
-            let owner = resolveCourse()
-            target.course = owner
-            owner.updatedAt = .now
-            lastCourseID = owner.id.uuidString
-        } else if let owner = target.course {
-            owner.updatedAt = .now
-        }
-        target.updatedAt = .now
-        try? modelContext.save()
+        let edit = ClassEntryEdit(date: date, title: title, foci: foci, topics: topics, words: words, notes: notes,
+                                  homework: homework, hasDue: hasDue, due: due)
+        let target = persist(edit)
         dismiss()
         onSaved(target)
-    }
-
-    /// The picked course, or the one created inline when there was none.
-    private func resolveCourse() -> ClassCourse {
-        if let selectedCourseID, let picked = courses.first(where: { $0.id == selectedCourseID }) {
-            return picked
-        }
-        if let first = courses.first { return first }
-        let name = newCourseName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let created = ClassCourse(name: name.isEmpty ? "Deutschkurs" : String(name.prefix(80)), kind: newCourseKind)
-        created.sortOrder = (allCourses.map(\.sortOrder).max() ?? -1) + 1
-        modelContext.insert(created)
-        return created
     }
 }
 
@@ -395,9 +357,9 @@ struct ClassEntryEditorView: View {
 struct ClassWordListPasteSheet: View {
     var onParsed: ([ClassWord]) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @State private var text = ""
-    @FocusState private var focused: Bool
+    @Environment(\.dismiss) var dismiss
+    @State var text = ""
+    @FocusState var focused: Bool
 
     private var parsed: [ClassWord] { ClassWord.parseList(text) }
 
@@ -434,10 +396,13 @@ struct ClassWordListPasteSheet: View {
                     .fontWeight(.semibold)
                     .disabled(count == 0)
                 }
+                // Android: a keyboard group lands in the top bar (its Spacer pushes Save onto Cancel).
+                #if !os(Android)
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { focused = false }
                 }
+                #endif
             }
         }
     }
@@ -445,10 +410,11 @@ struct ClassWordListPasteSheet: View {
 
 // MARK: - Preview
 
+#if !os(Android)
 #Preview("Entry editor · 4 themes") {
     ForEach(AppTheme.allCases) { theme in
         ClassEntryEditorView(entry: nil, course: nil)
             .environment(\.appTheme, theme)
-            .inMemoryModelContainer(for: [ClassCourse.self, ClassEntry.self, ClassMaterial.self])
     }
 }
+#endif

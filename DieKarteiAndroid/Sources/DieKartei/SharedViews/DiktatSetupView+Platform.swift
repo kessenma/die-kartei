@@ -1,11 +1,22 @@
-// Android's side of the shared `DiktatSetupView` (iOS's file, linked): Android has no Deutschkurs
-// courses yet (task 8.4), so the course section stays hidden and Diktat reads the bundled lists.
+// Android's side of the shared `DiktatSetupView` (iOS's file, linked): the learner's active
+// Deutschkurs courses (`ClassNotesLibrary`) and their sentences, by the core's
+// `DiktatCourseSentences` as iOS's `DiktatCourseSource` reads them.
 
 @testable import DieKarteiCore
 import SwiftUI
 
 extension DiktatSetupView {
-    func courseChoices(at level: CEFRLevel) -> [DiktatCourseChoice] { [] }
+    /// The active courses by name, each with its sentence count at `level`.
+    func courseChoices(at level: CEFRLevel) -> [DiktatCourseChoice] {
+        let library = ClassNotesLibrary.shared
+        return library.activeCourses.sorted { $0.courseName < $1.courseName }.map { c in
+            DiktatCourseChoice(id: c.id, name: c.courseName,
+                               sentenceCount: library.diktatSentences(courseID: c.id, level: level).count)
+        }
+    }
 
-    func courseSentences(_ id: UUID, at level: CEFRLevel) -> [DiktatSentence] { [] }
+    /// A course's sentences at `level`.
+    func courseSentences(_ id: UUID, at level: CEFRLevel) -> [DiktatSentence] {
+        ClassNotesLibrary.shared.diktatSentences(courseID: id, level: level)
+    }
 }

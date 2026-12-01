@@ -1349,6 +1349,147 @@
       }
     },
     {
+      "kind" : "ClassCourse",
+      "label" : "full",
+      "name" : "ClassCourse:7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A",
+      "payload" : {
+        "courseURL" : "moodle.uni.example/a2",
+        "createdAt" : 817400000,
+        "deckIDRaw" : "7D7D7D7D-7D7D-4D7D-8D7D-7D7D7D7D7D7D",
+        "endDay" : "2027-01-17",
+        "goal" : "B1 bis zum Sommer",
+        "id" : "7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A",
+        "isArchived" : false,
+        "kindRaw" : "course",
+        "levelRaw" : "A2",
+        "meetingMinutes" : 1080,
+        "meetingWeekdaysRaw" : "2,4",
+        "name" : "Deutsch A2 an der Uni",
+        "nextSessionAt" : 815634000,
+        "questions" : {
+          "q-1" : {
+            "at" : 817400150,
+            "context" : "Übung Dativ D1",
+            "createdAt" : 817400150,
+            "deleted" : false,
+            "id" : "q-1",
+            "text" : "Warum „auf den Tisch“?"
+          }
+        },
+        "sortOrder" : 2,
+        "startDay" : "2026-10-12",
+        "teacher" : "Frau Müller",
+        "teacherEmail" : "mueller@uni.example",
+        "updatedAt" : 817400500
+      }
+    },
+    {
+      "kind" : "ClassCourse",
+      "label" : "bare",
+      "name" : "ClassCourse:7B7B7B7B-7B7B-4B7B-8B7B-7B7B7B7B7B7B",
+      "payload" : {
+        "courseURL" : null,
+        "createdAt" : 817400100,
+        "deckIDRaw" : null,
+        "endDay" : null,
+        "goal" : null,
+        "id" : "7B7B7B7B-7B7B-4B7B-8B7B-7B7B7B7B7B7B",
+        "isArchived" : false,
+        "kindRaw" : "course",
+        "levelRaw" : null,
+        "meetingMinutes" : -1,
+        "meetingWeekdaysRaw" : "",
+        "name" : "Deutschkurs",
+        "nextSessionAt" : null,
+        "questions" : null,
+        "sortOrder" : 0,
+        "startDay" : null,
+        "teacher" : null,
+        "teacherEmail" : null,
+        "updatedAt" : 817400100
+      }
+    },
+    {
+      "kind" : "ClassEntry",
+      "label" : "full",
+      "name" : "ClassEntry:7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C",
+      "payload" : {
+        "course" : "7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A",
+        "createdAt" : 817400200,
+        "day" : "2026-11-02",
+        "grammarFocusRaws" : [
+          "dativ",
+          "wechselpraepositionen"
+        ],
+        "homework" : "Arbeitsbuch S. 42, Übung 3",
+        "homeworkDone" : false,
+        "homeworkDueDay" : "2026-11-04",
+        "id" : "7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C",
+        "notes" : "Wo? + Dativ, wohin? + Akkusativ.",
+        "recall" : [
+          "Wechselpräpositionen",
+          "der Schrank"
+        ],
+        "teacherCorrections" : [
+          {
+            "at" : 817400250,
+            "better" : "Ich stelle die Lampe auf den Tisch.",
+            "id" : "corr-1",
+            "note" : "wohin? + Akkusativ",
+            "said" : "Ich stelle die Lampe auf dem Tisch."
+          }
+        ],
+        "title" : "Kapitel 4 · Wechselpräpositionen",
+        "topics" : [
+          "Wohnen",
+          "Im Zimmer"
+        ],
+        "updatedAt" : 817400300,
+        "words" : [
+          {
+            "addedToDeck" : true,
+            "english" : "wardrobe",
+            "german" : "der Schrank",
+            "id" : "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E01"
+          },
+          {
+            "addedToDeck" : false,
+            "english" : "",
+            "german" : "hängen",
+            "id" : "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E02"
+          }
+        ]
+      }
+    },
+    {
+      "kind" : "ClassMaterial",
+      "label" : "paste",
+      "name" : "ClassMaterial:7F7F7F7F-7F7F-4F7F-8F7F-7F7F7F7F7F7F",
+      "payload" : {
+        "createdAt" : 817400400,
+        "entry" : "7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C",
+        "glossaryDeckIDRaw" : null,
+        "id" : "7F7F7F7F-7F7F-4F7F-8F7F-7F7F7F7F7F7F",
+        "lookups" : [
+          {
+            "english" : "rent",
+            "german" : "die Miete"
+          }
+        ],
+        "modelRaw" : null,
+        "originIDRaw" : null,
+        "redoDates" : null,
+        "snapshotFile" : null,
+        "sourceKindRaw" : "paste",
+        "text" : "Schöne 2-Zimmer-Wohnung, die Miete ist 800 Euro.",
+        "title" : "Wohnungsanzeige",
+        "translation" : null,
+        "translationModelRaw" : null,
+        "worksheet" : null,
+        "worksheetAnswers" : null
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

@@ -147,8 +147,6 @@ final class JobPosting {
     /// Strip the `[Seite N]` page markers `PDFTextExtractor` inserts, and collapse runs of blank
     /// lines, so extracted PDF text reads as paragraphs.
     static func cleanedText(_ raw: String) -> String {
-        raw.replacingOccurrences(of: #"\n?\[Seite \d+\]\n?"#, with: "\n\n", options: .regularExpression)
-            .replacingOccurrences(of: "\n{3,}", with: "\n\n", options: .regularExpression)
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        ClassNotesText.cleaned(raw)
     }
 }

@@ -1,0 +1,1 @@
+../../../../german-ai-flashcards/Features/ClassNotes/Loop/TeacherReportView.swift

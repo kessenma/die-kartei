@@ -17,6 +17,9 @@ Models/ChatPrefs.swift
 Models/ChatReviewDeck.swift
 Models/ChatRole.swift
 Models/ChatSetup.swift
+Models/ClassLoop.swift
+Models/ClassNotesFacts.swift
+Models/ClassNotesTypes.swift
 Models/CloudImageModel.swift
 Models/ClozeSession.swift
 Models/ConversationConfig.swift
@@ -116,6 +119,9 @@ Services/AppResources.swift
 Services/CardKind.swift
 Services/CelebrationCenter.swift
 Services/ChatTurnNormalizer.swift
+Services/ClassNotes/ClassNotesLists.swift
+Services/ClassNotes/ClassRecords+Facts.swift
+Services/ClassNotes/TeacherReport.swift
 Services/ClassTutorContext+Prompt.swift
 Services/ConversationPrompts.swift
 Services/DeckMixCredit.swift
@@ -164,6 +170,7 @@ Services/Grammar/Tutor/KasusConceptPlanner.swift
 Services/Grammar/Tutor/KasusConceptPrompt.swift
 Services/Grammar/Tutor/KasusStoryPlanner.swift
 Services/Hoeren/DiktatCoachNotes.swift
+Services/Hoeren/DiktatCourseSentences.swift
 Services/Hoeren/DiktatScorer.swift
 Services/Hoeren/DiktatSentenceBank.swift
 Services/Hoeren/GermanNumberSpeller.swift
@@ -228,6 +235,7 @@ Services/StudyDayCounts.swift
 Services/StudyStoryRecord+Facts.swift
 Services/Sync/Core/FakeSyncServer.swift
 Services/Sync/Core/Records/ChatRecords.swift
+Services/Sync/Core/Records/ClassRecords.swift
 Services/Sync/Core/Records/DeckRecords.swift
 Services/Sync/Core/Records/HoerenRecords.swift
 Services/Sync/Core/Records/JournalRecords.swift

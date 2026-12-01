@@ -337,9 +337,8 @@ struct ClassMaterialImportView: View {
     // MARK: - Save
 
     private func save(_ draft: PendingMaterial) {
-        let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let material = ClassMaterial(
-            title: title.isEmpty ? "Handout" : String(title.prefix(90)),
+            title: ClassNotesText.handoutTitle(draft.title),
             text: draft.text,
             sourceKind: draft.sourceKind
         )
@@ -634,8 +633,7 @@ struct ClassMaterialPasteView: View {
 
     /// The first short line usually names the handout; anything longer is left for the learner.
     private func firstLine(of text: String) -> String {
-        let line = text.split(separator: "\n").first.map(String.init)?.trimmingCharacters(in: .whitespaces) ?? ""
-        return line.count <= 60 ? line : ""
+        ClassNotesText.pastedTitle(text)
     }
 }
 

@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// The Home tab, as iOS's `HomeHubView`: "For You" (the tutor card, then Up Next from the shared
-/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Schreibblatt, Schreiben and Hören cards). The tiles,
+/// `TodayPlanner`) or "All Activities" (the category tiles and the wide Deutschkurs, Schreibblatt, Schreiben and Hören cards). The tiles,
 /// rows, the Up Next card, the tutor card and the level card's rows are iOS's own views
 /// (SharedViews). Only the categories Android has are tiled; iOS's This Week and Monatsbericht
 /// aren't here yet.
@@ -28,13 +28,32 @@ struct HomeView: View {
     /// out above, then iOS's wide cards other than Hören (their tiles' titles).
     static var roomsNotOnAndroid: [String] {
         ActivityCategory.allCases.filter { !categories.contains($0) }.map(\.title)
-            + ["Job prep", "Deutschkurs", "Zeichnen"]
+            + ["Job prep", "Zeichnen"]
     }
 
-    let tileColumns = [
-        GridItem(.flexible(), spacing: 14),
-        GridItem(.flexible(), spacing: 14),
-    ]
+    /// The category tiles two by two, as iOS's two-column grid.
+    var tileRows: [[ActivityCategory]] {
+        stride(from: 0, to: Self.categories.count, by: 2).map {
+            Array(Self.categories[$0..<min($0 + 2, Self.categories.count)])
+        }
+    }
+
+    @ViewBuilder
+    func categoryTile(_ category: ActivityCategory) -> some View {
+        if category == .grammar {
+            Button(action: openGrammar) {
+                ActivityCategoryTile(category: category)
+            }
+            .buttonStyle(.plain)
+        } else {
+            NavigationLink {
+                ActivityCategoryDestination(category: category)
+            } label: {
+                ActivityCategoryTile(category: category)
+            }
+            .buttonStyle(.plain)
+        }
+    }
     /// iOS's inset, matching a grouped list's section cards.
     let hubInset: CGFloat = 20
 
@@ -90,25 +109,32 @@ struct HomeView: View {
                 }
 
                 VStack(spacing: 14) {
-                    LazyVGrid(columns: tileColumns, spacing: 14) {
-                        ForEach(Self.categories) { category in
-                            if category == .grammar {
-                                Button(action: openGrammar) {
-                                    ActivityCategoryTile(category: category)
+                    // Rows of two rather than a LazyVGrid: inside this ScrollView the lazy grid
+                    // took the scrolling over, so the page stopped scrolling and the wide cards
+                    // below were squeezed into what was left of the screen.
+                    VStack(spacing: 14) {
+                        ForEach(tileRows, id: \.self) { row in
+                            HStack(alignment: .top, spacing: 14) {
+                                ForEach(row) { category in
+                                    categoryTile(category)
+                                        .frame(maxWidth: .infinity)
                                 }
-                                .buttonStyle(.plain)
-                            } else {
-                                NavigationLink {
-                                    ActivityCategoryDestination(category: category)
-                                } label: {
-                                    ActivityCategoryTile(category: category)
+                                if row.count == 1 {
+                                    Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                                 }
-                                .buttonStyle(.plain)
                             }
                         }
                     }
 
-                    // iOS's order: Schreibblatt above Zeichnen and Schreiben.
+                    // iOS's order: Deutschkurs (under Job prep there), then Schreibblatt above
+                    // Zeichnen and Schreiben.
+                    NavigationLink {
+                        ClassNotesHubView()
+                    } label: {
+                        ClassNotesTile()
+                    }
+                    .buttonStyle(.plain)
+
                     NavigationLink {
                         SchreibblattHubView()
                     } label: {

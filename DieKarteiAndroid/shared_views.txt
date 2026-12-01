@@ -5,6 +5,10 @@ App/DownloadBadge.swift
 Features/Cards/FlashcardPreviewOptionsView.swift
 Features/Cards/ValidationBadgeView.swift
 Features/Cards/ValidationInfoSheet.swift
+Features/ClassNotes/ClassCourseEditorView.swift
+Features/ClassNotes/ClassEntryEditorView.swift
+Features/ClassNotes/ClassNotesRows.swift
+Features/ClassNotes/Loop/TeacherReportView.swift
 Features/Conversation/ConversationListFilterBar.swift
 Features/Conversation/ConversationRowContent.swift
 Features/Conversation/ConversationSetupSections.swift
@@ -68,6 +72,7 @@ Features/Hoeren/HoerenTile.swift
 Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Hoeren/Zahlen/ZahlenSetupView.swift
 Features/Home/ActivityCategoryTile.swift
+Features/Home/ClassNotesTile.swift
 Features/Home/DayDetailSheet.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/LevelCardRows.swift

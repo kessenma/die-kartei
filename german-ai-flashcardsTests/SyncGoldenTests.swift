@@ -40,9 +40,33 @@ import Testing
                                                      ArticleWordStat.self, ArticleRound.self,
                                                      MatchingPairStat.self, MatchingRound.self, HoerenRound.self,
                                                      StudyStory.self, StoryReadingSession.self, StoryQuizAttempt.self,
-                                                     JournalEntry.self]
+                                                     JournalEntry.self, ClassCourse.self, ClassEntry.self,
+                                                     ClassMaterial.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
+
+    /// Local midnight of a calendar date: the Deutschkurs days travel as `yyyy-MM-dd`, so the
+    /// golden keys don't depend on the time zone the tests run in.
+    static func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: year, month: month, day: day))!
+    }
+
+    /// A Deutschkurs entry's words, corrections and recall, and a course's parked question. The
+    /// same values are built in DieKarteiCore's SyncRecordTests (`classNotesMatchIOS`).
+    static func classWords() -> [ClassWord] {
+        [ClassWord(id: UUID(uuidString: "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E01")!, german: "der Schrank", english: "wardrobe", addedToDeck: true),
+         ClassWord(id: UUID(uuidString: "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E02")!, german: "hängen")]
+    }
+
+    static func classCorrections() -> [TeacherCorrection] {
+        [TeacherCorrection(id: "corr-1", said: "Ich stelle die Lampe auf dem Tisch.", better: "Ich stelle die Lampe auf den Tisch.",
+                           note: "wohin? + Akkusativ", at: t(817_400_250))]
+    }
+
+    static func classQuestions() -> [String: ClassQuestion] {
+        ["q-1": ClassQuestion(id: "q-1", text: "Warum „auf den Tisch“?", context: "Übung Dativ D1",
+                              createdAt: t(817_400_150), at: t(817_400_150))]
+    }
 
     /// Hören items as the drills record them: a Hör-Check number missed by a tens/units swap after
     /// a replay, and a dictated sentence with an ending slip. The same items are built in
@@ -473,6 +497,48 @@ import Testing
         context.insert(essay)
         context.insert(page)
 
+        // A dated course with a logged class and a pasted handout, and a bare course, as the
+        // Deutschkurs room keeps them. Android's course records write the same payloads.
+        let course = ClassCourse(name: "Deutsch A2 an der Uni", kind: .course, createdAt: t(817_400_000))
+        course.id = UUID(uuidString: "7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A")!
+        course.teacher = "Frau Müller"
+        course.teacherEmail = "mueller@uni.example"
+        course.courseURL = "moodle.uni.example/a2"
+        course.goal = "B1 bis zum Sommer"
+        course.levelRaw = CEFRLevel.a2.rawValue
+        course.startDate = Self.day(2026, 10, 12)
+        course.endDate = Self.day(2027, 1, 17)
+        course.deckIDRaw = "7D7D7D7D-7D7D-4D7D-8D7D-7D7D7D7D7D7D"
+        course.sortOrder = 2
+        course.meetingWeekdaysRaw = "2,4"
+        course.meetingMinutes = 18 * 60
+        course.nextSessionAt = t(815_634_000)
+        course.questionsData = try? JSONEncoder().encode(Self.classQuestions())
+        course.updatedAt = t(817_400_500)
+        let bareCourse = ClassCourse(name: "Deutschkurs", createdAt: t(817_400_100))
+        bareCourse.id = UUID(uuidString: "7B7B7B7B-7B7B-4B7B-8B7B-7B7B7B7B7B7B")!
+        let classEntry = ClassEntry(date: Self.day(2026, 11, 2), title: "Kapitel 4 · Wechselpräpositionen", createdAt: t(817_400_200))
+        classEntry.id = UUID(uuidString: "7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C")!
+        classEntry.notes = "Wo? + Dativ, wohin? + Akkusativ."
+        classEntry.grammarFoci = GrammarFocus.allCases.filter { [.wechselpraepositionen, .dativ].contains($0) }
+        classEntry.topics = ["Wohnen", "Im Zimmer"]
+        classEntry.wordsData = try? JSONEncoder().encode(Self.classWords())
+        classEntry.homework = "Arbeitsbuch S. 42, Übung 3"
+        classEntry.homeworkDue = Self.day(2026, 11, 4)
+        classEntry.recall = ["Wechselpräpositionen", "der Schrank"]
+        classEntry.teacherCorrections = Self.classCorrections()
+        classEntry.updatedAt = t(817_400_300)
+        let handout = ClassMaterial(title: "Wohnungsanzeige", text: "Schöne 2-Zimmer-Wohnung, die Miete ist 800 Euro.",
+                                    sourceKind: .paste, createdAt: t(817_400_400))
+        handout.id = UUID(uuidString: "7F7F7F7F-7F7F-4F7F-8F7F-7F7F7F7F7F7F")!
+        handout.setLookups([GlossaryEntry(german: "die Miete", english: "rent")])
+        context.insert(course)
+        context.insert(bareCourse)
+        context.insert(classEntry)
+        classEntry.course = course
+        context.insert(handout)
+        handout.entry = classEntry
+
         return [
             Sample(kind: "SavedDeck", label: "full", name: SavedDeckCodec.recordName(for: full), payload: SavedDeckCodec.known(full)),
             Sample(kind: "SavedDeck", label: "bare", name: SavedDeckCodec.recordName(for: bare), payload: SavedDeckCodec.known(bare)),
@@ -515,6 +581,10 @@ import Testing
             Sample(kind: "StoryQuizAttempt", label: "full", name: StoryQuizAttemptCodec.recordName(for: quiz), payload: StoryQuizAttemptCodec.known(quiz)),
             Sample(kind: "JournalEntry", label: "essay", name: JournalEntryCodec.recordName(for: essay), payload: JournalEntryCodec.known(essay)),
             Sample(kind: "JournalEntry", label: "bare", name: JournalEntryCodec.recordName(for: page), payload: JournalEntryCodec.known(page)),
+            Sample(kind: "ClassCourse", label: "full", name: ClassCourseCodec.recordName(for: course), payload: ClassCourseCodec.known(course)),
+            Sample(kind: "ClassCourse", label: "bare", name: ClassCourseCodec.recordName(for: bareCourse), payload: ClassCourseCodec.known(bareCourse)),
+            Sample(kind: "ClassEntry", label: "full", name: ClassEntryCodec.recordName(for: classEntry), payload: ClassEntryCodec.known(classEntry)),
+            Sample(kind: "ClassMaterial", label: "paste", name: ClassMaterialCodec.recordName(for: handout), payload: ClassMaterialCodec.known(handout)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

@@ -4,7 +4,7 @@
 //
 //  The loop around each class or tutor session (docs/CLASS_NOTES.md ▸ The loop around a session,
 //  roadmap section E): when the course meets, the questions parked for the teacher, what the
-//  learner recalled afterwards, and what the teacher corrected.
+//  learner recalled afterwards, and what the teacher corrected. Foundation only (DieKarteiCore).
 //
 
 import Foundation
@@ -87,63 +87,5 @@ nonisolated enum ClassSchedule {
     }
 }
 
-extension ClassCourse {
-    var meetingWeekdays: Set<Int> {
-        get { ClassSchedule.weekdays(meetingWeekdaysRaw) }
-        set { meetingWeekdaysRaw = ClassSchedule.raw(newValue) }
-    }
-
-    var hasSchedule: Bool { !meetingWeekdaysRaw.isEmpty || nextSessionAt != nil }
-
-    func nextSessionDay(from: Date = .now) -> Date? {
-        ClassSchedule.nextSessionDay(weekdaysRaw: meetingWeekdaysRaw, oneOff: nextSessionAt, from: from)
-    }
-
-    /// Meets today.
-    func meetsToday(_ now: Date = .now) -> Bool {
-        nextSessionDay(from: now) == Calendar.current.startOfDay(for: now)
-    }
-
-    /// Meets tomorrow.
-    func meetsTomorrow(_ now: Date = .now) -> Bool {
-        guard let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: now)) else { return false }
-        return nextSessionDay(from: tomorrow) == tomorrow
-    }
-
-    var questions: [ClassQuestion] {
-        get {
-            let dict = (questionsData.flatMap { try? JSONDecoder().decode([String: ClassQuestion].self, from: $0) }) ?? [:]
-            return dict.values.filter { !$0.deleted }.sorted { $0.createdAt < $1.createdAt }
-        }
-    }
-
-    var openQuestions: [ClassQuestion] { questions.filter(\.isOpen) }
-
-    /// Adds or replaces one question; a delete is kept as a tombstone so it syncs.
-    func upsert(_ question: ClassQuestion) {
-        var dict = (questionsData.flatMap { try? JSONDecoder().decode([String: ClassQuestion].self, from: $0) }) ?? [:]
-        var q = question
-        q.at = .now
-        dict[q.id] = q
-        questionsData = try? JSONEncoder().encode(dict)
-        updatedAt = .now
-    }
-
-    /// The entry for a given day, if one exists.
-    func entry(on day: Date) -> ClassEntry? {
-        let start = Calendar.current.startOfDay(for: day)
-        return entries.first { Calendar.current.startOfDay(for: $0.date) == start }
-    }
-}
-
-extension ClassEntry {
-    var recall: [String] {
-        get { recallData.flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [] }
-        set { recallData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
-    }
-
-    var teacherCorrections: [TeacherCorrection] {
-        get { teacherCorrectionsData.flatMap { try? JSONDecoder().decode([TeacherCorrection].self, from: $0) } ?? [] }
-        set { teacherCorrectionsData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
-    }
-}
+// The course and entry members built on these: `ClassCourseFacts` / `ClassEntryFacts`
+// (ClassNotesFacts.swift), and the writes in ClassLoop+Models.swift (iOS).

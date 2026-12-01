@@ -59,44 +59,11 @@ final class ClassMaterial {
         self.sourceKindRaw = sourceKind.rawValue
     }
 
-    enum SourceKind: String, CaseIterable {
-        case pdf, photo, paste
-        /// Brought over from the app: an AI-written story, or a web page studied as a paper.
-        case story, link
+    /// Where a handout came from (`ClassMaterialSourceKind`, in the shared core).
+    typealias SourceKind = ClassMaterialSourceKind
 
-        var label: String {
-            switch self {
-            case .pdf:   "PDF file"
-            case .photo: "Photo"
-            case .paste: "Pasted text"
-            case .story: "Story"
-            case .link:  "Web page"
-            }
-        }
+    // MARK: Derived (`sourceKind` and `wordCount` are `ClassMaterialFacts`, ClassNotesFacts.swift)
 
-        var systemImage: String {
-            switch self {
-            case .pdf:   "doc.richtext"
-            case .photo: "camera"
-            case .paste: "doc.on.clipboard"
-            case .story: "book.pages"
-            case .link:  "link"
-            }
-        }
-
-        /// The kind a kept original implies: a PDF or a photo, else text.
-        static func forFile(_ fileName: String?) -> SourceKind {
-            switch fileName.map({ ($0 as NSString).pathExtension.lowercased() }) {
-            case "pdf": .pdf
-            case "jpg", "jpeg", "png": .photo
-            default: .paste
-            }
-        }
-    }
-
-    // MARK: Derived
-
-    var sourceKind: SourceKind { SourceKind(rawValue: sourceKindRaw) ?? .paste }
     var originID: UUID? { originIDRaw.flatMap { UUID(uuidString: $0) } }
     var model: MLXModel? { modelRaw.flatMap { MLXModel(rawValue: $0) } }
 
@@ -138,11 +105,6 @@ final class ClassMaterial {
         return ClassMaterialStore.url(for: snapshotFile)
     }
 
-    /// Approximate word count, for the list rows.
-    var wordCount: Int {
-        text.split { $0 == " " || $0 == "\n" }.count
-    }
-
     /// Words looked up while reading this handout, newest first.
     var lookups: [GlossaryEntry] {
         guard let lookupsData else { return [] }
@@ -163,3 +125,5 @@ final class ClassMaterial {
         setLookups(entries)
     }
 }
+
+extension ClassMaterial: ClassMaterialFacts {}

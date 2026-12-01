@@ -584,3 +584,19 @@ final class SpeechService {
 
     func stop() { GermanVoicePlayer.shared.stop() }
 }
+
+#if os(Android)
+/// SkipFuseUI marks DatePicker's date-range inits unavailable (the Deutschkurs editors' "not after
+/// today" and "not before the start"): the same picker without the range.
+extension DatePicker where Label == Text {
+    init(_ title: String, selection: Binding<Date>, in range: PartialRangeThrough<Date>,
+         displayedComponents: DatePickerComponents = [.hourAndMinute, .date]) {
+        self.init(title, selection: selection, displayedComponents: displayedComponents)
+    }
+
+    init(_ title: String, selection: Binding<Date>, in range: PartialRangeFrom<Date>,
+         displayedComponents: DatePickerComponents = [.hourAndMinute, .date]) {
+        self.init(title, selection: selection, displayedComponents: displayedComponents)
+    }
+}
+#endif
