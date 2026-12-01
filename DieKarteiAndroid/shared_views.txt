@@ -87,9 +87,11 @@ Features/Home/DayDetailSheet.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
 Features/Home/JobPrepTile.swift
 Features/Home/LevelCardRows.swift
+Features/Home/MonthlyNoteSection.swift
 Features/Home/SchreibblattTile.swift
 Features/Home/StreakCalendarView.swift
 Features/Home/TodayRows.swift
+Features/Home/WeekInReviewContent.swift
 Features/JobPrep/JobPrepRows.swift
 Features/Library/LibraryRows.swift
 Features/Matching/MatchingGameView.swift

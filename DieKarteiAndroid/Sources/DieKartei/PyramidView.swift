@@ -6,6 +6,9 @@ import SwiftUI
 /// Android's stores. Read once per appearance (the cards come from the database).
 @MainActor
 struct PyramidInputs {
+    var snapshot = PyramidSnapshot()
+    var cards: [CardRecord] = []
+    var wellHeldConversations = 0
     var layers: [PyramidLayerState] = []
     var counts = PyramidGuide.Counts()
     var coach = PyramidCoachAreas.Inputs()
@@ -21,6 +24,7 @@ struct PyramidInputs {
         let memory = CoachMemory.shared.memory
         let chats = ChatHistory.shared.chats
         let placement = PlacementService.current
+        let summaries = chats.map { try? $0.summary?.decoded(as: ConversationSummary.self) }
         let snapshot = PyramidService.snapshot(
             prepositionStats: prepositions,
             cards: cards,
@@ -30,10 +34,13 @@ struct PyramidInputs {
             articleStats: articles,
             matchingStats: matching,
             placement: placement,
-            conversationSummaries: chats.map { try? $0.summary?.decoded(as: ConversationSummary.self) }
+            conversationSummaries: summaries
         )
         let now = Date()
         var inputs = PyramidInputs()
+        inputs.snapshot = snapshot
+        inputs.cards = cards
+        inputs.wellHeldConversations = ConversationQualityService.wellHeldCount(summaries)
         inputs.layers = PyramidService.layers(from: snapshot)
         inputs.placement = placement
         inputs.hasConversations = !chats.isEmpty
@@ -54,6 +61,26 @@ struct PyramidInputs {
             slips: memory.slips.count
         )
         return inputs
+    }
+}
+
+/// iOS's weekly journey snapshot (`ProgressSnapshotService.recordIfDue`), from Android's stores:
+/// the numbers behind the Monatsbericht and, later, Dein Weg. Cheap when one isn't due.
+@MainActor
+enum ProgressSnapshots {
+    static func recordIfDue(now: Date = Date()) {
+        guard AppDatabase.records != nil, ProgressSnapshotLog.isDue(now: now) else { return }
+        let inputs = PyramidInputs.read()
+        let days = StudyLog.shared.days
+        ProgressSnapshotLog.record(
+            snapshot: inputs.snapshot,
+            wellHeldConversations: inputs.wellHeldConversations,
+            streak: StudyLog.shared.streak,
+            level: ExperienceService.level(for: days),
+            grammar: CoachMemory.shared.memory.grammar,
+            cards: inputs.cards,
+            now: now
+        )
     }
 }
 

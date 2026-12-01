@@ -25,8 +25,10 @@ final class ChatHistory {
 
     /// A new chat's record (what iOS's `ChatConversation(config:)` stores), saved right away as
     /// iOS saves it before the first message.
-    func start(_ config: ConversationConfig) -> (chat: MemoryChatRecord, base: ChatConversationRecord) {
-        let base = ChatConversationRecord(setup: ChatSetup(config: config))
+    /// `title` names a chat iOS names itself (the weekly recap's „Wochenrückblick“).
+    func start(_ config: ConversationConfig, title: String? = nil) -> (chat: MemoryChatRecord, base: ChatConversationRecord) {
+        var base = ChatConversationRecord(setup: ChatSetup(config: config))
+        if let title { base.title = title }
         let chat = MemoryChatRecord(id: base.id, inputMode: config.inputMode)
         save(chat, base: base)
         return (chat, base)

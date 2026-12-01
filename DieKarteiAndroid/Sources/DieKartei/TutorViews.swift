@@ -341,6 +341,11 @@ struct GespraechView: View {
     /// Job prep ▸ a posting ▸ „Practice an interview“: its text and details filled in, and the chat
     /// linked to it (iOS `initialCapture` + `jobPostingID`).
     var posting: JobPostingRecord? = nil
+    /// Home ▸ This Week ▸ Weekly recap: a freestyle chat on these weak structures starts at once,
+    /// as iOS's recap does (`WeekInReviewSection.startRecap`).
+    var recapFocuses: [GrammarFocus]? = nil
+    /// A chat's own name where iOS gives it one (the recap's „Wochenrückblick“).
+    @State var chatTitle: String?
     @State var store = TutorStore.shared
     @State var session: AndroidConversation?
     @State var host: MemoryConversationHost?
@@ -379,11 +384,12 @@ struct GespraechView: View {
             }
         }
         // As iOS: the chat's own name (the scenario, the job, "Freies Gespräch") heads it.
-        .navigationTitle(session?.config.displayTitle ?? resume?.title ?? "New Conversation")
+        .navigationTitle(chatTitle ?? session?.config.displayTitle ?? resume?.title ?? "New Conversation")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             store.refreshFiles()
             if session == nil, let resume { reopen(resume) }
+            if session == nil, !prefilled, let recapFocuses { startRecap(recapFocuses) }
             if session == nil, !prefilled {
                 prefilled = true
                 if fixedInterview || posting != nil { choices.mode = .interview }
@@ -650,6 +656,21 @@ struct GespraechView: View {
             break
         }
         let (chat, base) = ChatHistory.shared.start(config)
+        run(config, chat: chat, base: base)
+    }
+
+    /// iOS's `recapConfig`: a freestyle chat with this device's chat settings, steered toward the
+    /// week's shaky structures; the coach memory and due words come in through `run`. Without a
+    /// tutor on the phone the setup shows (its Start says why).
+    func startRecap(_ focuses: [GrammarFocus]) {
+        prefilled = true
+        guard let model = store.available else { return }
+        var config = ConversationConfig(model: model)
+        ChatPrefs.applyDefaults(to: &config)
+        config.mode = .freestyle
+        config.focusAreas = focuses
+        let (chat, base) = ChatHistory.shared.start(config, title: WeekInReviewService.recapTitle)
+        chatTitle = WeekInReviewService.recapTitle
         run(config, chat: chat, base: base)
     }
 

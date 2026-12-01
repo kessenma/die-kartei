@@ -194,6 +194,7 @@ Services/JobVocab/JobAdGlossary.swift
 Services/JobVocab/JobVocabAnalyzer.swift
 Services/JobVocab/JobVocabCoverage.swift
 Services/JobVocab/JobVocabDeck.swift
+Services/MonthlyNote.swift
 Services/OnboardingHost.swift
 Services/PastTenseVerbService.swift
 Services/PhraseGapPlanner.swift
@@ -203,6 +204,7 @@ Services/PlacementGrammarBank.swift
 Services/PlacementService.swift
 Services/PlacementSession.swift
 Services/PracticeReminderPlan.swift
+Services/ProgressSnapshotStore.swift
 Services/PyramidCoachAreas.swift
 Services/PyramidGuide.swift
 Services/PyramidService+Maturity.swift
@@ -274,6 +276,7 @@ Services/Tutor/DueWordReview.swift
 Services/Tutor/ModelJSON.swift
 Services/Tutor/TutorGenerating.swift
 Services/Tutor/TutorStatus.swift
+Services/WeekInReviewService.swift
 Services/WhatsNewRelease.swift
 Services/WordArt/PaintByNumber/GermanColorName.swift
 Services/Worksheet/WorksheetReviewPlan.swift

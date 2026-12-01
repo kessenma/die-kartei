@@ -83,6 +83,12 @@ struct HomeView: View {
                 LevelCardSection()
             }
             StreakCalendarSection()
+            WeekInReviewSection()
+            // iOS's Monatsbericht, once there's a month of snapshots. Handed its note: SkipUI runs no
+            // `.task` on a Group that starts out empty, and an empty section leaves a gap.
+            if let note = MonthlyNoteBuilder.note(snapshots: ProgressSnapshotStore.document().snapshots) {
+                MonthlyNoteSection(note: note)
+            }
             TodaySection()
         }
         .navigationTitle("Home")
@@ -95,6 +101,8 @@ struct HomeView: View {
 
     func evaluateGamification() {
         CelebrationCenter.shared.evaluate(studyDays: log.days, manager: settings)
+        // As iOS's Home: the journey's weekly snapshot (the Monatsbericht reads them).
+        ProgressSnapshots.recordIfDue()
     }
 
     // MARK: - All Activities
@@ -222,6 +230,51 @@ struct LevelCardSection: View {
             Text("Fortschritt · Progress").themedSectionHeader()
         }
         .themedListRow()
+    }
+}
+
+// MARK: - This Week
+
+/// iOS's `WeekInReviewSection` on Android's study log and chats: iOS's block
+/// (WeekInReviewContent.swift) with the core's numbers. The recap opens a chat on the week's shaky
+/// structures (`GespraechView(recapFocuses:)`).
+struct WeekInReviewSection: View {
+    @State var log = StudyLog.shared
+    @State var chats = ChatHistory.shared
+    @State var coach = CoachMemory.shared
+    @State var rangeStart = WeekInReviewContent.defaultStart
+    @State var rangeEnd = WeekInReviewContent.defaultEnd
+    @State var usesCustomRange = false
+    @State var isRangeExpanded = false
+    @State var recap = false
+
+    var review: WeekInReview {
+        guard usesCustomRange else {
+            return WeekInReviewService.summary(days: log.days, conversations: chats.chats)
+        }
+        let cal = Calendar.current
+        let start = cal.startOfDay(for: rangeStart)
+        // The picker names an inclusive last day; the service window is half-open.
+        let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: rangeEnd)) ?? start
+        return WeekInReviewService.summary(days: log.days, conversations: chats.chats,
+                                           from: start, to: max(end, start), periodLabel: "in this range")
+    }
+
+    var weakFocuses: [GrammarFocus] { WeekInReviewService.weakFocuses(coach.memory.grammar) }
+
+    var body: some View {
+        WeekInReviewContent(
+            review: review,
+            rangeStart: $rangeStart,
+            rangeEnd: $rangeEnd,
+            usesCustomRange: $usesCustomRange,
+            isRangeExpanded: $isRangeExpanded,
+            recapSubtitle: WeekInReviewService.recapSubtitle(weakFocuses),
+            startRecap: { recap = true }
+        )
+        .navigationDestination(isPresented: $recap) {
+            GespraechView(recapFocuses: weakFocuses)
+        }
     }
 }
 
