@@ -189,9 +189,14 @@ struct CardPlayerView: View {
         ScrollView {
             VStack(spacing: 24) {
                 ZStack {
+                    // The picture's opacity goes on the view, not in the colour: SkipUI paints a
+                    // symbol's paths in the foreground colour and then tints the icon with it
+                    // again (SrcIn), so a colour at 15 % drew at 15 % × 15 % ≈ 2 %, a blank shape
+                    // (UI_POLISH.md Phase 8, `android/a50-setup.png`).
                     Image(systemName: "rectangle.stack.fill")
                         .font(.system(size: 150))
-                        .foregroundStyle(Color.accentColor.opacity(0.15))
+                        .foregroundStyle(Color.accentColor)
+                        .opacity(0.15)
                         .accessibilityHidden(true)
                     VStack(spacing: 6) {
                         if !deck.topic.isEmpty {
