@@ -104,3 +104,14 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     over ~600 ms (it jumped before). iOS unchanged. `polish/m4/m4-before-after.png`.
     *My pick:* keep.
     **Answer:**
+
+16. **Library ⓘ stats column: drop it?** (Phase 3.) I kept it (removing a visible way in is your
+    call) and reserved its width on every row so chevrons line up; Stats is now also in the swipe
+    and the long-press menu on both apps. It costs ~60 pt of title width (Goethe A2 wraps).
+    `polish/p3/p3-before-after.png`. *My pick:* drop it now that swipe and long press reach Stats.
+    **Answer:**
+
+17. **Library small choices** (Phase 3). The divider before ⓘ stays (it marks a second tap target);
+    ⓘ is read out as "Stats" on both apps (was "Info" / "Results").
+    *My pick:* keep both.
+    **Answer:**
