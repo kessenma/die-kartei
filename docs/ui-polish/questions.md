@@ -98,3 +98,9 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     thud SkipUI gave `.impact(.light)`. `polish/m3/m3-before-after.png`.
     *My pick:* keep both.
     **Answer:**
+
+15. **Android springs** (Phase M4). On Android, springs are now real springs (game summary cards
+    still bounce a little) and short changes ease out, with no wind-up. The Home goal ring now fills
+    over ~600 ms (it jumped before). iOS unchanged. `polish/m4/m4-before-after.png`.
+    *My pick:* keep.
+    **Answer:**
