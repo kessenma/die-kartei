@@ -82,7 +82,7 @@ struct ArticleTableGridView: View {
                 }
             }
         }
-        .animation(.snappy(duration: 0.18), value: drag.over)
+        .animation(Motion.snappy(duration: 0.18), value: drag.over)
     }
 
     private func rowLabel(_ kasus: GrammarCase) -> some View {
@@ -231,7 +231,7 @@ struct ArticleTableTrayView: View {
             }
         }
         .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { origin = $0 }
-        .animation(.snappy(duration: 0.2), value: drag.selected)
+        .animation(Motion.snappy(duration: 0.2), value: drag.selected)
         #if DEBUG
         .task { await applyDebugLift() }
         #endif

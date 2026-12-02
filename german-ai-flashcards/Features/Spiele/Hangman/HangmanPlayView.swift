@@ -66,7 +66,7 @@ struct HangmanPlayView: View {
                     HangmanFlatView(motif: session.motif, misses: state.missCount,
                                     mood: mood)
                         .frame(height: 170)
-                        .animation(.snappy(duration: 0.25), value: state.missCount)
+                        .animation(Motion.snappy(duration: 0.25), value: state.missCount)
                     blanks
                     if state.isOver { verdict }
                 }
@@ -170,7 +170,7 @@ struct HangmanPlayView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .animation(.snappy(duration: 0.2), value: state.guessed.count)
+        .animation(Motion.snappy(duration: 0.2), value: state.guessed.count)
     }
 
     @ViewBuilder

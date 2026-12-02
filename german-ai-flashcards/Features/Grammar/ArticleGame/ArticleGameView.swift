@@ -370,7 +370,7 @@ struct ArticleGameView: View {
                 noun: question.noun, article: question.article, english: question.english,
                 firstTry: true, wrongPick: nil
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .correct
             }
             Task {
@@ -386,7 +386,7 @@ struct ArticleGameView: View {
                 noun: question.noun, article: question.article, english: question.english,
                 firstTry: false, wrongPick: picked
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .revealed(wrongPick: picked)
             }
         }
@@ -394,7 +394,7 @@ struct ArticleGameView: View {
 
     private func advance() {
         if index + 1 < questions.count {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withAnimation(Motion.spring(response: 0.35, dampingFraction: 0.8)) {
                 index += 1
                 phase = .answering
             }
@@ -408,7 +408,7 @@ struct ArticleGameView: View {
         let duration = sessionStart.map { Int(finishedAt!.timeIntervalSince($0)) } ?? 0
         displaySeconds = duration
         feedback = onComplete(ArticleRoundResult(outcomes: outcomes, durationSeconds: duration))
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
+        withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
     }
 
     // MARK: - Empty state

@@ -264,7 +264,7 @@ struct SchreibblattStatCard: View {
 
     private func advance() {
         guard let next = stats.next(after: current?.id ?? (lastStat.isEmpty ? nil : lastStat)) else { return }
-        withAnimation(.snappy(duration: 0.3)) { current = next }
+        withAnimation(Motion.snappy(duration: 0.3)) { current = next }
         lastStat = next.id
     }
 }

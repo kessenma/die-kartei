@@ -40,7 +40,7 @@ struct CaseEndingsView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 CaseEndingsTable(lens: lens, chineseOverlay: chineseOverlay, selectedCell: selectedCell) { cell in
-                    withAnimation(.snappy) { selectedCell = cell }
+                    withAnimation(Motion.snappy) { selectedCell = cell }
                 }
                 .padding(.vertical, 6)
                 if lens == .particle {
@@ -92,7 +92,7 @@ struct CaseEndingsView: View {
                     .font(.subheadline.weight(.medium))
                 Spacer()
                 Button {
-                    withAnimation(.snappy) { selectedCell = nil }
+                    withAnimation(Motion.snappy) { selectedCell = nil }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title3)

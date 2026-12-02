@@ -78,7 +78,7 @@ struct ConversationFilterBar: View {
     private func set(_ change: (inout ConversationListFilter) -> Void) {
         var updated = filter
         change(&updated)
-        withAnimation(.snappy(duration: 0.25)) { filter = updated }
+        withAnimation(Motion.snappy(duration: 0.25)) { filter = updated }
     }
 }
 

@@ -194,7 +194,7 @@ struct RecruiterCallAnimation: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
-            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: typing)
+            .animation(Motion.spring(response: 0.4, dampingFraction: 0.8), value: typing)
         }
     }
 }

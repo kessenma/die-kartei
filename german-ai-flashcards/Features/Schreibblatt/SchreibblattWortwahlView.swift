@@ -136,7 +136,7 @@ struct SchreibblattWortwahlView: View {
 
     private func row(_ candidate: SchreibblattPractice.Candidate) -> some View {
         Button {
-            withAnimation(.snappy(duration: 0.2)) { toggle(candidate.id) }
+            withAnimation(Motion.snappy(duration: 0.2)) { toggle(candidate.id) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: selected.contains(candidate.id)
@@ -214,7 +214,7 @@ struct SchreibblattWortwahlView: View {
             // What replaces a deck-level picker: the Deck lens selects words, and its header
             // takes the whole deck in one tap.
             Button(allOn ? "Keine" : "Alle") {
-                withAnimation(.snappy(duration: 0.2)) {
+                withAnimation(Motion.snappy(duration: 0.2)) {
                     if allOn { selected.subtract(ids) } else { selected.formUnion(ids) }
                 }
             }
@@ -230,7 +230,7 @@ struct SchreibblattWortwahlView: View {
                 ForEach(SchreibblattPractice.Lens.allCases) { candidate in
                     FilterPill(label: candidate.title, tint: SchreibblattTile.tint,
                                isOn: lens == candidate, showsClearGlyph: false) {
-                        withAnimation(.snappy(duration: 0.25)) { lens = candidate }
+                        withAnimation(Motion.snappy(duration: 0.25)) { lens = candidate }
                     }
                 }
                 if deckOptions.count > 1 {
@@ -252,13 +252,13 @@ struct SchreibblattWortwahlView: View {
             #if os(Android)
             // In a SkipUI Menu a Toggle draws as a full switch: buttons with a tick instead.
             Button(deckFilter.isEmpty ? "✓ Alle Decks · Every deck" : "Alle Decks · Every deck") {
-                withAnimation(.snappy(duration: 0.2)) { deckFilter = [] }
+                withAnimation(Motion.snappy(duration: 0.2)) { deckFilter = [] }
             }
             ForEach(deckOptions) { deck in
                 let on = deckFilter.contains(deck.id)
                 let title = deck.title.isEmpty ? "Deck" : deck.title
                 Button("\(on ? "✓ " : "")\(title) · \(deck.count == 1 ? "1 Wort" : "\(deck.count) Wörter")") {
-                    withAnimation(.snappy(duration: 0.2)) {
+                    withAnimation(Motion.snappy(duration: 0.2)) {
                         if on { deckFilter.remove(deck.id) } else { deckFilter.insert(deck.id) }
                     }
                 }
@@ -266,14 +266,14 @@ struct SchreibblattWortwahlView: View {
             #else
             Toggle("Alle Decks · Every deck", isOn: Binding(
                 get: { deckFilter.isEmpty },
-                set: { on in if on { withAnimation(.snappy(duration: 0.2)) { deckFilter = [] } } }
+                set: { on in if on { withAnimation(Motion.snappy(duration: 0.2)) { deckFilter = [] } } }
             ))
             Divider()
             ForEach(deckOptions) { deck in
                 Toggle(isOn: Binding(
                     get: { deckFilter.contains(deck.id) },
                     set: { on in
-                        withAnimation(.snappy(duration: 0.2)) {
+                        withAnimation(Motion.snappy(duration: 0.2)) {
                             if on { deckFilter.insert(deck.id) } else { deckFilter.remove(deck.id) }
                         }
                     }
@@ -335,7 +335,7 @@ struct SchreibblattWortwahlView: View {
                 Spacer()
                 if count > 0 {
                     Button {
-                        withAnimation(.snappy(duration: 0.2)) { selected = [] }
+                        withAnimation(Motion.snappy(duration: 0.2)) { selected = [] }
                     } label: {
                         Label("Alle abwählen", decorativeSystemImage: "xmark.circle")
                     }

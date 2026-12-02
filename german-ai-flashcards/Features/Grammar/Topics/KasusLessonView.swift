@@ -91,7 +91,7 @@ struct KasusLessonView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .animation(.slotSnappy(duration: 0.3), value: page)
+            .animation(Motion.snappy(duration: 0.3), value: page)
             .onChange(of: page) { _, new in
                 if new == cards.count - 1 { reportRead() }
             }

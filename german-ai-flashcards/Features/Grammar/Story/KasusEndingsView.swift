@@ -273,8 +273,8 @@ struct KasusEndingsStepView: View {
         } footer: {
             trayFooter(round)
         }
-            .animation(.snappy(duration: 0.25), value: round.picks)
-            .animation(.snappy(duration: 0.25), value: play.activeGap)
+            .animation(Motion.snappy(duration: 0.25), value: round.picks)
+            .animation(Motion.snappy(duration: 0.25), value: play.activeGap)
     }
 
     private var activeSentence: Int? {
@@ -918,7 +918,7 @@ struct KasusEndingsStepView: View {
     private func tablePanel(_ gap: KasusEndingGap) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Button {
-                withAnimation(.snappy(duration: 0.2)) { tableOpen.toggle() }
+                withAnimation(Motion.snappy(duration: 0.2)) { tableOpen.toggle() }
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "tablecells")

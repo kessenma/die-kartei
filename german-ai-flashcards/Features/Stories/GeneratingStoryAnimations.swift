@@ -158,6 +158,44 @@ struct WarmingTutorAnimation: View {
     @State var ripple = false
     @State var sweep = false
     @State var dotPhase = false
+    /// Android: which ripple rings and dots have started. Fuse puts a `.delay` inside every
+    /// `.repeatForever` cycle, so a staggered loop drifts; there each loop starts late instead
+    /// (UI_POLISH.md M4). iOS keeps the delayed loops.
+    @State var rippleOn: [Bool] = [false, false, false]
+    @State var dotOn: [Bool] = [false, false, false]
+
+    func rippling(_ i: Int) -> Bool {
+        #if os(Android)
+        rippleOn[i]
+        #else
+        ripple
+        #endif
+    }
+
+    func dotLit(_ i: Int) -> Bool {
+        #if os(Android)
+        dotOn[i]
+        #else
+        dotPhase
+        #endif
+    }
+
+    func loop(_ base: Animation, stagger: Double) -> Animation {
+        #if os(Android)
+        base
+        #else
+        base.delay(stagger)
+        #endif
+    }
+
+    /// Android: flips each loop's state on after `i × step` seconds.
+    func stagger(_ step: Double, _ set: (Int) -> Void) async {
+        for i in 0..<3 {
+            if i > 0 { try? await Task.sleep(nanoseconds: UInt64(step * 1_000_000_000)) }
+            if Task.isCancelled { return }
+            set(i)
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -165,13 +203,12 @@ struct WarmingTutorAnimation: View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(palette.accent.opacity(0.4), lineWidth: 1.5)
                     .frame(width: 150, height: 182)
-                    .scaleEffect(ripple ? 1.35 : 0.94)
-                    .opacity(ripple ? 0 : 0.55)
+                    .scaleEffect(rippling(i) ? 1.35 : 0.94)
+                    .opacity(rippling(i) ? 0 : 0.55)
                     .animation(
-                        .easeOut(duration: 2.4)
-                            .repeatForever(autoreverses: false)
-                            .delay(Double(i) * 0.8),
-                        value: ripple
+                        loop(.easeOut(duration: 2.4).repeatForever(autoreverses: false),
+                             stagger: Double(i) * 0.8),
+                        value: rippling(i)
                     )
             }
 
@@ -184,6 +221,10 @@ struct WarmingTutorAnimation: View {
             sweep = true
             dotPhase = true
         }
+        #if os(Android)
+        .task { await stagger(0.8) { rippleOn[$0] = true } }
+        .task { await stagger(0.18) { dotOn[$0] = true } }
+        #endif
     }
 
     private var cover: some View {
@@ -211,13 +252,11 @@ struct WarmingTutorAnimation: View {
                         Circle()
                             .fill(palette.accent)
                             .frame(width: 7, height: 7)
-                            .opacity(dotPhase ? 1 : 0.25)
-                            .scaleEffect(dotPhase ? 1 : 0.7)
+                            .opacity(dotLit(i) ? 1 : 0.25)
+                            .scaleEffect(dotLit(i) ? 1 : 0.7)
                             .animation(
-                                .easeInOut(duration: 0.6)
-                                    .repeatForever()
-                                    .delay(Double(i) * 0.18),
-                                value: dotPhase
+                                loop(.easeInOut(duration: 0.6).repeatForever(), stagger: Double(i) * 0.18),
+                                value: dotLit(i)
                             )
                     }
                 }
@@ -279,7 +318,7 @@ struct WritingAnimation: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2.7))
                 guard !Task.isCancelled else { break }
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                withAnimation(Motion.spring(response: 0.5, dampingFraction: 0.85)) {
                     pageIndex += 1
                 }
                 writeAmount = 0
@@ -399,7 +438,7 @@ struct QuestionsAnimation: View {
                         .foregroundStyle(palette.accent)
                         .scaleEffect(index < shown ? 1 : 0.2)
                         .animation(
-                            .spring(response: 0.35, dampingFraction: 0.6).delay(0.25),
+                            Motion.spring(response: 0.35, dampingFraction: 0.6, delay: 0.25),
                             value: shown
                         )
                     Capsule()
@@ -411,7 +450,7 @@ struct QuestionsAnimation: View {
     }
 
     private func advance() {
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+        withAnimation(Motion.spring(response: 0.45, dampingFraction: 0.75)) {
             shown = shown >= rowCount ? 0 : shown + 1
         }
     }
@@ -469,7 +508,7 @@ struct GlossaryAnimation: View {
     }
 
     private func advance() {
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+        withAnimation(Motion.spring(response: 0.5, dampingFraction: 0.7)) {
             shown = shown >= rows.count ? 0 : shown + 1
         }
     }

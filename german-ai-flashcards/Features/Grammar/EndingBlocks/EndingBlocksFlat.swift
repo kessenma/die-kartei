@@ -61,7 +61,7 @@ struct EndingBlocksFlat: View {
         }
         .fixedSize(horizontal: true, vertical: false)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.38, dampingFraction: 0.62),
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : Motion.spring(response: 0.38, dampingFraction: 0.62),
                    value: state)
         .onChange(of: state.rejected) { _, rejected in showWrong(rejected) }
     }

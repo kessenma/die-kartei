@@ -166,7 +166,7 @@ struct ClassEntryEditorView: View {
                         isOn: foci.contains(focus),
                         showsClearGlyph: false
                     ) {
-                        withAnimation(.snappy(duration: 0.2)) {
+                        withAnimation(Motion.snappy(duration: 0.2)) {
                             if foci.contains(focus) { foci.remove(focus) } else { foci.insert(focus) }
                         }
                     }
@@ -191,7 +191,7 @@ struct ClassEntryEditorView: View {
                 WrapLayout(spacing: 6) {
                     ForEach(topics, id: \.self) { topic in
                         FilterPill(label: topic, tint: ClassNotesTile.tint, isOn: true) {
-                            withAnimation(.snappy(duration: 0.2)) { topics.removeAll { $0 == topic } }
+                            withAnimation(Motion.snappy(duration: 0.2)) { topics.removeAll { $0 == topic } }
                         }
                     }
                 }
@@ -293,7 +293,7 @@ struct ClassEntryEditorView: View {
         guard !topic.isEmpty else { return }
         let added = ClassEntryEdit.adding(topic: topic, to: topics)
         if added != topics {
-            withAnimation(.snappy(duration: 0.2)) { topics = added }
+            withAnimation(Motion.snappy(duration: 0.2)) { topics = added }
         }
         topicDraft = ""
     }
@@ -313,7 +313,7 @@ struct ClassEntryEditorView: View {
     /// was missing.
     private func merge(_ parsed: [ClassWord]) {
         let merged = ClassWord.merge(parsed, into: words)
-        withAnimation(.snappy(duration: 0.2)) { words = merged }
+        withAnimation(Motion.snappy(duration: 0.2)) { words = merged }
     }
 
     // MARK: - Load / save

@@ -154,7 +154,7 @@ struct DoubleTapDemo: View {
             showRipple = true                              // double-tap pulses
             try? await Task.sleep(for: .seconds(1.0))
             showRipple = false
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { revealed = true }
+            withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.7)) { revealed = true }
             try? await Task.sleep(for: .seconds(2.0))
         }
     }
@@ -209,7 +209,7 @@ struct SelectPhraseDemo: View {
                 try? await Task.sleep(for: .seconds(0.22))
             }
             try? await Task.sleep(for: .seconds(0.3))
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { showPill = true }
+            withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.7)) { showPill = true }
             try? await Task.sleep(for: .seconds(2.0))
         }
     }

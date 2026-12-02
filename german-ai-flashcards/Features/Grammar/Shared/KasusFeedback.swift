@@ -462,7 +462,7 @@ struct KasusProgressStrip: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .animation(.snappy(duration: 0.25), value: marks)
+            .animation(Motion.snappy(duration: 0.25), value: marks)
             if showsScore {
                 HStack(spacing: 3) {
                     Image(systemName: "checkmark")
@@ -470,7 +470,7 @@ struct KasusProgressStrip: View {
                         .font(.caption.weight(.bold))
                     Text("\(rightCount)")
                         .contentTransition(.numericText())
-                        .animation(.snappy, value: rightCount)
+                        .animation(Motion.snappy, value: rightCount)
                 }
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.secondary)

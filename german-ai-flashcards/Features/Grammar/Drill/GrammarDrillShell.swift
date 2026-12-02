@@ -181,9 +181,9 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
                 .layoutPriority(1)
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { playHeight = $0 }
-        // An ease-out on Android: its `.snappy` would hold the card invisible for ~200 ms.
-        .animation(.slotSnappy(duration: 0.3), value: answer)
-        .animation(.slotSnappy(duration: 0.3), value: partialLine)
+        // `Motion.snappy` eases out on Android: a spring there (EaseInOutBack) held the card invisible ~200 ms.
+        .animation(Motion.snappy(duration: 0.3), value: answer)
+        .animation(Motion.snappy(duration: 0.3), value: partialLine)
     }
 
     /// The verdict and its why (once answered), the inputs, then Weiter. The inputs never move:

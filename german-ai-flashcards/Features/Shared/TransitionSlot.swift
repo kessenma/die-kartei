@@ -20,16 +20,3 @@ extension View {
         #endif
     }
 }
-
-extension Animation {
-    /// `.snappy(duration:)` on iOS; on Android an ease-out of the same length (Material: easing
-    /// out for things entering). SkipUI plays every spring as an EaseInOutBack tween whose wind-up
-    /// keeps a view fading or sliding into a `transitionSlot` invisible for about its first half.
-    static func slotSnappy(duration: Double) -> Animation {
-        #if os(Android)
-        .easeOut(duration: duration)
-        #else
-        .snappy(duration: duration)
-        #endif
-    }
-}

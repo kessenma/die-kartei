@@ -49,14 +49,25 @@ struct DailyGoalRow: View {
     let todaySeconds: Int
     let goalMinutes: Int
 
+    /// `-home.debugGoalSweep 1` (DEBUG; on Android a `home.debugGoalSweep` boolean in Skip's
+    /// defaults.xml): the ring alone steps 20 % → 60 % → 100 % → 20 % every 2.5 s, so its fill can be
+    /// recorded on both apps without studying (UI_POLISH.md Phase M4). Always nil in release. Not
+    /// under `#if DEBUG`: Skip's bridge doesn't see state declared there, so writes wouldn't redraw.
+    @State var debugRing: Double? = nil
+
     var progress: Double {
         ExperienceService.dailyGoalProgress(todaySeconds: todaySeconds, goalMinutes: goalMinutes)
     }
 
+    var ringProgress: Double { debugRing ?? progress }
+
     var body: some View {
         HStack(spacing: 12) {
-            DailyGoalRing(progress: progress, met: progress >= 1)
+            DailyGoalRing(progress: ringProgress, met: ringProgress >= 1)
                 .frame(width: 38, height: 38)
+                #if DEBUG
+                .task { await runDebugSweep() }
+                #endif
             VStack(alignment: .leading, spacing: 2) {
                 Text("Tagesziel · Daily Goal")
                     .themedLabel(.subheadline, size: 15)
@@ -74,6 +85,21 @@ struct DailyGoalRow: View {
         }
         .padding(.vertical, 4)
     }
+
+    #if DEBUG
+    func runDebugSweep() async {
+        guard SharedDefaults.store.bool(forKey: "home.debugGoalSweep") else { return }
+        let steps = [0.2, 0.6, 1.0]
+        var i = 0
+        debugRing = steps[0]
+        while !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if Task.isCancelled { break }
+            i = (i + 1) % steps.count
+            debugRing = steps[i]
+        }
+    }
+    #endif
 }
 
 // MARK: - Daily goal ring
@@ -82,18 +108,45 @@ struct DailyGoalRow: View {
 struct DailyGoalRing: View {
     let progress: Double
     let met: Bool
+    /// Android: the fill being drawn. SkipUI drew a trim whose value only arrives from the parent in
+    /// one jump (recorded, UI_POLISH.md M4), so there the ring copies `progress` into this state
+    /// inside `withAnimation`, which it does animate. Unused on iOS.
+    @State var drawn: Double? = nil
+
+    var fill: Double {
+        #if os(Android)
+        drawn ?? progress
+        #else
+        progress
+        #endif
+    }
+
+    var closed: Bool {
+        #if os(Android)
+        drawn.map { $0 >= 1 } ?? met
+        #else
+        met
+        #endif
+    }
 
     var body: some View {
         ZStack {
             Circle()
                 .stroke(ThemeSystemColor.tertiaryFill, lineWidth: 4.5)
             Circle()
-                .trim(from: 0, to: max(0.02, min(1, progress)))
-                .stroke(met ? Color.green : Color.orange,
+                .trim(from: 0, to: max(0.02, min(1, fill)))
+                .stroke(closed ? Color.green : Color.orange,
                         style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.spring(duration: 0.6), value: progress)
-            if met {
+                #if os(Android)
+                .onAppear { drawn = progress }
+                .onChange(of: progress) { _, new in
+                    withAnimation(Motion.spring(duration: 0.6)) { drawn = new }
+                }
+                #else
+                .animation(Motion.spring(duration: 0.6), value: progress)
+                #endif
+            if closed {
                 Image(systemName: "checkmark")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(.green)

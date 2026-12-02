@@ -153,7 +153,7 @@ struct StoryFilterBar: View {
     private func set(_ change: (inout StoryListFilter) -> Void) {
         var updated = filter
         change(&updated)
-        withAnimation(.snappy(duration: 0.25)) { filter = updated }
+        withAnimation(Motion.snappy(duration: 0.25)) { filter = updated }
     }
 }
 

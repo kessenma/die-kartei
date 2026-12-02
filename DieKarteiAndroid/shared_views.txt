@@ -146,6 +146,7 @@ Features/Shared/Pencil/PencilHelpSheet.swift
 Features/Shared/Pencil/Surface/PencilFit.swift
 Features/Shared/ReadableWidth.swift
 Features/Shared/TransitionSlot.swift
+Features/Shared/Motion.swift
 Features/Shared/SettingsHeader.swift
 Features/Shared/ShakeEffect.swift
 Features/Shared/ThemeEnvironment.swift

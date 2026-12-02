@@ -451,7 +451,7 @@ struct MatchingGameView: View {
                 if matched.count == session.cards.count { finish() }
             }
             #else
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.35, dampingFraction: 0.7)) {
                 _ = matched.insert(g.pairID)
             }
             if matched.count == session.cards.count { finish() }
@@ -491,7 +491,7 @@ struct MatchingGameView: View {
             )
         }
         feedback = onComplete(MatchingRoundResult(outcomes: outcomes, durationSeconds: duration))
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
+        withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
     }
 
     private func germanText(_ card: VocabCard) -> String {

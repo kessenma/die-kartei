@@ -412,7 +412,7 @@ struct PrepositionCaseGameView: View {
                 firstTry: true, wrongPick: nil,
                 scaffolded: pictureMode.revealsCaseOnQuestion
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .correct
             }
             Task {
@@ -429,7 +429,7 @@ struct PrepositionCaseGameView: View {
                 firstTry: false, wrongPick: picked,
                 scaffolded: pictureMode.revealsCaseOnQuestion
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .revealed(wrongPick: picked)
             }
         }
@@ -437,7 +437,7 @@ struct PrepositionCaseGameView: View {
 
     private func advance() {
         if index + 1 < questions.count {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withAnimation(Motion.spring(response: 0.35, dampingFraction: 0.8)) {
                 index += 1
                 phase = .answering
             }
@@ -451,7 +451,7 @@ struct PrepositionCaseGameView: View {
         let duration = sessionStart.map { Int(finishedAt!.timeIntervalSince($0)) } ?? 0
         displaySeconds = duration
         feedback = onComplete(PrepositionRoundResult(outcomes: outcomes, durationSeconds: duration))
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
+        withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
     }
 
     // MARK: - Empty state

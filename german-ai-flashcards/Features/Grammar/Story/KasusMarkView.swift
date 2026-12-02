@@ -213,7 +213,7 @@ struct KasusMarkStepView: View {
             } footer: {
                 trayFooter(round)
             }
-                .animation(.snappy(duration: 0.25), value: round.isChecked)
+                .animation(Motion.snappy(duration: 0.25), value: round.isChecked)
         }
     }
 

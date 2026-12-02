@@ -41,7 +41,7 @@ struct SettingsHeader: View {
         .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 8, trailing: 20))
         #endif
         .listRowBackground(Color.clear)
-        .onAppear { withAnimation(.snappy(duration: 0.3)) { shown = true } }
+        .onAppear { withAnimation(Motion.snappy(duration: 0.3)) { shown = true } }
         #endif
     }
 }

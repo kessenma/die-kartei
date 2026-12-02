@@ -214,7 +214,7 @@ struct PlacementReviewView: View {
                 Spacer()
                 if filter.isActive {
                     Button("Clear") {
-                        withAnimation(.snappy(duration: 0.25)) { filter = PlacementReviewFilter() }
+                        withAnimation(Motion.snappy(duration: 0.25)) { filter = PlacementReviewFilter() }
                     }
                     .font(.caption.weight(.semibold))
                     .textCase(nil)
@@ -256,7 +256,7 @@ struct PlacementReviewView: View {
                     Text("No question fits every filter you've set.")
                 } actions: {
                     Button("Clear filters") {
-                        withAnimation(.snappy(duration: 0.25)) { filter = PlacementReviewFilter() }
+                        withAnimation(Motion.snappy(duration: 0.25)) { filter = PlacementReviewFilter() }
                     }
                 }
                 .padding(.vertical, 8)

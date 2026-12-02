@@ -131,7 +131,7 @@ struct WortschatzBrowseList: View {
             HStack(spacing: 8) {
                 ForEach(GoetheWordType.allCases) { type in
                     FilterPill(label: type.label, tint: .purple, isOn: wordTypes.contains(type), showsClearGlyph: false) {
-                        withAnimation(.snappy(duration: 0.25)) {
+                        withAnimation(Motion.snappy(duration: 0.25)) {
                             if wordTypes.contains(type) {
                                 if wordTypes.count > 1 { wordTypes.remove(type) }
                             } else {
@@ -152,7 +152,7 @@ struct WortschatzBrowseList: View {
                 ForEach(WortschatzStatusFilter.allCases) { candidate in
                     FilterPill(label: candidate.label, systemImage: candidate.systemImage,
                                tint: candidate.tint, isOn: status == candidate) {
-                        withAnimation(.snappy(duration: 0.25)) {
+                        withAnimation(Motion.snappy(duration: 0.25)) {
                             status = status == candidate ? nil : candidate
                         }
                     }

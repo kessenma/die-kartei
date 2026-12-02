@@ -139,7 +139,7 @@ struct BridgeHero: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(.snappy(duration: 0.3), value: current)
+        .animation(Motion.snappy(duration: 0.3), value: current)
     }
 
     /// A stage's sentence: a blank, or the answer in the case colour with a wrong pick struck
