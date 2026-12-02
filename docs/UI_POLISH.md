@@ -41,7 +41,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 4 | Phase 2 — Readable secondary text | – | part: e255266…07bcd7e (iOS, 24 commits), 652165c (Android); iOS light grey is Kyle's call |
 | 5 | Phase M2 — Things that pop | – | ✅ ddbc275 (lesson-page fade-out left) |
 | 6 | Phase M3 — Answer feedback motion | – | part: 9d5b75a, 0372e4d (ending blocks' wrong block: shake not seen on Android) |
-| 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ☐ |
+| 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ✅ 075a0ad |
 | 8 | Phase 3 — Library deck list | – | ☐ |
 | 9 | Phase 5 — Truncation and wraps | – | ☐ |
 | 10 | Phase M5 — Download progress, read-aloud | – | ☐ |
@@ -701,8 +701,20 @@ the drill progress dots (`KasusFeedback.swift` ~L437); chips and filter bars.
 backwards. iOS recordings unchanged.
 
 **Done when**
-- [ ] No spring, snappy or bouncy left in shared files outside `Motion`
-- [ ] Ring and dots fill without a dip on Android; iOS unchanged
+- [x] No spring, snappy or bouncy left in shared files outside `Motion`
+- [x] Ring and dots fill without a dip on Android; iOS unchanged
+
+**Done (075a0ad).** `Features/Shared/Motion.swift` (shared): iOS returns the same springs; Android eases
+`snappy`/`smooth` out over the same duration and plays `spring`/`bouncy` as `.interpolatingSpring` with iOS's
+physics (a delayed spring eases out: SkipUI drops a spring's delay). grep over `shared_views.txt`: 57
+`.spring`/`.snappy` call sites + 3 `slotSnappy` before, 0 outside `Motion.swift` after (`slotSnappy` folded into
+`Motion.snappy`). Recorded (`~/ws/kartei-ui-review/polish/m4/`, `m4-before-after.png`, arc per real frame in
+`*-arc.txt`): on Android the ring didn't dip, it **snapped** in one frame (the trim's value came from the parent);
+it now copies `progress` into its own state inside `withAnimation` and fills 81°→225° monotonically in ~600 ms.
+iOS before/after within 2° per frame. Drill dots: one-frame swap before and after on Android (SkipUI doesn't tween
+between the `switch` branches), no frame smaller than the last. Debug: `-home.debugGoalSweep 1` (Android: a
+`home.debugGoalSweep` boolean in defaults.xml) steps the ring 20/60/100 % every 2.5 s. The story-generation loops
+(Android stagger by `Task.sleep`) compile but weren't recorded (needs a tutor run).
 
 ---
 
@@ -778,6 +790,8 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase M4 done (075a0ad): shared `Motion` helper, all shared springs through it (no wind-up on
+  Android); the Tagesziel ring now fills on Android (it snapped before); iOS curves unchanged.
 - 2026-12-01: Phase M3 in part (9d5b75a, 0372e4d): wrong answers shake and right tiles pop on Android
   (six-leg offset, `AnswerPop`), light slips tick (`lightTap`), Reduce Motion / Remove animations skip both
   on both apps. Left: the ending blocks' wrong block doesn't visibly shake.
