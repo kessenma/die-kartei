@@ -62,7 +62,7 @@ struct GeneratingStoryView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 280)
-                        .contentTransition(.opacity)
+                        .crossFadeText(subtitle)
                 }
                 .animation(.easeInOut(duration: 0.25), value: subtitle)
 

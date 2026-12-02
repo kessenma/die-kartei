@@ -52,10 +52,28 @@ struct ContentView: View {
 
     /// iOS's download badge on the Settings tab (a pie there; a tab badge here holds a little
     /// text, and "42%" wraps): an arrow while a model downloads, "…" while it connects, waits or
-    /// loads into memory. The Model & Downloads row has the pie.
+    /// loads into memory. The progress itself is the tab's icon (`settingsTabLabel`).
     var settingsBadge: Text? {
         guard tutors.isTransferring else { return nil }
         return Text(tutors.transferProgress == nil ? "…" : "↓")
+    }
+
+    /// The Settings tab's label. iOS draws a live pie on its Settings tab while a model downloads
+    /// (NavBar.swift `DownloadBadge`); a Material tab item can only swap its image, so the gear
+    /// becomes a ring that fills in eighths (`DownloadTabIcon`) and TalkBack hears the progress
+    /// after the tab's name (UI_POLISH.md Phase M5).
+    var settingsTabLabel: some View {
+        Label {
+            Text("Settings").font(BigText.tabLabelFont)
+        } icon: {
+            if tutors.isTransferring {
+                let progress = tutors.transferProgress
+                Image(systemName: DownloadTabIcon.symbol(progress: progress))
+                    .spokenAs(DownloadTabIcon.spoken(progress: progress))
+            } else {
+                Image(systemName: tab == .settings ? "gearshape.2.fill" : "gearshape.2")  // a11y-ok: the tab bar reads the title
+            }
+        }
     }
 
     var body: some View {
@@ -84,7 +102,7 @@ struct ContentView: View {
                 .tag(MenuTab.library)
 
             ResettableStack(tab: .settings, root: AnyView(SettingsView(showTutorModel: $showTutorModel)))
-                .tabItem { tabLabel("Settings", tab == .settings ? "gearshape.2.fill" : "gearshape.2") }
+                .tabItem { settingsTabLabel }
                 .tag(MenuTab.settings)
                 .badge(settingsBadge)
         }
@@ -152,5 +170,28 @@ func tabLabel(_ title: String, _ symbol: String) -> Label<Text, Image> {
         Text(title).font(BigText.tabLabelFont)
     } icon: {
         Image(systemName: symbol)  // a11y-ok: the tab bar reads the title
+    }
+}
+
+/// The Settings tab's icon while a model downloads (UI_POLISH.md Phase M5): `dl-pie-0` … `dl-pie-8`,
+/// a ring filled clockwise in eighths, and `dl-wait` while it connects, waits or loads into memory.
+/// Android-only symbolsets drawn by scripts/android_symbols.py (`--drawn`).
+enum DownloadTabIcon {
+    static let steps = 8
+
+    static func step(_ progress: Double) -> Int {
+        min(steps, max(0, Int((progress * Double(steps)).rounded())))
+    }
+
+    static func symbol(progress: Double?) -> String {
+        guard let progress else { return "dl-wait" }
+        return "dl-pie-\(step(progress))"
+    }
+
+    /// What TalkBack says with the tab's name, in tens so a focused tab isn't re-read every tick.
+    static func spoken(progress: Double?) -> String {
+        guard let progress else { return "Preparing the model" }
+        let tens = min(100, max(0, Int(progress * 10) * 10))
+        return "Downloading the model, \(tens) percent"
     }
 }

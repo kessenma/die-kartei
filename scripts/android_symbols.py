@@ -313,15 +313,87 @@ def preview(path: Path, names: list[str]) -> None:
                     + "".join(cells) + "</body></html>")
 
 
+# ---------------------------------------------------------------- drawn here (no library glyph)
+
+# Android-only icons drawn by this script, not SF names: the Settings tab's download progress
+# (ContentView.swift `settingsIcon`; iOS draws the same pie live on its own tab bar, NavBar.swift
+# `DownloadBadge`). `dl-pie-0` … `dl-pie-8`: a ring with a pie filled clockwise from 12 o'clock in
+# eighths; `dl-wait`: the ring with a quarter arc, the "connecting / loading" frame.
+# Ring per weight as Material's `circle` (outer radius, stroke) in template units (24 dp = 120).
+RING = {"Light-M": (47.5, 7.5), "Regular-M": (50.0, 10.0), "Semibold-M": (51.25, 11.25), "Bold-M": (52.5, 12.5)}
+PIE_STEPS = 8
+
+
+def _circle(r: float, clockwise: bool) -> str:
+    """A full circle around the glyph centre as two arcs (NonZero: opposite turns cut a hole)."""
+    cx, cy = BOX / 2, CENTRE_Y
+    sweep = 1 if clockwise else 0
+    return (f"M{cx:g} {cy - r:g} A{r:g} {r:g} 0 1 {sweep} {cx:g} {cy + r:g} "
+            f"A{r:g} {r:g} 0 1 {sweep} {cx:g} {cy - r:g} Z")
+
+
+def _wedge(r: float, fraction: float, r_inner: float = 0.0) -> str:
+    """A clockwise wedge (or, with r_inner, an arc band) from 12 o'clock over `fraction` of a turn."""
+    import math
+    cx, cy = BOX / 2, CENTRE_Y
+    if fraction >= 1:
+        return _circle(r, True) + (" " + _circle(r_inner, False) if r_inner else "")
+
+    def pt(radius: float, f: float) -> tuple[float, float]:
+        a = 2 * math.pi * f
+        return round(cx + radius * math.sin(a), 2), round(cy - radius * math.cos(a), 2)
+
+    large = 1 if fraction > 0.5 else 0
+    x0, y0 = pt(r, 0)
+    x1, y1 = pt(r, fraction)
+    if not r_inner:
+        return f"M{cx:g} {cy:g} L{x0:g} {y0:g} A{r:g} {r:g} 0 {large} 1 {x1:g} {y1:g} Z"
+    xi1, yi1 = pt(r_inner, fraction)
+    xi0, yi0 = pt(r_inner, 0)
+    return (f"M{x0:g} {y0:g} A{r:g} {r:g} 0 {large} 1 {x1:g} {y1:g} L{xi1:g} {yi1:g} "
+            f"A{r_inner:g} {r_inner:g} 0 {large} 0 {xi0:g} {yi0:g} Z")
+
+
+def drawn_svg(name: str) -> str:
+    paths = {}
+    for gid, (outer, stroke) in RING.items():
+        ring = _circle(outer, True) + " " + _circle(outer - stroke, False)
+        if name == "dl-wait":
+            # A thicker quarter arc over the ring, like one frame of a spinner.
+            band = _wedge(outer + stroke * 0.25, 0.25, outer - stroke * 1.25)
+            paths[gid] = ring + " " + band
+        else:
+            n = int(name.rsplit("-", 1)[1])
+            inner = outer - stroke - 7.5  # a 1.5 dp gap between ring and pie
+            pie = _wedge(inner, n / PIE_STEPS) if n else ""
+            paths[gid] = (ring + " " + pie).strip()
+    return wrapped_template(paths)
+
+
+DRAWN = [f"dl-pie-{n}" for n in range(PIE_STEPS + 1)] + ["dl-wait"]
+
+
+def write_drawn() -> None:
+    for name in DRAWN:
+        write_symbolset(name, drawn_svg(name))
+    print("drawn:", len(DRAWN))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="comma-separated SF names")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--drawn", action="store_true", help="only (re)write the icons drawn here (dl-pie-N, dl-wait)")
     ap.add_argument("--preview")
     ap.add_argument("--report", help="write the chosen source per name as JSON")
     a = ap.parse_args()
     if a.check:
         return check()
+    if a.drawn:
+        write_drawn()
+        return 0
+    if not a.only and not a.preview:
+        write_drawn()
     p = plan()
     names = a.only.split(",") if a.only else sorted(p)
     if a.preview:
