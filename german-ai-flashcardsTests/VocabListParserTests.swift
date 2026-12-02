@@ -16,6 +16,8 @@
 //  docs/DOCUMENT_DECKS.md for the numbers that run records.
 //
 
+import CoreGraphics
+import CoreText
 import Foundation
 import Testing
 @testable import Die_Kartei
@@ -506,6 +508,138 @@ import Testing
         #expect(VocabListParser.isGlossHeader("Formulierung\tBedeutung im Lerntext"))
         #expect(!VocabListParser.isGlossHeader("Deutsch\tEnglish"))
         #expect(!VocabListParser.isGlossHeader("fundierte Kenntnisse in Python\tDu kennst Python gut."))
+    }
+}
+
+/// A borderless numbered table (`# | Deutsch | English | Plural`), the shape a chatbot prints a
+/// word list in. PDFKit hands each of its rows over as one line with a single space at every
+/// column gutter, so before the gutter split it read "24 die Verfügbarkeit | availability —" and
+/// lost most rows to guessed splits glued together (Dec 2026: 31 of 72).
+@Suite struct NumberedTableTests {
+    private static let sheet = """
+    IT-Arbeit – Wortschatz
+    01 Stellenanzeigen
+    #\tDEUTSCH\tENGLISH\tPLURAL
+    1\tdie Voraussetzung\tprerequisite\tVoraussetzungen
+    2\tder Ausfall\toutage / failure\tAusfälle
+    3\tder Betrieb\toperation / running of systems\tBetriebe*
+    4\tdie Verfügbarkeit\tavailability\t—
+    5\tder Auftraggeber\tclient\tAuftraggeber
+    6\teinschlägig\trelevant / applicable\t—
+    * Betrieb is generally singular in IT.
+    50 neue Wörter + 22 Bonus-Einträge\t1 / 4
+    """
+
+    @Test func theNumberColumnAndThePluralColumnAreNotWords() throws {
+        let page = try #require(VocabListParser.pages(Self.sheet).first)
+        #expect(page.rows.map(\.german) == ["die Voraussetzung", "der Ausfall", "der Betrieb", "die Verfügbarkeit",
+                                            "der Auftraggeber", "einschlägig"])
+        #expect(page.rows.map(\.english) == ["prerequisite", "outage / failure", "operation / running of systems",
+                                             "availability", "client", "relevant / applicable"])
+        #expect(page.rows.map(\.forms) == ["Plural: die Voraussetzungen", "Plural: die Ausfälle", "Plural: die Betriebe",
+                                           "kein Plural", "Plural: die Auftraggeber", nil])
+        #expect(page.rows.allSatisfy { $0.confident && $0.example == nil })
+        #expect(page.looksLikeVocab)
+        // The running head is the sheet's title, not a card with "Wortschatz" for its English.
+        #expect(page.title == "IT-Arbeit – Wortschatz")
+    }
+
+    @Test func aHeaderlessNumberedTableReadsTheSame() {
+        let rows = VocabListParser.parse("""
+        41\tumsetzen\tto implement\that umgesetzt
+        42\tgewährleisten\tto ensure\that gewährleistet
+        43\tder Zugriff\taccess\tZugriffe
+        44\tdie Machbarkeit\tfeasibility\t—
+        """).rows
+        #expect(rows.map(\.german) == ["umsetzen", "gewährleisten", "der Zugriff", "die Machbarkeit"])
+        #expect(rows.map(\.forms) == ["Perfekt: hat umgesetzt", "Perfekt: hat gewährleistet", "Plural: die Zugriffe",
+                                      "kein Plural"])
+    }
+
+    @Test func aThirdColumnThatIsASentenceStaysTheExample() {
+        let rows = VocabListParser.parse("""
+        Wort\tMeaning\tBeispiel
+        öffnen\tto open\tIch öffne die Datei.
+        die Datei\tfile\tDie Datei ist neu.
+        speichern\tto save\tIch speichere die Datei.
+        """).rows
+        #expect(rows.map(\.example) == ["Ich öffne die Datei.", "Die Datei ist neu.", "Ich speichere die Datei."])
+        #expect(rows.allSatisfy { $0.forms == nil })
+    }
+
+    /// Die Kartei's own printed word list: extra columns the header names, a plural under its label,
+    /// a two-digit number that shares the German cell.
+    @Test func headerRolesLeaveTheOtherColumnsOff() throws {
+        let page = try #require(VocabListParser.pages("""
+        #\tDEUTSCH\tENGLISH\tFLASHCARDS\tWRITTEN
+        21\tdie Berechtigung Plural: die Berechtigungen\tpermission / access right\tMissed\t10× 2 sheets
+        22 die Benutzerverwaltung —\tuser administration\tKnew it\t10× 2 sheets
+        23 das Betriebssystem\toperating system\tKnew it\t10× 2 sheets
+        Plural: die Betriebssysteme
+        24\tentwickeln\tto develop\tKnew it\t10× 2 sheets
+        """).first)
+        #expect(page.rows.map(\.german) == ["die Berechtigung", "die Benutzerverwaltung", "das Betriebssystem", "entwickeln"])
+        #expect(page.rows.map(\.english) == ["permission / access right", "user administration", "operating system", "to develop"])
+        #expect(page.rows.map(\.forms) == ["Plural: die Berechtigungen", "kein Plural", "Plural: die Betriebssysteme", nil])
+    }
+
+    @Test func readingOrderLosesTheRowNumbers() {
+        let rows = VocabListParser.parse("""
+        24 die Verfügbarkeit – availability —
+        27 die Skalierbarkeit – scalability —
+        31 die Zusammenarbeit – collaboration —
+        """).rows
+        #expect(rows.map(\.german) == ["die Verfügbarkeit", "die Skalierbarkeit", "die Zusammenarbeit"])
+        #expect(rows.map(\.english) == ["availability", "scalability", "collaboration"])
+    }
+
+    @Test func oneNumberedWordIsLeftAlone() {
+        #expect(VocabListParser.parse("3 Uhr – three o'clock").rows.map(\.german) == ["3 Uhr"])
+    }
+
+    /// The PDF itself: each cell drawn where its column is, nothing between them but space.
+    @Test func theGutterSplitFindsTheColumns() throws {
+        let data = try #require(Self.borderlessPDF())
+        let extracted = try #require(PDFTextExtractor.extract(from: data, rebuildingTables: true))
+        let rows = VocabListParser.parse(extracted.text).rows
+        #expect(rows.map(\.german) == ["die Voraussetzung", "der Ausfall", "die Verfügbarkeit", "die Frist",
+                                       "einschlägig", "der Auftraggeber"])
+        #expect(rows.map(\.english) == ["prerequisite", "outage / failure", "availability", "deadline / time limit",
+                                        "relevant / applicable", "client"])
+        #expect(rows.allSatisfy { $0.confident })
+    }
+
+    private static func borderlessPDF() -> Data? {
+        let table = [["#", "DEUTSCH", "ENGLISH", "PLURAL"],
+                     ["1", "die Voraussetzung", "prerequisite", "Voraussetzungen"],
+                     ["2", "der Ausfall", "outage / failure", "Ausfälle"],
+                     ["3", "die Verfügbarkeit", "availability", "—"],
+                     ["4", "die Frist", "deadline / time limit", "Fristen"],
+                     ["10", "einschlägig", "relevant / applicable", "—"],
+                     ["11", "der Auftraggeber", "client", "Auftraggeber"]]
+        let out = NSMutableData()
+        guard let consumer = CGDataConsumer(data: out) else { return nil }
+        var box = CGRect(x: 0, y: 0, width: 595, height: 842)
+        guard let context = CGContext(consumer: consumer, mediaBox: &box, nil) else { return nil }
+        let font = CTFontCreateWithName("Helvetica" as CFString, 8, nil)
+        func draw(_ text: String, x: CGFloat, y: CGFloat) {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(
+                string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
+            context.textPosition = CGPoint(x: x, y: y)
+            CTLineDraw(line, context)
+        }
+        context.beginPDFPage(nil)
+        draw("IT-Arbeit – Wortschatz", x: 40, y: 800)
+        draw("01 Stellenanzeigen", x: 40, y: 770)
+        let columns: [CGFloat] = [40, 68, 288, 448]
+        for (index, row) in table.enumerated() {
+            for (column, cell) in row.enumerated() {
+                draw(cell, x: columns[column], y: 740 - CGFloat(index) * 22)
+            }
+        }
+        context.endPDFPage()
+        context.closePDF()
+        return out as Data
     }
 }
 
