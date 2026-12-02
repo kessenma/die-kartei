@@ -361,7 +361,7 @@ private struct KasusCenteredRows: Layout {
 }
 
 /// A quick horizontal shake for a wrong pick, feedback without red. Animate `shakes` from 0 to 1.
-/// `ShakeEffect` a little wider (it steps the offset by hand on Android, skips it with Reduce Motion).
+/// `ShakeEffect`, a little wider (on Android a six-leg offset; none with Reduce Motion).
 struct KasusShake: ViewModifier {
     var shakes: CGFloat
 
@@ -385,14 +385,21 @@ struct AnswerPop: ViewModifier {
         content
             .scaleEffect(scale)
             .onChange(of: popped) { old, new in
-                if new && !old && !reduceMotion { run += 1 }
+                if new && !old { pop() }
             }
-            .task(id: run) {
-                guard run > 0 else { return }
-                withAnimation(.easeOut(duration: 0.14)) { scale = 1.08 }
-                try? await Task.sleep(nanoseconds: 140_000_000)
-                withAnimation(.interpolatingSpring(mass: 1, stiffness: 300, damping: 18)) { scale = 1 }
-            }
+    }
+
+    /// Up at once (in the tap's frame), back after 140 ms; a later pop takes over.
+    func pop() {
+        guard !reduceMotion else { return }
+        run += 1
+        let mine = run
+        withAnimation(.easeOut(duration: 0.14)) { scale = 1.08 }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 140_000_000)
+            guard run == mine else { return }
+            withAnimation(.interpolatingSpring(mass: 1, stiffness: 300, damping: 18)) { scale = 1 }
+        }
     }
 }
 #endif
