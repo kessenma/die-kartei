@@ -118,7 +118,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             new > old && hapticMode.playsError
         }
         // A slip only gets a light tap: it was close, and the header says „Fast“, not wrong.
-        .sensoryFeedback(.impact(weight: .light), trigger: slipCount) { old, new in
+        .sensoryFeedback(.lightTap, trigger: slipCount) { old, new in
             new > old && hapticMode.playsError
         }
         // Presented from the root cover, outside any themed stack, so it sets its own tint.

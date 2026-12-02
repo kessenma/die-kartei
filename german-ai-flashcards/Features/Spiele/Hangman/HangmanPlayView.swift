@@ -92,7 +92,7 @@ struct HangmanPlayView: View {
             new > old && hapticMode.playsSuccess
         }
         // A miss gets a light tap, not an error buzz: the motif already said what happened.
-        .sensoryFeedback(.impact(weight: .light), trigger: misses) { old, new in
+        .sensoryFeedback(.lightTap, trigger: misses) { old, new in
             new > old && hapticMode.playsError
         }
         // Presented from the root cover, outside any themed stack, so it sets its own tint.

@@ -635,3 +635,16 @@ installs the current build.
 - [ ] **Reading progress against the iPhone.** Same history on both (once sync runs). *Expect:* the
   same totals, levels and recent sessions.
 
+## Answer haptics (UI polish M3)
+
+A real phone (the emulator has no vibration motor); Settings ▸ Haptics on „All“.
+- [ ] **A slip ticks, a miss buzzes.** Grammar ▸ ③ Dativ ▸ Schnellrunde. Pick the right case but the
+  wrong gender (e.g. „einer“ for a masculine noun; the card says „Fast“), then a plainly wrong
+  article on the next sentence. *Expect:* the slip gives one short, light tick; the miss three
+  falling low taps, clearly stronger. Same in Hangman (a wrong letter: the light tick).
+- [ ] **Right and wrong in der/die/das.** Grammar ▸ Der · Die · Das ▸ a deck: a right article, then a
+  wrong one. *Expect:* a click with a soft second tap for right, the three low taps for wrong; the
+  word shakes sideways on the wrong one.
+- [ ] **Remove animations.** Settings ▸ Accessibility ▸ Remove animations on, repeat a miss and a hit
+  in a Kasus drill. *Expect:* no shake and no pop, but the colours and the haptics as before. Turn
+  it off again.

@@ -167,7 +167,7 @@ struct CaseEndingsTable: View {
                 .accessibilityHint("Taps the four beats")
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: beat)
+        .sensoryFeedback(.lightTap, trigger: beat)
     }
 
     private var grid: some View {

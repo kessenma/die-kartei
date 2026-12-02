@@ -190,7 +190,7 @@ struct KasusEndingsStepView: View {
         .sensoryFeedback(.error, trigger: wrongCount) { old, new in
             new > old && hapticMode.playsError
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: slipCount) { old, new in
+        .sensoryFeedback(.lightTap, trigger: slipCount) { old, new in
             new > old && hapticMode.playsError
         }
     }
