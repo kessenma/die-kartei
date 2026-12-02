@@ -109,97 +109,102 @@ struct UnifiedLibraryView: View {
             } else {
                 let links = DeckLinks(courses: courses, stories: stories, papers: papers, handouts: handouts, decks: browsableDecks)
                 if mixableDecks.count >= 2 {
-                    Button {
-                        showingDeckMix = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "square.stack.3d.up.fill")
-                                .font(.title3)
-                                .foregroundStyle(.tint)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Mix decks")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.primary)
-                                Text("Study several decks as one session")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .themedListRow()
-                }
-                DeckIconLegend()
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                ForEach(browsableDecks, id: \.id) { deck in
-                    HStack(spacing: 0) {
+                    // Its own section, so it has all four corners and the decks' section starts
+                    // cleanly under the legend.
+                    Section {
                         Button {
-                            router.launch(.cardDeck(deckStore.session(for: deck, style: modelManager.flashcardStyle)))
+                            showingDeckMix = true
                         } label: {
-                            SavedDeckRow(deck: deck, course: links.course(of: deck), source: links.source(of: deck))
+                            HStack(spacing: 12) {
+                                Image(systemName: "square.stack.3d.up.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(.tint)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Mix decks")
+                                        .font(.subheadline)
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.primary)
+                                    Text("Study several decks as one session")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(.vertical, 4)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                            .padding(.leading, 4)
-                            .padding(.trailing, 16)
-
-                        if !deck.quizResults.isEmpty {
-                            Rectangle()
-                                .fill(Color(uiColor: .separator))
-                                .frame(width: 0.5)
-                                .padding(.vertical, 8)
-                            Button {
-                                deckForStats = deck
-                            } label: {
-                                Image(systemName: "info.circle")
-                                    .foregroundStyle(.tint)
-                                    .frame(width: 60)
-                                    .padding(.vertical, 12)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 0))
-                    .themedListRow()
-                    // Leading edge, so the trailing swipe stays Delete where muscle memory puts
-                    // it. `document(for:)` is nil for a deck that can't travel between devices.
-                    .swipeActions(edge: .leading) {
-                        if let document = DeckTransfer.document(for: deck) {
-                            ShareLink(
-                                item: document,
-                                preview: SharePreview(
-                                    deck.topic,
-                                    image: Image(systemName: "rectangle.stack.fill")
-                                )
-                            ) {
-                                Label("Share", systemImage: "square.and.arrow.up")
-                            }
-                            .tint(.blue)
-                        }
-                        // A course's own word deck stays on its course.
-                        if !courses.isEmpty, !links.isCourseOwnDeck(deck) {
-                            Button {
-                                deckForCourse = deck
-                            } label: {
-                                Label("Course", systemImage: "graduationcap")
-                            }
-                            .tint(ClassNotesTile.tint)
-                        }
+                        .themedListRow()
                     }
                 }
-                .onDelete(perform: deleteDecks)
+                Section {
+                    ForEach(browsableDecks, id: \.id) { deck in
+                        HStack(spacing: 0) {
+                            Button {
+                                router.launch(.cardDeck(deckStore.session(for: deck, style: modelManager.flashcardStyle)))
+                            } label: {
+                                SavedDeckRow(deck: deck, course: links.course(of: deck), source: links.source(of: deck))
+                            }
+                            .buttonStyle(.plain)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+
+                            DeckRowTrailing(hasResults: !deck.quizResults.isEmpty) { deckForStats = deck }
+                        }
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 0))
+                        .themedListRow()
+                        .contextMenu {
+                            if !deck.quizResults.isEmpty {
+                                Button {
+                                    deckForStats = deck
+                                } label: {
+                                    Label("Stats", systemImage: "info.circle")
+                                }
+                            }
+                        }
+                        // Leading edge, so the trailing swipe stays Delete where muscle memory puts
+                        // it. `document(for:)` is nil for a deck that can't travel between devices.
+                        .swipeActions(edge: .leading) {
+                            if let document = DeckTransfer.document(for: deck) {
+                                ShareLink(
+                                    item: document,
+                                    preview: SharePreview(
+                                        deck.topic,
+                                        image: Image(systemName: "rectangle.stack.fill")
+                                    )
+                                ) {
+                                    Label("Share", systemImage: "square.and.arrow.up")
+                                }
+                                .tint(.blue)
+                            }
+                            // A course's own word deck stays on its course.
+                            if !courses.isEmpty, !links.isCourseOwnDeck(deck) {
+                                Button {
+                                    deckForCourse = deck
+                                } label: {
+                                    Label("Course", systemImage: "graduationcap")
+                                }
+                                .tint(ClassNotesTile.tint)
+                            }
+                            if !deck.quizResults.isEmpty {
+                                Button {
+                                    deckForStats = deck
+                                } label: {
+                                    Label("Stats", systemImage: "info.circle")
+                                }
+                                .tint(.indigo)
+                            }
+                        }
+                    }
+                    .onDelete(perform: deleteDecks)
+                } header: {
+                    // The badges' key heads the decks it explains (gone at accessibility sizes).
+                    DeckIconLegend()
+                        .textCase(nil)
+                }
             }
         }
         .themedListScreen()

@@ -10,17 +10,80 @@
 
 import SwiftUI
 
-/// What the three content badges on a deck row mean.
+/// What the three content badges on a deck row mean. One line when it fits, else one item per
+/// line, so a word never breaks in the middle ("Ex-amples"). Left out at the accessibility text
+/// sizes (iOS), where it would fill the screen before the first deck; the badges keep their spoken
+/// names. Android's shim reports the default size, so there the stacked form takes over.
 struct DeckIconLegend: View {
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: 16) {
-            Label("Examples", decorativeSystemImage: "text.quote")
-            Label("Verbs", decorativeSystemImage: "character.book.closed")
-            Label("Conjugations", decorativeSystemImage: "tablecells")
+        if !dynamicTypeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { items }
+                VStack(alignment: .leading, spacing: 4) { items }
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .padding(.vertical, 2)
         }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder
+    var items: some View {
+        Label("Examples", decorativeSystemImage: "text.quote")
+            .lineLimit(1)
+        Label("Verbs", decorativeSystemImage: "character.book.closed")
+            .lineLimit(1)
+        Label("Conjugations", decorativeSystemImage: "tablecells")
+            .lineLimit(1)
+    }
+}
+
+/// A deck row's trailing columns, after its tap-to-study button: the chevron, then ⓘ for the
+/// deck's stats when it has results. A deck without results keeps an empty slot of the same
+/// width (below the accessibility sizes), so chevrons and badges line up on every row. Stats are
+/// also in the row's swipe and long-press actions (each shell).
+struct DeckRowTrailing: View {
+    let hasResults: Bool
+    let showStats: () -> Void
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+
+    /// At the accessibility sizes (iOS) each row is a screen tall, so there's no column to keep:
+    /// the title gets the empty slot back and ⓘ narrows to the 44 pt minimum.
+    var isBigText: Bool { dynamicTypeSize.isAccessibilitySize }
+    var statsWidth: CGFloat { isBigText ? 44 : 60 }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .padding(.leading, 4)
+                .padding(.trailing, 16)
+                .accessibilityHidden(true)
+            if hasResults {
+                Rectangle()
+                    .fill(ThemeSystemColor.separator)
+                    .frame(width: 0.5)
+                    .padding(.vertical, 8)
+                Button(action: showStats) {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.tint)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: statsWidth)
+                        .padding(.vertical, 12)
+                        .contentShape(Rectangle())
+                        .spokenAs("Stats")
+                }
+                .buttonStyle(.plain)
+            } else if !isBigText {
+                // The divider and ⓘ's width, nothing to see or hear.
+                Color.clear
+                    .frame(width: statsWidth + 0.5, height: 1)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 
@@ -54,7 +117,7 @@ struct LibraryDeckRow: View {
                 .font(.caption)
             }
             HStack(spacing: 10) {
-                Label("\(facts.cardCount) cards", decorativeSystemImage: "rectangle.stack")
+                Label(cardCountText, decorativeSystemImage: "rectangle.stack")
                 if facts.includeExamples {
                     Label("Examples", decorativeSystemImage: "text.quote")
                         .labelStyle(.iconOnly)
@@ -114,6 +177,11 @@ struct LibraryDeckRow: View {
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
+    }
+
+    /// "1 card", "0 cards", "120 cards" (the app's plurals are spelled out, as in the session summary).
+    var cardCountText: String {
+        facts.cardCount == 1 ? "1 card" : "\(facts.cardCount) cards"
     }
 
     @ViewBuilder

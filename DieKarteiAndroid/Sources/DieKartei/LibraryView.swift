@@ -81,7 +81,8 @@ struct LibraryReadingList: View {
 // MARK: - Decks
 
 /// Library ▸ Decks: the learner's own decks in iOS's rows. Tap to study (in the card style from
-/// Settings, as iOS), ⓘ for past sessions, swipe right to share, left to delete. Decks arrive as
+/// Settings, as iOS), ⓘ or a long press for past sessions; swipe right to share (or for the
+/// sessions), left to delete. Decks arrive as
 /// `.kartei` files (Import deck, or another app's open-with) or from the phrase library.
 struct LibraryDecksList: View {
     @Binding var segment: LibraryView.Segment
@@ -139,35 +140,29 @@ struct LibraryDecksList: View {
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .padding(.leading, 4)
-                .padding(.trailing, 16)
-                .accessibilityHidden(true)
-
-            if !results.isEmpty {
-                Rectangle()
-                    .fill(ThemeSystemColor.separator)
-                    .frame(width: 0.5)
-                    .padding(.vertical, 8)
-                Button { statsFor = deck } label: {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.tint)
-                        .frame(width: 60)
-                        .padding(.vertical, 12)
-                        .spokenAs("Results")
-                }
-                .buttonStyle(.plain)
-            }
+            DeckRowTrailing(hasResults: !results.isEmpty) { statsFor = deck }
         }
         .themedListRow()
-        // As iOS: Share on the leading edge, so the trailing swipe stays Delete.
+        // Long press: the deck's stats (as iOS).
+        .contextMenu {
+            if !results.isEmpty {
+                Button { statsFor = deck } label: {
+                    Label("Stats", decorativeSystemImage: "info.circle")
+                }
+            }
+        }
+        // As iOS: Share on the leading edge, so the trailing swipe stays Delete; Stats after it.
         .swipeActions(edge: .leading) {
             Button { library.share(deck) } label: {
                 Label("Share", decorativeSystemImage: "square.and.arrow.up")
             }
             .tint(.blue)
+            if !results.isEmpty {
+                Button { statsFor = deck } label: {
+                    Label("Stats", decorativeSystemImage: "info.circle")
+                }
+                .tint(.indigo)
+            }
         }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) { library.delete(deck) } label: {
