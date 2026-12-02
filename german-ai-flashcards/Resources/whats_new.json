@@ -5,7 +5,7 @@
       "highlights": [
         {
           "title": "Bedienung · Easier to use",
-          "detail": "Screen readers name card buttons, small buttons are easier to tap, tab labels easier to read, and cards flip cleanly.",
+          "detail": "Screen readers name card buttons, small buttons are easier to tap, grey text is easier to read, cards flip without jumping, and big text no longer cuts words.",
           "symbol": "accessibility"
         }
       ]
@@ -91,7 +91,7 @@
         },
         {
           "title": "Stammtisch · Keep up with a real chat",
-          "detail": "A free conversation where the topic jumps every few turns, an optional timer has the tutor move on, background noise is optional, and Ach so! or Genau. is one tap.",
+          "detail": "A free conversation where the topic jumps every few turns, with an optional timer and background noise, and Ach so! or Genau. in one tap.",
           "symbol": "person.3.fill"
         },
         {
@@ -101,7 +101,7 @@
         },
         {
           "title": "Wörter sammeln · Collect words from job ads",
-          "detail": "Tap, or circle with the Pencil (on the text or the PDF), the words you don't know in a job ad and add them all to a deck at once, or count the words across several ads to see which ones they share.",
+          "detail": "Tap or circle with the Pencil the words you don't know in a job ad and add them all to a deck at once, or see which words several ads share.",
           "symbol": "checklist"
         },
         {
@@ -111,7 +111,7 @@
         },
         {
           "title": "Schreibblatt · Table to table",
-          "detail": "Keep the wrist guard on: Zurück and Weiter on the dock move between tables, and a finished table offers the next. New Einzeln format shows one table at a time. Two-finger scrolling with the guard on works again, and after the cards you can add more from the deck.",
+          "detail": "With the wrist guard on, Zurück and Weiter on the dock move between tables. New Einzeln format shows one table at a time, two-finger scrolling works again, and you can add more words after the cards.",
           "symbol": "applepencil.and.scribble"
         }
       ]
