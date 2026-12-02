@@ -68,6 +68,17 @@ struct DeckRowTrailing: View {
         #endif
     }
 
+    /// The divider before ⓘ fills the row's height, except on Android at big text: there a
+    /// row-high divider made the row measure its text at the wrong width, and the row's last
+    /// line (the date, the generation time) was cut off (UI_POLISH.md Phase 5).
+    var dividerHeight: CGFloat? {
+        #if os(Android)
+        isBigText ? 48 : nil
+        #else
+        nil
+        #endif
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             Image(systemName: "chevron.right")
@@ -79,7 +90,7 @@ struct DeckRowTrailing: View {
             if hasResults {
                 Rectangle()
                     .fill(ThemeSystemColor.separator)
-                    .frame(width: 0.5)
+                    .frame(width: 0.5, height: dividerHeight)
                     .padding(.vertical, 8)
                 Button(action: showStats) {
                     Image(systemName: "info.circle")
