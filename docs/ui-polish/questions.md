@@ -134,3 +134,10 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     downloading the model, 40 percent" (wording mine). `polish/m5/m5-before-after.png`.
     *My pick:* keep.
     **Answer:**
+
+21. **Grundform lists** (Phase 7). Settings, Grammar and Library on Grundform are now plain lists
+    with square bordered rows; section headers stay pinned while scrolling (system frosted band);
+    Settings headers go through the theme (Grundform: uppercase Futura; Kritzel: Noteworthy, the one
+    deliberate Kritzel change). Kritzel itself stays grouped. Klar/Sanft/Android pixel-identical.
+    `polish/p7/p7-before-after.png`. *My pick:* keep all.
+    **Answer:**
