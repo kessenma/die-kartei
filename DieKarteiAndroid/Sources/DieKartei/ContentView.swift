@@ -60,20 +60,25 @@ struct ContentView: View {
 
     /// The Settings tab's label. iOS draws a live pie on its Settings tab while a model downloads
     /// (NavBar.swift `DownloadBadge`); a Material tab item can only swap its image, so the gear
-    /// becomes a ring that fills in eighths (`DownloadTabIcon`) and TalkBack hears the progress
-    /// after the tab's name (UI_POLISH.md Phase M5).
+    /// becomes a ring that fills in eighths (`DownloadTabIcon`). Material clears the icon's
+    /// semantics (badge included) when the item has a label, so the progress is spoken through the
+    /// title: "Settings, downloading the model, 40 percent" (UI_POLISH.md Phase M5).
     var settingsTabLabel: some View {
         Label {
-            Text("Settings").font(BigText.tabLabelFont)
-        } icon: {
             if tutors.isTransferring {
-                let progress = tutors.transferProgress
-                Image(systemName: DownloadTabIcon.symbol(progress: progress))
-                    .spokenAs(DownloadTabIcon.spoken(progress: progress))
+                Text("Settings").font(BigText.tabLabelFont)
+                    .accessibilityLabel(Text("Settings, " + DownloadTabIcon.spoken(progress: tutors.transferProgress)))
             } else {
-                Image(systemName: tab == .settings ? "gearshape.2.fill" : "gearshape.2")  // a11y-ok: the tab bar reads the title
+                Text("Settings").font(BigText.tabLabelFont)
             }
+        } icon: {
+            Image(systemName: settingsSymbol)  // a11y-ok: the tab bar reads the title
         }
+    }
+
+    var settingsSymbol: String {
+        if tutors.isTransferring { return DownloadTabIcon.symbol(progress: tutors.transferProgress) }
+        return tab == .settings ? "gearshape.2.fill" : "gearshape.2"
     }
 
     var body: some View {
@@ -190,8 +195,8 @@ enum DownloadTabIcon {
 
     /// What TalkBack says with the tab's name, in tens so a focused tab isn't re-read every tick.
     static func spoken(progress: Double?) -> String {
-        guard let progress else { return "Preparing the model" }
+        guard let progress else { return "preparing the model" }
         let tens = min(100, max(0, Int(progress * 10) * 10))
-        return "Downloading the model, \(tens) percent"
+        return "downloading the model, \(tens) percent"
     }
 }
