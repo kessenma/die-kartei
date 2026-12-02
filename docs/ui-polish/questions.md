@@ -128,3 +128,9 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     drop-down menus; tab labels stop growing at 1.3×.
     *My pick:* keep; give the Items/Time menu a "Shade by" label later.
     **Answer:**
+
+20. **Android Settings tab during a download** (Phase M5). The gear becomes a ring filling in
+    eighths (a quarter arc while connecting/loading); the ↓ badge stays; TalkBack: "Settings,
+    downloading the model, 40 percent" (wording mine). `polish/m5/m5-before-after.png`.
+    *My pick:* keep.
+    **Answer:**
