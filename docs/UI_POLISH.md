@@ -47,7 +47,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 10 | Phase M5 — Download progress, read-aloud | – | ✅ c448dba, b0e6ea2, 6f25c62 |
 | 11 | Phase 6 — Header consistency | Kyle's title-language answer | ☐ |
 | 12 | Phase 7 — Bauhaus without the pills | Phase 3 | ✅ 25fda40 |
-| – | Phase 8 — Needs Kyle | Kyle's picks; prototype only | ☐ |
+| – | Phase 8 — Needs Kyle | Kyle's picks; prototype only | prototype on `ui-polish-phase8-proto` (9fd1e43, c7f2d8d, ba58027); waiting on questions.md Q2–4 |
 
 Phase 0 is setup, done once per agent, not a row. The order puts the most-seen problems first;
 any row whose Needs are done may go earlier.
@@ -890,6 +890,8 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 8 prototyped on `ui-polish-phase8-proto` (Home order, compact setup behind
+  switches; Android setup picture fix 9fd1e43). Waiting on Kyle (questions.md Q2–4).
 - 2026-12-01: Phase 7 done (25fda40): Grundform's Settings, Grammar and Library are plain lists on iOS with
   square row cards (no more outlined pills), Settings headers through `.themedSectionHeader()` (uppercase
   Futura; Noteworthy on Kritzel); Klar and Sanft pixel-identical, Android unchanged.

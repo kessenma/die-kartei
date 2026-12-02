@@ -14,18 +14,27 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
    the level card, a full streak calendar and This Week; the streak shows three times.
    A: Up Next first, then level card, a one-week streak strip (tap → month), This Week.
    B: same order as now, calendar collapsed to a week strip. C: a setting "Home starts with".
+   *Prototype* (branch `ui-polish-phase8-proto`, `c7f2d8d`, switch `home.layout`): Start sits
+   2.20 screens down today on iOS / 1.71 on Android; A: 0.60 / 0.47 (first screen on both);
+   B: 1.72 / 1.41. Sheet: `~/ws/kartei-ui-review/polish/p8/p8-home-options.png`.
    *My pick:* A.
    **Answer:**
 
 3. **Flashcard setup before every session** (Phase 8b). Six choices before Start; Android forgot
    the study mode between two openings. A: remember the last choices per deck, show deck + Start +
    an "Options" disclosure. B: a setting "Skip setup when I've studied this deck before", off.
+   *Prototype* (`c7f2d8d`, switch `cards.setupLayout`): Start 1.14 screens down on iOS / 0.85 on
+   Android today, ~0.26 compact; per-deck mode survives a relaunch. Not an Android bug: both apps
+   reset the mode to the Settings default each time a deck opens (the emulator's default is Anki).
+   Sheet: `polish/p8/p8-setup-options.png`. Notes: `docs/ui-polish/phase8-prototype.md` on that branch.
    *My pick:* A.
    **Answer:**
 
 4. **Android setup picture** (Phase 8). The card-stack picture on the flashcard setup screen draws
    as a blank pale shape on Android (`android/a50-setup.png`). Fix it, or drop it on Android?
-   *My pick:* drop it on Android until a fix is cheap.
+   Cause found: SkipUI applies the colour's 15 % opacity twice (~2 %). One-line fix `9fd1e43` on
+   `ui-polish-phase8-proto`, cherry-pickable.
+   *My pick:* cherry-pick `9fd1e43`.
    **Answer:**
 
 ## Choices made during the run (say if you want them otherwise)
