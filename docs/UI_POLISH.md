@@ -40,7 +40,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ✅ fe39678, 1ade90c |
 | 4 | Phase 2 — Readable secondary text | – | part: e255266…07bcd7e (iOS, 24 commits), 652165c (Android); iOS light grey is Kyle's call |
 | 5 | Phase M2 — Things that pop | – | ✅ ddbc275 (lesson-page fade-out left) |
-| 6 | Phase M3 — Answer feedback motion | – | ☐ |
+| 6 | Phase M3 — Answer feedback motion | – | part: 9d5b75a, 0372e4d (ending blocks' wrong block: shake not seen on Android) |
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ☐ |
 | 8 | Phase 3 — Library deck list | – | ☐ |
 | 9 | Phase 5 — Truncation and wraps | – | ☐ |
@@ -638,9 +638,40 @@ haptic slip buzzes at full strength (SkipUI maps `.impact` to a full THUD).
 Android. The shake shows as ±offset across ~6 frames, the pop as a scale bump.
 
 **Done when**
-- [ ] Shake and pop visible on Android at every listed site
-- [ ] Light slips tick, errors buzz
-- [ ] Reduce-motion respected on both apps
+- [ ] Shake and pop visible on Android at every listed site (all but one) — recorded: der/die/das, the preposition
+  game, the Kasus answer tiles (miss + hit); the two concept panels and the English-anchor panel use
+  the same `KasusShake` call as the tiles (by code). **Left:** the ending blocks' wrong block
+  (`EndingBlocksFlat`, Bau das Wort) showed one +8 px frame and no swing in the recording
+  (`polish/m3/and-bau-miss-after-strip.png`); it appears already at `shakes = 1` (inserted, then
+  0 → 1 in one pass), so the `onAppear` start may race its fade-in. iOS likely doesn't shake there
+  either for the same reason (not recorded).
+- [x] Light slips tick, errors buzz (by code; a person check is in
+  `docs/android-parity/manual-tests.md` § Answer haptics)
+- [x] Reduce-motion respected on both apps (Android: Remove animations, recorded; iOS: Reduce Motion
+  set through the simulator's `com.apple.Accessibility ReduceMotionEnabled`, recorded for the shake;
+  the pop by code)
+
+**Done (M3, part).** One change covers the shake: shared `ShakeEffect` (`Features/Shared/ShakeEffect.swift`;
+`KasusShake` now wraps it at 7 pt). On Android it is six `.offset`s, one per leg of the path
+(−1, 1, −0.7, 0.7, −0.3, 0 × amplitude, 65 ms each), each a linear tween `.delay`ed to start when
+the one before ends, all set in the `onChange` so Compose's clock runs the whole shake; the next
+shake runs the legs back to 0 (mirrored), so nothing resets without animation. A first version
+stepped one offset from a task: it started ~290 ms late and its steps coalesced (+5/−2 px). iOS
+keeps its `GeometryEffect` (`ShakeOffset`) behind a `ShakeEffect` modifier that passes 0 with
+Reduce Motion. Pop (`KasusFeedback.swift` `AnswerPop`, Android only): `scaleEffect` up to 1.08
+(ease-out 0.14 s) in the tap's frame, back with `interpolatingSpring(mass: 1, stiffness: 300,
+damping: 18)` after 140 ms; iOS's `keyframeAnimator` trigger adds `&& !reduceMotion`. Haptics:
+`SensoryFeedback.lightTap` = `.impact(weight: .light)` on iOS, `.selection` (SkipUI: one TICK at
+0.3) on Android, for drill slips (`GrammarDrillShell`, `KasusEndingsView`), Hangman misses and the
+endings-table beat; errors stay `.error` (three LOW_TICKs). Measured on emulator real frames
+(540-px-wide recordings, 1 px ≈ 0.76 dp): der/die/das miss −6/−7, +5, +1, +5, −2, 0 px over
+~390 ms (before: still); preposition miss −7.5, +7.5, −3, +4.5, −1.5, 0 over 16 frames / ~380 ms
+(before: still); Kasus tile miss −4, +9, −5, +6, −1 over ~320 ms (before: still); right tile 157 →
+167 px wide (×1.064) at 140–175 ms, back at ~330 ms (before: 157 throughout). Remove animations:
+no movement in any frame (tile box fixed), colours and verdict as usual. iOS: the shake's edge
+sequence before/after is the same frame for frame; with Reduce Motion the wrong tile doesn't swing.
+Evidence: `~/ws/kartei-ui-review/polish/m3/` (`m3-before-after.png`, `*-strip.png`, `*.mp4`,
+`ledge.py`/`tilebox.py` for the measurements).
 
 ---
 
@@ -747,6 +778,9 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase M3 in part (9d5b75a, 0372e4d): wrong answers shake and right tiles pop on Android
+  (six-leg offset, `AnswerPop`), light slips tick (`lightTap`), Reduce Motion / Remove animations skip both
+  on both apps. Left: the ending blocks' wrong block doesn't visibly shake.
 - 2026-12-01: Phase M2 done: ending blocks and endings table recorded on Android (no code change).
 - 2026-12-01: Phase M2 in part (ddbc275): verdict card, game summaries, hint row, lesson pages fade/slide in
   on Android (`transitionSlot`, `slotSnappy`); matched tiles fade before leaving; iOS unchanged. Left: record
