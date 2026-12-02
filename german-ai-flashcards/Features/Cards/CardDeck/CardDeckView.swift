@@ -126,6 +126,10 @@ struct CardDeckView: View {
     @State var openDeckUUIDs: [UUID] = []
     /// The setup screen's "See all words" push to the Wortliste table.
     @State var showWordTable = false
+    /// PROTOTYPE (UI_POLISH.md Phase 8b): which setup screen, `-cards.setupLayout compact`.
+    @AppStorage(CardSetupLayout.key) var setupLayout: CardSetupLayout = .classic
+    /// The compact setup's Options row is open.
+    @State var showsSetupOptions = false
 
     var isQuizMode: Bool { deckID != nil || isDeckMix }
     var isAnkiMode: Bool { localStyle == .anki && !savedCards.isEmpty }
@@ -455,6 +459,7 @@ struct CardDeckView: View {
             openDeckUUIDs.forEach { SyncInUse.begin($0) }
             localStyle = flashcardStyle
             localAutoAdvance = autoAdvance
+            if !autoStart { applyRememberedSetup() }
             if localCards.isEmpty { localCards = cards }
             if localValidationResults.isEmpty { localValidationResults = validationResults }
             loadSavedProgress()

@@ -88,6 +88,10 @@ struct CardPlayerView: View {
     @AppStorage(CardStudyPrefs.germanFirstKey) var germanFirst = true
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     @AppStorage(CardStudyPrefs.shuffleKey) var shuffle = false
+    /// PROTOTYPE (UI_POLISH.md Phase 8b): which setup screen (`cards.setupLayout` in defaults.xml).
+    @AppStorage(CardSetupLayout.key) var setupLayout: CardSetupLayout = .classic
+    /// The compact setup's Options row is open.
+    @State var showsSetupOptions = false
     @State var cards: [CardRecord] = []
     @State var style: FlashcardStyle = .default
     @State var autoAdvance = false
@@ -187,11 +191,118 @@ struct CardPlayerView: View {
 
     var setupScreen: some View {
         ScrollView {
+            if setupLayout == .compact {
+                compactSetupContent
+            } else {
+                classicSetupContent
+            }
+        }
+    }
+
+    // MARK: Compact setup (PROTOTYPE, UI_POLISH.md Phase 8b option A)
+
+    var compactSetupContent: some View {
+        VStack(spacing: 20) {
+            VStack(spacing: 6) {
+                if !deck.topic.isEmpty {
+                    Text(deck.topic)
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                Text("\(cards.count) cards ready")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+            }
+
+            dueInfo
+
+            startOrContinue
+
+            FlashcardOptionsRow(
+                summary: CardSetupMemory.summary(style: style, germanFirst: germanFirst,
+                                                 shuffle: shuffle, autoAdvance: autoAdvance),
+                isExpanded: $showsSetupOptions
+            )
+
+            if showsSetupOptions {
+                VStack(spacing: 24) {
+                    previewOptions
+                }
+            }
+        }
+        .padding(.top, 20)
+        .padding(.bottom, 40)
+        .padding(.horizontal)
+        .frame(maxWidth: .infinity)
+    }
+
+    var previewOptions: some View {
+        FlashcardPreviewOptionsView(
+            flashcardStyle: $style,
+            showGermanFirst: $germanFirst,
+            showExamplesOnGermanSide: $examplesOnGerman,
+            autoAdvance: $autoAdvance,
+            shuffle: $shuffle,
+            hasExamples: hasExamples
+        )
+    }
+
+    @ViewBuilder
+    var dueInfo: some View {
+        if style == .anki {
+            VStack(spacing: 4) {
+                Text("\(ankiDueCount) cards due for review")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                if ankiDueCount == 0 {
+                    Text("All caught up! Come back later.")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+
+        if style == .leitner { leitnerSetupInfo }
+    }
+
+    @ViewBuilder
+    var startOrContinue: some View {
+        if let savedProgress {
+            pausedSessionPrompt(savedProgress)
+        } else {
+            Button { startTapped() } label: {
+                Label(isSRS ? "Start Review" : "Start", decorativeSystemImage: "play.fill")
+                    .font(.headline)
+                    .frame(maxWidth: 200)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(isSRS && srsDueCount == 0)
+        }
+    }
+
+    /// Start from the setup screen: the compact layout keeps this deck's choices for next time.
+    func startTapped() {
+        if setupLayout == .compact {
+            CardSetupMemory.remember(deck.deckID, style: style, examplesOnGerman: examplesOnGerman)
+        }
+        begin()
+    }
+
+    // MARK: Classic setup (today's screen)
+
+    var classicSetupContent: some View {
             VStack(spacing: 24) {
                 ZStack {
+                    // The picture's opacity goes on the view, not in the colour: SkipUI paints a
+                    // symbol's paths in the foreground colour and then tints the icon with it
+                    // again (SrcIn), so a colour at 15 % drew at 15 % × 15 % ≈ 2 %, a blank shape
+                    // (UI_POLISH.md Phase 8, `android/a50-setup.png`).
                     Image(systemName: "rectangle.stack.fill")
                         .font(.system(size: 150))
-                        .foregroundStyle(Color.accentColor.opacity(0.15))
+                        .foregroundStyle(Color.accentColor)
+                        .opacity(0.15)
                         .accessibilityHidden(true)
                     VStack(spacing: 6) {
                         if !deck.topic.isEmpty {
@@ -229,24 +340,12 @@ struct CardPlayerView: View {
 
                 if style == .leitner { leitnerSetupInfo }
 
-                if let savedProgress {
-                    pausedSessionPrompt(savedProgress)
-                } else {
-                    Button { begin() } label: {
-                        Label(isSRS ? "Start Review" : "Start", decorativeSystemImage: "play.fill")
-                            .font(.headline)
-                            .frame(maxWidth: 200)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(isSRS && srsDueCount == 0)
-                }
+                startOrContinue
             }
             .padding(.top, 20)
             .padding(.bottom, 40)
             .padding(.horizontal)
             .frame(maxWidth: .infinity)
-        }
     }
 
     var leitnerSetupInfo: some View {
@@ -757,6 +856,12 @@ struct CardPlayerView: View {
         cards = deck.cards
         leitnerSession = deck.leitnerSession
         style = initialStyle
+        // Compact setup (PROTOTYPE, Phase 8b): this deck's last choices, where the launcher left
+        // the mode to the app-wide setting.
+        if setupLayout == .compact, !autoStart, initialStyle == AnkiSessionRules.flashcardStyle() {
+            if let remembered = CardSetupMemory.style(deck.deckID) { style = remembered }
+            if let side = CardSetupMemory.examplesOnGerman(deck.deckID) { examplesOnGerman = side }
+        }
         autoAdvance = SharedDefaults.store.bool(forKey: AnkiSessionRules.autoAdvanceKey)
         session = nil
         isPaused = false

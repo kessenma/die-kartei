@@ -15,6 +15,8 @@ struct HomeView: View {
 
     /// Off = "For You", on = the tile hub. iOS's key and default.
     @AppStorage("home.showAllActivities") var showAllActivities = false
+    /// PROTOTYPE (UI_POLISH.md Phase 8a): the For You order (`home.layout` in defaults.xml).
+    @AppStorage(HomeLayout.key) var homeLayout: HomeLayout = .classic
     @State var tutors = TutorStore.shared
     @State var settings = LearnerSettings.shared
     @State var log = StudyLog.shared
@@ -79,17 +81,22 @@ struct HomeView: View {
                         .listRowBackground(Color.clear)
                 }
             }
+            if homeLayout.upNextFirst {
+                TodaySection()
+            }
             if settings.gamificationEnabled {
                 LevelCardSection()
             }
-            StreakCalendarSection()
+            StreakCalendarSection(compact: homeLayout.compactStreak)
             WeekInReviewSection()
             // iOS's Monatsbericht, once there's a month of snapshots. Handed its note: SkipUI runs no
             // `.task` on a Group that starts out empty, and an empty section leaves a gap.
             if let note = MonthlyNoteBuilder.note(snapshots: ProgressSnapshotStore.document().snapshots) {
                 MonthlyNoteSection(note: note)
             }
-            TodaySection()
+            if !homeLayout.upNextFirst {
+                TodaySection()
+            }
         }
         .navigationTitle("Home")
         .themedListScreen()
@@ -284,9 +291,11 @@ struct WeekInReviewSection: View {
 /// fed from the same `StudyDayRecord`s the streak and XP read.
 struct StreakCalendarSection: View {
     @State var log = StudyLog.shared
+    /// PROTOTYPE (Phase 8a): this week's strip only, tap → the month (`HomeLayout`).
+    var compact: Bool = false
 
     var body: some View {
-        StreakCalendarSectionBody(log: StreakLog(log.days))
+        StreakCalendarSectionBody(log: StreakLog(log.days), compact: compact)
     }
 }
 

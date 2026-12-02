@@ -12,8 +12,14 @@ import SwiftData
 
 struct StreakCalendarSection: View {
     @Query(sort: \StudyDay.dayStart) private var studyDays: [StudyDay]
+    /// PROTOTYPE (Phase 8a): this week's strip only, tap → the month (`HomeLayout`).
+    var compact: Bool = false
+
+    init(compact: Bool = false) {
+        self.compact = compact
+    }
 
     var body: some View {
-        StreakCalendarSectionBody(log: StreakLog(studyDays))
+        StreakCalendarSectionBody(log: StreakLog(studyDays), compact: compact)
     }
 }
