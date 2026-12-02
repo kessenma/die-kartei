@@ -10,6 +10,34 @@
 
 import SwiftUI
 
+/// A grammar row's words, the same on both apps' hubs: the German name as the title, the English
+/// role (and the row's example line, if any) as the subtitle. One phrase per line, so neither
+/// wraps in the middle („Akkusativ · The / direct object“ did, UI_POLISH.md Phase 5).
+enum GrammarShelfText {
+    /// "The direct object" over "den Hund · einen Hund".
+    static func subtitle(role: String, detail: String?) -> String {
+        guard let detail, !detail.isEmpty else { return role }
+        return "\(role)\n\(detail)"
+    }
+
+    /// ①–⑤: the case path reads as a path, even entered mid-way through a deep link.
+    static func waypoint(_ unit: KasusUnit) -> String {
+        let marks = ["①", "②", "③", "④", "⑤"]
+        guard let index = KasusUnit.allCases.firstIndex(of: unit), index < marks.count else { return "" }
+        return marks[index]
+    }
+
+    /// "② Akkusativ": a case's row title on the hub.
+    static func title(_ unit: KasusUnit) -> String {
+        "\(waypoint(unit)) \(unit.germanTitle)"
+    }
+
+    /// "The direct object" over "den Hund · einen Hund": a case's row subtitle on the hub.
+    static func subtitle(_ unit: KasusUnit) -> String {
+        subtitle(role: unit.englishRole, detail: unit.exampleForms)
+    }
+}
+
 /// The hero row's label: the task drawing (or the unit's chip for a story), the title, the steps
 /// or cases ahead, the coach's flame, and a play or book glyph.
 struct KasusHeroRow: View {
@@ -19,14 +47,16 @@ struct KasusHeroRow: View {
     static let storyMinutes: [KasusStep: Int] = [.lesen: 8, .finden: 6, .einsetzen: 4]
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At big text the drawing and the play glyph share the top line, the words the full width.
+        RowOrStack {
             if let art = heroArt {
                 GrammarTaskArtView(art: art, tint: hero.unit.color)
             } else {
                 GrammarRowChip(symbol: heroSymbol, tint: hero.unit.color, size: 44)
             }
+        } content: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(heroTitle)
+                WholeWordsText(heroTitle)
                     .font(.headline)
                     .foregroundStyle(.primary)
                 Text(heroSubtitle)
@@ -39,7 +69,7 @@ struct KasusHeroRow: View {
                         .foregroundStyle(.orange)
                 }
             }
-            Spacer(minLength: 8)
+        } trailing: {
             Image(systemName: { if case .lesson = hero.action { "book.pages" } else { "play.circle.fill" } }())
                 .font(.title2)
                 .foregroundStyle(.tint)

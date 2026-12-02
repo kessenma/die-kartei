@@ -186,11 +186,14 @@ struct GrammarShelfRow<Icon: View, Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At big text the icon and the marks share the top line and the words get the full width
+        // (UI_POLISH.md Phase 5: "Akkusativ" wrapped a few letters a line beside them).
+        RowOrStack {
             icon()
                 .frame(width: 44, height: 44)
+        } content: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                WholeWordsText(title)
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .foregroundStyle(.primary)
@@ -200,7 +203,7 @@ struct GrammarShelfRow<Icon: View, Trailing: View>: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Spacer(minLength: 8)
+        } trailing: {
             trailing()
             if shaky { GrammarRowFlame() }
             if let level { GrammarRowLevel(label: level) }

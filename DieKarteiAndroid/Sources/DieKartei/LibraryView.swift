@@ -47,7 +47,8 @@ struct LibrarySegmentPicker: View {
             Picker("Section", selection: $segment) {
                 ForEach(LibraryView.Segment.allCases) { Text($0.rawValue).tag($0) }
             }
-            .pickerStyle(.segmented)
+            // A menu at font size 150 % and up, where the segments broke "Deck s", "Read ing".
+            .segmentedOrMenuPicker()
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }

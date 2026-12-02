@@ -147,26 +147,67 @@ struct WeekInReviewContent: View {
 
     // MARK: - Growth grid
 
+    /// Two tiles a row; one a row when two don't fit side by side (iOS: the accessibility sizes,
+    /// measured; Android: font size 150 % and up, where the Grid stand-in can't be measured).
+    @ViewBuilder
     var growthGrid: some View {
+        #if os(Android)
+        if BigText.isOn { tileColumn } else { tileGrid }
+        #else
+        ViewThatFits(in: .horizontal) {
+            tileGrid
+            tileColumn
+        }
+        #endif
+    }
+
+    var tileGrid: some View {
         Grid(horizontalSpacing: 10, verticalSpacing: 10) {
             GridRow {
-                WeekStatTile(title: "Active days", value: "\(review.activeDays)",
-                             detail: "of \(review.dayCount)",
-                             delta: review.activeDays - review.prevActiveDays,
-                             systemImage: "flame.fill", accent: .orange)
-                WeekStatTile(title: "Cards reviewed", value: "\(review.cardsReviewed)",
-                             delta: review.cardsReviewed - review.prevCardsReviewed,
-                             systemImage: "rectangle.stack.fill", accent: .blue)
+                activeDaysTile
+                reviewedTile
             }
             GridRow {
-                WeekStatTile(title: "Grammar drills", value: "\(review.grammarExercises)",
-                             delta: review.grammarExercises - review.prevGrammarExercises,
-                             systemImage: "checklist", accent: .purple)
-                WeekStatTile(title: "Words retained", value: "\(review.wordsRetained)",
-                             delta: review.wordsRetained - review.prevWordsRetained,
-                             systemImage: "arrow.2.circlepath", accent: .green)
+                grammarTile
+                wordsTile
             }
         }
+    }
+
+    var tileColumn: some View {
+        VStack(spacing: 10) {
+            activeDaysTile
+            reviewedTile
+            grammarTile
+            wordsTile
+        }
+    }
+
+    // Short titles so a half-width tile never cuts them ("Cards rev…", "Gramma…"); the screen
+    // reader gets the long name.
+    var activeDaysTile: some View {
+        WeekStatTile(title: "Active days", value: "\(review.activeDays)",
+                     detail: "of \(review.dayCount)",
+                     delta: review.activeDays - review.prevActiveDays,
+                     systemImage: "flame.fill", accent: .orange)
+    }
+
+    var reviewedTile: some View {
+        WeekStatTile(title: "Reviewed", spokenTitle: "Cards reviewed", value: "\(review.cardsReviewed)",
+                     delta: review.cardsReviewed - review.prevCardsReviewed,
+                     systemImage: "rectangle.stack.fill", accent: .blue)
+    }
+
+    var grammarTile: some View {
+        WeekStatTile(title: "Grammar", spokenTitle: "Grammar drills", value: "\(review.grammarExercises)",
+                     delta: review.grammarExercises - review.prevGrammarExercises,
+                     systemImage: "checklist", accent: .purple)
+    }
+
+    var wordsTile: some View {
+        WeekStatTile(title: "Words", spokenTitle: "Words retained", value: "\(review.wordsRetained)",
+                     delta: review.wordsRetained - review.prevWordsRetained,
+                     systemImage: "arrow.2.circlepath", accent: .green)
     }
 
     // MARK: - Weekly recap
@@ -205,10 +246,13 @@ struct WeekInReviewContent: View {
 
 // MARK: - Stat tile
 
-/// One growth figure: a big value with a delta chip versus last week, over a tinted card. Kept
-/// deliberately flat and adaptive so it reads in both light and dark and inside a grouped List.
+/// One growth figure: a big value with a delta chip versus last week beside it, over a tinted
+/// card. Kept deliberately flat and adaptive so it reads in both light and dark and inside a
+/// grouped List. The title has its line to itself and wraps between words, never cut.
 struct WeekStatTile: View {
     let title: String
+    /// The longer name the screen reader says ("Cards reviewed"); nil says `title`.
+    var spokenTitle: String? = nil
     let value: String
     var detail: String? = nil
     let delta: Int
@@ -219,7 +263,7 @@ struct WeekStatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Image(systemName: systemImage)
                     .font(.caption)
                     .foregroundStyle(accent)
@@ -227,10 +271,7 @@ struct WeekStatTile: View {
                 Text(title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                deltaChip
+                    .accessibilityLabel(spokenTitle ?? title)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
@@ -241,6 +282,8 @@ struct WeekStatTile: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+                Spacer(minLength: 4)
+                deltaChip
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

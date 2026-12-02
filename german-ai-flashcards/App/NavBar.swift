@@ -169,6 +169,10 @@ struct NavBar: View {
                     // condensed caps. Shrink rather than wrap or clip at large type sizes.
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
+                    // Like the system tab bar, the label stops growing at xxxLarge (it read
+                    // "Gra…", "Setti…" at the accessibility sizes); a long press shows the
+                    // large-content viewer instead (UI_POLISH.md Phase 5).
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             // Not `.secondary`: inside a Button the hierarchical style is drawn from the tint, which
             // made the idle labels pale blue (1.8:1 on Klar light), and `Color.secondary` still
@@ -182,6 +186,9 @@ struct NavBar: View {
                         .fill(selectedTabFill)
                 }
             }
+        }
+        .accessibilityShowsLargeContentViewer {
+            Label(label, systemImage: isSelected ? selectedIcon : icon)
         }
         .animation(.easeInOut(duration: 0.2), value: isSelected)
     }

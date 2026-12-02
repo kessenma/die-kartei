@@ -198,16 +198,9 @@ struct GrammarHubView: View {
         }
     }
 
-    /// ①–⑤: the path reads as a path, even entered mid-way through a deep link.
-    private func waypoint(_ unit: KasusUnit) -> String {
-        let marks = ["①", "②", "③", "④", "⑤"]
-        guard let index = KasusUnit.allCases.firstIndex(of: unit), index < marks.count else { return "" }
-        return marks[index]
-    }
-
     private func unitRow(_ unit: KasusUnit) -> some View {
-        GrammarShelfRow(title: "\(waypoint(unit)) \(unit.germanTitle) · \(unit.englishRole)",
-                        subtitle: unit.exampleForms,
+        GrammarShelfRow(title: GrammarShelfText.title(unit),
+                        subtitle: GrammarShelfText.subtitle(unit),
                         shaky: isShaky(unit.focus), level: unit.levelLabel) {
             GrammarRowChip(symbol: unit.symbol, tint: unit.color)
         } trailing: {

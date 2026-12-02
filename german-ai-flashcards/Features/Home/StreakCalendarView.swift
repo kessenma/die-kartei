@@ -39,7 +39,7 @@ struct StreakCalendarSectionBody: View {
             Picker("Range", selection: $range) {
                 ForEach(StreakRange.allCases) { Text($0.label).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .segmentedOrMenuPicker()
 
             VStack(alignment: .leading, spacing: 12) {
                 calendar
@@ -179,32 +179,59 @@ struct StreakLegend: View {
 
     @Environment(\.appTheme) var theme
 
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+
     var body: some View {
+        #if os(Android)
+        // At big text the ramp and the switch can't share a line ("Mor e", "Item s"): the switch
+        // goes under the ramp as a menu.
+        if TextFit.isBig(dynamicTypeSize) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 5) { ramp }
+                shadePicker
+                    .segmentedOrMenuPicker()
+            }
+        } else {
+            HStack(spacing: 5) {
+                ramp
+                Spacer(minLength: 8)
+                shadePicker
+                    .pickerStyle(.segmented)
+                    .frame(width: 168)   // Material's segments need the room, or "Items" wraps
+            }
+        }
+        #else
         HStack(spacing: 5) {
-            Text("Less")
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
-            ForEach(0..<5, id: \.self) { level in
-                RoundedRectangle(cornerRadius: theme.innerRadius(2), style: .continuous)
-                    .fill(StreakShade.color(level))
-                    .frame(width: 11, height: 11)
-            }
-            Text("More")
-                .font(.system(size: 10))
-                .foregroundStyle(.secondary)
-
+            ramp
             Spacer(minLength: 8)
+            shadePicker
+                .pickerStyle(.segmented)
+                .frame(width: 116)
+        }
+        #endif
+    }
 
-            Picker("Shade by", selection: $shadeByTime) {
-                Text("Items").tag(false)
-                Text("Time").tag(true)
-            }
-            .pickerStyle(.segmented)
-            #if os(Android)
-            .frame(width: 168)   // Material's segments need the room, or "Items" wraps
-            #else
-            .frame(width: 116)
-            #endif
+    @ViewBuilder
+    var ramp: some View {
+        Text("Less")
+            .font(.system(size: 10))
+            .foregroundStyle(.secondary)
+            .fixedSize()
+        ForEach(0..<5, id: \.self) { level in
+            RoundedRectangle(cornerRadius: theme.innerRadius(2), style: .continuous)
+                .fill(StreakShade.color(level))
+                .frame(width: 11, height: 11)
+        }
+        Text("More")
+            .font(.system(size: 10))
+            .foregroundStyle(.secondary)
+            .fixedSize()
+    }
+
+    var shadePicker: some View {
+        Picker("Shade by", selection: $shadeByTime) {
+            Text("Items").tag(false)
+            Text("Time").tag(true)
         }
     }
 }

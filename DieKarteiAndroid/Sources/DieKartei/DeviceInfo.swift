@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import GermanVoice
 
 /// The device and build facts a bug report wants, under iOS's names (`Services/DeviceInfo.swift`),
@@ -29,6 +30,16 @@ enum DeviceInfo {
 /// room for very big text read it under `#if os(Android)` (the Library's `DeckRowTrailing`).
 enum BigText {
     static var isOn: Bool { DeviceFacts.shared.fontScale >= 1.5 }
+
+    /// How far tab labels grow: 1.3× Material's 12 sp, then no further (iOS caps tab-bar text too).
+    static let tabLabelCap = 1.3
+
+    /// The tab labels' font above the cap (12 sp × 1.3 whatever the system font size), nil below.
+    static var tabLabelFont: Font? {
+        let scale = DeviceFacts.shared.fontScale
+        guard scale > tabLabelCap else { return nil }
+        return .system(size: 12 * tabLabelCap / scale, weight: .medium)
+    }
 }
 
 /// iOS's `DeviceCapability`: the phone's RAM as marketed, and the tutor advice built on it.

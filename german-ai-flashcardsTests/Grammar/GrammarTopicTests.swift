@@ -39,6 +39,18 @@ struct GrammarTopicTests {
         }
     }
 
+    @Test("Hub rows: the German name is the title, the English role opens the subtitle")
+    @MainActor
+    func shelfText() {
+        #expect(GrammarShelfText.title(.akkusativ) == "② Akkusativ")
+        #expect(GrammarShelfText.subtitle(.akkusativ) == "The direct object\nden Hund · einen Hund")
+        #expect(GrammarShelfText.subtitle(.alleFaelle) == "All four together")
+        #expect(GrammarShelfText.subtitle(role: "Reflexive verbs", detail: "") == "Reflexive verbs")
+        for unit in KasusUnit.allCases {
+            #expect(!GrammarShelfText.title(unit).contains(unit.englishRole))
+        }
+    }
+
     @Test("Lesson reads file under the topic key, for a unit and for a topic")
     @MainActor
     func lessonReads() {

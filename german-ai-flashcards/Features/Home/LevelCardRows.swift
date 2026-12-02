@@ -10,30 +10,35 @@
 
 import SwiftUI
 
-/// The level card: a star in the rank's colour, "Level N · Rang (Rank)", the bar to the next level
-/// and today's XP when there is any.
+/// The level card: a star in the rank's colour, "Level N · Rang" with the English rank under it,
+/// the bar to the next level and today's XP when there is any. The English rank has its own line
+/// so the title never needs an ellipsis ("Sprachfreund (Language…", UI_POLISH.md Phase 5).
 struct LevelCardLabel: View {
     let level: LearnerLevel
     let todayXP: Int
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At big text the star and today's XP share the top line, the words the full width.
+        RowOrStack(fillsGap: false) {
             Image(systemName: "star.fill")
                 .font(.title3)
                 .foregroundStyle(.white)
                 .frame(width: 38, height: 38)
                 .background(level.rank.tint, in: Circle())
                 .accessibilityHidden(true)
+        } content: {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Level \(level.level) · \(level.rank.germanName) (\(level.rank.englishName))")
+                WholeWordsText("Level \(level.level) · \(level.rank.germanName)")
                     .themedLabel(.subheadline, size: 15)
                     .fontWeight(.semibold)
                     .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Text(level.rank.englishName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 ProgressView(value: level.progress)
                     .tint(level.rank.tint)
             }
+        } trailing: {
             if todayXP > 0 {
                 Text("+\(todayXP)")
                     .font(.caption.weight(.bold))

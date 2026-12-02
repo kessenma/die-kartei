@@ -93,8 +93,8 @@ extension GrammatikView {
                 NavigationLink {
                     KasusUnitView(unit: unit)
                 } label: {
-                    GrammarShelfRow(title: "\(waypoint(unit)) \(unit.germanTitle) · \(unit.englishRole)",
-                                    subtitle: unit.exampleForms,
+                    GrammarShelfRow(title: GrammarShelfText.title(unit),
+                                    subtitle: GrammarShelfText.subtitle(unit),
                                     shaky: unit.focus.map(shaky.contains) ?? false, level: unit.levelLabel) {
                         GrammarRowChip(symbol: unit.symbol, tint: unit.color)
                     } trailing: {
@@ -132,12 +132,6 @@ extension GrammatikView {
         } header: {
             Text("Nachschlagen · Look it up").themedSectionHeader()
         }
-    }
-
-    func waypoint(_ unit: KasusUnit) -> String {
-        let marks = ["①", "②", "③", "④", "⑤"]
-        guard let index = KasusUnit.allCases.firstIndex(of: unit), index < marks.count else { return "" }
-        return marks[index]
     }
 }
 

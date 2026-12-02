@@ -118,7 +118,9 @@ struct LibraryDeckRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(facts.topic)
+                // Whole words: at iOS's accessibility sizes one compound ("Aufbauwortschatz") is
+                // wider than the row and broke before its last letter (UI_POLISH.md Phase 5).
+                WholeWordsText(facts.topic)
                     .font(.headline)
                 Spacer()
                 DeckGeneratorBadge(logoName: facts.logoName, symbol: facts.kindSymbol)
@@ -179,18 +181,36 @@ struct LibraryDeckRow: View {
                 .foregroundStyle(.secondary)
             }
 
-            HStack(spacing: 8) {
-                Text(facts.createdAt.formatted(.dateTime.month(.abbreviated).day().year()))
-                if facts.generationTimeSeconds > 0 {
-                    Text("·")
-                    Label(facts.generationTimeLabel, decorativeSystemImage: "timer")
-                        .labelStyle(.titleAndIcon)
+            // The date and the generation time on one line, or the time under the date when they
+            // don't fit (Android 200 % squeezed the date to "20").
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    createdText
+                    if facts.generationTimeSeconds > 0 {
+                        Text("·")
+                        generationTimeLabel
+                    }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    createdText
+                    if facts.generationTimeSeconds > 0 {
+                        generationTimeLabel
+                    }
                 }
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
+    }
+
+    var createdText: some View {
+        Text(facts.createdAt.formatted(.dateTime.month(.abbreviated).day().year()))
+    }
+
+    var generationTimeLabel: some View {
+        Label(facts.generationTimeLabel, decorativeSystemImage: "timer")
+            .labelStyle(.titleAndIcon)
     }
 
     /// "1 card", "0 cards", "120 cards" (the app's plurals are spelled out, as in the session summary).

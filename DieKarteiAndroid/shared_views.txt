@@ -149,6 +149,7 @@ Features/Shared/TransitionSlot.swift
 Features/Shared/Motion.swift
 Features/Shared/SettingsHeader.swift
 Features/Shared/ShakeEffect.swift
+Features/Shared/TextFit.swift
 Features/Shared/ThemeEnvironment.swift
 Features/Shared/WordClassBadge.swift
 Features/Shared/WordInspector.swift

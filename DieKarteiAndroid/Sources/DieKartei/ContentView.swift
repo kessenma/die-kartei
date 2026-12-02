@@ -72,19 +72,19 @@ struct ContentView: View {
                     showTutorModel = true
                 })
             ))
-            .tabItem { Label("Home", systemImage: tab == .home ? "house.fill" : "house") }  // a11y-ok: the tab bar reads the title
+            .tabItem { tabLabel("Home", tab == .home ? "house.fill" : "house") }
             .tag(MenuTab.home)
 
             ResettableStack(tab: .grammar, root: AnyView(GrammatikView()))
-                .tabItem { Label("Grammar", systemImage: tab == .grammar ? "checklist.checked" : "checklist") }  // a11y-ok: the tab bar reads the title
+                .tabItem { tabLabel("Grammar", tab == .grammar ? "checklist.checked" : "checklist") }
                 .tag(MenuTab.grammar)
 
             NavigationStack { LibraryView() }
-                .tabItem { Label("Library", systemImage: tab == .library ? "brain.head.profile.fill" : "brain.head.profile") }  // a11y-ok: the tab bar reads the title
+                .tabItem { tabLabel("Library", tab == .library ? "brain.head.profile.fill" : "brain.head.profile") }
                 .tag(MenuTab.library)
 
             ResettableStack(tab: .settings, root: AnyView(SettingsView(showTutorModel: $showTutorModel)))
-                .tabItem { Label("Settings", systemImage: tab == .settings ? "gearshape.2.fill" : "gearshape.2") }  // a11y-ok: the tab bar reads the title
+                .tabItem { tabLabel("Settings", tab == .settings ? "gearshape.2.fill" : "gearshape.2") }
                 .tag(MenuTab.settings)
                 .badge(settingsBadge)
         }
@@ -141,5 +141,16 @@ struct ResettableStack: View {
     var body: some View {
         NavigationStack { root }
             .id(resets.token(tab))
+    }
+}
+
+/// A tab's label. Material's bar grows its labels with the font size and at 200 % broke
+/// "Gramm ar"; like iOS, which caps tab-bar text, the label stops growing at 1.3× (UI_POLISH.md
+/// Phase 5). Below that the font is left alone (nil), as before.
+func tabLabel(_ title: String, _ symbol: String) -> Label<Text, Image> {
+    Label {
+        Text(title).font(BigText.tabLabelFont)
+    } icon: {
+        Image(systemName: symbol)  // a11y-ok: the tab bar reads the title
     }
 }
