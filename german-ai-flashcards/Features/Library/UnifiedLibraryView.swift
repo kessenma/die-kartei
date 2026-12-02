@@ -204,10 +204,11 @@ struct UnifiedLibraryView: View {
                     // The badges' key heads the decks it explains (gone at accessibility sizes).
                     DeckIconLegend()
                         .textCase(nil)
+                        .themedPlainInset()
                 }
             }
         }
-        .themedListScreen()
+        .themedListScreen(plain: true)
     }
 
     private func launchPendingMix() {
@@ -272,10 +273,11 @@ struct UnifiedLibraryView: View {
                 }
             } footer: {
                 Text("AI-written stories at your level, German texts you've imported or scanned, the job ads you're studying, and the handouts from your German class. Open one to study its vocabulary and practice questions, or discuss it with the AI.")
+                    .themedSectionFooter()
             }
             .themedListRow()
         }
-        .themedListScreen()
+        .themedListScreen(plain: true)
     }
 
 }

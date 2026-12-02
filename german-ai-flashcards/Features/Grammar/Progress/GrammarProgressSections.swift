@@ -61,6 +61,7 @@ struct GrammarDaysSection: View {
                 .themedSectionHeader()
         } footer: {
             Text("Darker is longer. Grammar only — Home's calendar counts every kind of study.")
+                .themedSectionFooter()
         }
         .themedListRow()
     }
@@ -105,6 +106,7 @@ struct GrammarExercisesSection: View {
                 .themedSectionHeader()
         } footer: {
             Text("Longest first. Counted from the rounds themselves, so these minutes can differ a little from the grammar time on Home.")
+                .themedSectionFooter()
         }
         .themedListRow()
     }
@@ -160,8 +162,10 @@ struct GrammarCaseSection: View {
         } footer: {
             if progress.perCase.isEmpty {
                 Text("The bars fill once you have played a round on the case path.")
+                    .themedSectionFooter()
             } else {
                 Text("First tries per case, over every round you have played. A reflexive pronoun can't show a case, so those rounds count above but not in the bars.")
+                    .themedSectionFooter()
             }
         }
         .themedListRow()

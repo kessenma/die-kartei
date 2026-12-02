@@ -57,6 +57,7 @@ struct GrammarHubView: View {
         List {
             Section {
                 modePicker
+                    .themedPlainInset()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             }
@@ -70,7 +71,8 @@ struct GrammarHubView: View {
                 nachschlagenSection.themedListRow()
             }
         }
-        .themedListScreen()
+        // Plain on Grundform: square rows, not grouped pills (UI_POLISH Phase 7).
+        .themedListScreen(plain: true)
         .navigationTitle("Grammatik · Grammar")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -195,6 +197,7 @@ struct GrammarHubView: View {
                 .themedSectionHeader()
         } footer: {
             Text("Go top to bottom or jump in anywhere. The levels are a guide, not a gate.")
+                .themedSectionFooter()
         }
     }
 
@@ -259,6 +262,7 @@ struct GrammarHubView: View {
                 .themedSectionHeader()
         } footer: {
             Text("Each area: learn, practice, look up.")
+                .themedSectionFooter()
         }
     }
 

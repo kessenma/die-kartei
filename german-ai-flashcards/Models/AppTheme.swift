@@ -123,6 +123,15 @@ nonisolated enum AppTheme: String, CaseIterable, Identifiable {
     /// the clip with a square card costs ~27pt of row width or ~16pt of row height, per row.
     var groupedRowRadius: CGFloat { max(cornerRadius, Self.systemSectionClipRadius) }
 
+    /// Whether the tab roots (Settings, Grammar, Library) leave grouped chrome for a plain list
+    /// (`.themedListScreen(plain: true)`, iOS), so rows keep the theme's true corner instead of
+    /// `groupedRowRadius`. Grundform only: its square is the theme, and the grouped clip turned
+    /// every row into a ~22pt outlined pill. Klar must keep the system grouped look; Sanft's 20pt
+    /// card is already round; Kritzel's 6pt is close enough that the sketch reads either way.
+    var usesPlainLists: Bool {
+        self == .grundform
+    }
+
     var cardShadow: (color: Color, radius: CGFloat, y: CGFloat) {
         switch self {
         case .klar:      (.clear, 0, 0)

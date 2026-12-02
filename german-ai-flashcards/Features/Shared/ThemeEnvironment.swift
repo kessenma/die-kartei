@@ -14,6 +14,10 @@ private struct ModelThemeKey: EnvironmentKey {
     static let defaultValue: ModelTheme? = nil
 }
 
+private struct ThemedListIsPlainKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /// The active app-wide theme. Injected once at the app root; read by every `.themed*` modifier.
     var appTheme: AppTheme {
@@ -27,6 +31,13 @@ extension EnvironmentValues {
     var modelTheme: ModelTheme? {
         get { self[ModelThemeKey.self] }
         set { self[ModelThemeKey.self] = newValue }
+    }
+
+    /// True inside a list that `.themedListScreen(plain: true)` turned plain (Grundform on iOS):
+    /// its rows draw the theme's own corner and inset themselves from the screen edge.
+    var themedListIsPlain: Bool {
+        get { self[ThemedListIsPlainKey.self] }
+        set { self[ThemedListIsPlainKey.self] = newValue }
     }
 }
 
@@ -141,10 +152,28 @@ struct ThemedCard: ViewModifier {
 /// screens keep the exact system chrome — separators, insets, selection highlights — they have today.
 struct ThemedListRow: ViewModifier {
     @Environment(\.appTheme) var theme
+    @Environment(\.themedListIsPlain) var isPlain
 
     func body(content: Content) -> some View {
         if theme == .klar {
             content
+        } else if isPlain {
+            // A plain list has no section clip, so the card takes the theme's true corner. Rows run
+            // edge to edge there: the card insets itself by the grouped list's margin and the
+            // content follows it in, so text keeps its distance from the border.
+            content
+                .padding(.horizontal, ThemedPlainList.margin)
+                .listRowSeparator(.hidden)
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                        .fill(theme.surface)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                                .strokeBorder(theme.cardBorderColor, lineWidth: theme.cardBorderWidth)
+                        )
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, ThemedPlainList.margin)
+                )
         } else {
             content
                 .listRowSeparator(.hidden)
@@ -168,11 +197,16 @@ struct ThemedListRow: ViewModifier {
 
 /// A `List` that lets the themed ground behind it show through. Klar keeps the system grouped
 /// background, since its ground *is* that background and hiding it would lose the inset chrome.
+///
+/// `plain`: on a theme whose `usesPlainLists` is set (Grundform), the list leaves grouped chrome
+/// for `.plain` on iOS, so its rows are square cards rather than rows cut by the grouped section's
+/// rounded clip. Every other theme, the Mac and Android keep the list exactly as it was.
 struct ThemedListBackground: ViewModifier {
     @Environment(\.appTheme) var theme
+    var plain = false
 
     func body(content: Content) -> some View {
-        content
+        styled(content)
             #if os(macOS)
             // The readable column's margins show the themed ground; a list's own background
             // would stop at the column and draw a second, slightly different panel.
@@ -182,6 +216,62 @@ struct ThemedListBackground: ViewModifier {
             #endif
             .themedScreen()
             .macSheetSize()
+    }
+
+    @ViewBuilder
+    func styled(_ content: Content) -> some View {
+        #if os(iOS)
+        if plain && theme.usesPlainLists {
+            content
+                .listStyle(.plain)
+                .environment(\.themedListIsPlain, true)
+        } else {
+            // Set, not inherited: a grouped screen pushed from a plain one keeps its grouped rows.
+            content.environment(\.themedListIsPlain, false)
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+/// Spacing of the plain themed list (Grundform's tab roots).
+enum ThemedPlainList {
+    /// How far a row card sits in from the screen edge: the grouped list's own section margin.
+    static let margin: CGFloat = 16
+}
+
+/// For a row or header in a themed list that isn't a card (a picker row, the Library legend): in a
+/// plain list it lines up with the cards; anywhere else it does nothing.
+struct ThemedPlainInset: ViewModifier {
+    @Environment(\.themedListIsPlain) var isPlain
+
+    func body(content: Content) -> some View {
+        if isPlain {
+            content
+                .padding(.horizontal, ThemedPlainList.margin)
+                .listRowSeparator(.hidden)
+        } else {
+            content
+        }
+    }
+}
+
+/// A section footer in a themed list. A plain list sets footers in body type and hands them the
+/// section's row card (from `.themedListRow()` on the `Section`), so there it gets a grouped
+/// footer's small grey type on the bare ground; in a grouped list it does nothing.
+struct ThemedSectionFooter: ViewModifier {
+    @Environment(\.themedListIsPlain) var isPlain
+
+    func body(content: Content) -> some View {
+        if isPlain {
+            content
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .listRowBackground(Color.clear)
+        } else {
+            content
+        }
     }
 }
 
@@ -255,6 +345,10 @@ extension View {
     /// grouped screens.
     func themedListScreen() -> some View { modifier(ThemedListBackground()) }
 
+    /// `.themedListScreen()` for a tab root that goes plain on Grundform (iOS): square row cards on
+    /// the ground instead of grouped sections. Pass `plain: true`; identical to the above elsewhere.
+    func themedListScreen(plain: Bool) -> some View { modifier(ThemedListBackground(plain: plain)) }
+
     /// The size a sheet or popover opens at on the Mac. A Mac sheet takes its content's ideal size,
     /// and a `List` has none (it measures 0×0), so a `List` sheet opened as a bare title bar with
     /// nothing under it. An ideal size is only read when nothing proposes one: in the main window,
@@ -267,6 +361,13 @@ extension View {
         self
         #endif
     }
+
+    /// Lines a non-card row or header up with the row cards of a plain themed list; a no-op in a
+    /// grouped one (so on Klar, the Mac and Android).
+    func themedPlainInset() -> some View { modifier(ThemedPlainInset()) }
+
+    /// Section-footer type in a plain themed list (grouped footers already look right).
+    func themedSectionFooter() -> some View { modifier(ThemedSectionFooter()) }
 
     /// Section-header type: the theme's title face, uppercased with tracking on Grundform.
     func themedSectionHeader() -> some View { modifier(ThemedSectionHeader()) }
