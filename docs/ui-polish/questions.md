@@ -115,3 +115,16 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     ⓘ is read out as "Stats" on both apps (was "Info" / "Results").
     *My pick:* keep both.
     **Answer:**
+
+18. **Shorter labels** (Phase 5). Week tiles: "Cards reviewed" → "Reviewed", "Grammar drills" →
+    "Grammar", "Words retained" → "Words" (screen readers still say the long names). Level card:
+    the English rank on its own line ("Level 14 · Sprachfreund" / "Language friend"). Grammar rows:
+    "② Akkusativ" as the title, "The direct object" + example below. `polish/p5/p5-before-after.png`.
+    *My pick:* keep.
+    **Answer:**
+
+19. **Android big text: pickers become menus** (Phase 5). At font size 150 %+ the streak range,
+    streak shading (Items/Time, shows as "Items ▾" with no label) and the Library sections become
+    drop-down menus; tab labels stop growing at 1.3×.
+    *My pick:* keep; give the Items/Time menu a "Shade by" label later.
+    **Answer:**
