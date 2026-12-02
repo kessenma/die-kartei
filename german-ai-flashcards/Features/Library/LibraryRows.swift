@@ -49,10 +49,24 @@ struct DeckRowTrailing: View {
     let showStats: () -> Void
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
-    /// At the accessibility sizes (iOS) each row is a screen tall, so there's no column to keep:
-    /// the title gets the empty slot back and ⓘ narrows to the 44 pt minimum.
-    var isBigText: Bool { dynamicTypeSize.isAccessibilitySize }
-    var statsWidth: CGFloat { isBigText ? 44 : 60 }
+    /// At the accessibility sizes (iOS; Android: font size 150 % and up) each row is a screen
+    /// tall, so there's no column to keep: the title gets the empty slot back and ⓘ narrows to
+    /// the minimum tap width.
+    var isBigText: Bool {
+        #if os(Android)
+        BigText.isOn
+        #else
+        dynamicTypeSize.isAccessibilitySize
+        #endif
+    }
+    /// ⓘ's column: 60, or the platform's minimum tap width at big text.
+    var statsWidth: CGFloat {
+        #if os(Android)
+        isBigText ? 48 : 60
+        #else
+        isBigText ? 44 : 60
+        #endif
+    }
 
     var body: some View {
         HStack(spacing: 0) {

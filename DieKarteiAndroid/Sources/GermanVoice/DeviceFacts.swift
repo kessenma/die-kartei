@@ -74,5 +74,17 @@ public final class DeviceFacts {
         return ProcessInfo.processInfo.operatingSystemVersionString
         #endif
     }
+
+    /// The system font size as a factor (Settings ▸ Display ▸ Font size: 1.0 default, up to 2.0),
+    /// `Configuration.fontScale`. Read when a view draws; the app declares `fontScale` in
+    /// `configChanges`, so a change shows on the next redraw.
+    public var fontScale: Double {
+        #if SKIP
+        let scale: Float = ProcessInfo.processInfo.androidContext.resources.configuration.fontScale
+        return Double(scale)
+        #else
+        return 1.0
+        #endif
+    }
 }
 #endif

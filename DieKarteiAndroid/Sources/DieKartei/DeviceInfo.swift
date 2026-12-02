@@ -24,6 +24,13 @@ enum DeviceInfo {
     static var osVersion: String { DeviceFacts.shared.system }
 }
 
+/// Android's stand-in for iOS's accessibility text sizes (`dynamicTypeSize.isAccessibilitySize`,
+/// which the shim can't report): the system font size at 150 % or more. Shared views that make
+/// room for very big text read it under `#if os(Android)` (the Library's `DeckRowTrailing`).
+enum BigText {
+    static var isOn: Bool { DeviceFacts.shared.fontScale >= 1.5 }
+}
+
 /// iOS's `DeviceCapability`: the phone's RAM as marketed, and the tutor advice built on it.
 enum DeviceCapability {
     /// Physical memory in GB as marketed, from `ActivityManager.MemoryInfo.totalMem` rounded up
