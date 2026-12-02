@@ -44,7 +44,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ✅ 075a0ad |
 | 8 | Phase 3 — Library deck list | – | ✅ deb73e2, fc52ab0 |
 | 9 | Phase 5 — Truncation and wraps | – | ✅ 7c92404, 5ad7e4e |
-| 10 | Phase M5 — Download progress, read-aloud | – | ☐ |
+| 10 | Phase M5 — Download progress, read-aloud | – | ✅ c448dba, b0e6ea2, 6f25c62 |
 | 11 | Phase 6 — Header consistency | Kyle's title-language answer | ☐ |
 | 12 | Phase 7 — Bauhaus without the pills | Phase 3 | ☐ |
 | – | Phase 8 — Needs Kyle | Kyle's picks; prototype only | ☐ |
@@ -814,9 +814,41 @@ between the `switch` branches), no frame smaller than the last. Debug: `-home.de
 recorded. Read-aloud on a story, recorded.
 
 **Done when**
-- [ ] The Settings tab shows moving progress during a download (or the fallback bar), on Android
-- [ ] Read-aloud keeps the spoken line in view near the middle
-- [ ] Push animation checked (fixed or documented)
+- [x] The Settings tab shows moving progress during a download (or the fallback bar), on Android
+- [x] Read-aloud keeps the spoken line in view near the middle
+- [x] Push animation checked (fixed or documented)
+
+**Done (c448dba, b0e6ea2, 6f25c62).** Recorded on the emulator (`~/ws/kartei-ui-review/polish/m5/`, `m5-before-after.png`).
+1. *Download progress:* the spike held. SkipUI re-reads a `tabItem` Label's image on every change of the view
+   holding the TabView, so the Settings icon updates live. While a model downloads, the gear becomes a ring
+   that fills in eighths (`dl-pie-0…8`, `dl-wait` while it connects/loads into memory; Android symbolsets
+   drawn by `scripts/android_symbols.py --drawn`); the ↓/… badge stays. No fallback bar needed. Material's
+   `NavigationBarItem` clears its icon's semantics (badge too) when there's a label, so TalkBack gets the
+   progress through the title: "Settings, downloading the model, 40 percent". Test download: the emulator
+   can't hold a second model next to the tutor (the app keeps 500 MB free), so `dl_rec.sh` makes the Granite 2B
+   `.part` a *sparse* 400 MB file and the app downloads the remaining 1.1 GB for real from Hugging Face; the
+   file then fails its checksum and the app deletes it (tutor GGUF untouched). Before: a static red "↓" badge
+   for 40 s. After: ring 2/8 → 7/8 over 60 s, then back to the gear.
+2. *Read-aloud* (`StoryReadAloud.swift`, Android-only): `ReadAloudScroll.topRow` picks the row to scroll to the
+   top from the rows' measured heights (+16 dp SkipUI row insets) so the spoken row's centre lands nearest the
+   list's middle. Measured per real frame (`band.py`, 540 px frames, list middle y = 480): before, every spoken
+   sentence settled at y = 150 (330 px above the middle) until the list ran out; after, sentences 1–5 are read
+   where they stand (no scroll), then the spoken row holds at y = 500 (20 px ≈ 15 dp below the middle) from
+   sentence 6 until the list end clamps, as iOS's `.center` does.
+3. *Push:* SkipUI's push animates: Settings ▸ Appearance slides + fades in over ~220 ms (real frames). The
+   Grammar hub ▸ Akkusativ push (the review's `push1.mp4`) still shows in one frame: no intermediate frame
+   between the hub (+412 ms) and the finished screen (+446 ms), `gfxinfo` median frame 57 ms vs 25 ms for
+   Appearance. Likely cause (not proven): the unit screen's first composition takes longer than the
+   transition, so Compose's clock has run out by the first drawn frame. Not an app setting and not SkipUI
+   turning the animation off; a fix is making that screen's first composition cheaper. Left.
+4. *Cross-fades:* shared `crossFadeText(_:)` (`TransitionSlot.swift`): iOS returns exactly the old
+   `.contentTransition(.opacity)`; Android keys the text in a lone `ZStack`, digits left out of the key. Story
+   generation and the recruiter warm-up subtitles use it. Recorded (story generation on the emulator's tutor):
+   before, every subtitle change was a one-frame swap; keyed by the whole text, the fade restarted on every
+   token count and kept the line dim, so the key ignores digits: a new status line now fades out/in over ~200 ms
+   and "N tokens written" updates in place at full opacity. The recruiter warm-up uses the same helper but
+   wasn't recorded (needs a job-interview run). The other §2c no-ops (`SettingsHeader` symbol morph,
+   `Binding.animation` rows, number rolls) are left, as planned.
 
 ---
 
@@ -847,6 +879,10 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase M5 done (c448dba, b0e6ea2, 6f25c62): Android Settings tab shows download progress as a ring
+  filling in eighths (TalkBack: "Settings, downloading the model, 40 percent"); read-aloud holds the spoken
+  sentence at the middle; story-generation / warm-up subtitles cross-fade on a new status (counts in place);
+  push checked (animates; the Kasus unit push pops from a slow first composition, left). iOS unchanged.
 - 2026-12-01: Phase 5 done (7c92404, 5ad7e4e): shared `TextFit` (whole-word titles, rows that stack at big
   text, menu pickers on Android at ≥ 150 %); level card and week tiles without "…", grammar rows German title /
   English subtitle on both apps, Settings summaries under the title, Android tab labels capped at 1.3×, Android
