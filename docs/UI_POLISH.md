@@ -39,7 +39,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 2 | Phase M1 — The card flip | – | ✅ 1fd9a0f, abb518e, 4655c4d |
 | 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ✅ fe39678, 1ade90c |
 | 4 | Phase 2 — Readable secondary text | – | part: e255266…07bcd7e (iOS, 24 commits), 652165c (Android); iOS light grey is Kyle's call |
-| 5 | Phase M2 — Things that pop | – | ☐ |
+| 5 | Phase M2 — Things that pop | – | part: ddbc275 (all built; ending blocks + endings table not recorded on Android) |
 | 6 | Phase M3 — Answer feedback motion | – | ☐ |
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ☐ |
 | 8 | Phase 3 — Library deck list | – | ☐ |
@@ -583,9 +583,29 @@ did it there, so it looks like the pager; not chased further.
 a lesson page turn on both apps. The card fades/scales in over 3+ frames and nothing below it jumps.
 
 **Done when**
-- [ ] The verdict card animates in on Android; inputs don't jump
-- [ ] Summary cards, matching tiles, lesson pages animate on Android
-- [ ] iOS recordings unchanged
+- [x] The verdict card animates in on Android; inputs don't jump
+- [x] Summary cards, matching tiles, lesson pages animate on Android (matching: the pair fades in
+  place, then the column closes in one frame; lesson: the new page slides in, the old one vanishes)
+- [x] iOS recordings unchanged (verdict right + wrong, matching pair, matching summary)
+- [ ] Left: record the ending blocks' wrong block (`EndingBlocksFlat`) and the endings-table reveal
+  (`KasusEndingsView` Lernhilfe) on Android: both built (`.id`s), not driven to on the emulator yet.
+  The table uses the all-`.id` VStack form (toggle + table), so check the toggle isn't drawn twice.
+
+**Done (M2).** Shared `transitionSlot()` (`Features/Shared/TransitionSlot.swift`): on Android the
+conditional view sits alone in a `ZStack` (with an `.id` on the view), on iOS it returns the view
+unchanged, so iOS layout and motion stay as they were. Used for the Kasus verdict card, the three
+game summaries, the article hint / preposition reveal and the lesson page. Two Android-only fixes
+the recordings forced: `KasusCappedScroll` showed a 1-pt sliver for ~4 frames that then grew, so
+the fading card overflowed the inputs while its slot tweened (it now shows its content unscrolled
+first); and `.snappy`'s EaseInOutBack stand-in kept the card invisible for ~200 ms, so
+`Animation.slotSnappy` is an ease-out on Android (`.snappy` on iOS). Matching tiles: an `.id` on
+the `ForEach` children made SkipUI's `AnimatedContent` draw the old and new columns on top of each
+other for 2 frames, so instead the matched pair shrinks and fades in place (0.2 s ease-in,
+`leavingPairs`) before it leaves. Measured (emulator real frames): verdict card fades over 5 frames
+(~90–210 ms after the tap) where it popped in 1 frame after a 3–4 frame sliver; inputs and Weiter at
+the same y in every frame; matching summary fades over 5 frames (was 1); hint row fades over 3
+frames (was 1); lesson page slides in over ~10 frames (was a 2-frame jump after ~170 ms blank).
+Evidence: `~/ws/kartei-ui-review/polish/m2/` (`m2-before-after.png`, `*-strip.png`, `*.mp4`).
 
 ---
 
@@ -723,6 +743,9 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase M2 in part (ddbc275): verdict card, game summaries, hint row, lesson pages fade/slide in
+  on Android (`transitionSlot`, `slotSnappy`); matched tiles fade before leaving; iOS unchanged. Left: record
+  ending blocks + endings table on Android.
 - 2026-12-01: Phase 2 in part (e255266…07bcd7e, 652165c): 108 iOS `.tertiary` sentences/values → `.secondary`
   (90 `.tertiary`/`.quaternary` references left, all decorative); Android light secondary 3.5–3.7 → 5.4–5.6:1.
   Left: iOS light secondary (system grey 3.2–3.7:1), Kyle's call.
