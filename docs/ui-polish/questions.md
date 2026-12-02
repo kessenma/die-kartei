@@ -86,3 +86,9 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     effect is that body text is near-black instead of #30323B. Dark unchanged.
     *My pick:* keep.
     **Answer:**
+
+13. **Matching game on Android: the matched pair fades before the column closes** (Phase M2). Was:
+    both tiles vanish and the column snaps in one frame. Now they shrink and fade in place for
+    ~200 ms, then the column closes in one frame (`polish/m2/and-match-after-strip.png`). iOS unchanged.
+    *My pick:* keep.
+    **Answer:**

@@ -39,7 +39,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 2 | Phase M1 — The card flip | – | ✅ 1fd9a0f, abb518e, 4655c4d |
 | 3 | Phase 4 — Study screen colour and stability | M1 (the flip view and still column land there first) | ✅ fe39678, 1ade90c |
 | 4 | Phase 2 — Readable secondary text | – | part: e255266…07bcd7e (iOS, 24 commits), 652165c (Android); iOS light grey is Kyle's call |
-| 5 | Phase M2 — Things that pop | – | part: ddbc275 (all built; ending blocks + endings table not recorded on Android) |
+| 5 | Phase M2 — Things that pop | – | ✅ ddbc275 (lesson-page fade-out left) |
 | 6 | Phase M3 — Answer feedback motion | – | ☐ |
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ☐ |
 | 8 | Phase 3 — Library deck list | – | ☐ |
@@ -587,9 +587,13 @@ a lesson page turn on both apps. The card fades/scales in over 3+ frames and not
 - [x] Summary cards, matching tiles, lesson pages animate on Android (matching: the pair fades in
   place, then the column closes in one frame; lesson: the new page slides in, the old one vanishes)
 - [x] iOS recordings unchanged (verdict right + wrong, matching pair, matching summary)
-- [ ] Left: record the ending blocks' wrong block (`EndingBlocksFlat`) and the endings-table reveal
-  (`KasusEndingsView` Lernhilfe) on Android: both built (`.id`s), not driven to on the emulator yet.
-  The table uses the all-`.id` VStack form (toggle + table), so check the toggle isn't drawn twice.
+- [x] Ending blocks' wrong block and the endings-table reveal recorded on Android (orchestrator,
+  emulator, ddbc275): the wrong block fades in over 3 frames (~45–80 ms) before the right ending
+  drops in (`polish/m2/and-endblock-wrong-after-strip.png`); the table fades in over 2 frames and is
+  fully drawn at ~150 ms (`and-table-open-after-strip.png`). Seen, not fixed: for one frame the
+  toggle's old and new labels overlap, and in the next the fading table shows faintly behind the
+  ending buttons while the tray grows. The wrong block stays over the right ending at rest
+  (offset −18, as before M2). Lesson pages still have no fade-out.
 
 **Done (M2).** Shared `transitionSlot()` (`Features/Shared/TransitionSlot.swift`): on Android the
 conditional view sits alone in a `ZStack` (with an `.id` on the view), on iOS it returns the view
@@ -743,6 +747,7 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase M2 done: ending blocks and endings table recorded on Android (no code change).
 - 2026-12-01: Phase M2 in part (ddbc275): verdict card, game summaries, hint row, lesson pages fade/slide in
   on Android (`transitionSlot`, `slotSnappy`); matched tiles fade before leaving; iOS unchanged. Left: record
   ending blocks + endings table on Android.
