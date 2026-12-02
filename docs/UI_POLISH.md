@@ -42,7 +42,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 5 | Phase M2 — Things that pop | – | ✅ ddbc275 (lesson-page fade-out left) |
 | 6 | Phase M3 — Answer feedback motion | – | part: 9d5b75a, 0372e4d (ending blocks' wrong block: shake not seen on Android) |
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ✅ 075a0ad |
-| 8 | Phase 3 — Library deck list | – | ☐ |
+| 8 | Phase 3 — Library deck list | – | ✅ deb73e2, fc52ab0 |
 | 9 | Phase 5 — Truncation and wraps | – | ☐ |
 | 10 | Phase M5 — Download progress, read-aloud | – | ☐ |
 | 11 | Phase 6 — Header consistency | Kyle's title-language answer | ☐ |
@@ -321,9 +321,32 @@ Answer“ on the card 3.62 → 5.52:1; dark re-measured unchanged (4.90–5.99:1
 work; stats reachable on both.
 
 **Done when**
-- [ ] Chevrons and badges line up on every row, both apps
-- [ ] "1 card", no mid-word breaks at the biggest text
-- [ ] iOS corners consistent in every theme
+- [x] Chevrons and badges line up on every row, both apps
+- [x] "1 card", no mid-word breaks at the biggest text
+- [x] iOS corners consistent in every theme
+
+**Done (deb73e2, fc52ab0).** The ⓘ column stays (removing an entry point is Kyle's call, questions
+file): shared `DeckRowTrailing` (`LibraryRows.swift`) draws the chevron and ⓘ, and a deck without
+results keeps an invisible, unspoken 60.5 pt slot, so both shells line up. Measured chevron x:
+iOS (iPhone 17, idb + pixels) 302.7 / 363.0 pt before → 302.7 pt on every row after, in all four
+themes light and dark; Android (emulator, pixels) 775 / 934 px before → 775 px on every row. The
+divider before ⓘ stays on both (it marks a second tap target and sits inside the reserved width).
+ⓘ is named "Stats" on both (iOS read "Info", Android "Results") and its whole 60×44 pt column is
+tappable on iOS (it was the 17 pt glyph). Stats is also a leading swipe action (after Share/Course)
+and a long-press menu item on both apps, for decks with results; swipe Share/Delete unchanged.
+At the biggest text (iOS accessibility sizes; Android font size ≥ 150 %, read through
+`DeviceFacts.fontScale` → `BigText`, since the shim's `dynamicTypeSize` is always `.large`) the
+empty slot goes and ⓘ narrows to 44 pt / 48 dp, so titles keep their room
+("Softwareentwickler" whole at 200 %). "1 card". The legend is one line when it fits, else one
+item per line (`ViewThatFits`, Android 200 %), and left out at iOS accessibility sizes. iOS: Mix
+decks in its own Section (four corners), the legend as the decks Section's header, deck rows 8 pt
+top/bottom; the chevrons are no longer read out ("Forward"). Left: at iOS AX XXXL one long
+compound still breaks inside the word even on a full-width row ("Aufbauwortschat-z": the
+headline is wider than the screen; Phase 5 territory). Seen, not changed: Android 200 % squeezes a
+results row's date line to "20 · 14s (2.8s/card)" (Phase 5). Evidence:
+`~/ws/kartei-ui-review/polish/p3/` (`p3-before-after.png`, `p3-bigtext-legend.png`,
+`ios-after-themes.png`, `after-and-big.png`; swipe/long-press shots `*-swipe*`, `*-contextmenu*`,
+`and-after-longpress.png`).
 
 ---
 
@@ -790,6 +813,9 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 3 done (deb73e2, fc52ab0): Library chevrons and badges line up on both apps (ⓘ kept, its
+  width reserved; given back at the biggest text), Stats in the swipe and long-press actions, "1 card", the
+  legend never breaks mid-word; iOS Mix decks in its own section, legend as the decks header, 8 pt row insets.
 - 2026-12-01: Phase M4 done (075a0ad): shared `Motion` helper, all shared springs through it (no wind-up on
   Android); the Tagesziel ring now fills on Android (it snapped before); iOS curves unchanged.
 - 2026-12-01: Phase M3 in part (9d5b75a, 0372e4d): wrong answers shake and right tiles pop on Android
