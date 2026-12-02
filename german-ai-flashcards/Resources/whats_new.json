@@ -1,16 +1,6 @@
 {
   "releases": [
     {
-      "version": "unreleased",
-      "highlights": [
-        {
-          "title": "Bedienung · Easier to use",
-          "detail": "Screen readers name card buttons, small buttons are easier to tap, grey text is easier to read, cards flip without jumping, and big text no longer cuts words.",
-          "symbol": "accessibility"
-        }
-      ]
-    },
-    {
       "version": "1.7",
       "date": "2026-11-08",
       "highlights": [
@@ -113,6 +103,11 @@
           "title": "Schreibblatt · Table to table",
           "detail": "With the wrist guard on, Zurück and Weiter on the dock move between tables. New Einzeln format shows one table at a time, two-finger scrolling works again, and you can add more words after the cards.",
           "symbol": "applepencil.and.scribble"
+        },
+        {
+          "title": "Bedienung · Easier to use",
+          "detail": "Screen readers name card buttons, small buttons are easier to tap, grey text is easier to read, cards flip without jumping, and big text no longer cuts words.",
+          "symbol": "accessibility"
         }
       ]
     },
