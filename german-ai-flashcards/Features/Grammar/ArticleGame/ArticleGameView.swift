@@ -76,10 +76,15 @@ struct ArticleGameView: View {
                 }
             }
 
-            if showSummary {
-                summaryOverlay
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            // Its own slot with an `.id`, so the summary fades in on Android too (`transitionSlot`).
+            Group {
+                if showSummary {
+                    summaryOverlay
+                        .id("summary")
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
             }
+            .transitionSlot()
         }
         .onAppear { if questions.isEmpty { startRound() } }
         .onEverySecond {
@@ -188,7 +193,9 @@ struct ArticleGameView: View {
                 .font(.title3)
                 .foregroundStyle(.secondary)
 
+            // Its own slot, so the hint slides in on Android too (`transitionSlot`).
             hintText(question)
+                .transitionSlot()
                 .padding(.top, 6)
         }
         .padding(.horizontal, 24)
@@ -223,6 +230,7 @@ struct ArticleGameView: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
+            .id("hint")
             .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }

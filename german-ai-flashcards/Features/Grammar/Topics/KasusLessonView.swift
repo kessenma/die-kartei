@@ -54,16 +54,21 @@ struct KasusLessonView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
-                    if cards.indices.contains(page) {
-                        card(cards[page], number: page + 1, of: cards.count)
-                            .padding(.horizontal)
-                            .padding(.vertical, 12)
-                            .readableWidth(640)
-                            .frame(maxWidth: .infinity)
-                            .id(page)
-                            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                                    removal: .opacity))
+                    // Its own slot: SkipUI runs no transition on a ScrollView's direct content, so
+                    // on Android the page sits in a stack of its own (`transitionSlot`).
+                    Group {
+                        if cards.indices.contains(page) {
+                            card(cards[page], number: page + 1, of: cards.count)
+                                .padding(.horizontal)
+                                .padding(.vertical, 12)
+                                .readableWidth(640)
+                                .frame(maxWidth: .infinity)
+                                .id(page)
+                                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                        removal: .opacity))
+                        }
                     }
+                    .transitionSlot()
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 footer(cards.count)
@@ -86,7 +91,7 @@ struct KasusLessonView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .animation(.snappy(duration: 0.3), value: page)
+            .animation(.slotSnappy(duration: 0.3), value: page)
             .onChange(of: page) { _, new in
                 if new == cards.count - 1 { reportRead() }
             }

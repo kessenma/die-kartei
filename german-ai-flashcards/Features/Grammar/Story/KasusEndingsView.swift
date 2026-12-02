@@ -935,9 +935,13 @@ struct KasusEndingsStepView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tableOpen ? "Hide the endings table" : "Show the endings table")
+            // Both children carry an `.id`, so the table fades in on Android too (SkipUI runs a
+            // transition only in a stack whose every child has one).
+            .id("toggle")
             if tableOpen {
                 CaseEndingsTable(cases: unit.casesInPlay, highlightCell: gap.highlightsCell ? gap.cell : nil,
                                  compact: true)
+                    .id("table")
                     .transition(.opacity)
             }
         }

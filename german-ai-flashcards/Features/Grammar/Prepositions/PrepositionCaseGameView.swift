@@ -91,10 +91,15 @@ struct PrepositionCaseGameView: View {
                 }
             }
 
-            if showSummary {
-                summaryOverlay
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            // Its own slot with an `.id`, so the summary fades in on Android too (`transitionSlot`).
+            Group {
+                if showSummary {
+                    summaryOverlay
+                        .id("summary")
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
             }
+            .transitionSlot()
         }
         .onAppear { if questions.isEmpty { startRound() } }
         .onEverySecond {
@@ -203,10 +208,15 @@ struct PrepositionCaseGameView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            if !isAnswering {
-                reveal(question)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            // Its own slot with an `.id`, so the reveal slides in on Android too (`transitionSlot`).
+            Group {
+                if !isAnswering {
+                    reveal(question)
+                        .id("reveal")
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
+            .transitionSlot()
         }
         .padding(.horizontal, 24)
     }

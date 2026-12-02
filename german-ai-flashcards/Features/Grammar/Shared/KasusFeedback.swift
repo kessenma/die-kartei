@@ -512,18 +512,29 @@ struct KasusCappedScroll<Content: View>: View {
 
     #if os(Android)
     /// SkipUI's ScrollView fills the height it's offered, so the cap is the content's own
-    /// height (measured inside the scroll), never more than `maxHeight`.
+    /// height (measured), never more than `maxHeight`. The content shows unscrolled at its own
+    /// height first and only moves into a capped scroll once it's measured taller than the cap:
+    /// starting inside a 1-pt scroll drew a sliver for a few frames, which then grew, and a
+    /// card fading in (`transitionSlot`) overflowed the inputs under it while its slot grew.
     @State var contentHeight: CGFloat = 0
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: spacing) {
-                content()
+        if contentHeight > maxHeight {
+            ScrollView {
+                column
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
+            .frame(height: maxHeight)
+        } else {
+            column
         }
-        .frame(height: min(max(contentHeight, 1), maxHeight))
+    }
+
+    private var column: some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
     }
     #else
     var body: some View {

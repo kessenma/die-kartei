@@ -36,6 +36,9 @@ struct EndingBlocksFlat: View {
                         endingBlock(wrong, color: EndingBlocksInk.neutral, open: true)
                             .modifier(KasusShake(shakes: shakes))
                             .offset(y: -18)
+                            // Every child of this stack has an `.id`, so on Android the wrong
+                            // block fades and the ending keeps its transition while it shows.
+                            .id("wrong")
                             .transition(.opacity)
                     }
                 }

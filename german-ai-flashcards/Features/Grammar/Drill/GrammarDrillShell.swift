@@ -181,21 +181,28 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
                 .layoutPriority(1)
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { playHeight = $0 }
-        .animation(.snappy(duration: 0.3), value: answer)
-        .animation(.snappy(duration: 0.3), value: partialLine)
+        // An ease-out on Android: its `.snappy` would hold the card invisible for ~200 ms.
+        .animation(.slotSnappy(duration: 0.3), value: answer)
+        .animation(.slotSnappy(duration: 0.3), value: partialLine)
     }
 
     /// The verdict and its why (once answered), the inputs, then Weiter. The inputs never move:
     /// the slot under them holds a hint until Weiter takes its place.
     private func answerPanel(_ round: KasusDrillRound<Module>, _ ctx: KasusDrillContext<Module>) -> some View {
         VStack(spacing: 12) {
-            if let answer {
-                feedbackCard(verdict: verdict(answer), kasus: answer.kasus, why: answer.cardLine ?? answer.explanation)
-                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
-            } else if let partialLine {
-                feedbackCard(verdict: partialLine.right ? .right : .miss, kasus: nil, why: partialLine.text)
-                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+            // Its own slot with an `.id`, so the card fades in on Android too (`transitionSlot`).
+            Group {
+                if let answer {
+                    feedbackCard(verdict: verdict(answer), kasus: answer.kasus, why: answer.cardLine ?? answer.explanation)
+                        .id("answer")
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+                } else if let partialLine {
+                    feedbackCard(verdict: partialLine.right ? .right : .miss, kasus: nil, why: partialLine.text)
+                        .id("partial")
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+                }
             }
+            .transitionSlot()
             module.panel(ctx)
             Group {
                 if answer != nil || partialLine != nil {

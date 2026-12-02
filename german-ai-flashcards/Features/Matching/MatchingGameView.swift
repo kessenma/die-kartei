@@ -46,6 +46,11 @@ struct MatchingGameView: View {
     @State var finishedAt: Date?
     @State var displaySeconds = 0
     @State var showSummary = false
+    #if os(Android)
+    /// The pair just matched, shrinking and fading where it stands before it leaves the column:
+    /// SkipUI runs no removal transition on `ForEach` children, so it vanished in one frame.
+    @State var leavingPairs: Set<Int> = []
+    #endif
     /// Swaps the "how to play" hint for the match counter once the learner is under way.
     @State var hasTapped = false
 
@@ -71,10 +76,15 @@ struct MatchingGameView: View {
                 }
             }
 
-            if showSummary {
-                summaryOverlay
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            // Its own slot with an `.id`, so the summary fades in on Android too (`transitionSlot`).
+            Group {
+                if showSummary {
+                    summaryOverlay
+                        .id("summary")
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
             }
+            .transitionSlot()
         }
         .tint(brandAccent)
         .onAppear { if germanTiles.isEmpty { startRound() } }
@@ -187,6 +197,10 @@ struct MatchingGameView: View {
         VStack(spacing: 10) {
             ForEach(tiles.filter { !matched.contains($0.pairID) }) { tile in
                 tileButton(tile)
+                    #if os(Android)
+                    .scaleEffect(leavingPairs.contains(tile.pairID) ? 0.85 : 1)
+                    .opacity(leavingPairs.contains(tile.pairID) ? 0 : 1)
+                    #endif
                     .transition(.scale.combined(with: .opacity))
             }
         }
@@ -387,6 +401,9 @@ struct MatchingGameView: View {
         germanTiles = pairs.map { MatchTile(pairID: $0.0, text: germanText($0.1), side: .german, article: $0.1.article) }.shuffled()
         englishTiles = pairs.map { MatchTile(pairID: $0.0, text: $0.1.englishTranslation, side: .english) }.shuffled()
         matched = []
+        #if os(Android)
+        leavingPairs = []
+        #endif
         taintedPairs = []
         selectedGerman = nil
         selectedEnglish = nil
@@ -404,6 +421,9 @@ struct MatchingGameView: View {
     private func handleTap(_ tile: MatchTile) {
         // Ignore taps on cleared tiles or while a wrong pair is still flashing.
         guard !matched.contains(tile.pairID), wrongPair == nil else { return }
+        #if os(Android)
+        guard !leavingPairs.contains(tile.pairID) else { return }
+        #endif
         hasTapped = true
 
         switch tile.side {
@@ -419,10 +439,23 @@ struct MatchingGameView: View {
             if !taintedPairs.contains(g.pairID) { firstTryMatches += 1 }
             selectedGerman = nil
             selectedEnglish = nil
+            #if os(Android)
+            // Fade and shrink in place (easing in, as things leave), then close the column.
+            let pair = g.pairID
+            withAnimation(.easeIn(duration: 0.2)) { _ = leavingPairs.insert(pair) }
+            Task {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard leavingPairs.contains(pair) else { return }
+                leavingPairs.remove(pair)
+                _ = matched.insert(pair)
+                if matched.count == session.cards.count { finish() }
+            }
+            #else
             withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
                 _ = matched.insert(g.pairID)
             }
             if matched.count == session.cards.count { finish() }
+            #endif
         } else {
             taintedPairs.insert(g.pairID)
             taintedPairs.insert(e.pairID)
