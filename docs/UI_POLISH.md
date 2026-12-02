@@ -43,7 +43,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 6 | Phase M3 — Answer feedback motion | – | part: 9d5b75a, 0372e4d (ending blocks' wrong block: shake not seen on Android) |
 | 7 | Phase M4 — Springs and the motion helper | M1 (reuse its easing) | ✅ 075a0ad |
 | 8 | Phase 3 — Library deck list | – | ✅ deb73e2, fc52ab0 |
-| 9 | Phase 5 — Truncation and wraps | – | ☐ |
+| 9 | Phase 5 — Truncation and wraps | – | ✅ 7c92404, 5ad7e4e |
 | 10 | Phase M5 — Download progress, read-aloud | – | ☐ |
 | 11 | Phase 6 — Header consistency | Kyle's title-language answer | ☐ |
 | 12 | Phase 7 — Bauhaus without the pills | Phase 3 | ☐ |
@@ -440,8 +440,42 @@ at the biggest size.
 **Verify:** iOS at default and AX-Large (iPhone 17, and 17e if free); Android at 1.0 and 2.0.
 
 **Done when**
-- [ ] No "…" on these screens at the default size, either app
-- [ ] No mid-word breaks at the biggest size, either app
+- [x] No "…" on these screens at the default size, either app
+- [x] No mid-word breaks at the biggest size, either app
+
+**Done (7c92404, 5ad7e4e).** New shared `Features/Shared/TextFit.swift` (linked into Android):
+`WholeWordsText` (iOS: steps the size down AX5 → AX3 → AX1 → xxxLarge → default until the widest word
+fits a line, measured by a small `Layout` under `ViewThatFits`; plain `Text` on Android, whose 200 %
+never gets that wide), `RowOrStack` (icon and trailing marks on one line above the words at big text),
+`TextFit.isBig` (iOS accessibility sizes / Android `BigText`, font ≥ 150 %) and
+`.segmentedOrMenuPicker()`. Changes, both apps unless marked:
+- Level card: "Level 14 · Sprachfreund", English rank on its own caption line; stacks at big text.
+- Week tiles: titles "Cards reviewed" → "Reviewed", "Grammar drills" → "Grammar", "Words retained"
+  → "Words" (the screen reader keeps the long names; "Active days" unchanged); the delta sits on the
+  value line; one tile a row when two don't fit (iOS `ViewThatFits`, Android at ≥ 150 %).
+- Grammar hub rows: German name as title ("② Akkusativ"), English role over the example as subtitle,
+  from the shared `GrammarShelfText` (KasusHubRows.swift) in iOS `GrammarHubView` + `GrammarBereichView`
+  topic rows and Android `KasusPathViews`; `GrammarShelfRow` and the Weiter card stack at big text.
+- Settings rows (`SettingsPaneLabel`): the summary drops under the title at big text (or when it
+  doesn't fit); whole-word titles.
+- Library: whole-word deck titles ("Aufbauwortschatz" whole at AX XXXL); date and generation time
+  stack when they don't fit. Android 200 %: rows with ⓘ lost their last line (the date squeezed to
+  "20", or cut off): the row-high divider made the row measure its text too wide; at ≥ 150 % it is
+  48 dp high now, and every row shows all its lines.
+- Pickers, Android at ≥ 150 % only (accessibility fallback): Home streak range (Week/Month/3 Mo/Year),
+  the streak legend's Items/Time, and the Library's Decks/Chats/Reading/Phrases become menu pickers.
+  iOS keeps segmented controls (it caps their text). The legend's Less/More never wrap.
+- Tab labels: Android caps their text at 1.3× (12 sp × 1.3, `BigText.tabLabelFont`); iOS `NavBar`
+  labels stop growing at xxxLarge, with the large-content viewer on long press. Wording unchanged.
+Verified: iOS iPhone 17 at large and AX XXXL (light; Grundform at large), Android emulator at 1.0 and
+2.0 (light; dark at 1.0); Home, Grammar hub, Library, Settings scrolled through, crops read for
+"…" and breaks. Evidence: `~/ws/kartei-ui-review/polish/p5/` (`p5-before-after.png`, `sheet-*`).
+Left (seen, not changed): iOS AX XXXL — the streak calendar's month title hyphenates ("Decem-ber")
+and its day cells show "…"; the system hyphenates long words in paragraphs and section headers
+("Nachschla-gen", "Adjektiven-dungen") at syllables. At AX sizes each whole-word title picks its own
+step, so neighbouring Settings rows can differ in size. Android 200 %: the Grammar tab's large title
+reads "Grammatik · Gramm…" (Phase 6), the streak grid's weekday labels are clipped ("We"). Unit
+screens' `GrammarTaskRow` doesn't stack yet. What's New untouched (at its cap, Q7).
 
 ---
 
@@ -813,6 +847,10 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 5 done (7c92404, 5ad7e4e): shared `TextFit` (whole-word titles, rows that stack at big
+  text, menu pickers on Android at ≥ 150 %); level card and week tiles without "…", grammar rows German title /
+  English subtitle on both apps, Settings summaries under the title, Android tab labels capped at 1.3×, Android
+  200 % Library rows keep their last line.
 - 2026-12-01: Phase 3 done (deb73e2, fc52ab0): Library chevrons and badges line up on both apps (ⓘ kept, its
   width reserved; given back at the biggest text), Stats in the swipe and long-press actions, "1 card", the
   legend never breaks mid-word; iOS Mix decks in its own section, legend as the decks header, 8 pt row insets.
