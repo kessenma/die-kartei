@@ -92,3 +92,9 @@ From the phases of `docs/UI_POLISH.md`. Each has my pick; write your answer afte
     ~200 ms, then the column closes in one frame (`polish/m2/and-match-after-strip.png`). iOS unchanged.
     *My pick:* keep.
     **Answer:**
+
+14. **Android shake and slip haptic** (Phase M3). The Android shake dies down (7, 7, 5, 5, 2 pt)
+    where iOS's keeps one width; a slip (light mistake) ticks (`.selection`) instead of the full
+    thud SkipUI gave `.impact(.light)`. `polish/m3/m3-before-after.png`.
+    *My pick:* keep both.
+    **Answer:**
