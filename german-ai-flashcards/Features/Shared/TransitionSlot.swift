@@ -22,15 +22,17 @@ extension View {
 }
 
 extension View {
-    /// A line of text whose words change in place (a status subtitle) cross-fades from the old
-    /// words to the new. iOS: `.contentTransition(.opacity)`, exactly as before. Android, where
-    /// `contentTransition` does nothing: the text keyed by `value` in a lone `ZStack` (as
-    /// `transitionSlot()`), so SkipUI fades the old one out and the new one in. Keep the
-    /// `.animation(_:value:)` that drives it on the parent. UI_POLISH.md Phase M5.
+    /// A status line whose words change in place (a subtitle) cross-fades from the old words to the
+    /// new. iOS: `.contentTransition(.opacity)`, exactly as before. Android, where
+    /// `contentTransition` does nothing: the text keyed by its words in a lone `ZStack` (as
+    /// `transitionSlot()`), so SkipUI fades the old one out and the new one in. Digits are left out
+    /// of the key, so a ticking count ("42 tokens written") updates in place instead of restarting
+    /// the fade every tick (recorded: it kept the line dim). Keep the `.animation(_:value:)` that
+    /// drives it on the parent. UI_POLISH.md Phase M5.
     @ViewBuilder
-    func crossFadeText<V: Hashable>(_ value: V) -> some View {
+    func crossFadeText(_ text: String) -> some View {
         #if os(Android)
-        ZStack { self.id(value).transition(.opacity) }
+        ZStack { self.id(text.filter { !$0.isNumber }).transition(.opacity) }
         #else
         self.contentTransition(.opacity)
         #endif
