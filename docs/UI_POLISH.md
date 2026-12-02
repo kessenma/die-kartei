@@ -46,7 +46,7 @@ biggest text size and (iOS) the Bauhaus theme. Each phase is a unit one agent ca
 | 9 | Phase 5 — Truncation and wraps | – | ✅ 7c92404, 5ad7e4e |
 | 10 | Phase M5 — Download progress, read-aloud | – | ✅ c448dba, b0e6ea2, 6f25c62 |
 | 11 | Phase 6 — Header consistency | Kyle's title-language answer | ☐ |
-| 12 | Phase 7 — Bauhaus without the pills | Phase 3 | ☐ |
+| 12 | Phase 7 — Bauhaus without the pills | Phase 3 | ✅ 25fda40 |
 | – | Phase 8 — Needs Kyle | Kyle's picks; prototype only | ☐ |
 
 Phase 0 is setup, done once per agent, not a row. The order puts the most-seen problems first;
@@ -527,8 +527,19 @@ Klar (Android's only theme) unchanged. When Android gets the themes (parity 9.x)
 have no grouped clip, so square rows come for free through the same modifier.
 
 **Done when**
-- [ ] Grundform rows square on Settings, Grammar, Library
-- [ ] Klar pixel-identical on iOS, Android unchanged (one emulator shot per tab)
+- [x] Grundform rows square on Settings, Grammar, Library (25fda40; light and dark, Grammar Üben and
+  Fortschritt, Library Decks and Reading; `polish/p7/p7-before-after.png`)
+- [x] Klar pixel-identical on iOS, Android unchanged (one emulator shot per tab). PIL diff below the
+  status bar: Klar and Sanft max 0 on all three tabs except the Library nav-bar picker's glass
+  (max 1–2, the same noise two baseline runs show); Android max 0 on all three tabs.
+
+Done how: `AppTheme.usesPlainLists` (Grundform) + `.themedListScreen(plain: true)` on the three tab
+roots → `.listStyle(.plain)` on iOS and `\.themedListIsPlain` in the environment; `.themedListRow()`
+then draws the theme's own corner, inset 16 pt; `.themedPlainInset()` (picker row, Library legend) and
+`.themedSectionFooter()` (plain footers come out in body type inside the row card otherwise). Settings
+headers now go through `.themedSectionHeader()` (words unchanged), which also gives Kritzel's Settings
+its Noteworthy headers like its Grammar tab. Kritzel stays grouped: its 6 pt card is close to the
+clip, so the change wouldn't read. Section headers pin while scrolling on Grundform (plain list).
 
 ---
 
@@ -879,6 +890,9 @@ Also for Kyle (Android): the setup screen's card-stack picture renders as a blan
 
 ## Changelog
 
+- 2026-12-01: Phase 7 done (25fda40): Grundform's Settings, Grammar and Library are plain lists on iOS with
+  square row cards (no more outlined pills), Settings headers through `.themedSectionHeader()` (uppercase
+  Futura; Noteworthy on Kritzel); Klar and Sanft pixel-identical, Android unchanged.
 - 2026-12-01: Phase M5 done (c448dba, b0e6ea2, 6f25c62): Android Settings tab shows download progress as a ring
   filling in eighths (TalkBack: "Settings, downloading the model, 40 percent"); read-aloud holds the spoken
   sentence at the middle; story-generation / warm-up subtitles cross-fade on a new status (counts in place);
