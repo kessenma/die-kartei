@@ -30,6 +30,9 @@ struct HomeHubView: View {
     /// Off = "For You" (one picked next exercise), on = the six-tile activity hub.
     @AppStorage("home.showAllActivities") private var showAllActivities = false
 
+    /// PROTOTYPE (UI_POLISH.md Phase 8a): the For You order, `-home.layout nextFirst|weekStrip`.
+    @AppStorage(HomeLayout.key) private var homeLayout: HomeLayout = .classic
+
     /// Feeds the gamification triggers (goal met / level up / streak milestone). All three
     /// dedupe in `CelebrationCenter`, so re-evaluating on every log change is cheap and safe.
     @Query private var studyDays: [StudyDay]
@@ -78,22 +81,31 @@ struct HomeHubView: View {
                     .listRowInsets(EdgeInsets())
             }
 
+            if homeLayout.upNextFirst {
+                upNextSection
+            }
             if coordinator.modelManager.gamificationEnabled {
                 LevelCardSection(coordinator: coordinator)
             }
-            StreakCalendarSection()
+            StreakCalendarSection(compact: homeLayout.compactStreak)
             WeekInReviewSection(coordinator: coordinator)
             MonthlyNoteSection()
-            TodaySection(
-                coordinator: coordinator,
-                onGenerationComplete: onGenerationComplete,
-                style: .hero
-            )
+            if !homeLayout.upNextFirst {
+                upNextSection
+            }
         }
         .navigationTitle("Home")
         .themedListScreen()
         .onAppear { evaluateGamification() }
         .onChange(of: studyDays) { evaluateGamification() }
+    }
+
+    private var upNextSection: some View {
+        TodaySection(
+            coordinator: coordinator,
+            onGenerationComplete: onGenerationComplete,
+            style: .hero
+        )
     }
 
     private func evaluateGamification() {

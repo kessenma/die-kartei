@@ -2,6 +2,7 @@
 # iOS view files the Android app compiles too: paths under german-ai-flashcards/, one per line.
 # scripts/shared_views_sync.py (check_android runs it with --check). Try new ones with --prune.
 App/DownloadBadge.swift
+Features/Cards/CardSetupLayout.swift
 Features/Cards/FlashcardPreviewOptionsView.swift
 Features/Cards/ValidationBadgeView.swift
 Features/Cards/ValidationInfoSheet.swift
@@ -85,6 +86,7 @@ Features/Home/ActivityCategoryTile.swift
 Features/Home/ClassNotesTile.swift
 Features/Home/DayDetailSheet.swift
 Features/Home/FlashcardTopicBrowseSheet.swift
+Features/Home/HomeLayout.swift
 Features/Home/JobPrepTile.swift
 Features/Home/LevelCardRows.swift
 Features/Home/MonthlyNoteSection.swift

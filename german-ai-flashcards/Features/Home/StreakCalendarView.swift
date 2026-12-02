@@ -33,33 +33,65 @@ struct StreakCalendarSectionBody: View {
     @AppStorage("streak.calendarRange") var range: StreakRange = .month
     @AppStorage("streak.shadeByTime") var shadeByTime = false
     @Environment(\.appTheme) var theme
+    /// PROTOTYPE (UI_POLISH.md Phase 8a, `HomeLayout`): start as this week's strip only; a tap
+    /// on it opens the whole calendar in place.
+    var compact: Bool = false
+    /// The compact strip was tapped open.
+    @State var expanded = false
+
+    var showsStrip: Bool { compact && !expanded }
 
     var body: some View {
         Section {
-            Picker("Range", selection: $range) {
-                ForEach(StreakRange.allCases) { Text($0.label).tag($0) }
-            }
-            .segmentedOrMenuPicker()
+            if showsStrip {
+                WeekStrip(metrics: metrics, offset: $weekOffset, onSelect: { _ in openMonth() },
+                          showsPager: false)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                    .onTapGesture { openMonth() }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Shows the month")
+            } else {
+                Picker("Range", selection: $range) {
+                    ForEach(StreakRange.allCases) { Text($0.label).tag($0) }
+                }
+                .segmentedOrMenuPicker()
 
-            VStack(alignment: .leading, spacing: 12) {
-                calendar
-                StreakLegend(shadeByTime: $shadeByTime)
-            }
-            .padding(.vertical, 4)
-            .sheet(item: $selectedDay) { day in
-                DayDetailSheet(dayStart: day.date)
-            }
+                VStack(alignment: .leading, spacing: 12) {
+                    calendar
+                    StreakLegend(shadeByTime: $shadeByTime)
+                }
+                .padding(.vertical, 4)
+                .sheet(item: $selectedDay) { day in
+                    DayDetailSheet(dayStart: day.date)
+                }
 
-            StreakTimeSummary(summary: timeSummary, caption: rangeCaption)
+                StreakTimeSummary(summary: timeSummary, caption: rangeCaption)
+                if compact {
+                    Button("Show this week only") { expanded = false }
+                        .font(.subheadline)
+                }
+            }
         } header: {
             header
         } footer: {
-            Text(range.isTappable
+            Text(showsStrip
+                 ? "This week. Tap it to see the month."
+                 : range.isTappable
                  ? "Darker means a bigger study day. Tap any day to see what you practiced."
                  : "Darker means a bigger study day. A year at a glance.")
                 .font(.caption2)
         }
         .themedListRow()
+    }
+
+    /// The compact strip's tap: this month's calendar (the range picker is there to change it).
+    func openMonth() {
+        weekOffset = 0
+        monthOffset = 0
+        range = .month
+        expanded = true
     }
 
     @ViewBuilder
@@ -328,6 +360,8 @@ struct WeekStrip: View {
     /// Owned by the section so the time summary can describe the week you paged to.
     @Binding var offset: Int
     let onSelect: (Date) -> Void
+    /// The ‹ dates › pager above the days (off for Home's compact strip, PROTOTYPE Phase 8a).
+    var showsPager: Bool = true
 
     @Environment(\.appTheme) var theme
 
@@ -345,8 +379,10 @@ struct WeekStrip: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            CalendarPager(title: title, canGoNext: offset < 0,
-                          onPrev: { offset -= 1 }, onNext: { offset += 1 })
+            if showsPager {
+                CalendarPager(title: title, canGoNext: offset < 0,
+                              onPrev: { offset -= 1 }, onNext: { offset += 1 })
+            }
             HStack(spacing: 6) {
                 ForEach(days, id: \.self) { date in
                     cell(date)
@@ -403,7 +439,8 @@ struct WeekStrip: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date.formatted(date: .abbreviated, time: .omitted)))
         .accessibilityValue(Text(isFuture ? "Upcoming" : metrics.spokenValue(on: date)))
-        .onTapGesture { if !isFuture { onSelect(date) } }
+        // Without the pager (Home's compact strip) every day opens the month, upcoming ones too.
+        .onTapGesture { if !isFuture || !showsPager { onSelect(date) } }
     }
 }
 
