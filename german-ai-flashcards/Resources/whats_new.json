@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "unreleased",
+      "highlights": [
+        {
+          "title": "Schreiben · Write the answer",
+          "detail": "Cards can ask you to write the German before they turn.",
+          "symbol": "pencil.line"
+        }
+      ]
+    },
+    {
       "version": "1.7",
       "date": "2026-11-08",
       "highlights": [
