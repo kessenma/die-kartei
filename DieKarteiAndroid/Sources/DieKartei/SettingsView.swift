@@ -210,6 +210,7 @@ struct FlashcardsSettingsView: View {
     @AppStorage(CardStudyPrefs.germanFirstKey) var germanFirst = true
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     @AppStorage(CardStudyPrefs.repeatMissedKey) var repeatMissed = true
+    @AppStorage(CardStudyPrefs.writeFaceKey) var writeFace = false
     // The games (iOS's Settings ▸ Cards ▸ Card Matching and Der · Die · Das; `GamePrefs`).
     @AppStorage(GamePrefs.matchingPairCountKey) var matchingPairCount = 8
     @AppStorage(GamePrefs.matchingTrickyFirstKey) var matchingTrickyFirst = true
@@ -257,6 +258,11 @@ struct FlashcardsSettingsView: View {
 
                 Toggle("Repeat missed cards", isOn: $repeatMissed)
                 Text("A card you mark Didn't know comes back a few cards later in the same session.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Schreiben · Write the answer", isOn: $writeFace)
+                Text("Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

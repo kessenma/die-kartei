@@ -18,8 +18,7 @@ struct FlashcardPreviewOptionsView: View {
     var cards: [VocabCard] = []
     /// Opens the deck's Wortliste table. Nil hides the "See all words" link.
     var onShowWords: (() -> Void)? = nil
-    /// Schreiben · Write the answer (docs/WRITING_RECALL.md). Nil hides the switch (Android, for
-    /// now: its player has no Schreiben face yet).
+    /// Schreiben · Write the answer (docs/WRITING_RECALL.md). Nil hides the switch.
     var writeFace: Binding<Bool>? = nil
 
     var body: some View {

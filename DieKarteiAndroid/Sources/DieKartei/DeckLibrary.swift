@@ -44,6 +44,14 @@ final class DeckLibrary {
         (records?.records(CardRecord.self, parent: deck.id) ?? []).sorted { $0.sortOrder < $1.sortOrder }
     }
 
+    /// The kind of deck a card is filed under (a practice set mixes several), for the Schreiben
+    /// face's example trust (`ExampleTrust.of`). Wortschatz cards are Goethe's.
+    func deckKind(of card: CardRecord) -> DeckKind? {
+        guard let id = card.deck else { return nil }
+        if id == SyncSingletonDecks.wortschatzDeckID { return .goetheSRS }
+        return records?.record(DeckRecord.self, id: id).map { DeckKind(generatorRaw: $0.generatorRaw) }
+    }
+
     func results(of deck: DeckRecord) -> [QuizResultRecord] {
         (records?.records(QuizResultRecord.self, parent: deck.id) ?? []).sorted { $0.date > $1.date }
     }

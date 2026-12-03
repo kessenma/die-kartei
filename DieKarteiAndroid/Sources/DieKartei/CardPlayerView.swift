@@ -88,6 +88,13 @@ struct CardPlayerView: View {
     @AppStorage(CardStudyPrefs.germanFirstKey) var germanFirst = true
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     @AppStorage(CardStudyPrefs.shuffleKey) var shuffle = false
+    /// Schreiben · Write the answer: each card asks for its German before it turns (off by default;
+    /// the same key as iOS).
+    @AppStorage(CardStudyPrefs.writeFaceKey) var writeFace = false
+    /// What the Schreiben face asks on each card, by card index (`WriteRecallPlanner.prompts`).
+    @State var writePrompts: [Int: WriteRecallPrompt] = [:]
+    /// The face's text field has the keyboard: the rating row and arrows step aside.
+    @State var writeFieldFocused = false
     /// PROTOTYPE (UI_POLISH.md Phase 8b): which setup screen (`cards.setupLayout` in defaults.xml).
     @AppStorage(CardSetupLayout.key) var setupLayout: CardSetupLayout = .classic
     /// The compact setup's Options row is open.
@@ -244,7 +251,8 @@ struct CardPlayerView: View {
             showExamplesOnGermanSide: $examplesOnGerman,
             autoAdvance: $autoAdvance,
             shuffle: $shuffle,
-            hasExamples: hasExamples
+            hasExamples: hasExamples,
+            writeFace: $writeFace
         )
     }
 
@@ -322,7 +330,8 @@ struct CardPlayerView: View {
                     showExamplesOnGermanSide: $examplesOnGerman,
                     autoAdvance: $autoAdvance,
                     shuffle: $shuffle,
-                    hasExamples: hasExamples
+                    hasExamples: hasExamples,
+                    writeFace: $writeFace
                 )
 
                 if style == .anki {
@@ -446,6 +455,16 @@ struct CardPlayerView: View {
 
             Spacer()
 
+            let writePrompt = writeFace ? writePrompts[index] : nil
+            if let writePrompt {
+                // Schreiben: the card asks to be written; Aufdecken turns it (`answerWrite`). No
+                // flip by hand: the flip card isn't drawn, so nothing names the answer before then.
+                WriteAnswerFace(prompt: writePrompt, onTyping: { writeFieldFocused = $0 }) { outcome in
+                    answerWrite(outcome)
+                }
+                // A card the session brings back (rated Again) sits at a new position: asks afresh.
+                .id("write-\(session.position)-\(index)")
+            } else {
             // Both faces of the card, turned once each (no instant swap, no counter-rotated text).
             // The front keeps its question while it turns away; it shows the checked article only
             // once the card is turned back.
@@ -466,8 +485,10 @@ struct CardPlayerView: View {
                 if flipped { revealed = true }
             }
             .padding(.horizontal)
+            }
 
-            if let wordType = card.wordType, !wordType.isEmpty {
+            // The Schreiben face names the word type in its own cue line.
+            if writePrompt == nil, let wordType = card.wordType, !wordType.isEmpty {
                 // Neutral: green/blue here read as das/der next to the word (`neutralPill`).
                 Text(wordType.capitalized)
                     .font(.caption)
@@ -478,16 +499,19 @@ struct CardPlayerView: View {
 
             // The example waits with the article: it usually contains it. It keeps its slot on
             // both sides (hidden, not absent), so the column doesn't jump when the card turns.
-            if let sentence = card.exampleSentence, !sentence.isEmpty {
-                let shown = isShowingGerman(flipped) == examplesOnGerman
-                    && !(articleQuiz && germanFirst && !flipped && card.article != nil)
+            // A Schreiben gap already holds the sentence; on a cue it waits for Aufdecken.
+            if let sentence = card.exampleSentence, !sentence.isEmpty, writePrompt.map({ $0.kind == .cue }) ?? true {
+                let shown = writePrompt != nil
+                    ? WriteFaceRules.answerMayShow(asked: true, turned: flipped)
+                    : isShowingGerman(flipped) == examplesOnGerman
+                        && !(articleQuiz && germanFirst && !flipped && card.article != nil)
                 HStack(spacing: 6) {
                     Text(sentence)
                         .font(.subheadline)
                         .italic()
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    if examplesOnGerman {
+                    if examplesOnGerman || writePrompt != nil {
                         Button { GermanVoice.shared.speak(sentence, slow: false) } label: {
                             Image(systemName: "speaker.wave.2.fill").font(.caption).spokenAs("Anhören").minimumTapTarget()
                         }
@@ -503,6 +527,9 @@ struct CardPlayerView: View {
 
             Spacer()
 
+            // While the Schreiben field has the keyboard, the rating row and the arrows step aside
+            // (nothing there to tap before Aufdecken), as on iOS.
+            if !(writeFieldFocused && writePrompt != nil) {
             // The rating row holds its place on the front too, so the card doesn't move on a flip.
             Group {
                 switch style {
@@ -547,6 +574,51 @@ struct CardPlayerView: View {
             }
             .buttonStyle(.borderless)
             .padding(.bottom, 24)
+            }
+        }
+        .onAppear { if writePrompts.isEmpty { prepareWritePrompts() } }
+        .onChange(of: writeFace) { _, _ in prepareWritePrompts() }
+    }
+
+    // MARK: - Schreiben (iOS `CardDeckView+WriteFace`)
+
+    /// Every card's question for this session, dealt by the shared planner so a card asks what it
+    /// asks on iOS. Android has no Wiktionary lookup yet (`KasusWiktionary`), so a phrase's verb
+    /// is found the planner's fallback way (its last word).
+    func prepareWritePrompts() {
+        guard writeFace else { writePrompts = [:]; return }
+        let recallCards = cards.map { card in
+            WriteRecallCard(german: card.germanWord, english: card.englishTranslation, article: card.article,
+                            wordType: card.wordType, example: card.exampleSentence)
+        }
+        let library = DeckLibrary.shared
+        let cards = self.cards
+        writePrompts = WriteRecallPlanner.prompts(
+            for: recallCards,
+            trust: { index in
+                ExampleTrust.of(example: cards[index].exampleSentence, german: cards[index].germanWord,
+                                deckKind: library.deckKind(of: cards[index]))
+            },
+            isVerb: { KasusWiktionary.partsOfSpeech(of: $0)?.contains("verb") == true })
+    }
+
+    /// The face revealed its answer: the card turns so the rating row shows, with the checker's
+    /// suggestion chosen (iOS `answerWrite`). Nothing is saved here and auto-advance doesn't fire:
+    /// the learner taps the rating (or changes it) and Next applies it, the one SRS write.
+    /// Ink doesn't exist here; unsure and capital-only answers choose nothing.
+    func answerWrite(_ outcome: WriteFaceOutcome) {
+        flipped = true
+        revealed = true
+        writeFieldFocused = false
+        let knew: Bool
+        switch outcome.suggestion {
+        case .knew: knew = true
+        case .didntKnow: knew = false
+        case .yourCall: return
+        }
+        switch style {
+        case .anki: _ = session?.pick(knew ? .good : .again)
+        case .leitner, .default: _ = session?.mark(knew)
         }
     }
 
@@ -648,6 +720,9 @@ struct CardPlayerView: View {
             }
             Button { articleQuiz.toggle() } label: {
                 Label("Ask der / die / das first", decorativeSystemImage: articleQuiz ? "checkmark" : "questionmark.circle")
+            }
+            Button { writeFace.toggle() } label: {
+                Label("Schreiben · Write the answer", decorativeSystemImage: writeFace ? "checkmark" : "pencil.line")
             }
             Button { examplesOnGerman = true } label: {
                 Label("Examples on German side", decorativeSystemImage: examplesOnGerman ? "checkmark" : "d.circle")
@@ -854,6 +929,9 @@ struct CardPlayerView: View {
         guard loadedFor != deck.id else { return }
         loadedFor = deck.id
         cards = deck.cards
+        // Another deck's questions don't apply (Skip keeps state between presentations).
+        writePrompts = [:]
+        writeFieldFocused = false
         leitnerSession = deck.leitnerSession
         style = initialStyle
         // Compact setup (PROTOTYPE, Phase 8b): this deck's last choices, where the launcher left
@@ -878,6 +956,7 @@ struct CardPlayerView: View {
         session = DeckSession.start(style: style, nextReviewDates: cards.map(\.nextReviewDate),
                                     leitnerBoxes: cards.map(\.leitnerBox), leitnerSession: leitnerSession,
                                     shuffle: shuffle)
+        prepareWritePrompts()
         startClock(from: 0)
     }
 
