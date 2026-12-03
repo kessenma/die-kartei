@@ -116,7 +116,8 @@ nonisolated enum DiktatScorer {
     }
 
     /// Folded further for "is this only an umlaut/ß slip": ae/oe/ue and a single s also count.
-    private static func umlautKey(_ s: String) -> String {
+    /// Shared with the written-answer check (`WrittenAnswerCheck`).
+    static func umlautKey(_ s: String) -> String {
         foldKey(s).replacingOccurrences(of: "ae", with: "a")
             .replacingOccurrences(of: "oe", with: "o")
             .replacingOccurrences(of: "ue", with: "u")

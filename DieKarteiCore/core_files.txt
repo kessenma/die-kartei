@@ -288,3 +288,7 @@ Services/Worksheet/WorksheetReviewPlan.swift
 Services/Worksheet/WorksheetStrayNouns.swift
 Services/WortschatzRecords.swift
 Services/WortschatzService.swift
+Services/Writing/ExampleTrust.swift
+Services/Writing/LueckenPlanner.swift
+Services/Writing/WriteRecallPlan.swift
+Services/Writing/WrittenAnswerCheck.swift
