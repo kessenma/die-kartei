@@ -46,10 +46,19 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
    The pad is locked after Aufdecken so the writing stays as it was to compare.
 5. **An ungeprüft sentence never says wrong.** It can say "right" (the card's own word); anything
    else reads "The card's word is X … rate it yourself", with no rating chosen.
-6. **Nothing names the answer before Aufdecken**, on screen or to VoiceOver: the face's labels
-   are built from the English, the word type and the blanked sentence only
-   (`WriteAnswerFace.questionLabel`, tested over 800 Goethe words). The example row under the card,
-   the conjugation table and the word-type pill wait for the reveal on this face.
+6. **Nothing names the answer before Aufdecken**, on screen or to VoiceOver/TalkBack: the face's
+   labels are built from the English, the word type and the blanked sentence only
+   (`WriteFaceRules.questionLabel`, tested over 800 Goethe words). The example row under the card,
+   the conjugation table, the word-type pill and the validation badge ("Should be die", which also
+   opens the correction sheet with the word) wait for the reveal on this face
+   (`WriteFaceRules.answerMayShow`).
+   **Every view of the card asks too.** The player's full screen shows the same face for a card
+   it asks, never the flip card; a swipe up, the picture viewer's Answer button and a tap can't
+   turn such a card (`WriteFaceRules.canTurnByHand`), and the picture viewer closes on it (its
+   caption is the German). An answer revealed in one view shows revealed in the other
+   (`WriteFaceAnswer`, kept per card and per return of the card), so the rating chosen there
+   isn't asked twice. With the face on every card gets a question, so nothing falls back to the
+   flip card (`WriteRecallSessionTests`).
 7. **A phrase never gets an article** (`CardKind`, docs/PHRASES.md): it is compared whole, and a
    leading "der" in "der Meinung sein" is the phrase's own word.
 8. **No new schema.** Trust comes from the deck's kind plus the bundled lists, the gap is
@@ -143,7 +152,7 @@ bundled match still lifts Goethe sentences to trusted).
   The full dock (`pencilRail`) doesn't fit a pad this short. A segmented "Stift · Pencil /
   Tastatur · Keyboard" under the buttons (`cards.writeFaceInput`, default Pencil); the keyboard
   field takes Scribble too.
-- **iPhone, Mac (and Android later):** a text field with autocorrect and capitalisation off and an
+- **iPhone, Mac and Android:** a text field with autocorrect and capitalisation off and an
   ä ö ü ß Ä Ö Ü strip; Return is Aufdecken. While the field has the keyboard, the rating row and
   the arrows step aside (`writeFieldFocused`; nothing there to tap before Aufdecken), so the card
   sits above the keyboard. `ignoresSafeArea(.keyboard)` doesn't work here: the player's cover
@@ -154,25 +163,25 @@ bundled match still lifts Goethe sentences to trusted).
 
 | Key | Default | Where |
 |---|---|---|
-| `cards.writeFace` (`CardStudyPrefs.writeFaceKey`) | off | deck start screen (`FlashcardPreviewOptionsView`, both layouts), the player's Aa menu, Settings ▸ Flashcards |
+| `cards.writeFace` (`CardStudyPrefs.writeFaceKey`) | off | deck start screen (`FlashcardPreviewOptionsView`, both layouts), the player's Aa menu, Settings ▸ Flashcards; the same three on Android (one key, so a future prefs sync lines up) |
 | `cards.writeFaceInput` | `pencil` | the face itself, iPad only |
 
-`FlashcardPreviewOptionsView` is compiled by Android; its new `writeFace` binding defaults to nil,
-so Android shows nothing until its player has the face.
+`FlashcardPreviewOptionsView` is compiled by Android; both apps pass the `writeFace` binding.
 
 ## Files
 
 | What | Where |
 |---|---|
 | Checker | `Services/Writing/WrittenAnswerCheck.swift` (core) |
+| Face rules and words | `Services/Writing/WriteFaceRules.swift` (core: what Aufdecken pre-selects, cue line, screen-reader question, verdict line, `answerMayShow` / `canTurnByHand`) |
 | Gap planner | `Services/Writing/LueckenPlanner.swift` (core) |
 | Example trust | `Services/Writing/ExampleTrust.swift` (core; `bundledSource` reads the Goethe, past-tense and verb + preposition lists) |
-| What a card asks | `Services/Writing/WriteRecallPlan.swift` (core: `WriteRecallPrompt`, `WriteRecallCard`, `WriteRecallPlanner`) |
-| The face | `Features/Cards/WriteAnswerFace.swift` |
-| Player glue | `Features/Cards/CardDeck/CardDeckView+WriteFace.swift`; the face in `CardDeckView+CardContent.swift` |
+| What a card asks | `Services/Writing/WriteRecallPlan.swift` (core: `WriteRecallPrompt`, `WriteRecallCard`, `WriteRecallPlanner`, `prompts(for:)` = a whole session, both apps) |
+| The face | `Features/Cards/WriteAnswerFace.swift` (iOS, Mac); `DieKarteiAndroid/Sources/DieKartei/WriteAnswerFace.swift` (Android, keyboard only) |
+| Player glue | `Features/Cards/CardDeck/CardDeckView+WriteFace.swift`; the face in `CardDeckView+CardContent.swift`; full screen in `Features/Cards/FullscreenCardView.swift` (`writeFaceLayout`); Android `CardPlayerView.swift` (`prepareWritePrompts`, `answerWrite`) and `DeckLibrary.deckKind(of:)` |
 | Settings | `Models/CardStudyPrefs.swift` (keys), `CardStudyPrefs+Device.swift` (`writeFacePencilAvailable`), `Features/Settings/CardSettingsView.swift`, `Features/Cards/FlashcardPreviewOptionsView.swift` |
 | Debug | `Features/Cards/WriteFaceDebug.swift`, hooked in `App/ContentView.swift` |
-| Tests | `DieKarteiCore/Tests/DieKarteiCoreTests/WrittenRecallCoreTests.swift` (checker, planner, trust, prompts); `german-ai-flashcardsTests/WritingRecallTests.swift` (bundled lists, labels, render) |
+| Tests | `DieKarteiCore/Tests/DieKarteiCoreTests/WrittenRecallCoreTests.swift` (checker, planner, trust, prompts, `WriteFaceRulesTests`); `german-ai-flashcardsTests/WritingRecallTests.swift` (bundled lists, labels, a whole session asked, render) |
 
 ## Debug launch arguments (DEBUG only)
 
@@ -186,6 +195,8 @@ so Android shows nothing until its player has the face.
 | `-cards.debugOpen writeRight` | The cue answered right and revealed: Good chosen. |
 | `-cards.debugOpen writeUncheckedRevealed` | The ungeprüft gap answered "Installation": "The card's word is …", nothing chosen. |
 | `-cards.debugOpen writeTyping` | The cue half typed with the field focused: the face above the keyboard. |
+| `-cards.debugOpen writeFullscreen` | The cue, then the player's full-screen button (after 1.5 s): full screen shows the face, not the flip card. |
+| `-cards.debugOpen writeFullscreenRevealed` | The same, then "der Berechtigung" typed and revealed inside full screen (closing it shows the same verdict in the player, Didn't know chosen). |
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
 
 The revealed states type into the field even on an iPad set to the Pencil.
@@ -245,10 +256,26 @@ ungeprüft, never scored, never synced as truth. Kept out of Release until it ha
 
 ## Android
 
-The four core files compile for Android (`scripts/check_android.sh`). Android's player
-(`DieKarteiAndroid/Sources/DieKartei/CardPlayerView.swift`) has no Schreiben face yet: it is owed
-(keyboard only; same `WriteRecallPlanner` and `WrittenAnswerCheck`, a text field with the umlaut
-strip, the same pre-selection), then the start screen can pass `writeFace` there too.
+Built (keyboard only; no stylus pad): `DieKarteiAndroid/Sources/DieKartei/WriteAnswerFace.swift` in
+`CardPlayerView` (Default, Anki, Leitner). The same core calls as iOS: `WriteRecallPlanner.prompts`
+deals the session, `ExampleTrust.of` with each card's own deck (`DeckLibrary.deckKind(of:)`;
+Wortschatz cards are Goethe's), `WriteFaceRules.revealTyped` grades and pre-selects, and the verdict
+words are `WriteFaceRules.verdictLine`, so a typed answer gets the same verdict and rating on both.
+Aufdecken turns the card (`answerWrite`: `DeckSession.pick` / `mark`, never `advance`, so
+auto-advance doesn't fire); the learner's tap on the rating and Next are the one SRS write, as for
+any card. The ä ö ü ß Ä Ö Ü strip types into the field; the rating row and arrows step aside while
+the field has the keyboard. Before Aufdecken the flip card isn't drawn, the revealed part isn't
+built, and the card is one TalkBack node read as `questionLabel` (no "_____", no lone hint letter).
+The switch is on the start screen (both layouts), the Aa menu and Settings ▸ Flashcards.
+
+Differences from iOS: no Wiktionary lookup on Android (`KasusWiktionary.partsOfSpeech` is nil), so
+a phrase's gap word uses the planner's fallback (its last word counts as the verb); Android has no
+full screen and no past-tense participle cards in this player. Gboard ignores "autocorrect off"
+(skill swift-android-skip): it may "fix" a misspelling while typing; a person check.
+
+Emulator states (no debug launch args on Android): set `cards.writeFace` to true in
+`shared_prefs/defaults.xml` (or use the switch), open a deck. Shots of the run that built it:
+`~/.hermes/cache/scratch/kartei-writing/shots/android-*.png`.
 
 ## Still needs Kyle's iPad and Pencil
 
@@ -276,3 +303,15 @@ strip, the same pre-selection), then the start screen can pass `writeFace` there
    phrases?
 7. What's New: version 1.7 isn't on the App Store yet and is at 3983 of 4000 characters with this
    bullet. Anything else that lands before 1.7 ships needs a trim.
+8. Full screen with the face on: it now asks too (my call, rather than hiding the button). Its
+   buttons are older than the face, though: it steps through the deck in deck order and has
+   ✓ / ✗ only, which Anki and Leitner don't read. So in Anki/Leitner the face there says "Your
+   rating is chosen on the card: close full screen to check it and go on", and the player
+   behind shows the same verdict with the rating chosen. Give full screen the mode's own rating
+   row, or hide its button while the face is on?
+9. Android has no Wiktionary yet, so a phrase card's gap word falls back to its last word as the
+   verb; for a phrase whose verb isn't last, Android may blank a different word than iOS. Ship a
+   small verb list for the planner, or wait for the dictionary?
+10. Seen on the emulator: "Entwicklerinnen" for the card's "Entwicklerin" reads "Not the card's
+    word", not "Right word, another ending" (the shared checker's ending rule doesn't take -nen).
+    Same on iOS. Widen the ending rule for -in/-innen?
