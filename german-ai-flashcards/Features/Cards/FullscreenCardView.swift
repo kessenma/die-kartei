@@ -18,6 +18,21 @@ struct FullscreenCardView: View {
     /// The deck the pictures are filed under, or nil when there's no saved deck.
     var deckUUID: UUID? = nil
     var onApplyCorrection: ((Int, String?) -> Void)? = nil
+    /// Schreiben · Write the answer: what the face asks on each card (empty when it is off). A card
+    /// it asks shows the face here too, never the flip card, so full screen can't show the answer
+    /// before Aufdecken (docs/WRITING_RECALL.md, invariant 6).
+    var writePrompts: [Int: WriteRecallPrompt] = [:]
+    /// The player's id for the current face (`CardDeckView.writeFaceToken`).
+    var writeFaceToken = ""
+    /// The current card's answer if it was revealed in the player already.
+    var writeAnswer: WriteFaceAnswer? = nil
+    var onWriteAnswer: (WriteFaceAnswer) -> Void = { _ in }
+    /// Aufdecken here: the player turns the card and pre-selects the rating, as on its own face.
+    var onWriteReveal: (WriteFaceOutcome) -> Void = { _ in }
+    var accent: Color = .accentColor
+    /// Anki and Leitner rate in the player, not with this screen's ✓ / ✗ (which only Default
+    /// reads): after Aufdecken the face says where the rating went instead.
+    var ratesInPlayer = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appTheme) private var appTheme
@@ -33,6 +48,13 @@ struct FullscreenCardView: View {
     /// iPad: a card marked wrong asks to be written out with the Pencil (`WriteItSheet`).
     @AppStorage(CardStudyPrefs.writeAfterMissKey) private var writeAfterMiss = true
     @State private var writeItWord: WriteItWord?
+    /// The face's text field has the keyboard: the buttons under it step aside.
+    @State private var writeTyping = false
+
+    /// The Schreiben face's question for the current card, when it asks one.
+    private var writePrompt: WriteRecallPrompt? {
+        writePrompts[currentIndex]
+    }
 
     private var isShowingGermanSide: Bool {
         (showGermanFirst && !isFlipped) || (!showGermanFirst && isFlipped)
@@ -112,13 +134,17 @@ struct FullscreenCardView: View {
                                 .minimumTapTarget()
                         }
                         .accessibilityLabel(isRotated ? "Turn card back upright" : "Turn card sideways")
+                        // The face stays upright: its text field and buttons don't turn.
+                        .disabled(writePrompt != nil)
                     }
                     .padding(.horizontal)
                     .padding(.top, 8)
 
                     // Card area — this part rotates
                     ZStack {
-                        if isRotated {
+                        if let writePrompt {
+                            writeFaceLayout(writePrompt)
+                        } else if isRotated {
                             rotatedCardLayout(containerSize: geo.size)
                         } else {
                             normalCardLayout
@@ -139,8 +165,11 @@ struct FullscreenCardView: View {
                     let threshold: CGFloat = 80
 
                     if vertical < -threshold && abs(vertical) > abs(horizontal) {
-                        withAnimation(FlashCardFlip.animation) {
-                            isFlipped.toggle()
+                        // A card the Schreiben face asks turns only through Aufdecken.
+                        if WriteFaceRules.canTurnByHand(asked: writePrompt != nil) {
+                            withAnimation(FlashCardFlip.animation) {
+                                isFlipped.toggle()
+                            }
                         }
                     } else if horizontal < -threshold {
                         goNext()
@@ -194,6 +223,7 @@ struct FullscreenCardView: View {
         }
         .onChange(of: currentIndex) {
             revealedCurrent = false
+            writeTyping = false
         }
     }
 
@@ -201,7 +231,8 @@ struct FullscreenCardView: View {
     /// its own 512 pt copy; a second bitmap is about 1 MB and only lives while the viewer is up.
     /// A card without a picture closes the viewer rather than leaving a black screen.
     private func loadExpandedPicture() async {
-        guard let fileName = currentImageFileName, let deckID = currentImageDeckID else {
+        // A card the Schreiben face asks shows no picture here: the caption is its German.
+        guard writePrompt == nil, let fileName = currentImageFileName, let deckID = currentImageDeckID else {
             expandedPicture = nil
             showingPicture = false
             return
@@ -232,17 +263,19 @@ struct FullscreenCardView: View {
                 .accessibilityLabel("Previous card")
                 .disabled(currentIndex == 0)
 
-                Button {
-                    withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
-                } label: {
-                    Text(isFlipped ? "Question" : "Answer")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(.white.opacity(0.18), in: Capsule())
+                if WriteFaceRules.canTurnByHand(asked: writePrompt != nil) {
+                    Button {
+                        withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
+                    } label: {
+                        Text(isFlipped ? "Question" : "Answer")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(.white.opacity(0.18), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
 
                 Button(action: goNext) {
                     Image(systemName: "chevron.right.circle.fill")
@@ -250,6 +283,48 @@ struct FullscreenCardView: View {
                 }
                 .accessibilityLabel("Next card")
                 .disabled(currentIndex >= cards.count - 1)
+            }
+        }
+    }
+
+    // MARK: - Schreiben face
+
+    /// The card the Schreiben face asks: the same face as in the player, bigger room around it.
+    /// Its answer is shared with the player's face (`writeAnswer`), so either view shows it once
+    /// revealed in one of them. Nothing else about the card shows until then: no word type (the
+    /// face's cue line names it), no validation badge ("Should be die"), no example, no table.
+    @ViewBuilder
+    private func writeFaceLayout(_ prompt: WriteRecallPrompt) -> some View {
+        VStack {
+            Spacer()
+
+            WriteAnswerFace(prompt: prompt, accent: accent,
+                            onTyping: { writeTyping = $0 },
+                            answered: writeAnswer,
+                            onAnswer: onWriteAnswer,
+                            onReveal: onWriteReveal)
+                .id("fs-write-\(writeFaceToken)")
+                .offset(x: dragOffset * 0.3)
+
+            if ratesInPlayer {
+                Text("Your rating is chosen on the card: close full screen to check it and go on.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                    .padding(.top, 12)
+                    .keepsPlace(shown: isFlipped)
+            } else if isQuizMode {
+                quizButtons
+                    .padding(.top, 12)
+                    .keepsPlace(shown: isFlipped)
+            }
+
+            Spacer()
+
+            if !writeTyping {
+                navButtons
+                    .padding(.bottom, 40)
             }
         }
     }

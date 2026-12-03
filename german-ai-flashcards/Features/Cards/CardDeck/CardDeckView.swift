@@ -61,6 +61,10 @@ struct CardDeckView: View {
     @State var writePrompts: [Int: WriteRecallPrompt] = [:]
     /// The Schreiben face's text field has the keyboard: the rating row and arrows step aside.
     @State var writeFieldFocused = false
+    /// The current card's revealed Schreiben answer and the face it belongs to (`writeFaceToken`),
+    /// so the full screen and the player behind it show the same answer.
+    @State var writeAnswer: WriteFaceAnswer?
+    @State var writeAnswerToken: String?
     /// "Make this sentence a card": the inspector translating an example sentence for this deck.
     @State var sentenceInspector: WordInspectorModel?
     @State var hasStarted = false
@@ -297,6 +301,7 @@ struct CardDeckView: View {
                     .onAppear {
                         if gapQuestions.isEmpty { prepareGapQuestions() }
                         if writePrompts.isEmpty { prepareWritePrompts() }
+                        runWriteFaceDebug()
                     }
                     .onChange(of: phraseGaps) { prepareGapQuestions() }
                     .onChange(of: writeFace) { prepareWritePrompts() }
@@ -436,7 +441,16 @@ struct CardDeckView: View {
                     model: generatorModel,
                     savedCards: savedCards,
                     deckUUID: deckUUID,
-                    onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) }
+                    onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) },
+                    // With the Schreiben face on, full screen asks too: the flip card there
+                    // would show the answer before Aufdecken (invariant 6).
+                    writePrompts: writeFace ? writePrompts : [:],
+                    writeFaceToken: writeFaceToken,
+                    writeAnswer: currentWriteAnswer,
+                    onWriteAnswer: { noteWriteAnswer($0) },
+                    onWriteReveal: { answerWrite($0) },
+                    accent: brandAccent,
+                    ratesInPlayer: isSRSMode
                 )
             }
             .fullScreenCover(isPresented: $showingPicture) {
@@ -524,6 +538,7 @@ struct CardDeckView: View {
         .onChange(of: currentIndex) {
             revealedCurrent = false
             writeFieldFocused = false
+            writeAnswer = nil
             cardShownAt = Date()
         }
         .onChange(of: hasStarted) { _, started in

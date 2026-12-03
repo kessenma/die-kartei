@@ -55,11 +55,13 @@ extension CardDeckView {
 
             if let prompt = currentWritePrompt {
                 WriteAnswerFace(prompt: prompt, accent: brandAccent,
-                                onTyping: { writeFieldFocused = $0 }) { outcome in
+                                onTyping: { writeFieldFocused = $0 },
+                                answered: currentWriteAnswer,
+                                onAnswer: { noteWriteAnswer($0) }) { outcome in
                     answerWrite(outcome)
                 }
                 // A card the session brings back (rated Again) asks afresh.
-                .id("write-\(currentIndex)-\(requeueCounts[currentIndex] ?? 0)")
+                .id("write-\(writeFaceToken)")
             } else if let gap = currentGapQuestion {
                 PhraseGapCardView(
                     question: gap,
@@ -107,7 +109,8 @@ extension CardDeckView {
                         .neutralPill()
                 }
 
-                if let validation = currentValidation {
+                // "Should be die" names the article the cue asks for: after Aufdecken.
+                if let validation = currentValidation, writeAnswerMayShow {
                     ValidationBadgeView(result: validation, onTap: {
                         if validation.status.isCorrectable { showSingleCardCorrection = true }
                     })
@@ -441,7 +444,8 @@ extension CardDeckView {
     /// its own 512 pt copy; a second bitmap is about 1 MB and only lives while the viewer is up.
     /// A card without a picture closes the viewer rather than leaving a black screen.
     func loadExpandedPicture() async {
-        guard let fileName = imageFileName(at: currentIndex),
+        // A card the Schreiben face still asks shows no picture: its caption is the German.
+        guard writeAnswerMayShow, let fileName = imageFileName(at: currentIndex),
               let deckID = imageDeckID(at: currentIndex) else {
             expandedPicture = nil
             showingPicture = false
@@ -474,17 +478,20 @@ extension CardDeckView {
                 .accessibilityLabel("Previous card")
                 .disabled(isSRSMode ? ankiDuePosition == 0 : cardPosition == 0)
 
-                Button {
-                    withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
-                } label: {
-                    Text(isFlipped ? "Question" : "Answer")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(.white.opacity(0.18), in: Capsule())
+                // A card the Schreiben face asks turns only through Aufdecken.
+                if WriteFaceRules.canTurnByHand(asked: currentWritePrompt != nil) {
+                    Button {
+                        withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
+                    } label: {
+                        Text(isFlipped ? "Question" : "Answer")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(.white.opacity(0.18), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
 
                 if !localAutoAdvance {
                     if isSRSMode {

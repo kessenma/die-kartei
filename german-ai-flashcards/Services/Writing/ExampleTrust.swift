@@ -64,6 +64,15 @@ nonisolated enum ExampleTrust: String, Codable, Hashable, Sendable, CaseIterable
         }
     }
 
+    /// A card's example trust, as both players work it out: no example is ungeprüft; otherwise its
+    /// own deck's kind (nil: a session with no saved deck, counted as generated), lifted by a
+    /// bundled match.
+    @MainActor
+    static func of(example: String?, german: String, deckKind: DeckKind?) -> ExampleTrust {
+        guard let example, !example.isEmpty else { return .ungeprueft }
+        return level(deckKind: deckKind ?? .generated, bundled: bundledSource(german: german, example: example))
+    }
+
     /// Whether `example` is, word for word, the bundled example for `german`: a Goethe headword's,
     /// a past-tense verb's (Tatoeba or older), or a verb + preposition pair's.
     @MainActor

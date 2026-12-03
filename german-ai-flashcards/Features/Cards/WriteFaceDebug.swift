@@ -4,7 +4,7 @@
 //  german-ai-flashcards
 //
 //  `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|
-//  writeUncheckedRevealed|writeTyping`:
+//  writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed`:
 //  the Schreiben face on a seeded deck, straight from launch, so each of its states can be
 //  screenshotted on a simulator that can't tap or write (docs/WRITING_RECALL.md ▸ Debug).
 //  Turns `cards.writeFace` on (it stays on) and re-seeds two small decks every launch:
@@ -32,6 +32,16 @@ enum WriteFaceDebugOpen: String, CaseIterable {
     case writeUncheckedRevealed
     /// The cue half typed, the field focused: the face above the keyboard.
     case writeTyping
+    /// The player's full screen on the unanswered cue: the face, not the flip card.
+    case writeFullscreen
+    /// The cue answered "der Berechtigung" and revealed inside full screen.
+    case writeFullscreenRevealed
+
+    /// Set at launch for the full-screen cases: the player opens full screen once it shows the
+    /// card and hands the face there its script (`CardDeckView.runWriteFaceDebug`).
+    static var pendingFullscreen: WriteFaceDebugOpen?
+
+    var opensFullscreen: Bool { self == .writeFullscreen || self == .writeFullscreenRevealed }
 
     init?(argument: String) {
         let trimmed = argument.trimmingCharacters(in: .whitespaces).lowercased()
@@ -42,7 +52,8 @@ enum WriteFaceDebugOpen: String, CaseIterable {
     /// The German of the card the session opens on.
     var firstCard: String {
         switch self {
-        case .writeFace, .writeRevealed, .writeRight, .writeTyping: "Berechtigung"
+        case .writeFace, .writeRevealed, .writeRight, .writeTyping, .writeFullscreen, .writeFullscreenRevealed:
+            "Berechtigung"
         case .writeGap, .writeGapRevealed, .writeUnchecked, .writeUncheckedRevealed: "Bereitstellung"
         }
     }
@@ -52,12 +63,12 @@ enum WriteFaceDebugOpen: String, CaseIterable {
     /// What the first face types, and whether it reveals by itself.
     var script: (typed: String, reveal: Bool)? {
         switch self {
-        case .writeRevealed: ("der Berechtigung", true)
+        case .writeRevealed, .writeFullscreenRevealed: ("der Berechtigung", true)
         case .writeGapRevealed: ("Bereitstelung", true)
         case .writeRight: ("die Berechtigung", true)
         case .writeUncheckedRevealed: ("Installation", true)
         case .writeTyping: ("die Berech", false)
-        case .writeFace, .writeGap, .writeUnchecked: nil
+        case .writeFace, .writeGap, .writeUnchecked, .writeFullscreen: nil
         }
     }
 }

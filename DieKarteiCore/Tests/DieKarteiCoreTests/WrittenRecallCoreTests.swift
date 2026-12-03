@@ -392,3 +392,88 @@ import Testing
         #expect(gap.blanked().hasSuffix(".") || gap.blanked().contains("_____"))
     }
 }
+
+/// What the face does on Aufdecken and when the answer may show elsewhere (`WriteFaceRules`):
+/// one set of rules for iOS, the full screen and Android.
+@MainActor
+@Suite struct WriteFaceRulesTests {
+    private let cue = WriteRecallPlanner.prompt(
+        for: WriteRecallCard(german: "Berechtigung", english: "permission", article: "die", wordType: "noun"),
+        trust: .trusted)
+    private var unchecked: WriteRecallPrompt {
+        WriteRecallPlanner.prompt(
+            for: WriteRecallCard(german: "Bereitstellung", english: "deployment", article: "die", wordType: "noun",
+                                 example: "Nach der Bereitstellung prüfen wir die Anwendung."),
+            trust: .ungeprueft)
+    }
+
+    @Test func aRightAnswerPreSelectsKnew() {
+        let r = WriteFaceRules.revealTyped("die Berechtigung", prompt: cue, usedHint: false)
+        #expect(r.outcome == WriteFaceOutcome(suggestion: .knew, verdict: .right, assisted: false))
+        #expect(r.result?.verdict == .right)
+    }
+
+    @Test func aWrongArticlePreSelectsDidntKnowAndSaysWhich() throws {
+        let r = WriteFaceRules.revealTyped("der Berechtigung", prompt: cue, usedHint: false)
+        #expect(r.outcome.suggestion == .didntKnow)
+        #expect(!r.outcome.assisted)
+        let line = WriteFaceRules.verdictLine(prompt: cue, result: r.result, usedHint: false, assisted: false)
+        #expect(line.title == "It's die, not der")
+        #expect(!line.good)
+    }
+
+    @Test func theHintOrAnEmptyFieldIsAssisted() {
+        let hinted = WriteFaceRules.revealTyped("die Berechtigung", prompt: cue, usedHint: true)
+        #expect(hinted.outcome == WriteFaceOutcome(suggestion: .didntKnow, verdict: .right, assisted: true))
+        let empty = WriteFaceRules.revealTyped("   ", prompt: cue, usedHint: false)
+        #expect(empty.outcome.suggestion == .didntKnow)
+        #expect(empty.outcome.assisted)
+        #expect(empty.result == nil)
+        let line = WriteFaceRules.verdictLine(prompt: cue, result: empty.result, usedHint: false, assisted: true)
+        #expect(line.title == "Shown before writing")
+    }
+
+    @Test func inkIsNeverReadOnlyCounted() {
+        #expect(WriteFaceRules.revealInk(wrote: true, usedHint: false)
+                == WriteFaceOutcome(suggestion: .yourCall, verdict: nil, assisted: false))
+        #expect(WriteFaceRules.revealInk(wrote: false, usedHint: false).suggestion == .didntKnow)
+        #expect(WriteFaceRules.revealInk(wrote: true, usedHint: true).suggestion == .didntKnow)
+    }
+
+    @Test func anUngeprueftSentenceNeverSaysWrong() {
+        let p = unchecked
+        #expect(p.kind == .sentence)
+        let other = WriteFaceRules.revealTyped("Installation", prompt: p, usedHint: false)
+        #expect(other.outcome.suggestion == .yourCall)
+        let line = WriteFaceRules.verdictLine(prompt: p, result: other.result, usedHint: false, assisted: false)
+        #expect(line.title == "The card's word is Bereitstellung")
+        #expect(!line.title.lowercased().contains("wrong"))
+        let right = WriteFaceRules.revealTyped("Bereitstellung", prompt: p, usedHint: false)
+        #expect(right.outcome.suggestion == .knew)
+    }
+
+    @Test func theQuestionNeverNamesTheAnswer() {
+        for prompt in [cue, unchecked] {
+            let asked = WriteFaceRules.questionLabel(for: prompt) + WriteFaceRules.cueLine(for: prompt)
+                + WriteFaceRules.instruction(for: prompt) + WriteFaceRules.placeholder(for: prompt)
+            #expect(!asked.contains("Berechtigung"))
+            #expect(!asked.contains("Bereitstellung"))
+        }
+        #expect(WriteFaceRules.revealedAnswer(for: cue) == "die Berechtigung")
+        #expect(WriteFaceRules.spokenAnswer(for: unchecked) == "Nach der Bereitstellung prüfen wir die Anwendung.")
+    }
+
+    /// The full-screen leak: a card the face asks may not show its answer side, badge, example or
+    /// picture, nor turn by a swipe, until Aufdecken.
+    @Test func theAnswerStaysShutUntilAufdecken() {
+        #expect(!WriteFaceRules.answerMayShow(asked: true, turned: false))
+        #expect(WriteFaceRules.answerMayShow(asked: true, turned: true))
+        #expect(WriteFaceRules.answerMayShow(asked: false, turned: false))
+        #expect(!WriteFaceRules.canTurnByHand(asked: true))
+        #expect(WriteFaceRules.canTurnByHand(asked: false))
+    }
+
+    @Test func theStripTypesEveryUmlautAndEszett() {
+        #expect(Set(WriteFaceRules.umlautKeys) == ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"])
+    }
+}

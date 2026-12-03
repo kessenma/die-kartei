@@ -11,45 +11,68 @@ extension CardDeckView {
         return writePrompts[currentIndex]
     }
 
-    /// Plans every card's question for this session (`WriteRecallPlanner`). Pure per card, so a
-    /// card asks the same thing each time it comes round.
+    /// Which face this is: the card and how often the session brought it back (a card rated Again
+    /// asks afresh).
+    var writeFaceToken: String {
+        "\(currentIndex)-\(requeueCounts[currentIndex] ?? 0)"
+    }
+
+    /// The current face's revealed answer, when there is one.
+    var currentWriteAnswer: WriteFaceAnswer? {
+        writeAnswerToken == writeFaceToken ? writeAnswer : nil
+    }
+
+    func noteWriteAnswer(_ answer: WriteFaceAnswer) {
+        writeAnswer = answer
+        writeAnswerToken = writeFaceToken
+    }
+
+    /// Whether the card's answer may show outside the face yet (`WriteFaceRules.answerMayShow`):
+    /// the validation badge, the example row, a picture.
+    var writeAnswerMayShow: Bool {
+        WriteFaceRules.answerMayShow(asked: currentWritePrompt != nil, turned: isFlipped)
+    }
+
+    /// Plans every card's question for this session (`WriteRecallPlanner.prompts`, shared with
+    /// Android). Pure per card, so a card asks the same thing each time it comes round.
     func prepareWritePrompts() {
         guard writeFace else { writePrompts = [:]; return }
         let validator = WiktionaryValidator.shared
-        let isVerb: (String) -> Bool = { validator.partsOfSpeech(of: $0)?.contains("verb") == true }
-        let pairs = verbPrepositionPairs
-        var prompts: [Int: WriteRecallPrompt] = [:]
-        for (index, card) in cards.enumerated() {
-            let article = localCards.indices.contains(index) ? localCards[index].article : card.article
-            let isPhrase = CardKind.isPhrase(germanWord: card.germanWord, article: article, wordType: card.wordType)
-            let phraseGap = isPhrase
-                ? PhraseGapPlanner.gap(in: CardKind.joined(card.germanWord, article: article), isVerb: isVerb,
-                                       verbPrepositions: pairs)
-                : nil
-            let recallCard = WriteRecallCard(
-                german: card.germanWord, english: card.englishTranslation, article: article,
+        let recallCards = cards.enumerated().map { index, card in
+            WriteRecallCard(
+                german: card.germanWord, english: card.englishTranslation,
+                article: localCards.indices.contains(index) ? localCards[index].article : card.article,
                 wordType: card.wordType, example: card.exampleSentence,
                 pastParticiple: card.auxiliaryVerb != nil ? card.pastParticiple : nil)
-            prompts[index] = WriteRecallPlanner.prompt(for: recallCard, trust: exampleTrust(at: index, card: card),
-                                                       phraseGap: phraseGap)
         }
-        writePrompts = prompts
+        writePrompts = WriteRecallPlanner.prompts(
+            for: recallCards,
+            trust: { index in exampleTrust(at: index, card: cards[index]) },
+            isVerb: { validator.partsOfSpeech(of: $0)?.contains("verb") == true })
     }
 
     /// The verb + preposition pairs the app teaches, as "freuen auf" (`PhraseGapPlanner`).
-    var verbPrepositionPairs: Set<String> {
-        Set(VerbPrepositionService.all().map { pair in
-            "\(pair.verb.split(separator: " ").last.map(String.init) ?? pair.verb) \(pair.preposition)".lowercased()
-        })
-    }
+    var verbPrepositionPairs: Set<String> { WriteRecallPlanner.verbPrepositionPairs }
 
     /// How far this card's example can be trusted: its own deck's kind (a deck mix holds several),
-    /// raised to trusted when the sentence is the bundled one for its word (`ExampleTrust`).
+    /// raised to trusted when the sentence is the bundled one for its word (`ExampleTrust.of`).
     func exampleTrust(at index: Int, card: VocabCard) -> ExampleTrust {
-        guard let example = card.exampleSentence, !example.isEmpty else { return .ungeprueft }
         let kind = savedCards.indices.contains(index) ? savedCards[index].deck?.kind : savedDeck?.kind
-        let bundled = ExampleTrust.bundledSource(german: card.germanWord, example: example)
-        return ExampleTrust.level(deckKind: kind ?? .generated, bundled: bundled)
+        return ExampleTrust.of(example: card.exampleSentence, german: card.germanWord, deckKind: kind)
+    }
+
+    /// `-cards.debugOpen writeFullscreen|writeFullscreenRevealed`: open full screen on the first
+    /// card and give its face the script (WriteFaceDebug.swift).
+    func runWriteFaceDebug() {
+        #if DEBUG
+        guard let open = WriteFaceDebugOpen.pendingFullscreen else { return }
+        WriteFaceDebugOpen.pendingFullscreen = nil
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.5))
+            WriteAnswerFace.debugScript = open.script
+            isFullscreen = true
+        }
+        #endif
     }
 
     /// The face revealed its answer: the card turns, so the mode's rating row shows, with the

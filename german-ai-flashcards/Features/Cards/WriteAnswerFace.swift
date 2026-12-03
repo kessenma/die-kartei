@@ -21,12 +21,15 @@
 
 import SwiftUI
 
-/// How the learner answered, for the rating the deck screen pre-selects.
-struct WriteFaceOutcome: Equatable {
-    var suggestion: WrittenSuggestion
-    /// The checker's verdict for a typed answer; nil for ink or nothing written.
-    var verdict: WrittenVerdict?
-    var assisted: Bool
+/// A revealed answer, kept by the player for the current card so the other view of it (the full
+/// screen, or the player behind it) shows the same answer instead of asking again.
+struct WriteFaceAnswer: Equatable {
+    var typed: String
+    var usedHint: Bool
+    var result: WrittenAnswerResult?
+    var outcome: WriteFaceOutcome
+    /// Written with the Pencil: the ink stays on the pad it was written on.
+    var ink: Bool
 }
 
 enum WriteFaceInput: String {
@@ -38,6 +41,11 @@ struct WriteAnswerFace: View {
     var accent: Color = .accentColor
     /// The text field took or gave up the keyboard.
     var onTyping: (Bool) -> Void = { _ in }
+    /// This card's answer revealed in the other view (`WriteFaceAnswer`): shown as revealed, without
+    /// asking again or calling `onReveal`.
+    var answered: WriteFaceAnswer? = nil
+    /// The answer, for the player to hand to the other view.
+    var onAnswer: (WriteFaceAnswer) -> Void = { _ in }
     /// Called once, when the learner reveals the answer.
     let onReveal: (WriteFaceOutcome) -> Void
 
@@ -52,6 +60,8 @@ struct WriteAnswerFace: View {
     @State private var board = PencilBoard()
     /// A debug script types its answer, so it needs the field even on an iPad set to the Pencil.
     @State private var forceKeyboard = false
+    /// Revealed from `answered`: whatever was written is in the other view, so no pad here.
+    @State private var restored = false
     @FocusState private var fieldFocused: Bool
     @Environment(\.appTheme) private var appTheme
     @Environment(\.colorScheme) private var colorScheme
@@ -73,7 +83,7 @@ struct WriteAnswerFace: View {
         VStack(spacing: 14) {
             card
             if usesPencil {
-                pad
+                if !restored { pad }
             } else if !revealed {
                 field
             }
@@ -84,7 +94,11 @@ struct WriteAnswerFace: View {
         .padding(.horizontal)
         .padding(.bottom, 6)
         .onChange(of: paper, initial: true) { board.darkPaper = paper.isDark }
-        .onAppear(perform: runDebugScript)
+        .onAppear {
+            restore()
+            runDebugScript()
+        }
+        .onChange(of: answered) { restore() }
         .onChange(of: fieldFocused) { _, focused in onTyping(focused) }
         .onDisappear { onTyping(false) }
     }
@@ -143,43 +157,16 @@ struct WriteAnswerFace: View {
         .accessibilityLabel(revealed ? revealedAccessibilityLabel : questionAccessibilityLabel)
     }
 
+    // The words are shared with Android (`WriteFaceRules`, core).
     private var cueLine: String { Self.cueLine(for: prompt) }
-
-    /// "Nomen · mit Artikel": what kind of answer the cue wants.
-    static func cueLine(for prompt: WriteRecallPrompt) -> String {
-        let type = prompt.wordType?.lowercased() ?? ""
-        if prompt.asksArticle { return "Nomen, mit Artikel · noun, with der / die / das" }
-        switch type {
-        case "verb": return "Verb · verb"
-        case "adjective": return "Adjektiv · adjective"
-        case CardKind.phrase: return "Wortgruppe · phrase"
-        case "noun": return "Nomen · noun"
-        default: return type.isEmpty ? "Auf Deutsch · in German" : type.capitalized
-        }
-    }
-
-    private var instruction: String {
-        switch prompt.kind {
-        case .cue: "Write the German, then show it."
-        case .sentence, .phrase: "Write only the missing word."
-        }
-    }
-
+    static func cueLine(for prompt: WriteRecallPrompt) -> String { WriteFaceRules.cueLine(for: prompt) }
+    private var instruction: String { WriteFaceRules.instruction(for: prompt) }
     private var questionAccessibilityLabel: String { Self.questionLabel(for: prompt) }
-
     /// What a screen reader hears before Aufdecken: never the answer.
-    static func questionLabel(for prompt: WriteRecallPrompt) -> String {
-        switch prompt.kind {
-        case .cue: "Write the German for: \(prompt.english). \(cueLine(for: prompt))."
-        case .sentence, .phrase:
-            "Fill the gap: \(prompt.gap?.blanked("blank") ?? ""). \(prompt.english)."
-                + (prompt.trust == .ungeprueft ? " Unchecked sentence." : "")
-        }
-    }
+    static func questionLabel(for prompt: WriteRecallPrompt) -> String { WriteFaceRules.questionLabel(for: prompt) }
 
     private var revealedAccessibilityLabel: String {
-        let answer = prompt.kind == .cue ? prompt.expected.display : (prompt.gap?.sentence ?? prompt.cardGerman)
-        return "\(answer). \(prompt.english). \(verdictLine.title)"
+        "\(WriteFaceRules.revealedAnswer(for: prompt)). \(prompt.english). \(verdictLine.title)"
     }
 
     /// The sentence with the gap, or once revealed with the answer in place and marked.
@@ -218,7 +205,7 @@ struct WriteAnswerFace: View {
             }
             let line = verdictLine
             VStack(spacing: 2) {
-                Label(line.title, systemImage: line.symbol)
+                Label(line.title, systemImage: Self.symbol(for: line.cause))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(line.good ? accent : .primary)
                 if let detail = line.detail {
@@ -228,7 +215,7 @@ struct WriteAnswerFace: View {
             .multilineTextAlignment(.center)
             .padding(.top, 4)
             Button {
-                SpeechService.shared.speak(prompt.kind == .sentence ? (prompt.gap?.sentence ?? prompt.cardGerman) : prompt.cardGerman)
+                SpeechService.shared.speak(WriteFaceRules.spokenAnswer(for: prompt))
             } label: {
                 Label("Listen", systemImage: "speaker.wave.2.fill").font(.subheadline)
             }
@@ -237,56 +224,33 @@ struct WriteAnswerFace: View {
         }
     }
 
-    private struct VerdictLine {
-        var title: String
-        var detail: String?
-        var symbol: String
-        var good: Bool
+    /// The verdict line's icon (iOS only: Android shows the words alone).
+    static func symbol(for cause: WriteVerdictLine.Cause) -> String {
+        switch cause {
+        case .hint: "lightbulb"
+        case .shownBeforeWriting: "eye"
+        case .ink: "pencil.and.scribble"
+        case .unchecked: "questionmark.circle"
+        case .verdict(let verdict):
+            switch verdict {
+            case .right: "checkmark.circle.fill"
+            case .capitalOnly: "textformat"
+            case .umlautEszett: "character"
+            case .ending: "text.word.spacing"
+            case .spelling: "character.cursor.ibeam"
+            case .articleMissing: "questionmark.square"
+            case .articleWrong: "arrow.left.arrow.right"
+            case .differentWord: "xmark.circle"
+            case .unsure: "questionmark.circle"
+            case .empty: "eye"
+            }
+        }
     }
 
-    /// Plain words for what happened. Never "wrong German": the card's word is the yardstick.
-    private var verdictLine: VerdictLine {
-        if usedHint {
-            return VerdictLine(title: "With the hint", detail: "A hinted answer counts as Didn't know.",
-                               symbol: "lightbulb", good: false)
-        }
-        guard let result else {
-            if outcome?.assisted == true {
-                return VerdictLine(title: "Shown before writing", detail: "Counts as Didn't know. Try it again next time.",
-                                   symbol: "eye", good: false)
-            }
-            return VerdictLine(title: "Compare your writing", detail: "Check it letter by letter, then rate it.",
-                               symbol: "pencil.and.scribble", good: true)
-        }
-        if !prompt.isScored, result.verdict != .right {
-            return VerdictLine(title: "The card's word is \(prompt.expected.forms.first ?? "")",
-                               detail: "This sentence is unchecked (ungeprüft), so another word may fit too. Rate it yourself.",
-                               symbol: "questionmark.circle", good: false)
-        }
-        let article = prompt.expected.article ?? ""
-        var line: VerdictLine
-        switch result.verdict {
-        case .right: line = VerdictLine(title: "Richtig · Right", symbol: "checkmark.circle.fill", good: true)
-        case .capitalOnly: line = VerdictLine(title: "Right word, check the capital letter", symbol: "textformat", good: true)
-        case .umlautEszett: line = VerdictLine(title: "Almost: ä, ö, ü and ß are letters of their own", symbol: "character", good: false)
-        case .ending: line = VerdictLine(title: "Right word, another ending", symbol: "text.word.spacing", good: false)
-        case .spelling: line = VerdictLine(title: "Almost: a letter or two off", symbol: "character.cursor.ibeam", good: false)
-        case .articleMissing: line = VerdictLine(title: "The article is missing: \(article)", symbol: "questionmark.square", good: false)
-        case .articleWrong:
-            line = VerdictLine(title: "It's \(article), not \(result.typedArticle ?? "")", symbol: "arrow.left.arrow.right", good: false)
-        case .differentWord:
-            line = VerdictLine(title: "Not the card's word", detail: "If yours means the same, rate it yourself.",
-                               symbol: "xmark.circle", good: false)
-        case .unsure:
-            line = VerdictLine(title: "Can't check this one exactly", detail: "Compare it with the card and rate it yourself.",
-                               symbol: "questionmark.circle", good: false)
-        case .empty:
-            line = VerdictLine(title: "Nothing written", detail: "Counts as Didn't know.", symbol: "eye", good: false)
-        }
-        if [.articleMissing, .articleWrong].contains(result.verdict), result.wordVerdict != .right {
-            line.detail = "The word itself is close but not quite: check it letter by letter."
-        }
-        return line
+    /// Plain words for what happened (`WriteFaceRules.verdictLine`, shared with Android).
+    private var verdictLine: WriteVerdictLine {
+        WriteFaceRules.verdictLine(prompt: prompt, result: result, usedHint: usedHint,
+                                   assisted: outcome?.assisted == true)
     }
 
     // MARK: - Writing
@@ -323,7 +287,7 @@ struct WriteAnswerFace: View {
 
     private var field: some View {
         VStack(spacing: 8) {
-            TextField(prompt.asksArticle ? "der, die or das + the word" : "Write it here", text: $typed)
+            TextField(WriteFaceRules.placeholder(for: prompt), text: $typed)
                 .textFieldStyle(.plain)
                 .font(.title3)
                 .multilineTextAlignment(.center)
@@ -338,7 +302,7 @@ struct WriteAnswerFace: View {
                     shape.fill(cardColor).overlay(shape.strokeBorder(accent.opacity(0.45)))
                 }
             HStack(spacing: 6) {
-                ForEach(["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"], id: \.self) { letter in
+                ForEach(WriteFaceRules.umlautKeys, id: \.self) { letter in
                     Button(letter) { typed.append(letter) }
                         .font(.body.weight(.medium))
                         .buttonStyle(.bordered)
@@ -383,23 +347,33 @@ struct WriteAnswerFace: View {
     private func reveal() {
         guard !revealed else { return }
         fieldFocused = false
+        // Shared with Android (`WriteFaceRules`), so both grade the same.
         let outcome: WriteFaceOutcome
         if usesPencil {
-            let wrote = board.strokeCount > 0
-            outcome = WriteFaceOutcome(suggestion: usedHint || !wrote ? .didntKnow : .yourCall, verdict: nil,
-                                       assisted: usedHint || !wrote)
+            outcome = WriteFaceRules.revealInk(wrote: board.strokeCount > 0, usedHint: usedHint)
             board.isLocked = true
         } else {
-            let checked = WrittenAnswerCheck.check(typed, against: prompt.expected)
-            let assisted = usedHint || checked.verdict == .empty
-            if !checked.typed.isEmpty { result = checked }
-            outcome = WriteFaceOutcome(
-                suggestion: assisted ? .didntKnow : WriteRecallPlanner.suggestion(for: checked, in: prompt),
-                verdict: checked.verdict, assisted: assisted)
+            let revealed = WriteFaceRules.revealTyped(typed, prompt: prompt, usedHint: usedHint)
+            outcome = revealed.outcome
+            result = revealed.result
         }
         self.outcome = outcome
         withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+        onAnswer(WriteFaceAnswer(typed: typed, usedHint: usedHint, result: result, outcome: outcome, ink: usesPencil))
         onReveal(outcome)
+    }
+
+    /// Shows an answer revealed in the other view of this card. The rating was pre-selected there.
+    private func restore() {
+        guard !revealed, let answered else { return }
+        typed = answered.typed
+        usedHint = answered.usedHint
+        result = answered.result
+        outcome = answered.outcome
+        restored = true
+        board.isLocked = true
+        fieldFocused = false
+        revealed = true
     }
 
     private func runDebugScript() {

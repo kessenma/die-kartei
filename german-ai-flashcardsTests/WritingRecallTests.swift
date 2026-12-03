@@ -118,6 +118,42 @@ import Testing
     }
 }
 
+/// What a session deals (`WriteRecallPlanner.prompts`, the one call iOS and Android both make).
+@MainActor
+@Suite struct WriteRecallSessionTests {
+    /// With the face on, every card gets a question, so no card in the player or its full screen
+    /// falls back to the flip card, whose front would show the German before Aufdecken.
+    @Test func everyCardOfASessionIsAskedWithoutItsAnswer() {
+        var cards = GoetheVocabService.orderedWords.prefix(300).map { word in
+            WriteRecallCard(german: word.word, english: word.translation ?? "", article: word.article,
+                            wordType: word.rawWordType, example: word.example)
+        }
+        cards += [
+            WriteRecallCard(german: "eine Störung beheben", english: "to fix a fault", article: nil, wordType: CardKind.phrase),
+            WriteRecallCard(german: "sich freuen auf", english: "to look forward to", article: nil, wordType: CardKind.phrase),
+            WriteRecallCard(german: "der Meinung sein", english: "to be of the opinion", article: nil, wordType: CardKind.phrase),
+        ]
+        let prompts = WriteRecallPlanner.prompts(for: cards, trust: { _ in .trusted }, isVerb: { _ in false })
+        #expect(prompts.count == cards.count)
+        for (index, prompt) in prompts {
+            let asked = WriteFaceRules.questionLabel(for: prompt)
+            for form in prompt.expected.forms where form.count > 3 {
+                // The English may share a word with the German ("Hotel"); the gap and cue may not.
+                if prompt.english.localizedCaseInsensitiveContains(form) { continue }
+                #expect(!asked.contains(form), "\(cards[index].german): \(asked)")
+            }
+        }
+    }
+
+    @Test func exampleTrustReadsTheCardsOwnDeck() {
+        let goethe = "Da ist ein Brief für dich ohne Absender."
+        #expect(ExampleTrust.of(example: nil, german: "Absender", deckKind: .goethe) == .ungeprueft)
+        #expect(ExampleTrust.of(example: goethe, german: "Absender", deckKind: nil) == .trusted)
+        #expect(ExampleTrust.of(example: "Der Absender fehlt.", german: "Absender", deckKind: nil) == .ungeprueft)
+        #expect(ExampleTrust.of(example: "Der Absender fehlt.", german: "Absender", deckKind: .document) == .teacher)
+    }
+}
+
 /// Renders the face before Aufdecken (cue, scored gap, ungeprüft gap) to PNGs under the
 /// simulator's temporary folder (the path is printed), for looking at without driving the UI.
 @MainActor

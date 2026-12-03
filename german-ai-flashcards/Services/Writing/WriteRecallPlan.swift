@@ -104,6 +104,34 @@ nonisolated enum WriteRecallPlanner {
                                  expected: expected, gap: nil, trust: .trusted, cardGerman: whole)
     }
 
+    /// Every card's question for a session, by card index: what both players deal when a session
+    /// starts (iOS `CardDeckView.prepareWritePrompts`, Android `CardPlayerView`). `trust` gives a
+    /// card's example trust (`ExampleTrust.of`); `isVerb` is the dictionary's word-class lookup
+    /// for a phrase's gap (none on Android yet, where `PhraseGapPlanner` falls back to the last word).
+    @MainActor
+    static func prompts(for cards: [WriteRecallCard], trust: (Int) -> ExampleTrust,
+                        isVerb: (String) -> Bool) -> [Int: WriteRecallPrompt] {
+        let pairs = verbPrepositionPairs
+        var prompts: [Int: WriteRecallPrompt] = [:]
+        for (index, card) in cards.enumerated() {
+            let isPhrase = CardKind.isPhrase(germanWord: card.german, article: card.article, wordType: card.wordType)
+            let phraseGap = isPhrase
+                ? PhraseGapPlanner.gap(in: CardKind.joined(card.german, article: card.article), isVerb: isVerb,
+                                       verbPrepositions: pairs)
+                : nil
+            prompts[index] = prompt(for: card, trust: trust(index), phraseGap: phraseGap)
+        }
+        return prompts
+    }
+
+    /// The verb + preposition pairs the app teaches, as "freuen auf" (`PhraseGapPlanner`).
+    @MainActor
+    static var verbPrepositionPairs: Set<String> {
+        Set(VerbPrepositionService.all().map { pair in
+            "\(pair.verb.split(separator: " ").last.map(String.init) ?? pair.verb) \(pair.preposition)".lowercased()
+        })
+    }
+
     /// The phrase with its hidden word as a `LueckenGap` over the phrase's own text.
     static func gap(inPhrase phrase: PhraseGapPlanner.Gap) -> LueckenGap? {
         guard phrase.tokens.indices.contains(phrase.index) else { return nil }
