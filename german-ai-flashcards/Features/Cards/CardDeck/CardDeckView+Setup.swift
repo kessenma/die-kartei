@@ -130,7 +130,8 @@ extension CardDeckView {
             writeAfterMiss: CardStudyPrefs.writeAfterMissAvailable ? $writeAfterMiss : nil,
             hasExamples: hasExamples,
             cards: cards,
-            onShowWords: { showWordTable = true }
+            onShowWords: { showWordTable = true },
+            writeFace: $writeFace
         )
     }
 
@@ -234,7 +235,8 @@ extension CardDeckView {
                     writeAfterMiss: CardStudyPrefs.writeAfterMissAvailable ? $writeAfterMiss : nil,
                     hasExamples: hasExamples,
                     cards: cards,
-                    onShowWords: { showWordTable = true }
+                    onShowWords: { showWordTable = true },
+                    writeFace: $writeFace
                 )
 
                 if modelManager != nil {
@@ -443,6 +445,7 @@ extension CardDeckView {
         }
         resetSessionTally()
         prepareGapQuestions()
+        prepareWritePrompts()
         hasStarted = true
     }
 

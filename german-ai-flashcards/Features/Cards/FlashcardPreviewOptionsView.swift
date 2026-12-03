@@ -18,6 +18,9 @@ struct FlashcardPreviewOptionsView: View {
     var cards: [VocabCard] = []
     /// Opens the deck's Wortliste table. Nil hides the "See all words" link.
     var onShowWords: (() -> Void)? = nil
+    /// Schreiben · Write the answer (docs/WRITING_RECALL.md). Nil hides the switch (Android, for
+    /// now: its player has no Schreiben face yet).
+    var writeFace: Binding<Bool>? = nil
 
     var body: some View {
         VStack(spacing: 12) {
@@ -94,6 +97,18 @@ struct FlashcardPreviewOptionsView: View {
                 Toggle("Gaps on phrase cards", isOn: phraseGaps)
                     .frame(maxWidth: 280)
                 Text("A phrase shows with one word missing, the verb or the preposition, and four to choose from.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 280)
+            }
+        }
+
+        if let writeFace {
+            VStack(spacing: 8) {
+                Toggle("Schreiben · Write the answer", isOn: writeFace)
+                    .frame(maxWidth: 280)
+                Text("Each card asks you to write the German before it turns: from the English, or into its example sentence.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

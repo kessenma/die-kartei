@@ -17,6 +17,7 @@ struct CardSettingsView: View {
     @AppStorage(CardStudyPrefs.articleQuizKey) private var articleQuiz = true
     @AppStorage(CardStudyPrefs.repeatMissedKey) private var repeatMissed = true
     @AppStorage(CardStudyPrefs.writeAfterMissKey) private var writeAfterMiss = true
+    @AppStorage(CardStudyPrefs.writeFaceKey) private var writeFace = false
     @AppStorage(WortschatzPrefs.styleKey) private var wortschatzStyleRaw = FlashcardStyle.anki.rawValue
     @AppStorage(WortschatzPrefs.newPerDayKey) private var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) private var sessionCap = WortschatzPrefs.sessionCapDefault
@@ -60,6 +61,13 @@ struct CardSettingsView: View {
 
                 Toggle("Repeat missed cards", isOn: $repeatMissed)
                 Text("A card you mark Didn't know comes back a few cards later in the same session.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                Toggle("Schreiben · Write the answer", isOn: $writeFace)
+                Text(CardStudyPrefs.writeFacePencilAvailable
+                     ? "Each card asks you to write the German before it turns: from the English, or into its example sentence. Typed answers are checked; with the Pencil you compare it yourself."
+                     : "Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 

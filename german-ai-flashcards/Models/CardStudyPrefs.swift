@@ -25,6 +25,12 @@ enum CardStudyPrefs {
     /// A missed card asks to be written out with the Apple Pencil (`WriteItSheet`). On by default,
     /// iPad only: the iPhone and the Mac never show the switch or the sheet.
     static let writeAfterMissKey = "cards.writeAfterMiss"
+    /// Schreiben · Write the answer: a card asks for its German written (typed, or with the Pencil
+    /// on an iPad) before it turns (`WriteAnswerFace`, docs/WRITING_RECALL.md). Off by default.
+    static let writeFaceKey = "cards.writeFace"
+    /// On an iPad, how the Schreiben face takes the answer: `pencil` (self-checked) or `keyboard`
+    /// (checked, Scribble works there too). Elsewhere it is always the keyboard.
+    static let writeFaceInputKey = "cards.writeFaceInput"
 
     // `writeAfterMissAvailable` (an iPad, for the Pencil) lives in CardStudyPrefs+Device.swift,
     // so this file stays Foundation-only and shared with Android.
@@ -39,6 +45,10 @@ enum CardStudyPrefs {
 
     static func repeatMissed(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
         defaults.object(forKey: repeatMissedKey) == nil ? true : defaults.bool(forKey: repeatMissedKey)
+    }
+
+    static func writeFace(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
+        defaults.bool(forKey: writeFaceKey)
     }
 }
 

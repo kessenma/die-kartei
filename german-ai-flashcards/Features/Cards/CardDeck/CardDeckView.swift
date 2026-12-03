@@ -55,6 +55,12 @@ struct CardDeckView: View {
     @State var writeItWord: WriteItWord?
     /// The gap each phrase card shows, by card index (`PhraseGapPlanner`), dealt once a session.
     @State var gapQuestions: [Int: PhraseGapQuestion] = [:]
+    /// Schreiben · Write the answer: every card asks to be written before it turns (off by default).
+    @AppStorage(CardStudyPrefs.writeFaceKey) var writeFace = false
+    /// What the Schreiben face asks on each card, by card index (`WriteRecallPlanner`).
+    @State var writePrompts: [Int: WriteRecallPrompt] = [:]
+    /// The Schreiben face's text field has the keyboard: the rating row and arrows step aside.
+    @State var writeFieldFocused = false
     /// "Make this sentence a card": the inspector translating an example sentence for this deck.
     @State var sentenceInspector: WordInspectorModel?
     @State var hasStarted = false
@@ -288,8 +294,12 @@ struct CardDeckView: View {
                         if isPaused { pauseOverlay }
                     }
                     // A resumed or auto-started session skips `beginSession`, where gaps are dealt.
-                    .onAppear { if gapQuestions.isEmpty { prepareGapQuestions() } }
+                    .onAppear {
+                        if gapQuestions.isEmpty { prepareGapQuestions() }
+                        if writePrompts.isEmpty { prepareWritePrompts() }
+                    }
                     .onChange(of: phraseGaps) { prepareGapQuestions() }
+                    .onChange(of: writeFace) { prepareWritePrompts() }
                     .onDisappear { sentenceInspector?.tearDown() }
                     .sheet(isPresented: Binding(
                         get: { sentenceInspector?.inspectedWord != nil },
@@ -352,6 +362,8 @@ struct CardDeckView: View {
                             }
 
                             Toggle("Ask der / die / das first", systemImage: "questionmark.circle", isOn: $articleQuiz)
+
+                            Toggle("Schreiben · Write the answer", systemImage: "pencil.line", isOn: $writeFace)
 
                             if CardStudyPrefs.writeAfterMissAvailable {
                                 Toggle("Write it after a miss", systemImage: "pencil.and.scribble", isOn: $writeAfterMiss)
@@ -511,6 +523,7 @@ struct CardDeckView: View {
         }
         .onChange(of: currentIndex) {
             revealedCurrent = false
+            writeFieldFocused = false
             cardShownAt = Date()
         }
         .onChange(of: hasStarted) { _, started in

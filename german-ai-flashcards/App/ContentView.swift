@@ -712,6 +712,21 @@ struct ContentView: View {
                ) {
                 router.launch(.cardDeck(session))
             }
+            // `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|writeUncheckedRevealed|writeTyping`:
+            // the Schreiben face on a seeded deck (docs/WRITING_RECALL.md ▸ Debug). Turns the face on.
+            if let raw = UserDefaults.standard.string(forKey: "cards.debugOpen") {
+                if let open = WriteFaceDebugOpen(argument: raw),
+                   let deck = WriteFaceDebugSeeder.seed(open, in: modelContext) {
+                    UserDefaults.standard.set(true, forKey: CardStudyPrefs.writeFaceKey)
+                    WriteAnswerFace.debugScript = open.script
+                    var session = deckStore.session(for: deck, style: .anki)
+                    session.autoStart = true
+                    router.launch(.cardDeck(session))
+                    print("[cards] open \(raw): ok")
+                } else {
+                    print("[cards] open \(raw): no such screen (or sync is running)")
+                }
+            }
             // `-stories.debugSeed 1` / `-stories.debugOpen 1` / `-stories.debugRemove 1`: an
             // illustrated story without running diffusion, so the reader's three picture layouts
             // can be checked on a simulator that can neither tap nor generate.
