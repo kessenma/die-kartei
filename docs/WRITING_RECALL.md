@@ -198,7 +198,7 @@ bundled match still lifts Goethe sentences to trusted).
 | Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:)`, `HoerenItem.corrected`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` (shared with Android), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests` |
 | Phase 2: Abruf | `SchreibblattLayout.hideGerman`, `Services/SchreibblattRecall.swift` (core: marks, miss stats), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallDock.swift`, the crib sheet's recall mode, `SchreibblattSheetDetails` (shared), `PencilBoard.ScreenAction` on the dock; tests core `SchreibblattRecallTests`, `SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish` |
 | Phase 2: look–cover–write | `WriteFaceRules.looksFirst` / `afterLook`, `WriteFaceOutcome.shownFirst` (core), `CardStudyPrefs.writeFaceLookFirstKey`, the look step in `WriteAnswerFace`, `WriteCoverWord` / `WriteCoverButton` (in `WriteItSheet.swift`), `CardDeckView+WriteFace.currentWriteLooksFirst`, `FullscreenCardView.writeLooksFirst`, `CardSettingsView`; tests core `WriteLookFirstTests` |
-| Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, hits, report), `Features/Settings/InkProbeView.swift`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
+| Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, decoys, hits, runs, report), `Features/Settings/InkProbeView.swift` (screen, `InkProbeReader`, share anchor), `WorksheetInkReader.recognize(_:languageCorrection:)`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
 
 ## Debug launch arguments (DEBUG only)
 
@@ -218,7 +218,7 @@ bundled match still lifts Goethe sentences to trusted).
 | `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
 | `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
 | `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1` | Look–cover–write: the seeded (never reviewed) card shows its word first. With `writeRight` instead of `writeFace`: covered, typed right and revealed, "Richtig" with Didn't know chosen. |
-| `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. Add `-inkProbe.debugInk 1` to read the next word drawn as glyph-outline strokes, since the simulator can't be written on. |
+| `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. With `probe`: `-inkProbe.debugInk N` reads the next N words drawn as glyph-outline strokes (the simulator can't be written on; `-inkProbe.debugFont <PostScript name>` changes the font), `-inkProbe.debugNewRun 1` starts a new run first, `-inkProbe.debugScroll table\|earlier` scrolls there after 2 s, `-inkProbe.debugShare 1` opens the share sheet from the Share button after 3 s (results showing). |
 
 The revealed states type into the field even on an iPad set to the Pencil.
 
@@ -229,7 +229,7 @@ The revealed states type into the field even on an iPad set to the Pencil.
 | Diktat ▸ Wörter | A deck as Diktat's source: the card's German (article for a noun, a phrase whole) read and written, due and weak cards first, scored by `DiktatScorer` with the first capital counting | docs/HOEREN.md ▸ Wörter aus einem Deck |
 | Second try | "Nochmal schreiben" under a result that wasn't perfect, kept as `HoerenItem.corrected` (a blob field: nil is omitted, so no codec or golden change; tested); the sentence's headword / participle / Kasus target in bold | docs/HOEREN.md ▸ Diktat |
 | Schreibblatt ▸ Abruf | "Deutsch verdecken" on the setup screen (off, frozen): the Vorlage's German prints blank (one renderer, both PDFs); on the iPad the Spickzettel starts hidden and Aufdecken on the dock shows the current table with ✓/✗; on paper the details screen does; ✗ → Braucht Übung | docs/SCHREIBBLATT.md ▸ Abruf |
-| Ink probe | Settings ▸ Developer ▸ Schrift-Probe (iPad only): 40 card words on the shared Pencil pad, read by Vision (de-DE) and by `PKStrokeRecognizer` (iOS 27, German listed); exact-hit rate per reader, a per-word table, copy/share as text | below |
+| Ink probe | Settings ▸ Developer ▸ Schrift-Probe (iPad only): 40 card words on the shared Pencil pad, read by Vision (correction off and on) and on iOS 27 by `PKStrokeRecognizer` (text, and search for the word and near-miss decoys); a debug header, rates, a per-word table, copy/share as text; runs kept apart | below |
 | Look–cover–write | "Neue Wörter erst zeigen · Show new words first" (Settings ▸ Flashcards, under the Schreiben switch; `cards.writeFaceLookFirst`, off): a card never reviewed (`totalReviews == 0`) shows its word and English first, with Listen and Schreib es's Verdecken; then the normal face. Its answer is assisted (Didn't know pre-selected, invariant 3) | below |
 
 ### Look–cover–write
@@ -258,18 +258,50 @@ The revealed states type into the field even on an iPad set to the Pencil.
   with their article, long compounds, short words, six phrases. Fixed, so two runs (or two iPadOS
   versions) compare.
 - **A run:** the word is shown, write it once on the pad, tap *Lesen*; the pad clears for the next.
-  The run is kept (`inkProbe.results` in UserDefaults), so it can be left and resumed; "…" ▸
-  Ergebnisse shows the table early, Von vorn starts over.
-- **The readers:** Vision through `WorksheetInkReader.inkOnWhite` + `recognize` (de-DE, language
-  correction off, the worksheet check's path); `PKStrokeRecognizer(preferredLanguages: [de-DE])`
-  with `updateDrawing` + `recognizedText()`, only `if #available(iOS 27, *)` and German is in
-  `supportedLanguages` (the screen lists the languages it reports).
-- **Hits:** exact = equal after `WrittenAnswerCheck.normalize` (case, umlauts, ß as written); "ignoring
-  case" beside it. Copy / Share give a text report: rates, languages, device, then one tab-separated
-  line per word.
-- **On the simulator (iOS 27.2):** `PKStrokeRecognizer` lists 22 languages including de-Latn-DE, and
-  both readers ran on synthetic strokes (`-inkProbe.debugInk 1`: "das Mädchen" as glyph outlines
-  read "das Mädehen" / "dasädenen"). That proves the plumbing only; the hit rates need Kyle's hand.
+  The current run is kept (`inkProbe.run`), so it can be left and resumed; "…" ▸ Ergebnisse shows
+  the table early. Von vorn files the run under *Earlier runs* (`inkProbe.earlierRuns`, last 10,
+  tap one to copy its report) and starts a new one: runs never mix. The first screen's run
+  (`inkProbe.results`, 1.7 (10)) is moved there once, as "Erste Probe".
+- **Four readings per word:**
+  1. Vision, language correction **off**: `WorksheetInkReader.inkOnWhite` + `recognize` (de-DE,
+     `.accurate`; the worksheet check's path).
+  2. Vision, correction **on**: the same request with `recognize(_:languageCorrection: true)`.
+  3. `PKStrokeRecognizer` text: on iOS 27 it **always** runs (no `supportedLanguages` gate any more):
+     `PKStrokeRecognizer(preferredLanguages:)` with German as `supportedLanguages` lists it
+     (`de-Latn-DE`, region DE first), else `Locale.Language(identifier: "de")`; `updateDrawing` +
+     `recognizedText()`, a new recognizer per word. Recorded as the text, `nil` (it returned nil),
+     `needs iOS 27` (not run) or `error: …` (no answer in 20 s; the API doesn't throw).
+  4. `PKStrokeRecognizer.search(word, fullWordsOnly: true, caseMatchingOnly: true)`: "is the card's
+     word written here?" (found / not found), and the same search for near-miss decoys
+     (`InkProbe.decoys(for:)`, tested): umlauts dropped (schön → schon), ß → ss, the wrong article
+     for a noun (die ↔ der, das → der), and for a word with none of those its first letter's case
+     flipped (fahren → Fahren). A decoy found is a **false accept**. `indexableContent` is read too
+     (does it hold the word?).
+- **The results:** a debug header (app build, device model, OS, `#available(iOS 27)`,
+  `supportedLanguages` raw list or `empty`, `recognitionVersion`, the languages passed and the
+  ones the recognizer says it uses, `Locale.preferredLanguages`, average ms per word per reader),
+  the rates (exact and ignoring case; found; false accepts by kind), then a table: # · Word ·
+  V off · V on · PK · Find · Decoy (footer explains). Exact = equal after
+  `WrittenAnswerCheck.normalize` (case, umlauts, ß as written).
+- **Copy / Share** sit in a bar pinned at the bottom (never under the nav bar). Copy puts the full
+  report on the pasteboard ("Kopiert" for 2 s). Share opens `UIActivityViewController` from the
+  button itself (popover arrow on the button; `ShareLink` in a list row had anchored it to the nav
+  bar), with the text and a `.txt` file. The report: the header and rates, then a pipe-separated
+  header row (`InkProbe.columns`) and one line per word: readings, ✓/✗, found, decoys, index,
+  strokes, ms per reader.
+- **Kyle's first run (TestFlight 1.7 (10), iPad, OS version not recorded):** Vision 11/40 exact.
+  Umlauts often dropped (schön → schon, Übung → Ubing, Ärger → Arger, Tür → Tur, ungefähr →
+  ungefahr), "die" → dre / dr / dee. PencilKit **not run** on every word: the old screen ran it
+  only when `supportedLanguages` listed German and said "German is not listed: Vision only"
+  (either iPadOS < 27 or an empty / German-less list; the new header tells which).
+- **On the simulator (iOS 27.2, iPad Air 11" M4):** `supportedLanguages` lists 20 (de-Latn-DE
+  among them), `recognitionVersion` 9, languages in use de-Latn-DE. With `-inkProbe.debugInk 40`
+  (glyph outlines, not handwriting) Vision off 33/40 and on 36/40 in Noteworthy, where it dropped
+  the dots of capital Ö Ü Ä (Osterreich, Ubung, Arger, as on Kyle's iPad); 38/40 off in a hairline
+  font. PencilKit ran on every word but read outline strokes as noise ("dasädenen"; nil on 7 to 20
+  of 40 words, by font): 0/40 text, search found 0/40 words and 0 decoys. Its search does work: it
+  finds the text it read itself (`[inkProbe] self-search` in the DEBUG console). Real numbers need
+  Kyle's hand.
 
 
 
@@ -356,8 +388,10 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 - The face on a small iPhone with the keyboard up (iPhone 17 and iPad Air were checked on the
   simulator).
 - A real session in Anki and Leitner: the pre-selected rating, Next, a missed card coming back.
-- **The ink probe** (Phase 2): 40 words on his iPad with the Pencil, then Copy the report. That run
-  decides Phase 4's "Prüfen" (decision 2).
+- **The ink probe** (Phase 2): 40 words on his iPad with the Pencil, then Copy the report. First run
+  (1.7 (10)): Vision 11/40, PencilKit not run. The second run (this build) adds Vision with
+  correction on, PencilKit on iOS 27 whatever it lists, and search with decoys; the header shows
+  his iPadOS version and what the recognizer lists. That run decides Phase 4's "Prüfen" (decision 2).
 - Abruf on a written sheet: Aufdecken from the dock with the wrist guard on, the ✓/✗ buttons with a
   finger, the panel over the table being checked; and a printed Abruf sheet.
 - Diktat ▸ Wörter with the device voice: whether a lone article ("die") is read clearly enough.

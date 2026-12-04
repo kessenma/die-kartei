@@ -200,11 +200,13 @@ nonisolated enum WorksheetInkReader {
     }
 
     /// Up to three readings of the whole crop, best first, and the confidence in the best.
-    static func recognize(_ image: CGImage) -> ([String], Float) {
+    /// `languageCorrection` stays off for the sheet (see the header); the ink probe also reads
+    /// with it on, to measure what it changes.
+    static func recognize(_ image: CGImage, languageCorrection: Bool = false) -> ([String], Float) {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["de-DE"]
-        request.usesLanguageCorrection = false
+        request.usesLanguageCorrection = languageCorrection
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         guard (try? handler.perform([request])) != nil,
               let observations = request.results, !observations.isEmpty else { return ([], 0) }
