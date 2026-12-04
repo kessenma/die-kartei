@@ -322,7 +322,7 @@ reached to read, so nothing cites it. `-today.debugHoerCheck 1` offers the check
 |---|---|
 | `-hoeren.debugSeed 1` | A Zahlen and a Diktat round, and a news story with key points (the sim can't run a tutor). Refuses while sync runs. |
 | `-hoeren.debugOpen hub\|zahlen\|diktat\|gist\|stats\|speller\|story` | Opens that screen in a sheet. `story` is the seeded story in Hören mode; `speller` plays each kind as digits and as spelled text. |
-| `-hoeren.debugOpen diktatWords` | Seeds the document deck "[debug] Diktat Wörter" (eight cards, two due and missed) and opens the setup with it chosen. Refuses while sync runs. |
+| `-hoeren.debugOpen diktatWords` | Seeds the document deck "[debug] Diktat Wörter" (eight cards, two due and missed) and opens the setup with it chosen. Refuses while sync runs. Add `-hoeren.debugDeckName "Meine Wörter"` to give the seeded deck another name (docs screenshots, no "[debug]" on screen). |
 | `-hoeren.debugOpen diktatWordsPlay` | A word round, "der strasse" typed for "die Straße" and revealed: the English and the second-try field. |
 | `-hoeren.debugOpen diktatRevealed` | A Goethe sentence answered with an ending miss and revealed: the headword in bold, the second try in its own card (on an iPad with the Pencil: in the writing panel). |
 | `-hoeren.debugOpen diktatSecond` | The same with the second try typed and compared. |

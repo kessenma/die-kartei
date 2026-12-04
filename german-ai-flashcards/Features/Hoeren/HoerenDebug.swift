@@ -170,7 +170,10 @@ enum HoerenDebugSeeder {
         return made.isEmpty ? "already seeded" : "seeded " + made.joined(separator: " + ")
     }
 
-    static let wordDeckTopic = "[debug] Diktat Wörter"
+    /// `-hoeren.debugDeckName <name>` names the seeded deck for docs screenshots (no "[debug]" on screen).
+    static var wordDeckTopic: String {
+        UserDefaults.standard.string(forKey: "hoeren.debugDeckName") ?? "[debug] Diktat Wörter"
+    }
 
     /// A document deck of eight cards, two of them due and missed, so `DiktatWordSource.pick`
     /// has tiers to sort. Re-seeded on every launch that asks for it.
