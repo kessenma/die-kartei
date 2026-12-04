@@ -48,6 +48,10 @@ final class SchreibblattSheet {
     /// Abruf ("Deutsch verdecken"): the Vorlage's German is blank too, so every word is written
     /// from the English, and checked by the learner (`recallMarksData`). Frozen like the rest.
     var hideGerman: Bool = false
+    /// Abruf's Lösung table: the seed its passes' orders come from (`SchreibblattRecall.passOrders`).
+    /// Set when an Abruf sheet is made; 0 for every other sheet and for Abruf sheets made before
+    /// the Lösung table, which keep their blank Vorlage. Frozen like the rest.
+    var recallSeed: Int = 0
 
     /// The English column's width in points, measured from the words at creation and frozen with
     /// them. 0 for sheets made before it was measured, which keep the fixed split.
@@ -109,8 +113,10 @@ final class SchreibblattSheet {
         self.arrangementRaw = arrangement.rawValue
         self.notebookLines = notebookLines
         self.hideGerman = hideGerman
+        self.recallSeed = hideGerman ? SchreibblattRecall.newSeed() : 0
+        // An Abruf sheet always prints its English.
         self.englishColumnWidth = Double(SchreibblattRenderer.englishColumnWidth(
-            for: words, prefillEnglish: prefillEnglish))
+            for: words, prefillEnglish: prefillEnglish || hideGerman))
         self.wordsData = try? JSONEncoder().encode(words)
         self.sourceDeckIDsData = try? JSONEncoder().encode(sourceDeckIDs)
     }
@@ -189,9 +195,20 @@ extension SchreibblattSheet {
                                      notebookLines: notebookLines,
                                      sourceDeckIDs: sourceDeckIDs, createdAt: now, hideGerman: hideGerman)
         // Byte for byte, not re-encoded or re-measured: the copy lays out exactly as this one.
+        // An Abruf copy is the Lösung table with a seed of its own (its init's): the same words in
+        // new orders, and an older Abruf sheet's copy gets the new layout too.
         copy.wordsData = wordsData
         copy.englishColumnWidth = englishColumnWidth
         return copy
+    }
+
+    /// A new Abruf sheet of some of this one's words (the checkpoint's "nur diese N"): the same
+    /// knobs and format, its own order, on its own (not a part of a set).
+    func recallCopy(of words: [SchreibblattWord], now: Date = Date()) -> SchreibblattSheet {
+        SchreibblattSheet(title: SchreibblattRecall.retryTitle(title), words: words, repetitions: repetitions,
+                          prefillEnglish: prefillEnglish, orientation: orientation, arrangement: arrangement,
+                          notebookLines: notebookLines, sourceDeckIDs: sourceDeckIDs, createdAt: now,
+                          hideGerman: true)
     }
 
     /// Called before the sheet is deleted: SwiftData does not own the ink file.

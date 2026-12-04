@@ -567,10 +567,18 @@ struct SchreibblattSheetPage: View {
             isPart: sheet.isPart, partLabel: sheet.partLabel, sheetWords: sheet.writtenWords.count,
             parts: parts.map { .init(words: $0.writtenWords.count, isFinished: $0.isFinished) },
             practised: practised)
+        // An Abruf sheet leads with its check, as on iOS.
+        let recall = sheet.recallSummary
+        let ownRecall = recall != nil && !sheet.isPart
         return SchreibblattCheckpoint(
-            title: summary.title, subtitle: summary.subtitle, progress: summary.progress,
+            title: ownRecall ? SchreibblattRecall.checkpointTitle(practised: practised) : summary.title,
+            subtitle: ownRecall && !practised
+                ? SchreibblattRecall.checkpointSubtitle(words: sheet.writtenWords.count, passes: sheet.repetitions,
+                                                        shuffled: sheet.isRecallTable)
+                : summary.subtitle,
+            progress: summary.progress,
             options: options, next: sheet.isPart ? next : nil, practised: practised,
-            stats: shelf.stats(), more: more)
+            stats: shelf.stats(), more: more, recall: recall)
     }
 
     /// A sheet on its own goes straight to its cards; a part asks how much of the set.
@@ -590,6 +598,12 @@ struct SchreibblattSheetPage: View {
         case .practiceCards(let ids): practice(ids)
         case .next(let part): openPart(part)
         case .finish: celebrate()
+        case .recallAgain(let words):
+            // Abruf's "nur diese N": a new Abruf sheet of the misses (iOS's `recallAgain`).
+            guard !words.isEmpty else { return }
+            let made = sheet.recallCopy(of: words)
+            shelf.insert([made])
+            copy = made
         }
     }
 

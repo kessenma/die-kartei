@@ -2,7 +2,8 @@
 //  SchreibblattRecallDock.swift
 //  german-ai-flashcards
 //
-//  Schreibblatt ▸ Abruf on the iPad (docs/SCHREIBBLATT.md ▸ Abruf): the sheet's German is blank,
+//  Schreibblatt ▸ Abruf on the iPad, for Abruf sheets made before the Lösung table (those keep the
+//  layout their ink was written on; new ones are `SchreibblattRecallTable`): the sheet's German is blank,
 //  so the Spickzettel is the answer. It starts hidden; Aufdecken on the dock shows it for the table
 //  being written (`PencilBoard.Pages.current`), with ✓ / ✗ per row. The marks are the sheet's
 //  (`SchreibblattRecallMarks`, local-only like the ink); moving on to another table covers the
@@ -14,12 +15,15 @@
 import SwiftUI
 
 extension View {
-    /// The Spickzettel for a sheet: the plain one, or on an Abruf sheet the covered one with
-    /// Aufdecken on the dock. `save` writes the sheet after a mark.
+    /// The Spickzettel for a sheet: the plain one; on an Abruf sheet's Lösung table none (the
+    /// answer is in the table: `SchreibblattRecallTable`); on an older Abruf sheet the covered one
+    /// with Aufdecken on the dock. `save` writes the sheet after a mark.
     @ViewBuilder
     func schreibblattCrib(for sheet: SchreibblattSheet, layout: SchreibblattLayout, board: PencilBoard,
                           save: @escaping () -> Void) -> some View {
-        if sheet.hideGerman {
+        if layout.isRecallTable {
+            modifier(SchreibblattRecallTable(sheet: sheet, layout: layout, board: board, save: save))
+        } else if sheet.hideGerman {
             modifier(SchreibblattRecallDock(sheet: sheet, layout: layout, board: board, save: save))
         } else {
             schreibblattCribSheet(layout: layout, board: board)

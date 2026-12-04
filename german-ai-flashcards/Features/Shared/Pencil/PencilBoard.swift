@@ -599,6 +599,37 @@ final class PencilBoard {
 
     func viewSettled() { viewSettles &+= 1 }
 
+    /// Where the paper is on screen, every frame of a scroll or zoom: what a screen drawing its own
+    /// controls over the paper places them by (the Schreibblatt's Abruf table). A screen point is
+    /// `sheet point × zoom − offset`, in the canvas's own coordinates.
+    struct Viewport: Equatable {
+        var offset: CGPoint
+        var zoom: CGFloat
+        /// The canvas's size on screen.
+        var size: CGSize
+
+        /// `rect` (sheet space) on screen.
+        func onScreen(_ rect: CGRect) -> CGRect {
+            CGRect(x: rect.minX * zoom - offset.x, y: rect.minY * zoom - offset.y,
+                   width: rect.width * zoom, height: rect.height * zoom)
+        }
+
+        /// The part of the paper on screen, in sheet space.
+        var visibleSheetRect: CGRect {
+            guard zoom > 0 else { return .zero }
+            return CGRect(x: offset.x / zoom, y: offset.y / zoom, width: size.width / zoom, height: size.height / zoom)
+        }
+    }
+
+    /// Nil until a screen asks for it (`tracksViewport`): it changes every frame of a scroll, and
+    /// only a view that reads it redraws.
+    private(set) var viewport: Viewport?
+
+    /// Publish `viewport`. Off by default.
+    @ObservationIgnored var tracksViewport = false {
+        didSet { if tracksViewport { canvasMoved() } }
+    }
+
     init() {
         pen = PencilPen.stored
         highlighter = PencilHighlighter.stored
@@ -668,6 +699,7 @@ final class PencilBoard {
         push()
         canvas.refreshUndoState()
         strokeCount = canvas.drawing.strokes.count
+        canvasMoved()
     }
 
     /// Only the canvas that is attached: a new page's canvas can be made before the old one goes.
@@ -680,6 +712,13 @@ final class PencilBoard {
         canUndo = false
         canRedo = false
         strokeCount = 0
+    }
+
+    /// The canvas scrolled or zoomed (the surface calls this): the viewport, when a screen tracks it.
+    func canvasMoved() {
+        guard tracksViewport, let canvas, canvas.zoomScale > 0 else { return }
+        let now = Viewport(offset: canvas.contentOffset, zoom: canvas.zoomScale, size: canvas.bounds.size)
+        if viewport != now { viewport = now }
     }
 
     func undo() { canvas?.undo() }
@@ -728,6 +767,7 @@ final class PencilBoard {
         canvas?.isLocked = isLocked
     }
     #else
+    func canvasMoved() {}
     func undo() {}
     func redo() {}
     func clear() {}

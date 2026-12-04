@@ -23,6 +23,9 @@ protocol SchreibblattSheetFacts {
     var hideGerman: Bool { get }
     /// `SchreibblattRecallMarks` as JSON: the learner's own ✓/✗ per row of an Abruf sheet.
     var recallMarksData: Data? { get }
+    /// Abruf's Lösung table: the seed of its passes' orders (`SchreibblattRecall.passOrders`).
+    /// 0 for every other sheet, and for Abruf sheets made before it (a blank Vorlage). Frozen.
+    var recallSeed: Int { get }
     var notebookLines: Bool { get }
     /// The English column's width, frozen at creation; 0 for sheets made before it was measured.
     var englishColumnWidth: Double { get }
@@ -57,8 +60,12 @@ extension SchreibblattSheetFacts {
     }
 
     var paper: SchreibblattLayout.Paper {
-        format.paper(wordCount: words.count, repetitions: repetitions)
+        format.paper(wordCount: words.count, repetitions: repetitions, recall: isRecallTable)
     }
+
+    /// An Abruf sheet with the Lösung table (no Vorlage, the answer column, a new order each
+    /// pass). Older Abruf sheets keep the blank Vorlage they were written on.
+    var isRecallTable: Bool { hideGerman && recallSeed != 0 }
 
     /// Endless and Einzeln sheets are written on the iPad only: there is no paper to print them on.
     var canExport: Bool { !format.arrangement.isScreenOnly }
@@ -68,13 +75,19 @@ extension SchreibblattSheetFacts {
     var layout: SchreibblattLayout {
         SchreibblattLayout(words: words, repetitions: repetitions, prefillEnglish: prefillEnglish,
                            englishColumnWidth: englishColumnWidth > 0 ? CGFloat(englishColumnWidth) : nil,
-                           paper: paper, hideGerman: hideGerman)
+                           paper: paper, hideGerman: hideGerman, recallSeed: recallSeed)
     }
 
     var isFinished: Bool { finishedAt != nil }
 
     /// The learner's ✓/✗ on an Abruf sheet; empty for any other.
     var recallMarks: SchreibblattRecallMarks { SchreibblattRecallMarks.decode(recallMarksData) }
+
+    /// A finished Abruf sheet's grid for the checkpoint: every written word's mark per pass.
+    var recallSummary: SchreibblattRecall.Summary? {
+        guard hideGerman else { return nil }
+        return SchreibblattRecall.summary(words: writtenWords, marks: recallMarks, passes: repetitions)
+    }
 
     /// The words actually on the sheet: a selection bigger than a page keeps only what fits
     /// (`SchreibblattLayout` clamps the same way), so this is what was written, and what

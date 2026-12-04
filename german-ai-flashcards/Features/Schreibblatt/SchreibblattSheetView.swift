@@ -202,7 +202,10 @@ private struct SchreibblattSheetPage: View {
             }
             .navigationDestination(item: $copy) { SchreibblattSheetView(sheet: $0) }
             // Again on the way back from the cards or a copy: a card may have been deleted since.
-            .onAppear { findPracticeCards() }
+            .onAppear {
+                findPracticeCards()
+                debugCheckpoint()
+            }
             .onChange(of: sheet.finishedAt, initial: true) {
                 pencil.isLocked = sheet.isFinished
             }
@@ -387,6 +390,29 @@ private struct SchreibblattSheetPage: View {
             uncovered: Self.debugUncovered)
     }
 
+    /// `-schreibblatt.debugRecall checkpoint` (DEBUG): an Abruf sheet's three passes marked as in
+    /// the design (die Stadt missed once, der Löffel twice), then Fertig and its checkpoint.
+    private func debugCheckpoint() {
+        #if DEBUG
+        guard sheet.hideGerman, !sheet.isFinished,
+              UserDefaults.standard.string(forKey: "schreibblatt.debugRecall") == "checkpoint" else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            var marks = SchreibblattRecallMarks()
+            let misses: Set<String> = [SchreibblattRecallMarks.key(table: 1, row: 2),
+                                       SchreibblattRecallMarks.key(table: 1, row: 4),
+                                       SchreibblattRecallMarks.key(table: 2, row: 4)]
+            for pass in 1...sheet.repetitions {
+                marks.setShown(true, table: pass)
+                for row in sheet.writtenWords.indices {
+                    marks.set(!misses.contains(SchreibblattRecallMarks.key(table: pass, row: row)), table: pass, row: row)
+                }
+            }
+            sheet.recallMarksData = marks.encoded
+            finish()
+        }
+        #endif
+    }
+
     /// `-schreibblatt.debugRecall …` (DEBUG): an Abruf sheet's words shown uncovered at once.
     private static var debugUncovered: Bool {
         #if DEBUG
@@ -493,14 +519,23 @@ private struct SchreibblattSheetPage: View {
         let stats = SchreibblattStats.load(in: modelContext)
         let more = practised && router != nil ? moreCards(parts: parts) : nil
 
-        // The heading is the shared `SchreibblattParts.checkpointSummary`.
+        // The heading is the shared `SchreibblattParts.checkpointSummary` (an Abruf sheet's own,
+        // `SchreibblattRecall.checkpointTitle`, when it is not a part).
         let summary = SchreibblattParts.checkpointSummary(
             isPart: sheet.isPart, partLabel: sheet.partLabel, sheetWords: sheet.writtenWords.count,
             parts: parts.map { .init(words: $0.writtenWords.count, isFinished: $0.isFinished) },
             practised: practised)
+        let recall = sheet.recallSummary
+        let ownRecall = recall != nil && !sheet.isPart
         return SchreibblattCheckpoint(
-            title: summary.title, subtitle: summary.subtitle, progress: summary.progress,
-            options: options, next: sheet.isPart ? next : nil, practised: practised, stats: stats, more: more)
+            title: ownRecall ? SchreibblattRecall.checkpointTitle(practised: practised) : summary.title,
+            subtitle: ownRecall && !practised
+                ? SchreibblattRecall.checkpointSubtitle(words: sheet.writtenWords.count, passes: sheet.repetitions,
+                                                        shuffled: sheet.isRecallTable)
+                : summary.subtitle,
+            progress: summary.progress,
+            options: options, next: sheet.isPart ? next : nil, practised: practised, stats: stats, more: more,
+            recall: recall)
     }
 
     /// The rest of the decks the words came from, beyond the round just practised. Decks that only
@@ -542,7 +577,17 @@ private struct SchreibblattSheetPage: View {
         case .practiceCards(let ids): practice(ids, count: ids.count)
         case .next(let part): openPart(part)
         case .finish: celebrate()
+        case .recallAgain(let words): recallAgain(words)
         }
+    }
+
+    /// Abruf's "nur diese N": a new Abruf sheet of the words missed, opened over this one.
+    private func recallAgain(_ words: [SchreibblattWord]) {
+        guard !words.isEmpty else { return }
+        let made = sheet.recallCopy(of: words)
+        modelContext.insert(made)
+        try? modelContext.save()
+        copy = made
     }
 
     /// These words, and only these, in the flashcard player, with the way on as its main button

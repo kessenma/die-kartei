@@ -13,9 +13,10 @@
 //  `schreibblatt.partSize` words at a time (balanced, `SchreibblattParts.sizes`), all made at once
 //  and listed in the hub as one set. A selection bigger than a page is always split, never cut.
 //
-//  Deutsch verdecken (Abruf, off by default): the Vorlage's German prints blank too, so each word
-//  is written from the English and checked by the learner afterwards (docs/SCHREIBBLATT.md ▸ Abruf).
-//  Frozen on the sheet like the other knobs.
+//  Deutsch verdecken (Abruf, off by default): no Vorlage; each pass is a table of the English, room
+//  to write the German from memory, and the Lösung covered (folded back on paper), each pass in
+//  its own order; the learner checks himself (docs/SCHREIBBLATT.md ▸ Abruf). Frozen on the sheet
+//  like the other knobs. The English is always printed then, so its switch steps aside.
 //
 //  Shared with Android: the store (saving the new sheets, a deck's name) is each app's own, in
 //  `SchreibblattSetupView+Platform.swift`.
@@ -86,9 +87,11 @@ struct SchreibblattSetupView: View {
     private var layout: SchreibblattLayout {
         SchreibblattLayout(
             words: sampleWords, repetitions: min(repetitions, maxRepetitions), prefillEnglish: prefillEnglish,
-            englishColumnWidth: SchreibblattRenderer.englishColumnWidth(for: sampleWords, prefillEnglish: prefillEnglish),
-            paper: format.wrappedValue.paper(wordCount: sampleWords.count, repetitions: min(repetitions, maxRepetitions)),
-            hideGerman: hideGerman)
+            englishColumnWidth: SchreibblattRenderer.englishColumnWidth(for: sampleWords,
+                                                                        prefillEnglish: prefillEnglish || hideGerman),
+            paper: format.wrappedValue.paper(wordCount: sampleWords.count, repetitions: min(repetitions, maxRepetitions),
+                                             recall: hideGerman),
+            hideGerman: hideGerman, recallSeed: hideGerman ? 1 : 0)
     }
 
     private var maxRepetitions: Int {
@@ -107,20 +110,23 @@ struct SchreibblattSetupView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Toggle(isOn: $prefillEnglish) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Englisch vorgedruckt")
-                        Text(prefillEnglish
-                             ? "The English is printed; you write the German"
-                             : "Both columns are blank; you write both")
-                            .font(.caption).foregroundStyle(.secondary)
+                // Abruf always prints the English: it is what the German is recalled from.
+                if !hideGerman {
+                    Toggle(isOn: $prefillEnglish) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Englisch vorgedruckt")
+                            Text(prefillEnglish
+                                 ? "The English is printed; you write the German"
+                                 : "Both columns are blank; you write both")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
                 Toggle(isOn: $hideGerman) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Deutsch verdecken · Abruf")
                         Text(hideGerman
-                             ? "The German is blank in the Vorlage too: write each word from the English, then check yourself"
+                             ? "No Vorlage: write each word from the English, then show the Lösung and check yourself"
                              : "The Vorlage shows the German to copy")
                             .font(.caption).foregroundStyle(.secondary)
                     }
@@ -138,8 +144,9 @@ struct SchreibblattSetupView: View {
                 Text("Das Blatt").themedSectionHeader()
             } footer: {
                 Text(hideGerman
-                     ? "Abruf: the Vorlage lists the English only. Aufdecken shows the German when you are done, "
-                       + "and you mark each word right or wrong. Misses move up in Braucht Übung."
+                     ? "Abruf: each pass is one table, the English, room for the German from memory, and the "
+                       + "Lösung covered (folded back on paper), every pass in a new order. Show the Lösung when a "
+                       + "table is written and mark each row ✓ or ✗. A ✗ goes to Braucht Übung."
                      : "A Vorlage with both columns filled in sits at the top of every page, so the "
                        + "word you are copying is always in front of you.")
             }

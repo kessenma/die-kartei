@@ -353,6 +353,10 @@ struct ContentView: View {
                         SchreibblattCheckpointSheet(checkpoint: SchreibblattDebugSeeder.moreCheckpoint(in: modelContext)) {
                             print("[schreibblatt] checkpoint chose \($0)")
                         }
+                    case .abruf:
+                        SchreibblattCheckpointSheet(checkpoint: SchreibblattDebugSeeder.abrufCheckpoint(in: modelContext)) {
+                            print("[schreibblatt] checkpoint chose \($0)")
+                        }
                     }
                 }
                 .toolbar {
