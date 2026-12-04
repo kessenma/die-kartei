@@ -1,6 +1,7 @@
 ---
 title: Hören · Listening
 description: Numbers heard once, dictation, and the gist of a story in your own words.
+icon: Headphones
 ---
 
 Listening gets practised on its own here: you hear German with no text to lean on. The three
@@ -43,7 +44,8 @@ or in a sentence.
 
 Hear a sentence, write it, and see word by word what you caught. The sentences come from the
 Goethe example sentences, Perfekt sentences and the case stories, or from this week's material in
-your [Deutschkurs](/features/deutschkurs/).
+your [Deutschkurs](/features/deutschkurs/). Diktat can also read single words from one of your
+decks (below).
 
 <Shot
   id="hoeren-03-diktat"
@@ -60,6 +62,137 @@ your [Deutschkurs](/features/deutschkurs/).
 
 - A missed word can go to the Hören deck.
 - Endings tied to a case go to Coach's Notes as fill-in cards. They never change your level.
+
+<Shots>
+  <Shot
+    id="hoeren-09-diktat-typo"
+    where="sim"
+    alt="A Diktat word checked: Auschreibung typed for die Ausschreibung, the missing s marked in purple, Gehört · Heard and the Tippfehler legend"
+    marks={[
+      { title: 'Gehört · Heard', text: 'A typo still counts as heard.', x: 215, y: 326 },
+      { title: 'Tippfehler · Typo', text: 'One letter off in a longer word, shown in purple.', x: 30, y: 383 },
+      { title: 'Legend', text: 'Strict spelling, in the options, counts it as a miss.', x: 373, y: 467 },
+    ]}
+  >
+    iPhone: `-hoeren.debugOpen diktatTypo`.
+  </Shot>
+  <Shot
+    id="hoeren-10-diktat-second"
+    where="sim"
+    alt="A checked sentence with Bahnhof in bold and an ending slip, then a Nochmal schreiben card with the sentence written again and Jetzt richtig"
+    marks={[
+      { title: 'Bold', text: 'The word the sentence was picked for.', x: 14, y: 361 },
+      { title: 'Ending only', text: 'Heard, but the ending was off.', x: 14, y: 441 },
+      { title: 'Nochmal schreiben', text: 'Write it once more. Your first try stays the score.', x: 14, y: 561 },
+    ]}
+  >
+    iPhone: `-hoeren.debugOpen diktatSecond`.
+  </Shot>
+</Shots>
+
+- **Tippfehler · Typo**: one letter missing, extra, wrong or swapped in a word of five letters or
+  more counts as heard. Umlauts, ß and endings never count as typos.
+- **Nochmal schreiben · Write it again** shows under a result that wasn't perfect.
+- **Options**, under Start and behind the slider button in a round: Stimmen · Voices (one voice,
+  or random or alternating from the German voices installed on your device), Musik beim Vorlesen ·
+  Music (Leiser, Pausieren or Normal, for music from another app; iPhone and iPad) and Strenge
+  Rechtschreibung · Strict spelling.
+- On iPad you write with the **Stift** or type (**Tastatur**). With the Stift, Schreiben und
+  verblassen turns your writing into text that the app checks; Tinte bleibt keeps the ink, and
+  you mark the words you missed yourself. The writing panel can be moved and resized.
+- Every round ends on a finish screen: die Figur cheers, then the numbers (words written and
+  heard, right the first time, replays, typos, second tries, time) and every item.
+
+## Wörter aus einem Deck · Words from your decks
+
+<Tags of="no-ai hoeren schreiben wortschatz" />
+
+Pick one of your decks under Wörter aus einem Deck and Diktat reads its cards: a noun with its
+article, a phrase whole. Cards that are due or were missed come first.
+
+<Shot
+  id="hoeren-08-diktat-deck"
+  where="sim-ipad"
+  alt="The Diktat setup on iPad with a deck chosen: Als Tabelle on, Runde, Start, then Schreiben (Stift or Tastatur), Stimmen and Musik"
+  marks={[
+    { title: 'Deck', text: 'Any deck with at least three cards a dictation can ask.', x: 600, y: 209 },
+    { title: 'Als Tabelle', text: 'On iPad: the round as a table (below).', x: 692, y: 271 },
+    { title: 'Schreiben', text: 'Stift or Tastatur.', x: 305, y: 645 },
+    { title: 'Stimmen · Voices', text: 'One voice, random, or taking turns.', x: 305, y: 781 },
+    { title: 'Musik', text: 'Music from another app gets quieter, pauses, or plays on.', x: 336, y: 968 },
+  ]}
+>
+  Full screen through the real flow. Seed the deck with a clean name: launch once with
+  `-hoeren.debugOpen diktatWords -hoeren.debugDeckName "Meine Wörter"`, then plain with
+  `-home.showAllActivities 1`: Hören ▸ Diktat ▸ Deck ▸ Meine Wörter.
+</Shot>
+
+- The first letter's case counts here: „haus“ for „Haus“ is listed as a capital slip (still heard).
+- Your flashcard schedule doesn't change. Misses go to Coach's Notes and, if you add them, the
+  Hören deck.
+
+## Diktat als Tabelle · As a table (iPad)
+
+<Tags of="no-ai hoeren schreiben wortschatz ipad pencil" />
+
+On iPad a deck round is a table by default: every word a row. Listen, write it down, and the next
+word follows. You check them all at the end.
+
+<Shots>
+  <Shot
+    id="hoeren-11-table-auto"
+    where="sim-ipad"
+    alt="Diktat as a table: rows with speakers on the left and handwriting on the right, the fourth row being written, a gold ring round the fifth speaker"
+    marks={[
+      { title: 'Ich tippe | Auto', text: 'Auto plays the next word once your pen rests.', x: 61, y: 114 },
+      { title: 'Pause', text: '1.5 s by default, 0.8 to 3 s.', x: 819, y: 144 },
+      { title: 'The ring', text: 'Fills while you wait. Writing again holds it.', x: 264, y: 590 },
+      { title: '▸ Weiter', text: 'Go on at once.', x: 761, y: 385 },
+      { title: 'Alle aufdecken', text: 'Show every word when you are done.', x: 275, y: 1133 },
+    ]}
+  >
+    iPad: `-hoeren.debugOpen diktatTableAuto` (glyph-outline ink).
+  </Shot>
+  <Shot
+    id="hoeren-12-table-revealed"
+    where="sim-ipad"
+    alt="The table revealed: each row shows the German and English beside the handwriting, with check and cross marks; two rows marked wrong in red"
+    marks={[
+      { title: 'The words', text: 'German and English, with a speaker to hear it again.', x: 173, y: 287 },
+      { title: '✓ or ✗', text: 'You mark each row. The app doesn\'t read handwriting.', x: 661, y: 264 },
+      { title: 'Rest richtig', text: 'Marks the open rows right. A blank row is already ✗.', x: 132, y: 1133 },
+    ]}
+  >
+    iPad: `-hoeren.debugOpen diktatTableRevealed`. Wait ~12 s so every row's ink is drawn.
+  </Shot>
+  <Shot
+    id="hoeren-13-table-finish"
+    where="sim-ipad"
+    alt="Diktat geschafft: die Figur with a trophy, the round's numbers, and Zum Üben with each miss beside your own writing"
+    marks={[
+      { title: 'Numbers', text: 'Written, heard, right first time, replays, typos, second tries, time.', x: 107, y: 482 },
+      { title: 'By your own marks', text: 'The score is your ✓ and ✗.', x: 61, y: 861 },
+      { title: 'Zum Üben', text: 'Each miss next to what you wrote.', x: 557, y: 952 },
+      { title: 'Nur diese nochmal', text: 'A new table of just the misses.', x: 61, y: 1115 },
+    ]}
+  >
+    iPad: `-hoeren.debugOpen diktatTableFinish`.
+  </Shot>
+  <Shot
+    id="hoeren-14-table-pencil"
+    where="ipad-pencil"
+    alt="Diktat as a table written by hand with the Pencil, the ring filling after the pen lifts"
+  >
+    iPad with the Pencil and the wrist guard on: Hören ▸ Diktat ▸ a deck ▸ Los geht's. Write four or
+    five words by hand and shoot while the ring fills round the next speaker. The simulator can't
+    write, so its shots use font-outline ink.
+  </Shot>
+</Shots>
+
+- Tap a speaker to hear a word again; it counts as a replay.
+- On Apple Pencil Pro, squeeze can be set to Weiter.
+- With Tastatur each row is a field, and the app checks typed rows (you can change its mark).
+- iPhone, Mac and Android read one word at a time. Sentences are always one at a time.
 
 ## Worum geht's? · The gist in your own words
 
@@ -87,7 +220,8 @@ Teilweise or Nein.
 
 <Tags of="no-ai hoeren a1 a2 b1" />
 
-Your numbers by kind, the mix-ups, the endings you miss in Diktat, and a Hörprofil by level.
+Your numbers by kind, the mix-ups, the endings you miss in Diktat, and a Hörprofil by level, with
+rounds from your decks on their own line (Aus deinen Decks).
 Every four weeks Today offers a short Hör-Check, eight numbers and three sentences, so you can see
 your ear change.
 
@@ -102,4 +236,4 @@ your ear change.
 
 Rounds reach your other devices through iCloud Sync when it is on.
 
-<Callout title="For builders">Design notes: [HOEREN](https://github.com/kessenma/die-kartei/blob/main/docs/HOEREN.md), [FSI_DLI_ROADMAP](https://github.com/kessenma/die-kartei/blob/main/docs/FSI_DLI_ROADMAP.md).</Callout>
+<Callout title="For builders">Design notes: [HOEREN](https://github.com/kessenma/die-kartei/blob/main/docs/HOEREN.md), [WRITING_RECALL](https://github.com/kessenma/die-kartei/blob/main/docs/WRITING_RECALL.md), [FSI_DLI_ROADMAP](https://github.com/kessenma/die-kartei/blob/main/docs/FSI_DLI_ROADMAP.md).</Callout>

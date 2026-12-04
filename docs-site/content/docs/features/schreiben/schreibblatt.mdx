@@ -5,7 +5,8 @@ description: Pick words, write each one out again and again. A paper drill, on t
 
 A drill from a German teacher: a table of words, English on the left, German on the right, then
 the same table again with the German blank, filled in by hand, again and again. It's copying
-practice, not a test. The German is always given, and nothing is graded or read back.
+practice, not a test: the German is given, and nothing is graded or read back. An Abruf sheet
+(below) asks for the German from memory instead, and you check it yourself.
 
 It needs no AI and no download. You write on the sheet on iPad with the Apple Pencil. On iPhone
 and Mac you make the same sheets and share them as a PDF to print.
@@ -58,10 +59,10 @@ Neues Blatt starts with every word on the device, from every deck. Tick the ones
 Then choose how the sheet is made, and Blatt erstellen (on iPad: Schreiben).
 
 <Shots>
-  <Shot id="blatt-03-setup" where="sim-ipad" alt="The setup: Wiederholungen, Englisch vorgedruckt, Heftlinien, Aufteilen and Format">
-    Full screen: Home ▸ All Activities ▸ Schreibblatt ▸ Neues Blatt (Wörter wählen, about 12
-    words ticked) ▸ Weiter. Wiederholungen, Englisch vorgedruckt, Heftlinien, Aufteilen · In parts
-    and Format all visible.
+  <Shot id="blatt-03-setup" where="sim-ipad" alt="The setup: Wiederholungen, Englisch vorgedruckt, Deutsch verdecken, Heftlinien, Aufteilen and Format">
+    Full screen: Home ▸ All Activities ▸ Schreibblatt ▸ Neues Blatt (Wörter wählen, about 7
+    words ticked) ▸ Weiter. Wiederholungen, Englisch vorgedruckt, Deutsch verdecken (off),
+    Heftlinien, Aufteilen · In parts and Format all visible.
   </Shot>
   <Shot id="blatt-04-formats" where="sim-ipad" alt="The format picker on Endlos: Hochformat, Querformat, Endlos and Einzeln, the endless layouts each drawn from the real layout, and the iPad-only line">
     From the setup, scroll to Format and tap Endlos. The picker draws one preview at a time, so
@@ -71,11 +72,111 @@ Then choose how the sheet is made, and Blatt erstellen (on iPad: Schreiben).
 </Shots>
 
 - **Wiederholungen**: how many writing tables, 5 by default. **Englisch vorgedruckt** off leaves
-  the English blank too. **Heftlinien** rules the paper like an exercise book.
+  the English blank too. **Heftlinien** rules the paper like an exercise book. **Deutsch
+  verdecken · Abruf** makes a recall sheet ([below](#abruf--from-memory)).
 - **Aufteilen · In parts**: a big selection becomes a set of sheets, 10 words each by default, to
   write one at a time. The hub shows a set as one row with its progress.
 - **Format**: Hochformat (upright A4), Querformat (on its side, tables two by two), Endlos (one
   endless sheet) or Einzeln (one table at a time on screen).
+
+## Abruf · From memory
+
+<Tags of="no-ai schreiben wortschatz" />
+
+With **Deutsch verdecken · Abruf** on, the sheet asks for the German from memory. There's no
+Vorlage: each pass is one table, Englisch · Deutsch aus dem Kopf · Lösung · ✓ ✗, and every pass
+after the first has the words in a new order.
+
+<Shots>
+  <Shot
+    id="blatt-10-abruf-setup"
+    where="sim-ipad"
+    alt="The setup with Deutsch verdecken · Abruf on, and the note on how an Abruf sheet works"
+    marks={[
+      { title: 'Deutsch verdecken · Abruf', text: 'Off by default. Englisch vorgedruckt steps aside: the English is always printed.', x: 692, y: 285 },
+      { title: 'How it works', text: 'One table a pass, the Lösung covered, a new order each pass.', x: 203, y: 435 },
+    ]}
+  >
+    Same as blatt-03, then switch on Deutsch verdecken · Abruf.
+  </Shot>
+  <Shot
+    id="blatt-11-abruf-covered"
+    where="sim-ipad"
+    alt="An Abruf sheet on iPad: pass 1 written from memory, its Lösung column covered with an eye on each row, and the button Tabelle 1 aufdecken"
+    marks={[
+      { title: 'Aus dem Kopf', text: 'Write the German from the English.', x: 478, y: 344 },
+      { title: 'Lösung', text: 'Covered. A row\'s eye peeks at one word; a peek before you write counts as ✗.', x: 692, y: 308 },
+      { title: 'Tabelle 1 aufdecken', text: 'Show the answers once the table is written. The dock\'s eye does the same.', x: 570, y: 490 },
+      { title: 'Neue Reihenfolge', text: 'Each later pass in a new order.', x: 549, y: 540 },
+    ]}
+  >
+    iPad: `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt`, then
+    the sheet's full-screen button (the debug sheet opens as a form sheet). Pass 1 is "written" in a
+    handwriting font.
+  </Shot>
+</Shots>
+
+<Shots>
+  <Shot
+    id="blatt-12-abruf-marked"
+    where="sim-ipad"
+    alt="Pass 1 uncovered: the Lösung beside the writing, rows marked check or cross, die Stadt marked wrong in red, and Rest richtig"
+    marks={[
+      { title: '✓ or ✗', text: 'You mark each row against the Lösung.', x: 681, y: 379 },
+      { title: 'Status', text: 'What is marked, what is open. A ✗ goes to Braucht Übung.', x: 427, y: 490 },
+      { title: 'Rest richtig', text: 'Marks the open rows ✓.', x: 610, y: 490 },
+    ]}
+  >
+    As blatt-11 with `-schreibblatt.debugRecall uncover`, full screen, then tap ✓ ✓ ✗ ✓ on the first
+    four rows.
+  </Shot>
+  <Shot
+    id="blatt-13-abruf-checkpoint"
+    where="sim-ipad"
+    alt="Abruf fertig: every word's marks for passes 1 to 3, two words going to Braucht Übung, and Neues Abrufblatt: nur diese 2"
+    marks={[
+      { title: 'Each pass', text: 'Every word\'s mark, pass by pass.', x: 651, y: 214 },
+      { title: 'Misses', text: 'A ✗ in red.', x: 641, y: 371 },
+      { title: 'Braucht Übung', text: 'The missed words, by name, and where to find them.', x: 773, y: 559 },
+      { title: 'Nur diese', text: 'A new Abruf sheet with just the misses.', x: 112, y: 676 },
+    ]}
+  >
+    iPad: `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt
+    -schreibblatt.debugRecall checkpoint`, and tap the sheet's full-screen button within 2 s (before
+    the script marks the passes), so the checkpoint opens over the full-screen sheet.
+  </Shot>
+</Shots>
+
+- Fertig shows the check first. Your flashcards don't move here: they move only when you practise
+  the words as cards afterwards.
+- On iPhone and Mac you mark the words on the sheet's screen (Aufdecken, then ✓ or ✗ per word).
+- Sheets made before this keep their old layout.
+
+<Shot
+  id="blatt-14-abruf-print"
+  where="sim-ipad"
+  frame="mac"
+  alt="A printed Abruf sheet: three tables, the Lösung column in blue behind a dashed fold line, tick boxes on the right"
+  marks={[
+    { title: 'So geht\'s', text: 'How to use it, in German and English.', x: 45, y: 86 },
+    { title: 'Hier knicken · Fold here', text: 'Fold the Lösung back, write, unfold and compare.', x: 783, y: 116 },
+    { title: 'Lösung', text: 'Printed, behind the fold.', x: 984, y: 309 },
+    { title: 'Tick boxes', text: 'Mark ✗ words in the app too, so they reach Braucht Übung.', x: 1236, y: 166 },
+  ]}
+>
+  Page 1 of the PDF: `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen
+  blatt -schreibblatt.debugExportPDF 1` writes `schreibblatt-debug.pdf` to the app's Documents;
+  rendered with `qlmanage -t -s 1400`.
+</Shot>
+
+<Shot
+  id="blatt-15-abruf-ink"
+  where="ipad-pencil"
+  alt="An Abruf table written by hand with the Pencil, uncovered and marked"
+>
+  iPad with the Pencil, wrist guard on: a new Abruf sheet of five words, write pass 1 from memory,
+  Tabelle 1 aufdecken, mark the rows (one ✗). Real handwriting; the simulator only has a font.
+</Shot>
 
 ## Auf dem iPad · On the iPad
 
@@ -150,4 +251,4 @@ it covered.
 - On by default. Switch it with Write it after a miss in the deck's start screen or Settings ▸
   Flashcards. See [Karten](/features/karten/).
 
-<Callout title="For builders">Design notes: [SCHREIBBLATT](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBBLATT.md).</Callout>
+<Callout title="For builders">Design notes: [SCHREIBBLATT](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBBLATT.md), [WRITING_RECALL](https://github.com/kessenma/die-kartei/blob/main/docs/WRITING_RECALL.md).</Callout>
