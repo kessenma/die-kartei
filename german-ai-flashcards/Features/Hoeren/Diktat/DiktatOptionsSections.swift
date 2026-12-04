@@ -14,13 +14,17 @@ import SwiftUI
 
 /// Stift or Tastatur, and with the Stift, Scribble or ink that stays. iPad only.
 struct DiktatWritingSection: View {
+    /// The round is a table (Diktat ▸ Wörter on an iPad): the Pencil's ink always stays there, so
+    /// the fade/stays choice steps aside.
+    var tableRound = false
+
     @AppStorage(DiktatPrefs.inputKey) var inputRaw = DiktatInput.pencil.rawValue
     @AppStorage(DiktatPrefs.inkKey) var inkRaw = DiktatInk.fade.rawValue
 
     var body: some View {
         Section {
             DiktatInputToggle()
-            if inputRaw == DiktatInput.pencil.rawValue {
+            if inputRaw == DiktatInput.pencil.rawValue && !tableRound {
                 Picker("Mit dem Stift · With the Pencil", selection: $inkRaw) {
                     ForEach(DiktatInk.allCases) { Text($0.label).tag($0.rawValue) }
                 }
@@ -29,11 +33,21 @@ struct DiktatWritingSection: View {
         } header: {
             Text("Schreiben · Writing").themedSectionHeader()
         } footer: {
-            Text(inputRaw == DiktatInput.pencil.rawValue
-                 ? (DiktatInk(rawValue: inkRaw) ?? .fade).detail + " Drag the writing area by its bar, resize it by its corner."
-                 : "Type the answer with the keyboard.")
+            Text(footer)
         }
         .themedListRow()
+    }
+}
+
+extension DiktatWritingSection {
+    var footer: String {
+        let pencil = inputRaw == DiktatInput.pencil.rawValue
+        if tableRound {
+            return pencil ? "Stift: write each word in its row. Your writing stays, and you mark it yourself against the answers."
+                          : "Tastatur: type each word in its row. The app checks it, and you can change its mark."
+        }
+        return pencil ? (DiktatInk(rawValue: inkRaw) ?? .fade).detail + " Drag the writing area by its bar, resize it by its corner."
+                      : "Type the answer with the keyboard."
     }
 }
 

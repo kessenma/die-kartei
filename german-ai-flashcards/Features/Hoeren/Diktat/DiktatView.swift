@@ -850,6 +850,9 @@ struct DiktatFinishView: View {
     var isWords = false
     let onAgain: () -> Void
     let onDone: () -> Void
+    /// iOS's table round (`DiktatTableView`): the misses with the learner's ink, „+ Hören-Deck“ and
+    /// „Nur diese nochmal“, under the numbers. Nil elsewhere (and always on Android).
+    var practice: AnyView? = nil
 
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     @State var replay = 0
@@ -887,6 +890,10 @@ struct DiktatFinishView: View {
 
                     statGrid(stats)
                         .readableWidth(560)
+
+                    if let practice {
+                        practice.readableWidth(640)
+                    }
 
                     if !endingsByFocus.isEmpty {
                         endingsCard.readableWidth(560)

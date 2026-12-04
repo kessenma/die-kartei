@@ -14,6 +14,10 @@
 //  courses come from each app's `DiktatSetupView+Platform.swift` (iOS: SwiftData; Android has no
 //  courses yet, so that section stays hidden). The decks too (`deckChoices`, `deckWords`).
 //
+//  On an iPad a deck's words can be written as a table ("Als Tabelle", on by default): every word a
+//  row, the next one played when the pen rests (iOS `DiktatTableView`, docs/HOEREN.md ▸ Diktat als
+//  Tabelle). Phones, the Mac and Android keep one word at a time.
+//
 //  Under the round: Diktat's options (`DiktatOptionsSections`: writing on an iPad, voices, music,
 //  strict spelling), the same ones the exercise's slider button opens.
 //
@@ -44,11 +48,15 @@ struct DiktatSetupView: View {
     @State var running: DiktatConfig?
     /// The device's German voices, for the voice options.
     @State var voices: [DiktatVoiceOption] = []
+    /// Diktat ▸ Wörter as a table on an iPad (`DiktatTableView`).
+    @AppStorage(DiktatPrefs.tableKey) var asTable = true
 
     private static let levels: [CEFRLevel] = [.a1, .a2, .b1]
 
     private var deck: DiktatDeckChoice? { decks.first { $0.id.uuidString == deckID } }
     private var countRange: ClosedRange<Int> { deck == nil ? 3...15 : 3...30 }
+    /// The round is written as a table: a deck's words on an iPad, with the switch on.
+    private var usesTable: Bool { deck != nil && asTable && DiktatDevice.pencilAvailable }
 
     var body: some View {
         List {
@@ -88,6 +96,17 @@ struct DiktatSetupView: View {
                     }
                     .pickerStyle(.menu)
                     .tint(HoerenTile.tint)
+                    if deck != nil && DiktatDevice.pencilAvailable {
+                        Toggle(isOn: $asTable) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Als Tabelle · As a table")
+                                Text(asTable ? "Every word a row: hear it, write it, the next one follows. You check them all at the end."
+                                             : "One word at a time, checked as you go.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .tint(HoerenTile.tint)
+                    }
                 } header: {
                     Text("Wörter aus einem Deck · Words").themedSectionHeader()
                 } footer: {
@@ -157,7 +176,7 @@ struct DiktatSetupView: View {
             }
 
             // The options, also in the exercise (its slider button).
-            if DiktatDevice.pencilAvailable { DiktatWritingSection() }
+            if DiktatDevice.pencilAvailable { DiktatWritingSection(tableRound: usesTable) }
             if !voices.isEmpty { DiktatVoiceSection(voices: voices) }
             if DiktatDevice.musicAvailable { DiktatMusicSection() }
             DiktatSpellingSection()
@@ -188,8 +207,9 @@ struct DiktatSetupView: View {
         .onChange(of: deckID) { _, _ in count = min(max(count, countRange.lowerBound), countRange.upperBound) }
         .fullScreenCover(item: $running) { config in
             NavigationStack {
-                // Keyed per round: Skip keeps a cover's @State between presentations.
-                DiktatView(config: config).id(config.id)
+                // Keyed per round: Skip keeps a cover's @State between presentations. A table round
+                // is iOS's `DiktatTableView` (Android's `roundView` is always `DiktatView`).
+                roundView(config).id(config.id)
             }
         }
     }
@@ -235,7 +255,7 @@ struct DiktatSetupView: View {
         if let deck {
             running = DiktatConfig(level: level, playback: playback,
                                    sentences: DiktatWordSource.pick(deckWords(deck.id), count: count, level: level, rng: &rng),
-                                   sourceRaw: DiktatWordSource.sourceRaw(deck: deck.id))
+                                   sourceRaw: DiktatWordSource.sourceRaw(deck: deck.id), table: usesTable)
         } else if let course {
             let pool = courseSentences(course.id, at: level)
             running = DiktatConfig(level: level, playback: playback,

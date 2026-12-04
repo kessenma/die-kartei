@@ -4,13 +4,24 @@
 //
 //  iOS's side of the shared `DiktatSetupView`: the learner's active Deutschkurs courses (SwiftData)
 //  and their sentences (`DiktatCourseSource`), and the decks for Diktat ▸ Wörter. Android's file of
-//  the same name reads its record store.
+//  the same name reads its record store. The round's screen too: the iPad's table or `DiktatView`.
 //
 
 import SwiftData
 import SwiftUI
 
 extension DiktatSetupView {
+    /// The round's screen: the table for Diktat ▸ Wörter on an iPad (`DiktatTableView`), else the
+    /// one-at-a-time `DiktatView`.
+    @ViewBuilder
+    func roundView(_ config: DiktatConfig) -> some View {
+        if config.table && DiktatDevice.pencilAvailable {
+            DiktatTableView(config: config)
+        } else {
+            DiktatView(config: config)
+        }
+    }
+
     /// The active courses by name, each with its sentence count at `level`.
     func courseChoices(at level: CEFRLevel) -> [DiktatCourseChoice] {
         let courses = (try? modelContext.fetch(FetchDescriptor<ClassCourse>(sortBy: [SortDescriptor(\.name)]))) ?? []

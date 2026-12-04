@@ -215,7 +215,7 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.debugOpen writeFullscreen` | The cue, then the player's full-screen button (after 1.5 s): full screen shows the face, not the flip card. |
 | `-cards.debugOpen writeFullscreenRevealed` | The same, then "der Berechtigung" typed and revealed inside full screen (closing it shows the same verdict in the player, Didn't know chosen). |
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
-| `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try card), the second try compared (docs/HOEREN.md). Kyle's feedback round adds `diktatTypo`, `diktatPlay`, `diktatInk`, `diktatOptions`, `diktatFinish` (docs/HOEREN.md ▸ Debug). |
+| `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try card), the second try compared (docs/HOEREN.md). Kyle's feedback round adds `diktatTypo`, `diktatPlay`, `diktatInk`, `diktatOptions`, `diktatFinish`; the iPad table adds `diktatTable`, `diktatTableAuto`, `diktatTableRevealed`, `diktatTableFinish` (docs/HOEREN.md ▸ Debug). |
 | `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
 | `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1` | Look–cover–write: the seeded (never reviewed) card shows its word first. With `writeRight` instead of `writeFace`: covered, typed right and revealed, "Richtig" with Didn't know chosen. |
 | `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. With `probe`: `-inkProbe.debugInk N` reads the next N words drawn as glyph-outline strokes (the simulator can't be written on; `-inkProbe.debugFont <PostScript name>` changes the font), `-inkProbe.debugNewRun 1` starts a new run first, `-inkProbe.debugScroll table\|earlier` scrolls there after 2 s, `-inkProbe.debugShare 1` opens the share sheet from the Share button after 3 s (results showing). |
@@ -398,6 +398,10 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 - Diktat on the iPad (Kyle's 1.7 (10) feedback, built 2026-12-04): Scribble in the movable panel,
   Undo in the second try (must leave the first answer alone), ink that stays, the music rules with
   real music, his Premium/Enhanced voices (docs/HOEREN.md ▸ Still open).
+- Diktat als Tabelle (design B, built 2026-12-04 on writing-hoeren): Diktat ▸ Wörter on an iPad as
+  a listen-and-write table, Auto by default; on his iPad with the Pencil: the pause and the ring,
+  writing on into the next row, the wrist guard, a squeeze set to Weiter (docs/HOEREN.md ▸ Diktat
+  als Tabelle).
 
 ## Open questions
 

@@ -15,6 +15,8 @@ struct DiktatConfig: Identifiable, Hashable {
     var sentences: [DiktatSentence]
     /// "vocab,perfekt,kasus" or "course:<id>".
     var sourceRaw: String
+    /// Written as a table (iPad, Diktat ▸ Wörter: `DiktatTableView`); else one item at a time.
+    var table = false
 }
 
 /// A Deutschkurs course in Diktat's setup: its name and how many sentences it has at the level.

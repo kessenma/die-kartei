@@ -36,7 +36,8 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
 | The Hören deck | `Services/Hoeren/HoerenDeckStore.swift` |
 | Model and sync | `Models/Hoeren/HoerenRound.swift`, `Services/Sync/Codecs/HoerenCodecs.swift` |
 | Debug | `Features/Hoeren/HoerenDebug.swift` |
-| Tests | `german-ai-flashcardsTests/Hoeren/HoerenCoreTests.swift`, `DiktatUndoTests.swift` (each writing area undoes only itself); core `DiktatWordsTests` (words from a deck, the bold target, the second try), `DiktatTypoTests` (typos, strict spelling, the stored shape, ink checked by hand, voices, the panel frame, the finish numbers, the deck line) |
+| The iPad's table (Diktat als Tabelle) | `Features/Hoeren/Diktat/DiktatTableView.swift` (iOS); the wait, rows and marks in `Services/Hoeren/DiktatTable.swift` (core) |
+| Tests | `german-ai-flashcardsTests/Hoeren/HoerenCoreTests.swift`, `DiktatUndoTests.swift` (each writing area undoes only itself); core `DiktatWordsTests` (words from a deck, the bold target, the second try), `DiktatTypoTests` (typos, strict spelling, the stored shape, ink checked by hand, voices, the panel frame, the finish numbers, the deck line), `DiktatTableTests` (the table) |
 
 ## Zahlen-Diktat
 
@@ -146,6 +147,9 @@ a sheet (`DiktatOptionsSheet`). All `@AppStorage`, global (`DiktatPrefs`), so ev
 | `hoeren.diktatVoiceMode`, `hoeren.diktatVoices` | one, "" | **Eine Stimme** (a menu: the app's voice or one installed German voice, quality shown), **Zufällig** (a random voice per word from the ticked ones, never the same twice running; all German voices if none ticked), **Abwechselnd** (the ticked ones in turn). Voices missing on this device are skipped; none left means the app's voice (`DiktatVoicePlan`). The voice is picked per item, kept for its replays, named under the play button and stored as `HoerenItem.voice` (blob field, omitted when nil). iOS: AVSpeech German voices (`GermanVoiceCatalog`); Android: the engine's installed offline German voices (the online twins are left out), played by name; the list fills once the engine is up (the setup and the drill re-read it for a few seconds). |
 | `hoeren.music` | `duck` | iOS: **Musik beim Vorlesen** for music from another app. *Leiser*: `.playback` + `.duckOthers`, then `setActive(false, .notifyOthersOnDeactivation)` after each word so the music comes back up. *Pausieren*: a non-mixable `.playback` session interrupts the music, deactivated the same way so the music app may carry on. *Normal*: `.mixWithOthers`, full volume. Only Diktat passes a rule (`HoerenPlayer.music` → `SpeechService.speak(segments:music:)`); cards, stories and the rest keep the old session (duck, left active). Hidden on the Mac and Android. |
 | `hoeren.diktatStrictSpelling` | off | Typos count wrong. |
+| `hoeren.diktatTable` | on | iPad, Diktat ▸ Wörter: the round as a table (below). |
+| `hoeren.diktatTableMode` | `auto` | The table's Ich tippe (`tap`) or Weiter von selbst (`auto`). |
+| `hoeren.diktatTablePause` | 1.5 | Seconds the pen rests before Auto plays the next word (0.8–3). |
 
 ### The finish
 
@@ -156,6 +160,88 @@ heard, then the round's numbers (`DiktatRoundStats`, two to a row): words writte
 right the first time, replays, typos, second tries, time. Then the endings missed, every item word
 by word (with its second try), Noch eine Runde and Fertig. Shared, so Android shows it too (its
 scene is the stand-in).
+
+### Diktat als Tabelle · Diktat as a table (iPad)
+
+Design B (approved by Kyle 2026-12-04, mockups B-1…B-4), built on branch writing-hoeren. Diktat ▸
+Wörter on an iPad, every word a row of a table: listen and write down the column, check them all at
+the end. Phones, the Mac and Android keep the one-word Diktat; sentences stay one at a time (two-line
+rows for sentences are a later step).
+
+- **Setup**: with a deck chosen on an iPad, **Als Tabelle · As a table** (`hoeren.diktatTable`, on)
+  in the deck's section. The writing input is the existing Stift | Tastatur switch: Stift = ink rows
+  (the ink always stays; the fade/stays choice steps aside for a table round), Tastatur = a text
+  field per row. `DiktatConfig.table` carries it; each app's `DiktatSetupView+Platform.roundView`
+  opens `DiktatTableView` (iOS) or `DiktatView` (Android: always).
+- **The table** (`Features/Hoeren/Diktat/DiktatTableView.swift`): the left column holds a speaker
+  per row, the right one is ruled writing space, one Pencil canvas over the whole column on the
+  shared surface (`PencilSurface`, the dock, the wrist guard, undo/redo); the end column holds ▸ on
+  the row being written, later the marks. Rows fit the screen (64–96 pt each, fixed for the round);
+  with more rows than fit, the table scrolls itself to the row being played and only scrolls by
+  hand after the reveal (a hand resting on the glass must never move it).
+- **On top**: **Ich tippe · I tap** | **Weiter von selbst · Auto** (`hoeren.diktatTableMode`,
+  default `auto`, Kyle's pick), **Langsam** in study mode, and in Auto the pause menu
+  (`hoeren.diktatTablePause`, 1.5 s, 0.8–3 s; also a slider under the dock's gear).
+- **Auto** (`DiktatTableFlow`, pure, core): the first word plays; nothing moves until the learner
+  has written something; then, once the pen has been off the glass for the pause, the next word
+  plays. A gold ring fills round the next speaker during the wait ("gleich in 1 s"); the pen going
+  down holds it, lifting starts it over (a watcher on the canvas, `DiktatPenWatcher`; with the
+  keyboard every key does). Writing while the word plays waits for the voice. ▸ at the row's end
+  goes on at once, and so does a Pencil Pro squeeze set to **Weiter** (the existing `nextTable`
+  action, renamed "Weiter · Next table or word": the table offers its rows to the dock as pages,
+  so the dock also shows the row count and an arrow on). Nothing plays by itself after the last
+  word. The Pencil's double-tap stays unused (dropped after device tests, docs/SCHREIBBLATT.md).
+- **Replays**: every heard row keeps its speaker; tapping it plays the word again and counts as a
+  replay of that row (`HoerenItem.replays`), in the row's own voice (`DiktatVoicePlan`, picked per
+  row when the round starts).
+- **Rows never lock before the reveal**: a late umlaut dot or a fix in an earlier row is fine. A
+  stroke belongs to the row its middle is in (`DiktatTableGeometry.row(forStrokeFrom:to:)`), so a
+  capital or a descender crossing a line stays with its word.
+- **Alle aufdecken · Show all**: after the last word in Single pass, at any time in Study mode
+  (rows never played then drop out of the round); Study mode also has an eye on each heard row to
+  see that one word while the dictation goes on. The speakers turn into the words (German and
+  English, a small speaker to hear it again). Each row gets ✓ / ✗ beside the ink; the same mark
+  again opens it; **Rest richtig** marks every open row ✓. A row with no ink (or nothing typed) is
+  marked ✗ when revealed, so Rest richtig can't call a blank row right. Typed rows come marked by
+  `DiktatScorer` as today (the first word's case counts; typos count as heard unless spelling is
+  strict) with what it saw beside the text (Umlaut oder ß, Endung, Tippfehler, Großbuchstabe), and
+  the mark can be changed. **Fertig** once every row is marked.
+- **No reading of ink**: the "Gelesen" line (what Vision or PencilKit read) is not built for the
+  table. Ink is self-marked, as everywhere in the app; the readers were unreliable on Kyle's hand
+  (docs/WRITING_RECALL.md invariant 4), and a reading would at most ever be a hint.
+- **Round done**: the shared `DiktatFinishView` (die Figur, confetti, the numbers) with the table's
+  card under the numbers (its `practice` slot; Android passes none): "8 of 10 right, by your own
+  marks. 2 replays (counted).", **Zum Üben** with each miss, the learner's ink cut from the canvas
+  beside the word (or what they typed), **+ Hören-Deck**, and **Nur diese N nochmal** (a new table
+  of just the misses). Noch eine Runde shuffles the deck's words again.
+- **Data**: each heard row is a `HoerenItem`. An ink row: `selfChecked: true` (existing) and the new
+  blob field **`selfMarked: Bool?`**, the learner's ✓/✗ for the whole row; its `diktat` is
+  `DiktatScorer.selfChecked` with every word right (✓) or missed as a word (✗), so ink never feeds
+  the ending or umlaut numbers. A typed row: `typed` and `diktat` as today, `selfMarked` only when
+  the learner changed the app's mark (`correct` follows it). `selfMarked` is a Bool (no new enum
+  case), left out of the JSON when nil, so no codec, record or golden change; a test pins that an
+  older item shape still decodes it. Misses go to the coach (`DiktatCoachNotes`) and the Hören deck
+  as today; still never `applyDrillResult`, never a card's schedule. Leaving early saves the typed
+  rows and the ink rows already marked.
+- **Calls made while building (Kyle wasn't asked; say if any should change)**:
+  1. The table is on by default for a deck round on an iPad (`hoeren.diktatTable`), with a switch
+     back to one word at a time; the Stift | Tastatur switch decides ink or typed rows (no third
+     "Stift (Tabelle)" choice).
+  2. Auto waits for the first stroke after a word: if the learner writes nothing, nothing plays on
+     by itself (▸ goes on). The pause menu sits beside the switch (and under the dock's gear),
+     not only under the gear.
+  3. While writing, the table scrolls itself to the row being played and can't be scrolled by hand
+     (palm safety); after the reveal it scrolls. About 15 rows fit on a 13" iPad held upright without scrolling.
+  4. Langsam only in study mode, as in the one-word Diktat.
+  5. A row left blank is pre-marked ✗ at the reveal; Fertig needs every row marked.
+  6. The squeeze reuses the existing "Nächste Tabelle" action, renamed "Weiter · Next table or
+     word" (no second action doing the same thing); the dock's arrows and row count show too.
+  7. Leaving before Fertig saves typed rows and the ink rows already marked; an unmarked ink row
+     isn't saved.
+  8. No "Gelesen" readout (off by default was asked; it isn't built at all for now).
+- **Tests**: core `DiktatTableTests` (the wait: start, pause, pen down/up, writing during the word,
+  ▸, replays, modes, the pause range; the reveal in both modes; marks and Rest richtig; rows by a
+  stroke's middle; row heights; ink and typed rows as items; the summary; the stored shape).
 
 ### Wörter aus einem Deck · Words from a deck
 
@@ -244,6 +330,10 @@ reached to read, so nothing cites it. `-today.debugHoerCheck 1` offers the check
 | `-hoeren.debugOpen diktatPlay` | A fresh three-sentence round, full screen: on an iPad the writing panel and the pencil/keyboard toggle (add `-hoeren.diktatInk stays` for the ink pad, `-hoeren.diktatInput keyboard` for the field). |
 | `-hoeren.debugOpen diktatInk` | Ink that stays, Aufdecken pressed: the sentence as words to tap, the first marked missed (iPad: the panel shows the sentence as glyph-outline ink; pass `-hoeren.diktatInk stays`). |
 | `-hoeren.debugOpen diktatOptions` | A sentence revealed, then the options sheet (after 1.5 s): voices, music, strict spelling (and writing on an iPad). |
+| `-hoeren.debugOpen diktatTable` | The table, fresh (iPad; ten words from the mockup). `-hoeren.diktatTableMode tap` for Ich tippe, `-hoeren.diktatInput keyboard` for typed rows. |
+| `-hoeren.debugOpen diktatTableAuto` | Four rows written in glyph-outline ink, the fourth being written, the ring held part-way round the fifth speaker (Auto). |
+| `-hoeren.debugOpen diktatTableRevealed` | Every row written (two wrong: „Strasse“, „Verspatung“), Alle aufdecken pressed, rows 1–7 marked. With `-hoeren.diktatInput keyboard`: typed and marked by the scorer. |
+| `-hoeren.debugOpen diktatTableFinish` | The same, Rest richtig and Fertig: the finish with the misses and their ink. |
 | `-hoeren.debugOpen diktatFinish` | A three-sentence round answered (an ending miss with its second try, a typo, a right one): the finish screen. |
 | `-hoeren.debugSeed 1` also | adds a Diktat ▸ Wörter round (for "Aus deinen Decks" in the stats) if there is none. |
 | `-hoeren.debugVerify 1` | Prints "Hören ALL OK" and the pool sizes, or the failures. |
@@ -257,8 +347,10 @@ reached to read, so nothing cites it. `-today.debugHoerCheck 1` offers the check
   each music rule with real music playing (does it come back up after Leiser, does the music app
   carry on after Pausieren); the Premium/Enhanced voices he has installed, Zufällig and Abwechselnd
   by ear.
-- An *Endlos* table mode for Diktat (rows with a speaker icon, auto-advance) is being mocked up
-  by a design agent; not built.
+- Diktat als Tabelle on Kyle's iPad with the Pencil (the simulator has no Pencil): whether 1.5 s
+  suits his pace, the ring, writing on into the next row, the pen watcher with the wrist guard on,
+  a squeeze set to Weiter, ink cut for the finish. Sentences in the table (two-line rows) and a
+  "Gelesen" hint are not built.
 - Screens from the build (iOS simulator iPad Air 13" / iPhone Air, Android emulator):
   `~/.hermes/cache/scratch/kartei-hoeren/shots/`.
 - Android: no music rule yet (`AudioManager` focus with `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` would

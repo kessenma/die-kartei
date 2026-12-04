@@ -99,6 +99,10 @@ nonisolated struct HoerenItem: Codable, Hashable, Sendable, Identifiable {
     var selfChecked: Bool? = nil
     /// The second try was written in ink (nothing to compare, so `corrected` stays nil).
     var secondInk: Bool? = nil
+    /// The learner's own ✓ (true) or ✗ (false) for the whole item, in the Diktat table
+    /// (`DiktatTableRound`): always for a row written in ink, and for a typed row only when they
+    /// changed the app's mark. `correct` follows it. Nil: the app's mark stands.
+    var selfMarked: Bool? = nil
 
     // Worum geht's?
     var predictions: [String]? = nil

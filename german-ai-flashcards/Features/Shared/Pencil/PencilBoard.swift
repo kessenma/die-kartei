@@ -308,7 +308,8 @@ struct PencilPrefs: Equatable {
             case .nextColour: "Farbe wechseln"
             case .nextWidth: "Stärke wechseln"
             case .penPicker: "Stiftauswahl"
-            case .nextTable: "Nächste Tabelle"
+            // Also the next word in Diktat's table (`DiktatTableView`), which offers its rows as pages.
+            case .nextTable: "Weiter"
             case .off: "Aus"
             }
         }
@@ -321,7 +322,7 @@ struct PencilPrefs: Equatable {
             case .nextColour: "Next colour"
             case .nextWidth: "Next thickness"
             case .penPicker: "Pen picker"
-            case .nextTable: "Next table"
+            case .nextTable: "Next table or word"
             case .off: "Off"
             }
         }

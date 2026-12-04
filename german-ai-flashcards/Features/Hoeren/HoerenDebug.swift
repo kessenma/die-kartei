@@ -15,6 +15,9 @@
 //  „Auschreibung“, a typo counted as heard), `diktatPlay` (a fresh round: the iPad's writing panel),
 //  `diktatInk` (ink that stays, being checked by hand), `diktatOptions` (the options sheet over a
 //  revealed sentence), `diktatFinish` (the finish screen). The Diktat screens open full screen.
+//  Diktat as a table (iPad): `diktatTable` (fresh), `diktatTableAuto` (four rows written in seeded
+//  ink, the ring held part-way), `diktatTableRevealed` (all revealed, some marked),
+//  `diktatTableFinish` (the finish with the misses and their ink).
 //  `-hoeren.debugVerify 1` prints the speller, parser and scorer goldens ("Hören ALL OK").
 //
 
@@ -35,6 +38,10 @@ enum HoerenDebugOpen: String, Identifiable, CaseIterable {
     case diktatRevealed, diktatSecond
     /// Kyle's feedback: a typo, a fresh round, ink checked by hand, the options, the finish.
     case diktatTypo, diktatPlay, diktatInk, diktatOptions, diktatFinish
+    /// Diktat as a table (iPad): fresh, four rows written with the ring running, revealed and
+    /// marked in part, the finish. `-hoeren.diktatInput keyboard` for typed rows,
+    /// `-hoeren.diktatTableMode tap` for Ich tippe.
+    case diktatTable, diktatTableAuto, diktatTableRevealed, diktatTableFinish
 
     var id: String { rawValue }
 
@@ -294,6 +301,29 @@ struct HoerenDebugScreen: View {
                                debugAnswer: "Ich warte am Bahnhof auf meinem Bruder",
                                debugSecond: "Ich warte am Bahnhof auf meinen Bruder.", debugStage: "finish")
                 }
+            }
+        case .diktatTable, .diktatTableAuto, .diktatTableRevealed, .diktatTableFinish:
+            let words: [(String, String?, String, String)] = [
+                ("Bahnhof", "der", "noun", "station"), ("Straße", "die", "noun", "street"),
+                ("Fahrkarte", "die", "noun", "ticket"), ("umsteigen", nil, "verb", "to change (trains)"),
+                ("Haltestelle", "die", "noun", "stop (bus, tram)"), ("pünktlich", nil, "adjective", "on time"),
+                ("Verspätung", "die", "noun", "delay"), ("abfahren", nil, "verb", "to depart"),
+                ("Ausgang", "der", "noun", "exit"), ("Gleis", "das", "noun", "platform, track"),
+            ]
+            let sentences = words.compactMap {
+                DiktatWordSource.sentence(for: DiktatWordCandidate(germanWord: $0.0, article: $0.1, wordType: $0.2, english: $0.3),
+                                          level: .a1)
+            }
+            let stage: String? = switch open {
+            case .diktatTableAuto: "auto"
+            case .diktatTableRevealed: "revealed"
+            case .diktatTableFinish: "finish"
+            default: nil
+            }
+            DiktatDebugCover {
+                DiktatTableView(config: DiktatConfig(level: .a1, playback: .study, sentences: sentences,
+                                                     sourceRaw: DiktatWordSource.sourceRaw(deck: UUID()), table: true),
+                                debugStage: stage)
             }
         case .story:
             if let story = HoerenDebugSeeder.story(in: modelContext) {
