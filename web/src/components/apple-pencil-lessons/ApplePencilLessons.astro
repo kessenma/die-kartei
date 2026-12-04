@@ -1,26 +1,42 @@
 ---
 /*
-    Apple Pencil lessons post. Title, standfirst, byline and links live in
-    src/data/apple_pencil_lessons.yml; edit them there.
+    Apple Pencil lessons post ("Building German lessons with the Apple Pencil"). Title,
+    standfirst, byline and links live in src/data/apple_pencil_lessons.yml; edit them there.
 
     Same look as the Kolibri bake-off post: it shares the German tutor article's stylesheet
     (german-tutor/Styles.astro) for the page chrome and body type, and copies the bake-off's
-    card, findings and figure styles here under an ap- prefix, so neither post's file changes
+    card, figure and table styles here under an ap- prefix, so neither post's file changes
     when the other does.
 
     Visual vocabulary:
       - German text is set in a serif italic (.ap-de); English stays in the sans.
+      - Hypothesis cards: H1 (what I expect) has a blue edge, H0 (no difference) a grey one.
       - In the handwriting probe, yellow marks an umlaut the reader lost, a red wavy underline
         an article it misread, green a word it read exactly.
       - "Before" is grey, "after" is the app blue.
-    Every number comes from docs/research/apple-pencil-lessons.md or the feature docs; the
+    Every app number comes from docs/research/apple-pencil-lessons.md or the feature docs; the
     probe rows are transcribed from the results screen of the first probe run on Kyle's iPad.
+    Every research claim is from the cited paper's abstract or text (checked 4 Dec 2026).
 */
 import apple_pencil_lessons from '../../data/apple_pencil_lessons.yml';
 import Styles from '../german-tutor/Styles.astro';
 const ap = apple_pencil_lessons;
+const pp = ap.papers;
 const blob = `${ap.links.github}/blob/main/`;
 const img = '/assets/img/apple-pencil-lessons/';
+
+// The map: every place the Pencil shows up (docs/SCHREIBBLATT.md, WRITING_RECALL.md,
+// HOEREN.md, SCHREIBEN.md, WORKSHEETS.md, ZEICHNEN.md).
+const places = [
+  { name: 'Schreibblatt', en: 'writing sheet', what: 'The German, copied table after table from a model table (the Vorlage). On the iPad, or printed.', check: 'Nobody: it’s copying, not a test', srs: 'No. A finished sheet offers its words as cards', doc: ap.code.schreibblatt_doc },
+  { name: 'Abruf', en: 'recall sheet', what: 'The German from the English. The solution stays covered until you uncover it; each pass in a new order.', check: 'You, ✓ or ✗ per row. Misses go to <span class="ap-de">Braucht Übung</span> (needs practice)', srs: 'No', doc: ap.code.schreibblatt_doc },
+  { name: 'Schreiben', en: 'on a flashcard', what: 'The card’s German before it turns, from the English or into its example sentence. One card or, on the iPad, a list. New words can be shown first: look, cover, write.', check: 'Typed: the app’s checker. Ink: you', srs: 'Yes: your rating, once per card', doc: ap.code.writing_doc, moves: true },
+  { name: 'Schreib es', en: 'write it', what: 'After a missed card, the word once looking, once covered.', check: 'Nobody', srs: 'No', doc: ap.code.schreibblatt_doc },
+  { name: 'Diktat', en: 'dictation', what: 'Words and phrases from your decks, heard and written. On the iPad, a table you write down row by row.', check: 'Typed: the checker. Ink: you', srs: 'No', doc: ap.code.hoeren_doc },
+  { name: 'Tagebuch · Aufsatz', en: 'journal and essays', what: 'Your own German on a ruled page.', check: 'The iPad reads it and you confirm the reading; then the tutor can check it', srs: 'No', doc: ap.code.schreiben_doc },
+  { name: 'Übungen', en: 'worksheets', what: 'Your teacher’s exercise slides, worked on the slide.', check: 'The reading is confirmed first, then the teacher’s key', srs: 'No', doc: ap.code.worksheets_doc },
+  { name: 'Zeichnen', en: 'drawing', what: 'A drawing of the word, from memory or from a picture.', check: 'You, in recall runs', srs: 'No', doc: ap.code.zeichnen_doc },
+];
 
 // Probe run 1 (TestFlight 1.7 (10), Kyle's iPad, Vision .accurate, de-DE, language correction off).
 // Markup in the strings: [x] = an umlaut letter (written) or the letter it became (read);
@@ -74,6 +90,10 @@ const mark = (s: string) =>
     .replace(/\{([^}]+)\}/g, '<span class="ap-art">$1</span>');
 const plain = (s: string) => s.replace(/[\[\]{}]/g, '');
 const exact = probe.filter((p) => !p.r).length;
+// Words whose only difference is a lost umlaut (schön → schon …): exact if umlauts are ignored.
+const fold = (s: string) => plain(s).replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/Ä/g, 'A').replace(/Ö/g, 'O').replace(/Ü/g, 'U');
+const umlautOnly = probe.filter((p) => p.r && fold(p.w) === fold(p.r)).length;
+const dieMisread = probe.filter((p) => p.w.startsWith('{die}')).length;
 
 // Taps, from the feedback table in docs/research/apple-pencil-lessons.md.
 const taps = [
@@ -82,6 +102,11 @@ const taps = [
   { label: 'Diktat as a table', unit: 'taps per word', before: null, after: 0.4, b: '', a: '≈ 0.4' },
 ];
 const tapMax = 3;
+
+// "2026-12-04" → "4 December 2026" for the byline (the yml's `updated` is the one date to edit).
+const [uy, um, ud] = String(ap.updated).split('-').map(Number);
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} ${uy}`;
 ---
 
 <Styles />
@@ -103,19 +128,25 @@ const tapMax = 3;
   .gta-article .ap-facts b { color: #fff; font-weight: 600; }
   .gta-article mark.ap-hl { background: linear-gradient(transparent 56%, rgba(255, 214, 10, 0.34) 56%); color: #fff; padding: 0 0.05em; }
 
-  .gta-article .ap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin: 0 0 1.5rem; }
   .gta-article .ap-card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 1rem 1.1rem; min-width: 0; }
   .gta-article .ap-card p { font-size: 0.92rem; line-height: 1.6; margin: 0; }
   .gta-article .ap-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.5rem; }
   .gta-article .ap-note { display: block; font-size: 0.78rem; line-height: 1.45; color: var(--muted); }
 
-  /* Key findings: a big number beside each finding */
-  .gta-article .ap-findings { border-top: 1px solid #38383A; margin: 0 0 1.5rem; }
-  .gta-article .ap-finding { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
-  .gta-article .ap-k { font-size: 1.5rem; font-weight: 700; color: #0A84FF; letter-spacing: -0.02em; line-height: 1.15; }
-  .gta-article .ap-k small { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-top: 0.3rem; }
-  .gta-article .ap-finding p { margin: 0; }
-  @media (max-width: 560px) { .gta-article .ap-finding { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; } }
+  /* The map: one small card per Pencil feature */
+  .gta-article .ap-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+  @media (max-width: 600px) { .gta-article .ap-map { grid-template-columns: minmax(0, 1fr); } }
+  .gta-article .ap-place { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 0.8rem 0.9rem; display: grid; gap: 0.45rem; align-content: start; min-width: 0; }
+  .gta-article .ap-place.ap-moves { border-color: rgba(10, 132, 255, 0.55); }
+  .gta-article .ap-place h3 { font-size: 0.95rem; line-height: 1.3; margin: 0; color: #fff; }
+  .gta-article .ap-place h3 a { color: inherit; text-decoration: none; }
+  .gta-article .ap-place h3 a:hover { text-decoration: underline; }
+  .gta-article .ap-place h3 small { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+  .gta-article .ap-place p { font-size: 0.85rem; line-height: 1.5; margin: 0; color: #e4e4e6; }
+  .gta-article .ap-place dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.6rem; font-size: 0.78rem; line-height: 1.4; }
+  .gta-article .ap-place dt { color: var(--muted); }
+  .gta-article .ap-place dd { margin: 0; color: #d1d1d6; }
+  .gta-article .ap-place.ap-moves dd.ap-srs { color: #64B5FF; font-weight: 600; }
 
   /* Figures (the bake-off's kb-figure) */
   .gta-article .ap-figure { margin: 1.25rem 0 1.75rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 1.1rem 1.1rem 0.9rem; display: grid; gap: 0.8rem; min-width: 0; }
@@ -131,7 +162,25 @@ const tapMax = 3;
   .gta-article .ap-shot { margin: 0; display: grid; gap: 0.45rem; min-width: 0; }
   .gta-article .ap-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #38383A; background: #fff; }
   .gta-article .ap-shot .ap-label { margin: 0; }
-  .gta-article .ap-shot-narrow { max-width: 520px; justify-self: center; width: 100%; }
+  .gta-article .ap-shot-narrow { max-width: 460px; justify-self: center; width: 100%; }
+
+  /* The study box and the hypothesis cards */
+  .gta-article .ap-method { border-left: 3px solid var(--uml); background: rgba(255, 214, 10, 0.06); border-radius: 0 10px 10px 0; padding: 0.9rem 1.1rem; margin: 0 0 1.5rem; }
+  .gta-article .ap-method p { font-size: 0.92rem; line-height: 1.6; margin: 0; }
+  .gta-article .ap-hyp { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 1.15rem 1.2rem 1.05rem; margin: 0 0 1.25rem; display: grid; gap: 0.75rem; min-width: 0; }
+  .gta-article .ap-hyp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem 1rem; }
+  .gta-article .ap-hyp h3 { margin: 0; font-size: 1.08rem; line-height: 1.35; color: #fff; }
+  .gta-article .ap-hyp h3 .ap-letter { color: #0A84FF; margin-right: 0.35rem; }
+  .gta-article .ap-status { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid #38383A; color: #d1d1d6; white-space: nowrap; }
+  .gta-article .ap-status.ap-now { border-color: rgba(95, 208, 104, 0.6); color: var(--ok); }
+  .gta-article .ap-status.ap-later { border-color: rgba(255, 214, 10, 0.55); color: var(--uml); }
+  .gta-article .ap-hyp p { font-size: 0.93rem; line-height: 1.62; margin: 0; }
+  .gta-article .ap-hyp .ap-k2 { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 0.35rem; }
+  .gta-article .ap-hs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.6rem; }
+  .gta-article .ap-h { border-radius: 8px; padding: 0.65rem 0.8rem; background: rgba(255, 255, 255, 0.03); border-left: 3px solid var(--before); font-size: 0.9rem; line-height: 1.55; }
+  .gta-article .ap-h.ap-h1 { border-left-color: var(--after); background: rgba(10, 132, 255, 0.07); }
+  .gta-article .ap-h b.ap-hn { display: block; font-size: 0.72rem; letter-spacing: 0.06em; color: #fff; margin-bottom: 0.15rem; }
+  .gta-article .ap-h small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.3rem; }
 
   /* Probe table: what was written, what Vision read */
   .gta-article .ap-probe { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 1.6rem; counter-reset: none; }
@@ -169,12 +218,19 @@ const tapMax = 3;
   .gta-article .ap-tbl tbody td { white-space: normal !important; vertical-align: top; width: 50%; }
   .gta-article .ap-tbl tbody td:first-child { color: #a9a9ae; }
 
+  /* References */
+  .gta-article .ap-refs { margin: 0 0 1.5rem; padding-left: 1.6rem; display: grid; gap: 0.55rem; }
+  .gta-article .ap-refs li { font-size: 0.86rem; line-height: 1.55; color: #d1d1d6; padding-left: 0.2rem; }
+  .gta-article .ap-refs li::marker { color: var(--muted); font-size: 0.8rem; }
+  .gta-article .ap-refs a { word-break: break-all; }
+
   .gta-article .ap-foot { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid #38383A; display: grid; gap: 0.35rem; }
   .gta-article .ap-foot p { font-size: 0.85rem; color: var(--muted); margin: 0; }
 
   .gta-article a:focus-visible { outline: 2px solid #0A84FF; outline-offset: 2px; border-radius: 3px; }
   @media (max-width: 640px) {
     .gta-article .gta-container { padding: 2rem 1.25rem; }
+    .gta-article .ap-hyp { padding: 1rem 0.95rem 0.9rem; }
   }
 </style>
 
@@ -188,71 +244,135 @@ const tapMax = 3;
         <h1><Fragment set:html={ap.title} /></h1>
       </div>
       <p class="gta-standfirst"><Fragment set:html={ap.standfirst} /></p>
-      <div class="gta-byline"><Fragment set:html={ap.byline} /> &middot; <Fragment set:html={ap.date} /></div>
+      <div class="gta-byline"><Fragment set:html={ap.byline} /> &middot; <Fragment set:html={ap.date} /> &middot; updated {updatedLabel}</div>
       <div class="gta-links">
         <a href={ap.links.app_store}>Die Kartei on the App Store →</a>
         <a href={ap.links.github}>The app's code on GitHub →</a>
-        <a href={`${blob}${ap.code.writing_doc}`}>How written recall works →</a>
+        <a href="#references">The papers →</a>
       </div>
     </div>
 
     <div class="ap-facts">
-      <div><b>40</b> test words</div>
-      <div><b>{exact}</b> read exactly</div>
-      <div><b>2</b> TestFlight builds</div>
-      <div><b>13</b> changes after testing on my iPad</div>
+      <div><b>{places.length}</b> places to write with the Pencil</div>
+      <div><b>6</b> hypotheses</div>
+      <div><b>{exact} of {probe.length}</b> handwritten words read exactly</div>
+      <div><b>No</b> learning data yet</div>
     </div>
 
     <p>I build <a href={ap.links.app_store}>Die Kartei</a>, an iPhone, iPad and Mac app that teaches German with a small AI tutor running on the device. <a href={ap.links.github}>Its code is public on GitHub</a>, including everything in this post.</p>
-    <p>The exercise I use most is the Schreibblatt: copying vocabulary tables by hand with the Apple Pencil. Copying helps, but <mark class="ap-hl">writing a word <em>from memory</em> does more for remembering it than copying it</mark> (<a href={ap.papers.candry}>Candry, Decloedt &amp; Eyckmans 2020</a>). Several gap sentences beat one (<a href={ap.papers.folse}>Folse 2006</a>), dictation helps with multiword phrases (<a href={ap.papers.yu}>Yu, Boers &amp; Tremblay 2022</a>), and spacing matters (<a href={ap.papers.kim_webb}>Kim &amp; Webb 2022</a>). So I added writing from memory in three places. On this page, <span class="ap-de">German appears in this face</span> and English in the regular one.</p>
+    <p>My German teacher has a paper drill: fill a page with five tables of five words, English on the left, German on the right, and write the German out again and again. It was the first Pencil exercise I built, as the <strong>Schreibblatt</strong> (writing sheet), and it's still the one I use most. Since then I've added exercises where you write from memory, from dictation and into sentences. Each follows a study, and <mark class="ap-hl">the studies don't all agree with my teacher's drill</mark>. This post maps them: each exercise, its research, what I expect, and how I'll test it. On this page, <span class="ap-de">German appears in this face</span> and English in the regular one.</p>
 
-    <div class="ap-grid">
-      <div class="ap-card">
-        <div class="ap-label">Schreiben · in the card player</div>
-        <p>A card asks for its German before it turns, from the English or into its own example sentence. Typed, or with the Pencil.</p>
+    <h2 id="map">Where the Pencil shows up</h2>
+    <figure class="ap-figure" aria-label="Eight places to write with the Apple Pencil in Die Kartei">
+      <div class="ap-fig-head">
+        <div class="ap-fig-title">Eight places to write</div>
+        <div class="ap-legend" aria-hidden="true"><div><i style="background: var(--after)"></i>moves a card's review schedule</div></div>
       </div>
-      <div class="ap-card">
-        <div class="ap-label">Diktat · from my decks</div>
-        <p>Hear a word, write it. On the iPad it's a table you write down row by row.</p>
+      <div class="ap-map">
+        {places.map((p) => (
+          <div class={p.moves ? 'ap-place ap-moves' : 'ap-place'}>
+            <h3><a href={`${blob}${p.doc}`}><span class="ap-de">{p.name}</span> <small>· {p.en}</small></a></h3>
+            <p>{p.what}</p>
+            <dl>
+              <dt>Checked by</dt><dd set:html={p.check} />
+              <dt>Schedule</dt><dd class="ap-srs">{p.srs}</dd>
+            </dl>
+          </div>
+        ))}
       </div>
-      <div class="ap-card">
-        <div class="ap-label">Abruf · on the Schreibblatt</div>
-        <p>A recall sheet with the German covered until you check yourself.</p>
-      </div>
-    </div>
-    <p>The open question was whether the app could ever <em>check</em> handwriting.</p>
+      <figcaption>Each name links to that feature's design doc in the repo.</figcaption>
+    </figure>
+    <p>Zeichnen rests on the drawing effect: in free-recall experiments, words people drew were remembered better than words they wrote out (<a href={pp.wammes}>Wammes, Meade &amp; Fernandes 2016</a>). Those studies used word lists, not a second language, and I haven't set a test for it yet.</p>
 
-    <h2 id="findings">Key findings</h2>
-    <div class="ap-findings">
-      <div class="ap-finding">
-        <div class="ap-k">11 / 40 <small>words read exactly</small></div>
-        <p><strong>Apple's text recognizer read 11 of 40 words exactly.</strong> Vision, on my handwriting, on my iPad.</p>
+    <figure class="ap-figure">
+      <div class="ap-fig-head"><div class="ap-fig-title">The Schreibblatt on the iPad</div></div>
+      <div class="ap-shots">
+        <div class="ap-shot ap-shot-narrow">
+          <img src={`${img}schreibblatt-copy.webp`} width="760" height="853" loading="lazy" alt="A Schreibblatt on the iPad: a model table labelled Vorlage with five English words and their German (das Haus, der Hund, die Stadt, das Buch, der Löffel), then writing tables 1, 2 and 3 with the English printed and the German column empty to write in. Table 1 has a blue wavy stroke in each row. A floating Spickzettel (crib sheet) repeats the five pairs; the Pencil dock is on the left with '1/5'; a pill at the bottom says 'Tabelle 1 geschafft · Weiter'.">
+        </div>
       </div>
-      <div class="ap-finding">
-        <div class="ap-k"><span class="ap-de">ä ö ü</span> <small>the main loss</small></div>
-        <p><strong>Umlauts were the main loss.</strong> <span class="ap-de">schön</span> came back as <span class="ap-de">schon</span>, <span class="ap-de">Übung</span> as <span class="ap-de">Ubing</span>, <span class="ap-de">Tür</span> as <span class="ap-de">Tur</span>. <span class="ap-de">schön</span> and <span class="ap-de">schon</span> are both real words, so a checker can't tell a learner's mistake from a reading error.</p>
-      </div>
-      <div class="ap-finding">
-        <div class="ap-k">n/a <small>on every word</small></div>
-        <p><strong>PencilKit's new reader never ran.</strong> That was my code, not Apple's: I only called it when its language list included German, and on my iPad that check failed.</p>
-      </div>
-      <div class="ap-finding">
-        <div class="ap-k">33–38 <small>vs 11, of 40</small></div>
-        <p><strong>The simulator misleads.</strong> Vision read “ink” drawn from font outlines far better than my real handwriting. PencilKit read the same strokes as noise.</p>
-      </div>
-      <div class="ap-finding">
-        <div class="ap-k">3 → 2 <small>taps per card</small></div>
-        <p><strong>Once I used the exercises on my iPad, most changes were about taps, not features.</strong> The dictation table now needs about 0.4 taps per word.</p>
-      </div>
+      <figcaption>The Vorlage, the first writing table, the crib sheet (<span class="ap-de">Spickzettel</span>) and the nudge to the next table. Simulator screenshot: the blue waves are placeholder strokes, not handwriting.</figcaption>
+    </figure>
+
+    <h2 id="hypotheses">What the research says, and what I'll test</h2>
+    <div class="ap-method">
+      <p><strong>How I'll test, and what that can't show.</strong> For each question: matched sets of new words from one deck (same level, similar length, assigned at random), each practised one way, then tested unaided right after and 7 to 14 days later: the English shown, the German written, no hints. It's a study of one person, me: I know which set is which, I mark my own ink, and my German changes between tests. So <u>it can't prove the general claims</u>. It can show whether the app behaves for me the way the research predicts. I'm writing the hypotheses down before I have data.</p>
     </div>
 
-    <h2 id="rule">One rule: never call unread ink wrong</h2>
-    <p>Grading handwriting needs a reader you can trust on the learner's own hand. I don't have one yet, so the exercises split by input:</p>
+    <section class="ap-hyp" id="h-retrieval" aria-labelledby="h-retrieval-t">
+      <div class="ap-hyp-head"><h3 id="h-retrieval-t"><span class="ap-letter">A</span>Writing from memory beats copying</h3><span class="ap-status ap-now">Logged today</span></div>
+      <p><span class="ap-k2">Research</span><a href={pp.candry}>Candry, Decloedt &amp; Eyckmans (2020)</a>: 179 Dutch-speaking secondary-school learners of English learned 15 new words, 15 seconds each, by writing the word repeatedly, retrieving it from its Dutch translation, or looking at the pair. Retrieval gave the best recall of form and meaning, right away and a week later; looking beat repeated writing on the one-week form test. <a href={pp.karpicke}>Karpicke &amp; Roediger (2008)</a>, with foreign-language vocabulary: once a word was learned, repeated testing had a large effect on delayed recall, repeated studying none. <em>My caveat:</em> isolated words, delays of a week at most.</p>
+      <p><span class="ap-k2">In the app</span>Abruf and the Schreiben face, against the Schreibblatt's copying.</p>
+      <div class="ap-hs">
+        <div class="ap-h ap-h1"><b class="ap-hn">H1</b>Words I practise on Abruf or the Schreiben face are recalled better 7 to 14 days later than matched words I only copy on the Schreibblatt.</div>
+        <div class="ap-h"><b class="ap-hn">H0</b>No difference in delayed recall.</div>
+      </div>
+      <p><span class="ap-k2">How</span>The app keeps each sheet's words and passes, and Abruf's ✓ / ✗ per word and pass. It logs no time, so I'll time sessions myself to keep them equal.</p>
+    </section>
+
+    <section class="ap-hyp" id="h-spacing" aria-labelledby="h-spacing-t">
+      <div class="ap-hyp-head"><h3 id="h-spacing-t"><span class="ap-letter">B</span>Spacing beats massing</h3><span class="ap-status ap-now">Logged today</span></div>
+      <p><span class="ap-k2">Research</span><a href={pp.kim_webb}>Kim &amp; Webb (2022)</a>, a meta-analysis of 98 effect sizes from 48 experiments (N = 3,411): spaced practice had a medium-to-large effect on second-language learning; longer spacing beat shorter spacing on delayed tests; equal and expanding spacing came out the same. <em>Caveat:</em> an average over many designs.</p>
+      <p><span class="ap-k2">In the app</span>My teacher's drill is massed: five tables of the same words in one sitting. A finished sheet offers its words as flashcards; reviewed in the Anki or Leitner style, the cards come back on a spaced schedule. Abruf misses go to <span class="ap-de">Braucht Übung</span>, which ranks words for the next sheet.</p>
+      <div class="ap-hs">
+        <div class="ap-h ap-h1"><b class="ap-hn">H1</b>Words written on a sheet and then reviewed as cards over the following days are recalled better at 14 days than matched words written as often in one sitting, with no cards after.</div>
+        <div class="ap-h"><b class="ap-hn">H0</b>No difference.</div>
+      </div>
+      <p><span class="ap-k2">How</span>Sheets keep their finish date. Cards keep their review count, lapses, last result and next date, and each session keeps which cards were missed.</p>
+    </section>
+
+    <section class="ap-hyp" id="h-contexts" aria-labelledby="h-contexts-t">
+      <div class="ap-hyp-head"><h3 id="h-contexts-t"><span class="ap-letter">C</span>Several gap sentences beat one</h3><span class="ap-status ap-later">Not testable yet</span></div>
+      <p><span class="ap-k2">Research</span><a href={pp.folse}>Folse (2006)</a>: 154 students in a university intensive English program practised words with one fill-in-the-blank exercise, three of them, or by writing one original sentence. Words from the three fill-in-the-blank exercises were retained much better than either. His reading: what matters is how many times a word must be retrieved, not how deeply it's processed. <em>My caveat:</em> three exercises also means more time with the word.</p>
+      <p><span class="ap-k2">In the app</span>The Schreiben face asks for a card's word inside its own example sentence when the word appears there exactly once (422 of 713 Goethe examples get a gap). Today a card has one sentence. Up to three sentences per word from Tatoeba are planned, not built.</p>
+      <div class="ap-hs">
+        <div class="ap-h ap-h1"><b class="ap-hn">H1</b>Once they exist, words met in three different gap sentences across reviews are recalled better than matched words always asked in the same one.</div>
+        <div class="ap-h"><b class="ap-hn">H0</b>No difference.</div>
+      </div>
+      <p><span class="ap-k2">How</span>Not testable yet: it needs the sentences, and a log of which sentence each review showed.</p>
+    </section>
+
+    <section class="ap-hyp" id="h-dictation" aria-labelledby="h-dictation-t">
+      <div class="ap-hyp-head"><h3 id="h-dictation-t"><span class="ap-letter">D</span>Dictation helps phrases, for a while</h3><span class="ap-status ap-now">Logged today</span></div>
+      <p><span class="ap-k2">Research</span><a href={pp.yu}>Yu, Boers &amp; Tremblay (online 2022)</a>: 142 Chinese learners of English did a dictation, a dictogloss (rebuilding a text from memory) or comprehension questions, then corrected their writing from the transcript. Both writing tasks beat the questions on 10 expressions right away, but the advantage shrank by the two-week test, most of all for dictation. Items learners rebuilt correctly themselves stood the best chance of being recalled; items only fixed afterwards from the transcript did worse.</p>
+      <p><span class="ap-k2">In the app</span>Diktat from my decks: hear a word or phrase, write it; on the iPad, a table you write down row by row. The one-word Diktat also offers a second try after the reveal, stored apart from the first.</p>
+      <div class="ap-hs">
+        <div class="ap-h ap-h1"><b class="ap-hn">H1</b>Words I get right on the first try are recalled better at 14 days than words I only get right on the second.</div>
+        <div class="ap-h"><b class="ap-hn">H0</b>No difference.<small>From the paper: expect any gain from plain dictation to shrink by day 14.</small></div>
+      </div>
+      <p><span class="ap-k2">How</span>Each Diktat row is logged: the first attempt (which stays the score), the second try beside it, replays, and my ✓ or ✗ for ink rows.</p>
+    </section>
+
+    <section class="ap-hyp" id="h-pencil" aria-labelledby="h-pencil-t">
+      <div class="ap-hyp-head"><h3 id="h-pencil-t"><span class="ap-letter">E</span>The Pencil vs the keyboard</h3><span class="ap-status ap-later">Needs new logging</span></div>
+      <p><span class="ap-k2">Research</span>Mixed. <a href={pp.mangen}>Mangen et al. (2015)</a>: 36 women recalled dictated word lists better when they had written them by hand than on a laptop or an iPad keyboard (recognition was the same). <a href={pp.ihara}>Ihara et al. (2021)</a>: native Japanese speakers learning Indonesian words scored the same with a pen, a digital pen on a tablet or a keyboard, though a brain measure (N400 priming) favoured handwriting. <a href={pp.umejima}>Umejima et al. (2021)</a>: a paper notebook beat a tablet with a stylus, and a phone, for recalling written appointments an hour later. <a href={pp.richardson}>Richardson &amp; Lacroix (2024)</a>: three experiments, no recall advantage for handwriting over typing. <em>My reading:</em> not settled. The closest study to my case, new foreign words with a digital pen, found no difference in scores.</p>
+      <p><span class="ap-k2">In the app</span>The Schreiben face and Diktat each have a <span class="ap-de">Stift | Tastatur</span> (Pencil | keyboard) switch, and a Schreibblatt can be written on the iPad or printed.</p>
+      <div class="ap-hs">
+        <div class="ap-h ap-h1"><b class="ap-hn">H1</b>Words I answer with the Pencil are recalled better at 7 to 14 days than matched words I type.</div>
+        <div class="ap-h"><b class="ap-hn">H0</b>No difference.</div>
+      </div>
+      <p><span class="ap-k2">How</span>This needs new logging: a card's rating is stored, but not which face or input produced it. I'll test each set both written and typed, so the test's own input doesn't decide it.</p>
+    </section>
+
+    <section class="ap-hyp" id="h-copying" aria-labelledby="h-copying-t">
+      <div class="ap-hyp-head"><h3 id="h-copying-t"><span class="ap-letter">F</span>A caution: copying can cost</h3><span class="ap-status ap-now">Logged today</span></div>
+      <p><span class="ap-k2">Research</span><a href={pp.barcroft}>Barcroft (2006)</a>: English-speaking learners of Spanish studied 24 nouns as word–picture pairs, copying 12 and writing nothing for the other 12. Productive recall, right away and two days later, was higher for the words they didn't write. His reading: writing without attention to meaning can use up what's needed to learn a new word form. Candry et al.'s look-only group also beat repeated writing at one week (card A).</p>
+      <p><span class="ap-k2">In the app</span>The Schreibblatt, the exercise I use most, and Schreib es.</p>
+      <div class="ap-hs">
+        <div class="ap-h ap-h1"><b class="ap-hn">H1 · my teacher's drill</b>Words I copy on the Schreibblatt are recalled better at 7 to 14 days than matched words I only read for the same time.</div>
+        <div class="ap-h"><b class="ap-hn">H0</b>No difference.<small>The research leans this way, or worse.</small></div>
+      </div>
+      <p><span class="ap-k2">How</span>Card A's sets plus a read-only set. If H0 holds for me, the Schreibblatt should lead into Abruf rather than stand alone.</p>
+    </section>
+
+    <h2 id="rules">Rules the research and the week gave me</h2>
     <ul>
-      <li><strong>Typed or Scribble answers are checked by the app</strong>, with <a href={`${blob}${ap.code.checker}`}>a checker</a> that has no AI in it. It keeps case, umlauts and ß, and names the kind of slip: capital only, umlaut or ß, ending, spelling, article missing or wrong, another word.</li>
-      <li><strong>Ink is checked by you.</strong> Write, reveal, compare, rate. The app never says “wrong” about ink.</li>
+      <li><strong>Never grade unread ink.</strong> Typed and Scribble answers are checked by the app with <a href={`${blob}${ap.code.checker}`}>a checker</a> that has no AI in it; it keeps case, umlauts and ß and names the slip. Ink is checked by you: write, reveal, compare, rate.</li>
+      <li><strong>One rating per card.</strong> Only the card player's rating row moves a card's schedule. The writing face pre-selects a rating; <u>you always tap</u>. Diktat, Abruf and the Schreibblatt never move a card.</li>
+      <li><strong>Assisted isn't recall.</strong> A hint, revealing with nothing written, or writing a new word you were just shown pre-selects Didn't know.</li>
+      <li><strong>Hand to pencil.</strong> Count taps per word and how far the hand travels. Reveal and rating sit at the end of the row you just wrote.</li>
+      <li><strong>Grounded sentences.</strong> Dictation sentences are never generated. AI-written example sentences are labelled <span class="ap-de">ungeprüft</span> (unchecked) and only ever self-checked.</li>
     </ul>
-    <p>Spaced repetition stays honest because there's one place the schedule moves: the card player's rating row. The writing face only pre-selects a rating; <u>you always tap</u>. A hint, or revealing with nothing written, counts as Didn't know. Diktat and the recall sheet never move a card. AI-written example sentences are labelled <span class="ap-de">ungeprüft</span> (unchecked) and are self-check only.</p>
 
     <figure class="ap-figure">
       <div class="ap-fig-head"><div class="ap-fig-title">Two inputs, two rules</div></div>
@@ -266,11 +386,11 @@ const tapMax = 3;
           <img src={`${img}ink-self-check.webp`} width="760" height="632" loading="lazy" alt="iPad card after reveal: 'permission, access right' with the answer 'die Berechtigung', 'Compare your writing', and a small line 'Gelesen · Read: „@gergene“ (PencilKit)'. Below it a writing pad with 'die Berechtigung' drawn in outline strokes.">
         </div>
       </div>
-      <figcaption>Left: a typed answer, checked letter by letter, with a rating pre-selected that you still confirm. Right: ink, checked by you; the “Gelesen · Read” line only shows what PencilKit read. Both are simulator screenshots: the “handwriting” on the right is a font drawn as Pencil strokes, which PencilKit read as „@gergene“.</figcaption>
+      <figcaption>Left: a typed answer, checked letter by letter; you still confirm the rating. Right: ink, checked by you; “Gelesen · Read” only shows what PencilKit read. Simulator screenshots: the “handwriting” is a font drawn as Pencil strokes, which PencilKit read as „@gergene“.</figcaption>
     </figure>
 
-    <h2 id="probe">Testing the readers on my handwriting</h2>
-    <p>I wrote a fixed list of 40 words on my iPad with the Pencil, in TestFlight 1.7 (10): umlauts, ß, capitals, nouns with articles, and phrases. Apple's Vision framework (<a href={ap.links.vision_text}><code>VNRecognizeTextRequest</code></a>, accurate, German, language correction off) read <strong>11 of the 40</strong> exactly.</p>
+    <h2 id="probe">Can the iPad read my handwriting?</h2>
+    <p>Grading ink needs a reader I can trust on my own hand. I wrote a fixed list of 40 words on my iPad with the Pencil, in TestFlight 1.7 (10): umlauts, ß, capitals, nouns with articles, phrases. Apple's Vision framework (<a href={ap.links.vision_text}><code>VNRecognizeTextRequest</code></a>, accurate, German, language correction off) read <strong>{exact} of the {probe.length}</strong> exactly.</p>
 
     <figure class="ap-figure">
       <div class="ap-fig-head">
@@ -294,15 +414,16 @@ const tapMax = 3;
           </li>
         ))}
       </ol>
-      <figcaption>Transcribed from the probe's results screen on my iPad (below). One run, one hand: mine. A reading only counts when it matches exactly, with case, umlauts and ß as written.</figcaption>
+      <figcaption>Transcribed from the probe's results screen on my iPad (photo below). One run, one hand: mine. A reading only counts when it matches exactly, with case, umlauts and ß as written.</figcaption>
     </figure>
 
     <ul>
-      <li><strong>Umlauts dropped most:</strong> <span class="ap-de">schön → schon, Übung → Ubing, Ärger → Arger, Tür → Tur, ungefähr → ungefahr, Österreich → Os-erreich</span>.</li>
-      <li><strong>ß mostly survived:</strong> <span class="ap-de">Straße, Fußball, heißen</span>. But <span class="ap-de">weiß → Weil</span>.</li>
-      <li><strong>Short articles broke:</strong> <span class="ap-de">die</span> came back as <span class="ap-de">dre</span>, <span class="ap-de">dr</span>, <span class="ap-de">dee</span> or <span class="ap-de">ore</span>.</li>
-      <li><strong>Phrases were worst:</strong> only <span class="ap-de">Grüß Gott</span> was right. <span class="ap-de">eine Störung beheben</span> came back as <span class="ap-de">eim Störmg behuken</span>.</li>
+      <li><strong>Umlauts were the main loss:</strong> <span class="ap-de">schön → schon, Übung → Ubing, Tür → Tur</span>. {umlautOnly === 4 ? 'Four' : umlautOnly} words were off by an umlaut alone, so ignoring umlauts would only give {exact + umlautOnly} of {probe.length}. <span class="ap-de">schön</span> and <span class="ap-de">schon</span> are both words, so a checker can't tell my mistake from a misreading.</li>
+      <li><strong>Short articles broke:</strong> <span class="ap-de">die</span> was misread {dieMisread} times (<span class="ap-de">dre, dr, dee, ore</span>). Phrases were worst: only <span class="ap-de">Grüß Gott</span> was right.</li>
+      <li><strong>PencilKit's new reader never ran.</strong> My code only called it when its language list included German, and on my iPad that check failed. <a href={`${blob}${ap.code.probe}`}>The probe</a> now always tries.</li>
+      <li><strong>The simulator misleads.</strong> It has no Pencil, so my debug tools draw “ink” from font outlines. Vision read that far better than my hand (33 to 38 of 40); PencilKit read it as noise.</li>
     </ul>
+    <p>So ink stays self-checked. After you reveal an answer, the card shows what the iPad read under your ink, for information only.</p>
 
     <figure class="ap-figure">
       <div class="ap-fig-head"><div class="ap-fig-title">The probe on my iPad</div></div>
@@ -314,44 +435,21 @@ const tapMax = 3;
       <figcaption>The first 21 words. Every PencilKit cell says n/a: it never ran.</figcaption>
     </figure>
 
-    <p>What I took from it:</p>
-    <ul>
-      <li><strong>Don't gate a reader on a language-list check.</strong> I only ran PencilKit's <code>PKStrokeRecognizer</code> (new in iOS 27) when its <code>supportedLanguages</code> contained German. On my iPad that check failed, and I couldn't tell why from a distance: a different identifier form, a list that's empty before assets load, or an older OS. “Unknown” became “unsupported”, and the reader never ran. On the simulator the same list has 20 entries, <code>de-Latn-DE</code> among them. Now it always tries, and records <em>not run (OS)</em>, <em>nothing read</em> and <em>error</em> as different results.</li>
-      <li><strong>A test screen needs a debug header.</strong> Without the OS version, the raw language list and the build number in the copied report, “not run” can't be diagnosed from a screenshot. The second version of the <a href={`${blob}${ap.code.probe}`}>probe</a> shows them, and copies and shares the report as plain text.</li>
-      <li><strong>Language correction doesn't fix grading.</strong> It pulls readings toward dictionary words. It can't separate real-word confusions (<span class="ap-de">schön/schon</span>, <span class="ap-de">weiß/weil</span>), and it quietly repairs a learner's misspelling, so a wrong answer would read as right. I measure it as its own column and keep it off wherever a reading could grade.</li>
-      <li><strong>“Is this word written here?” is an easier question than “what is written here?”</strong> PencilKit can <a href={ap.links.pencilkit_handwriting}>search ink for a word</a>. The risk is saying yes too easily, so the probe also searches for a near miss of each word (umlaut dropped, ß as ss, the other article, the first letter's case) and counts how often the near miss is “found”. I don't have that result yet.</li>
-      <li><strong>Apple doesn't publish a per-language list</strong> for the new recognizer: the <a href={ap.links.wwdc_pencilkit}>WWDC26 session</a> says 29 languages, and to read <code>supportedLanguages</code>. I'll check my iPad's own list before filing a Feedback report.</li>
-      <li><strong>Even a good reader would only feed a confirm step.</strong> After you reveal the answer, the card now shows “Gelesen · Read: …” under your ink. You can see how the machine reads you without the machine grading you.</li>
-    </ul>
-
-    <h2 id="simulator">The simulator can't tell you anything about the Pencil</h2>
-    <p>The simulator has no Pencil: the mouse is a finger, so Pencil-versus-finger and palm bugs never show up. To take screenshots of writing, my debug tools draw “ink” from font outlines. That ink misleads in both directions: <mark class="ap-hl">Vision read it far better than real handwriting</mark> (33 to 38 of 40, against my 11), and PencilKit read it as noise (<span class="ap-de">dasädenen</span>, „@gergene“). Two of the iPad simulators drew no ink at all. So every Pencil question went to my iPad through TestFlight, with developer-only screens and a list of exact things to try.</p>
-
-    <h2 id="ipad">What using it on my iPad changed</h2>
-    <p>I used the first build (1.7 (10)) on my iPad and wrote down what got in the way. Each row is a change in the next build.</p>
+    <h2 id="ipad">What a week on the iPad changed</h2>
+    <p>I used the first build on my iPad and wrote down what got in the way. The next build, 1.7 (11), had 13 changes; <a href={`${blob}${ap.code.notes_doc}`}>my notes</a> list them all. The biggest:</p>
     <div class="ap-tbl">
       <table>
         <thead><tr><th>Found on my iPad</th><th>Change in 1.7 (11)</th></tr></thead>
         <tbody>
-          <tr><td>The look–cover–write switch was buried in Settings</td><td>Options live on the exercise's start screen</td></tr>
+          <tr><td>Too many taps: I want my hand to stay on the pencil</td><td>Cards as a list (3 → 2 taps per card); Diktat as a table, where the next word plays after a 1.5 s pause</td></tr>
+          <tr><td>Recall sheet: “two blank tables per page, double the work”</td><td>One table per pass (English · from memory · solution · ✓ ✗), a new order each pass</td></tr>
           <tr><td>A lowercase noun counted as a mistake</td><td>Right, with a reminder: <span class="ap-de">Nomen schreibt man groß</span></td></tr>
           <tr><td>One wrong letter = Didn't know felt harsh</td><td>Wrong letters highlighted; a strictness setting (default Hard)</td></tr>
-          <tr><td>Diktat: <span class="ap-de">Auschreibung</span> for <span class="ap-de">Ausschreibung</span> marked wrong</td><td>One-letter typos count as heard (“Tippfehler”); strict mode optional</td></tr>
-          <tr><td>The ss/ß rule called that typo an umlaut/ß slip</td><td>Only when either word has ä, ö, ü or ß</td></tr>
-          <tr><td>Pencil undo removed both the first answer and the second try</td><td>One undo history per writing area</td></tr>
-          <tr><td>The second-try area was small, and faded unlike the rest</td><td>Same size; an “ink stays” option</td></tr>
-          <tr><td>The writing area was cramped</td><td>Taller, movable and resizable, remembered for every deck</td></tr>
-          <tr><td>Too many taps: I want my hand to stay on the pencil</td><td>A list layout for cards (3 → 2 taps per card); Diktat as a table, where the next word plays after a 1.5 s pause</td></tr>
-          <tr><td>Recall sheet: “two blank tables per page, double the work”</td><td>One table per pass (English · from memory · solution · ✓ ✗), a new order each pass, the solution folds back on paper</td></tr>
-          <tr><td>Music from another app during exercises</td><td>Duck, pause or mix while a word plays</td></tr>
-          <tr><td>Voices</td><td>Pick installed German voices: one, random, or alternate</td></tr>
-          <tr><td>Motivation</td><td>A finish screen with stats; deck rounds get their own stats line</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h3>Reusing the copying sheet for recall was a mistake</h3>
-    <p>The first recall sheet was the copying sheet with the German blanked. The model table on top looked like a second empty table, and I couldn't find where the answers were. <u>A recall screen needs its own layout, not a switch on the copying layout.</u> Drawing the redesigns as HTML mockups at iPad size first meant I could approve three of them in minutes, before any Swift was written.</p>
+    <p><strong>Reusing the copying sheet for recall was a mistake.</strong> The first recall sheet was the copying sheet with the German blanked, and I couldn't find the answers. <u>Copying and recall are different exercises</u> (<a href="#h-retrieval">card A</a>) and need different layouts.</p>
     <figure class="ap-figure">
       <div class="ap-fig-head"><div class="ap-fig-title">The recall sheet, before and after</div></div>
       <div class="ap-shots">
@@ -364,11 +462,9 @@ const tapMax = 3;
           <img src={`${img}recall-after.webp`} width="760" height="865" loading="lazy" alt="The new Abrufblatt: each pass is one table with columns Englisch, Deutsch aus dem Kopf, Lösung and check marks. Pass 1 is written and uncovered: das Haus, der Hund, die Stat (marked wrong, Lösung die Stadt), das Buch, der Löfel. Passes 2 and 3 list the words in a new order with the Lösung covered.">
         </div>
       </div>
-      <figcaption>Before: a model table with its German blanked, then empty tables. After: one table per pass with the solution beside your writing, covered until you uncover it, and a new order each pass. Simulator screenshots; the “handwriting” is a font.</figcaption>
+      <figcaption>Before: a model table with its German blanked, then empty tables. After: one table per pass, the solution beside your writing, covered until you uncover it. Simulator screenshots; the “handwriting” is a font.</figcaption>
     </figure>
 
-    <h3>“Hand to pencil” is a design measure</h3>
-    <p>Count taps per word, and how far your hand travels from the writing to the buttons. Reveal and rating go at the end of the row you just wrote, and a list you write down row by row beats a Next button per item.</p>
     <figure class="ap-figure">
       <div class="ap-fig-head">
         <div class="ap-fig-title">Taps, before and after</div>
@@ -393,50 +489,34 @@ const tapMax = 3;
       <figcaption>From my notes on each build. The recall sheet and Diktat table figures are approximate.</figcaption>
     </figure>
 
-    <figure class="ap-figure">
-      <div class="ap-fig-head"><div class="ap-fig-title">Controls at the end of the row</div></div>
-      <div class="ap-shot">
-        <div class="ap-label">Cards as a list</div>
-        <img src={`${img}card-list.webp`} width="1100" height="762" loading="lazy" alt="The card list on the iPad: each row has the English cue on the left, the handwriting in the middle, the answer beside it, and a 'Knew it' or 'Didn't know' chip at the end. The open row, 'interface', shows 'die Schnittstelle' under the writing, a Gelesen line, and Didn't know / Knew it buttons.">
-      </div>
-      <div class="ap-shot">
-        <div class="ap-label">Diktat as a table</div>
-        <img src={`${img}diktat-table.webp`} width="900" height="724" loading="lazy" alt="Diktat · Wörter as a table on the iPad, revealed: each row has the word with a speaker button, the handwriting, and check and cross buttons at the end. die Straße (written 'die Strasse') and die Verspätung (written 'die Verspatung') are marked wrong.">
-      </div>
-      <figcaption>Reveal and rating sit where the row ends, so the hand stays near the writing. In the table the next word plays by itself once the pen has been off the glass for the pause; ✓ / ✗ come after the reveal. Simulator screenshots with font “ink”.</figcaption>
-    </figure>
-
-    <h3>Small rules that mattered</h3>
-    <ul>
-      <li><strong>A capital letter is a German spelling rule, not a vocabulary miss.</strong> Teach it with a reminder; don't punish it in the schedule.</li>
-      <li><strong>Strictness is personal.</strong> Ship a sensible default, and put the switch where the exercise starts, not in Settings.</li>
-    </ul>
-
-    <h2 id="developers">For developers: PencilKit in SwiftUI</h2>
-    <ul>
-      <li>Controls on the paper (a row's eye, ✓ / ✗) go in a SwiftUI overlay placed from the canvas viewport, not inside the <code>PKCanvasView</code>: there a Pencil tap is a stroke and leaves a dot. <a href={`${blob}${ap.code.recall_table}`}>The recall table</a> does this.</li>
-      <li>A list where each row is written: one canvas per row in a lazy stack, with each row's ink stored outside the row view, since rows are torn down off screen.</li>
-      <li>“The pen started in this row” means <code>lastStroke</code> changed, not the stroke count: a canvas re-attaching after a scroll looks like new writing.</li>
-      <li>Pen-down and pen-up timers (<a href={`${blob}${ap.code.diktat_table}`}>the Diktat table's</a> auto-next) need their own simultaneous gesture recognizer that never prevents others. A Pencil-only recognizer that can be prevented never hears the lift, and the palm guard sticks.</li>
-      <li>Show finished ink as a <code>PKDrawing</code> image over drawn ruling, not as a locked live canvas.</li>
-      <li>One undo manager per writing area: a window-level undo crossed between them.</li>
-      <li>Everything that decides (the checker, the letter diff, the Diktat typo rule, the table's timer and marks) is pure Swift in a shared core with tests, and also compiles for the Android port, so every platform grades the same way. At 1.7 (11): 1059 iOS tests and 380 core tests.</li>
-      <li><strong>Sync pitfall:</strong> a new enum case inside a synced JSON blob made older app versions drop the whole round. A typo is now stored as “right” plus a flag.</li>
-    </ul>
-
     <h2 id="next">What's next</h2>
     <ul>
-      <li><strong>A second probe run</strong> on 1.7 (11): PencilKit's text and search on my handwriting, how often it “finds” the near misses, and Vision with correction on and off. Until a reader passes that, ink stays checked by you.</li>
-      <li><strong>Device checks</strong> of the new layouts: the list's row height, the Diktat pause, the recall table with the wrist guard, music ducking with real music.</li>
-      <li><strong>Whether writing from memory beats copying for my own retention</strong>, right away and after 7 to 14 days. No claims about learning before I have data.</li>
-      <li><strong>Feedback reports to Apple</strong> on Vision and umlauts, and on PencilKit German if my iPad doesn't list it.</li>
+      <li><strong>Logging:</strong> store which face and input (Pencil, keyboard, flip) each rating came from, so <a href="#h-retrieval">card A</a> and <a href="#h-pencil">card E</a> can run on the app's own data.</li>
+      <li><strong>The first study:</strong> matched word sets for cards A, B and F, tested right after and at 7 to 14 days. I'll publish the numbers here, null results included.</li>
+      <li><strong>A second handwriting probe</strong> on 1.7 (11): PencilKit on my hand, and Vision with language correction on and off.</li>
+      <li><strong>Device checks</strong> of the new layouts: the list's row height, the Diktat pause, the recall table with the wrist guard.</li>
     </ul>
+
+    <h2 id="references">References</h2>
+    <ol class="ap-refs">
+      <li id="ref-barcroft">Barcroft, J. (2006). Can writing a new word detract from learning it? More negative effects of forced output during vocabulary learning. <em>Second Language Research</em>, 22(4), 487–497. <a href={pp.barcroft}>{pp.barcroft}</a></li>
+      <li id="ref-candry">Candry, S., Decloedt, J., &amp; Eyckmans, J. (2020). Comparing the merits of word writing and retrieval practice for L2 vocabulary learning. <em>System</em>, 89, 102206. <a href={pp.candry}>{pp.candry}</a></li>
+      <li id="ref-folse">Folse, K. S. (2006). The effect of type of written exercise on L2 vocabulary retention. <em>TESOL Quarterly</em>, 40(2), 273–293. <a href={pp.folse}>{pp.folse}</a></li>
+      <li id="ref-ihara">Ihara, A. S., Nakajima, K., Kake, A., Ishimaru, K., Osugi, K., &amp; Naruse, Y. (2021). Advantage of handwriting over typing on learning words: Evidence from an N400 event-related potential index. <em>Frontiers in Human Neuroscience</em>, 15, 679191. <a href={pp.ihara}>{pp.ihara}</a></li>
+      <li id="ref-karpicke">Karpicke, J. D., &amp; Roediger, H. L., III. (2008). The critical importance of retrieval for learning. <em>Science</em>, 319(5865), 966–968. <a href={pp.karpicke}>{pp.karpicke}</a></li>
+      <li id="ref-kim-webb">Kim, S. K., &amp; Webb, S. (2022). The effects of spaced practice on second language learning: A meta-analysis. <em>Language Learning</em>, 72(1), 269–319. <a href={pp.kim_webb}>{pp.kim_webb}</a></li>
+      <li id="ref-mangen">Mangen, A., Anda, L. G., Oxborough, G. H., &amp; Brønnick, K. (2015). Handwriting versus keyboard writing: Effect on word recall. <em>Journal of Writing Research</em>, 7(2), 227–247. <a href={pp.mangen}>{pp.mangen}</a></li>
+      <li id="ref-richardson">Richardson, L., &amp; Lacroix, G. (2024). Which modality results in superior recall for students: Handwriting, typing, or drawing? <em>Journal of Writing Research</em>, 15(3), 519–540. <a href={pp.richardson}>{pp.richardson}</a></li>
+      <li id="ref-umejima">Umejima, K., Ibaraki, T., Yamazaki, T., &amp; Sakai, K. L. (2021). Paper notebooks vs. mobile devices: Brain activation differences during memory retrieval. <em>Frontiers in Behavioral Neuroscience</em>, 15, 634158. <a href={pp.umejima}>{pp.umejima}</a></li>
+      <li id="ref-wammes">Wammes, J. D., Meade, M. E., &amp; Fernandes, M. A. (2016). The drawing effect: Evidence for reliable and robust memory benefits in free recall. <em>Quarterly Journal of Experimental Psychology</em>, 69(9), 1752–1776. <a href={pp.wammes}>{pp.wammes}</a></li>
+      <li id="ref-yu">Yu, X., Boers, F., &amp; Tremblay, P. (2025). Learning multiword items through dictation and dictogloss: How task performance predicts learning outcomes. <em>Language Teaching Research</em>, 29(6), 2658–2678. First published online 2022. <a href={pp.yu}>{pp.yu}</a></li>
+    </ol>
+    <p><strong>From the app's repo:</strong> <a href={`${blob}${ap.code.schreibblatt_doc}`}>the Schreibblatt and Abruf</a> · <a href={`${blob}${ap.code.writing_doc}`}>written recall on cards</a> · <a href={`${blob}${ap.code.hoeren_doc}`}>Diktat and the table</a> · <a href={`${blob}${ap.code.schreiben_doc}`}>journal and essays</a> · <a href={`${blob}${ap.code.worksheets_doc}`}>worksheets</a> · <a href={`${blob}${ap.code.zeichnen_doc}`}>Zeichnen</a> · <a href={`${blob}${ap.code.notes_doc}`}>my notes from the week, with the PencilKit engineering details</a> · <a href={`${blob}${ap.code.probe}`}>the handwriting probe</a></p>
+    <p><strong>Apple:</strong> <a href={ap.links.wwdc_pencilkit}>WWDC26, Read between the strokes with PencilKit</a> · <a href={ap.links.pencilkit_handwriting}>Recognizing handwriting and converting it to text</a> · <a href={ap.links.vision_text}>VNRecognizeTextRequest</a></p>
 
     <div class="ap-foot">
       <p><a href={ap.links.app_store}>Die Kartei on the App Store</a> · <a href={ap.links.github}>Die Kartei's code on GitHub</a></p>
-      <p><a href={`${blob}${ap.code.writing_doc}`}>How written recall works</a> · <a href={`${blob}${ap.code.hoeren_doc}`}>Diktat and the table</a> · <a href={`${blob}${ap.code.schreibblatt_doc}`}>The Schreibblatt and its recall sheet</a> · <a href={`${blob}${ap.code.probe}`}>The handwriting probe</a></p>
-      <p>Apple: <a href={ap.links.wwdc_pencilkit}>WWDC26, Read between the strokes with PencilKit</a> · <a href={ap.links.pencilkit_handwriting}>Recognizing handwriting and converting it to text</a> · <a href={ap.links.vision_text}>VNRecognizeTextRequest</a></p>
-      <p>Papers: <a href={ap.papers.candry}>Candry, Decloedt &amp; Eyckmans (2020)</a> · <a href={ap.papers.folse}>Folse (2006)</a> · <a href={ap.papers.yu}>Yu, Boers &amp; Tremblay (2022)</a> · <a href={ap.papers.kim_webb}>Kim &amp; Webb (2022)</a></p>
+      <p>Updated 4 December 2026: rewritten from “Can my iPad read my German handwriting?” to cover every Pencil exercise and the research behind it; the handwriting test is now one section.</p>
       <p>Written 3–4 December 2026, from TestFlight 1.7 (10) and 1.7 (11) on one iPad.</p>
       <p><Fragment set:html={ap.byline} /> &middot; <Fragment set:html={ap.date} /></p>
     </div>
