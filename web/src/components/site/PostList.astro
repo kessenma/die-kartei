@@ -1,0 +1,18 @@
+---
+// Both research posts as cards, newest first. Used on the landing page and /research/.
+import gt from '../../data/german_tutor.yml';
+import kb from '../../data/kolibri_bakeoff.yml';
+import PostCard from './PostCard.astro';
+
+const posts = [kb, gt];
+---
+<div class="posts">
+  {posts.map((p) => <PostCard post={p} />)}
+</div>
+
+<style>
+  .posts {
+    display: grid;
+    gap: 18px;
+  }
+</style>

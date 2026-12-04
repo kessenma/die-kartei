@@ -1,0 +1,75 @@
+# Landing page feature blurbs. Wording follows the docs site
+# (docs-site/content/docs/features/*); screenshots are copies of docs-site/public/screens/
+# (600 px wide). `docs` is a path under links.docs in site.yml.
+
+grid:
+  - title: "Karten"
+    en: "Flashcards"
+    text: >-
+      The Goethe-Institut word lists from A1 to B1, plus decks you make yourself from a topic, a
+      document or a list of words. Cards come back on a spaced schedule.
+    shot: "/screens/karten-03-review-front.jpg"
+    alt: "A flashcard showing the German noun Berg"
+    docs: "/features/karten/"
+
+  - title: "Grammatik"
+    en: "Grammar"
+    text: >-
+      One path through the four cases, then prepositions, articles and verbs. Every miss says
+      which case it is and why.
+    shot: "/screens/faelle-08-endungen.jpg"
+    alt: "A case-ending drill: fill in the endings in a short text"
+    docs: "/features/grammatik/"
+
+  - title: "Lesen"
+    en: "Reading"
+    text: >-
+      Short stories written at your level, read aloud with each sentence highlighted. You can also
+      bring your own papers and links, or a photo of a page.
+    shot: "/screens/lesen-05-story-read-aloud.jpg"
+    alt: "A short German story with the read-aloud player"
+    docs: "/features/lesen/"
+
+  - title: "Hören"
+    en: "Listening"
+    text: >-
+      Numbers heard once, dictation, and the gist of a story in your own words, with no text to
+      lean on.
+    shot: "/screens/hoeren-03-diktat.jpg"
+    alt: "A dictation exercise: type the sentence you heard"
+    docs: "/features/hoeren/"
+
+  - title: "Sprechen"
+    en: "Speaking"
+    text: >-
+      Talk or type with the tutor in everyday situations. It corrects you as you go and remembers
+      what you get wrong.
+    shot: "/screens/sprechen-01-chat.jpg"
+    alt: "A café conversation with a suggested correction under the learner's sentence"
+    docs: "/features/sprechen/"
+
+  - title: "Spiele"
+    en: "Games"
+    text: >-
+      Galgenmännchen, Card Matching and der · die · das, over the Goethe lists or your own decks.
+    shot: "/screens/spiele-09-matching.jpg"
+    alt: "Card Matching: German words on one side, English on the other"
+    docs: "/features/spiele/"
+
+# Shown as a short list under the grid, no screenshot.
+more:
+  - title: "Schreiben & Zeichnen"
+    text: "A journal and essays, the Schreibblatt drill, and drawing your words. Handwriting on iPad."
+    docs: "/features/schreiben/"
+  - title: "Beruf"
+    text: "Read German job ads word by word, collect their words, and rehearse the interview."
+    docs: "/features/beruf/"
+  - title: "Deutschkurs"
+    text: "A companion to a class you take somewhere else: courses, class notes and handouts."
+    docs: "/features/deutschkurs/"
+  - title: "Tastatur"
+    text: "A keyboard for writing German in other apps, and the Schreibhilfe on the Mac."
+    docs: "/features/tastatur/"
+  - title: "Mac"
+    text: "The same app on a Mac with Apple silicon, with a sidebar, a menu bar and a Settings window."
+    docs: "/mac/"

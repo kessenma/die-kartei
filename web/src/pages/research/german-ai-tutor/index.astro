@@ -1,0 +1,15 @@
+---
+// Port of kessenma.github.io/fine-tuning-german-grammar-llm (Jekyll layout german_tutor_article).
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import GermanTutorArticle from '../../../components/german-tutor/GermanTutorArticle.astro';
+import gt from '../../../data/german_tutor.yml';
+---
+<ArticleLayout
+  fullTitle={`${gt.title} — ${gt.byline}`}
+  description={gt.meta_description}
+  image={gt.icon}
+  type="article"
+  robots="noindex"
+>
+  <GermanTutorArticle />
+</ArticleLayout>

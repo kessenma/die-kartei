@@ -1,0 +1,11 @@
+---
+import GalCardFlow from './figures/GalCardFlow.astro';
+---
+    <h3>Cards — the model builds a deck on-device, and checks its own grammar</h3>
+
+    <figure>
+      <p class="gta-fig-sub">The deck is made from a topic you type: the model writes each card, a bundled Wiktionary dictionary checks every noun's der/die/das (gender) as it lands. </p>
+      <GalCardFlow />
+
+      <figcaption>If there is a gender mistake, it gets flagged for review. Then can be cross-checked with another model if wanted, or copied for external review. (<code>ModelCrossCheckView</code>)</figcaption>
+    </figure>

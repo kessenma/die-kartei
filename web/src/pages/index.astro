@@ -1,0 +1,21 @@
+---
+// Landing page. Each section is its own component in src/components/site/ so the page
+// can be rearranged or extended (e.g. with the article's feature-tour slides) later.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Hero from '../components/site/Hero.astro';
+import FeatureGrid from '../components/site/FeatureGrid.astro';
+import PrivacyNote from '../components/site/PrivacyNote.astro';
+import PostList from '../components/site/PostList.astro';
+---
+<SiteLayout>
+  <Hero />
+  <FeatureGrid />
+  <PrivacyNote />
+  <section class="section" id="research">
+    <div class="wrap wrap-narrow">
+      <h2 class="section-title">Research</h2>
+      <p class="section-lead">Write-ups on training and testing the German tutor model.</p>
+      <PostList />
+    </div>
+  </section>
+</SiteLayout>

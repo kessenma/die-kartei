@@ -1,0 +1,51 @@
+---
+/*
+    Swipeable feature tour — the four app features as scroll-snap slides, so the
+    app tour takes one screen instead of four sections. Tabs/arrows are wired up
+    in scripts.html; without JS it degrades to a plain horizontal scroller.
+
+    Each slide is ONE include: text/<feature>.html holds every word for that slide
+    (headings, prose, figure caption) and pulls in its own figures/*.html for the
+    mockup markup. To reword a slide, that one text file is the only file to open.
+*/
+import Icon from '../Icon.astro';
+import SlideCards from './SlideCards.astro';
+import SlideChatting from './SlideChatting.astro';
+import SlideGrammar from './SlideGrammar.astro';
+import SlideMatching from './SlideMatching.astro';
+import SlideStories from './SlideStories.astro';
+---
+    <span id="what-it-does"></span>
+    <div class="gta-gal" id="gta-gal" role="region" aria-roledescription="carousel" aria-label="App feature tour">
+      <div class="gta-gal-head">
+        <div class="gta-gal-tabs">
+          <button type="button" class="gta-gal-tab gta-on"><Icon name="book-open" class="gt-ico-lead" />Stories</button>
+          <button type="button" class="gta-gal-tab"><Icon name="speech" class="gt-ico-lead" />Chatting</button>
+          <button type="button" class="gta-gal-tab"><Icon name="puzzle" class="gt-ico-lead" />Matching</button>
+          <button type="button" class="gta-gal-tab"><Icon name="square-pen" class="gt-ico-lead" />Grammar</button>
+          <button type="button" class="gta-gal-tab"><Icon name="layers" class="gt-ico-lead" />Cards</button>
+        </div>
+        <div class="gta-gal-arrows">
+          <button type="button" class="gta-gal-btn" data-dir="-1" aria-label="Previous feature">‹</button>
+          <button type="button" class="gta-gal-btn" data-dir="1" aria-label="Next feature">›</button>
+        </div>
+      </div>
+      <div class="gta-gal-track" tabindex="0">
+        <div class="gta-gal-slide" role="group" aria-roledescription="slide" aria-label="Stories — 1 of 5">
+          <SlideStories />
+        </div>
+        <div class="gta-gal-slide" role="group" aria-roledescription="slide" aria-label="Chatting — 2 of 5">
+          <SlideChatting />
+        </div>
+        <div class="gta-gal-slide" role="group" aria-roledescription="slide" aria-label="Card Matching — 3 of 5">
+          <SlideMatching />
+        </div>
+        <div class="gta-gal-slide" role="group" aria-roledescription="slide" aria-label="Grammar — 4 of 5">
+          <SlideGrammar />
+        </div>
+        <div class="gta-gal-slide" role="group" aria-roledescription="slide" aria-label="Cards — 5 of 5">
+          <SlideCards />
+        </div>
+      </div>
+      <p class="gta-gal-hint">Swipe, use the tabs, or the arrows — each slide is one feature.</p>
+    </div>
