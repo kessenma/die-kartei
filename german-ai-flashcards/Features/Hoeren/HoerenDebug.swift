@@ -11,7 +11,13 @@
 //  can't tap its way to (the room sits under a wide Home tile). `diktatWords` seeds the deck
 //  "[debug] Diktat Wörter" and opens the setup with it chosen; `diktatWordsPlay` a word round
 //  answered and revealed; `diktatRevealed` a sentence revealed with the second try open;
-//  `diktatSecond` the same with the second try compared.
+//  `diktatSecond` the same with the second try compared. Kyle's feedback round: `diktatTypo` (his
+//  „Auschreibung“, a typo counted as heard), `diktatPlay` (a fresh round: the iPad's writing panel),
+//  `diktatInk` (ink that stays, being checked by hand), `diktatOptions` (the options sheet over a
+//  revealed sentence), `diktatFinish` (the finish screen). The Diktat screens open full screen.
+//  Diktat as a table (iPad): `diktatTable` (fresh), `diktatTableAuto` (four rows written in seeded
+//  ink, the ring held part-way), `diktatTableRevealed` (all revealed, some marked),
+//  `diktatTableFinish` (the finish with the misses and their ink).
 //  `-hoeren.debugVerify 1` prints the speller, parser and scorer goldens ("Hören ALL OK").
 //
 
@@ -30,6 +36,12 @@ enum HoerenDebugOpen: String, Identifiable, CaseIterable {
     case diktatWords, diktatWordsPlay
     /// A sentence answered with an ending miss and revealed; then also the second try compared.
     case diktatRevealed, diktatSecond
+    /// Kyle's feedback: a typo, a fresh round, ink checked by hand, the options, the finish.
+    case diktatTypo, diktatPlay, diktatInk, diktatOptions, diktatFinish
+    /// Diktat as a table (iPad): fresh, four rows written with the ring running, revealed and
+    /// marked in part, the finish. `-hoeren.diktatInput keyboard` for typed rows,
+    /// `-hoeren.diktatTableMode tap` for Ich tippe.
+    case diktatTable, diktatTableAuto, diktatTableRevealed, diktatTableFinish
 
     var id: String { rawValue }
 
@@ -107,6 +119,31 @@ enum HoerenDebugSeeder {
             diktat.durationSeconds = 210
             HoerenScoringService.save(diktat, in: context)
             made.append("rounds")
+        }
+
+        // A Diktat ▸ Wörter round, for the stats' „Aus deinen Decks“ line.
+        let rounds = (try? context.fetch(FetchDescriptor<HoerenRound>())) ?? []
+        if !rounds.contains(where: { DiktatWordSource.isDeckRound($0.sourceRaw) }) {
+            let words = [("die Ausschreibung", "die Auschreibung"), ("der Bahnhof", "der Bahnhof"),
+                         ("die Straße", "die Strasse"), ("abfahren", "abfahren")]
+            let deck = HoerenRound(kind: .diktat, date: Date().addingTimeInterval(-900))
+            deck.playbackRaw = HoerenPlayback.study.rawValue
+            deck.levelRaw = "A1"
+            deck.sourceRaw = DiktatWordSource.sourceRaw(deck: UUID())
+            deck.items = words.enumerated().map { i, pair in
+                var item = HoerenItem(id: i, expected: pair.0, spoken: pair.0)
+                item.typed = pair.1
+                let result = DiktatScorer.score(reference: pair.0, typed: pair.1, firstWordCaseFree: false)
+                item.diktat = result
+                item.correct = result.isPerfect
+                item.sentenceSourceRaw = DiktatSourceKind.deck.rawValue
+                return item
+            }
+            deck.askedCount = words.count
+            deck.correctCount = deck.items.filter(\.correct).count
+            deck.durationSeconds = 95
+            HoerenScoringService.save(deck, in: context)
+            made.append("deck round")
         }
 
         if story(in: context) == nil {
@@ -217,16 +254,77 @@ struct HoerenDebugScreen: View {
         case .diktatWordsPlay:
             let item = DiktatWordSource.sentence(for: DiktatWordCandidate(germanWord: "Straße", article: "die", wordType: "noun", english: "street"),
                                                  level: .a1)
-            DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: item.map { [$0] } ?? [],
-                                            sourceRaw: DiktatWordSource.sourceRaw(deck: UUID())),
-                       debugAnswer: "der strasse")
+            DiktatDebugCover {
+                DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: item.map { [$0] } ?? [],
+                                                sourceRaw: DiktatWordSource.sourceRaw(deck: UUID())),
+                           debugAnswer: "der strasse")
+            }
         case .diktatRevealed, .diktatSecond:
             let sentence = DiktatSentence(text: "Ich warte am Bahnhof auf meinen Bruder.", english: nil, levelRaw: "A1",
                                           source: .vocab, headword: "der Bahnhof", headwordEnglish: "station",
                                           target: "Bahnhof")
-            DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: [sentence], sourceRaw: "vocab"),
-                       debugAnswer: "Ich warte am Bahnhof auf meinem Bruder",
-                       debugSecond: open == .diktatSecond ? "Ich warte am Bahnhof auf meinen Bruder." : nil)
+            DiktatDebugCover {
+                DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: [sentence], sourceRaw: "vocab"),
+                           debugAnswer: "Ich warte am Bahnhof auf meinem Bruder",
+                           debugSecond: open == .diktatSecond ? "Ich warte am Bahnhof auf meinen Bruder." : nil)
+            }
+        case .diktatTypo:
+            let item = DiktatWordSource.sentence(for: DiktatWordCandidate(germanWord: "Ausschreibung", article: "die", wordType: "noun",
+                                                                          english: "call for tenders, job advertisement"),
+                                                 level: .a1)
+            DiktatDebugCover {
+                DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: item.map { [$0] } ?? [],
+                                                sourceRaw: DiktatWordSource.sourceRaw(deck: UUID())),
+                           debugAnswer: "die Auschreibung")
+            }
+        case .diktatPlay, .diktatInk, .diktatOptions, .diktatFinish:
+            let sentences = [
+                DiktatSentence(text: "Ich warte am Bahnhof auf meinen Bruder.", english: nil, levelRaw: "A1",
+                               source: .vocab, headword: "der Bahnhof", headwordEnglish: "station", target: "Bahnhof"),
+                DiktatSentence(text: "Wir haben die Ausschreibung gestern gelesen.", english: nil, levelRaw: "A2",
+                               source: .perfekt, headword: nil, headwordEnglish: nil),
+                DiktatSentence(text: "Das Mädchen kauft einen neuen Rock.", english: nil, levelRaw: "A1",
+                               source: .vocab, headword: "das Mädchen", headwordEnglish: "girl", target: "Mädchen"),
+            ]
+            let config = DiktatConfig(level: .a1, playback: .study, sentences: open == .diktatPlay ? sentences : [sentences[0]],
+                                      sourceRaw: "vocab")
+            DiktatDebugCover {
+                switch open {
+                case .diktatPlay:
+                    DiktatView(config: config)
+                case .diktatInk:
+                    DiktatView(config: config, debugAnswer: "", debugStage: "ink")
+                case .diktatOptions:
+                    DiktatView(config: config, debugAnswer: "Ich warte am Bahnhof auf meinem Bruder", debugStage: "options")
+                default:
+                    DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: sentences, sourceRaw: "vocab"),
+                               debugAnswer: "Ich warte am Bahnhof auf meinem Bruder",
+                               debugSecond: "Ich warte am Bahnhof auf meinen Bruder.", debugStage: "finish")
+                }
+            }
+        case .diktatTable, .diktatTableAuto, .diktatTableRevealed, .diktatTableFinish:
+            let words: [(String, String?, String, String)] = [
+                ("Bahnhof", "der", "noun", "station"), ("Straße", "die", "noun", "street"),
+                ("Fahrkarte", "die", "noun", "ticket"), ("umsteigen", nil, "verb", "to change (trains)"),
+                ("Haltestelle", "die", "noun", "stop (bus, tram)"), ("pünktlich", nil, "adjective", "on time"),
+                ("Verspätung", "die", "noun", "delay"), ("abfahren", nil, "verb", "to depart"),
+                ("Ausgang", "der", "noun", "exit"), ("Gleis", "das", "noun", "platform, track"),
+            ]
+            let sentences = words.compactMap {
+                DiktatWordSource.sentence(for: DiktatWordCandidate(germanWord: $0.0, article: $0.1, wordType: $0.2, english: $0.3),
+                                          level: .a1)
+            }
+            let stage: String? = switch open {
+            case .diktatTableAuto: "auto"
+            case .diktatTableRevealed: "revealed"
+            case .diktatTableFinish: "finish"
+            default: nil
+            }
+            DiktatDebugCover {
+                DiktatTableView(config: DiktatConfig(level: .a1, playback: .study, sentences: sentences,
+                                                     sourceRaw: DiktatWordSource.sourceRaw(deck: UUID()), table: true),
+                                debugStage: stage)
+            }
         case .story:
             if let story = HoerenDebugSeeder.story(in: modelContext) {
                 StoryDetailView(story: story, modelManager: modelManager, mlxService: mlxService, initialMode: .listen)
@@ -235,6 +333,21 @@ struct HoerenDebugScreen: View {
                                        description: Text("Run with -hoeren.debugSeed 1"))
             }
         }
+    }
+}
+
+/// A Diktat screen full screen, as the setup presents it (a debug sheet is a small form sheet on
+/// the iPad, too small for the writing panel).
+struct DiktatDebugCover<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @State private var shown = false
+
+    var body: some View {
+        Color.clear
+            .onAppear { shown = true }
+            .fullScreenCover(isPresented: $shown) {
+                NavigationStack { content() }
+            }
     }
 }
 

@@ -10,8 +10,15 @@ import GermanVoice
 /// spoken (when the engine does; Google's does) and the real end, on the main thread, so the
 /// read-along highlight, the speaking state, auto-play's pacing and the Hören room's auto-advance
 /// follow the voice as on iOS. Stammtisch's pub noise is `PubNoise` (iOS `StammtischNoise`).
-final class GermanVoicePlayer: SpeechOutput, VoicedSpeechPlayer {
+final class GermanVoicePlayer: SpeechOutput, VoicedSpeechPlayer, HoerenSpeaking {
     static let shared = GermanVoicePlayer()
+
+    /// Diktat's chosen voice (an engine voice name). Android has no music rule yet: the engine's
+    /// own audio focus applies, so `music` is ignored (the option is hidden on Android).
+    func speak(_ text: String, slow: Bool, voice: String?, music: HoerenMusic?,
+               onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void) {
+        speak(text, slow: slow, voiceName: voice, onWord: onWord, onFinish: onFinish)
+    }
 
     /// A dialogue speaker's line, in their voice (`StorySpeakerVoices`).
     func speak(_ text: String, slow: Bool, voiceName: String?, onWord: @escaping (NSRange) -> Void,

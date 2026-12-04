@@ -9,6 +9,16 @@ extension SpeechService: SpeechPlayer {
     }
 }
 
+/// Diktat's voices and music rule (`HoerenPlayer.voice` / `.music`). A voice that isn't on this
+/// device falls back to the app's (`speakCurrent`).
+extension SpeechService: HoerenSpeaking {
+    func speak(_ text: String, slow: Bool, voice: String?, music: HoerenMusic?,
+               onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void) {
+        speak(segments: [Segment(text: text, voiceIdentifier: voice)], slow: slow, music: music,
+              onWord: onWord, onFinish: onFinish)
+    }
+}
+
 /// The app's voice, for shared code that isn't handed one.
 enum AppVoice {
     @MainActor static var player: any SpeechPlayer { SpeechService.shared }

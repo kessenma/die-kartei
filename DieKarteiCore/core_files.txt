@@ -178,8 +178,10 @@ Services/Grammar/Tutor/KasusConceptPrompt.swift
 Services/Grammar/Tutor/KasusStoryPlanner.swift
 Services/Hoeren/DiktatCoachNotes.swift
 Services/Hoeren/DiktatCourseSentences.swift
+Services/Hoeren/DiktatOptions.swift
 Services/Hoeren/DiktatScorer.swift
 Services/Hoeren/DiktatSentenceBank.swift
+Services/Hoeren/DiktatTable.swift
 Services/Hoeren/DiktatWordSource.swift
 Services/Hoeren/GermanNumberSpeller.swift
 Services/Hoeren/GistPrompts.swift

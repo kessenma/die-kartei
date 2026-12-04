@@ -53,7 +53,8 @@ extension HoerenRoundFacts {
         case .diktat:
             let words = items.compactMap(\.diktat).reduce(0) { $0 + $1.referenceCount }
             let right = items.compactMap(\.diktat).reduce(0) { $0 + $1.rightCount }
-            parts.append("\(askedCount) sentences")
+            // A deck round (Diktat ▸ Wörter) dictates words, not sentences.
+            parts.append("\(askedCount) \(DiktatWordSource.isDeckRound(sourceRaw) ? "words" : "sentences")")
             if words > 0 { parts.append("\(Int((Double(right) / Double(words) * 100).rounded()))% of words") }
         default:
             parts.append("\(correctCount)/\(askedCount) right")

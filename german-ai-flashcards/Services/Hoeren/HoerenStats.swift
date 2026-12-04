@@ -42,6 +42,8 @@ struct HoerenStats {
     /// Per level: numbers right / asked, and Diktat words right / words (the listening profile).
     var numbersByLevel: [String: (right: Int, asked: Int)] = [:]
     var wordsByLevel: [String: (right: Int, total: Int)] = [:]
+    /// Diktat ▸ Wörter: words from the learner's decks, right / dictated („Aus deinen Decks“).
+    var deckWords = 0, deckRight = 0
     /// Hör-Checks, newest first: the day and each part's share right.
     var checks: [(date: Date, numbers: Double?, words: Double?)] = []
 
@@ -62,9 +64,12 @@ struct HoerenStats {
             case .diktat:
                 let results = round.items.compactMap(\.diktat)
                 let right = results.reduce(0) { $0 + $1.rightCount }, total = results.reduce(0) { $0 + $1.referenceCount }
-                // A deck's words (Diktat ▸ Wörter) have no level: they count in the totals below,
-                // not in the listening profile per level.
-                if !DiktatWordSource.isDeckRound(round.sourceRaw) {
+                // A deck's words (Diktat ▸ Wörter) have no level: they count in the totals below
+                // and on their own line, not in the listening profile per level.
+                if DiktatWordSource.isDeckRound(round.sourceRaw) {
+                    deckRight += right
+                    deckWords += total
+                } else {
                     var line = wordsByLevel[round.levelRaw] ?? (0, 0)
                     line.right += right
                     line.total += total

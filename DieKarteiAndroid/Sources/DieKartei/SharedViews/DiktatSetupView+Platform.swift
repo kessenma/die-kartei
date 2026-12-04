@@ -7,6 +7,11 @@
 import SwiftUI
 
 extension DiktatSetupView {
+    /// One word at a time: the table (iOS `DiktatTableView`) is for an iPad with the Pencil.
+    func roundView(_ config: DiktatConfig) -> some View {
+        DiktatView(config: config)
+    }
+
     /// The active courses by name, each with its sentence count at `level`.
     func courseChoices(at level: CEFRLevel) -> [DiktatCourseChoice] {
         let library = ClassNotesLibrary.shared

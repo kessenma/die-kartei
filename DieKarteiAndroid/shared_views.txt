@@ -74,6 +74,7 @@ Features/Grammar/Topics/KasusLessonView.swift
 Features/Grammar/Topics/KasusMnemonicsView.swift
 Features/Grammar/Topics/KasusVerstehenSection.swift
 Features/Grammar/Topics/TabelleSetupView.swift
+Features/Hoeren/Diktat/DiktatOptionsSections.swift
 Features/Hoeren/Diktat/DiktatSetupView.swift
 Features/Hoeren/Diktat/DiktatView.swift
 Features/Hoeren/Gist/StoryGistFlow.swift
