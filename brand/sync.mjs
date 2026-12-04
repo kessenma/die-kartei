@@ -25,6 +25,7 @@ const targets = {
   'docs-site': [
     ['app-icon.png', 'icon.png'],
     ['app-store/', 'brand/app-store/'],
+    ['openrouter/', 'brand/openrouter/'],
   ],
 };
 
