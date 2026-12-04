@@ -292,6 +292,8 @@ Services/WortschatzRecords.swift
 Services/WortschatzService.swift
 Services/Writing/ExampleTrust.swift
 Services/Writing/LueckenPlanner.swift
+Services/Writing/WriteFaceOptions.swift
 Services/Writing/WriteFaceRules.swift
 Services/Writing/WriteRecallPlan.swift
 Services/Writing/WrittenAnswerCheck.swift
+Services/Writing/WrittenAnswerDiff.swift

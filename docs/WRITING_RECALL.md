@@ -33,6 +33,66 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
 5. **AI sentence maker:** later, behind Settings ▸ Developer, output ungeprüft and never scored:
    Phase 5, planned below.
 
+## Decided with Kyle (2026-12-04, after TestFlight 1.7 (10) on his iPad)
+
+Built on branch `writing-cards` (batch A, the card face).
+
+1. **Options where the deck starts.** With Schreiben on, the start screen
+   (`FlashcardPreviewOptionsView`, both layouts) shows a collapsible "Schreiben options"
+   (`WriteFaceOptionsSection`, open/closed remembered): Neue Wörter erst zeigen, the small-slip
+   rule, which cards, and (iPad) Zeigen, was der Stift gelesen hat, plus "Schreibfeld
+   zurücksetzen" once the pad was moved. Settings ▸ Flashcards shows the same, on the same keys.
+   Android passes no section (its face has none of these yet; the core rules are shared).
+2. **A lowercase noun is right (Q1).** "die berechtigung" pre-selects Good / ✓ like a right
+   answer; the line reads "Richtig · Right" with "Nomen schreibt man groß · Nouns start with a
+   capital letter." (another capital slip: "Mind the capital letters: gehen.").
+   `WrittenVerdict.capitalOnly.suggestion` is `.knew`, `WriteFaceRules.capitalNote`.
+3. **A small slip (Q3)** (`.spelling`: a letter or two off in a long word) follows the learner's
+   rule (`WriteSlipRule`, `cards.writeFaceSlip`): **Mild · Hard** by default (Anki pre-selects
+   Hard; Leitner and the quiz have no Hard, so nothing is chosen), Streng · Didn't know (as before),
+   or Nichts vorwählen. Umlauts/ß, endings and articles are not small slips (invariant 9). My call:
+   Mild means nothing chosen in the two-button modes, since Leitner's Right would move the card up
+   a box for a misspelling.
+4. **The letters are marked (Q3).** Under a close typed answer (capital, umlaut/ß, ending,
+   spelling, or only the article wrong) "You wrote: …" marks wrong letters red, bold and
+   underlined, extra ones red and struck through, missing ones green with a dotted underline, and
+   names them in words under it ("n, not m · missing l"), so colour is never the only sign; the
+   article is its own run. `WrittenAnswerDiff` (core): an edit-distance alignment merged into runs,
+   tested for long words and phrases. Not shown for another word (too noisy) or an ungeprüft
+   sentence (invariant 5).
+5. **What the Pencil read, for testing (Q16's probe, on the face).** After Aufdecken on ink, with
+   "Zeigen, was der Stift gelesen hat" on (default on for now): "Gelesen · Read: „…“ (PencilKit)"
+   from `PKStrokeRecognizer` on iOS 27 (German, always tried, 10 s), else Vision with language
+   correction off (`WorksheetInkReader.recognize`), labelled "(Vision)". A spinner while it reads,
+   off the main actor (`WriteInkReader`). Display only: it never grades or pre-selects; ink stays
+   self-checked (invariant 4).
+6. **No Schreib es after a written card (Q5).** With the face on, a card the face asked never opens
+   Schreib es (`askToWrite` and full screen's ✗ check `writePrompts`). Instead, after Aufdecken on a
+   miss (a typed answer that wasn't right or capital-only, a hint or nothing written, or any ink
+   answer, since ink is self-checked) the face offers **Nochmal schreiben · Write it again**: the
+   field or pad clears and the answer stays in view; a typed second try is checked ("Nochmal:
+   richtig", or its letters marked) but never scored, and the rating stays as it was. On a phone the
+   card shrinks to the English and the answer while rewriting, so the keyboard fits. Schreib es for
+   flip cards is unchanged.
+7. **-in/-innen and other plurals are an ending (Q10; "Q8" in Kyle's feedback list).**
+   `WrittenAnswerCheck.isPluralForm`: Entwicklerin/Entwicklerinnen (both ways), -nis/-nisse,
+   -um/-us/-on to -en or -a (Museen, Praktika, Viren), -a to -en (Themen, Firmen), and a noun's umlaut
+   plural written for the singular (Mütter, Gärten, Hände). An umlaut dropped (Madchen) stays an
+   umlaut slip, and Entwickler for Entwicklerin isn't an ending (another person).
+8. **A bigger pad that stays where it's put (Q6).** The pad is 300 points tall by default (was about
+   160), up to 680 wide, centred under the card, with lines about 39 points apart. Its grip (top left)
+   moves it, its corner handle (bottom right) resizes it, only those: a drag never starts on the
+   paper. While resizing a dashed outline shows the new size; the paper follows on release (the ink
+   keeps its place). The place is kept for every deck as fractions of the room under the card
+   (`WritePadFrame`, `cards.writeFacePadFrame`), so it follows a rotation; Zurücksetzen (the arrow on
+   the grip bar, or in the options) puts it back. Clamping is pure and tested.
+9. **Which cards.** "Welche Karten · Which cards": Alle, Phrasen (phrase cards only), Neue Wörter
+   (never reviewed: the ones look–cover–write shows first). Applied when Start deals the session
+   (classic order or the due cards), with the face on only; the screen says how many it asks, and a
+   filter that leaves nothing says so plainly ("This deck has no phrase cards. Choose All to
+   start.") and Start waits. Try Again replays the filtered cards; a paused classic session resumes
+   over them. `WriteCardFilter` (core).
+
 ## Invariants
 
 1. **The rating row is the only SRS write.** The face only turns the card (`isFlipped`) and
@@ -46,8 +106,10 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
    pad, pre-selects Didn't know (Anki *Again*, Leitner *Wrong*, quiz ✗). So does an answer written
    after look–cover–write showed the word (`WriteFaceRules.afterLook`; the checker's verdict is
    still shown, "Richtig" stays right, only the rating is the first look's).
-4. **Ink is never read.** Nothing looks at the strokes except "is there any" (`strokeCount`).
-   The pad is locked after Aufdecken so the writing stays as it was to compare.
+4. **Ink is never graded.** Nothing decides from the strokes except "is there any"
+   (`strokeCount`). Since 2026-12-04 the face may *show* what the device read ("Gelesen · Read",
+   behind its option, after Aufdecken): display only, never a verdict or a rating. The pad is
+   locked after Aufdecken so the writing stays as it was to compare (until Nochmal schreiben).
 5. **An ungeprüft sentence never says wrong.** It can say "right" (the card's own word); anything
    else reads "The card's word is X … rate it yourself", with no rating chosen.
 6. **Nothing names the answer before Aufdecken**, on screen or to VoiceOver/TalkBack: the face's
@@ -76,7 +138,9 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
 11. **The second try is never the score.** `HoerenItem.corrected` sits beside the first attempt;
     stats, coach slips and the day's count read the first.
 12. **Nothing grades ink yet.** The ink probe (Settings ▸ Developer, DEBUG and TestFlight only)
-    measures the readers; the learner's screens still never read handwriting (invariant 4).
+    measures the readers; the face's "Gelesen" line only shows a reading (invariant 4).
+13. **Nochmal schreiben is never scored** (2026-12-04): the second writing on the face changes no
+    rating, and with the face on Schreib es doesn't open for a card the face asked.
 
 ## What the face asks (`WriteRecallPlanner`)
 
@@ -127,10 +191,10 @@ learner opted into); the four-choice gap stays for everyone who has it off.
   | Verdict | Example (card: die Berechtigung) | Pre-selects |
   |---|---|---|
   | right | die Berechtigung | Good / Correct / ✓ |
-  | capital only | die berechtigung | nothing (your call) |
+  | capital only | die berechtigung | Good / Correct / ✓, with "Nomen schreibt man groß" (2026-12-04) |
   | umlaut / ß | Strasse for Straße, Madchen/Maedchen | Didn't know |
-  | ending | die Berechtigungen | Didn't know |
-  | spelling | Bereitstelung (1 letter off in ≥ 6, 2 in ≥ 10 letters) | Didn't know |
+  | ending | die Berechtigungen; Entwicklerinnen, Museen, Mütter (`isPluralForm`) | Didn't know |
+  | spelling | Bereitstelung (1 letter off in ≥ 6, 2 in ≥ 10 letters) | the slip rule: Mild = Anki Hard, nothing in Leitner/quiz (default); Streng = Didn't know; Nichts vorwählen |
   | article missing | Berechtigung | Didn't know |
   | article wrong | der / eine Berechtigung | Didn't know |
   | different word | die Erlaubnis | Didn't know, worded "not the card's word" |
@@ -143,7 +207,12 @@ learner opted into); the four-choice gap stays for everyone who has it off.
   gebunden") and a noun with its plural (`CardKind.listedForms`) are one entry, not alternatives.
 - The article is asked only on the English cue, only for a single noun with der / die / das.
   An article written into a gap is set aside, not counted.
-- Reuses `DiktatScorer`'s folding (`foldKey`, `umlautKey`, now internal) and `isEndingOnly`.
+- Reuses `DiktatScorer`'s folding (`foldKey`, `umlautKey`, now internal) and `isEndingOnly`;
+  the longer plural endings are the checker's own (`isPluralForm`), so Diktat is unchanged.
+- **The marked letters** (`WrittenAnswerDiff`, core): `letters(typed:expected:)` aligns by edit
+  distance (case and umlauts count) and merges runs of same / wrong / missing / extra;
+  `forResult` gives the reveal's runs (article as its own run) or nil for right, another word,
+  unsure or empty; `summary` names them ("n, not m · missing l", at most four, then "and more").
 - Named apart from `ClozeSession` / `ClozeCard` / `Activity.cloze`: that is "Fix your sentences".
 
 ## Which examples count (`ExampleTrust`, core)
@@ -160,8 +229,11 @@ bundled match still lifts Goethe sentences to trusted).
 ## Writing
 
 - **iPad:** the shared Pencil canvas (`PencilPadCanvas` on `PencilBoard`, the Schreibblatt's paper
-  choice), a strip of five exercise-book lines fitted to the face, with Undo and Clear under it.
-  The full dock (`pencilRail`) doesn't fit a pad this short. A segmented "Stift · Pencil /
+  choice): exercise-book paper drawn at 1.4× (lines about 39 points apart), 300 points tall and up
+  to 680 wide by default, under a grip bar (move grip, Undo, Clear, Zurücksetzen once moved) with a
+  resize handle in its corner (`WritePadFrame`, decision 8 of 2026-12-04). The face takes the
+  player's free room (`layoutPriority`) and the pad sits in the part under the card. The full dock
+  (`pencilRail`) isn't used here. A segmented "Stift · Pencil /
   Tastatur · Keyboard" under the buttons (`cards.writeFaceInput`, default Pencil); the keyboard
   field takes Scribble too.
 - **iPhone, Mac and Android:** a text field with autocorrect and capitalisation off and an
@@ -177,7 +249,12 @@ bundled match still lifts Goethe sentences to trusted).
 |---|---|---|
 | `cards.writeFace` (`CardStudyPrefs.writeFaceKey`) | off | deck start screen (`FlashcardPreviewOptionsView`, both layouts), the player's Aa menu, Settings ▸ Flashcards; the same three on Android (one key, so a future prefs sync lines up) |
 | `cards.writeFaceInput` | `pencil` | the face itself, iPad only |
-| `cards.writeFaceLookFirst` (`CardStudyPrefs.writeFaceLookFirstKey`) | off | Settings ▸ Flashcards, shown under the Schreiben switch when it is on (iOS, Mac) |
+| `cards.writeFaceLookFirst` (`CardStudyPrefs.writeFaceLookFirstKey`) | off | the start screen's Schreiben options, Settings ▸ Flashcards (both under the Schreiben switch when it is on; iOS, Mac) |
+| `cards.writeFaceSlip` (`WriteSlipRule.key`) | `mild` | Schreiben options, Settings ▸ Flashcards. Read by the shared `revealTyped` on Android too (no switch there; default mild) |
+| `cards.writeFaceCards` (`WriteCardFilter.key`) | `all` | Schreiben options, Settings ▸ Flashcards (iOS, Mac) |
+| `cards.writeFaceShowReading` | on (for testing) | Schreiben options, Settings ▸ Flashcards; iPad only |
+| `cards.writeFacePadFrame` (`WritePadFrame.key`) | empty = default place | the pad's grip and corner handle; Zurücksetzen on the pad, in the options and in Settings; iPad only |
+| `cards.writeFaceOptionsOpen` | closed | the options section's own open/closed |
 
 `FlashcardPreviewOptionsView` is compiled by Android; both apps pass the `writeFace` binding.
 
@@ -198,6 +275,8 @@ bundled match still lifts Goethe sentences to trusted).
 | Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:)`, `HoerenItem.corrected`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` (shared with Android), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests` |
 | Phase 2: Abruf | `SchreibblattLayout.hideGerman`, `Services/SchreibblattRecall.swift` (core: marks, miss stats), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallDock.swift`, the crib sheet's recall mode, `SchreibblattSheetDetails` (shared), `PencilBoard.ScreenAction` on the dock; tests core `SchreibblattRecallTests`, `SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish` |
 | Phase 2: look–cover–write | `WriteFaceRules.looksFirst` / `afterLook`, `WriteFaceOutcome.shownFirst` (core), `CardStudyPrefs.writeFaceLookFirstKey`, the look step in `WriteAnswerFace`, `WriteCoverWord` / `WriteCoverButton` (in `WriteItSheet.swift`), `CardDeckView+WriteFace.currentWriteLooksFirst`, `FullscreenCardView.writeLooksFirst`, `CardSettingsView`; tests core `WriteLookFirstTests` |
+| Feedback 2026-12-04 (core) | `Services/Writing/WriteFaceOptions.swift` (`WriteSlipRule`, `WriteCardFilter`, `PadRect`, `WritePadFrame`), `Services/Writing/WrittenAnswerDiff.swift`, `WrittenAnswerCheck.isPluralForm`, `WriteFaceRules.preselect` / `offersRewrite` / `rewriteIsRight` / `capitalNote` / `slipDetail`, `WriteFaceOutcome.hard`; tests core `WriteFaceFeedbackTests`, app `WriteFaceFeedbackAppTests` |
+| Feedback 2026-12-04 (app) | `Features/Cards/WriteFaceOptionsSection.swift` (start screen), `FlashcardPreviewOptionsView.writeOptions`, `Features/Cards/WriteInkReader.swift` (`WriteInkReading`), the pad, diff, reading and Nochmal schreiben in `WriteAnswerFace`, the filter in `CardDeckView+WriteFace` (`applyWriteCardFilter`, `writeFilteredCount`) with `playOrder` / `resetQuiz` / resume, `answerWrite` (Hard), `askToWrite` and full screen's ✗ (no Schreib es), `CardSettingsView` |
 | Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, decoys, hits, runs, report), `Features/Settings/InkProbeView.swift` (screen, `InkProbeReader`, share anchor), `WorksheetInkReader.recognize(_:languageCorrection:)`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
 
 ## Debug launch arguments (DEBUG only)
@@ -215,6 +294,14 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.debugOpen writeFullscreen` | The cue, then the player's full-screen button (after 1.5 s): full screen shows the face, not the flip card. |
 | `-cards.debugOpen writeFullscreenRevealed` | The same, then "der Berechtigung" typed and revealed inside full screen (closing it shows the same verdict in the player, Didn't know chosen). |
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
+| `-cards.debugOpen writeOptions` | The seeded deck's start screen (not started) with Schreiben options open. Add `-cards.debugSetupScroll bottom` to open it scrolled to the end. |
+| `-cards.debugOpen writeOptionsEmpty` | The AI deck's start screen, options open, Phrasen chosen (stays chosen until the next debug open): "This deck has no phrase cards", Start disabled. |
+| `-cards.debugOpen writeLowercase` | The cue answered "die berechtigung": Richtig with the capital reminder, the b marked, Good chosen. |
+| `-cards.debugOpen writeSpelling` | The cue answered "die Berechtigumg": the m marked ("n, not m"), Hard chosen (mild rule). |
+| `-cards.debugOpen writeRetry` | "der Berechtigung" revealed, then Nochmal schreiben with "die Berechtigung" typed and checked. |
+| `-cards.debugOpen writeInk` | iPad on the Pencil: "die Berechtigung" drawn as glyph-outline strokes, revealed after 2 s: the Gelesen line (on the simulator PencilKit reads outlines as noise, e.g. „@gergene“). |
+| `-cards.writeFacePadFrame 0.35,0.1,0.6,0.85` | The pad moved and resized (x, y, width, height as fractions of the room under the card). |
+| `-cards.writeFaceCards phrases\|newWords`, `-cards.writeFaceSlip strict\|mild\|none` | The card filter and the slip rule for one launch. |
 | `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
 | `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
 | `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1` | Look–cover–write: the seeded (never reviewed) card shows its word first. With `writeRight` instead of `writeFace`: covered, typed right and revealed, "Richtig" with Didn't know chosen. |
@@ -381,8 +468,10 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 
 ## Still needs Kyle's iPad and Pencil
 
-- The pad's feel: line height, the strip's size in the card on an 11" and a 13" iPad (and iPad mini),
-  the wrist guard with a palm on the glass, Undo/Clear within reach.
+- The pad's feel: line height, the default size on an 11" and a 13" iPad (and iPad mini), moving it
+  by the grip and resizing by the corner with the Pencil and with a finger (no stray drags while
+  writing), the wrist guard with a palm on the glass, Undo/Clear within reach.
+- The "Gelesen" line on his hand: what PencilKit (iOS 27) or Vision reads, and how long it takes.
 - Scribble into the keyboard field: German letters, and whether autocorrect-off stops it "fixing"
   a misspelling.
 - The face on a small iPhone with the keyboard up (iPhone 17 and iPad Air were checked on the
@@ -398,33 +487,39 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 
 ## Open questions
 
-1. Should a capital-only slip ("berechtigung") pre-select anything? Now it chooses nothing.
+1. ~~Should a capital-only slip ("berechtigung") pre-select anything?~~ **Answered 2026-12-04:** it
+   counts as right (Good / ✓ pre-selected) with the reminder "Nomen schreibt man groß".
 2. With the Schreiben face on, phrase cards are written (the gap word) instead of the four-choice
-   gap. Keep, or let phrase cards stay four-choice?
-3. Should a *spelling* slip (one letter off in a long word) pre-select Didn't know, as now, or
-   nothing?
+   gap. Keep, or let phrase cards stay four-choice? Kyle couldn't try it (no phrase card came up);
+   "Welche Karten ▸ Phrasen" on the start screen now lets him practise only those. Still open.
+3. ~~Should a *spelling* slip pre-select Didn't know, as now, or nothing?~~ **Answered 2026-12-04:**
+   his choice (`WriteSlipRule`), default Mild (Hard in Anki), and the letters are marked.
 4. Look–cover–write for new cards (Phase 2): does a word shown first and then written from memory
    count as assisted (Didn't know) or as a normal answer? Built as assisted (Didn't know
    pre-selected, the verdict still shown); `WriteFaceRules.afterLook` is the one place to change.
-5. Should "Schreib es" (write it after a miss) still open after a written answer the learner then
-   rates Didn't know? Now it opens only when he taps Didn't know himself on an ink or unsure answer
-   (a pre-selected Didn't know doesn't open it).
-6. The Pencil pad is five lines tall: enough for a word with its article, or should it grow for
-   phrases?
+   Kyle likes the feature (2026-12-04, now on the start screen); the rating question is still open.
+5. ~~Should "Schreib es" still open after a written answer?~~ **Decided 2026-12-04 (my call, Kyle
+   found it confusing):** no Schreib es for a card the face asked; an optional, unscored
+   "Nochmal schreiben" on the same field or pad after a miss instead. Flip cards keep Schreib es.
+6. ~~The Pencil pad is five lines tall: enough?~~ **Answered 2026-12-04:** taller by default (300
+   points) and movable/resizable, kept for every deck. Whether 300 is right on a 13" iPad is a
+   device check.
 7. What's New: version 1.7 isn't on the App Store yet and is at 3983 of 4000 characters with this
-   bullet. Anything else that lands before 1.7 ships needs a trim.
+   bullet. Anything else that lands before 1.7 ships needs a trim. (Batch A adds no bullet; the
+   parent decides whether the existing writing bullet's detail changes.)
 8. Full screen with the face on: it now asks too (my call, rather than hiding the button). Its
    buttons are older than the face, though: it steps through the deck in deck order and has
    ✓ / ✗ only, which Anki and Leitner don't read. So in Anki/Leitner the face there says "Your
    rating is chosen on the card: close full screen to check it and go on", and the player
    behind shows the same verdict with the rating chosen. Give full screen the mode's own rating
-   row, or hide its button while the face is on?
+   row, or hide its button while the face is on? (Still open; with a mild slip the player chooses
+   Hard there in Anki, full screen's ✓ / ✗ in Default chooses nothing.)
 9. Android has no Wiktionary yet, so a phrase card's gap word falls back to its last word as the
    verb; for a phrase whose verb isn't last, Android may blank a different word than iOS. Ship a
    small verb list for the planner, or wait for the dictionary?
-10. Seen on the emulator: "Entwicklerinnen" for the card's "Entwicklerin" reads "Not the card's
-    word", not "Right word, another ending" (the shared checker's ending rule doesn't take -nen).
-    Same on iOS. Widen the ending rule for -in/-innen?
+10. ~~Seen on the emulator: "Entwicklerinnen" for the card's "Entwicklerin" reads "Not the card's
+    word". Widen the ending rule for -in/-innen?~~ **Answered 2026-12-04:** yes, with the other
+    plural endings (`isPluralForm`), in the shared checker, so Android gets it too.
 11. Diktat ▸ Wörter: "Save to the Hören deck" still shows for a missed card word, which is already
     a card in the chosen deck (a second copy in the Hören deck). Keep it (the Hören deck collects
     listening misses), or hide it for deck rounds? Kept for now, as the plan said "as today".
@@ -442,4 +537,8 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
     to cover Phase 2 ("Schreiben · Write from memory — Cards, Diktat and Schreibblatt can ask for the
     German."), no new bullet; the ink probe is developer-only and has none.
 18. Look–cover–write on Android: the core rule is there, the Android face has no look step yet.
-    Build it the same way, or wait until Q4 is settled?
+    Build it the same way, or wait until Q4 is settled? The 2026-12-04 options (start-screen
+    section, card filter, Nochmal schreiben, the letter marks) are iOS/Mac too; on Android only the
+    shared rules changed: a lowercase noun pre-selects Knew, a small slip chooses nothing (Mild has
+    no Hard there yet: Android's `answerWrite` doesn't read `WriteFaceOutcome.hard`), plurals are
+    endings. Port the rest with the look step?

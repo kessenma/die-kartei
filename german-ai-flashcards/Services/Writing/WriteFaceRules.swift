@@ -19,6 +19,10 @@ nonisolated struct WriteFaceOutcome: Equatable, Sendable {
     var assisted: Bool
     /// Look–cover–write: the word was shown before it was written (`afterLook`).
     var shownFirst: Bool = false
+    /// A small slip under the mild rule (`WriteSlipRule.mild`): Anki pre-selects Hard. The
+    /// suggestion is `.yourCall`, so a mode with two buttons (Leitner, the quiz) and Android's
+    /// player, which don't read this, choose nothing.
+    var hard: Bool = false
 
     /// Assisted in the rating's sense (invariant 3): a hint, nothing written, or shown first.
     var countsAssisted: Bool { assisted || shownFirst }
@@ -46,14 +50,63 @@ nonisolated enum WriteFaceRules {
 
     /// Aufdecken on a typed answer: the check, and what to pre-select. A hint or an empty field is
     /// assisted and pre-selects Didn't know (invariant 3). `result` is nil when nothing was typed.
-    static func revealTyped(_ typed: String, prompt: WriteRecallPrompt,
-                            usedHint: Bool) -> (outcome: WriteFaceOutcome, result: WrittenAnswerResult?) {
+    /// `slip` is the learner's rule for a small slip (`WriteSlipRule`, default mild).
+    static func revealTyped(_ typed: String, prompt: WriteRecallPrompt, usedHint: Bool,
+                            slip: WriteSlipRule = WriteSlipRule.stored()) -> (outcome: WriteFaceOutcome, result: WrittenAnswerResult?) {
         let checked = WrittenAnswerCheck.check(typed, against: prompt.expected)
         let assisted = usedHint || checked.verdict == .empty
-        let outcome = WriteFaceOutcome(
-            suggestion: assisted ? .didntKnow : WriteRecallPlanner.suggestion(for: checked, in: prompt),
-            verdict: checked.verdict, assisted: assisted)
+        var suggestion = assisted ? WrittenSuggestion.didntKnow : WriteRecallPlanner.suggestion(for: checked, in: prompt)
+        var hard = false
+        // A small slip, scored: the learner's rule says how hard to be (Q3).
+        if !assisted, checked.verdict == .spelling, prompt.isScored {
+            switch slip {
+            case .strict: suggestion = .didntKnow
+            case .mild: suggestion = .yourCall; hard = true
+            case .none: suggestion = .yourCall
+            }
+        }
+        let outcome = WriteFaceOutcome(suggestion: suggestion, verdict: checked.verdict, assisted: assisted, hard: hard)
         return (outcome, checked.typed.isEmpty ? nil : checked)
+    }
+
+    /// The rating a mode pre-selects for an outcome: `.knew` / `.didntKnow`, Anki's Hard for a mild
+    /// slip, or nil (the learner chooses). `twoButtons`: Leitner and the quiz, which have no Hard.
+    static func preselect(_ outcome: WriteFaceOutcome, twoButtons: Bool) -> Preselect? {
+        switch outcome.suggestion {
+        case .knew: return .knew
+        case .didntKnow: return .didntKnow
+        case .yourCall: return outcome.hard && !twoButtons ? .hard : nil
+        }
+    }
+
+    enum Preselect: Equatable, Sendable { case knew, hard, didntKnow }
+
+    /// After a miss, the face offers "Nochmal schreiben" (Q5, Kyle 2026-12-04): write it again with
+    /// the answer in view, not scored. A typed answer that wasn't right (a capital-only slip counts as
+    /// right), or ink (self-checked, so the learner decides whether it was a miss).
+    static func offersRewrite(_ outcome: WriteFaceOutcome, ink: Bool) -> Bool {
+        if ink { return true }
+        if outcome.countsAssisted { return true }
+        guard let verdict = outcome.verdict else { return false }
+        return verdict != .right && verdict != .capitalOnly
+    }
+
+    /// The second writing, against the card: right (or right but for a capital) or not. Never scored.
+    static func rewriteIsRight(_ typed: String, prompt: WriteRecallPrompt) -> Bool {
+        let checked = WrittenAnswerCheck.check(typed, against: prompt.expected)
+        return checked.verdict == .right || checked.verdict == .capitalOnly
+    }
+
+    /// The reminder under a right word with a capital wrong (Q1): a lowercase noun gets the rule,
+    /// anything else a plain "check the capitals".
+    static func capitalNote(typed: String, form: String) -> String {
+        let typedWords = typed.split(separator: " "), formWords = form.split(separator: " ")
+        let lowercaseNoun = zip(typedWords, formWords).contains { pair in
+            guard let t = pair.0.first, let f = pair.1.first else { return false }
+            return f.isUppercase && t.isLowercase
+        }
+        return lowercaseNoun ? "Nomen schreibt man groß · Nouns start with a capital letter."
+                             : "Mind the capital letters: \(form)."
     }
 
     /// Aufdecken on ink: never read (invariant 4). A blank pad or the hint is Didn't know;
@@ -76,7 +129,8 @@ nonisolated enum WriteFaceRules {
     /// is pre-selected whatever was written, the checker's verdict is kept to show. The learner
     /// still taps the rating and can change it (invariant 2).
     static func afterLook(_ outcome: WriteFaceOutcome) -> WriteFaceOutcome {
-        WriteFaceOutcome(suggestion: .didntKnow, verdict: outcome.verdict, assisted: outcome.assisted, shownFirst: true)
+        WriteFaceOutcome(suggestion: .didntKnow, verdict: outcome.verdict, assisted: outcome.assisted, shownFirst: true,
+                         hard: false)
     }
 
     /// The look step's line under the word.
@@ -138,10 +192,11 @@ nonisolated enum WriteFaceRules {
     /// Plain words for what happened. Never "wrong German": the card's word is the yardstick, and
     /// an ungeprüft sentence never says wrong (invariant 5).
     static func verdictLine(prompt: WriteRecallPrompt, result: WrittenAnswerResult?, usedHint: Bool,
-                            assisted: Bool, shownFirst: Bool = false) -> WriteVerdictLine {
+                            assisted: Bool, shownFirst: Bool = false,
+                            slip: WriteSlipRule = WriteSlipRule.stored()) -> WriteVerdictLine {
         if shownFirst {
             // The checker's words stay (right is still right); the rating is the first look's.
-            var line = verdictLine(prompt: prompt, result: result, usedHint: usedHint, assisted: assisted)
+            var line = verdictLine(prompt: prompt, result: result, usedHint: usedHint, assisted: assisted, slip: slip)
             line.detail = "Shown first, so it counts as Didn't know this time. Change the rating if you like."
             return line
         }
@@ -168,12 +223,16 @@ nonisolated enum WriteFaceRules {
         switch result.verdict {
         case .right: line = WriteVerdictLine(title: "Richtig · Right", cause: .verdict(result.verdict), good: true)
         case .capitalOnly:
-            line = WriteVerdictLine(title: "Right word, check the capital letter", cause: .verdict(result.verdict), good: true)
+            // Counts as right (Q1); the reminder says what to fix.
+            line = WriteVerdictLine(title: "Richtig · Right",
+                                    detail: capitalNote(typed: wordPart(of: result), form: result.closestForm),
+                                    cause: .verdict(result.verdict), good: true)
         case .umlautEszett:
             line = WriteVerdictLine(title: "Almost: ä, ö, ü and ß are letters of their own", cause: .verdict(result.verdict), good: false)
         case .ending: line = WriteVerdictLine(title: "Right word, another ending", cause: .verdict(result.verdict), good: false)
         case .spelling:
-            line = WriteVerdictLine(title: "Almost: a letter or two off", cause: .verdict(result.verdict), good: false)
+            line = WriteVerdictLine(title: "Almost: a letter or two off", detail: slipDetail(slip),
+                                    cause: .verdict(result.verdict), good: false)
         case .articleMissing:
             line = WriteVerdictLine(title: "The article is missing: \(article)", cause: .verdict(result.verdict), good: false)
         case .articleWrong:
@@ -189,10 +248,27 @@ nonisolated enum WriteFaceRules {
         case .empty:
             line = WriteVerdictLine(title: "Nothing written", detail: "Counts as Didn't know.", cause: .verdict(result.verdict), good: false)
         }
-        if [.articleMissing, .articleWrong].contains(result.verdict), result.wordVerdict != .right {
+        if [.articleMissing, .articleWrong].contains(result.verdict), result.wordVerdict == .capitalOnly {
+            line.detail = capitalNote(typed: wordPart(of: result), form: result.closestForm)
+        } else if [.articleMissing, .articleWrong].contains(result.verdict), result.wordVerdict != .right {
             line.detail = "The word itself is close but not quite: check it letter by letter."
         }
         return line
+    }
+
+    /// What the rule for a small slip did (`revealTyped`).
+    static func slipDetail(_ slip: WriteSlipRule) -> String {
+        switch slip {
+        case .strict: "Counts as Didn't know."
+        case .mild: "A small slip, not Didn't know: check the marked letters, then rate it."
+        case .none: "Check the marked letters and rate it yourself."
+        }
+    }
+
+    /// The typed answer without the article the checker split off.
+    static func wordPart(of result: WrittenAnswerResult) -> String {
+        guard result.typedArticle != nil, let space = result.typed.firstIndex(of: " ") else { return result.typed }
+        return String(result.typed[result.typed.index(after: space)...])
     }
 
     // MARK: Keeping the answer shut (invariant 6)

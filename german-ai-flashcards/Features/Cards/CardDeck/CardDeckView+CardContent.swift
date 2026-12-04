@@ -246,7 +246,7 @@ extension CardDeckView {
                                     .font(.system(size: 44))
                             }
                             .accessibilityLabel("Next card")
-                            .disabled(cardPosition >= cards.count - 1)
+                            .disabled(cardPosition >= playOrder.count - 1)
                         }
                     }
                     .padding(.bottom, 90)
@@ -518,7 +518,7 @@ extension CardDeckView {
                                 .font(.system(size: 40))
                         }
                         .accessibilityLabel("Next card")
-                        .disabled(cardPosition >= cards.count - 1)
+                        .disabled(cardPosition >= playOrder.count - 1)
                     }
                 }
             }

@@ -11,6 +11,7 @@ extension CardDeckView {
                 classicSetupContent
             }
         }
+        .defaultScrollAnchor(Self.debugSetupAnchor)
         .navigationDestination(isPresented: $showWordTable) {
             DeckWordTableView(
                 title: topic.isEmpty ? "Flashcards" : topic,
@@ -28,6 +29,16 @@ extension CardDeckView {
                 onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) }
             )
         }
+    }
+
+    /// `-cards.debugSetupScroll bottom` (DEBUG): the start screen opens scrolled to its end, so the
+    /// options under the switches can be screenshotted on a simulator that can't scroll.
+    static var debugSetupAnchor: UnitPoint? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "cards.debugSetupScroll") == "bottom" ? .bottom : nil
+        #else
+        nil
+        #endif
     }
 
     // MARK: - Compact setup (PROTOTYPE, UI_POLISH.md Phase 8b option A)
@@ -131,7 +142,8 @@ extension CardDeckView {
             hasExamples: hasExamples,
             cards: cards,
             onShowWords: { showWordTable = true },
-            writeFace: $writeFace
+            writeFace: $writeFace,
+            writeOptions: AnyView(writeOptionsSection)
         )
     }
 
@@ -236,7 +248,8 @@ extension CardDeckView {
                     hasExamples: hasExamples,
                     cards: cards,
                     onShowWords: { showWordTable = true },
-                    writeFace: $writeFace
+                    writeFace: $writeFace,
+                    writeOptions: AnyView(writeOptionsSection)
                 )
 
                 if modelManager != nil {
@@ -443,6 +456,7 @@ extension CardDeckView {
             ankiDueIndices = []
             ankiDuePosition = 0
         }
+        applyWriteCardFilter()
         resetSessionTally()
         prepareGapQuestions()
         prepareWritePrompts()
@@ -463,7 +477,14 @@ extension CardDeckView {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
-        .disabled(isSRSMode && srsDueCount == 0)
+        .disabled(isSRSMode && srsDueCount == 0 || writeFilterLeavesNothing)
+        if writeFilterLeavesNothing {
+            Label(writeCardFilter.emptyMessage, systemImage: "exclamationmark.circle")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 320)
+        }
     }
 
     private func formattedElapsed(_ seconds: Int) -> String {

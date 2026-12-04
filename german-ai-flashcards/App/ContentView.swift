@@ -733,19 +733,20 @@ struct ContentView: View {
                ) {
                 router.launch(.cardDeck(session))
             }
-            // `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed`:
+            // `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed|writeOptions|writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk`:
             // the Schreiben face on a seeded deck (docs/WRITING_RECALL.md ▸ Debug). Turns the face on.
             if let raw = UserDefaults.standard.string(forKey: "cards.debugOpen") {
                 if let open = WriteFaceDebugOpen(argument: raw),
                    let deck = WriteFaceDebugSeeder.seed(open, in: modelContext) {
                     UserDefaults.standard.set(true, forKey: CardStudyPrefs.writeFaceKey)
+                    open.applyDefaults(.standard)
                     if open.opensFullscreen {
                         WriteFaceDebugOpen.pendingFullscreen = open
                     } else {
                         WriteAnswerFace.debugScript = open.script
                     }
                     var session = deckStore.session(for: deck, style: .anki)
-                    session.autoStart = true
+                    session.autoStart = !open.showsSetup
                     router.launch(.cardDeck(session))
                     print("[cards] open \(raw): ok")
                 } else {

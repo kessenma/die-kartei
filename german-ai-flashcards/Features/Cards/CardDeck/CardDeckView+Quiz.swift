@@ -184,7 +184,8 @@ extension CardDeckView {
     /// stored order is stale (deck swapped out from under us). A review of the missed cards plays
     /// only those, so its order is shorter than the deck on purpose.
     var playOrder: [Int] {
-        if isReviewingMissed { return cardOrder.filter(cards.indices.contains) }
+        // A Schreiben session filtered to some cards (`WriteCardFilter`) is shorter on purpose too.
+        if isReviewingMissed || writeCardSubset { return cardOrder.filter(cards.indices.contains) }
         return cardOrder.count == cards.count ? cardOrder : Array(cards.indices)
     }
 
@@ -291,7 +292,7 @@ extension CardDeckView {
             currentIndex = ankiDueIndices.first ?? 0
             resetSessionTally()
         } else {
-            cardOrder = Array(cards.indices).shuffled()
+            cardOrder = (writeCardSubset ? writeSubsetOrder : Array(cards.indices)).shuffled()
             cardPosition = 0
             currentIndex = cardOrder.first ?? 0
         }

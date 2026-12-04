@@ -35,6 +35,17 @@ enum CardStudyPrefs {
     /// covered and written from memory; such an answer counts as assisted (`WriteFaceRules.afterLook`).
     /// Off by default.
     static let writeFaceLookFirstKey = "cards.writeFaceLookFirst"
+    /// A small slip's rating on the Schreiben face (`WriteSlipRule`, default mild).
+    static let writeFaceSlipKey = WriteSlipRule.key
+    /// Which cards a session asks with the Schreiben face on (`WriteCardFilter`, default all).
+    static let writeFaceCardsKey = WriteCardFilter.key
+    /// iPad: after Aufdecken on ink, show what the device read ("Gelesen · Read: …"). Display
+    /// only, never grades. On by default while Kyle tests the readers (2026-12-04).
+    static let writeFaceShowReadingKey = "cards.writeFaceShowReading"
+    /// iPad: where the Pencil pad sits on the face (`WritePadFrame`); empty = the default place.
+    static let writeFacePadFrameKey = WritePadFrame.key
+    /// The start screen's "Schreiben options" section is open.
+    static let writeFaceOptionsOpenKey = "cards.writeFaceOptionsOpen"
 
     // `writeAfterMissAvailable` (an iPad, for the Pencil) lives in CardStudyPrefs+Device.swift,
     // so this file stays Foundation-only and shared with Android.

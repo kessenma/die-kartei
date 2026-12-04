@@ -69,6 +69,13 @@ struct CardDeckView: View {
     @AppStorage(CardStudyPrefs.writeFaceLookFirstKey) var writeFaceLookFirst = false
     /// The face whose word was covered already (`writeFaceToken`), in either view of it.
     @State var writeCoveredToken: String?
+    /// Which cards a session asks with the face on (`WriteCardFilter`; the start screen's
+    /// Schreiben options and Settings ▸ Flashcards).
+    @AppStorage(CardStudyPrefs.writeFaceCardsKey) var writeCardsRaw = WriteCardFilter.all.rawValue
+    /// This classic session plays only the filter's cards (`cardOrder` is shorter than the deck on
+    /// purpose, like a review of the missed cards); `writeSubsetOrder` keeps them for Try Again.
+    @State var writeCardSubset = false
+    @State var writeSubsetOrder: [Int] = []
     /// "Make this sentence a card": the inspector translating an example sentence for this deck.
     @State var sentenceInspector: WordInspectorModel?
     @State var hasStarted = false
@@ -169,6 +176,9 @@ struct CardDeckView: View {
     /// its right answer first.
     func askToWrite(_ index: Int, delay: Duration = .zero) {
         guard writeAfterMiss, CardStudyPrefs.writeAfterMissAvailable else { return }
+        // A card the Schreiben face asked was just written: no Schreib es on top (Q5, 2026-12-04).
+        // The face offers Nochmal schreiben itself.
+        guard !(writeFace && writePrompts[index] != nil) else { return }
         let source = localCards.indices.contains(index) ? localCards : cards
         guard source.indices.contains(index) else { return }
         let card = source[index]
@@ -520,6 +530,7 @@ struct CardDeckView: View {
             sessionLapses = []
             requeueCounts = [:]
             isReviewingMissed = false
+            writeCardSubset = false
             hasStarted = false
             isPaused = false
             cardResults = [:]

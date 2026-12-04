@@ -11,8 +11,13 @@
 //  - Typed (iPhone, Mac, and an iPad set to the keyboard; Scribble writes into the field too):
 //    `WrittenAnswerCheck` gives a verdict and the screen pre-selects a rating from it. The learner
 //    still taps it.
-//  - Ink (an iPad with the Pencil): nothing reads the handwriting. The answer is shown beside the
-//    ink to compare, and the learner rates it (docs/WRITING_RECALL.md, decision 2).
+//  - Ink (an iPad with the Pencil): self-checked. The answer is shown beside the ink to compare,
+//    and the learner rates it (docs/WRITING_RECALL.md, decision 2). With "Zeigen, was der Stift
+//    gelesen hat" on, a line says what the device read (`WriteInkReader`): display only.
+//  - The pad is taller than the first strip, and can be moved and resized by its grip and corner
+//    handle only (no drag starts on the paper), its place kept for every deck (`WritePadFrame`).
+//  - After a miss, "Nochmal schreiben" clears the field or pad to write it again with the answer
+//    in view: not scored, and Schreib es doesn't open on top (Q5).
 //  - The first-letter hint, or Aufdecken with nothing written, makes the answer assisted: it is
 //    pre-selected as Didn't know.
 //  - An ungeprüft sentence (`ExampleTrust`) is labelled and never called wrong.
@@ -20,6 +25,9 @@
 //
 
 import SwiftUI
+#if canImport(PencilKit) && os(iOS)
+import PencilKit
+#endif
 
 /// A revealed answer, kept by the player for the current card so the other view of it (the full
 /// screen, or the player behind it) shows the same answer instead of asking again.
@@ -74,35 +82,76 @@ struct WriteAnswerFace: View {
     @Environment(\.appTheme) private var appTheme
     @Environment(\.colorScheme) private var colorScheme
 
+    @AppStorage(CardStudyPrefs.writeFaceSlipKey) private var slipRaw = WriteSlipRule.standard.rawValue
+    @AppStorage(CardStudyPrefs.writeFaceShowReadingKey) private var showReading = true
+    @AppStorage(CardStudyPrefs.writeFacePadFrameKey) private var padFrameRaw = ""
+    /// What the device read from the ink after Aufdecken (display only), and whether it is reading.
+    @State private var reading: WriteInkReading?
+    @State private var isReading = false
+    /// Nochmal schreiben: the field or pad is open again after the reveal (not scored).
+    @State private var rewriting = false
+    @State private var rewriteTyped = ""
+    /// The second writing checked: right or not (nil before the learner checks it).
+    @State private var rewriteResult: WrittenAnswerResult?
+    /// The pad while its grip is dragged (moved live) and the outline while its corner is dragged.
+    @State private var movingRect: PadRect?
+    @State private var resizingRect: PadRect?
+    /// Ink a debug script drew on the pad (the simulator has no Pencil).
+    @State private var debugInk: Data?
+
     #if DEBUG
     /// `-cards.debugOpen writeRevealed|…`: what the first face on screen types and whether it
     /// reveals by itself, so the verdict can be screenshotted (`WriteFaceDebugOpen`).
-    static var debugScript: (typed: String, reveal: Bool)?
+    static var debugScript: WriteFaceDebugScript?
     #endif
 
     private var usesPencil: Bool {
         CardStudyPrefs.writeFacePencilAvailable && inputRaw == WriteFaceInput.pencil.rawValue && !forceKeyboard
     }
 
-    /// The pad's paper: a strip of exercise-book lines, fitted to the face's width.
-    static let padSize = CGSize(width: 420, height: 28 * 5)
+    /// The pad's paper is drawn at this zoom: exercise-book lines about 39 points apart on screen,
+    /// as in Schreib es.
+    static let padZoom: CGFloat = 1.4
+    /// The grip bar over the paper (move, Undo, Clear, Zurücksetzen).
+    static let padBarHeight: CGFloat = 36
+
+    /// The pad is on screen and takes the room the player has (`WritePadFrame`).
+    private var padShows: Bool { usesPencil && !looking && !restored }
+    private var slip: WriteSlipRule { WriteSlipRule(rawValue: slipRaw) ?? .standard }
 
     var body: some View {
         VStack(spacing: 14) {
             card
+                .frame(maxWidth: 520)
             if looking {
                 lookControls
             } else {
                 if usesPencil {
-                    if !restored { pad }
+                    if !restored { padArea }
+                    if revealed, rewriting {
+                        Text("Write it again with the answer in view. Practice only: your rating stays as it is.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
                 } else if !revealed {
                     field
+                        .frame(maxWidth: 520)
+                } else if rewriting {
+                    rewriteField
+                        .frame(maxWidth: 520)
                 }
-                if !revealed { actions }
+                if !revealed {
+                    actions
+                } else if offersRewrite, !rewriting {
+                    rewriteButton
+                }
                 if CardStudyPrefs.writeFacePencilAvailable, !revealed { inputPicker }
             }
         }
-        .frame(maxWidth: 520)
+        .frame(maxWidth: padShows ? .infinity : 520, maxHeight: padShows ? .infinity : nil)
+        // The pad takes the player's free room rather than sharing it with the spacers.
+        .layoutPriority(padShows ? 1 : 0)
         .padding(.horizontal)
         .padding(.bottom, 6)
         .onChange(of: paper, initial: true) { board.darkPaper = paper.isDark }
@@ -122,6 +171,8 @@ struct WriteAnswerFace: View {
         VStack(spacing: 12) {
             if looking {
                 lookContent
+            } else if rewriting, !usesPencil {
+                rewriteContent
             } else {
                 question
             }
@@ -270,10 +321,7 @@ struct WriteAnswerFace: View {
                     .foregroundStyle(.secondary)
             }
             if let result, !result.typed.isEmpty {
-                Text("You wrote: \(result.typed)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                typedLine(result)
             }
             let line = verdictLine
             VStack(spacing: 2) {
@@ -286,6 +334,7 @@ struct WriteAnswerFace: View {
             }
             .multilineTextAlignment(.center)
             .padding(.top, 4)
+            if isReading || reading != nil { readingLine }
             Button {
                 SpeechService.shared.speak(WriteFaceRules.spokenAnswer(for: prompt))
             } label: {
@@ -322,39 +371,325 @@ struct WriteAnswerFace: View {
     /// Plain words for what happened (`WriteFaceRules.verdictLine`, shared with Android).
     private var verdictLine: WriteVerdictLine {
         WriteFaceRules.verdictLine(prompt: prompt, result: result, usedHint: usedHint,
-                                   assisted: outcome?.assisted == true, shownFirst: outcome?.shownFirst == true)
+                                   assisted: outcome?.assisted == true, shownFirst: outcome?.shownFirst == true,
+                                   slip: slip)
+    }
+
+    /// "You wrote: …" with the letters that differ from the card marked (Q3): wrong letters
+    /// underlined, extra ones struck through, missing ones dotted, in colour and named in words
+    /// under it, so colour isn't the only sign. Only on a scored answer that came close.
+    @ViewBuilder
+    private func typedLine(_ result: WrittenAnswerResult) -> some View {
+        if prompt.isScored, let parts = WrittenAnswerDiff.forResult(result, expected: prompt.expected) {
+            let summary = WrittenAnswerDiff.summary(parts)
+            VStack(spacing: 2) {
+                Text(Self.diffText(parts, prefix: "You wrote: "))
+                    .font(.subheadline)
+                Text(summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("You wrote \(result.typed). \(summary).")
+        } else {
+            Text("You wrote: \(result.typed)")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    /// The marked answer: same letters plain, wrong ones red, bold and underlined, extra ones red
+    /// and struck through, missing ones green with a dotted underline.
+    static func diffText(_ parts: [LetterDiffPart], prefix: String) -> AttributedString {
+        var out = AttributedString(prefix)
+        out.foregroundColor = .secondary
+        for part in parts {
+            var run = AttributedString(part.text)
+            switch part.kind {
+            case .same:
+                break
+            case .wrong:
+                run.foregroundColor = .red
+                run.font = .subheadline.bold()
+                run.underlineStyle = Text.LineStyle(pattern: .solid, color: .red)
+            case .extra:
+                run.foregroundColor = .red
+                run.strikethroughStyle = Text.LineStyle(pattern: .solid, color: .red)
+            case .missing:
+                run.foregroundColor = .green
+                run.font = .subheadline.bold()
+                run.underlineStyle = Text.LineStyle(pattern: .dot, color: .green)
+            }
+            out += run
+        }
+        return out
+    }
+
+    /// "Gelesen · Read: …": what the device read from the ink, with the reader's name. A spinner
+    /// while it reads. Display only (never a verdict).
+    @ViewBuilder
+    private var readingLine: some View {
+        if let reading {
+            Label(reading.line, systemImage: "text.viewfinder")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityHint("What the iPad read from your writing. It doesn't grade it.")
+        } else {
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.small)
+                Text("Lesen … · Reading …").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: - Nochmal schreiben (Q5)
+
+    /// After a miss: write it again with the answer in view. Never scored.
+    private var offersRewrite: Bool {
+        guard let outcome, !restored else { return false }
+        return WriteFaceRules.offersRewrite(outcome, ink: usesPencil)
+    }
+
+    private var rewriteButton: some View {
+        Button {
+            startRewrite()
+        } label: {
+            Label("Nochmal schreiben · Write it again", systemImage: "arrow.counterclockwise")
+                .font(.subheadline)
+        }
+        .buttonStyle(.bordered)
+        .tint(accent)
+        .accessibilityHint("Write it once more with the answer in view. It doesn't change the rating.")
+    }
+
+    private func startRewrite() {
+        rewriteResult = nil
+        rewriteTyped = ""
+        withAnimation(.easeOut(duration: 0.15)) { rewriting = true }
+        if usesPencil {
+            board.isLocked = false
+            board.clear()
+        } else {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                fieldFocused = true
+            }
+        }
+    }
+
+    /// The card while the answer is written again: short, so the field and the keyboard fit on a
+    /// phone. The answer in view, and the second writing's result once checked.
+    private var rewriteContent: some View {
+        VStack(spacing: 8) {
+            Text(prompt.english)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Text(WriteFaceRules.revealedAnswer(for: prompt))
+                .font(prompt.kind == .sentence ? .system(.title3, design: .serif).weight(.semibold) : .title2.weight(.semibold))
+                .foregroundStyle(accent)
+                .multilineTextAlignment(.center)
+            if let rewriteResult { rewriteLine(rewriteResult) }
+        }
+    }
+
+    private var rewriteField: some View {
+        VStack(spacing: 8) {
+            TextField("Nochmal schreiben · Write it again", text: $rewriteTyped)
+                .textFieldStyle(.plain)
+                .font(.title3)
+                .multilineTextAlignment(.center)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .focused($fieldFocused)
+                .onSubmit(checkRewrite)
+                .padding(12)
+                .background {
+                    let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    shape.fill(cardColor).overlay(shape.strokeBorder(accent.opacity(0.45)))
+                }
+            HStack(spacing: 6) {
+                ForEach(WriteFaceRules.umlautKeys, id: \.self) { letter in
+                    Button(letter) { rewriteTyped.append(letter) }
+                        .font(.body.weight(.medium))
+                        .buttonStyle(.bordered)
+                        .accessibilityLabel("Type \(letter)")
+                }
+            }
+            Button("Prüfen · Check", action: checkRewrite)
+                .buttonStyle(.borderedProminent)
+                .tint(accent)
+                .disabled(rewriteTyped.trimmingCharacters(in: .whitespaces).isEmpty)
+            Text("Practice only: your rating stays as it is.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func checkRewrite() {
+        fieldFocused = false
+        let checked = WrittenAnswerCheck.check(rewriteTyped, against: prompt.expected)
+        guard !checked.typed.isEmpty else { return }
+        withAnimation(.easeOut(duration: 0.15)) { rewriteResult = checked }
+    }
+
+    /// The second writing's result, under the first one's verdict.
+    @ViewBuilder
+    private func rewriteLine(_ checked: WrittenAnswerResult) -> some View {
+        if checked.verdict == .right || checked.verdict == .capitalOnly {
+            Label("Nochmal: richtig · Again: right", systemImage: "checkmark.circle")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(accent)
+        } else if let parts = WrittenAnswerDiff.forResult(checked, expected: prompt.expected) {
+            let summary = WrittenAnswerDiff.summary(parts)
+            VStack(spacing: 2) {
+                Text(Self.diffText(parts, prefix: "Again: "))
+                    .font(.subheadline)
+                Text(summary).font(.caption).foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Again: \(checked.typed). \(summary).")
+        } else {
+            Text("Again: \(checked.typed). Compare it with the card.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
     }
 
     // MARK: - Writing
 
-    @ViewBuilder
-    private var pad: some View {
-        VStack(spacing: 6) {
-            PencilPadCanvas(ink: nil, size: Self.padSize, style: paper, lines: true, fit: .width,
-                            board: board) { _ in }
-                .aspectRatio(Self.padSize.width / Self.padSize.height, contentMode: .fit)
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(.quaternary))
-                .accessibilityLabel(revealed ? "Your writing" : "Writing pad. Write the answer with the Apple Pencil.")
-            if !revealed {
-                HStack(spacing: 16) {
-                    Button {
-                        board.undo()
-                    } label: {
-                        Label("Rückgängig · Undo", systemImage: "arrow.uturn.backward")
-                    }
-                    .disabled(!board.canUndo)
-                    Button {
-                        board.clear()
-                    } label: {
-                        Label("Löschen · Clear", systemImage: "trash")
-                    }
-                    .disabled(board.strokeCount == 0)
-                }
-                .font(.footnote)
-                .buttonStyle(.borderless)
+    /// The room under the card where the pad sits: the pad at its kept place (`WritePadFrame`),
+    /// moved by its grip and resized by its corner handle. Nothing on the paper itself starts a
+    /// drag, so writing never moves it.
+    private var padArea: some View {
+        GeometryReader { geo in
+            let areaW = Double(geo.size.width), areaH = Double(geo.size.height)
+            let kept = WritePadFrame.rect(stored: padFrameRaw.isEmpty ? nil : padFrameRaw,
+                                          areaWidth: areaW, areaHeight: areaH)
+            let shown = movingRect ?? kept
+            padBlock(kept: kept, areaW: areaW, areaH: areaH)
+                .frame(width: CGFloat(shown.width), height: CGFloat(shown.height))
+                .position(x: CGFloat(shown.x + shown.width / 2), y: CGFloat(shown.y + shown.height / 2))
+            if let outline = resizingRect {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(accent, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                    .frame(width: CGFloat(outline.width), height: CGFloat(outline.height))
+                    .position(x: CGFloat(outline.x + outline.width / 2), y: CGFloat(outline.y + outline.height / 2))
+                    .allowsHitTesting(false)
             }
         }
+        .frame(minHeight: 160)
+    }
+
+    /// The pad: a grip bar (move, Undo, Clear, Zurücksetzen) over exercise-book paper, with a
+    /// resize handle in its bottom-right corner.
+    private func padBlock(kept: PadRect, areaW: Double, areaH: Double) -> some View {
+        let canvasW = CGFloat(kept.width), canvasH = max(CGFloat(kept.height) - Self.padBarHeight, 40)
+        let sheet = CGSize(width: (canvasW / Self.padZoom).rounded(), height: (canvasH / Self.padZoom).rounded())
+        return VStack(spacing: 0) {
+            padBar(kept: kept, areaW: areaW, areaH: areaH)
+            PencilPadCanvas(ink: debugInk, size: sheet, style: paper, lines: true, fit: .width, board: board) { _ in }
+                .id(debugInk == nil ? "pad" : "pad-debug")
+                .frame(width: canvasW, height: canvasH)
+                .overlay(alignment: .bottomTrailing) {
+                    resizeHandle(kept: kept, areaW: areaW, areaH: areaH)
+                }
+                .accessibilityLabel(revealed && !rewriting ? "Your writing" : "Writing pad. Write the answer with the Apple Pencil.")
+        }
+        .background(cardColor)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(.quaternary))
+    }
+
+    private func padBar(kept: PadRect, areaW: Double, areaH: Double) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 44, height: Self.padBarHeight)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                        .onChanged { drag in
+                            movingRect = WritePadFrame.moved(kept, dx: Double(drag.translation.width),
+                                                             dy: Double(drag.translation.height),
+                                                             areaWidth: areaW, areaHeight: areaH)
+                        }
+                        .onEnded { _ in
+                            if let movingRect { keep(movingRect, areaW: areaW, areaH: areaH) }
+                            movingRect = nil
+                        }
+                )
+                .accessibilityLabel("Move the writing pad")
+                .accessibilityHint("Drag to place the pad. Zurücksetzen puts it back.")
+            Spacer(minLength: 0)
+            if !revealed || rewriting {
+                Button {
+                    board.undo()
+                } label: {
+                    Label("Rückgängig · Undo", systemImage: "arrow.uturn.backward")
+                }
+                .disabled(!board.canUndo)
+                Button {
+                    board.clear()
+                } label: {
+                    Label("Löschen · Clear", systemImage: "trash")
+                }
+                .disabled(board.strokeCount == 0)
+            }
+            Spacer(minLength: 0)
+            if !padFrameRaw.isEmpty {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { padFrameRaw = "" }
+                } label: {
+                    Label("Zurücksetzen · Reset", systemImage: "arrow.counterclockwise")
+                        .labelStyle(.iconOnly)
+                }
+                .accessibilityLabel("Zurücksetzen · Reset the pad's place and size")
+                .padding(.trailing, 10)
+            } else {
+                Color.clear.frame(width: 44, height: 1)
+            }
+        }
+        .font(.footnote)
+        .labelStyle(.titleAndIcon)
+        .buttonStyle(.borderless)
+        .frame(height: Self.padBarHeight)
+        .background(.quaternary.opacity(0.6))
+    }
+
+    private func resizeHandle(kept: PadRect, areaW: Double, areaH: Double) -> some View {
+        Image(systemName: "arrow.up.left.and.arrow.down.right")
+            .font(.caption.weight(.bold))
+            .foregroundStyle(.white)
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(accent.opacity(0.85)))
+            .padding(6)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                    .onChanged { drag in
+                        resizingRect = WritePadFrame.resized(kept, dw: Double(drag.translation.width),
+                                                             dh: Double(drag.translation.height),
+                                                             areaWidth: areaW, areaHeight: areaH)
+                    }
+                    .onEnded { _ in
+                        if let resizingRect { keep(resizingRect, areaW: areaW, areaH: areaH) }
+                        resizingRect = nil
+                    }
+            )
+            .accessibilityLabel("Resize the writing pad")
+            .accessibilityHint("Drag to make the pad bigger or smaller.")
+    }
+
+    /// The pad's new place, kept for every deck as fractions of the room it has.
+    private func keep(_ rect: PadRect, areaW: Double, areaH: Double) {
+        padFrameRaw = WritePadFrame.normalised(rect, areaWidth: areaW, areaHeight: areaH).stored
     }
 
     private var field: some View {
@@ -424,8 +759,9 @@ struct WriteAnswerFace: View {
         if usesPencil {
             outcome = WriteFaceRules.revealInk(wrote: board.strokeCount > 0, usedHint: usedHint)
             board.isLocked = true
+            if showReading, board.strokeCount > 0 { readInk() }
         } else {
-            let revealed = WriteFaceRules.revealTyped(typed, prompt: prompt, usedHint: usedHint)
+            let revealed = WriteFaceRules.revealTyped(typed, prompt: prompt, usedHint: usedHint, slip: slip)
             outcome = revealed.outcome
             result = revealed.result
         }
@@ -435,6 +771,25 @@ struct WriteAnswerFace: View {
         withAnimation(.easeOut(duration: 0.2)) { revealed = true }
         onAnswer(WriteFaceAnswer(typed: typed, usedHint: usedHint, result: result, outcome: outcome, ink: usesPencil))
         onReveal(outcome)
+    }
+
+    /// "Gelesen · Read: …" (display only): the device reads the ink off the main actor while the
+    /// face stays live. Never a verdict, never a rating (invariant 4).
+    private func readInk() {
+        #if canImport(PencilKit) && os(iOS)
+        guard let drawing = board.currentDrawing, !drawing.strokes.isEmpty else { return }
+        isReading = true
+        Task { @MainActor in
+            let read = await WriteInkReader.read(drawing)
+            withAnimation(.easeOut(duration: 0.15)) {
+                reading = read
+                isReading = false
+            }
+            #if DEBUG
+            print("[cards] ink read: \(read.line)")
+            #endif
+        }
+        #endif
     }
 
     /// Shows an answer revealed in the other view of this card. The rating was pre-selected there.
@@ -454,9 +809,21 @@ struct WriteAnswerFace: View {
         #if DEBUG
         guard let script = Self.debugScript else { return }
         Self.debugScript = nil
-        forceKeyboard = true
         // With look–cover–write on, the script covers the word first, as the learner would.
         if looking { cover() }
+        #if canImport(PencilKit) && os(iOS)
+        if let ink = script.ink, usesPencil {
+            // Glyph outlines as pen strokes on the pad (the ink probe's stand-in for a hand).
+            debugInk = InkProbeDebugInk.drawing(ink, size: 44, origin: CGPoint(x: 20, y: 70)).dataRepresentation()
+            guard script.reveal else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                reveal()
+            }
+            return
+        }
+        #endif
+        forceKeyboard = true
         typed = script.typed
         guard script.reveal else {
             // Typing, with the keyboard up: how the face sits above it.
@@ -469,6 +836,13 @@ struct WriteAnswerFace: View {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.5))
             reveal()
+            // Nochmal schreiben: open it and write the answer right, then check.
+            guard let again = script.rewrite else { return }
+            try? await Task.sleep(for: .seconds(1))
+            startRewrite()
+            try? await Task.sleep(for: .seconds(0.8))
+            rewriteTyped = again
+            checkRewrite()
         }
         #endif
     }

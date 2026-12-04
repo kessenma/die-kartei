@@ -20,6 +20,9 @@ struct FlashcardPreviewOptionsView: View {
     var onShowWords: (() -> Void)? = nil
     /// Schreiben · Write the answer (docs/WRITING_RECALL.md). Nil hides the switch.
     var writeFace: Binding<Bool>? = nil
+    /// The face's own options, shown under its switch while it is on (iOS and the Mac:
+    /// `WriteFaceOptionsSection`). Nil: none (Android).
+    var writeOptions: AnyView? = nil
 
     var body: some View {
         VStack(spacing: 12) {
@@ -112,6 +115,9 @@ struct FlashcardPreviewOptionsView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 280)
+                if writeFace.wrappedValue, let writeOptions {
+                    writeOptions
+                }
             }
         }
 

@@ -4,7 +4,8 @@
 //  german-ai-flashcards
 //
 //  `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|
-//  writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed`:
+//  writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed|writeOptions|
+//  writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk`:
 //  the Schreiben face on a seeded deck, straight from launch, so each of its states can be
 //  screenshotted on a simulator that can't tap or write (docs/WRITING_RECALL.md ▸ Debug).
 //  Turns `cards.writeFace` on (it stays on) and re-seeds two small decks every launch:
@@ -14,6 +15,16 @@
 
 import Foundation
 import SwiftData
+
+/// What the first face on screen does by itself (`WriteAnswerFace.debugScript`).
+struct WriteFaceDebugScript {
+    var typed: String
+    var reveal: Bool
+    /// Drawn on the pad as glyph-outline strokes instead of typed (iPad set to the Pencil).
+    var ink: String? = nil
+    /// After the reveal, Nochmal schreiben with this typed and checked.
+    var rewrite: String? = nil
+}
 
 enum WriteFaceDebugOpen: String, CaseIterable {
     /// The English cue for a noun, asking for its article.
@@ -36,12 +47,38 @@ enum WriteFaceDebugOpen: String, CaseIterable {
     case writeFullscreen
     /// The cue answered "der Berechtigung" and revealed inside full screen.
     case writeFullscreenRevealed
+    /// The deck's start screen with "Schreiben options" open (no session started).
+    case writeOptions
+    /// The AI deck's start screen, options open, "Nur Phrasen" chosen: it has no phrase cards.
+    case writeOptionsEmpty
+    /// The cue answered "die berechtigung": right, with the capital-letter reminder.
+    case writeLowercase
+    /// The cue answered "die Berechtigumg": a small slip, letters marked, Hard chosen (mild rule).
+    case writeSpelling
+    /// The cue answered "der Berechtigung", revealed, then Nochmal schreiben typed right.
+    case writeRetry
+    /// iPad, Pencil: "die Berechtigung" drawn on the pad and revealed: what the device read.
+    case writeInk
 
     /// Set at launch for the full-screen cases: the player opens full screen once it shows the
     /// card and hands the face there its script (`CardDeckView.runWriteFaceDebug`).
     static var pendingFullscreen: WriteFaceDebugOpen?
 
     var opensFullscreen: Bool { self == .writeFullscreen || self == .writeFullscreenRevealed }
+
+    /// Opens the start screen instead of starting the session.
+    var showsSetup: Bool { self == .writeOptions || self == .writeOptionsEmpty }
+
+    /// Settings this screen needs (they stay until the next debug open; launch arguments win).
+    func applyDefaults(_ defaults: UserDefaults) {
+        if showsSetup { defaults.set(true, forKey: CardStudyPrefs.writeFaceOptionsOpenKey) }
+        // Every other screen asks all cards (a `-cards.writeFaceCards` argument still wins).
+        if self == .writeOptionsEmpty {
+            defaults.set(WriteCardFilter.phrases.rawValue, forKey: CardStudyPrefs.writeFaceCardsKey)
+        } else {
+            defaults.removeObject(forKey: CardStudyPrefs.writeFaceCardsKey)
+        }
+    }
 
     init?(argument: String) {
         let trimmed = argument.trimmingCharacters(in: .whitespaces).lowercased()
@@ -52,23 +89,28 @@ enum WriteFaceDebugOpen: String, CaseIterable {
     /// The German of the card the session opens on.
     var firstCard: String {
         switch self {
-        case .writeFace, .writeRevealed, .writeRight, .writeTyping, .writeFullscreen, .writeFullscreenRevealed:
+        case .writeFace, .writeRevealed, .writeRight, .writeTyping, .writeFullscreen, .writeFullscreenRevealed,
+             .writeOptions, .writeLowercase, .writeSpelling, .writeRetry, .writeInk:
             "Berechtigung"
-        case .writeGap, .writeGapRevealed, .writeUnchecked, .writeUncheckedRevealed: "Bereitstellung"
+        case .writeGap, .writeGapRevealed, .writeUnchecked, .writeUncheckedRevealed, .writeOptionsEmpty: "Bereitstellung"
         }
     }
 
-    var usesAIDeck: Bool { self == .writeUnchecked || self == .writeUncheckedRevealed }
+    var usesAIDeck: Bool { self == .writeUnchecked || self == .writeUncheckedRevealed || self == .writeOptionsEmpty }
 
     /// What the first face types, and whether it reveals by itself.
-    var script: (typed: String, reveal: Bool)? {
+    var script: WriteFaceDebugScript? {
         switch self {
-        case .writeRevealed, .writeFullscreenRevealed: ("der Berechtigung", true)
-        case .writeGapRevealed: ("Bereitstelung", true)
-        case .writeRight: ("die Berechtigung", true)
-        case .writeUncheckedRevealed: ("Installation", true)
-        case .writeTyping: ("die Berech", false)
-        case .writeFace, .writeGap, .writeUnchecked, .writeFullscreen: nil
+        case .writeRevealed, .writeFullscreenRevealed: WriteFaceDebugScript(typed: "der Berechtigung", reveal: true)
+        case .writeGapRevealed: WriteFaceDebugScript(typed: "Bereitstelung", reveal: true)
+        case .writeRight: WriteFaceDebugScript(typed: "die Berechtigung", reveal: true)
+        case .writeUncheckedRevealed: WriteFaceDebugScript(typed: "Installation", reveal: true)
+        case .writeTyping: WriteFaceDebugScript(typed: "die Berech", reveal: false)
+        case .writeLowercase: WriteFaceDebugScript(typed: "die berechtigung", reveal: true)
+        case .writeSpelling: WriteFaceDebugScript(typed: "die Berechtigumg", reveal: true)
+        case .writeRetry: WriteFaceDebugScript(typed: "der Berechtigung", reveal: true, rewrite: "die Berechtigung")
+        case .writeInk: WriteFaceDebugScript(typed: "", reveal: true, ink: "die Berechtigung")
+        case .writeFace, .writeGap, .writeUnchecked, .writeFullscreen, .writeOptions, .writeOptionsEmpty: nil
         }
     }
 }

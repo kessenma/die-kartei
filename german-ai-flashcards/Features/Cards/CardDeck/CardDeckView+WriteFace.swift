@@ -93,22 +93,81 @@ extension CardDeckView {
     /// The face revealed its answer: the card turns, so the mode's rating row shows, with the
     /// checker's suggestion already chosen. Nothing is saved here: the learner still taps (or
     /// changes) the rating, and the mode's Next applies it as for any card. Ink and unsure
-    /// answers choose nothing.
+    /// answers choose nothing; a small slip under the mild rule chooses Hard in Anki only
+    /// (`WriteFaceRules.preselect`).
     func answerWrite(_ outcome: WriteFaceOutcome) {
         let index = currentIndex
         isFlipped = true
-        let knew: Bool
-        switch outcome.suggestion {
-        case .knew: knew = true
-        case .didntKnow: knew = false
-        case .yourCall: return
-        }
+        guard let pick = WriteFaceRules.preselect(outcome, twoButtons: !isAnkiMode) else { return }
+        let knew = pick != .didntKnow
         if isLeitnerMode {
             leitnerResults[index] = knew
         } else if isAnkiMode {
-            ankiRatings[index] = knew ? .good : .again
+            ankiRatings[index] = pick == .hard ? .hard : knew ? .good : .again
         } else if isQuizMode {
             cardResults[index] = knew
         }
+    }
+
+    // MARK: - Which cards (`WriteCardFilter`)
+
+    var writeCardFilter: WriteCardFilter { WriteCardFilter(rawValue: writeCardsRaw) ?? .all }
+
+    /// An order with only the cards the Schreiben filter keeps (all of them with the face off).
+    func writeFiltered(_ order: [Int]) -> [Int] {
+        writeCardFilter.apply(
+            to: order, faceOn: writeFace,
+            isPhrase: { cards.indices.contains($0) && CardKind.isPhrase(cards[$0]) },
+            neverReviewed: { savedCards.indices.contains($0) && savedCards[$0].totalReviews == 0 })
+    }
+
+    /// The cards Start would deal before the filter: the due ones in Anki and Leitner, else all.
+    var writeFilterBase: [Int] {
+        if isAnkiMode {
+            return AnkiSessionRules.dueOrder(savedCards.map(\.nextReviewDate), now: .now, shuffle: false)
+        }
+        if isLeitnerMode {
+            return AnkiSessionRules.leitnerOrder(savedCards.map(leitnerIsDue), shuffle: false)
+        }
+        return Array(cards.indices)
+    }
+
+    /// How many cards Start would ask with the filter; nil when nothing is filtered.
+    var writeFilteredCount: Int? {
+        guard writeFace, writeCardFilter != .all else { return nil }
+        return writeFiltered(writeFilterBase).count
+    }
+
+    /// The filter leaves nothing to ask (the start screen says so and Start waits).
+    var writeFilterLeavesNothing: Bool {
+        writeFilteredCount == 0 && !(isSRSMode && srsDueCount == 0)
+    }
+
+    /// At Start: keep only the filter's cards, in the order just dealt. A filter that leaves
+    /// nothing (only reachable by a launcher that starts by itself) plays the whole deal instead.
+    func applyWriteCardFilter() {
+        writeCardSubset = false
+        writeSubsetOrder = []
+        guard writeFace, writeCardFilter != .all else { return }
+        if isSRSMode {
+            let kept = writeFiltered(ankiDueIndices)
+            guard !kept.isEmpty else { return }
+            ankiDueIndices = kept
+            currentIndex = kept[0]
+        } else {
+            let kept = writeFiltered(cardOrder)
+            guard !kept.isEmpty else { return }
+            cardOrder = kept
+            writeSubsetOrder = kept
+            writeCardSubset = true
+            cardPosition = 0
+            currentIndex = kept[0]
+        }
+    }
+
+    /// The start screen's "Schreiben options" (under the Schreiben switch).
+    var writeOptionsSection: some View {
+        WriteFaceOptionsSection(filteredCount: writeFilteredCount, totalCount: writeFilterBase.count,
+                                hasSavedCards: !savedCards.isEmpty)
     }
 }

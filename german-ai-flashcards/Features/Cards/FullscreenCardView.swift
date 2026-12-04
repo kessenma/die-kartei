@@ -494,7 +494,9 @@ struct FullscreenCardView: View {
     private var quizButtons: some View {
         HStack(spacing: 40) {
             Button {
-                if cardResults[currentIndex] != false, writeAfterMiss, CardStudyPrefs.writeAfterMissAvailable {
+                // A card the Schreiben face asked was just written: no Schreib es on top (Q5).
+                if cardResults[currentIndex] != false, writeAfterMiss, CardStudyPrefs.writeAfterMissAvailable,
+                   writePrompts[currentIndex] == nil {
                     let card = cards[currentIndex]
                     writeItWord = WriteItWord(german: card.germanWord.withArticle(card.article),
                                               english: card.englishTranslation)

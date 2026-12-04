@@ -90,7 +90,8 @@ import Testing
     @Test func capitalOnly() {
         let r = WrittenAnswerCheck.check("die berechtigung", against: noun("Berechtigung", "die"))
         #expect(r.verdict == .capitalOnly)
-        #expect(r.verdict.suggestion == .yourCall)
+        // Counts as right since Kyle's feedback (Q1, 2026-12-04); the reveal reminds.
+        #expect(r.verdict.suggestion == .knew)
         let verb = WrittenAnswerCheck.expected(german: "gehen", article: nil, wordType: "verb", asksArticle: false)
         #expect(check("Gehen", verb) == .capitalOnly)
     }
