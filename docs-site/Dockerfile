@@ -12,6 +12,9 @@ WORKDIR /site
 COPY docs-site/package.json docs-site/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY docs-site/ ./
+# Shared brand files (app icon, App Store badges); `npm run build` copies them into public/
+# via ../brand/sync.mjs, which resolves to /brand here.
+COPY brand /brand
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

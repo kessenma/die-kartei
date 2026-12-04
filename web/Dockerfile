@@ -15,6 +15,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY web/astro.config.mjs web/tsconfig.json ./
 COPY web/src ./src
 COPY web/public ./public
+# Shared brand files (app icon, App Store badges, model logos); `npm run build` copies them
+# into public/ via ../brand/sync.mjs, which resolves to /brand here.
+COPY brand /brand
 ENV ASTRO_TELEMETRY_DISABLED=1
 RUN npm run build
 

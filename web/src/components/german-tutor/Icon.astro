@@ -1,7 +1,9 @@
 ---
 /*
-  Inline Lucide icon. Path data lives in src/data/gt_icons.yml — add icons there.
-  Port of _includes/german_tutor/icon.html from the Jekyll site.
+  Inline Lucide icon, read at build time from the lucide-static package (pinned to 1.26.0,
+  the version the article was drawn with: newer releases redraw some icons). Any name from
+  https://lucide.dev/icons works. Port of _includes/german_tutor/icon.html from the Jekyll
+  site, which read the same path data from _data/gt_icons.yml; the output is unchanged.
 
   Two modes, picked automatically by whether you pass x/y:
 
@@ -16,7 +18,7 @@
        <Icon name="flask-conical" x="185" y="24" box="16" />
 
   Props
-    name    required, key in src/data/gt_icons.yml
+    name    required, Lucide icon name (lucide-static/icons/<name>.svg)
     box     icon box size. HTML mode default "1em"; SVG mode default 24 (user units)
     class   extra classes appended to .gt-ico
     stroke  stroke-width on the 24x24 grid, default 2
@@ -24,7 +26,9 @@
     label   accessible name. Omit for decoration — icons are aria-hidden by default,
             which is what you want whenever adjacent text already says the same thing.
 */
-import icons from '../../data/gt_icons.yml';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 
 interface Props {
   name: string;
@@ -37,7 +41,16 @@ interface Props {
   y?: string | number;
 }
 const { name, box, class: cls, stroke = 2, fill = 'none', label, x, y } = Astro.props;
-const d: string | undefined = (icons as Record<string, string>)[name];
+// The <svg> wrapper's inner markup on one line ("<path …/> <path …/>"), as gt_icons.yml had it.
+const require = createRequire(join(process.cwd(), 'package.json'));
+let d: string | undefined;
+try {
+  const svg = readFileSync(require.resolve(`lucide-static/icons/${name}.svg`), 'utf8');
+  d = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
+    .split('\n').map((l) => l.trim()).filter(Boolean).join(' ').replace(/ \/>/g, '/>');
+} catch {
+  d = undefined;
+}
 const a11y = label
   ? { role: 'img', 'aria-label': label }
   : { 'aria-hidden': 'true', focusable: 'false' };
@@ -47,7 +60,7 @@ const svgBox = inSvg ? Number(box ?? 24) : (box ?? '1em');
 const scale = inSvg ? Number(svgBox) / 24 : 1;
 ---
 {d === undefined ? (
-  <Fragment set:html={`<!-- icon not found in src/data/gt_icons.yml: ${name} -->`} />
+  <Fragment set:html={`<!-- icon not found in lucide-static: ${name} -->`} />
 ) : inSvg ? (
   <g class={klass} transform={`translate(${x} ${y}) scale(${scale})`} fill={fill} stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" {...a11y} set:html={d} />
 ) : (

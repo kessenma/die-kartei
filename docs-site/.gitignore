@@ -24,3 +24,7 @@ yarn-error.log*
 .env*.local
 .vercel
 next-env.d.ts
+
+# copied from ../brand by `npm run brand` (predev/prebuild): edit them there
+/public/brand/
+/public/icon.png

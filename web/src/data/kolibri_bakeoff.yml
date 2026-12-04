@@ -12,7 +12,11 @@ title: "Can Kolibri-1 teach my German tutor?"
 
 tag: "Short read"
 byline: "Kyle Essenmacher"
-date: "October 2026"
+
+# Dates, quoted: "YYYY-MM-DD" (or "YYYY-MM"). When you revise the post, set `updated` to that
+# day; it shows in the header and on the /research/ and landing page cards.
+published: "2026-10"
+updated: "2026-10-05"
 
 url: "/research/kolibri-bakeoff/"
 icon: "/assets/img/article/kartei-icon.png"
