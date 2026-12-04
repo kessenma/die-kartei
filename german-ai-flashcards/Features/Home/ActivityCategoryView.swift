@@ -171,7 +171,7 @@ struct ActivityCategoryView: View {
                 ArticleGameSetupView(modelManager: coordinator.modelManager,
                                      mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Der · Die · Das", "Every noun's gender, against the clock", "textformat.abc")
+                ActivityRow("Der · Die · Das", "Every noun's gender, timed", "textformat.abc")
             }
 
         // One tool apiece (Grammar: its own hub), so their tiles push it directly

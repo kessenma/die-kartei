@@ -1,0 +1,148 @@
+---
+title: Schreiben · Writing
+description: A journal in German, English or both, essays to a prompt, and a check sentence by sentence.
+---
+
+Schreiben has two modes that share one editor: **Tagebuch · Journal**, dated pages kept over
+time, and **Aufsatz · Essay**, writing to a prompt. You type on every device. On iPad you can
+also write by hand. Entries and handwriting reach your other devices through iCloud Sync when
+it's on.
+
+## Tagebuch · Journal
+
+<Tags of="no-ai schreiben" />
+
+A few lines about your day or your German, in German, English or both. Writing about how hard
+German is counts too. Start with Heute schreiben · Write today, or Neuer Eintrag · New entry.
+
+<Shot id="journal-01-timeline" where="sim" alt="Alle Einträge: entries and essays by month, one marked Handwritten">
+  Alle Einträge · All entries with the seeded journal entry and essay; the Handwritten badge
+  shows on the entry. `-schreiben.debugSeed 1` seeds "[debug] …" titles: strip the prefix in
+  ZJOURNALENTRY.ZTITLE of `default.store` (app terminated), then `-schreiben.debugOpen hub` ▸ Alle
+  Einträge.
+</Shot>
+
+- The editor has an umlaut strip. Autocorrect is off by default, so an English autocorrect
+  doesn't hide your German mistakes; the strip has a toggle.
+- Every few days, Today offers "Schreib ein paar Zeilen", which opens today's page with a daily
+  prompt.
+
+## Aufsatz · Essay
+
+<Tags of="no-ai schreiben a1 a2 b1 b2" />
+
+Neuer Aufsatz · New essay asks for a prompt, and the prompt stays with the essay.
+
+<Shots>
+  <Shot id="journal-02-prompts" where="sim" alt="The Neuer Aufsatz picker on Vorschlag, with the level and the target word count">
+    Neuer Aufsatz picker on Vorschlag · Suggested, showing a prompt, its level and "Ziel … Wörter".
+    `-schreiben.debugOpen hub` ▸ Neuer Aufsatz (`debugOpen prompts` adds a debug Close beside
+    Cancel). Don't tap Vom Tutor.
+  </Shot>
+  <Shot id="journal-03-essay" where="sim" alt="An essay in the editor: the prompt card, the word count against the target, the umlaut strip">
+    The seeded essay open: prompt card at the top, word count "· Ziel …", umlaut strip above the
+    keyboard. Seeded essay (titles cleaned as for the timeline) opened from the hub's Zuletzt list
+    ▸ Mein Wochenende, tap into the text.
+  </Shot>
+</Shots>
+
+- **Vorschlag · Suggested** picks a prompt for a grammar point the coach counts as shaky.
+  **Bank** has 64 prompts, A1 to B2, by topic. **Eigenes Thema · Your own** is any prompt you type.
+- **Vom Tutor · From the tutor** writes a prompt on a topic you give. It needs the German tutor.
+- Each level has a target length, for example 60 to 110 words at A2.
+
+## Prüfen · Check
+
+<Tags of="tutor schreiben grammatik" />
+
+Prüfen · Check goes through the text sentence by sentence. Each sentence is fine, has a fix, or
+is marked "prüfen" when the tutor isn't sure. It never calls something wrong on a guess.
+
+<Shot
+  id="journal-04-check"
+  where="phone-tutor"
+  alt="The check result: sentences with fixes, the score out of 100 and one comment"
+  marks={[
+    { title: 'Sätze · Sentences', text: 'Each sentence with its fix and a short reason. Übernehmen · Apply fix puts the fix into your text.' },
+    { title: 'prüfen', text: 'The tutor was unsure, so it says so instead of guessing.' },
+    { title: 'Bewertung · Score', text: 'Essays only. The app works it out from clean sentences and length; the tutor never grades.' },
+    { title: 'Kommentar · Comment', text: 'One short sentence from the tutor.' },
+  ]}
+>
+  Real check with the German tutor (Gemma 4 E4B) on the seeded essay (`-schreiben.debugSeed 1`), or
+  type: "Ich wohne seit zwei Jahren in Berlin. Am Wochenende ich gehe oft in den Park. Mein
+  Nachbar hilft mir mit die Sprache. Im Winter ist es kalt, aber ich mag die Stadt." ▸ Prüfen.
+  Needs one fix, the score and the comment on screen. Layout fallback in the sim:
+  `-schreiben.debugSeed 1 -schreiben.debugCanned 1 -schreiben.debugOpen check`.
+</Shot>
+
+- **Needs the German tutor** (Settings ▸ Model & Downloads). Apple Intelligence isn't used here,
+  because it corrects German that's already right.
+- The check is always optional. In a journal entry it leaves English sentences alone and shows
+  counts instead of a score.
+- Edit the text after a check and it says "Edited since the last check."
+
+## Mit der Hand · By hand (iPad)
+
+<Tags of="no-ai schreiben ipad pencil" />
+
+On iPad, switch the entry's Eingabe · Input from Tastatur to Stift and write on a ruled page with
+the Apple Pencil. The ink is kept as the entry's handwritten form.
+
+<Shots>
+  <Shot id="journal-05-pencil" where="ipad-pencil" alt="A journal entry on iPad with four lines handwritten on the ruled page">
+    iPad: Neuer Eintrag ▸ Stift. Write four lines in normal handwriting: "Heute war der Kurs
+    schwer." / "Ich habe mit meine Freundin Kaffee getrunken." / "Morgen schreibe ich die
+    Prüfung." / "Ich freue mich auf das Wochenende."
+  </Shot>
+  <Shot
+    id="journal-06-handwriting"
+    where="ipad-pencil"
+    alt="Lies ich das richtig?: the lines read from the page, an unsure one first and tinted, with alternatives"
+    marks={[
+      { title: 'Unsure first', text: 'Lines the reader isn\'t sure of come first, tinted, with other readings to tap.' },
+      { title: 'Text übernehmen', text: 'Waits until you\'ve looked at every unsure line. Or take the text and check it in one go.' },
+    ]}
+  >
+    From the page above: add a fifth line written fast and joined up, "Am Samstag besuche ich Frau
+    Müller in der Goethestraße.", then ⋯ ▸ Handschrift lesen · Read my handwriting. One line must
+    come back unsure with alternatives.
+  </Shot>
+</Shots>
+
+- **Handschrift lesen · Read my handwriting** turns the ink into text on the device (Apple's
+  Vision). You confirm each line before anything is checked; the reading is never drawn on the page.
+- The gear adds Mehr Platz · More room (half a page) and Lesehilfe · Dictionary smoothing, which is
+  off so a misspelt word isn't quietly fixed.
+- iPhone and Mac show the handwriting read-only above the editor, and can read it into text too.
+
+## Nachschlagen · Look up
+
+<Tags of="no-ai schreiben wortschatz" />
+
+Look up a word while you write, from the ⋯ menu or by selecting it. It uses the offline
+dictionary, never the tutor, and can save the word to the room's writing deck.
+
+<Shot id="journal-07-lookup" where="sim" alt="Nachschlagen: Freundin found, with In den Deck to save it to the writing deck">
+  Seeded journal entry (titles cleaned, opened from the hub's Zuletzt list ▸ Montag nach dem
+  Kurs), ⋯ ▸ Nachschlagen · Look up a word, type "Freundin", return to drop the keyboard.
+  Gefunden · Found and "In den Deck · Save to the writing deck" visible.
+</Shot>
+
+## Mit dem Coach teilen · Share with the coach
+
+<Tags of="no-ai schreiben" />
+
+Nothing in your journal reaches the coach until you tap Share. Then you choose, item by item.
+
+<Shot id="journal-08-share" where="sim" alt="Mit dem Coach teilen: Ausrutscher, a looked-up word with its toggle under Nachgeschlagen, Selbstbericht, and what never travels">
+  Same entry after one lookup (as above): ⋯ ▸ Mit dem Coach teilen, so Nachgeschlagen has a row
+  and the footer "What never travels" shows. Ausrutscher stays empty until the entry is checked.
+</Shot>
+
+- **Ausrutscher · Slips**: the check's one-word fixes. **Nachgeschlagen · Looked up**: words you
+  looked up. **Selbstbericht · In your own words**: what you say you find hard, typed by you or
+  read out of the entry by the German tutor. You can edit or untick each one.
+- What never travels: your text, your level, and your grammar confidence.
+
+<Callout title="For builders">Design notes: [SCHREIBEN](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBEN.md), [LEARNER_MEMORY](https://github.com/kessenma/die-kartei/blob/main/docs/LEARNER_MEMORY.md).</Callout>

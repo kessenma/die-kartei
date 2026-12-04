@@ -124,6 +124,36 @@ The Android app (`DieKarteiAndroid/`, Skip Fuse) runs the iOS app's own Swift wh
 - What Android has and lacks, and the plan: `docs/ANDROID_PARITY_AUDIT.md`,
   `docs/android-parity/`, `ANDROID_PORT.md`.
 
+## Docs site maintenance
+
+Do this whenever you add a feature or change one a learner would notice, in the same change as the
+code, like What's New. The docs site (`docs-site/`, rules in `docs-site/CLAUDE.md`) shows every
+feature with screenshots; a feature missing from it, or a page that no longer matches the app, is a
+bug.
+
+1. Find the page: `grep -rn "<the screen's on-screen label>" docs-site/content/docs`. Page per
+   area is in the page-code table in `docs-site/CLAUDE.md`. A new room or area gets a new page
+   (and its entry in that folder's `meta.json`).
+2. Update the copy: what it does, what it needs (no AI, Apple Intelligence, the German tutor,
+   pictures, iPad + Pencil), with the app's own labels. Remove what's gone; say what isn't built.
+3. Update the section's `<Tags of="…" />` (needs, skill, level, device, own, leaves, wip), checked
+   against the code. A new `##` section gets a tags line.
+4. Screenshots: if a screen a shot shows changed visibly (layout, labels, new controls), retake it.
+   For a new screen, add a `<Shot>` slot with the next free number on that page and a capture
+   note. Take the shot when you can (simulator recipe on this Mac:
+   `~/.hermes/skills/software-development/product-docs-site/references/app-screenshots.md`;
+   600px-wide JPEG at `docs-site/public/screens/<id>.jpg`, status bar 9:41,
+   `-screenshots.debugFill 1`); otherwise leave the slot as a placeholder, and say so.
+   A slot whose old image is outdated gets `retake`. Never renumber ids.
+5. If a debug launch argument or seeder is needed to reach the screen, add it and name it in the
+   capture note.
+6. Check from `docs-site/`: `npm run tags && npm run shots && npm run build` (Node: prefix
+   `~/.hermes/tools/node-*/bin` on this Mac). Regenerate the capture list with
+   `npm run shots -- --md`.
+
+Tell the user which pages changed and which screenshots still need taking, and where (simulator,
+Mac, or a device with the German tutor or Pencil).
+
 ## What's New maintenance
 
 Do this whenever you ship a change a learner would notice. The app shows release notes from

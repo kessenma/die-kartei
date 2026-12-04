@@ -199,7 +199,7 @@ struct OnboardingWizardView: View {
                             symbol: "photo.circle.fill",
                             tint: .secondary,
                             title: "Optional:",
-                            detail: "There is a secondary \"image generation\" model you can download later that enhances the app further with AI-generated pictures drawn for your flashcards cards and stories. A separate, smaller download "
+                            detail: "There is a secondary \"image generation\" model you can download later that enhances the app further with AI-generated pictures drawn for your flashcards and stories. A separate, smaller download "
                                   + "you can add any time."
                         )
                     }

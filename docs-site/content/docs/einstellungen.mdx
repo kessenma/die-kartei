@@ -1,0 +1,111 @@
+---
+title: Einstellungen & Sync · Settings and sync
+description: The Settings tab, themes, reminders, voices, and iCloud Sync across your devices.
+---
+
+Settings is the fourth tab. It's one list in five groups, and the Mac shows the same list in its own
+Settings window (see [Mac](/mac/)).
+
+<Shot
+  id="settings-01-settings"
+  where="sim"
+  alt="The Settings tab: Account, App, Learning, Model and About groups, with a short status at the end of some rows"
+  marks={[
+    { title: 'Account', text: 'iCloud Sync, with On, Off or Not signed in.', x: 125, y: 190 },
+    { title: 'App', text: 'Appearance, Reminders, Voice, the keyboard and Gamification.', x: 85, y: 300 },
+    { title: 'Learning', text: 'Your Level, then Flashcards, Conversation and Stories, which start from it.', x: 125, y: 618 },
+    { title: 'Model', text: 'Model & Downloads and Speicher · Memory. A badge shows while a model downloads.' },
+    { title: 'About', text: "What's New, Sources & Credits, Send Feedback, Rate on the App Store." },
+  ]}
+>
+  Settings tab with the demo data, top of the list (Account, App, Learning). Model and About sit below with the Developer section right after them, so they stay out of the shot; no crop.
+</Shot>
+
+## Aussehen · Appearance
+
+Four themes change the backgrounds, cards and type across the whole app. Nothing else changes.
+
+<Shot id="settings-02-appearance" where="sim" alt="Appearance: four theme cards, System, Soft, Notebook and Bauhaus, each saying Hallo in its own type, and the 3D scenes picker">
+  Settings ▸ Appearance with System selected, all four cards and the 3D scenes row visible.
+</Shot>
+
+<Shots>
+  <Shot id="settings-03-theme-soft" where="sim" alt="Home in the Soft theme: warm colours and rounded type">
+    Home ▸ For You with base fill plus `-app.theme sanft`.
+  </Shot>
+  <Shot id="settings-04-theme-notebook" where="sim" alt="Home in the Notebook theme: ruled paper and hand-drawn lines">
+    Home ▸ For You with base fill plus `-app.theme kritzel`.
+  </Shot>
+  <Shot id="settings-05-theme-bauhaus" where="sim" alt="Home in the Bauhaus theme: geometric capitals and heavy outlines">
+    Home ▸ For You with base fill plus `-app.theme grundform`.
+  </Shot>
+</Shots>
+
+- **3D scenes**: Automatic, Stills Only or Always 3D. Stills Only swaps the 3D figure for a flat picture, which uses less memory on smaller phones.
+
+## Erinnerungen, Stimme · Reminders and voice
+
+<Shots>
+  <Shot id="settings-06-reminders" where="sim" alt="Practice Reminders on, with Remind me if I haven't practiced in 1 day, 3 days, 1 week, 2 weeks, 1 month">
+    Settings ▸ Reminders, turned on (the switch needs `idb ui tap … --duration 0.1`), notifications allowed (the alert can be tapped in the simulator), default checkpoints 3 days, 1 week and 1 month on.
+  </Shot>
+  <Shot id="settings-07-voice" where="sim" alt="Voice: German Voice picker, Preview Voice, how to download natural German voices, and Dialogue Voices">
+    Settings ▸ Voice: Pronunciation section and Dialogue Voices. The simulator has no premium voices, so the "No natural German voices" note shows.
+  </Shot>
+</Shots>
+
+- **Reminders** are off until you turn them on. Pick after how long a nudge comes; each one resets the moment you practise.
+- **Voice** picks the German voice that reads aloud, and a voice per speaker in dialogue stories. **How to download natural German voices** explains how to get the natural (Enhanced or Premium) voices from the system settings.
+
+## Weitere Einstellungen · More settings
+
+One line each; the feature pages say more.
+
+- **Your Level**: where stories and conversations start, and the placement check. See [Getting started](/start/).
+- **Flashcards**: which side shows first, der · die · das first, repeating missed cards, AI pictures on new decks, the Wortschatz daily budget, haptics. See [Karten](/features/karten/).
+- **Conversation**: corrections, the English meaning, speak or type, auto-play replies, and Coach's Notes. See [Sprechen](/features/sprechen/).
+- **Stories**: the story model, reading progress, and new-story defaults. See [Lesen](/features/lesen/).
+- **Gamification**: the daily goal and the switches for badges, the pyramid and celebrations. See [Fortschritt](/features/fortschritt/).
+- **Tastatur · Keyboard** sets up the German keyboard. See [Tastatur](/features/tastatur/).
+- **Model & Downloads** and **Speicher · Memory**: see [Das Modell](/modelle/).
+
+## iCloud Sync
+
+Your cards, progress, streak and study history follow you to every iPhone, iPad and Mac signed in
+to the same Apple Account. There's no sign-in: it uses the account the device already has. The data
+sits in the app's private part of your own iCloud, not on a server of ours.
+
+<Shot
+  id="settings-08-sync"
+  where="device"
+  alt="iCloud Sync on, Last synced, Your devices with an iPhone and a Mac, and In your iCloud with sizes per kind"
+  marks={[
+    { title: 'Sync with iCloud', text: 'On by default, and the time of the last sync.' },
+    { title: 'Your devices', text: 'Every device seen, when it last synced and its app version.' },
+    { title: 'In your iCloud', text: 'What is stored, by kind, and how much space it takes.' },
+  ]}
+>
+  Settings ▸ iCloud Sync on a signed-in iPhone that has synced with a second device (the Mac). Top of the screen through Your devices.
+</Shot>
+
+- Models, voices, settings and the crash log stay on each device. Download a model on each device that should use it.
+- **Not syncing?** lists the usual fixes: the same Apple Account on each device, iCloud allowed for Die Kartei, and opening the app on the other device.
+- **Sync Now** sends and fetches at once. **Repair Sync** checks every item against iCloud and fetches everything again. It's safe any time.
+- **Delete iCloud Data** removes the app's copy in iCloud for all devices and turns sync off. What's on this device stays.
+
+<Shot id="settings-09-sync-report" where="device" alt="Sync report: What's waiting, the queue by kind, and recent activity">
+  iCloud Sync ▸ Sync report (under Sync Now and Repair Sync) on the same iPhone, ideally with a few items waiting.
+</Shot>
+
+The **Sync report** shows what's still waiting to go to iCloud and why, for when devices don't agree.
+
+## Neu · What's New, and feedback
+
+<Shot id="settings-10-whats-new" where="sim" alt="Neu · What's New: the current version's changes, each with a German and English title">
+  The What's New sheet, top (Früher · Earlier versions is at the far end of the list). `-whatsNew.debugForce 1`.
+</Shot>
+
+- **What's New** opens by itself after an update, and lives under Settings ▸ About with earlier versions.
+- **Send Feedback** opens GitHub to report a bug, request a feature or browse issues. It needs a free GitHub account, and you can edit the device details it adds before posting.
+
+<Callout title="For builders">Design notes: [ICLOUD_SYNC](https://github.com/kessenma/die-kartei/blob/main/docs/ICLOUD_SYNC.md), [theme-upgrade](https://github.com/kessenma/die-kartei/blob/main/docs/theme-upgrade.md), [GAMIFICATION](https://github.com/kessenma/die-kartei/blob/main/docs/GAMIFICATION.md).</Callout>

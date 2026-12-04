@@ -45,7 +45,7 @@ enum ActivityCategory: String, CaseIterable, Identifiable {
         case .reading:    "Stories, papers, scans"
         case .speaking:   "Conversation practice"
         case .listening:  "Your phrase library: hear and save useful phrases"
-        case .spiele:     "Galgenmännchen · Wortsuche · Kreuzworträtsel"
+        case .spiele:     "Galgenmännchen · Card Matching · der · die · das"
         case .batch:      "Queue jobs, run together"
         }
     }

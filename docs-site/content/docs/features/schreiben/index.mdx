@@ -1,0 +1,67 @@
+---
+title: Schreiben & Zeichnen
+description: Three rooms for slower, hands-on practice. A journal and essays, the Schreibblatt drill, and drawing your words.
+---
+
+Three rooms for slower, hands-on practice. You can type in all of them. On iPad you can also
+write by hand; you can draw on iPad or iPhone.
+
+<Shots>
+  <Shot
+    id="schreib-01-schreiben"
+    where="sim"
+    was="schreiben"
+    alt="The Schreiben room: Weiterschreiben (today's page), Neuer Eintrag, Neuer Aufsatz and the Zuletzt list"
+    caption="Schreiben: a journal and essays."
+  >
+    Schreiben hub with Zuletzt · Recent filled in (a journal entry and an essay).
+    `-schreiben.debugSeed 1 -schreiben.debugOpen hub` seeds rows titled "[debug] …": terminate the
+    app, strip the prefix in ZJOURNALENTRY.ZTITLE of `default.store`, relaunch with only
+    `-schreiben.debugOpen hub`. With today's page seeded the first row reads Weiterschreiben.
+  </Shot>
+  <Shot
+    id="schreib-02-schreibblatt"
+    where="sim-ipad"
+    was="schreibblatt"
+    alt="The Schreibblatt room on iPad: Neues Blatt, the deck filter, and Deine Blätter with a sheet's deck chips and a begun sheet"
+    caption="Schreibblatt: write your words out by hand."
+  >
+    Schreibblatt hub with a begun sheet under Deine Blätter and a sheet with deck chips.
+    Full screen through real navigation, not `-schreibblatt.debugOpen hub` (that floats the hub in
+    a small form sheet over Home on iPad). Launch with `-screenshots.debugFill 1
+    -schreibblatt.debugSeed 1` (the begun Probeblatt), Home ▸ All Activities ▸ Schreibblatt ▸
+    Neues Blatt ▸ deck filter: Goethe A1 and A2 ▸ tick about 12 words ▸ Weiter ▸ Schreiben. Then
+    relaunch with no arguments and go Home ▸ All Activities ▸ Schreibblatt: each fill re-creates
+    the demo decks, which orphans the sheet's deck chips.
+  </Shot>
+  <Shot
+    id="schreib-03-zeichnen"
+    where="sim"
+    was="zeichnen"
+    alt="The Zeichnen room: Schnellskizze, Atelier, Malen nach Zahlen and the Bildermappe"
+    caption="Zeichnen: draw your words."
+  >
+    Zeichnen hub. The existing image is fine; retake only if the hub changes.
+    `-screenshots.debugFill 1 -zeichnen.debugOpen hub`
+  </Shot>
+</Shots>
+
+## Was jeder Raum braucht · What each room needs
+
+- **Schreiben.** Writing needs nothing. The check (Prüfen) needs the German tutor, a one-time
+  download. Apple Intelligence is never used for it. Writing by hand on the page needs an iPad.
+- **Schreibblatt.** Nothing: no AI, no download. You write on the sheet on iPad, or share it as
+  a PDF and write on paper. Sheets stay on the device that made them.
+- **Zeichnen.** Drawing needs an iPad or iPhone (not the Mac). The pictures in the Bildermappe
+  are drawn through your own OpenRouter account. Malen nach Zahlen works on all three, Mac
+  included.
+
+<Cards>
+  <Card title="Schreiben · Writing" href="/features/schreiben/schreiben/">A journal in German, English or both, essays to a prompt, and a sentence-by-sentence check.</Card>
+  <Card title="Schreibblatt · Writing sheet" href="/features/schreiben/schreibblatt/">Pick words and write each one out again and again. Copying practice; nothing is graded.</Card>
+  <Card title="Zeichnen · Draw" href="/features/schreiben/zeichnen/">Quick sketches against the clock, slow studies, paint by number.</Card>
+</Cards>
+
+To write German in other apps, see [Tastatur & Schreibhilfe](/features/tastatur/).
+
+<Callout title="For builders">Design notes: [SCHREIBEN](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBEN.md), [SCHREIBBLATT](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBBLATT.md), [ZEICHNEN](https://github.com/kessenma/die-kartei/blob/main/docs/ZEICHNEN.md).</Callout>

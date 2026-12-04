@@ -1,0 +1,101 @@
+---
+title: Artikel, Verben & Englisch · Articles, verbs and English
+description: Der · Die · Das, the article table, reflexive verbs, the Perfekt, and the cases asked in English.
+---
+
+Three of the rooms on the [Grammar tab](/features/grammatik/): **Artikel & Endungen**, **Verben**
+and **Englisch & Fälle**. Everything here works with no AI model, except one Der · Die · Das
+source that needs the German tutor.
+
+## Der · Die · Das
+
+<Tags of="no-ai wortschatz grammatik a1 a2 b1" />
+
+Pick each noun's article. Choose where the nouns come from, then play a timed round. It's in the
+Artikel & Endungen room, and also under [Spiele](/features/spiele/), the Wortschatz hub's More, and
+Mehr dazu in the Nominativ and Alle Fälle units.
+
+<Shot
+  id="artikel-01-der-die-das-setup"
+  where="sim"
+  alt="Der · Die · Das setup: nouns per round, Bring back tricky nouns, and the noun sources"
+  marks={[
+    { title: 'Bring back tricky nouns', text: 'On by default. Up to half of each round re-asks nouns you missed before.', x: 14, y: 297 },
+    { title: 'Sources', text: 'The Goethe lists (A1 to B1), Wiktionary (93,000+ nouns, offline), nouns your coach has seen you working on, or your own decks.', x: 14, y: 366 },
+    { title: 'Make Your Own Topic', text: 'Needs the German tutor. It picks nouns for your topic, and every article is checked against the dictionary before play.' },
+  ]}
+>
+  Setup with the options and the first sources visible. `-kasus.debugOpen artikel`, tap „Der · Die · Das“.
+</Shot>
+
+<Shot
+  id="artikel-02-der-die-das"
+  where="sim"
+  was="der-die-das"
+  alt="Der · Die · Das: the answer der Herd in blue, with a hint below"
+  marks={[
+    { title: 'The answer', text: 'It shows in its gender colour.' },
+    { title: 'A hint', text: 'An ending rule where one fits, or a plain „learn it as der Herd“.' },
+    { title: 'Timed', text: 'The clock counts up. Each source keeps your personal best.' },
+  ]}
+>
+  A Goethe A1 round after an answer, the noun revealed with its hint. The existing image is fine.
+</Shot>
+
+At the end, **Worth another look** lists the nouns you missed, how often, and the rule that would
+have helped.
+
+## Die Tabelle · Fill the table
+
+<Tags of="no-ai grammatik" />
+
+Drag each article into its cell of the chart, or tap a tile and then a cell. Choose der/die/das or
+ein/eine, and how much is given: Ganze Tabelle, Zeile für Zeile, or Lücken. A wrong tile stays in
+the cell, corrected.
+
+<Shot id="artikel-03-die-tabelle" where="sim-ipad" alt="Die Tabelle on iPad: the 16-cell article chart with a tile lifted over a cell">
+  The board mid-round, a tile lifted over a cell. `-kasus.debugOpen tabelle:alleFaelle -kasus.debugAnswers mixed -kasus.debugTabelleLift der` (the sim can't drag).
+</Shot>
+
+- **Die 18 Regeln · The gender patterns**: the ending rules for a noun's gender, and how far to
+  trust each one.
+- **Adjektivendungen · Lektion**: a short read on adjective endings.
+
+## Verben · Verbs
+
+<Tags of="no-ai grammatik a1 a2 b1" />
+
+**Reflexive Verben** has the rule, a pronoun table, a Lektion and two drills: **Akkusativ oder
+Dativ?** (mich or mir?) and **Die richtige Person** (sich, dich or uns).
+
+<Shot id="artikel-04-reflexiv" where="sim" alt="Reflexive Verben: the rule and the pronoun table">
+  The topic with Die Regel and the pronoun table. `-kasus.debugOpen topic:reflexiv`
+</Shot>
+
+- **Lektion rows**: Perfekt, Modalverben, Präteritum, Futur I and Konjunktiv II each have a
+  30-second lesson to read. They have no drills yet.
+
+**Perfekt Verbs** lives in the Wortschatz hub under More, not on the Grammar tab. It lists the
+verbs for your Wortschatz level with sein or haben, the participle, and whether they're separable
+or irregular. Filter, search, and study them as flashcards. The toolbar opens a guide to sein vs.
+haben. See [Karten](/features/karten/) for the Wortschatz hub.
+
+<Shot id="artikel-05-perfekt-verben" where="sim" alt="Perfekt Verbs: the A1 verb list filtered to sein">
+  A1 Past Tense list with the sein filter on. `-wortschatz.debugOpen 1`, scroll down to „Perfekt Verbs“ (under More), tap the „sein“ segment.
+</Shot>
+
+## Englisch & Fälle · English and the cases
+
+<Tags of="no-ai grammatik a1 a2 b1" />
+
+Wer, wen, wem, wessen, asked on the English sentence first. **Welche Frage?** asks which of the four
+questions the marked part answers. **Die englische Falle** finds where your English points at the
+wrong case.
+
+<Shot id="artikel-06-englisch-faelle" where="sim" alt="Welche Frage? on an English sentence, a phrase ringed">
+  Welche Frage? mid-round. `-kasus.debugOpen frage:dativ -kasus.debugAnswers mixed`
+</Shot>
+
+- **Wie viel Hilfe?**: Leicht, Normal or Frei. It follows your level until you pick one.
+
+<Callout title="For builders">Design notes: [GRAMMAR_EXERCISES](https://github.com/kessenma/die-kartei/blob/main/docs/GRAMMAR_EXERCISES.md) (Die Tabelle, Englisch & Fälle), [KASUS](https://github.com/kessenma/die-kartei/blob/main/docs/KASUS.md), [SPIELE](https://github.com/kessenma/die-kartei/blob/main/docs/SPIELE.md).</Callout>

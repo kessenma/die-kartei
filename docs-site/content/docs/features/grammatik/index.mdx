@@ -1,0 +1,175 @@
+---
+title: Die vier Fälle · The four cases
+description: The Grammar tab. One path through the cases, plus four rooms and a shelf to look things up.
+---
+
+The Grammar tab has one path through the cases: Nominativ, Akkusativ, Dativ, Genitiv, then Alle
+Fälle. Below the path are four rooms and the reference shelf. Nothing here needs an AI model: the
+stories, sentences and explanations are built into the app.
+
+<Shot
+  id="faelle-01-hub"
+  where="sim"
+  was="grammatik"
+  alt="The Grammatik tab: Weiter with the next step, then the four cases"
+  caption="Weiter shows the next step, not just the next unit."
+  marks={[
+    { title: 'Üben · Fortschritt', text: 'Practice, or your grammar days, time and accuracy per case.', x: 14, y: 177 },
+    { title: 'Weiter · Up next', text: 'The next step: a story (Lesen, Markieren, Endungen), a Lektion, or Wiederholen when a case is due.', x: 24, y: 272 },
+    { title: 'Coach', text: 'The flame marks a case that needs practice.', x: 82, y: 363 },
+    { title: 'Die vier Fälle', text: 'Go top to bottom or jump in anywhere. The levels are a guide, not a gate. The dots show how much of each unit you have done.', x: 24, y: 455 },
+  ]}
+>
+  Grammar tab root, Üben selected, the Weiter card with the coach flame. Tap the Grammar tab (the `-kasus.debugOpen hub` sheet has no tab bar).
+</Shot>
+
+<Shot id="faelle-02-bereiche" where="sim" alt="The hub scrolled down: Weitere Bereiche with four rooms, then Nachschlagen">
+  Grammar tab, swipe up once or twice: Weitere Bereiche (Präpositionen, Artikel & Endungen, Verben, Englisch & Fälle) and Nachschlagen.
+</Shot>
+
+- **Weitere Bereiche · More areas**: [Präpositionen](/features/grammatik/praepositionen/), and
+  [Artikel & Endungen, Verben, Englisch & Fälle](/features/grammatik/artikel-verben/).
+- **Nachschlagen · Look it up**: the endings table and Warum dieser Fall? (below).
+- The **?** at the top opens Der Kasus-Check.
+
+## Eine Einheit · A unit
+
+<Tags of="no-ai grammatik a1 a2 b1" />
+
+Each case is a unit: **Die Regel** (the rule), **Verstehen** (what the case is for), **Geschichten**
+(a story to work through), then **Üben** (drills).
+
+<Shot
+  id="faelle-03-regel"
+  where="sim"
+  was="akkusativ"
+  alt="The Akkusativ unit: the rule and a table of articles"
+  marks={[
+    { title: 'Die Regel', text: 'The rule in four lines, with the case colours.', x: 38, y: 348 },
+    { title: 'Gender colours', text: 'Articles wear their gender colour everywhere in the app: blue der, red die, green das, yellow plural.', x: 102, y: 627 },
+    { title: 'Nom, then Akk', text: 'The Nominativ row stays greyed above for comparison, so you can see what changes. Only the masculine does.', x: 28, y: 663 },
+    { title: 'Code words', text: 'rese and nese are the last letters of the articles, m · f · n · pl. Four such words hold the whole table.', x: 30, y: 740 },
+  ]}
+>
+  Grammar tab, tap „② Akkusativ“. Die Regel open, the Nom row and the Akk row of the table visible.
+</Shot>
+
+<Shot id="faelle-04-unit-ueben" where="sim" alt="The Akkusativ unit scrolled: Geschichten with their Markieren and Endungen circles, then the Üben drills">
+  Same unit, swipe up past Verstehen: Geschichten and Üben. Launch with `-kasus.aiStories 0` so the DEBUG-only „Deine KI-Geschichten“ section stays hidden.
+</Shot>
+
+At the bottom, **Deine Runden** lists your rounds for that case, and **Mehr dazu** links to the
+preposition cards for that case, or to [Der · Die · Das](/features/grammatik/artikel-verben/).
+
+## Verstehen · Understand
+
+<Tags of="no-ai grammatik a1 a2 b1" />
+
+Start with the Lektion: four to six cards on what the case does, with the English sentence first and
+a 3D scene. The other Verstehen exercises check the idea without asking for endings.
+
+<Shots>
+  <Shot id="faelle-05-lektion" where="sim" alt="A Lektion card: Warum überhaupt?, the German and English sentence coloured by case, with a 3D scene">
+    The „Warum überhaupt?“ card with its scene playing (the „Englisch zuerst“ card has no scene). `-kasus.debugOpen lesson:akkusativ -kasus.debugLessonPage 2 -kasus.debugPlayScene 1`.
+  </Shot>
+  <Shot id="faelle-06-rollen" where="sim" alt="Rollen in Schritt für Schritt mode: a Ja/Nein walk through the Kasus-Check">
+    Rollen, Schritt für Schritt, a few answers in. `-kasus.debugOpen roles:akkusativ -kasus.debugAnswers mixed -kasus.debugRolesMode schritt`
+  </Shot>
+</Shots>
+
+- **Rollen · Who does what?**: name each marked phrase's job.
+- **Wer macht was? · Only the ending tells**: who does what when the word order doesn't say.
+- **Die Probe · Swap in der Mann**: read an article that could be two cases.
+- **Pronomen-Brücke · Pronoun bridge**: he/him, er/ihn, der/den.
+
+## Die Geschichte · The story
+
+<Tags of="no-ai lesen grammatik a1 a2 b1" />
+
+A short story in four steps: **Lesen** (read), **Markieren** (tap every word in the case),
+**Endungen** (fill in the endings), then **Ergebnis** (your score per case). Seven stories are
+built in, from A1 to B1.
+
+<Shots>
+  <Shot id="faelle-07-markieren" where="sim" alt="Markieren after Prüfen: marked words with checks and crosses, a note in the tray">
+    Markieren checked, right and wrong chips, a note in the tray. `-kasus.debugOpen mark-checked -kasus.debugAnswers mixed`
+  </Shot>
+  <Shot id="faelle-08-endungen" where="sim" alt="Endungen with Genus-Hilfe: gender tags after the nouns, a verdict in the tray">
+    Endungen at Genus-Hilfe, Sofort feedback, a verdict showing. `-kasus.debugOpen fill -kasus.debugAnswers mixed -kasus.debugHint genus -kasus.debugFeedback sofort`
+  </Shot>
+</Shots>
+
+- **Help**: Lernhilfe, Viel Hilfe, Genus-Hilfe or Ohne Hilfe. It starts at Genus-Hilfe for A1 and
+  A2, Ohne Hilfe from B1.
+- **Feedback**: Sofort (after each answer) or Am Ende (check at the end). **Lösung zeigen** shows
+  every answer and why.
+- The **?** menu opens the article table, can keep it pinned on screen, and opens Der Kasus-Check.
+
+<Shot id="faelle-09-kasus-check" where="sim" alt="Der Kasus-Check: the steps for choosing a case">
+  The Kasus-Check sheet. `-kasus.debugOpen read`, then tap the toolbar „?“ and Der Kasus-Check.
+</Shot>
+
+Every explanation in the app follows the Kasus-Check's order and ends with the code word.
+
+## Üben · Practice
+
+<Tags of="no-ai grammatik a1 a2 b1" />
+
+The **Schnellrunde** is ten sentences: pick the article. Every miss says which case it is and why.
+**Bau das Wort** uses the same sentences, but you answer with the ending, snapped onto the word in 3D.
+
+<Shots>
+  <Shot id="faelle-10-schnellrunde" where="sim" alt="Schnellrunde after a miss: the explanation and the ending strip">
+    A wrong answer with its explanation and the 3D ending strip. `-kasus.debugOpen quick:dativ -kasus.debugAnswers mixed -kasus.debugQuickState wrong`
+  </Shot>
+  <Shot id="faelle-11-bau-das-wort" where="sim" alt="Bau das Wort: an ending block snapped onto the stem in 3D">
+    The ending block snapped on. `-kasus.debugOpen build:dativ -kasus.debugQuickState right`
+  </Shot>
+</Shots>
+
+- **Blitzrunde · Speed round**: sixty seconds, the misses wait for the end.
+- **Dativ-Verben · The verb decides**: helfen, danken, gefallen, and the verbs that only feel like
+  them (in the Dativ and Alle Fälle units).
+- **Finde den Fehler · Find the mistake**: one ending is wrong. Tap it, then fix it.
+
+## Nachschlagen · Look it up
+
+<Tags of="no-ai grammatik" />
+
+**Die Endungstabelle** is the whole article table, with three ways to read it: Formen, Sinn and
+Takt. Tap a cell and it's built in 3D. The **Endungs-Werkstatt** lets you pick a word, a gender
+and a case and watch the ending drop on.
+
+<Shots>
+  <Shot id="faelle-12-endungstabelle" where="sim" alt="The endings table with the masculine Dativ cell built in 3D">
+    `-kasus.debugOpen table -kasus.debugCell dat:m`
+  </Shot>
+  <Shot id="faelle-13-werkstatt" where="sim" alt="The Endungs-Werkstatt on dieser, Dativ, masculine">
+    `-kasus.debugOpen werkstatt -kasus.debugWerkstatt dieser:dat:m`
+  </Shot>
+</Shots>
+
+- **Warum dieser Fall? · Why this case?**: short explainers with two example sentences each, then
+  the Merkhilfen (memory aids), the Kasus-Check and the rule sheets. The Werkstatt is in here too.
+
+## Fortschritt · Progress
+
+<Tags of="no-ai grammatik" />
+
+Switch the hub to **Fortschritt** for your grammar days (13 weeks), time per exercise and first
+tries per case. **Verlauf · Your rounds** lists every round by day, and each round shows every
+answer, misses first. Your overall streak and calendar are on [Fortschritt](/features/fortschritt/).
+
+<Shots>
+  <Shot id="faelle-14-fortschritt" where="sim" alt="Fortschritt: Grammatik-Tage and Zeit pro Übung">
+    `-kasus.debugSeedRounds 1`, Grammar tab, tap Fortschritt.
+  </Shot>
+  <Shot id="faelle-15-verwechslungs-paar" where="sim" alt="The hub with the Dein Verwechslungs-Paar card">
+    The mix-up card on the hub. `-kasus.debugSeedRounds 1 -kasus.debugConfusion 1`, Grammar tab, Üben. If rounds were seeded before, launch once with `-kasus.debugSeedRounds remove` first (the seeder doesn't add to existing rows).
+  </Shot>
+</Shots>
+
+When you keep mixing up two forms, like dem and den, **Dein Verwechslungs-Paar · Your mix-up**
+appears on the hub. It opens ten sentences on just that pair.
+
+<Callout title="For builders">Design notes: [KASUS](https://github.com/kessenma/die-kartei/blob/main/docs/KASUS.md), [GRAMMAR_EXERCISES](https://github.com/kessenma/die-kartei/blob/main/docs/GRAMMAR_EXERCISES.md).</Callout>
