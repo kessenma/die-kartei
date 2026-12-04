@@ -1,12 +1,12 @@
 ---
 import german_tutor from '../../../data/german_tutor.yml';
 import HeroGlitch from '../figures/HeroGlitch.astro';
+import { formatDate, isoDate } from '../../../lib/dates';
 const gt = german_tutor;
 ---
     <div class="gta-hero">
     <HeroGlitch />
     <div class="gta-header">
-      <span class="gta-badge"><Fragment set:html={gt.badge} /></span>
       <div class="gta-titlerow">
         <img class="gta-appicon" src={gt.icon} alt={gt.icon_alt}>
         <h1><Fragment set:html={gt.title} /></h1>
@@ -14,7 +14,7 @@ const gt = german_tutor;
       <p class="gta-standfirst">
         <Fragment set:html={gt.standfirst} />
       </p>
-      <div class="gta-byline"><Fragment set:html={gt.byline} /> &middot; <Fragment set:html={gt.date} /></div>
+      <div class="gta-byline"><Fragment set:html={gt.byline} /> &middot; <time datetime={isoDate(gt.published)}>{formatDate(gt.published)}</time> &middot; Last updated <a href="#updates"><time datetime={isoDate(gt.updated)}>{formatDate(gt.updated)}</time></a></div>
       <div class="gta-links">
         <a href={gt.links.profile}>🤗 Fine-tuned Model &amp; dataset on HuggingFace →</a>
       </div>

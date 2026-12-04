@@ -2,9 +2,10 @@
 // Both research posts as cards, newest first. Used on the landing page and /research/.
 import gt from '../../data/german_tutor.yml';
 import kb from '../../data/kolibri_bakeoff.yml';
+import ap from '../../data/apple_pencil_lessons.yml';
 import PostCard from './PostCard.astro';
 
-const posts = [kb, gt];
+const posts = [ap, kb, gt];
 ---
 <div class="posts">
   {posts.map((p) => <PostCard post={p} />)}

@@ -61,6 +61,14 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Sidebar icons (ICONS.md): the active entry flips — right aligned, label first, icon last. */
+#nd-sidebar a[data-active='true'],
+#nd-sidebar-mobile a[data-active='true'] {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: end;
+}
+
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;

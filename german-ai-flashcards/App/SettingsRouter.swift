@@ -16,6 +16,8 @@ enum SettingsRoute: Hashable {
     case sync
     /// Settings ▸ App ▸ Voice — the Mac's "Show Me How" when a chosen voice isn't downloaded.
     case voice
+    /// Settings ▸ About ▸ Help & Docs (`-help.debugOpen 1`).
+    case help
 }
 
 /// Lets any screen ask to be taken to a Settings destination.

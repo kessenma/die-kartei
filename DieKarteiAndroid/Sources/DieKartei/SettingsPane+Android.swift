@@ -8,8 +8,8 @@ extension SettingsPane {
     /// Whether the pane has a screen on Android.
     var isAvailable: Bool {
         switch self {
-        case .appearance, .reminders, .voice, .level, .flashcards, .conversation, .gamification, .model, .whatsNew,
-             .sources, .feedback:
+        case .appearance, .reminders, .voice, .level, .flashcards, .conversation, .gamification, .model, .help,
+             .whatsNew, .sources, .feedback:
             true
         case .sync, .keyboard, .writingHelper, .stories, .memory, .developer:
             false
@@ -55,6 +55,7 @@ extension SettingsPane {
         case .conversation: ConversationSettingsView()
         case .gamification: GamificationSettingsView(modelManager: LearnerSettings.shared)
         case .model: TutorModelView()
+        case .help: HelpDocsScreen()
         case .whatsNew: WhatsNewView(current: WhatsNew.current)
         case .sources: SourcesView()
         case .feedback: FeedbackScreen(loadedModelName: TutorStore.shared.loadedModel?.rawValue)

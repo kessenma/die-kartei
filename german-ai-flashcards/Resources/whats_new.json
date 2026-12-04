@@ -1,12 +1,22 @@
 {
   "releases": [
     {
+      "version": "unreleased",
+      "highlights": [
+        {
+          "title": "Hilfe · Help & Docs",
+          "detail": "Settings ▸ About ▸ Help & Docs links the new feature guide, the website and the privacy policy.",
+          "symbol": "questionmark.circle"
+        }
+      ]
+    },
+    {
       "version": "1.7",
       "date": "2026-11-08",
       "highlights": [
         {
           "title": "Wortgruppen · Phrases",
-          "detail": "Phrases like „eine Störung beheben“ become cards that hide the verb or preposition for you to pick, added from Save phrase, a card's example sentence or a lesson's answers.",
+          "detail": "Phrases like „eine Störung beheben“ become cards that hide the verb or preposition for you to pick, added from Save phrase, example sentences or a lesson's answers.",
           "symbol": "text.word.spacing"
         },
         {
@@ -16,7 +26,7 @@
         },
         {
           "title": "Schreiben · Writing",
-          "detail": "Keep a German journal or write an essay to a prompt, by keyboard or Pencil, have the tutor check it sentence by sentence, and share what you find hard with your coach.",
+          "detail": "Keep a journal or write an essay to a prompt, by keyboard or Pencil, have the tutor check it sentence by sentence, and share what's hard with your coach.",
           "symbol": "square.and.pencil"
         },
         {
@@ -51,7 +61,7 @@
         },
         {
           "title": "Worum geht's? · The gist of a story",
-          "detail": "In a story's Hören mode, guess the words first, listen with the text hidden, sum it up in English, then tick it against the story's key points.",
+          "detail": "In a story's Hören mode, guess the words, listen with the text hidden, sum it up in English, then check it against the key points.",
           "symbol": "text.bubble"
         },
         {
@@ -66,7 +76,7 @@
         },
         {
           "title": "Rund um die Stunde · Around each class",
-          "detail": "Prepare the day before, recall three things after, save questions for your teacher, keep her corrections as cards, rehearse with the tutor, and send her a progress report.",
+          "detail": "Prepare the day before, recall three things after, save questions for your teacher, keep her corrections as cards, and send her a progress report.",
           "symbol": "calendar.badge.clock"
         },
         {
@@ -81,7 +91,7 @@
         },
         {
           "title": "Stammtisch · Keep up with a real chat",
-          "detail": "A free conversation where the topic jumps every few turns, with an optional timer and background noise, and Ach so! or Genau. in one tap.",
+          "detail": "A free chat where the topic jumps every few turns, with an optional timer and background noise, and Ach so! or Genau. in one tap.",
           "symbol": "person.3.fill"
         },
         {
@@ -91,7 +101,7 @@
         },
         {
           "title": "Wörter sammeln · Collect words from job ads",
-          "detail": "Tap or circle with the Pencil the words you don't know in a job ad and add them all to a deck at once, or see which words several ads share.",
+          "detail": "Tap or circle the words you don't know in a job ad and add them all to a deck at once, or see which words several ads share.",
           "symbol": "checklist"
         },
         {
@@ -101,7 +111,7 @@
         },
         {
           "title": "Schreibblatt · Table to table",
-          "detail": "With the wrist guard on, Zurück and Weiter on the dock move between tables. New Einzeln format shows one table at a time, two-finger scrolling works again, and you can add more words after the cards.",
+          "detail": "With the wrist guard on, Zurück and Weiter move between tables. Einzeln shows one table at a time, two-finger scrolling works again, and you can add words after the cards.",
           "symbol": "applepencil.and.scribble"
         },
         {

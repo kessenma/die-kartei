@@ -68,9 +68,9 @@ nonisolated enum OpenRouterError: LocalizedError, Equatable {
 /// (async delegate overrides crash this compiler; see `ResumableModelDownloader`).
 nonisolated struct OpenRouterClient: Sendable {
     static let baseURL = URL(string: "https://openrouter.ai/api/v1")!
-    /// Attribution headers. The referer is the app's public page, which is also what the
+    /// Attribution headers. The referer is the app's website, which is also what the
     /// learner sees listed as the app on their OpenRouter activity.
-    static let referer = "https://kessenma.github.io/kartei-privacy"
+    static let referer = "https://diekartei.app"
     static let title = "Die Kartei"
     /// Neither model streams, and Muse plans before it draws; OpenRouter's p99 is under a minute.
     static let imageTimeout: TimeInterval = 180

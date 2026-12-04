@@ -25,6 +25,7 @@ extension SettingsPane {
         case .memory: self = .memory
         case .sync: self = .sync
         case .voice: self = .voice
+        case .help: self = .help
         }
     }
 
@@ -68,7 +69,7 @@ extension SettingsPane {
             // Chosen voices this device hasn't downloaded, usually picked on another device.
             let missing = VoiceSetup.shared.missing.count
             return missing == 0 ? nil : "\(missing) to download"
-        case .writingHelper, .flashcards, .conversation, .stories, .model, .sources, .feedback:
+        case .writingHelper, .flashcards, .conversation, .stories, .model, .help, .sources, .feedback:
             return nil
         }
     }
@@ -101,6 +102,7 @@ extension SettingsPane {
         case .stories: StoriesSettingsScreen(modelManager: modelManager)
         case .model: ModelSettingsScreen(modelManager: modelManager, mlxService: mlxService)
         case .memory: MemorySettingsView()
+        case .help: HelpDocsScreen()
         case .whatsNew: WhatsNewView(current: WhatsNew.current)
         case .sources: SourcesView()
         case .feedback: FeedbackScreen(loadedModelName: mlxService.currentModel?.rawValue)

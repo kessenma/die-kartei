@@ -13,6 +13,12 @@ const year = new Date().getFullYear();
     </nav>
     <p>© {year} {site.author}</p>
   </div>
+  <div class="wrap">
+    <p class="legal">
+      Apple, the Apple logo, iPhone, iPad and Mac are trademarks of Apple Inc., registered in the
+      U.S. and other countries and regions. App Store is a service mark of Apple Inc.
+    </p>
+  </div>
 </footer>
 
 <style>
@@ -43,5 +49,10 @@ const year = new Date().getFullYear();
   }
   p {
     margin: 0;
+  }
+  .legal {
+    margin-top: 18px;
+    font-size: 0.75rem;
+    max-width: 52em;
   }
 </style>

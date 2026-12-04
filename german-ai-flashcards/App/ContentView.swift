@@ -630,6 +630,11 @@ struct ContentView: View {
             if UserDefaults.standard.bool(forKey: "sync.debugOpen") {
                 settingsRouter.route = .sync
             }
+            // `-help.debugOpen 1` opens Settings ▸ About ▸ Help & Docs (on the Mac: the Settings
+            // window on that pane).
+            if UserDefaults.standard.bool(forKey: "help.debugOpen") {
+                settingsRouter.route = .help
+            }
             // `-sync.debugSeedSchema 1` puts every KarteiItem field into the Development schema
             // before a Production deploy (docs/ICLOUD_SYNC.md ▸ Shipping). Needs a signed-in device.
             if UserDefaults.standard.bool(forKey: "sync.debugSeedSchema") {

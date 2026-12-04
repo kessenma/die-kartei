@@ -20,6 +20,17 @@ struct SettingsSharedTests {
         #expect(SettingsPane.allCases.allSatisfy { !$0.title.isEmpty && !$0.systemImage.isEmpty })
     }
 
+    /// Help & Docs leads About, and its links go to the app's own https pages.
+    @Test func helpLeadsAboutWithTheAppsLinks() {
+        let about = SettingsPane.allCases.filter { $0.group == .about }
+        #expect(about == [.help, .whatsNew, .sources, .feedback])
+        #expect(SettingsPane.help.title == "Help & Docs")
+        #expect(AppLinks.docs.absoluteString == "https://docs.diekartei.app")
+        #expect(AppLinks.website.absoluteString == "https://diekartei.app")
+        #expect(AppLinks.privacy.absoluteString == "https://diekartei.app/privacy/")
+        #expect([AppLinks.docs, AppLinks.website, AppLinks.privacy].allSatisfy { $0.scheme == "https" })
+    }
+
     @Test func releaseNotesDecode() throws {
         let json = """
         {"releases": [

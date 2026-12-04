@@ -60,7 +60,7 @@ def load_key():
 def call(method, path, key, body=None, timeout=180):
     req = urllib.request.Request(API + path, method=method)
     req.add_header("Authorization", f"Bearer {key}")
-    req.add_header("HTTP-Referer", "https://kessenma.github.io/kartei-privacy")
+    req.add_header("HTTP-Referer", "https://diekartei.app")
     req.add_header("X-OpenRouter-Title", "Die Kartei")
     data = None
     if body is not None:
