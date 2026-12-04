@@ -45,9 +45,9 @@ phrases):**
 - Vision (`VNRecognizeTextRequest`, `.accurate`, `de-DE`, language correction off) read **11 of
   40** exactly (27 %).
 - Umlauts were the main loss: schön → schon, Übung → Ubing, Ärger → Arger, Tür → Tur, ungefähr →
-  ungefahr, Österreich → Os-erreich. Ignoring umlauts would only lift it to ~16/40.
+  ungefahr, Österreich → Os-erreich. Ignoring umlauts would only lift it to 15/40 (4 words were off by an umlaut alone).
 - ß mostly survived (Straße, Fußball, heißen; but weiß → Weil).
-- Short articles were misread: die → dre / dr / dee / ore (5 times).
+- Short articles were misread: die → dre / dr / dee / ore (6 times).
 - Phrases were worst: only "Grüß Gott" right; "eine Störung beheben" → "eim Störmg behuken".
 - PencilKit's `PKStrokeRecognizer` (new in iOS 27) did **not run at all**, because of our code
   (next point), not because of Apple.
@@ -172,18 +172,44 @@ phrases):**
 
 ## Figures (annotated, `docs/research/apple-pencil/`)
 
-To be made from existing screenshots (scratch dirs) and Kyle's probe photos; numbered marks with
-short captions:
+Made from existing screenshots (simulator runs) and Kyle's probe photos; numbered marks with
+short captions, rendered from HTML with headless Chromium in the docs site's mark style.
 
 1. Probe run 1 results (Kyle's iPad): umlaut drops, article misreads, PencilKit n/a.
+
+   ![Probe run 1 on Kyle's iPad: 11 of 40 exact, umlaut drops, die misread 6 times, PencilKit not run](apple-pencil/01-probe-run1.png)
+
 2. Probe v2 header: OS, language list, three readers per word.
+
+   ![Probe v2 header on the simulator: OS, #available, supportedLanguages, recognitionVersion, timings, the readers' rates](apple-pencil/02-probe-v2-header.png)
+
 3. Card face, typed: letter diff + lowercase reminder.
+
+   ![The card face typed: marked letters, a lowercase noun counted right with a reminder, a one-letter slip suggesting Hard](apple-pencil/03-card-typed.png)
+
 4. Card face, ink: "Gelesen" readout under self-checked ink.
+
+   ![The card face with ink: the answer beside the writing and the Gelesen readout (noise on simulator ink)](apple-pencil/04-card-ink.png)
+
 5. Card list layout: reveal and rating at the end of the row.
+
+   ![The Liste layout: rows written, the German under the ink, rating chips across the row, folded rows](apple-pencil/05-card-list.png)
+
 6. Diktat table (Auto): speaker column, pause ring, ✓/✗ after reveal.
+
+   ![Diktat as a table: Auto switch, speakers, the pause ring, the next button, then rows marked by the learner](apple-pencil/06-diktat-table.png)
+
 7. Recall sheet before/after: two blank tables vs one table with a solution column.
+
+   ![Schreibblatt Abruf before (Vorlage with German blank and writing tables) and after (one table per pass with a Lösung column)](apple-pencil/07-recall-before-after.png)
+
 8. Recall print: solution behind the fold line.
+
+   ![The printed Abruf sheet: help text, fold line, Lösung column, tick boxes, new order per pass](apple-pencil/08-recall-print.png)
+
 9. Design mockups A/B/C (the HTML frames Kyle approved).
+
+   ![Mockups A (cards as a list), B (Diktat as a table) and C (Abruf with Lösung)](apple-pencil/09-mockups.png)
 
 ## Sources
 
