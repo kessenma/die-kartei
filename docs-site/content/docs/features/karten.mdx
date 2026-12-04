@@ -77,6 +77,7 @@ Every deck can be studied three ways (Wortschatz uses Anki or Leitner):
 - A card you mark Didn't know comes back a few cards later in the same session (Settings ▸ Flashcards ▸ Repeat missed cards).
 - Pause keeps your place. The deck offers Continue or Start Fresh next time.
 - On iPad, a miss can open a lined page to write the word by hand. See [Schreib es](/features/schreiben/schreibblatt/).
+  With [Schreiben](#schreiben--write-the-answer) on, a card it asked offers Nochmal schreiben instead.
 
 ## Wortgruppen · Phrase cards
 
@@ -91,6 +92,176 @@ word missing (the verb or the preposition) and four to choose from. Phrases neve
 
 - Phrases come from highlighting a document, from **Save phrase** in a story, a job ad or a chat, and
   from **Make this sentence a card** next to a card's example (that one needs Apple Intelligence or the German tutor).
+
+## Schreiben · Write the answer
+
+<Tags of="no-ai wortschatz schreiben" />
+
+With **Schreiben · Write the answer** on, a card asks for its German before it turns: from the
+English, or as the missing word in the card's own example sentence. Switch it on at a deck's start
+screen, in the player's Aa menu or in Settings ▸ Flashcards. It's off by default, works in Default,
+Anki and Leitner, and needs no AI.
+
+<Shots>
+  <Shot
+    id="karten-16-write-typed"
+    where="sim"
+    alt="A Schreiben card after Aufdecken: 'die berechtigung' typed, the lowercase b marked, Richtig with the reminder that nouns start with a capital, and Good chosen"
+    marks={[
+      { title: 'Your letters', text: 'Close answers show what was off, marked and in words.', x: 80, y: 342 },
+      { title: 'Richtig', text: 'A lowercase noun counts as right, with a reminder.', x: 110, y: 389 },
+      { title: 'Suggested', text: 'The app picks a rating; you still tap it.', x: 206, y: 617 },
+    ]}
+  >
+    iPhone: `-cards.debugOpen writeLowercase` (types "die berechtigung" and reveals it).
+  </Shot>
+  <Shot
+    id="karten-17-write-gap"
+    where="sim"
+    alt="A Schreiben card with a gap sentence, 'Die ___ der Software erfolgt automatisch.', the English cue, a field, umlaut keys, Tipp and Aufdecken"
+    marks={[
+      { title: 'Gap sentence', text: "The card's own example with its word left out.", x: 27, y: 229 },
+      { title: 'Cue', text: 'The English, so you know which word.', x: 113, y: 291 },
+      { title: 'Field', text: 'With ä ö ü ß keys. Return reveals.', x: 33, y: 433 },
+      { title: 'Tipp · Aufdecken', text: 'The first letter, or the answer.', x: 22, y: 483 },
+    ]}
+  >
+    iPhone: `-cards.debugOpen writeGap`.
+  </Shot>
+</Shots>
+
+- Typed answers are checked by the app. A wrong umlaut or ß, a wrong ending or a wrong or missing
+  article counts as a miss.
+- **Ein Buchstabe falsch · One letter off** in a long word: Mild suggests Hard in Anki (the
+  default), Streng suggests Didn't know, or nothing is chosen.
+- A sentence from an AI deck, a story or a chat is marked *ungeprüft*. There the app never calls
+  your answer wrong: you rate it yourself.
+- Tipp, or Aufdecken with nothing written, suggests Didn't know.
+- With Schreiben on, phrase cards are written too, instead of the four-choice gap.
+
+## Mit dem Stift · With the Pencil
+
+<Tags of="no-ai wortschatz schreiben ipad pencil" />
+
+On iPad the card gets a lined pad. Write the German, tap Aufdecken and compare. The app doesn't
+grade handwriting: you check it against the answer and pick the rating.
+
+<Shots>
+  <Shot
+    id="karten-18-write-pencil"
+    where="sim-ipad"
+    alt="A Schreiben card on iPad after Aufdecken: the answer on the card, die Berechtigung written on a lined pad under it, Nochmal schreiben and the four Anki buttons"
+    marks={[
+      { title: 'Compare', text: 'The answer shows on the card; your writing stays on the pad.', x: 117, y: 273 },
+      { title: 'Grip', text: 'Drag to move the pad.', x: 41, y: 384 },
+      { title: 'Corner', text: 'Drag to resize. The place is kept for every deck.', x: 793, y: 652 },
+      { title: 'Nochmal schreiben', text: 'Write it again after a miss. Practice only: the rating stays.', x: 244, y: 888 },
+    ]}
+  >
+    iPad: `-cards.debugOpen writeInk -cards.writeFaceShowReading 0` (glyph-outline ink, no reading line). The
+    ink sometimes draws only in part on the first launch: launch again.
+  </Shot>
+  <Shot
+    id="karten-19-write-gelesen"
+    where="ipad-pencil"
+    alt="The same card written by hand, with the Gelesen line under the answer showing what the iPad read"
+    marks={[
+      { title: 'Gelesen · Read', text: 'What the iPad read from your writing. For testing: it never grades.' },
+    ]}
+  >
+    iPad with the Pencil, Zeigen, was der Stift gelesen hat on: study a deck with Schreiben on, write
+    the German by hand, Aufdecken. The simulator's ink is drawn from font outlines and reads as
+    nonsense, so this one needs a real hand.
+  </Shot>
+</Shots>
+
+- **Stift · Pencil | Tastatur · Keyboard** under the buttons switches to a typed field (Scribble
+  works there too).
+- Zurücksetzen on the pad's bar puts it back in its first place.
+- With Schreiben on, a missed card doesn't open Schreib es. Flip cards still do.
+
+## Schreiben-Optionen · Options
+
+<Tags of="no-ai wortschatz schreiben" />
+
+With Schreiben on, the start screen shows **Schreiben options**, the same as in Settings ▸
+Flashcards.
+
+<Shots>
+  <Shot
+    id="karten-21-write-options"
+    where="sim-ipad"
+    alt="A deck's start screen on iPad with Schreiben options open: Ansicht, Neue Wörter erst zeigen, Ein Buchstabe falsch, Welche Karten and Zeigen, was der Stift gelesen hat"
+    marks={[
+      { title: 'Ansicht · Layout', text: 'One card at a time, or the list (iPad).', x: 208, y: 120 },
+      { title: 'Neue Wörter erst zeigen', text: 'Look, cover, write.', x: 208, y: 260 },
+      { title: 'Ein Buchstabe falsch', text: 'How strict a one-letter slip is.', x: 208, y: 371 },
+      { title: 'Welche Karten', text: 'All cards, phrase cards only, or words you have never reviewed.', x: 208, y: 497 },
+      { title: 'Zeigen, was der Stift gelesen hat', text: 'The reading line, for testing (iPad).', x: 208, y: 604 },
+    ]}
+  >
+    iPad: `-cards.debugOpen writeOptions -cards.debugSetupScroll bottom` (scrolled so the seeded
+    deck's "[debug]" name is out of frame).
+  </Shot>
+  <Shot
+    id="karten-20-write-look"
+    where="sim"
+    alt="A new word shown first: the English, die Berechtigung, and the buttons Listen and Verdecken · Cover"
+    marks={[
+      { title: 'Look', text: 'A card you have never reviewed shows its word first.', x: 40, y: 322 },
+      { title: 'Verdecken · Cover', text: 'Then write it from memory.', x: 360, y: 435 },
+    ]}
+  >
+    iPhone: `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1`.
+  </Shot>
+</Shots>
+
+- **Neue Wörter erst zeigen · Show new words first**: the answer after a look counts as Didn't
+  know. You can change the rating.
+- **Welche Karten · Which cards**: the start screen says how many cards it will ask.
+
+## Liste · A list to write down (iPad)
+
+<Tags of="no-ai wortschatz schreiben ipad pencil" />
+
+With Ansicht ▸ Liste, the round is one scrolling list, a row per card, written one under the other
+like a Schreibblatt. You show and rate each row where you wrote it: two taps a card.
+
+<Shots>
+  <Shot
+    id="karten-22-write-list"
+    where="sim-ipad"
+    alt="The Schreiben list on iPad: three rows written and rated, the fourth shown with the German under the writing and four rating chips, and empty rows below"
+    marks={[
+      { title: 'Progress', text: 'How many cards are rated.', x: 529, y: 104 },
+      { title: 'Rated rows', text: 'Fold to one line: your writing, the German, your rating.', x: 549, y: 275 },
+      { title: 'The answer', text: 'Shown under your writing.', x: 447, y: 537 },
+      { title: 'Rate it', text: 'The deck\'s own buttons. A choice counts once you move on to another row.', x: 610, y: 585 },
+      { title: 'Tipp · the eye', text: 'At the end of every row.', x: 712, y: 776 },
+    ]}
+  >
+    iPad: `-cards.debugOpen writeListRevealed -cards.writeFaceShowReading 0` (wait ~10 s for the
+    script to write and rate the first rows).
+  </Shot>
+  <Shot
+    id="karten-23-write-list-end"
+    where="sim-ipad"
+    alt="The end of the list: two missed cards back under Kommt wieder, then Runde fertig with the counts and buttons Fertig, Noch eine Runde and Nur die verpassten"
+    marks={[
+      { title: 'Kommt wieder · Again', text: 'Cards you didn\'t know come back at the end.', x: 447, y: 605 },
+      { title: 'Runde fertig', text: 'The round\'s summary, at the end of the list.', x: 366, y: 881 },
+      { title: 'Nur die verpassten', text: 'Another round with just the missed cards.', x: 407, y: 1138 },
+    ]}
+  >
+    iPad: `-cards.debugOpen writeListEnd -cards.writeFaceShowReading 0` (wait ~15 s).
+  </Shot>
+</Shots>
+
+- There's no Next button. Runde abschließen · Finish the round counts the last ratings; rows you
+  haven't rated yet are listed first.
+- A missed card comes back in Anki and Leitner with Repeat missed cards on.
+- Rows can be typed too (Tastatur). New words aren't shown first in the list.
+- iPhone and Mac keep one card at a time.
 
 ## Eigene Decks · Make a deck
 
@@ -229,4 +400,4 @@ after another. **Plan It for Me** fills the queue from a few questions.
 
 - Decks need Apple Intelligence or the German tutor. Stories need the German tutor downloaded. Pictures need one of the picture sources above.
 
-<Callout title="For builders">Design notes: [WORTSCHATZ](https://github.com/kessenma/die-kartei/blob/main/docs/WORTSCHATZ.md), [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md), [MAC_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/MAC_PICTURES.md).</Callout>
+<Callout title="For builders">Design notes: [WORTSCHATZ](https://github.com/kessenma/die-kartei/blob/main/docs/WORTSCHATZ.md), [WRITING_RECALL](https://github.com/kessenma/die-kartei/blob/main/docs/WRITING_RECALL.md), [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md), [MAC_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/MAC_PICTURES.md).</Callout>
