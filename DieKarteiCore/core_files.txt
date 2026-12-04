@@ -180,6 +180,7 @@ Services/Hoeren/DiktatCoachNotes.swift
 Services/Hoeren/DiktatCourseSentences.swift
 Services/Hoeren/DiktatScorer.swift
 Services/Hoeren/DiktatSentenceBank.swift
+Services/Hoeren/DiktatWordSource.swift
 Services/Hoeren/GermanNumberSpeller.swift
 Services/Hoeren/GistPrompts.swift
 Services/Hoeren/HoerenCheck.swift

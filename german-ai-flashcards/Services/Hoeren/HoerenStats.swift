@@ -62,10 +62,14 @@ struct HoerenStats {
             case .diktat:
                 let results = round.items.compactMap(\.diktat)
                 let right = results.reduce(0) { $0 + $1.rightCount }, total = results.reduce(0) { $0 + $1.referenceCount }
-                var line = wordsByLevel[round.levelRaw] ?? (0, 0)
-                line.right += right
-                line.total += total
-                wordsByLevel[round.levelRaw] = line
+                // A deck's words (Diktat ▸ Wörter) have no level: they count in the totals below,
+                // not in the listening profile per level.
+                if !DiktatWordSource.isDeckRound(round.sourceRaw) {
+                    var line = wordsByLevel[round.levelRaw] ?? (0, 0)
+                    line.right += right
+                    line.total += total
+                    wordsByLevel[round.levelRaw] = line
+                }
                 if isCheck { checkDays[day, default: ((0, 0), (0, 0))].w.0 += right; checkDays[day, default: ((0, 0), (0, 0))].w.1 += total }
             default: break
             }

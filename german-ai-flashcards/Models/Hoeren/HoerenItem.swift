@@ -88,6 +88,9 @@ nonisolated struct HoerenItem: Codable, Hashable, Sendable, Identifiable {
     var sentenceSourceRaw: String? = nil
     var headword: String? = nil
     var headwordEnglish: String? = nil
+    /// The second try after the reveal ("Nochmal schreiben"), written with the answer in view.
+    /// Practice only: the first attempt (`typed`, `diktat`) stays the score. Nil when skipped.
+    var corrected: String? = nil
 
     // Worum geht's?
     var predictions: [String]? = nil

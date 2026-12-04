@@ -127,7 +127,11 @@ nonisolated enum DiktatScorer {
     /// Scores `typed` against `reference`. `focusByWord` maps a lowercased reference word to the
     /// grammar point it carries in this sentence (a Kasus target's case, a Perfekt participle);
     /// other ending misses are tagged from their position when that is safe.
-    static func score(reference: String, typed: String, focusByWord: [String: GrammarFocus] = [:]) -> DiktatResult {
+    ///
+    /// `firstWordCaseFree`: a sentence's first word may be written in either case. A dictated card
+    /// (Diktat ▸ Wörter) passes false, so "haus" for "Haus" is listed as a capital slip.
+    static func score(reference: String, typed: String, focusByWord: [String: GrammarFocus] = [:],
+                      firstWordCaseFree: Bool = true) -> DiktatResult {
         let ref = words(reference)
         let got = words(typed)
         let steps = WritingDiff.alignment(ref.map(\.core), got.map(\.core), key: foldKey)
@@ -151,7 +155,7 @@ nonisolated enum DiktatScorer {
                                   trailing: r?.trailing ?? "", leading: r?.leading ?? "", cls: .word)
             guard let r, let refIndex else { tok.cls = .extra; return tok }
             guard let t else { tok.cls = .word; return tok }
-            tok.cls = classify(reference: r.core, typed: t, isFirst: refIndex == 0)
+            tok.cls = classify(reference: r.core, typed: t, isFirst: firstWordCaseFree && refIndex == 0)
             if tok.cls == .ending {
                 tok.focusRaw = focus(at: refIndex, in: ref, focusByWord: focusByWord)?.rawValue
             }

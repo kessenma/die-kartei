@@ -7,6 +7,11 @@
 //  at the ends of words (FSI lesson 8). DLI-STRAT 1c is the instruction on screen: write what you
 //  understand, then fill the gaps from the grammar.
 //
+//  A deck round (Diktat ▸ Wörter, `DiktatWordSource`) dictates single cards the same way. After the
+//  reveal an optional second try ("Nochmal schreiben") is written with the answer in view and kept
+//  as `HoerenItem.corrected`; the first attempt stays the score. The word the sentence was picked
+//  for is set in bold (`DiktatHighlight`).
+//
 //  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews). How
 //  a finished round and a saved word are stored, and the dictionary behind „Save to the Hören
 //  deck“, are each app's `DiktatView+Platform.swift`.
@@ -19,6 +24,10 @@ import SwiftUI
 
 struct DiktatView: View {
     let config: DiktatConfig
+    /// Simulator screenshots only (`-hoeren.debugOpen diktat…`): typed and checked on appear, and the
+    /// second try typed and compared. Never set by the app.
+    var debugAnswer: String? = nil
+    var debugSecond: String? = nil
 
     #if !os(Android)
     @Environment(\.modelContext) var modelContext
@@ -35,15 +44,23 @@ struct DiktatView: View {
     @State var saved = false
     @State var slow = false
     @State var savedWords: Set<String> = []
+    /// The second try after the reveal, and its result (practice only, never the score).
+    @State var secondTyped = ""
+    @State var secondResult: DiktatResult?
     @FocusState var fieldFocused: Bool
+    @FocusState var secondFocused: Bool
 
-    init(config: DiktatConfig) {
+    init(config: DiktatConfig, debugAnswer: String? = nil, debugSecond: String? = nil) {
         self.config = config
+        self.debugAnswer = debugAnswer
+        self.debugSecond = debugSecond
         _sentences = State(initialValue: config.sentences)
     }
 
     private var sentence: DiktatSentence? { sentences.indices.contains(index) ? sentences[index] : nil }
     private var finished: Bool { index >= sentences.count }
+    /// Single cards from a deck rather than sentences.
+    private var isWords: Bool { DiktatWordSource.isDeckRound(config.sourceRaw) }
 
     var body: some View {
         Group {
@@ -67,7 +84,18 @@ struct DiktatView: View {
             }
         }
         .themedScreen()
-        .onAppear { playCurrent(after: 0.5) }
+        .onAppear {
+            if let debugAnswer, let sentence {
+                typed = debugAnswer
+                check(sentence)
+                if let debugSecond {
+                    secondTyped = debugSecond
+                    checkSecond(sentence)
+                }
+            } else {
+                playCurrent(after: 0.5)
+            }
+        }
         .onDisappear {
             player.stop()
             saveIfNeeded()
@@ -82,7 +110,7 @@ struct DiktatView: View {
                 VStack(spacing: 6) {
                     ProgressView(value: Double(index), total: Double(max(1, sentences.count)))
                         .tint(HoerenTile.tint)
-                    Text("Satz \(index + 1) von \(sentences.count)")
+                    Text(isWords ? "Wort \(index + 1) von \(sentences.count)" : "Satz \(index + 1) von \(sentences.count)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -137,23 +165,17 @@ struct DiktatView: View {
             TextField("Write what you hear", text: $typed, axis: .vertical)
                 .textFieldStyle(.plain)
                 .font(.title3)
-                .lineLimit(2...6)
+                .lineLimit(isWords ? 1...3 : 2...6)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($fieldFocused)
                 .padding(14)
                 .themedCard()
 
-            HStack(spacing: 8) {
-                ForEach(["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"], id: \.self) { letter in
-                    Button(letter) { typed.append(letter) }
-                        .font(.body.weight(.medium))
-                        .buttonStyle(.bordered)
-                }
-            }
-            .tint(HoerenTile.tint)
+            letterStrip { typed.append($0) }
 
-            Text("Write every word you catch. Where you miss one, let the grammar fill the gap: which ending does the case need?")
+            Text(isWords ? "Write the word as you hear it. A noun gets its article: der, die or das."
+                         : "Write every word you catch. Where you miss one, let the grammar fill the gap: which ending does the case need?")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -179,9 +201,20 @@ struct DiktatView: View {
                 }
             }
 
-            DiktatDiffView(result: result)
+            DiktatDiffView(result: result,
+                           bold: isWords ? [] : DiktatHighlight.tokenIDs(target: sentence.target ?? DiktatHighlight.target(fromHeadword: sentence.headword), in: result))
+
+            if isWords, let english = sentence.english, !english.isEmpty {
+                Text(english)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
 
             DiktatLegend(result: result)
+
+            if !result.isPerfect {
+                secondTry(sentence)
+            }
 
             saveButtons(result, sentence: sentence)
 
@@ -197,6 +230,59 @@ struct DiktatView: View {
         .padding(16)
         .themedCard()
         .tint(HoerenTile.tint)
+    }
+
+    /// The ä ö ü ß strip: the field has autocorrect off, and a German keyboard isn't a given.
+    private func letterStrip(_ add: @escaping (String) -> Void) -> some View {
+        HStack(spacing: 8) {
+            ForEach(["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"], id: \.self) { letter in
+                Button(letter) { add(letter) }
+                    .font(.body.weight(.medium))
+                    .buttonStyle(.bordered)
+            }
+        }
+        .tint(HoerenTile.tint)
+    }
+
+    /// Nochmal schreiben: write it again with the answer in view. Optional; the first try stays
+    /// the score, this one is kept beside it (`HoerenItem.corrected`).
+    private func secondTry(_ sentence: DiktatSentence) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Nochmal schreiben · Write it again")
+                .font(.subheadline.weight(.semibold))
+            if let second = secondResult {
+                DiktatDiffView(result: second)
+                Label(second.isPerfect ? "Jetzt richtig · Right this time"
+                                       : "\(second.rightCount) of \(second.referenceCount) words this time",
+                      decorativeSystemImage: second.isPerfect ? "checkmark.circle.fill" : "arrow.uturn.left.circle")
+                    .font(.caption)
+                    .foregroundStyle(second.isPerfect ? Color.green : Color.secondary)
+            } else {
+                Text("Copy it from above, once, to fix it in your hand. Your score stays the first try.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("Write it once more", text: $secondTyped, axis: .vertical)
+                    .textFieldStyle(.plain)
+                    .font(.body)
+                    .lineLimit(1...4)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .focused($secondFocused)
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.06)))
+                if secondFocused {
+                    letterStrip { secondTyped.append($0) }
+                }
+                Button {
+                    checkSecond(sentence)
+                } label: {
+                    Text("Vergleichen · Compare")
+                }
+                .buttonStyle(.bordered)
+                .tint(HoerenTile.tint)
+                .disabled(secondTyped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            }
+        }
     }
 
     /// The sentence's headword when it was missed; otherwise up to three missed words, with the
@@ -253,7 +339,8 @@ struct DiktatView: View {
     private func check(_ sentence: DiktatSentence) {
         guard result == nil else { return }
         player.stop()
-        let scored = DiktatScorer.score(reference: sentence.text, typed: typed, focusByWord: sentence.focuses)
+        let scored = DiktatScorer.score(reference: sentence.text, typed: typed, focusByWord: sentence.focuses,
+                                        firstWordCaseFree: !isWords)
         var record = HoerenItem(id: index, expected: sentence.text, spoken: sentence.text)
         record.typed = typed
         record.correct = scored.isPerfect
@@ -268,9 +355,21 @@ struct DiktatView: View {
         fieldFocused = false
     }
 
+    private func checkSecond(_ sentence: DiktatSentence) {
+        guard secondResult == nil, let last = results.indices.last, results[last].id == index else { return }
+        let text = secondTyped.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        results[last].corrected = text
+        secondResult = DiktatScorer.score(reference: sentence.text, typed: text, focusByWord: sentence.focuses,
+                                          firstWordCaseFree: !isWords)
+        secondFocused = false
+    }
+
     private func next() {
         result = nil
         typed = ""
+        secondTyped = ""
+        secondResult = nil
         player.reset()
         index += 1
         if finished { saveIfNeeded() } else { playCurrent(after: 0.3) }
@@ -279,7 +378,7 @@ struct DiktatView: View {
     private func restart() {
         saveIfNeeded()
         var rng = SystemRandomNumberGenerator()
-        if config.sourceRaw.hasPrefix("course:") {
+        if config.sourceRaw.hasPrefix("course:") || isWords {
             sentences = config.sentences.shuffled(using: &rng)
         } else {
             let kinds = Set(config.sourceRaw.split(separator: ",").compactMap { DiktatSourceKind(rawValue: String($0)) })
@@ -288,6 +387,8 @@ struct DiktatView: View {
         results = []
         result = nil
         typed = ""
+        secondTyped = ""
+        secondResult = nil
         saved = false
         savedWords = []
         startedAt = Date()
@@ -308,6 +409,8 @@ struct DiktatView: View {
 /// The sentence as the learner should have written it, each word marked by what happened to it.
 struct DiktatDiffView: View {
     let result: DiktatResult
+    /// Reference tokens set in bold: the word the sentence was picked for (`DiktatHighlight`).
+    var bold: Set<Int> = []
 
     var body: some View {
         WrapLayout(spacing: 8) {
@@ -342,10 +445,13 @@ struct DiktatDiffView: View {
         var out = AttributedString(token.leading)
         switch token.cls {
         case .right:
-            out += AttributedString(reference)
+            var w = AttributedString(reference)
+            if bold.contains(token.id) { w.inlinePresentationIntent = .stronglyEmphasized }
+            out += w
         case .capital:
             var w = AttributedString(reference)
             w.foregroundColor = .blue
+            if bold.contains(token.id) { w.inlinePresentationIntent = .stronglyEmphasized }
             out += w
         case .umlautEszett:
             var w = AttributedString(reference)
@@ -470,7 +576,16 @@ struct DiktatSummaryView: View {
             Section {
                 ForEach(results) { item in
                     VStack(alignment: .leading, spacing: 4) {
-                        if let d = item.diktat { DiktatDiffView(result: d) }
+                        if let d = item.diktat {
+                            DiktatDiffView(result: d,
+                                           bold: item.sentenceSourceRaw == DiktatSourceKind.deck.rawValue ? []
+                                               : DiktatHighlight.tokenIDs(target: DiktatHighlight.target(fromHeadword: item.headword), in: d))
+                        }
+                        if let corrected = item.corrected {
+                            Text("Nochmal: \(corrected)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .padding(.vertical, 4)
                 }

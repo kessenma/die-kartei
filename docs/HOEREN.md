@@ -25,13 +25,14 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
 | Predict / hidden text / summary / compare | `Features/Hoeren/Gist/StoryGistFlow.swift`, hosted by `StoryDetailView` |
 | Number speller, generator, answer parser, confusions | `Services/Hoeren/GermanNumberSpeller.swift`, `HoerenNumberGenerator.swift`, `HoerenNumberAnswer.swift` |
 | Sentence bank, course source | `Services/Hoeren/DiktatSentenceBank.swift` |
+| Words from a deck, the bold target | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`); the decks per app in `DiktatSetupView+Platform.swift` |
 | Scorer | `Services/Hoeren/DiktatScorer.swift` (aligns with `WritingDiff.alignment`) |
 | Key points and judge prompts, parsers | `Services/Hoeren/GistPrompts.swift` (pure; compiled by `training/hoeren_cli`) |
 | Saving, day credit, coach memory, stats | `Services/Hoeren/HoerenScoringService.swift` |
 | The Hören deck | `Services/Hoeren/HoerenDeckStore.swift` |
 | Model and sync | `Models/Hoeren/HoerenRound.swift`, `Services/Sync/Codecs/HoerenCodecs.swift` |
 | Debug | `Features/Hoeren/HoerenDebug.swift` |
-| Tests | `german-ai-flashcardsTests/Hoeren/HoerenCoreTests.swift` |
+| Tests | `german-ai-flashcardsTests/Hoeren/HoerenCoreTests.swift`; core `DiktatWordsTests` (words from a deck, the bold target, the second try) |
 
 ## Zahlen-Diktat
 
@@ -90,6 +91,38 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
   one-word-or-phrase rule holds (`docs/PHRASES.md`).
 - The field has autocorrect and auto-capitals off (they would fix the learner's spelling) and an
   ä ö ü ß strip.
+- **The word the sentence was picked for is bold** once it is revealed (`DiktatHighlight`): a Goethe
+  sentence's headword (without its article), a Perfekt sentence's participle, a Kasus sentence's
+  target phrase (`DiktatSentence.target`). Matched folded, or for 4+ letters on its stem with an
+  ending ("Bahnhof" → "Bahnhofs"). The round summary bolds from the stored headword.
+- **Nochmal schreiben · Write it again** (written-recall Phase 2): under a result that wasn't
+  perfect, an optional field to copy the sentence once with the answer in view, then *Vergleichen*
+  shows it word by word. It is stored as `HoerenItem.corrected` (a blob field: nil is left out of
+  the JSON, so no codec, record or golden change); the first attempt (`typed`, `diktat`) stays the
+  score, the stats, the coach's slips and the day's count.
+
+### Wörter aus einem Deck · Words from a deck
+
+A source in Diktat's setup (written-recall Phase 2, docs/WRITING_RECALL.md): one of the learner's
+Library decks (`isBrowsableContent`, at least `DiktatDeckChoice.minimum` = 3 usable cards) instead of
+sentences. Picking a deck sets the level and the sentence sources aside (and a course; a course sets
+the deck aside).
+
+- **What is dictated** (`DiktatWordSource.spoken`): the card's German, a noun with its article
+  ("der Bahnhof"), a phrase whole and never with an article (`CardKind`, docs/PHRASES.md). Sheet
+  notation is dropped ("Tisch, -e", listed verb forms). Cards a dictation can't fairly ask are left
+  out: placeholders (jdm., etw., sth.), brackets, slashes, digits, more than six words.
+- **Which cards** (`pick`): due and missed first, then due, then missed, then never reviewed, then
+  the rest; shuffled within each tier, each German once, the round shuffled. 3–30 words.
+- **Scored by `DiktatScorer`** like a sentence, except the first word's case counts
+  (`firstWordCaseFree: false`), so "haus" for "Haus" is listed as a capital slip (still counted
+  as heard). The English is shown under the result.
+- **Still never `applyDrillResult`, and never the card's schedule**: picking reads the SRS fields,
+  nothing writes them. Misses go to the coach (vocabulary touches, an article slip as a cloze) and
+  the Hören deck exactly as for a sentence.
+- A deck round is saved with `sourceRaw = "deck:<id>"`; it counts in the Diktat totals but not in
+  the Hörprofil per level (`HoerenStats.wordsByLevel`), since a deck's words have no level.
+- Android: the same shared screens; the decks come from `DeckLibrary`.
 
 ## Stories ▸ Hören (predict, listen, summary, compare)
 
@@ -144,6 +177,10 @@ reached to read, so nothing cites it. `-today.debugHoerCheck 1` offers the check
 |---|---|
 | `-hoeren.debugSeed 1` | A Zahlen and a Diktat round, and a news story with key points (the sim can't run a tutor). Refuses while sync runs. |
 | `-hoeren.debugOpen hub\|zahlen\|diktat\|gist\|stats\|speller\|story` | Opens that screen in a sheet. `story` is the seeded story in Hören mode; `speller` plays each kind as digits and as spelled text. |
+| `-hoeren.debugOpen diktatWords` | Seeds the document deck "[debug] Diktat Wörter" (eight cards, two due and missed) and opens the setup with it chosen. Refuses while sync runs. |
+| `-hoeren.debugOpen diktatWordsPlay` | A word round, "der strasse" typed for "die Straße" and revealed: the English and the second-try field. |
+| `-hoeren.debugOpen diktatRevealed` | A Goethe sentence answered with an ending miss and revealed: the headword in bold, the second-try field. |
+| `-hoeren.debugOpen diktatSecond` | The same with the second try typed and compared. |
 | `-hoeren.debugVerify 1` | Prints "Hören ALL OK" and the pool sizes, or the failures. |
 | `-hoeren.debugCannedJudge 1` | The DEBUG judge answers ja / teilweise / nein in turn without a model. |
 

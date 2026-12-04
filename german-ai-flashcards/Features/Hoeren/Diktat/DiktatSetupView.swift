@@ -6,9 +6,13 @@
 //  pass or study mode, how many. Sentences are bundled or the learner's own class material, never
 //  generated: a dictation has to be right word for word.
 //
+//  Wörter aus einem Deck: instead of sentences, a deck's cards one at a time, the German (with the
+//  article for a noun) read and written (`DiktatWordSource`; due and weak cards first). Picking
+//  reads the cards' schedule and never writes it.
+//
 //  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews). The
 //  courses come from each app's `DiktatSetupView+Platform.swift` (iOS: SwiftData; Android has no
-//  courses yet, so that section stays hidden).
+//  courses yet, so that section stays hidden). The decks too (`deckChoices`, `deckWords`).
 //
 
 #if !os(Android)
@@ -28,6 +32,9 @@ struct DiktatSetupView: View {
     @State var course: DiktatCourseChoice?
     /// The learner's active courses, each with its sentence count at `level`.
     @State var courses: [DiktatCourseChoice] = []
+    /// The learner's decks that can fill a word round; the chosen one's id, "" for none.
+    @State var decks: [DiktatDeckChoice] = []
+    @State var deckID = ""
     @State var playback: HoerenPlayback = .study
     @State var count = 5
     @State var seeded = false
@@ -35,28 +42,54 @@ struct DiktatSetupView: View {
 
     private static let levels: [CEFRLevel] = [.a1, .a2, .b1]
 
+    private var deck: DiktatDeckChoice? { decks.first { $0.id.uuidString == deckID } }
+    private var countRange: ClosedRange<Int> { deck == nil ? 3...15 : 3...30 }
+
     var body: some View {
         List {
-            Section {
-                Picker("Level", selection: $level) {
-                    ForEach(Self.levels) { Text($0.rawValue).tag($0) }
+            // A deck's words have no level and no sentence sources: both step aside for it.
+            if deck == nil {
+                Section {
+                    Picker("Level", selection: $level) {
+                        ForEach(Self.levels) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("Niveau · Level").themedSectionHeader()
+                } footer: {
+                    Text("\(DiktatSentenceBank.pool(for: level, sources: sources).count) sentences at this level from the sources below.")
                 }
-                .pickerStyle(.segmented)
-            } header: {
-                Text("Niveau · Level").themedSectionHeader()
-            } footer: {
-                Text("\(DiktatSentenceBank.pool(for: level, sources: sources).count) sentences at this level from the sources below.")
-            }
-            .themedListRow()
+                .themedListRow()
 
-            Section {
-                sourceToggle(.vocab, "Goethe-Beispielsätze", "Example sentences from the A1 and A2 word lists")
-                sourceToggle(.perfekt, "Perfekt-Sätze", "Real sentences in the past, from Tatoeba")
-                sourceToggle(.kasus, "Kasus-Geschichten", "Sentences from the case stories; their endings carry the case")
-            } header: {
-                Text("Sätze · Sentences").themedSectionHeader()
+                Section {
+                    sourceToggle(.vocab, "Goethe-Beispielsätze", "Example sentences from the A1 and A2 word lists")
+                    sourceToggle(.perfekt, "Perfekt-Sätze", "Real sentences in the past, from Tatoeba")
+                    sourceToggle(.kasus, "Kasus-Geschichten", "Sentences from the case stories; their endings carry the case")
+                } header: {
+                    Text("Sätze · Sentences").themedSectionHeader()
+                }
+                .themedListRow()
             }
-            .themedListRow()
+
+            if !decks.isEmpty {
+                Section {
+                    Picker(selection: deckBinding) {
+                        Text("Keins · None").tag("")
+                        ForEach(decks) { d in
+                            Text("\(d.name) · \(d.wordCount)").tag(d.id.uuidString)
+                        }
+                    } label: {
+                        Text("Deck")
+                    }
+                    .pickerStyle(.menu)
+                    .tint(HoerenTile.tint)
+                } header: {
+                    Text("Wörter aus einem Deck · Words").themedSectionHeader()
+                } footer: {
+                    Text(deckFooter)
+                }
+                .themedListRow()
+            }
 
             if !courses.isEmpty {
                 Section {
@@ -64,6 +97,7 @@ struct DiktatSetupView: View {
                         let n = c.sentenceCount
                         Button {
                             course = course?.id == c.id ? nil : c
+                            if course != nil { deckID = "" }
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 1) {
@@ -97,11 +131,11 @@ struct DiktatSetupView: View {
                     ForEach(HoerenPlayback.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Stepper("\(count) sentences", value: $count, in: 3...15)
+                Stepper(deck == nil ? "\(count) sentences" : "\(count) words", value: $count, in: countRange)
             } header: {
                 Text("Runde · Round").themedSectionHeader()
             } footer: {
-                Text(playback.detail + " Write everything you understand; fill the gaps from what the grammar needs.")
+                Text(playback.detail + (deck == nil ? " Write everything you understand; fill the gaps from what the grammar needs." : ""))
             }
             .themedListRow()
 
@@ -113,7 +147,7 @@ struct DiktatSetupView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(HoerenTile.tint)
-                .disabled(course == nil && sources.isEmpty)
+                .disabled(course == nil && deck == nil && sources.isEmpty)
                 .listRowBackground(Color.clear)
             }
         }
@@ -126,8 +160,11 @@ struct DiktatSetupView: View {
                 level = Self.levels.contains(declared) ? declared : (declared.hoerenRank > 2 ? .b1 : .a1)
             }
             countCourses()
+            decks = deckChoices().filter { $0.wordCount >= DiktatDeckChoice.minimum }
+            if deck == nil { deckID = "" }
         }
         .onChange(of: level) { _, _ in countCourses() }
+        .onChange(of: deckID) { _, _ in count = min(max(count, countRange.lowerBound), countRange.upperBound) }
         .fullScreenCover(item: $running) { config in
             NavigationStack {
                 // Keyed per round: Skip keeps a cover's @State between presentations.
@@ -147,7 +184,25 @@ struct DiktatSetupView: View {
             }
         }
         .tint(HoerenTile.tint)
-        .disabled(course != nil)
+        .disabled(course != nil || deck != nil)
+    }
+
+    /// Choosing a deck sets the course aside, and the other way round.
+    private var deckBinding: Binding<String> {
+        Binding(get: { deckID }, set: { id in
+            deckID = id
+            if !id.isEmpty { course = nil }
+        })
+    }
+
+    private var deckFooter: String {
+        guard let deck else {
+            return "Or dictate single words: a deck's cards, nouns with their article. Your flashcard schedule doesn't change."
+        }
+        let weak = deck.dueOrWeakCount
+        return (weak > 0 ? "\(weak) of \(deck.wordCount) words are due or were missed; those come first. "
+                         : "\(deck.wordCount) words; new ones come first. ")
+            + "Write each word as you hear it, with der, die or das for a noun."
     }
 
     private func countCourses() {
@@ -156,7 +211,11 @@ struct DiktatSetupView: View {
 
     private func start() {
         var rng = SystemRandomNumberGenerator()
-        if let course {
+        if let deck {
+            running = DiktatConfig(level: level, playback: playback,
+                                   sentences: DiktatWordSource.pick(deckWords(deck.id), count: count, level: level, rng: &rng),
+                                   sourceRaw: DiktatWordSource.sourceRaw(deck: deck.id))
+        } else if let course {
             let pool = courseSentences(course.id, at: level)
             running = DiktatConfig(level: level, playback: playback,
                                    sentences: Array(pool.shuffled(using: &rng).prefix(count)),

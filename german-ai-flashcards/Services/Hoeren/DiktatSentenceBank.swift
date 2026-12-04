@@ -18,6 +18,8 @@ import Foundation
 
 nonisolated enum DiktatSourceKind: String, Codable, Hashable, Sendable, CaseIterable {
     case vocab, perfekt, kasus, course
+    /// A word from one of the learner's decks (Diktat ▸ Wörter, `DiktatWordSource`).
+    case deck
 }
 
 nonisolated struct DiktatSentence: Codable, Hashable, Sendable, Identifiable {
@@ -32,6 +34,9 @@ nonisolated struct DiktatSentence: Codable, Hashable, Sendable, Identifiable {
     /// Lowercased word → `GrammarFocus` raw value: what a word carries in this sentence (a Kasus
     /// target's case, a Perfekt participle or auxiliary). Feeds the ending-miss tag.
     var focusByWord: [String: String] = [:]
+    /// The word set in bold once the sentence is revealed (`DiktatHighlight`): the Goethe headword
+    /// without its article, the Perfekt participle, the Kasus target. Nil: the headword is used.
+    var target: String? = nil
 
     var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a1 }
     var focuses: [String: GrammarFocus] { focusByWord.compactMapValues(GrammarFocus.init(rawValue:)) }
@@ -89,7 +94,7 @@ enum DiktatSentenceBank {
                 for sentence in DiktatSentenceFilter.sentences(in: example, level: .b1) {
                     let head = entry.article.map { "\($0) \(entry.word)" } ?? entry.word
                     add(DiktatSentence(text: sentence, english: nil, levelRaw: cefr.rawValue, source: .vocab,
-                                       headword: head, headwordEnglish: entry.translation))
+                                       headword: head, headwordEnglish: entry.translation, target: entry.word))
                 }
             }
         }
@@ -105,7 +110,7 @@ enum DiktatSentenceBank {
                 }
                 add(DiktatSentence(text: sentence, english: nil, levelRaw: entry.level, source: .perfekt,
                                    headword: entry.infinitive, headwordEnglish: entry.translation,
-                                   focusByWord: focus))
+                                   focusByWord: focus, target: entry.pastParticiple))
             }
         }
 
@@ -113,13 +118,16 @@ enum DiktatSentenceBank {
             for paragraph in story.paragraphs {
                 for sentence in DiktatSentenceFilter.sentences(in: paragraph.de, level: .b1) {
                     var focus: [String: String] = [:]
+                    var phrases: [String] = []
                     let lower = sentence.lowercased()
                     for target in story.targets where lower.contains(target.phrase.lowercased()) {
                         let tag = target.kasus.diktatFocus.rawValue
                         for word in DiktatScorer.words(target.phrase) { focus[word.core.lowercased()] = tag }
+                        phrases.append(target.phrase)
                     }
                     add(DiktatSentence(text: sentence, english: nil, levelRaw: story.level, source: .kasus,
-                                       headword: nil, headwordEnglish: nil, focusByWord: focus))
+                                       headword: nil, headwordEnglish: nil, focusByWord: focus,
+                                       target: phrases.isEmpty ? nil : phrases.joined(separator: " ")))
                 }
             }
         }

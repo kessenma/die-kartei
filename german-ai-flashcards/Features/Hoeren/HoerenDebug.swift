@@ -8,7 +8,10 @@
 //  calendar have something to show) and a story with key points (the simulator can't run a tutor,
 //  so Worum geht's? needs one ready-made).
 //  `-hoeren.debugOpen hub|zahlen|diktat|gist|stats|speller|story` opens a screen the simulator
-//  can't tap its way to (the room sits under a wide Home tile).
+//  can't tap its way to (the room sits under a wide Home tile). `diktatWords` seeds the deck
+//  "[debug] Diktat Wörter" and opens the setup with it chosen; `diktatWordsPlay` a word round
+//  answered and revealed; `diktatRevealed` a sentence revealed with the second try open;
+//  `diktatSecond` the same with the second try compared.
 //  `-hoeren.debugVerify 1` prints the speller, parser and scorer goldens ("Hören ALL OK").
 //
 
@@ -23,11 +26,17 @@ enum HoerenDebugOpen: String, Identifiable, CaseIterable {
     case speller
     /// The seeded story, opened in Hören mode.
     case story
+    /// Diktat ▸ Wörter: the setup with the debug deck chosen, a word round answered.
+    case diktatWords, diktatWordsPlay
+    /// A sentence answered with an ending miss and revealed; then also the second try compared.
+    case diktatRevealed, diktatSecond
 
     var id: String { rawValue }
 
     init?(argument: String) {
-        self.init(rawValue: argument.trimmingCharacters(in: .whitespaces).lowercased())
+        let raw = argument.trimmingCharacters(in: .whitespaces).lowercased()
+        guard let found = Self.allCases.first(where: { $0.rawValue.lowercased() == raw }) else { return nil }
+        self = found
     }
 }
 
@@ -124,6 +133,40 @@ enum HoerenDebugSeeder {
         return made.isEmpty ? "already seeded" : "seeded " + made.joined(separator: " + ")
     }
 
+    static let wordDeckTopic = "[debug] Diktat Wörter"
+
+    /// A document deck of eight cards, two of them due and missed, so `DiktatWordSource.pick`
+    /// has tiers to sort. Re-seeded on every launch that asks for it.
+    @discardableResult
+    static func seedWordDeck(in context: ModelContext) -> SavedDeck? {
+        if SyncManager.shared.isRunning { return nil }
+        let topic = wordDeckTopic
+        for old in (try? context.fetch(FetchDescriptor<SavedDeck>(predicate: #Predicate { $0.topic == topic }))) ?? [] {
+            context.delete(old)
+        }
+        let rows: [(String, String, String?, String?)] = [
+            ("Bahnhof", "station", "der", "noun"), ("Straße", "street", "die", "noun"),
+            ("Mädchen", "girl", "das", "noun"), ("abfahren", "to depart", nil, "verb"),
+            ("Berechtigung", "permission", "die", "noun"), ("eine Störung beheben", "to fix a fault", nil, CardKind.phrase),
+            ("schön", "beautiful", nil, "adjective"), ("Gemüse", "vegetables", "das", "noun"),
+        ]
+        let cards = rows.enumerated().map { i, row in
+            let card = SavedCard(germanWord: row.0, englishTranslation: row.1, wordType: row.3, article: row.2, sortOrder: i)
+            if i < 2 {
+                card.totalReviews = 3
+                card.lapses = 1
+                card.lastReviewWasCorrect = false
+                card.nextReviewDate = Date().addingTimeInterval(-86_400)
+            }
+            return card
+        }
+        let deck = SavedDeck(topic: topic, wordCount: cards.count, includeExamples: false, cards: cards)
+        deck.generatorRaw = "document"
+        context.insert(deck)
+        try? context.save()
+        return deck
+    }
+
     static func story(in context: ModelContext) -> StudyStory? {
         let title = storyTitle
         var d = FetchDescriptor<StudyStory>(predicate: #Predicate { $0.title == title })
@@ -165,6 +208,25 @@ struct HoerenDebugScreen: View {
         case .gist: HoerenStoryPickerView(modelManager: modelManager, mlxService: mlxService)
         case .stats: HoerenStatsView()
         case .speller: HoerenSpellerLab()
+        case .diktatWords:
+            if let deck = HoerenDebugSeeder.seedWordDeck(in: modelContext) {
+                DiktatSetupView(modelManager: modelManager, deckID: deck.id.uuidString)
+            } else {
+                Text(SyncManager.seedRefusal)
+            }
+        case .diktatWordsPlay:
+            let item = DiktatWordSource.sentence(for: DiktatWordCandidate(germanWord: "Straße", article: "die", wordType: "noun", english: "street"),
+                                                 level: .a1)
+            DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: item.map { [$0] } ?? [],
+                                            sourceRaw: DiktatWordSource.sourceRaw(deck: UUID())),
+                       debugAnswer: "der strasse")
+        case .diktatRevealed, .diktatSecond:
+            let sentence = DiktatSentence(text: "Ich warte am Bahnhof auf meinen Bruder.", english: nil, levelRaw: "A1",
+                                          source: .vocab, headword: "der Bahnhof", headwordEnglish: "station",
+                                          target: "Bahnhof")
+            DiktatView(config: DiktatConfig(level: .a1, playback: .study, sentences: [sentence], sourceRaw: "vocab"),
+                       debugAnswer: "Ich warte am Bahnhof auf meinem Bruder",
+                       debugSecond: open == .diktatSecond ? "Ich warte am Bahnhof auf meinen Bruder." : nil)
         case .story:
             if let story = HoerenDebugSeeder.story(in: modelContext) {
                 StoryDetailView(story: story, modelManager: modelManager, mlxService: mlxService, initialMode: .listen)
