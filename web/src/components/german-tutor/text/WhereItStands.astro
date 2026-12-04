@@ -1,5 +1,6 @@
 ---
 import german_tutor from '../../../data/german_tutor.yml';
+import site from '../../../data/site.yml';
 import Icon from '../Icon.astro';
 ---
     <h2 id="where-it-stands">Where it stands</h2>
@@ -44,6 +45,4 @@ import Icon from '../Icon.astro';
       <li>On-device latency numbers for this article.</li>
     </ul>
 
-    <div class="gta-todo">
-      <p><span class="gta-todo-tag">To do</span>App Store link.</p>
-    </div>
+    <p>Die Kartei is <a href={site.links.app_store}>available on the App Store</a> for iPhone, iPad and Mac.</p>

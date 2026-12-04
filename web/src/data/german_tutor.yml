@@ -6,6 +6,7 @@
 #   src/components/german-tutor/text/Header.astro    article masthead, KPIs, links
 #   src/components/site/PostCard.astro               /research/ and landing page cards
 #   src/components/german-tutor/text/Footer.astro    profile link
+#   src/components/german-tutor/text/Updates.astro   the dated "Updates" list near the end
 #   ...plus inline prose links in text/WhereItStands.astro and text/BakeOffResults.astro
 #      (URLs only — the link text stays in the prose)
 #
@@ -13,9 +14,26 @@
 
 title: "Building a German AI Tutor App"
 
-badge: "Working draft"
+tag: "Long read"
 byline: "Kyle Essenmacher"
-date: "July 2026"
+
+# Dates, quoted: "YYYY-MM-DD" (or "YYYY-MM" when only the month is known).
+# When you revise the post (a new model tested, a feature added), set `updated` to that day
+# and add a line at the top of `updates`. Both show in the article header / end and on the
+# /research/ and landing page cards.
+published: "2026-07"
+updated: "2026-12-04"
+
+# Newest first. Only list changes you can point to (a commit, a release); `text` is raw HTML.
+updates:
+  - date: "2026-12-04"
+    text: "Moved to diekartei.app. Finished; no longer a working draft."
+  - date: "2026-10-05"
+    text: 'Follow-up post: <a href="/research/kolibri-bakeoff/">Can Kolibri-1 teach my German tutor?</a>'
+  - date: "2026-09-01"
+    text: "Posted on kessenma.github.io as a working draft."
+  - date: "2026-07"
+    text: "First draft."
 
 url: "/research/german-ai-tutor/"
 icon: "/assets/img/article/kartei-icon.png"

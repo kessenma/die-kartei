@@ -4,7 +4,10 @@
   "private": true,
   "description": "Die Kartei docs: how the app is built, and the Android port. Static Fumadocs + Next.js site.",
   "scripts": {
+    "brand": "node ../brand/sync.mjs docs-site",
+    "predev": "npm run brand",
     "dev": "next dev --port 3200",
+    "prebuild": "npm run brand",
     "build": "next build",
     "start": "serve out -l 3200",
     "check-types": "next typegen && tsc --noEmit",

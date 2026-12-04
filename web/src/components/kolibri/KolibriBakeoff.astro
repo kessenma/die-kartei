@@ -19,6 +19,7 @@
 */
 import kolibri_bakeoff from '../../data/kolibri_bakeoff.yml';
 import Styles from '../german-tutor/Styles.astro';
+import { formatDate, isoDate } from '../../lib/dates';
 const kb = kolibri_bakeoff;
 const blob = `${kb.links.github}/blob/main/`;
 const tree = `${kb.links.github}/tree/main/`;
@@ -203,7 +204,7 @@ const tree = `${kb.links.github}/tree/main/`;
         <h1><Fragment set:html={kb.title} /></h1>
       </div>
       <p class="gta-standfirst"><Fragment set:html={kb.standfirst} /></p>
-      <div class="gta-byline"><Fragment set:html={kb.byline} /> &middot; <Fragment set:html={kb.date} /></div>
+      <div class="gta-byline"><Fragment set:html={kb.byline} /> &middot; <time datetime={isoDate(kb.published)}>{formatDate(kb.published)}</time> &middot; Last updated <time datetime={isoDate(kb.updated)}>{formatDate(kb.updated)}</time></div>
       <div class="gta-links">
         <a href={kb.links.app_store}>Die Kartei on the App Store →</a>
         <a href={kb.links.github}>The app's code on GitHub →</a>
@@ -517,7 +518,7 @@ const tree = `${kb.links.github}/tree/main/`;
       <p><a href={kb.links.github}>Die Kartei's code on GitHub</a> · <a href={`${blob}${kb.code.bakeoff_writeup}`}>the full bake-off write-up, with every number</a> · <a href={`${tree}${kb.code.kasus_cli}`}>the story checker as a command-line tool</a> · <a href={`${blob}${kb.code.kasus_doc}`}>how the case exercises work</a></p>
       <p><a href={kb.links.gemma}>Gemma 4 31B on Hugging Face</a> · <a href={kb.links.kolibri}>Kolibri-1 on Hugging Face</a> · <a href={kb.links.kolibri_page}>Aleph Alpha's Kolibri page</a></p>
       <p>Run on 4 October 2026: one rented H200 GPU for 54 minutes, about $4.</p>
-      <p><Fragment set:html={kb.byline} /> &middot; <Fragment set:html={kb.date} /></p>
+      <p><Fragment set:html={kb.byline} /> &middot; {formatDate(kb.published)} &middot; last updated {formatDate(kb.updated)}</p>
     </div>
 
   </div>

@@ -18,6 +18,12 @@ illustration style.
 | `scripts/shots.mjs` | `npm run shots`: every slot and whether its image is in (`-- --md` writes `SHOTS.md`) |
 | `app/global.css` | Theme: the app icon's blue, Geist, DM Serif headings |
 | `lib/shared.ts` | Site name, URL, GitHub repo for "Edit on GitHub" |
+| `components/app-store-badge.tsx` | Apple's official App Store badge (sidebar footer, with Apple's credit line) |
+
+Shared images (app icon, App Store badges) come from the repo-root `brand/` folder: `npm run
+brand` (run by `dev`/`build`) copies them into `public/`, gitignored, so edit them in `brand/`
+(see `brand/README.md`). Icons are Lucide (`lucide-react`), like the website's articles.
+Never use an Apple logo or apple glyph outside Apple's badge.
 
 ## Run
 

@@ -1,34 +1,32 @@
 ---
-// "Download on the App Store" style button, drawn in CSS with the Lucide apple glyph
-// (no Apple badge artwork bundled; swap in Apple's official badge SVG if preferred).
+// Apple's official "Download on the App Store" badge (US English), unmodified, self-hosted.
+// The SVGs live in /brand/app-store/ and are copied to public/brand/ at build (web/README.md).
+// Apple's rules (https://developer.apple.com/app-store/marketing/guidelines/): only Apple's
+// artwork, never recoloured, cropped, angled or animated; at least 40 px tall onscreen; clear
+// space of a quarter of the badge height on every side (the parent layout's gap provides it:
+// keep it >= height / 4); one badge per layout; black by default, the white alternative where
+// black looks heavy (here: dark mode).
 import site from '../../data/site.yml';
+
+interface Props {
+  height?: number; // px; Apple's onscreen minimum is 40
+}
+const { height = 48 } = Astro.props;
+const width = Math.round(((height * 119.66407) / 40) * 100) / 100;
 ---
 <a class="appstore" href={site.links.app_store}>
-  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>
-  <span><small>Download on the</small>App Store</span>
+  <picture>
+    <source srcset="/brand/app-store/download-on-the-app-store-white.svg" media="(prefers-color-scheme: dark)">
+    <img src="/brand/app-store/download-on-the-app-store-black.svg" alt="Download on the App Store" width={width} height={height}>
+  </picture>
 </a>
 
 <style>
   .appstore {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 18px 9px 14px;
-    border-radius: 10px;
-    background: var(--fg);
-    color: var(--bg);
-    text-decoration: none;
-    line-height: 1.1;
-    font-weight: 600;
-    font-size: 1.05rem;
+    display: inline-block;
+    line-height: 0;
   }
-  .appstore small {
+  .appstore img {
     display: block;
-    font-weight: 400;
-    font-size: 0.68rem;
-    letter-spacing: 0.01em;
-  }
-  .appstore:hover {
-    opacity: 0.88;
   }
 </style>

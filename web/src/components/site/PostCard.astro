@@ -1,21 +1,23 @@
 ---
 // A research post teaser: icon, tag, title, standfirst, byline. Same pattern as the
 // homepage "Writing" cards on kessenma.github.io (_includes/writing.html).
+import { formatDate, isoDate } from '../../lib/dates';
+
 interface Props {
   post: {
     title: string;
     standfirst: string;
     byline: string;
-    date: string;
+    published: string;
+    updated: string;
     url: string;
     icon: string;
     icon_alt: string;
     tag?: string;
-    badge?: string;
   };
 }
 const { post } = Astro.props;
-const tag = post.tag ?? post.badge;
+const tag = post.tag;
 ---
 <article class="card">
   <img class="icon" src={post.icon} alt={post.icon_alt} width="56" height="56" loading="lazy">
@@ -23,7 +25,7 @@ const tag = post.tag ?? post.badge;
     {tag && <div class="tag">{tag}</div>}
     <h3><a href={post.url}><Fragment set:html={post.title} /></a></h3>
     <p><Fragment set:html={post.standfirst} /></p>
-    <p class="meta">{post.byline} · {post.date}</p>
+    <p class="meta">{post.byline} · {formatDate(post.published)} <span class="updated">· Updated <time datetime={isoDate(post.updated)}>{formatDate(post.updated)}</time></span></p>
   </div>
 </article>
 
@@ -42,6 +44,7 @@ const tag = post.tag ?? post.badge;
   }
   .icon {
     flex: none;
+    align-self: flex-start; /* don't stretch to the card's height */
     border-radius: 13px;
   }
   .tag {
@@ -77,6 +80,9 @@ const tag = post.tag ?? post.badge;
   .meta {
     margin: 0;
     font-size: 0.85rem;
+  }
+  .updated {
+    white-space: nowrap;
   }
   @media (max-width: 480px) {
     .card {

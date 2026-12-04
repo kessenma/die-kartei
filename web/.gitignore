@@ -1,3 +1,9 @@
 node_modules/
 dist/
 .astro/
+
+# copied from ../brand by `npm run brand` (predev/prebuild): edit them there
+public/brand/
+public/icon.png
+public/assets/img/article/kartei-icon.png
+public/assets/img/article/logo-*.png
