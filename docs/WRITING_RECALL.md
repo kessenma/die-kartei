@@ -169,6 +169,11 @@ row shows the "Gelesen · Read" line (display only, invariant 4).
 6. The full-screen button is hidden while the list runs. The header counts cards rated at least
    once ("3 von 10 bewertet"), so a card that came back counts as rated.
 
+Checked on the simulator (iPad Air 11" M4, iOS 27.2) with the debug opens below, in Anki, Leitner
+and Default, Pencil and keyboard; the iPhone 17 keeps the one-card face with the same launch.
+Shots: `~/.hermes/cache/scratch/kartei-writing/shots/list-*.png`. The Pencil itself (writing,
+scrolling over the strips, the eye with the Pencil) still needs Kyle's iPad.
+
 ## Invariants
 
 1. **The rating row is the only SRS write.** The face only turns the card (`isFlipped`) and
