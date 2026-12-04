@@ -1,4 +1,18 @@
 import Link from 'next/link';
+import {
+  Brain,
+  BrainOff,
+  CloudUpload,
+  Construction,
+  FileUp,
+  Image as ImageIcon,
+  Laptop,
+  type LucideIcon,
+  Pencil,
+  Smartphone,
+  Sparkles,
+  Tablet,
+} from 'lucide-react';
 import { badges, parseTags, type TagGroup, type TagId } from '@/lib/tags';
 
 /**
@@ -21,21 +35,40 @@ const NEEDS_STYLE: Record<string, string> = {
   pictures: 'bg-[#d64545]/10 text-[#a62b2b] dark:bg-[#ef6b6b]/15 dark:text-[#f59a9a]',
 };
 
+// Icons for needs, device and other tags (ICONS.md). Skills and levels stay text.
+export const TAG_ICON: Partial<Record<TagId, LucideIcon>> = {
+  'no-ai': BrainOff,
+  'apple-ai': Sparkles,
+  tutor: Brain,
+  pictures: ImageIcon,
+  iphone: Smartphone,
+  ipad: Tablet,
+  mac: Laptop,
+  pencil: Pencil,
+  own: FileUp,
+  leaves: CloudUpload,
+  wip: Construction,
+};
+
 export function TagBadges({ ids, className = '' }: { ids: TagId[]; className?: string }) {
   const list = badges(ids);
   if (!list.length) return null;
   return (
     <div className={`not-prose flex flex-wrap items-center gap-1.5 ${className}`}>
-      {list.map((b) => (
-        <Link
-          key={b.key}
-          href={`/finden/?tag=${b.key}`}
-          title={b.title}
-          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs leading-5 no-underline transition-opacity hover:opacity-80 ${GROUP_STYLE[b.group]} ${b.group === 'needs' ? NEEDS_STYLE[b.key] : ''}`}
-        >
-          {b.label}
-        </Link>
-      ))}
+      {list.map((b) => {
+        const Icon = TAG_ICON[b.key as TagId];
+        return (
+          <Link
+            key={b.key}
+            href={`/finden/?tag=${b.key}`}
+            title={b.title}
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs leading-5 no-underline transition-opacity hover:opacity-80 ${GROUP_STYLE[b.group]} ${b.group === 'needs' ? NEEDS_STYLE[b.key] : ''}`}
+          >
+            {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
+            {b.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }

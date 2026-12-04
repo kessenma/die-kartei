@@ -107,23 +107,17 @@ Parked. The spike's sources are on branch `icons-spike` (`design/icons/candidate
 gear could replace the Lucide picks one for one without the set looking mixed. The icon resolver
 in §5 is the one place to swap them in.
 
-## 5. How to wire it (when the web/docs work in flight has landed)
+## 5. How it's wired
 
-1. `lib/source.ts`: add `lucideIconsPlugin()` from `fumadocs-core/source/lucide-icons` to the
-   loader's `plugins`. Then `"icon": "ListChecks"` in each feature folder's `meta.json` and
-   `icon: Signpost` in page frontmatter. The plugin warns at build time on an unknown name.
-   Installed `lucide-react` is 1.79 (`^1.71.0` in package.json); `BrainOff` needs ≥ 1.79, so
-   raise the range to `^1.79.0`.
-2. Sidebar flip: one CSS rule on the active link in `app/global.css`, e.g.
-   `#nd-sidebar a[data-active="true"] { flex-direction: row-reverse; justify-content: flex-start; }`
-   (check the selector against the rendered Fumadocs markup; folder triggers with sub-pages may
-   carry the active state differently). Inactive icons in the muted foreground, active in primary.
-3. Home cards (`content/docs/index.mdx`): `<Card icon={…}>` takes a node; wrap it in a small
-   `IconChip` component (34 px, radius 8, primary at ~12 %, icon in primary) so pages don't
-   repeat styles.
-4. Tags (`components/tags.tsx`): add an optional `icon` to `TagDef` in `lib/tags.ts`; render it at
-   13 px before the label for the needs, device and other groups.
-5. Check: `npm run build`, screenshot the home page, a feature page and Finden in light and dark,
-   at 1280 px and on a phone width (the sidebar becomes a drawer).
-6. Landing and research (`web/`): `gt_icons.yml` is Lucide path data. Add the same area icons
-   there (same names) if the landing grid gets icons, so all three surfaces share one list.
+- `lib/source.ts`: `lucideIconsPlugin()` turns `icon:` in frontmatter and `"icon"` in a folder's
+  `meta.json` into Lucide icons (PascalCase names; the build warns on an unknown one).
+  `lucide-react` is `^1.79.0` (`BrainOff` needs it).
+- Top-level sidebar entries carry an icon, including Android's Build (`Hammer`) and Sync
+  (`RefreshCw`), which sit at the top level; sub-pages inside folders don't.
+- Sidebar flip: one rule in `app/global.css` on `a[data-active='true']` in `#nd-sidebar` and
+  `#nd-sidebar-mobile`.
+- Home cards: `<IconCard icon="…" title="…" href="…">` (`components/icon-card.tsx`, registered in
+  `components/mdx.tsx`), the same icon as the page's sidebar entry, on a blue chip.
+- Tags: `TAG_ICON` in `components/tags.tsx`, used by the badges and by the Finden filter chips.
+- Not done: the landing page and research pages on diekartei.app (`web/`). If the landing grid
+  gets icons, use the same names so all three surfaces share one list.

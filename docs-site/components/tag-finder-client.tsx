@@ -3,16 +3,16 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { GROUP_LABEL, isTag, LEVELS, NEEDS_RANK, TAGS, type TagId } from '@/lib/tags';
-import { TagBadges } from './tags';
+import { TAG_ICON, TagBadges } from './tags';
 
 export type FinderRow = { page: string; url: string; section: string; tags: TagId[] };
 
 type Have = 'any' | 'none' | 'apple' | 'tutor';
-const HAVE: { id: Have; label: string; rank: number }[] = [
+const HAVE: { id: Have; label: string; rank: number; tag?: TagId }[] = [
   { id: 'any', label: 'Anything', rank: 9 },
-  { id: 'none', label: 'No AI', rank: 0 },
-  { id: 'apple', label: 'Apple Intelligence', rank: 1 },
-  { id: 'tutor', label: 'A German tutor', rank: 2 },
+  { id: 'none', label: 'No AI', rank: 0, tag: 'no-ai' },
+  { id: 'apple', label: 'Apple Intelligence', rank: 1, tag: 'apple-ai' },
+  { id: 'tutor', label: 'A German tutor', rank: 2, tag: 'tutor' },
 ];
 
 const SKILLS: TagId[] = ['lesen', 'hoeren', 'sprechen', 'schreiben', 'wortschatz', 'grammatik'];
@@ -35,17 +35,19 @@ function atLevel(tags: TagId[], l: TagId) {
   return tags.includes(l) || tags.includes('your-level');
 }
 
-function Chip({ on, onClick, children, title }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
+function Chip({ on, onClick, children, title, tag }: { on: boolean; onClick: () => void; children: React.ReactNode; title?: string; tag?: TagId }) {
+  const Icon = tag ? TAG_ICON[tag] : undefined;
   return (
     <button
       type="button"
       title={title}
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full border px-2.5 py-1 text-xs transition-colors ${
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors ${
         on ? 'border-fd-primary bg-fd-primary text-fd-primary-foreground' : 'border-fd-border bg-fd-card text-fd-foreground hover:bg-fd-accent'
       }`}
     >
+      {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
       {children}
     </button>
   );
@@ -100,7 +102,7 @@ export function TagFinderClient({ rows }: { rows: FinderRow[] }) {
       <div className="flex flex-col gap-4 rounded-xl border bg-fd-card p-4">
         <Row label="Was du hast · What you have">
           {HAVE.map((h) => (
-            <Chip key={h.id} on={have === h.id} onClick={() => setHave(h.id)}>
+            <Chip key={h.id} on={have === h.id} onClick={() => setHave(h.id)} tag={h.tag}>
               {h.label}
             </Chip>
           ))}
@@ -121,14 +123,14 @@ export function TagFinderClient({ rows }: { rows: FinderRow[] }) {
         </Row>
         <Row label={GROUP_LABEL.device}>
           {DEVICES.map((t) => (
-            <Chip key={t} on={devices.includes(t)} onClick={() => toggle(devices, setDevices, t)}>
+            <Chip key={t} on={devices.includes(t)} onClick={() => toggle(devices, setDevices, t)} tag={t}>
               {TAGS[t].label}
             </Chip>
           ))}
         </Row>
         <Row label={GROUP_LABEL.other}>
           {OTHER.map((t) => (
-            <Chip key={t} on={other.includes(t)} onClick={() => toggle(other, setOther, t)} title={TAGS[t].title}>
+            <Chip key={t} on={other.includes(t)} onClick={() => toggle(other, setOther, t)} title={TAGS[t].title} tag={t}>
               {TAGS[t].label}
             </Chip>
           ))}
