@@ -45,9 +45,9 @@ phrases):**
 - Vision (`VNRecognizeTextRequest`, `.accurate`, `de-DE`, language correction off) read **11 of
   40** exactly (27 %).
 - Umlauts were the main loss: schön → schon, Übung → Ubing, Ärger → Arger, Tür → Tur, ungefähr →
-  ungefahr, Österreich → Os-erreich. Ignoring umlauts would only lift it to ~16/40.
+  ungefahr, Österreich → Os-erreich. Ignoring umlauts would only lift it to 15/40 (4 words were off by an umlaut alone).
 - ß mostly survived (Straße, Fußball, heißen; but weiß → Weil).
-- Short articles were misread: die → dre / dr / dee / ore (5 times).
+- Short articles were misread: die → dre / dr / dee / ore (6 times).
 - Phrases were worst: only "Grüß Gott" right; "eine Störung beheben" → "eim Störmg behuken".
 - PencilKit's `PKStrokeRecognizer` (new in iOS 27) did **not run at all**, because of our code
   (next point), not because of Apple.
