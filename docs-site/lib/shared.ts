@@ -1,8 +1,8 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
 export const appName = 'Die Kartei Docs';
-// Where the site will live once it's deployed (not set up yet).
-export const siteUrl = 'https://kessenma.github.io/die-kartei';
+// Where the site lives (Coolify on the PocketDev Hetzner box).
+export const siteUrl = 'https://diekartei.app';
 export const appUrl = 'https://github.com/kessenma/die-kartei';
 
 export const docsRoute = '/';

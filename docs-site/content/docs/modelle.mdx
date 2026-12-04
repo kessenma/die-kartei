@@ -1,0 +1,109 @@
+---
+title: Das Modell · The AI models
+description: What works with no model, with Apple Intelligence, and with the German tutor. Downloads, pictures and memory.
+---
+
+Most of Die Kartei needs no AI model at all. The parts that write German for you run on your device,
+either on Apple Intelligence or on the German tutor, a model you download once. Pictures are optional
+and come from your device, your Mac, or your own OpenRouter account.
+
+## Was braucht was · What needs what
+
+| Needs | What |
+| --- | --- |
+| **Nothing** | Studying cards, Wortschatz and Card Matching. Every grammar drill: der · die · das, the cases, prepositions, verbs. The placement check. Hören (Zahlen-Diktat, Diktat). Writing in Schreiben, the Schreibblatt, Zeichnen. Galgenmännchen. Progress and settings. |
+| **Apple Intelligence or a German tutor** | Generate Flashcards (a deck from a topic), Flashcards from a Document, Study a Paper or Link, Scan a Photo, Conversation practice, Say it in German, checking a phrase, the Weekly recap chat, translating a handout, checking a worksheet. |
+| **Apple Intelligence only** | The German [keyboard](/features/tastatur/) and the Mac's Schreibhilfe. |
+| **A German tutor** | Short stories (writing, questions, grading), the essay and journal check in [Schreiben](/features/schreiben/), looking up words in stories, job ads and handouts, the tutor's hint in Galgenmännchen. |
+| **Pictures** | On your iPhone, iPad or Mac (a separate download), on your [Mac for another device](/mac/), or in the cloud on your own OpenRouter account. Nothing needs pictures. |
+
+- Conversations work on Apple Intelligence, but the tutor corrects more reliably. The app offers the upgrade under New Conversation.
+- Apple Intelligence needs a device that supports it, with it turned on. Without it, and before a download, the app runs everything in the first row.
+
+<Shot id="modell-01-no-teacher" where="sim" alt="Home with the orange card Kein Tutor geladen: drills and der die das work offline, the rest needs a teacher">
+  Home ▸ For You with the "Kein Tutor geladen" card and "Get the teacher". Base fill plus `-onboarding.debugTier none`.
+</Shot>
+
+The card on Home says which of these you have. It goes away once a tutor is on your device.
+
+## Model & Downloads
+
+Settings ▸ Model & Downloads shows what your device can run, the tutor it should use, and Apple
+Intelligence.
+
+<Shot
+  id="modell-02-model-settings"
+  where="sim"
+  alt="Model & Downloads: the Gemma 4 E4B German Tutor card with a one-time download, Other sizes, and Built in to iOS"
+  marks={[
+    { title: 'Your German tutor', text: 'The best tutor for this device. Tap the card to download it.', x: 22, y: 150 },
+    { title: 'Other sizes', text: 'The smaller tutors. One marked May struggle needs more memory than this device gives an app.', x: 22, y: 314 },
+    { title: 'Built in to iOS', text: "Apple Intelligence. Nothing to download, but weaker at German than the tutors.", x: 22, y: 754 },
+  ]}
+>
+  Not-downloaded state, Other sizes expanded, scrolled so the tutor card, Other sizes and Built in to iOS are in view (This device sits above). `-settings.debugOpenModel 1 -onboarding.debugTier apple`, tap Other sizes.
+</Shot>
+
+| Tutor | Download | Device memory | Grammar test |
+| --- | --- | --- | --- |
+| Gemma 4 E4B German Tutor | about 5 GB | 8 GB (iPhone 15 Pro or newer) | 90% |
+| Gemma 4 E2B German Tutor | 3.3 GB | 6 GB | 83% |
+| Granite 3B German Tutor | 1.9 GB | 4 GB | 81% |
+| Granite 2B German Tutor | 1.4 GB | 4 GB | 75% |
+| Apple Intelligence | none | supported devices | 60% |
+
+All four tutors were fine-tuned on the same German material for this app. They differ in size, not
+in what they were taught, so pick the largest one your device runs. **Which model should I use?**
+explains the numbers.
+
+<Shots>
+  <Shot id="modell-03-downloading" where="sim" alt="The tutor card downloading, with a progress bar, bytes so far and Cancel">
+    Model & Downloads mid-download: progress, bytes, Elapsed, Cancel. Start the Granite 2B (smallest), capture, then Cancel and delete it under Storage.
+  </Shot>
+  <Shot id="modell-04-model-ready" where="phone-tutor" alt="The Gemma 4 E4B German Tutor card reading Loaded & ready with a green check">
+    Model & Downloads with E4B downloaded and loaded: "Loaded & ready", Why this model? and Details below.
+  </Shot>
+</Shots>
+
+- The download keeps going while you use the app. If it's cut off, it carries on where it stopped.
+- **Cancel** stops it and keeps what's done. The card then reads Paused, with the size saved, and a tap continues.
+- **Storage**, at the bottom, lists every downloaded model with its size. Swipe one to delete it, or delete them all. Your decks and progress stay.
+
+## Bilder · Pictures
+
+Pictures for cards and stories are optional. Choose where they're drawn under **Image generation**.
+
+<Shot id="modell-05-pictures-on-device" where="sim" alt="Image generation set to On this iPhone: the BK-SDM Tiny model with its Download button, and Storage below">
+  Model & Downloads scrolled to Image generation, "On this iPhone" selected, not downloaded (Picture quality and Watch pictures being drawn only appear once the model is downloaded). `-settings.debugOpenModel 1`, swipe up.
+</Shot>
+
+- **On this iPhone, iPad or Mac:** BK-SDM Tiny (about 1 GB) or Stable Diffusion 2.1 (1.2 GB). About a minute or two a picture. Nothing is sent anywhere.
+- **On your Mac:** the Mac adds Z-Image Turbo and FLUX.2 klein, and can draw decks your iPhone sends it. See [Mac](/mac/).
+- **Cloud:** your own OpenRouter account. You pay OpenRouter directly, about 1 to 4 cents a picture. This app never charges you.
+
+<Shots>
+  <Shot id="modell-06-cloud-consent" where="sim" alt="Draw pictures in the cloud? What's sent, Where it goes, Who pays, with Use cloud pictures and Not now">
+    The consent sheet on first switching to Cloud. Tap "Cloud" in Image generation on a fresh install (`idb ui tap … --duration 0.25`; a plain tap doesn't switch the segment). Tap Not now after.
+  </Shot>
+  <Shot id="modell-07-cloud-pictures" where="sim" alt="Image generation set to Cloud: the picture model picker, Sign in with OpenRouter and Paste a key instead">
+    Cloud selected, not connected: picker (Muse Image ~1¢ / Nano Banana ~4¢), Sign in, Paste a key. `-openrouter.debugOpen 1 -pictures.debugSource cloud`, swipe up. Don't sign in.
+  </Shot>
+</Shots>
+
+- What's sent: the English meaning of each card you illustrate, the scene descriptions for a story's pictures, and a story's first picture so the later ones match. Your decks, chats and progress stay on your device.
+- **Sign in with OpenRouter**, or **Paste a key instead**. The key is kept in your Keychain and reaches your other devices through iCloud Keychain.
+
+## Speicher · Memory
+
+The app holds one large model at a time. Before it draws pictures it puts the tutor away, and loads
+it again after. **Memory Saver** (on Automatic) keeps a model that needs more room than the device
+gives from running out: shorter answers and a clean stop.
+
+<Shot id="modell-08-memory" where="mac" alt="Speicher · Memory: Jetzt with what the app holds, Protokoll, and Abstürze & Ereignisse with recorded events">
+  Settings ▸ Speicher · Memory with a tutor loaded, a few events in the log. Simulator readings are zero, so take it on the Mac (or a device).
+</Shot>
+
+- If the app ever closed by itself, Settings ▸ Speicher · Memory has the record under **Abstürze & Ereignisse · Crashes & events**. Copy or share it with a bug report.
+- **Log when memory runs short** records more detail, for tracking a problem down.
+
+<Callout title="For builders">Design notes: [MEMORY](https://github.com/kessenma/die-kartei/blob/main/docs/MEMORY.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md), [MAC_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/MAC_PICTURES.md), [SHORT_STORIES](https://github.com/kessenma/die-kartei/blob/main/docs/SHORT_STORIES.md).</Callout>

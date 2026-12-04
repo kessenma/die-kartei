@@ -1,0 +1,105 @@
+---
+title: Hören · Listening
+description: Numbers heard once, dictation, and the gist of a story in your own words.
+---
+
+Listening gets practised on its own here: you hear German with no text to lean on. The three
+exercises follow how the US Defense Language Institute tests listening. Zahlen-Diktat and Diktat
+need no AI model.
+
+<Shot
+  id="hoeren-01-hub"
+  where="sim"
+  was="hoeren"
+  alt="The Hören hub: Zahlen-Diktat, Diktat and Worum geht's?, recent rounds, and Statistik"
+  marks={[
+    { title: 'Three exercises', text: "Zahlen-Diktat, Diktat and Worum geht's?.", x: 22, y: 278 },
+    { title: 'Zuletzt · Recent', text: 'Your last rounds and their scores.', x: 185, y: 610 },
+    { title: 'Statistik', text: 'What you hear well, and what keeps catching you.', x: 22, y: 820 },
+  ]}
+>
+  Hören hub with the Zuletzt · Recent rows and the Statistik row. `-hoeren.debugSeed 1 -hoeren.debugOpen hub`.
+</Shot>
+
+## Zahlen-Diktat · Numbers, heard once
+
+<Tags of="no-ai hoeren a1 a2 b1" />
+
+You hear a number and type the digits. Pick the kinds (numbers to 100, hundreds and thousands,
+prices, clock times, dates, years, phone numbers), the level, and whether the number comes alone
+or in a sentence.
+
+<Shot id="hoeren-02-zahlen" where="sim" alt="A Zahlen-Diktat answer marked Nicht ganz: 1984 typed for the year 2005, spelled zweitausendfünf">
+  A wrong answer with its feedback ("You typed …" struck through, the right number and how it's spelled). `-hoeren.debugOpen zahlen`, Start, type a wrong number, Prüfen. The kind is random (the shot got a year).
+</Shot>
+
+- **Single pass** plays once, as in the DLI test. A replay is allowed, and counted. **Study
+  mode** lets you replay and slow down.
+- The summary lists your mix-ups, such as 24 heard as 42.
+
+## Diktat · Write what you hear
+
+<Tags of="no-ai hoeren schreiben a1 a2 b1 own" />
+
+Hear a sentence, write it, and see word by word what you caught. The sentences come from the
+Goethe example sentences, Perfekt sentences and the case stories, or from this week's material in
+your [Deutschkurs](/features/deutschkurs/).
+
+<Shot
+  id="hoeren-03-diktat"
+  where="sim"
+  alt="A checked Diktat sentence, 9 of 10 words: den typed for dem, marked as an ending slip with the legend under it"
+  marks={[
+    { title: 'Ending only', text: 'You heard the word; the ending carries the grammar.', x: 22, y: 441 },
+    { title: 'Umlaut or ß', text: 'schon and schön are different words.' },
+    { title: 'Capital letter', text: 'Counted as heard.' },
+  ]}
+>
+  A checked sentence with an ending slip and the legend under it (an umlaut or capital slip would add its own legend row). `-hoeren.debugOpen diktat`; the sentence is random, so the capture limited the sources to Goethe-Beispielsätze (11 sentences at B1), learned them by checking "x", then typed a known one with "den" for "dem".
+</Shot>
+
+- A missed word can go to the Hören deck.
+- Endings tied to a case go to Coach's Notes as fill-in cards. They never change your level.
+
+## Worum geht's? · The gist in your own words
+
+<Tags of="tutor hoeren your-level" />
+
+Guess a few words first, listen to a story with the text hidden, write in English what it was
+about, then compare your summary with the story's key points. You tick each point yourself: Ja,
+Teilweise or Nein.
+
+<Shots>
+  <Shot id="hoeren-04-predict" where="sim" alt="Erst raten: the words you expect to hear in a story">
+    The Erst raten card with two or three guessed words. `-hoeren.debugSeed 1` seeds the story as "[debug] Der verpasste Zug" and the card prints that title: with the app terminated, rename it in the sim store (`update ZSTUDYSTORY set ZTITLE='Der verpasste Zug'` in `default.store`), then open it via Hören hub ▸ Worum geht's? (not `-hoeren.debugOpen story`, which looks for the "[debug]" title).
+  </Shot>
+  <Shot id="hoeren-05-gist" where="sim" alt="Vergleichen: your summary beside the story's key points, each ticked Ja, Teilweise or Nein">
+    The compare card: your summary, the guesses that came up, key points ticked. Same story as above; Los, hören, Fertig gehört, type a summary, Vergleichen, tick each point, then scroll down a little so the "Ask the tutor (debug)" button is below the frame.
+  </Shot>
+</Shots>
+
+- It needs a story, and stories are written by the German tutor ([Das Modell](/modelle/)).
+  Apple Intelligence can't write them. A Dialog or a News report works best.
+- The key points come with the story. A story without them can get them from the tutor
+  ("Make key points").
+
+## Statistik · What you hear well
+
+<Tags of="no-ai hoeren a1 a2 b1" />
+
+Your numbers by kind, the mix-ups, the endings you miss in Diktat, and a Hörprofil by level.
+Every four weeks Today offers a short Hör-Check, eight numbers and three sentences, so you can see
+your ear change.
+
+<Shots>
+  <Shot id="hoeren-06-stats" where="sim" alt="Hören Statistik: Zahlen by kind, Verwechslungen, Diktat endings, Hörprofil">
+    Statistik with Zahlen percentages, Verwechslungen and Diktat endings; the Hörprofil too if it fits. `-hoeren.debugSeed 1 -hoeren.debugOpen stats`.
+  </Shot>
+  <Shot id="hoeren-07-check" where="sim" alt="The Hör-Check: two short parts, numbers and dictation">
+    The Hör-Check screen with its two parts. `-today.debugHoerCheck 1`, tap the Hör-Check step on Today.
+  </Shot>
+</Shots>
+
+Rounds reach your other devices through iCloud Sync when it is on.
+
+<Callout title="For builders">Design notes: [HOEREN](https://github.com/kessenma/die-kartei/blob/main/docs/HOEREN.md), [FSI_DLI_ROADMAP](https://github.com/kessenma/die-kartei/blob/main/docs/FSI_DLI_ROADMAP.md).</Callout>

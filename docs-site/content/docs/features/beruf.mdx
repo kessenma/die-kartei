@@ -1,0 +1,144 @@
+---
+title: Beruf · Job prep
+description: Read German job ads, collect their words, and rehearse the interview.
+---
+
+Job prep is for applying to jobs in German: read an ad word by word, collect the words you don't
+know into a deck, see which words a job's ads share, and rehearse the interview with a recruiter.
+Reading, collecting and counting need no AI model.
+
+<Shot
+  id="beruf-01-hub"
+  where="sim"
+  was="job-prep"
+  alt="The Job prep hub scrolled down: the last Practice rows, job postings and a job deck"
+  marks={[
+    { title: 'Practice', text: 'Interview practice, Study a job ad, Häufige Wörter and Lebenslauf.', x: 14, y: 211 },
+    { title: 'Job postings', text: 'Every ad you brought in, with its word count and saved words.', x: 16, y: 326 },
+    { title: 'Job decks', text: 'Words saved while reading. Also under Library ▸ Decks.', x: 16, y: 644 },
+  ]}
+>
+  Job prep hub scrolled so the postings and a job deck show (the four Practice rows don't fit with them on an iPhone). Taken with the seeded postings renamed in the sim's store (`ZJOBPOSTING.ZTITLE`, no "[debug]"), one job deck saved, then Home ▸ Job prep. `-jobPrep.debugOpen hub` re-seeds "[debug]" copies when none are left.
+</Shot>
+
+## Eine Anzeige lesen · Study a job ad
+
+<Tags of="no-ai lesen wortschatz own leaves" />
+
+Bring a posting in from a link, a PDF file, pasted text, or an interview you already prepared for.
+A link opens in a browser where you tap the sections that matter; a copy of the whole page is kept,
+so the ad stays readable if it goes offline.
+
+<Shot
+  id="beruf-02-posting"
+  where="sim"
+  alt="A job posting: the Text · PDF picker and the text with job-ad phrases dotted"
+  marks={[
+    { title: 'Text · PDF · Seite', text: 'The plain text, the saved copy, or the live page.', x: 14, y: 331 },
+    { title: 'Formeln', text: 'The set phrases job ads are written in, dotted in the text.', x: 14, y: 533 },
+    { title: 'Coverage', text: 'How much of the ad your decks already cover.' },
+  ]}
+>
+  A posting on the text surface with the dotted Formeln (the Formeln section and "Your decks cover N% of this ad" are further down, so the Coverage mark has no spot). `-jobPrep.debugOpen posting` titles it "[debug] …": rename the seeded postings in the store, open `-jobPrep.debugOpen hub`, swipe-delete the three re-seeded "[debug]" copies, then tap the posting inside that sheet. Opening a posting from Home ▸ Job prep hangs the app on the iPhone sim.
+</Shot>
+
+- **Double-tap** a word to translate it, or select a phrase to translate or save it. This
+  needs the German tutor. A Formel ("von Vorteil": an advantage, nice to have) is answered without it.
+- Words you've saved are washed in colour; words you looked up get a red dashed line.
+- The PDF and the live page are on iPhone and iPad. The Mac reads the text.
+
+<Shot id="beruf-03-inspector" where="phone-tutor" alt="The word inspector: a word from the ad with its English and the sentence it came from">
+  Double-tap "Zuverlässigkeit" (or another noun) in a posting and wait for the translation. Needs a downloaded German tutor; the Mac app with a tutor works as a fallback.
+</Shot>
+
+## Sammeln · Collect
+
+<Tags of="no-ai wortschatz pencil own" />
+
+To pick many words at once, turn on Collect (the list button) and tap the words you don't know.
+They turn yellow and wait in a tray. On an iPad, the Apple Pencil can tap, underline or circle
+words instead.
+
+<Shots>
+  <Shot
+    id="beruf-04-collect"
+    where="sim"
+    alt="Collect mode: picked words washed yellow and a tray reading 4 picked, Add to deck"
+    marks={[
+      { title: 'Tap to pick', text: 'Picked words are washed yellow.', x: 14, y: 393 },
+      { title: 'The tray', text: 'Add them all to a deck in one go.', x: 201, y: 814 },
+    ]}
+  >
+    Collect mode with four yellow picks and the tray. `-jobPrep.debugOpen collect` shows a "[debug]" title: taken on the renamed posting (see beruf-02), the list button, then tapping eigenverantwortlich, Studium, Kenntnisse, Zuverlässigkeit.
+  </Shot>
+  <Shot id="beruf-05-pencil" where="ipad-pencil" alt="An Apple Pencil circling and underlining words in a job ad">
+    On the posting's text (or PDF) surface, circle one word, underline two side by side, tap a third, so the picks and the phrase question show. iPad + Pencil.
+  </Shot>
+</Shots>
+
+**Add to deck** opens the save sheet: pick the deck, leave words out, and split a compound or a
+phrase into cards. The sentence from the ad goes on each card as its example.
+
+<Shot id="beruf-06-save" where="sim" alt="Add to a deck: the deck picker and rows with German, English and the sentence from the ad">
+  The save sheet with the deck and four rows filled in: Add to deck from the Collect shot above (`-jobPrep.debugOpen save` names the deck "Job: [debug] …"). Kenntnisse has no English on the sim: typed "knowledge" by hand.
+</Shot>
+
+- English the app already knows (your lookups, your decks, Formeln, the Goethe lists) needs no
+  model. For the rest, type it, or let the German tutor translate.
+
+## Häufige Wörter · Word count
+
+<Tags of="no-ai wortschatz own leaves" />
+
+Count the words across several ads. The words they share come first: they are the job's own
+vocabulary. Tick the ones you don't know and add them all to a deck. Ads can come in several at
+once, as PDFs or a list of links.
+
+<Shots>
+  <Shot id="beruf-07-count" where="sim-ipad" alt="Häufige Wörter: words with 3 of 3 ads bars, filters and ticks">
+    The Wörter tab with "3 of 3 ads" bars and a few ticked rows. `-jobPrep.debugOpen count`.
+  </Shot>
+  <Shot id="beruf-08-formeln" where="sim" alt="The Formeln tab: a job-ad phrase with its English and a note">
+    The Formeln tab with "von Vorteil" or another formula, its English and its note. `-jobPrep.debugOpen formulas`.
+  </Shot>
+</Shots>
+
+- Three tabs: **Wörter**, **Wendungen** (phrases) and **Formeln**.
+- Filters hide basic words, words in your decks, or Goethe words up to a level. "In at least n of
+  m ads" narrows it further.
+
+<Shot id="beruf-09-pdf" where="sim-ipad" alt="The PDF surface of a job ad, with picked words highlighted">
+  A posting on the PDF surface with picked words highlighted. `-jobPrep.debugOpen pdf` shows it,
+  but titled "[debug] iOS-Entwickler:in". Taken instead by renaming that seeded posting in the
+  sim's store (`ZJOBPOSTING.ZTITLE` in `default.store`, app not running), then
+  `-jobPrep.debugOpen hub` ▸ the posting ▸ PDF ▸ the Collect button ▸ tap eigenverantwortlich,
+  Studium, Kenntnisse, Zuverlässigkeit.
+</Shot>
+
+## Vorstellungsgespräch · Interview practice
+
+<Tags of="apple-ai sprechen your-level own" />
+
+A chat in German with a recruiter who has read the posting and your Kurzprofil. It works with
+Apple Intelligence or the German tutor. With Apple Intelligence picked, the setup suggests the tutor.
+
+<Shot id="beruf-10-interview" where="sim-ai" alt="Interview practice: a recruiter's question in German about the posting">
+  An interview chat a few turns in, the recruiter asking about the posting. Hub ▸ Interview practice, pick a posting, Apple Intelligence as the model. Crop or avoid "[debug]" posting titles.
+</Shot>
+
+## Lebenslauf · Your résumé
+
+<Tags of="apple-ai sprechen own" />
+
+Import your résumé by pasting it, from a PDF, or from a photo. The app writes a short Kurzprofil
+and single facts from it, so the recruiter can ask about your own career. In an interview the
+recruiter reads only the Kurzprofil and one fact per question.
+
+<Shot id="beruf-11-lebenslauf" where="sim-ai" alt="Lebenslauf: the Kurzprofil and single facts">
+  Lebenslauf with a Kurzprofil and three or four facts. Paste a fictional CV (never a real person's), then "Write it with the tutor" and "Split the facts with the tutor", with Apple Intelligence as the chat model. `idb ui text` drops characters in this editor: put the CV on the sim pasteboard (`xcrun simctl pbcopy`) and long-press ▸ Paste. Give the years of experience in the CV (Apple Intelligence counted "seit 2021" as 3 years).
+</Shot>
+
+- Your résumé stays on this device. It isn't synced, and the coach never sees it.
+- Writing the Kurzprofil and facts uses your chat model: Apple Intelligence or the German tutor.
+
+<Callout title="For builders">Design notes: [JOB_PREP](https://github.com/kessenma/die-kartei/blob/main/docs/JOB_PREP.md), [FSI_DLI_ROADMAP](https://github.com/kessenma/die-kartei/blob/main/docs/FSI_DLI_ROADMAP.md).</Callout>

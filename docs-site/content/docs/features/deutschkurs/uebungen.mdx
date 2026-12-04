@@ -1,0 +1,121 @@
+---
+title: Übungen · Homework from a lesson PDF
+description: Turn a lesson PDF's exercise slides into homework, answer it in the app or with the Pencil, and send it back.
+---
+
+Many teachers send a lesson as a PDF of slides: explanations, then exercises ("Übungen"). Class
+gets through some of them; the rest are homework. Die Kartei finds the exercise pages, lets you
+answer them, and gives you back her own slides with your answers written in.
+
+1. **Import** the PDF as a handout in your [Deutschkurs](/features/deutschkurs/), from Files or
+   straight from another app ("Open in Die Kartei").
+2. **Pick the homework**: untick what you did in class.
+3. **Answer** each page in the app or on the slide with the Apple Pencil.
+4. **Check** it, if you want. The check is only for you.
+5. **Share** the worked pages back, and mark them as sent.
+6. **Save the words**: the lesson's noun lists go into the course deck.
+
+## Die Hausaufgabe · Pick the pages
+
+<Tags of="no-ai own" />
+
+The app reads the PDF and lists the exercise pages it found. Each one is answered **In the app**
+or with the **Pencil**. If the PDF has her Lösungen pages, the app reads them as the answer key.
+
+<Shot id="uebung-01-setup" where="sim-ipad" alt="Worksheet setup: the exercise pages found, each set to In the app or Pencil">
+  Setup with the exercise pages ticked, one set to Pencil, and the "Her answer key was found for N Übungen" footer if it shows. The setup is a sheet over the handout in normal use: Home ▸ All Activities ▸ Deutschkurs ▸ HR-Deutsch mit Anna ▸ Handouts ▸ Beispielblatt · Übungen ▸ Do the exercises here, scrolled to show all five, Genitiv G2 set to Pencil. The sample handout comes from one `-classNotes.debugSeed 1 -classNotes.debugOpen worksheet-setup` launch; drop "[debug] " from `ZCLASSCOURSE.ZNAME` in `default.store` before shooting. The app's sample sheet only (`WorksheetSamplePDF`), never a teacher's PDF.
+</Shot>
+
+## In der App · Answer in the app
+
+<Tags of="no-ai wortschatz grammatik own" />
+
+Blanks to type in, word chips to drag, choices to tap. Beside them on an iPad (behind Slide on an
+iPhone), a preview shows the slide as she will get it. Answers save as you go and sync blank by blank across your devices.
+
+<Shot
+  id="uebung-02-app"
+  where="sim-ipad"
+  alt="Answering in the app: blanks and chips on the left, a live preview of the slide beside them"
+  marks={[
+    { title: 'Her exercise', text: 'Blanks, chips and choices, read from the slide.', x: 385, y: 160 },
+    { title: "Wie sie es bekommt · What she'll get", text: 'Her slide with your answers written in.', x: 730, y: 150 },
+  ]}
+>
+  The work screen with a few blanks filled and the preview of the slide. Full screen, not
+  `-classNotes.debugOpen worksheet`: that opens in a narrow sheet, where the preview hides behind
+  a Slide button. Launch with `-screenshots.debugFill 1` only, Home ▸ All Activities ▸ Deutschkurs ▸
+  Continue the exercises (the HR-Deutsch homework), fill page 2 with the chips (dem, den, dem,
+  den), then tap blank 2 so the chips and the ring on the slide show.
+</Shot>
+
+## Mit dem Pencil · On the slide
+
+<Tags of="no-ai schreiben grammatik iphone ipad pencil own" />
+
+On an iPad, write on her slide with the Apple Pencil. The rail at the side has the pens, the
+highlighter and the eraser. **Notizrand** adds paper beside the slide for your own notes; it stays
+in the app. **Lösungen** shows her answers in green, when the PDF has them.
+
+<Shot id="uebung-03-pencil" where="ipad-pencil" alt="Handwritten answers on a worksheet slide, with the Pencil rail and the Lösungen button">
+  Page 5 of the sample sheet with handwritten answers on it (neat, one deliberate slip), the rail visible, Lösungen off. `-classNotes.debugOpen worksheet-pencil` for the layout.
+</Shot>
+
+- Writing on the slide is made for an iPad and an Apple Pencil. A finger writes too, also on an
+  iPhone, when the hand guard on the rail is off. On the Mac the slide shows a note instead; ink
+  written on the iPad syncs there and goes into the PDF.
+
+## Prüfen · Check
+
+<Tags of="no-ai grammatik own" />
+
+The check is optional and only for you: what you share shows just your answers, unless you pick
+**With the check marks**. Handwriting is read on the device first, and you confirm what it read.
+
+<Shot
+  id="uebung-04-check"
+  where="sim-ipad"
+  alt="The check: a tick, a question mark or a cross beside each answer, with the right form after a wrong one"
+  marks={[
+    { title: '✓ ? ✗', text: 'Beside each answer. ? means prüfen: ask your teacher.', x: 122, y: 657 },
+    { title: 'Where it came from', text: "Teacher's key, article rules, or the tutor.", x: 430, y: 611 },
+    { title: 'Fix', text: 'Correct one answer and check it again.', x: 560, y: 575 },
+  ]}
+>
+  The check results for a page answered in the app (Dativ D1 works: "dem" for Zug, "den" for Tante), with at least one ✓, one ✗ with its correction and, if possible, one ?. From the work screen above, Check this page, then scroll the sheet to the results. The handwriting-confirm step needs real Pencil ink. Page 2 is all article rules (no ?). Page 3 with the tutor on Apple Intelligence gave a wrong correction ("Er hilft dem Nachbarin → dem Nachbarn"), so it isn't used.
+</Shot>
+
+The check goes in this order, and it never guesses:
+
+- **Her answer key**, when the PDF has one.
+- **The article rules**: an article after a preposition, a group put into a case (ein Brot → mit
+  einem Brot). No model needed.
+- **What's left** goes to a model on your device, if you have one. Without one it stays "left for
+  your teacher".
+- When the app or the model isn't sure, it says "prüfen" rather than calling an answer wrong.
+
+## Teilen und wiederholen · Share and redo
+
+<Tags of="no-ai wortschatz grammatik own" />
+
+Share sends only the worked pages, as a PDF: her slides, your answers in her blanks, unchosen
+options struck through, ink on top. **Mark as sent** ticks the homework off. A sent worksheet comes
+back on Today the next day and again a week later, with the answers hidden.
+
+<Shot id="uebung-05-redo" where="sim" alt="Wiederholen: the same exercise with the answers hidden, to fill in from memory">
+  Wiederholen with the answers empty and the Prüfen button. `-classNotes.debugOpen redo`, scrolled to the bottom.
+</Shot>
+
+- The redo is typed only and never changes what you sent.
+- **Wörter** puts the lesson's "Nomen:" lists and vocabulary slides into the course deck, with
+  the dictionary's English. Filling in missing English needs a model on your device.
+
+## Her material stays yours
+
+<Tags of="no-ai own" />
+
+A lesson PDF is for your own use. It stays on your device, and in your own iCloud when iCloud Sync
+is on. Reading the pages, your handwriting and the check all happen on the device; no step sends
+it to a cloud model.
+
+<Callout title="For builders">Design notes: [WORKSHEETS](https://github.com/kessenma/die-kartei/blob/main/docs/WORKSHEETS.md), [CLASS_NOTES](https://github.com/kessenma/die-kartei/blob/main/docs/CLASS_NOTES.md), [SCHREIBBLATT](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBBLATT.md).</Callout>

@@ -1,0 +1,96 @@
+---
+title: Spiele · Games
+description: Galgenmännchen, Card Matching and Der · Die · Das, over the Goethe lists or your own decks.
+---
+
+Short word games over the Goethe lists, your own decks or a Deutschkurs course. Galgenmännchen
+and Card Matching need no AI model. The Spiele room on Home has three games.
+
+<Shot id="spiele-01-room" where="sim" was="spiele" alt="The Spiele room: Galgenmännchen, Card Matching and Der · Die · Das">
+  Home ▸ All Activities ▸ Spiele with its three rows. The footer now lists only the built games.
+</Shot>
+
+## Galgenmännchen · Hangman
+
+<Tags of="no-ai wortschatz a1 a2 b1" />
+
+Guess the word letter by letter. Six misses and the word is lost.
+
+<Shot
+  id="spiele-02-galgen-play"
+  where="sim"
+  was="galgenmaennchen"
+  alt="Galgenmännchen: the clue furniture, the word M _ _ E L, a tower of blocks"
+  marks={[
+    { title: 'The clue', text: "The card's picture if it has one, else the English word.", x: 135, y: 132 },
+    { title: 'No gallows', text: 'A tower: a block falls away with each miss.', x: 250, y: 270 },
+    { title: 'Six misses', text: 'per word.', x: 353, y: 87 },
+    { title: 'A German keyboard', text: 'Ä, Ö, Ü and ß have their own keys. Guessing A on Mädchen is a miss.', x: 182, y: 717 },
+  ]}
+>
+  Play screen with the tower, a clue and the German keyboard. `-spiele.debugOpen hangmanPlay`. A retake with this argument shows a "Debug · hangmanPlay" title and the debug word list; take it from a real game instead (Setup ▸ Goethe A1). The current image is fine.
+</Shot>
+
+The setup picks the motif, the clue and where the words come from.
+
+<Shot id="spiele-03-galgen-setup" where="sim" alt="Galgenmännchen setup: Motiv, Hinweis, and word sources from the Goethe lists and your decks">
+  Setup with Motiv, Hinweis and the source sections Goethe · Wortlisten and Deine Stapel. Home ▸ All Activities ▸ Spiele ▸ Galgenmännchen (the debug arguments put a "Debug · …" title on screen). The Deutschkurs section is below, out of frame; the seeded course there is named "[debug] …".
+</Shot>
+
+- **Motiv**: Der Turm, Der Ballon or Das Gerüst.
+- **Hinweis**: Bild, sonst Englisch, or Immer Englisch.
+- **Tipp vom Tutor**: a clue in German, never the word itself. It shows only when the German
+  tutor is downloaded.
+
+<Shots>
+  <Shot id="spiele-04-motiv-turm" where="sim" alt="Der Turm, one miss from the end">
+    Der Turm one miss from losing. Setup (as above) ▸ Motiv Der Turm ▸ Goethe A1, then five letters that miss (Q, X, Y, J, V). `-spiele.debugOpen hangmanLose` shows a "Debug · hangmanLose" title.
+  </Shot>
+  <Shot id="spiele-05-motiv-ballon" where="sim" alt="Der Ballon, one miss from the end">
+    Der Ballon one miss from losing. As above with Motiv Der Ballon.
+  </Shot>
+  <Shot id="spiele-06-motiv-geruest" where="sim" alt="Das Gerüst, one miss from the end">
+    Das Gerüst one miss from losing. As above with Motiv Das Gerüst.
+  </Shot>
+</Shots>
+
+After the round, the results list every word. A filled dot is a word you got with no misses and no
+hint. If a deck is too small for a round, the app offers to top it up with Goethe words or play it
+together with another deck. Borrowed words are marked in the summary.
+
+<Shots>
+  <Shot id="spiele-07-galgen-summary" where="sim" alt="Galgenmännchen results: the words, with a filled dot for each clean word">
+    Ergebnis · Results and Wörter with some filled dots. Play a full Goethe A1 round (20 words) from the setup; `-spiele.debugOpen hangmanWin` shows a "Debug · hangmanWin" title.
+  </Shot>
+  <Shot id="spiele-08-shortfall" where="sim" alt="Zu wenige Wörter: top up with Goethe words or add another deck">
+    The Zu wenige Wörter sheet with Auffüllen · Top up and Mit einem Stapel. From the setup above, pick a small seeded deck or course as the only source.
+  </Shot>
+</Shots>
+
+## Card Matching
+
+<Tags of="no-ai wortschatz a1 a2 b1" />
+
+Match each German word to its English meaning against the clock. It lives under Vocabulary and is
+linked from Spiele. Pairs you miss in more than one round land in **Tricky pairs**, and leave
+again once you match them first try a few rounds in a row.
+
+<Shots>
+  <Shot id="spiele-09-matching" where="sim" alt="Card Matching mid-round: German words and English meanings, 3 of 8 pairs matched (matched pairs leave the grid)">
+    A round in progress, a few pairs matched. Home ▸ All Activities ▸ Spiele ▸ Card Matching ▸ Goethe A1 Vocabulary (no launch argument).
+  </Shot>
+  <Shot id="spiele-10-tricky" where="sim" alt="Tricky Pairs: words you keep mismatching, with what you paired them with">
+    Tricky Pairs with a few rows ("You keep pairing it with …"). A word turns tricky after misses in two rounds: play the Hänsel und Gretel deck three times, missing every word once, then Your Progress ▸ Review your tricky pairs.
+  </Shot>
+</Shots>
+
+## Der · Die · Das
+
+<Tags of="no-ai grammatik wortschatz a1 a2 b1" />
+
+The article game is linked here too. It lives in Grammatik: see
+[Artikel und Verben](/features/grammatik/artikel-verben/).
+
+Wortsuche and a fill-in crossword are next.
+
+<Callout title="For builders">Design notes: [SPIELE](https://github.com/kessenma/die-kartei/blob/main/docs/SPIELE.md).</Callout>
