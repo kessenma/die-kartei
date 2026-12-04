@@ -1,0 +1,4 @@
+# BuildKit reads this for web/Dockerfile only (context is the repo root).
+**/node_modules
+**/dist
+**/.astro

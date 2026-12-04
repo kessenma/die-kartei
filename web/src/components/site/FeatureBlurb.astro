@@ -1,0 +1,90 @@
+---
+// One feature: a phone screenshot, the German name, the English name, a sentence, a docs link.
+// Used by FeatureGrid; can also stand alone (e.g. next to a gallery slide later).
+import site from '../../data/site.yml';
+
+interface Props {
+  title: string;
+  en?: string;
+  text: string;
+  shot: string;
+  alt: string;
+  docs?: string;
+}
+const { title, en, text, shot, alt, docs } = Astro.props;
+---
+<article class="feature">
+  <div class="shot">
+    <img src={shot} alt={alt} width="600" height="1304" loading="lazy" decoding="async">
+  </div>
+  <h3><span lang="de">{title}</span>{en && <span class="en"> · {en}</span>}</h3>
+  <p>{text}</p>
+  {docs && <a href={`${site.links.docs}${docs}`}>More in the docs</a>}
+</article>
+
+<style>
+  .feature {
+    display: flex;
+    flex-direction: column;
+  }
+  .shot {
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 18px 0;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 16px;
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    border-radius: 14px 14px 0 0;
+    box-shadow: var(--shot-shadow);
+  }
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .en {
+    color: var(--muted-fg);
+    font-weight: 400;
+  }
+  p {
+    margin: 0 0 8px;
+    color: var(--muted-fg);
+    font-size: 0.95rem;
+  }
+  a {
+    font-size: 0.9rem;
+    text-decoration: none;
+    margin-top: auto;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  /* Phones: screenshot beside the text, so six features don't make a very long page. */
+  @media (max-width: 560px) {
+    .feature {
+      display: grid;
+      grid-template-columns: 38% minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 16px;
+      align-items: start;
+    }
+    .shot {
+      grid-row: 1 / span 3;
+      margin-bottom: 0;
+      padding: 10px 10px 0;
+      border-radius: 14px;
+      aspect-ratio: 3 / 4;
+    }
+    .shot img {
+      border-radius: 10px 10px 0 0;
+    }
+    a {
+      margin-top: 0;
+    }
+  }
+</style>

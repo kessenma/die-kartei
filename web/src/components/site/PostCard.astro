@@ -1,0 +1,93 @@
+---
+// A research post teaser: icon, tag, title, standfirst, byline. Same pattern as the
+// homepage "Writing" cards on kessenma.github.io (_includes/writing.html).
+interface Props {
+  post: {
+    title: string;
+    standfirst: string;
+    byline: string;
+    date: string;
+    url: string;
+    icon: string;
+    icon_alt: string;
+    tag?: string;
+    badge?: string;
+  };
+}
+const { post } = Astro.props;
+const tag = post.tag ?? post.badge;
+---
+<article class="card">
+  <img class="icon" src={post.icon} alt={post.icon_alt} width="56" height="56" loading="lazy">
+  <div class="body">
+    {tag && <div class="tag">{tag}</div>}
+    <h3><a href={post.url}><Fragment set:html={post.title} /></a></h3>
+    <p><Fragment set:html={post.standfirst} /></p>
+    <p class="meta">{post.byline} · {post.date}</p>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    gap: 18px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    position: relative;
+  }
+  .card:hover {
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  }
+  .icon {
+    flex: none;
+    border-radius: 13px;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.45rem;
+    margin-bottom: 8px;
+  }
+  h3 a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  /* whole card is the link target */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+  p {
+    margin: 0 0 8px;
+    color: var(--muted-fg);
+    font-size: 0.95rem;
+  }
+  .meta {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  @media (max-width: 480px) {
+    .card {
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px;
+    }
+    .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+    }
+  }
+</style>

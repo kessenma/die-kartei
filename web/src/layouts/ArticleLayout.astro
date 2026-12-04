@@ -1,0 +1,31 @@
+---
+/*
+  Shell for the pages ported from kessenma.github.io (the two research posts and the
+  privacy policy). Mirrors their Jekyll layouts: a bare <body> on black with the page's own
+  markup inside, plus the small site bar on top. No Google Analytics (the Jekyll layouts
+  carried gtag.js; it is left out on purpose).
+*/
+import Head from '../components/site/Head.astro';
+import ArticleNav from '../components/site/ArticleNav.astro';
+
+interface Props {
+  fullTitle: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  robots?: string;
+}
+const props = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <Head {...props}>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  </Head>
+</head>
+<body style="margin: 0; background: #000;">
+  <ArticleNav />
+  <slot />
+</body>
+</html>
