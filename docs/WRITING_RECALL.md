@@ -196,7 +196,7 @@ bundled match still lifts Goethe sentences to trusted).
 | Debug | `Features/Cards/WriteFaceDebug.swift`, hooked in `App/ContentView.swift` |
 | Tests | `DieKarteiCore/Tests/DieKarteiCoreTests/WrittenRecallCoreTests.swift` (checker, planner, trust, prompts, `WriteFaceRulesTests`); `german-ai-flashcardsTests/WritingRecallTests.swift` (bundled lists, labels, a whole session asked, render) |
 | Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:)`, `HoerenItem.corrected`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` (shared with Android), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests` |
-| Phase 2: Abruf | `SchreibblattLayout.hideGerman`, `Services/SchreibblattRecall.swift` (core: marks, miss stats), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallDock.swift`, the crib sheet's recall mode, `SchreibblattSheetDetails` (shared), `PencilBoard.ScreenAction` on the dock; tests core `SchreibblattRecallTests`, `SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish` |
+| Phase 2: Abruf | Redone after Kyle's 1.7 (10) feedback as the Lösung table: `SchreibblattLayout.hideGerman` + `recallSeed` (`Paper.recall`, `Row.solutionCell`/`marksCell`/`word`), `Services/SchreibblattRecall.swift` (core: pass orders, marks with uncovered tables/rows and peeks, the status line, the checkpoint summary, miss stats), `SchreibblattPrint.drawRecall*` (the columns, Lösung behind the fold, tick boxes; iPad, iOS/Mac PDF and Android PDF), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallSeed`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallTable.swift` (iPad overlay), `PencilBoard.viewport`, `SchreibblattCheckpointSheet` (shared: pass grid, Braucht Übung, "nur diese N"), `SchreibblattSheetDetails` (shared); older sheets: `SchreibblattRecallDock.swift` and the crib sheet's recall mode; tests core `SchreibblattRecallTests`, `SchreibblattLayoutTests` (Abruf section), `SchreibblattPDFTests.anAbrufSheetPrintsTheLoesungBehindTheFold` |
 | Phase 2: look–cover–write | `WriteFaceRules.looksFirst` / `afterLook`, `WriteFaceOutcome.shownFirst` (core), `CardStudyPrefs.writeFaceLookFirstKey`, the look step in `WriteAnswerFace`, `WriteCoverWord` / `WriteCoverButton` (in `WriteItSheet.swift`), `CardDeckView+WriteFace.currentWriteLooksFirst`, `FullscreenCardView.writeLooksFirst`, `CardSettingsView`; tests core `WriteLookFirstTests` |
 | Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, decoys, hits, runs, report), `Features/Settings/InkProbeView.swift` (screen, `InkProbeReader`, share anchor), `WorksheetInkReader.recognize(_:languageCorrection:)`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
 
@@ -216,7 +216,7 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.debugOpen writeFullscreenRevealed` | The same, then "der Berechtigung" typed and revealed inside full screen (closing it shows the same verdict in the player, Didn't know chosen). |
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
 | `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
-| `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
+| `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet (Lösung table, 3 passes, pass 1 written in a handwriting font; `-schreibblatt.debugInkRows 4` writes 4 rows, 0 none): covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall uncover\|marked\|peek\|checkpoint` (iPad after 3 s: table 1 uncovered, + marked ✓ ✓ ✗ ✓, a peek at its last row, or all passes marked then Fertig and the checkpoint; phone: uncovered), `-schreibblatt.debugAbrufOld 1` (a sheet from before the Lösung table) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
 | `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1` | Look–cover–write: the seeded (never reviewed) card shows its word first. With `writeRight` instead of `writeFace`: covered, typed right and revealed, "Richtig" with Didn't know chosen. |
 | `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. With `probe`: `-inkProbe.debugInk N` reads the next N words drawn as glyph-outline strokes (the simulator can't be written on; `-inkProbe.debugFont <PostScript name>` changes the font), `-inkProbe.debugNewRun 1` starts a new run first, `-inkProbe.debugScroll table\|earlier` scrolls there after 2 s, `-inkProbe.debugShare 1` opens the share sheet from the Share button after 3 s (results showing). |
 
@@ -228,7 +228,7 @@ The revealed states type into the field even on an iPad set to the Pencil.
 |---|---|---|
 | Diktat ▸ Wörter | A deck as Diktat's source: the card's German (article for a noun, a phrase whole) read and written, due and weak cards first, scored by `DiktatScorer` with the first capital counting | docs/HOEREN.md ▸ Wörter aus einem Deck |
 | Second try | "Nochmal schreiben" under a result that wasn't perfect, kept as `HoerenItem.corrected` (a blob field: nil is omitted, so no codec or golden change; tested); the sentence's headword / participle / Kasus target in bold | docs/HOEREN.md ▸ Diktat |
-| Schreibblatt ▸ Abruf | "Deutsch verdecken" on the setup screen (off, frozen): the Vorlage's German prints blank (one renderer, both PDFs); on the iPad the Spickzettel starts hidden and Aufdecken on the dock shows the current table with ✓/✗; on paper the details screen does; ✗ → Braucht Übung | docs/SCHREIBBLATT.md ▸ Abruf |
+| Schreibblatt ▸ Abruf | "Deutsch verdecken" on the setup screen (off, frozen). Rebuilt 2026-12-04 to Kyle's approved flow C: no Vorlage; each pass one table "Englisch \| Deutsch · aus dem Kopf \| Lösung \| ✓ ✗", every pass after the first in its own frozen order; uncover a table (under it, or the dock's eye) or peek a row (a peek before writing is a ✗); Rest richtig; the checkpoint's pass grid, Braucht Übung named, "Neues Abrufblatt: nur diese N"; on paper the Lösung behind a fold line with tick boxes. Older Abruf sheets keep the blank Vorlage | docs/SCHREIBBLATT.md ▸ Abruf |
 | Ink probe | Settings ▸ Developer ▸ Schrift-Probe (iPad only): 40 card words on the shared Pencil pad, read by Vision (correction off and on) and on iOS 27 by `PKStrokeRecognizer` (text, and search for the word and near-miss decoys); a debug header, rates, a per-word table, copy/share as text; runs kept apart | below |
 | Look–cover–write | "Neue Wörter erst zeigen · Show new words first" (Settings ▸ Flashcards, under the Schreiben switch; `cards.writeFaceLookFirst`, off): a card never reviewed (`totalReviews == 0`) shows its word and English first, with Listen and Schreib es's Verdecken; then the normal face. Its answer is assisted (Didn't know pre-selected, invariant 3) | below |
 
@@ -319,10 +319,10 @@ iOS and the Mac, the setting, the debug arguments. No AI, no schema. Works offli
   a new optional `HoerenItem.corrected` (a blob field, no codec change), so the first attempt stays
   the score; bold the headword in the revealed sentence.
 - *Schreibblatt ▸ Abruf*: a "Deutsch verdecken" knob in `SchreibblattSetupView` (off by default,
-  frozen on the sheet like the other knobs): the Vorlage's German column prints blank (one
-  renderer), the Spickzettel starts hidden, Aufdecken on the dock shows the current table's German;
-  self-check per row, misses into Braucht Übung, so SRS moves only in the checkpoint's card
-  practice.
+  frozen on the sheet like the other knobs); self-check per row, misses into Braucht Übung, so SRS
+  moves only in the checkpoint's card practice. First built with the Vorlage's German blank and the
+  answer in the Spickzettel; Kyle found it read as "two blank tables per page" and couldn't find
+  the answer or Braucht Übung, so it became the Lösung table (docs/SCHREIBBLATT.md ▸ Abruf).
 - *The 40-word ink probe* (decision 2): a DEBUG screen on Kyle's iPad, ~40 card words incl.
   umlauts, ß and capitals, read by Vision (`WorksheetInkReader`'s path) and by iOS 27's
   `PKStrokeRecognizer` if German is in `supportedLanguages` (gate with `if #available(iOS 27, *)`;
@@ -392,8 +392,10 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
   (1.7 (10)): Vision 11/40, PencilKit not run. The second run (this build) adds Vision with
   correction on, PencilKit on iOS 27 whatever it lists, and search with decoys; the header shows
   his iPadOS version and what the recognizer lists. That run decides Phase 4's "Prüfen" (decision 2).
-- Abruf on a written sheet: Aufdecken from the dock with the wrist guard on, the ✓/✗ buttons with a
-  finger, the panel over the table being checked; and a printed Abruf sheet.
+- Abruf (the Lösung table) on a written sheet: "Tabelle N aufdecken" under the table and the dock's
+  eye with the wrist guard on; the row eye, ✓/✗ and Rest richtig with a finger and with the Pencil
+  (a Pencil tap on them must leave no dot); whether the buttons keep up with a fast scroll; and a
+  printed Abruf sheet folded on its dashed line.
 - Diktat ▸ Wörter with the device voice: whether a lone article ("die") is read clearly enough.
 
 ## Open questions
@@ -432,10 +434,11 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
     level). Right, or give deck rounds their own line in the stats?
 13. The second try shows only under a result that wasn't perfect, and only once per item. Offer it
     on a perfect answer too, or let it be retried?
-14. Abruf on the iPad: the uncovered Spickzettel opens where the learner last left it (top right by
-    default), which can sit over the table being checked. Move it beside the current table by itself?
+14. Abruf on the iPad: answered by the redesign. The Lösung sits in its own column beside the ink, so
+    there is no Spickzettel on an Abruf sheet any more (older Abruf sheets keep theirs).
 15. Abruf's weight in Braucht Übung: 10 per miss (up to 5), between "last answer was wrong" (25)
-    and a game miss (8). Tune once Kyle has used it.
+    and a game miss (8). Tune once Kyle has used it. A peek before writing counts as a miss (✗
+    pre-marked, changeable); unmarked rows count for nothing.
 16. Ink probe: a fixed list of 40 words, so runs compare. Kyle's own deck words instead (or as a
     second list)? And which hit rate makes "Prüfen" ship (Phase 4): 95% exact on his hand?
 17. What's New: 1.7 is still at 3982 of 4000 characters. The existing writing bullet was reworded

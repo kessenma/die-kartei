@@ -57,7 +57,8 @@ nonisolated enum SchreibblattPDF {
             ctx.translateBy(x: 0, y: layout.paper.size.height + layout.pageOrigin(page).y)
             ctx.scaleBy(x: 1, y: -1)
 
-            SchreibblattRenderer.draw(layout, page: page, in: ctx, title: title, lines: lines)
+            // `print`: an Abruf sheet's Lösung behind its fold line, and tick boxes.
+            SchreibblattRenderer.draw(layout, page: page, in: ctx, title: title, lines: lines, print: true)
             #if canImport(PencilKit)
             if let ink {
                 SchreibblattRenderer.drawInk(ink, page: page, in: ctx, layout: layout)

@@ -59,8 +59,26 @@ final class SchreibblattPaper: PencilPaper {
     var centresPages: Bool { single }
 
     func makeLayers() -> [PencilPaperLayer] {
-        [PencilPaperLayer(view: SchreibblattRulesView(layout: layout, lines: lines, palette: style.palette))]
+        var layers = [PencilPaperLayer(view: SchreibblattRulesView(layout: layout, lines: lines, palette: style.palette))]
+        #if DEBUG
+        // `-schreibblatt.debugInkImage 1`: the opening ink again as a picture under the canvas. The
+        // iPad Pro 13 (M5) and iPad mini (A20 Pro) simulators on iOS 27.2 draw no PencilKit ink at
+        // all (the strokes are there: the nudge counts them), so screenshots there need this.
+        if let debugInk, let drawing = try? PKDrawing(data: debugInk), !drawing.bounds.isNull {
+            var image: UIImage?
+            UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
+                image = drawing.image(from: CGRect(origin: .zero, size: sheetSize), scale: 2)
+            }
+            let view = UIImageView(image: image)
+            view.frame = CGRect(origin: .zero, size: sheetSize)
+            layers.append(PencilPaperLayer(view: view))
+        }
+        #endif
+        return layers
     }
+
+    /// DEBUG: the ink drawn as a picture (`-schreibblatt.debugInkImage`).
+    var debugInk: Data?
 }
 
 /// The sheet's pages, drawn by `SchreibblattRenderer` tile by tile. Immutable: replaced when the
@@ -124,8 +142,12 @@ struct SchreibblattCanvas: UIViewRepresentable {
     static func build(coordinator: Coordinator, ink: Data?, layout: SchreibblattLayout,
                       lines: Bool = false, paper: SchreibblattPaperStyle = .white) -> Container {
         let save = coordinator.onChange
+        let sheetPaper = SchreibblattPaper(layout: layout, lines: lines, style: paper, single: coordinator.single)
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "schreibblatt.debugInkImage") { sheetPaper.debugInk = ink }
+        #endif
         let surface = PencilSurface(
-            paper: SchreibblattPaper(layout: layout, lines: lines, style: paper, single: coordinator.single),
+            paper: sheetPaper,
             ink: ink.flatMap { try? PKDrawing(data: $0) },
             fit: coordinator.fit,
             onSave: { drawing in save(drawing.dataRepresentation(), drawing.strokes.count) }

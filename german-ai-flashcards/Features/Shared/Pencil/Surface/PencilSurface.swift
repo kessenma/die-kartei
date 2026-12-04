@@ -60,6 +60,10 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
     /// Strokes on the canvas at the last change, so a new one (appended last) can be told apart
     /// from the second report PencilKit sends when late pressure data lands.
     private var knownStrokes = 0
+    /// Every frame of a scroll or zoom, for a screen placing controls over the paper
+    /// (`PencilBoard.viewport`). Observed rather than taken from `scrollViewDidScroll`, so the
+    /// canvas's delegate stays as PencilKit expects it.
+    private var offsetWatch: NSKeyValueObservation?
 
     init(paper: PencilPaper, ink: PKDrawing?, fit: PencilFit = .width,
          saveDelay: Duration = .seconds(1.5), onSave: @escaping (PKDrawing) -> Void) {
@@ -90,6 +94,9 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
         canvas.overrideUserInterfaceStyle = paper.appearance
 
         installLayers()
+        offsetWatch = canvas.observe(\.contentOffset, options: []) { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.board?.canvasMoved() }
+        }
 
         canvas.frame = container.bounds
         canvas.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -220,6 +227,7 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
         let zoomed = CGSize(width: sheet.width * zoom, height: sheet.height * zoom)
         if canvas.contentSize != zoomed { canvas.contentSize = zoomed }
         if !canvas.isZooming { settle() }
+        board?.canvasMoved()
     }
 
     /// A sheet narrower or shorter than the view sits in the middle, not the top-left corner.
@@ -231,6 +239,7 @@ final class PencilSurface: NSObject, PKCanvasViewDelegate {
         if paper.centresPages { y = max(y, (canvas.bounds.height - paper.pageSize.height * zoom) / 2) }
         let inset = UIEdgeInsets(top: y, left: x, bottom: y, right: x)
         if canvas.contentInset != inset { canvas.contentInset = inset }
+        board?.canvasMoved()
     }
 
     private func settle() {

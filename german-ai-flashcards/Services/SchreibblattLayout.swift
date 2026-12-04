@@ -75,6 +75,23 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         var columns: Int = 1
         var columnGap: CGFloat = 24
 
+        // Abruf's Lösung table (`recall`): no Vorlage, and around each table a strip of column
+        // headings, a strip below for the screen's reveal button, and a line of help under the
+        // header. All zero on a copying sheet, so its geometry is what it always was.
+
+        /// Every page reprints the Vorlage. False on an Abruf sheet: there is nothing to copy.
+        var hasVorlage = true
+        /// The column headings across the top of a table, inside its border.
+        var columnHeaderHeight: CGFloat = 0
+        /// Free paper under a table: on the iPad its status line and "Tabelle N aufdecken".
+        var stripHeight: CGFloat = 0
+        /// The help line(s) under the header strip.
+        var hintHeight: CGFloat = 0
+        /// The ✓ ✗ column's width.
+        var marksColumnWidth: CGFloat = 0
+        /// The Lösung column's share of a table.
+        var solutionColumnFraction: CGFloat = 0
+
         /// Chosen so the teacher's five-of-five lands on two pages with a 28pt (9.9mm) rule —
         /// generous for an adult hand, and above the 7-9mm of school ruling. Changing any of these
         /// moves the page count, which `SchreibblattLayoutTests` asserts on purpose.
@@ -100,16 +117,32 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
             return paper
         }()
 
-        /// The box a page's tables live in, page-local.
-        var contentRect: CGRect {
-            CGRect(x: margin, y: margin + headerHeight,
-                   width: size.width - margin * 2,
-                   height: size.height - margin * 2 - headerHeight)
+        /// The same paper for an Abruf sheet's Lösung tables: no Vorlage, column headings, a strip
+        /// under each table, a help line under the header.
+        var recall: Paper {
+            var paper = self
+            paper.hasVorlage = false
+            paper.columnHeaderHeight = 14
+            paper.stripHeight = 26
+            paper.hintHeight = headerHeight > 0 ? 44 : 0
+            paper.marksColumnWidth = 46
+            paper.solutionColumnFraction = 0.26
+            return paper
         }
 
-        /// How tall a table of `rows` rows is, label included.
+        var isRecall: Bool { !hasVorlage }
+
+        /// The box a page's tables live in, page-local.
+        var contentRect: CGRect {
+            CGRect(x: margin, y: margin + headerHeight + hintHeight,
+                   width: size.width - margin * 2,
+                   height: size.height - margin * 2 - headerHeight - hintHeight)
+        }
+
+        /// How tall a table of `rows` rows is, label (and on an Abruf sheet, headings and strip)
+        /// included.
         func tableHeight(rows: Int) -> CGFloat {
-            tableLabelHeight + CGFloat(rows) * rowHeight
+            tableLabelHeight + columnHeaderHeight + CGFloat(rows) * rowHeight + stripHeight
         }
 
         /// One table's width: the content box shared out between the columns. With one column it
@@ -134,6 +167,7 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
             let down = max(1, Int((Double(tables) / Double(across)).rounded(.up)))
             let unit = base.tableHeight(rows: max(1, words))
             paper.headerHeight = 0
+            paper.hintHeight = 0
             paper.tableGap = 32
             paper.columns = across
             paper.columnGap = 32
@@ -152,13 +186,17 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         static func single(words: Int, beside: Bool, base: Paper = .a4) -> Paper {
             var paper = base
             let unit = base.tableHeight(rows: max(1, words))
+            // An Abruf sheet has no Vorlage: one table to a page, whichever way was picked.
+            let beside = beside && base.hasVorlage
+            let tables: CGFloat = base.hasVorlage ? 2 : 1
             paper.headerHeight = 0
+            paper.hintHeight = 0
             paper.tableGap = 32
             paper.columns = beside ? 2 : 1
             paper.columnGap = 32
             let width = beside ? base.margin * 2 + base.tableWidth * 2 + paper.columnGap : base.size.width
             // +0.5 so float noise can never round the second table off the page.
-            let height = base.margin * 2 + (beside ? unit : unit * 2 + paper.tableGap) + 0.5
+            let height = base.margin * 2 + (beside ? unit : unit * tables + paper.tableGap * (tables - 1)) + 0.5
             paper.size = CGSize(width: width, height: height)
             paper.pageGap = max(singleMinimumGap, height * 3)
             return paper
@@ -185,6 +223,12 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         var german: String
         var showsEnglish: Bool
         var showsGerman: Bool
+        /// The word's index in `words`. The same as `id` except in an Abruf pass after the first,
+        /// whose rows come in their own order; marks are keyed by it.
+        var word: Int = 0
+        /// Abruf's Lösung table: the covered answer, and the ✓ ✗ column. Nil elsewhere.
+        var solutionCell: CGRect? = nil
+        var marksCell: CGRect? = nil
     }
 
     struct Table: Equatable, Identifiable, Sendable {
@@ -199,8 +243,17 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         var label: String
         var columnDividerX: CGFloat
         var rows: [Row]
+        /// Abruf's Lösung table: the column headings' strip (inside `frame`, above the rows), the
+        /// Lösung's and the marks' left edges, a note right of the label ("neue Reihenfolge"),
+        /// and the strip below the table for the screen's status line and button.
+        var columnHeader: CGRect? = nil
+        var solutionDividerX: CGFloat? = nil
+        var marksDividerX: CGFloat? = nil
+        var note: String? = nil
+        var strip: CGRect? = nil
 
         var isVorlage: Bool { repetition == nil }
+        var isRecall: Bool { solutionDividerX != nil }
     }
 
     // MARK: - Inputs, kept so a view can re-derive without the caller
@@ -212,6 +265,12 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// Abruf (Deutsch verdecken): the Vorlage prints its German column blank too, so every word is
     /// written from the English. Frozen on the sheet like the other knobs (`SchreibblattSheet.hideGerman`).
     let hideGerman: Bool
+    /// Abruf's Lösung table (`hideGerman` and a nonzero seed): each pass's rows come in the order
+    /// `SchreibblattRecall.passOrders` makes from it. 0 for every other sheet, and for Abruf
+    /// sheets made before the Lösung table, which keep the blank Vorlage they were written on.
+    let recallSeed: Int
+    /// The Lösung table: no Vorlage, a covered answer column and marks on every pass.
+    var isRecallTable: Bool { paper.isRecall }
     /// The English column's width in points, measured from the words when the sheet was made
     /// (`SchreibblattRenderer.englishColumnWidth`), so the German, the part written by hand, gets
     /// the rest of the row. Kept within `englishColumnShare` of the table. Nil for sheets made
@@ -269,20 +328,32 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     struct Cell: Equatable, Sendable {
         /// Index into `tables`.
         var table: Int
-        /// The row, 0-based, which is also the word's index in `words`.
+        /// The row, 0-based: its place in the table.
         var row: Int
+        /// The word's index in `words`: the same as `row` except in a shuffled Abruf pass.
+        var word: Int
+
+        init(table: Int, row: Int, word: Int? = nil) {
+            self.table = table
+            self.row = row
+            self.word = word ?? row
+        }
     }
 
     /// The table row a sheet-space point falls in, or nil when it is off every table (a margin,
-    /// a label strip, the free paper). A row is its whole height; sideways, a table reaches half a
-    /// gap past its rules, since a word written on past the edge is still that row's.
+    /// a label strip, the free paper, the column headings). A row is its whole height; sideways, a
+    /// table reaches half a gap past its rules, since a word written on past the edge is still
+    /// that row's.
     func cell(at point: CGPoint) -> Cell? {
         let reach = max(paper.columnGap, paper.cellPadding) / 2
         for table in tables {
             let frame = table.frame.insetBy(dx: -reach, dy: 0)
             guard frame.contains(point), paper.rowHeight > 0 else { continue }
-            let row = Int(((point.y - table.frame.minY) / paper.rowHeight).rounded(.down))
-            if table.rows.indices.contains(row) { return Cell(table: table.id, row: row) }
+            let top = table.rows.first?.frame.minY ?? table.frame.minY
+            let row = Int(((point.y - top) / paper.rowHeight).rounded(.down))
+            if point.y >= top, table.rows.indices.contains(row) {
+                return Cell(table: table.id, row: row, word: table.rows[row].word)
+            }
         }
         return nil
     }
@@ -311,7 +382,7 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
 
     /// Writing tables per page: every page reprints the Vorlage, so one slot is always spent on it.
     static func writingTablesPerPage(rows: Int, paper: Paper = .a4) -> Int {
-        max(1, tablesPerPage(rows: rows, paper: paper) - 1)
+        max(1, tablesPerPage(rows: rows, paper: paper) - (paper.hasVorlage ? 1 : 0))
     }
 
     /// The most rows a table can have. Bounded by **two** tables fitting a page, not one: the
@@ -323,9 +394,10 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// The word picker caps a selection at the upright limit (the default), the smaller of the
     /// two, so a blank sheet can be turned either way without losing a word.
     static func maxWordCount(paper: Paper = .a4) -> Int {
-        let stacked: CGFloat = paper.columns >= 2 ? 1 : 2
+        // An Abruf sheet has no Vorlage: one table only has to fit.
+        let stacked: CGFloat = paper.columns >= 2 || !paper.hasVorlage ? 1 : 2
         let available = paper.contentRect.height - paper.tableGap * (stacked - 1)
-            - paper.tableLabelHeight * stacked
+            - (paper.tableLabelHeight + paper.columnHeaderHeight + paper.stripHeight) * stacked
         return max(1, Int((available / (paper.rowHeight * stacked)).rounded(.down)))
     }
 
@@ -341,8 +413,16 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// Lay out a sheet. `repetitions` is the number of *writing* tables; the Vorlage is the model
     /// to copy from and is never one of them. Both it and `words` are clamped, so there is no
     /// unrenderable sheet — the setup screen clamps to the same limits so the learner sees why.
+    ///
+    /// `hideGerman` with a nonzero `recallSeed` is Abruf's Lösung table: no Vorlage, the English
+    /// always printed, a covered Lösung and a ✓ ✗ column on every pass, each pass after the first
+    /// in its own order. `paper` should then be the format's recall paper (`Paper.recall`); a
+    /// plain one is turned into it.
     init(words: [SchreibblattWord], repetitions: Int, prefillEnglish: Bool,
-         englishColumnWidth: CGFloat? = nil, paper: Paper = .a4, hideGerman: Bool = false) {
+         englishColumnWidth: CGFloat? = nil, paper: Paper = .a4, hideGerman: Bool = false,
+         recallSeed: Int = 0) {
+        let recall = hideGerman && recallSeed != 0
+        let paper = recall && paper.hasVorlage ? paper.recall : paper
         let rows = min(words.count, Self.maxWordCount(paper: paper))
         let kept = Array(words.prefix(max(0, rows)))
         let passes = max(0, repetitions)
@@ -350,8 +430,10 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         self.paper = paper
         self.words = kept
         self.repetitions = passes
-        self.prefillEnglish = prefillEnglish
+        // The Lösung table always prints the English: it is what the German is recalled from.
+        self.prefillEnglish = prefillEnglish || recall
         self.hideGerman = hideGerman
+        self.recallSeed = recall ? recallSeed : 0
         self.englishColumnWidth = englishColumnWidth
         self.headerFrame = CGRect(x: paper.margin, y: paper.margin,
                                   width: paper.size.width - paper.margin * 2,
@@ -369,25 +451,30 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         let pages = Int((Double(passes) / Double(perPage)).rounded(.up))
         let columns = max(1, paper.columns)
         let tableWidth = paper.tableWidth
-        let share = Self.englishColumnShare
+        let share = recall ? Self.recallEnglishColumnShare : Self.englishColumnShare
         let dividerOffset = englishColumnWidth.map {
             min(max($0, tableWidth * share.lowerBound), tableWidth * share.upperBound)
-        }.map { $0.rounded() } ?? (tableWidth * paper.englishColumnFraction).rounded()
+        }.map { $0.rounded() } ?? (tableWidth * (recall ? share.lowerBound : paper.englishColumnFraction)).rounded()
+        let solutionWidth = (tableWidth * paper.solutionColumnFraction).rounded()
+        let orders = recall
+            ? SchreibblattRecall.passOrders(wordCount: kept.count, passes: passes, seed: recallSeed)
+            : []
         // `pageOrigin(_:)` is an instance method and `tables` is not assigned yet, so the same
         // arithmetic is spelled out here. Keep the two in step.
         let pageTop = { (page: Int) in CGFloat(page) * (paper.size.height + paper.pageGap) }
+        let vorlageSlots = paper.hasVorlage ? 1 : 0
 
         // A table is never split across a page break, so a page is just a run of whole slots:
-        // slot 0 is that page's Vorlage, then its share of the writing tables, filled row by row
-        // across the columns.
+        // slot 0 is that page's Vorlage (none on an Abruf sheet), then its share of the writing
+        // tables, filled row by row across the columns.
         var built: [Table] = []
         for page in 0..<pages {
             let written = page * perPage
             let remaining = passes - written
-            let slots = 1 + min(perPage, remaining)
+            let slots = vorlageSlots + min(perPage, remaining)
 
             for slot in 0..<slots {
-                let repetition = slot == 0 ? nil : written + slot
+                let repetition = slot < vorlageSlots ? nil : written + slot - vorlageSlots + 1
                 let top = pageTop(page) + content.minY
                     + CGFloat(slot / columns) * (unit + paper.tableGap)
                 let left = content.minX + CGFloat(slot % columns) * (tableWidth + paper.columnGap)
@@ -395,14 +482,20 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                                         width: tableWidth, height: paper.tableLabelHeight)
                 let frame = CGRect(x: left, y: top + paper.tableLabelHeight,
                                    width: tableWidth,
-                                   height: CGFloat(kept.count) * paper.rowHeight)
+                                   height: paper.columnHeaderHeight + CGFloat(kept.count) * paper.rowHeight)
+                let rowsTop = frame.minY + paper.columnHeaderHeight
                 let dividerX = frame.minX + dividerOffset
                 let isVorlage = repetition == nil
+                let marksX: CGFloat? = recall ? frame.maxX - paper.marksColumnWidth : nil
+                let solutionX: CGFloat? = marksX.map { $0 - solutionWidth }
+                let order = recall ? orders[(repetition ?? 1) - 1] : Array(kept.indices)
 
-                let builtRows = kept.enumerated().map { position, word -> Row in
+                let builtRows = order.enumerated().map { position, index -> Row in
+                    let word = kept[index]
                     let rowFrame = CGRect(x: frame.minX,
-                                          y: frame.minY + CGFloat(position) * paper.rowHeight,
+                                          y: rowsTop + CGFloat(position) * paper.rowHeight,
                                           width: frame.width, height: paper.rowHeight)
+                    let germanEnd = solutionX ?? rowFrame.maxX
                     return Row(
                         id: position,
                         page: page,
@@ -411,7 +504,7 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                                             width: dividerX - rowFrame.minX,
                                             height: rowFrame.height),
                         germanCell: CGRect(x: dividerX, y: rowFrame.minY,
-                                           width: rowFrame.maxX - dividerX,
+                                           width: germanEnd - dividerX,
                                            height: rowFrame.height),
                         baselineY: rowFrame.maxY - paper.baselineInset,
                         english: word.english,
@@ -419,8 +512,17 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                         // The Vorlage is the model and prints both, unless the sheet is Abruf
                         // (recall): then its German is blank too. A writing table prints the
                         // English only when asked, and never the German — that is the point.
-                        showsEnglish: isVorlage || prefillEnglish,
-                        showsGerman: isVorlage && !hideGerman
+                        // The Lösung table prints its English always, and its German only in
+                        // the Lösung, on paper.
+                        showsEnglish: isVorlage || prefillEnglish || recall,
+                        showsGerman: isVorlage && !hideGerman,
+                        word: index,
+                        solutionCell: solutionX.map { x in
+                            CGRect(x: x, y: rowFrame.minY, width: (marksX ?? x) - x, height: rowFrame.height)
+                        },
+                        marksCell: marksX.map { x in
+                            CGRect(x: x, y: rowFrame.minY, width: rowFrame.maxX - x, height: rowFrame.height)
+                        }
                     )
                 }
 
@@ -430,15 +532,36 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                     repetition: repetition,
                     frame: frame,
                     labelFrame: labelFrame,
-                    label: isVorlage ? "Vorlage" : "\(repetition ?? 0)",
+                    label: isVorlage ? "Vorlage"
+                        : recall ? "\(repetition ?? 0) · Durchgang \(repetition ?? 0) von \(passes)"
+                        : "\(repetition ?? 0)",
                     columnDividerX: dividerX,
-                    rows: builtRows
+                    rows: builtRows,
+                    columnHeader: recall
+                        ? CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: paper.columnHeaderHeight)
+                        : nil,
+                    solutionDividerX: solutionX,
+                    marksDividerX: marksX,
+                    note: recall && (repetition ?? 1) > 1 ? "neue Reihenfolge · new order" : nil,
+                    strip: recall
+                        ? CGRect(x: frame.minX, y: frame.maxY, width: frame.width, height: paper.stripHeight)
+                        : nil
                 ))
             }
         }
 
         self.tables = built
         self.pageCount = pages
+    }
+
+    /// The English column's least and most share of an Abruf Lösung table, which has the Lösung
+    /// and the marks to fit beside it too.
+    static let recallEnglishColumnShare: ClosedRange<CGFloat> = 0.2...0.32
+
+    /// Where the help line sits under the header strip, page-local; empty with no header.
+    var hintFrame: CGRect {
+        CGRect(x: paper.margin, y: paper.margin + paper.headerHeight,
+               width: paper.size.width - paper.margin * 2, height: paper.hintHeight)
     }
 }
 
@@ -535,15 +658,19 @@ nonisolated struct SchreibblattFormat: Hashable, Sendable {
     /// Endless sheets have no page budget; this keeps one within reason.
     static let endlessMaxRepetitions = 20
 
-    func paper(wordCount: Int, repetitions: Int) -> SchreibblattLayout.Paper {
-        guard arrangement.isScreenOnly else { return orientation.paper }
-        let tables = max(1, repetitions) + 1
+    /// The paper for a sheet of `wordCount` words and `repetitions` passes. `recall`: Abruf's
+    /// Lösung table (`SchreibblattLayout.Paper.recall`), with no Vorlage.
+    func paper(wordCount: Int, repetitions: Int, recall: Bool = false) -> SchreibblattLayout.Paper {
+        let base = recall ? orientation.paper.recall : orientation.paper
+        guard arrangement.isScreenOnly else { return base }
+        let tables = max(1, repetitions) + (recall ? 0 : 1)
         // The picker caps a selection at the upright limit; endless and Einzeln sheets keep to it too.
         let rows = min(max(1, wordCount), SchreibblattLayout.maxWordCount())
+        let upright = recall ? SchreibblattLayout.Paper.a4.recall : .a4
         if arrangement.isSingle {
-            return .single(words: rows, beside: arrangement == .singleBeside)
+            return .single(words: rows, beside: arrangement == .singleBeside, base: upright)
         }
-        return .endless(columns: arrangement.columns(tables: tables), tables: tables, words: rows)
+        return .endless(columns: arrangement.columns(tables: tables), tables: tables, words: rows, base: upright)
     }
 
     func maxRepetitions(wordCount: Int) -> Int {

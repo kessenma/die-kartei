@@ -46,52 +46,53 @@ nonisolated enum SchreibblattRenderer {
         var headerTitle: CGColor
         /// A school exercise book's pale blue ruling.
         var notebookLine: CGColor
+        /// The same colours as numbers, for the parts drawn through `SchreibblattPrint` (Abruf's
+        /// Lösung table).
+        var ink: SchreibblattPrint.Ink
 
         /// The printed sheet's colours, shared with platforms that print without Core Graphics.
         static let paper = Palette(SchreibblattPrint.Ink.paper)
-
-        init(page: CGColor, rule: CGColor, tableBorder: CGColor, printedText: CGColor, label: CGColor,
-             headerTitle: CGColor, notebookLine: CGColor) {
-            self.page = page
-            self.rule = rule
-            self.tableBorder = tableBorder
-            self.printedText = printedText
-            self.label = label
-            self.headerTitle = headerTitle
-            self.notebookLine = notebookLine
-        }
 
         init(_ ink: SchreibblattPrint.Ink) {
             func color(_ c: SchreibblattRGB) -> CGColor {
                 CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
             }
-            self.init(page: color(ink.page), rule: color(ink.rule), tableBorder: color(ink.tableBorder),
-                      printedText: color(ink.printedText), label: color(ink.label),
-                      headerTitle: color(ink.headerTitle), notebookLine: color(ink.notebookLine))
+            page = color(ink.page)
+            rule = color(ink.rule)
+            tableBorder = color(ink.tableBorder)
+            printedText = color(ink.printedText)
+            label = color(ink.label)
+            headerTitle = color(ink.headerTitle)
+            notebookLine = color(ink.notebookLine)
+            self.ink = ink
         }
 
         /// Cream paper and brown ink, easier on the eyes for a long sheet. On screen only.
-        static let sepia = Palette(
-            page: CGColor(srgbRed: 0.96, green: 0.92, blue: 0.84, alpha: 1),
-            rule: CGColor(srgbRed: 0.79, green: 0.72, blue: 0.62, alpha: 1),
-            tableBorder: CGColor(srgbRed: 0.56, green: 0.48, blue: 0.38, alpha: 1),
-            printedText: CGColor(srgbRed: 0.24, green: 0.19, blue: 0.13, alpha: 1),
-            label: CGColor(srgbRed: 0.50, green: 0.43, blue: 0.34, alpha: 1),
-            headerTitle: CGColor(srgbRed: 0.24, green: 0.19, blue: 0.13, alpha: 1),
-            notebookLine: CGColor(srgbRed: 0.80, green: 0.70, blue: 0.57, alpha: 1)
-        )
+        static let sepia = Palette(SchreibblattPrint.Ink(
+            page: SchreibblattRGB(red: 0.96, green: 0.92, blue: 0.84),
+            rule: SchreibblattRGB(red: 0.79, green: 0.72, blue: 0.62),
+            tableBorder: SchreibblattRGB(red: 0.56, green: 0.48, blue: 0.38),
+            printedText: SchreibblattRGB(red: 0.24, green: 0.19, blue: 0.13),
+            label: SchreibblattRGB(red: 0.50, green: 0.43, blue: 0.34),
+            headerTitle: SchreibblattRGB(red: 0.24, green: 0.19, blue: 0.13),
+            notebookLine: SchreibblattRGB(red: 0.80, green: 0.70, blue: 0.57),
+            headerBand: SchreibblattRGB(red: 0.93, green: 0.88, blue: 0.79),
+            solution: SchreibblattRGB(red: 0.20, green: 0.33, blue: 0.55)
+        ))
 
         /// Dark paper with light print. The canvas draws its ink in the dark appearance over it, so
         /// a black pen shows white. On screen only: paper is printed white.
-        static let dark = Palette(
-            page: CGColor(srgbRed: 0.12, green: 0.12, blue: 0.13, alpha: 1),
-            rule: CGColor(srgbRed: 0.29, green: 0.30, blue: 0.33, alpha: 1),
-            tableBorder: CGColor(srgbRed: 0.45, green: 0.47, blue: 0.51, alpha: 1),
-            printedText: CGColor(srgbRed: 0.88, green: 0.89, blue: 0.91, alpha: 1),
-            label: CGColor(srgbRed: 0.60, green: 0.62, blue: 0.66, alpha: 1),
-            headerTitle: CGColor(srgbRed: 0.88, green: 0.89, blue: 0.91, alpha: 1),
-            notebookLine: CGColor(srgbRed: 0.22, green: 0.30, blue: 0.42, alpha: 1)
-        )
+        static let dark = Palette(SchreibblattPrint.Ink(
+            page: SchreibblattRGB(red: 0.12, green: 0.12, blue: 0.13),
+            rule: SchreibblattRGB(red: 0.29, green: 0.30, blue: 0.33),
+            tableBorder: SchreibblattRGB(red: 0.45, green: 0.47, blue: 0.51),
+            printedText: SchreibblattRGB(red: 0.88, green: 0.89, blue: 0.91),
+            label: SchreibblattRGB(red: 0.60, green: 0.62, blue: 0.66),
+            headerTitle: SchreibblattRGB(red: 0.88, green: 0.89, blue: 0.91),
+            notebookLine: SchreibblattRGB(red: 0.22, green: 0.30, blue: 0.42),
+            headerBand: SchreibblattRGB(red: 0.17, green: 0.17, blue: 0.19),
+            solution: SchreibblattRGB(red: 0.55, green: 0.72, blue: 1.0)
+        ))
     }
 
     static let ruleWidth: CGFloat = SchreibblattPrint.ruleWidth
@@ -113,7 +114,8 @@ nonisolated enum SchreibblattRenderer {
         in ctx: CGContext,
         title: String? = nil,
         lines: Bool = false,
-        palette: Palette = .paper
+        palette: Palette = .paper,
+        print: Bool = false
     ) {
         guard page >= 0, page < layout.pageCount else { return }
         let origin = layout.pageOrigin(page)
@@ -141,9 +143,12 @@ nonisolated enum SchreibblattRenderer {
         }
 
         let clip = ctx.boundingBoxOfClipPath
+        let canvas = CGPageCanvas(ctx: ctx)
         for table in layout.tables(onPage: page) where table.labelFrame.union(table.frame).intersects(clip) {
-            drawTable(table, layout: layout, lines: lines, palette: palette, in: ctx)
+            drawTable(table, layout: layout, lines: lines, palette: palette, print: print, canvas: canvas, in: ctx)
         }
+        // Abruf's help line, and on paper its fold line and footer: shared with Android's PDF.
+        SchreibblattPrint.drawRecallPage(layout, page: page, on: canvas, dy: 0, print: print, ink: palette.ink)
     }
 
     /// Exercise-book ruling that carries the tables' own rows out to the paper's edges, so every
@@ -170,6 +175,8 @@ nonisolated enum SchreibblattRenderer {
         layout: SchreibblattLayout,
         lines: Bool,
         palette: Palette,
+        print: Bool,
+        canvas: CGPageCanvas,
         in ctx: CGContext
     ) {
         let paper = layout.paper
@@ -177,6 +184,7 @@ nonisolated enum SchreibblattRenderer {
             ctx.setFillColor(palette.page)
             ctx.fill(table.frame)
         }
+        SchreibblattPrint.drawRecallBand(table, on: canvas, dy: 0, ink: palette.ink)
 
         drawText(table.label, in: table.labelFrame,
                  baselineY: table.labelFrame.maxY - 4,
@@ -212,6 +220,50 @@ nonisolated enum SchreibblattRenderer {
                          baselineY: row.baselineY, size: paper.textSize,
                          color: palette.printedText, in: ctx)
             }
+        }
+        // Abruf's Lösung table: headings, the Lösung's and marks' columns, and on paper the
+        // Lösung and tick boxes. One drawing for every platform (`SchreibblattPrint`).
+        SchreibblattPrint.drawRecallTable(table, layout: layout, on: canvas, dy: 0, print: print, ink: palette.ink)
+    }
+
+    /// `SchreibblattPrint`'s page canvas on Core Graphics, in sheet space, so the parts of an Abruf
+    /// sheet drawn there come out the same on the iPad, in the iOS/Mac PDF and in Android's PDF.
+    /// The context is y-down with the renderer's text matrix already set.
+    struct CGPageCanvas: SchreibblattPageCanvas {
+        let ctx: CGContext
+
+        private func color(_ c: SchreibblattRGB) -> CGColor {
+            CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
+        }
+
+        func fill(_ rect: CGRect, colour: SchreibblattRGB) {
+            ctx.setFillColor(color(colour))
+            ctx.fill(rect)
+        }
+
+        func strokeLine(from: CGPoint, to: CGPoint, width: CGFloat, colour: SchreibblattRGB) {
+            ctx.setStrokeColor(color(colour))
+            ctx.setLineWidth(width)
+            ctx.beginPath()
+            ctx.move(to: from)
+            ctx.addLine(to: to)
+            ctx.strokePath()
+        }
+
+        func strokeRect(_ rect: CGRect, width: CGFloat, colour: SchreibblattRGB) {
+            ctx.setStrokeColor(color(colour))
+            ctx.setLineWidth(width)
+            ctx.stroke(rect)
+        }
+
+        func text(_ string: String, at baseline: CGPoint, size: CGFloat, colour: SchreibblattRGB) {
+            ctx.textPosition = baseline
+            CTLineDraw(SchreibblattRenderer.makeLine(string, size: size, color: color(colour)), ctx)
+        }
+
+        func measure(_ string: String, size: CGFloat) -> CGFloat {
+            let line = SchreibblattRenderer.makeLine(string, size: size, color: color(SchreibblattPrint.Ink.paper.printedText))
+            return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         }
     }
 
@@ -267,7 +319,7 @@ nonisolated enum SchreibblattRenderer {
         CTLineDraw(line, ctx)
     }
 
-    private static func makeLine(_ string: String, size: CGFloat, color: CGColor) -> CTLine {
+    static func makeLine(_ string: String, size: CGFloat, color: CGColor) -> CTLine {
         let font = CTFontCreateUIFontForLanguage(.system, size, nil)
             ?? CTFontCreateWithName("Helvetica" as CFString, size, nil)
         let attributes: [NSAttributedString.Key: Any] = [

@@ -22,6 +22,9 @@ import SwiftData
 #if canImport(PencilKit)
 import PencilKit
 #endif
+#if os(iOS)
+import UIKit
+#endif
 
 // MARK: - Which screen to open
 
@@ -37,6 +40,9 @@ enum SchreibblattDebugOpen: String, Identifiable, CaseIterable {
     case fertig
     /// The checkpoint back from the cards, with "Mehr Karten" (the rest of the deck) offered.
     case mehr
+    /// An Abruf sheet's checkpoint (the pass grid, Braucht Übung, "nur diese N") as its own sheet,
+    /// so its full height shows (over the debug sheet it is squeezed into a form sheet).
+    case abruf
 
     var id: String { rawValue }
 
@@ -65,6 +71,26 @@ enum SchreibblattDebugSeeder {
             title: "Karten geübt", subtitle: "5 words written", progress: nil, options: [option], next: nil,
             practised: true, stats: finishStats(in: context),
             more: SchreibblattParts.moreCards(base: written, decks: [.init(title: "Möbel", cards: others)]))
+    }
+
+    /// `-schreibblatt.debugOpen abruf`: a finished Abruf sheet's checkpoint, marked as in the design.
+    @MainActor
+    static func abrufCheckpoint(in context: ModelContext) -> SchreibblattCheckpoint {
+        let words = [("das Haus", "the house"), ("der Hund", "the dog"), ("die Stadt", "the city"),
+                     ("das Buch", "the book"), ("der Löffel", "the spoon")]
+            .map { SchreibblattWord(german: $0.0, english: $0.1) }
+        var marks = SchreibblattRecallMarks()
+        for pass in 1...3 { for row in words.indices { marks.set(true, table: pass, row: row) } }
+        marks.set(false, table: 1, row: 2)
+        marks.set(false, table: 1, row: 4)
+        marks.set(false, table: 2, row: 4)
+        let option = SchreibblattParts.PracticeOption(kind: .thisPart, title: "Diese Wörter",
+                                                      detail: SchreibblattParts.words(words.count), wordIDs: words.map(\.id))
+        return SchreibblattCheckpoint(
+            title: SchreibblattRecall.checkpointTitle(practised: false),
+            subtitle: SchreibblattRecall.checkpointSubtitle(words: 5, passes: 3, shuffled: true),
+            progress: nil, options: [option], next: nil, stats: finishStats(in: context), more: nil,
+            recall: SchreibblattRecall.summary(words: words, marks: marks, passes: 3))
     }
 
     /// The finish screen's numbers: the store's, or a made-up week of writing when this device
@@ -103,23 +129,50 @@ enum SchreibblattDebugSeeder {
         // `-schreibblatt.debugArrangement single` (or any `SchreibblattArrangement`) seeds that format.
         let arrangement = UserDefaults.standard.string(forKey: "schreibblatt.debugArrangement")
             .flatMap(SchreibblattArrangement.init(rawValue:)) ?? .pages
-        // `-schreibblatt.debugAbruf 1` seeds an Abruf sheet (German blank in the Vorlage), with
-        // two words already checked on paper.
+        // `-schreibblatt.debugAbruf 1` seeds an Abruf sheet: the Lösung table, three passes, the
+        // first pass written from memory in a handwriting font (`-schreibblatt.debugInkRows n`: only
+        // its first n rows). `-schreibblatt.debugAbrufOld 1` seeds one from before the Lösung table
+        // (German blank in the Vorlage), with two words already checked on paper.
         let abruf = UserDefaults.standard.bool(forKey: "schreibblatt.debugAbruf")
+        let old = abruf && UserDefaults.standard.bool(forKey: "schreibblatt.debugAbrufOld")
         let sheet = SchreibblattSheet(title: abruf ? "Abrufblatt" : "Probeblatt", words: words,
-                                      repetitions: 5, prefillEnglish: true, orientation: orientation,
+                                      repetitions: abruf && !old ? 3 : 5, prefillEnglish: true, orientation: orientation,
                                       arrangement: arrangement, hideGerman: abruf)
-        if abruf {
+        if old {
+            sheet.recallSeed = 0
             var marks = SchreibblattRecallMarks()
             marks.set(true, table: SchreibblattRecallMarks.paperTable, row: 0)
             marks.set(false, table: SchreibblattRecallMarks.paperTable, row: 2)
             sheet.recallMarksData = marks.encoded
+        } else if abruf {
+            // A fixed seed, so screenshots compare from run to run.
+            sheet.recallSeed = 7
         }
         context.insert(sheet)
 
         #if canImport(PencilKit)
-        // One scrawl per row of the first writing table, roughly where a hand would put it.
         let layout = sheet.layout
+        #if os(iOS)
+        if layout.isRecallTable, let table = layout.writingTable(pass: 1) {
+            // The words as a hand might write them from memory, two slips included.
+            let written = ["das Haus", "der Hund", "die Stat", "das Buch", "der Löfel"]
+            let defaults = UserDefaults.standard
+            let rows = defaults.object(forKey: "schreibblatt.debugInkRows") == nil
+                ? table.rows.count : defaults.integer(forKey: "schreibblatt.debugInkRows")
+            let blue = UIColor(red: 0.12, green: 0.16, blue: 0.45, alpha: 1)
+            let strokes = table.rows.prefix(rows).flatMap { row -> [PKStroke] in
+                let text = written.indices.contains(row.word) ? written[row.word] : row.german
+                let origin = CGPoint(x: row.germanCell.minX + 10, y: row.baselineY - 1)
+                return InkProbeDebugInk.drawing(text, size: 21, origin: origin).strokes.map {
+                    PKStroke(ink: PKInk(.pen, color: blue), path: $0.path)
+                }
+            }
+            sheet.saveInk(PKDrawing(strokes: strokes).dataRepresentation(), strokeCount: strokes.count)
+            try? context.save()
+            return sheet
+        }
+        #endif
+        // One scrawl per row of the first writing table, roughly where a hand would put it.
         if let table = layout.tables.first(where: { !$0.isVorlage }) {
             let strokes = table.rows.map { row -> PKStroke in
                 let start = CGPoint(x: row.germanCell.minX + 12, y: row.baselineY)

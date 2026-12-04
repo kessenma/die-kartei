@@ -36,14 +36,16 @@ final class SchreibblattSheet: Identifiable, Hashable, SchreibblattSheetFacts {
     ) {
         var record = SchreibblattSheetRecord(id: UUID(), createdAt: createdAt)
         record.hideGerman = hideGerman
+        record.recallSeed = hideGerman ? SchreibblattRecall.newSeed() : 0
         record.title = title
         record.repetitions = repetitions
         record.prefillEnglish = prefillEnglish
         record.paperRaw = SchreibblattSheetCodes.paperRaw(for: orientation)
         record.arrangementRaw = arrangement.rawValue
         record.notebookLines = notebookLines
+        // An Abruf sheet always prints its English.
         record.englishColumnWidth = Double(SchreibblattRenderer.englishColumnWidth(
-            for: words, prefillEnglish: prefillEnglish))
+            for: words, prefillEnglish: prefillEnglish || hideGerman))
         record.wordsData = try? JSONEncoder().encode(words)
         record.sourceDeckIDsData = try? JSONEncoder().encode(sourceDeckIDs)
         self.init(record: record)
@@ -59,6 +61,7 @@ final class SchreibblattSheet: Identifiable, Hashable, SchreibblattSheetFacts {
     var prefillEnglish: Bool { record.prefillEnglish }
     var notebookLines: Bool { get { record.notebookLines } set { record.notebookLines = newValue } }
     var hideGerman: Bool { record.hideGerman }
+    var recallSeed: Int { record.recallSeed }
     var recallMarksData: Data? { get { record.recallMarksData } set { record.recallMarksData = newValue } }
     var englishColumnWidth: Double { record.englishColumnWidth }
     var wordsData: Data? { record.wordsData }
@@ -88,11 +91,24 @@ final class SchreibblattSheet: Identifiable, Hashable, SchreibblattSheetFacts {
         copy.prefillEnglish = record.prefillEnglish
         copy.notebookLines = record.notebookLines
         copy.hideGerman = record.hideGerman
+        // iOS's copy: an Abruf copy is the Lösung table in orders of its own.
+        copy.recallSeed = record.hideGerman ? SchreibblattRecall.newSeed() : 0
         copy.englishColumnWidth = record.englishColumnWidth
         copy.wordsData = record.wordsData
         copy.sourceDeckIDsData = record.sourceDeckIDsData
         let sheet = SchreibblattSheet(record: copy)
         sheet.format = format ?? self.format
+        return sheet
+    }
+
+    /// A new Abruf sheet of some of this one's words (iOS's `recallCopy`, the checkpoint's
+    /// "nur diese N"). Not saved; the caller does that.
+    func recallCopy(of words: [SchreibblattWord], now: Date = Date()) -> SchreibblattSheet {
+        let sheet = SchreibblattSheet(title: SchreibblattRecall.retryTitle(title), words: words,
+                                      repetitions: repetitions, prefillEnglish: prefillEnglish,
+                                      notebookLines: notebookLines, sourceDeckIDs: sourceDeckIDs,
+                                      createdAt: now, hideGerman: true)
+        sheet.format = format
         return sheet
     }
 }

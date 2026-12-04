@@ -26,6 +26,8 @@ nonisolated struct SchreibblattSheetRecord: KarteiRecord, LocalOnlyRecord {
     var notebookLines = false
     /// Abruf: the Vorlage's German blank too. Written only when on, so older payloads match.
     var hideGerman = false
+    /// Abruf's Lösung table: its passes' order seed; 0 for none. Written only when set.
+    var recallSeed = 0
     /// `SchreibblattRecallMarks` JSON, nil for none.
     var recallMarksData: Data? = nil
     var englishColumnWidth: Double = 0
@@ -62,6 +64,7 @@ nonisolated struct SchreibblattSheetRecord: KarteiRecord, LocalOnlyRecord {
         if let v = p.string("arrangementRaw") { arrangementRaw = v }
         if let v = p.bool("notebookLines") { notebookLines = v }
         if let v = p.bool("hideGerman") { hideGerman = v }
+        if let v = p.int("recallSeed") { recallSeed = v }
         recallMarksData = p.jsonData("recallMarksData")
         if let v = p.double("englishColumnWidth") { englishColumnWidth = v }
         wordsData = p.jsonData("wordsData")
@@ -91,6 +94,7 @@ nonisolated struct SchreibblattSheetRecord: KarteiRecord, LocalOnlyRecord {
         f.set("arrangementRaw", arrangementRaw)
         f.set("notebookLines", notebookLines)
         if hideGerman { f.set("hideGerman", true) }
+        if recallSeed != 0 { f.set("recallSeed", recallSeed) }
         if let recallMarksData { f.set("recallMarksData", jsonData: recallMarksData) }
         f.set("englishColumnWidth", englishColumnWidth)
         f.set("wordsData", jsonData: wordsData)
