@@ -5,6 +5,7 @@ Features/Hoeren/Diktat/DiktatConfig.swift
 Features/Hoeren/HoerenPlayer.swift
 Features/Hoeren/Zahlen/ZahlenConfig.swift
 Features/JobPrep/Vocab/JobVocabBasket.swift
+Features/Settings/AppLinks.swift
 Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift

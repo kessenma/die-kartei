@@ -130,6 +130,7 @@ Features/Schreiben/SchreibenTile.swift
 Features/Settings/DrillDeckForm.swift
 Features/Settings/FeedbackSection.swift
 Features/Settings/GamificationSettingsView.swift
+Features/Settings/HelpDocsScreen.swift
 Features/Settings/LevelSettingsView.swift
 Features/Settings/MemoryCheckSheet.swift
 Features/Settings/ReminderSettingsView.swift

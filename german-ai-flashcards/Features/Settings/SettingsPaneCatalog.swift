@@ -23,6 +23,8 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
     // badge as the Settings tab. Speicher is what the app holds, plus the log of crashes and memory
     // warnings: the place to look (and copy from) when the app closed by itself.
     case model, memory
+    // First in About: the docs site, the website and the privacy policy, as links.
+    case help
     case whatsNew, sources, feedback
     // DEBUG and TestFlight only; an App Store build has no Developer section at all.
     case developer
@@ -41,7 +43,7 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case .appearance, .reminders, .voice, .keyboard, .writingHelper, .gamification: .app
         case .level, .flashcards, .conversation, .stories: .learning
         case .model, .memory: .model
-        case .whatsNew, .sources, .feedback: .about
+        case .help, .whatsNew, .sources, .feedback: .about
         case .developer: .developer
         }
     }
@@ -61,6 +63,7 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case .stories: "Stories"
         case .model: "Model & Downloads"
         case .memory: "Speicher · Memory"
+        case .help: "Help & Docs"
         case .whatsNew: "What's New"
         case .sources: "Sources & Credits"
         case .feedback: "Send Feedback"
@@ -83,6 +86,7 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case .stories: "book.pages"
         case .model: "cpu"
         case .memory: "memorychip"
+        case .help: "questionmark.circle"
         case .whatsNew: "sparkles"
         case .sources: "doc.text.magnifyingglass"
         case .feedback: "envelope"

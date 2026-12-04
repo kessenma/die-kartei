@@ -36,7 +36,7 @@ Settings window.
   - Go: ⌘1–⌘0 to the sidebar's places.
   - File: Import Deck… (⌘O), which takes the place of New Window since the app is one window.
   - View: the navigation choices.
-  - Help: What's New and Send Feedback.
+  - Help: Die Kartei Help (the docs site) and Privacy Policy in the browser, What's New, Using the Schreibhilfe and Send Feedback.
 - **Full-screen covers open in their own window** (`App/MacCoverWindow.swift`): activities,
   chats, the web clippers, the onboarding wizard and the rest.
   - **Why not a sheet:** a Mac sheet draws no toolbar, so a cover's close button, title and

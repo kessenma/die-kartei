@@ -1,0 +1,1 @@
+../../../../../german-ai-flashcards/Features/Settings/AppLinks.swift

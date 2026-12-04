@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "unreleased",
+      "highlights": [
+        {
+          "title": "Hilfe · Help & Docs",
+          "detail": "Settings ▸ About ▸ Help & Docs opens the new guide to every feature, plus the website and privacy policy.",
+          "symbol": "questionmark.circle"
+        }
+      ]
+    },
+    {
       "version": "1.7",
       "date": "2026-11-08",
       "highlights": [
