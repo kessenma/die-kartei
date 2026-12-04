@@ -209,6 +209,9 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     let words: [SchreibblattWord]
     let repetitions: Int
     let prefillEnglish: Bool
+    /// Abruf (Deutsch verdecken): the Vorlage prints its German column blank too, so every word is
+    /// written from the English. Frozen on the sheet like the other knobs (`SchreibblattSheet.hideGerman`).
+    let hideGerman: Bool
     /// The English column's width in points, measured from the words when the sheet was made
     /// (`SchreibblattRenderer.englishColumnWidth`), so the German, the part written by hand, gets
     /// the rest of the row. Kept within `englishColumnShare` of the table. Nil for sheets made
@@ -339,7 +342,7 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// to copy from and is never one of them. Both it and `words` are clamped, so there is no
     /// unrenderable sheet — the setup screen clamps to the same limits so the learner sees why.
     init(words: [SchreibblattWord], repetitions: Int, prefillEnglish: Bool,
-         englishColumnWidth: CGFloat? = nil, paper: Paper = .a4) {
+         englishColumnWidth: CGFloat? = nil, paper: Paper = .a4, hideGerman: Bool = false) {
         let rows = min(words.count, Self.maxWordCount(paper: paper))
         let kept = Array(words.prefix(max(0, rows)))
         let passes = max(0, repetitions)
@@ -348,6 +351,7 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         self.words = kept
         self.repetitions = passes
         self.prefillEnglish = prefillEnglish
+        self.hideGerman = hideGerman
         self.englishColumnWidth = englishColumnWidth
         self.headerFrame = CGRect(x: paper.margin, y: paper.margin,
                                   width: paper.size.width - paper.margin * 2,
@@ -412,10 +416,11 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                         baselineY: rowFrame.maxY - paper.baselineInset,
                         english: word.english,
                         german: word.german,
-                        // The Vorlage is the model and always prints both. A writing table prints
-                        // the English only when asked, and never the German — that is the point.
+                        // The Vorlage is the model and prints both, unless the sheet is Abruf
+                        // (recall): then its German is blank too. A writing table prints the
+                        // English only when asked, and never the German — that is the point.
                         showsEnglish: isVorlage || prefillEnglish,
-                        showsGerman: isVorlage
+                        showsGerman: isVorlage && !hideGerman
                     )
                 }
 

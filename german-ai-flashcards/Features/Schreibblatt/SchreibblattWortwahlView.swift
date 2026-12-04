@@ -82,6 +82,8 @@ struct SchreibblattWortwahlView: View {
         var pairStats: [SchreibblattPractice.StatFacts]
         /// Finished sheets each card's word was written on (`writtenCounts(_:)`).
         var writtenCounts: [UUID: Int]
+        /// Words marked ✗ on Abruf sheets (`SchreibblattRecall.missStats`).
+        var recallStats: [SchreibblattPractice.StatFacts] = []
     }
 
     /// The last sheet's words, so a second sheet starts from the first. Mirrors
@@ -365,7 +367,8 @@ struct SchreibblattWortwahlView: View {
         let facts = readFacts()
         writtenCounts = facts.writtenCounts
         candidates = SchreibblattPractice.candidates(
-            cards: facts.cards, articleStats: facts.articleStats, pairStats: facts.pairStats)
+            cards: facts.cards, articleStats: facts.articleStats, pairStats: facts.pairStats,
+            recallStats: facts.recallStats)
 
         var counts: [UUID: (title: String, created: Date, count: Int)] = [:]
         for candidate in candidates {

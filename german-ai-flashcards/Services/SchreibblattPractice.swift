@@ -77,6 +77,8 @@ nonisolated enum SchreibblattPractice {
         case dueNow(daysOverdue: Int)
         case matchingMisses(Int)
         case articleMisses(Int)
+        /// Marked ✗ on an Abruf sheet (`SchreibblattRecall`), summed over sheets.
+        case recallMisses(Int)
         /// No signal at all. Keeps the lens from being an empty screen on a fresh install, and
         /// still explains the row rather than leaving it unaccounted for.
         case neverPractised
@@ -90,6 +92,7 @@ nonisolated enum SchreibblattPractice {
             case .dueNow(let days): 5 + min(days, 30)
             case .matchingMisses(let times): 8 * min(times, 5)
             case .articleMisses(let times): 8 * min(times, 5)
+            case .recallMisses(let times): 10 * min(times, 5)
             case .neverPractised: 0
             }
         }
@@ -102,6 +105,7 @@ nonisolated enum SchreibblattPractice {
             case .dueNow(let days): days <= 0 ? "due now" : "overdue by \(days)d"
             case .matchingMisses(let times): "missed in Zuordnen \(times)×"
             case .articleMisses(let times): "article wrong \(times)×"
+            case .recallMisses(let times): times == 1 ? "missed on a recall sheet" : "missed on recall sheets \(times)×"
             case .neverPractised: "not practised yet"
             }
         }
@@ -157,15 +161,18 @@ nonisolated enum SchreibblattPractice {
         cards: [CardFacts],
         articleStats: [StatFacts] = [],
         pairStats: [StatFacts] = [],
+        recallStats: [StatFacts] = [],
         now: Date = Date()
     ) -> [Candidate] {
         let articles = index(articleStats)
         let pairs = index(pairStats)
+        let recalls = index(recallStats)
 
         return cards.map { card in
             let key = joinKey(card.german)
             let article = articles[key]
             let pair = pairs[key]
+            let recall = recalls[key]
 
             var reasons: [Reason] = []
             if card.lapses > 0 { reasons.append(.lapsed(card.lapses)) }
@@ -178,10 +185,11 @@ nonisolated enum SchreibblattPractice {
             if let article, article.timesMissed > 0 {
                 reasons.append(.articleMisses(article.timesMissed))
             }
+            if let recall, recall.timesMissed > 0 { reasons.append(.recallMisses(recall.timesMissed)) }
             if reasons.isEmpty { reasons.append(.neverPractised) }
             reasons.sort { $0.weight > $1.weight }
 
-            let trouble = [card.lastReviewedAt, pair?.lastMissedAt, article?.lastMissedAt]
+            let trouble = [card.lastReviewedAt, pair?.lastMissedAt, article?.lastMissedAt, recall?.lastMissedAt]
                 .compactMap(\.self).max()
 
             return Candidate(

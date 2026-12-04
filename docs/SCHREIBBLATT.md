@@ -5,10 +5,11 @@ on the left, German on the right — and write the words out again and again. Th
 Pick the words, say how many times to write each one, then write them with the Apple Pencil on
 iPad, or export the sheet as a printable PDF anywhere.
 
-**It is copying practice, not a test.** The German is always given. Nothing is graded and no OCR
-reads the handwriting: a wrong verdict on real handwriting would make a working feature feel
-broken. A recall mode (German blank in the Vorlage too, so you spell from the English) is a knob
-over the same layout and is not built yet.
+**It is copying practice, not a test.** The German is given. Nothing is graded and no OCR reads
+the handwriting: a wrong verdict on real handwriting would make a working feature feel broken.
+**Abruf** (the "Deutsch verdecken" knob, below) leaves the Vorlage's German blank too, so every
+word is spelled from the English; the learner then uncovers the German and marks each row himself.
+Still no OCR, still no grade from the app.
 
 ## The sheet
 
@@ -28,6 +29,7 @@ VORLAGE                          1
 | `Wiederholungen` | 5 | writing tables — how many times each word gets written |
 | `Englisch vorgedruckt` | on | off = the English column is blank too, so you write both |
 | `Format` | Hochformat | Querformat = A4 on its side, the tables two by two (`Paper.columns = 2`), filled row by row. Endlos = one endless sheet, tables in a list, 2/3/4 across, or one long row (`SchreibblattArrangement`). Einzeln = one table at a time on the screen, the Vorlage above it or beside it (below) |
+| `Deutsch verdecken · Abruf` | off | on = the Vorlage's German column prints blank too (one renderer, `SchreibblattLayout.hideGerman`); written from the English and self-checked (Abruf, below). Frozen on the sheet (`SchreibblattSheet.hideGerman`) |
 | `Heftlinien` | on | exercise-book ruling on the paper around the tables; looks only, so it can change any time. Each line beside a table is one of its row lines carried out to the paper's edge (and across between tables side by side); none in the strip between rows of tables; the free paper below continues the last rows' spacing |
 
 **Endless sheets** (`Paper.endless`): one "page" as big as its tables, the Vorlage once, no
@@ -123,6 +125,31 @@ finished parts count as written, apart from the one just finished, so a skipped 
 - **At the end** (no part left, or a sheet on its own) the checkpoint leads with the last round
   ("Letzte Runde: Alle Teile", or "Karten üben · N words") and offers "Abschließen" beside it. The
   banner and the details offer Abschließen too.
+
+## Abruf · Recall (Deutsch verdecken)
+
+Written-recall Phase 2 (docs/WRITING_RECALL.md). The knob is on the setup screen (shared with
+Android), `schreibblatt.hideGerman`, off by default, and frozen on the sheet like the rest:
+
+- **The paper**: the Vorlage prints the English only; the German column is blank on every table.
+  Same geometry as a copying sheet (only what is printed differs), so ink and pages are unchanged.
+  Both renderers read `Row.showsGerman`, so the canvas, the iOS PDF and Android's PDF agree
+  (`SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish`).
+- **On the iPad** (`SchreibblattRecallDock`): the Spickzettel is the answer, so it starts hidden
+  and the top bar's and full screen's list buttons are not shown. **Aufdecken** (an eye on the dock,
+  `PencilBoard.ScreenAction`) shows it for the table being written (`Pages.current`), titled
+  "Tabelle N · aufgedeckt", with ✓ / ✗ per row. Verdecken (the same button), the panel's ×, or
+  writing in another table covers it again. A finished sheet shows no button.
+- **On paper** (iPhone, Mac, Android: `SchreibblattSheetDetails`): the words section lists the
+  English with the German covered; *Aufdecken · Show the German* uncovers it, with ✓ / ✗ per word.
+- **The marks** (`SchreibblattRecallMarks`, core): "table:row" → right, on the sheet as
+  `recallMarksData` (local-only like the ink; iPad tables are 1…n, paper is table 0). Tapping the
+  chosen mark again takes it back.
+- **Where a miss goes**: Braucht Übung in Wörter wählen ranks it (`Reason.recallMisses`, summed over
+  sheets, weight 10 per miss up to 5: "missed on recall sheets 2×"). **The flashcard schedule
+  moves only in the checkpoint's card practice**, through the player's own rating row; nothing
+  here writes a card.
+- Nochmal schreiben (a blank copy) keeps Abruf and starts with no marks.
 
 ## Abschließen · The finish
 
@@ -251,7 +278,9 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
 | `Services/SchreibblattStats.swift` (+ `Features/Schreibblatt/SchreibblattStats+Store.swift`) | the writing numbers and their turn; reading them from the store |
 | `Features/Schreibblatt/SchreibblattSeriesView.swift` | a set of parts: progress, next part, practice, every part |
 | `Services/SchreibblattParts.swift` | the pure splitting, the practice offers, the next part |
-| `Features/Schreibblatt/SchreibblattCribSheet.swift` | the Spickzettel: the floating word table that follows the pen |
+| `Features/Schreibblatt/SchreibblattCribSheet.swift` | the Spickzettel: the floating word table that follows the pen; on an Abruf sheet the uncovered table with ✓ / ✗ |
+| `Features/Schreibblatt/SchreibblattRecallDock.swift` | Abruf on the iPad: Aufdecken on the dock, the covered Spickzettel, saving the marks |
+| `Services/SchreibblattRecall.swift` | Abruf's marks and their misses as Braucht-Übung stats (core) |
 | `Features/Schreibblatt/SchreibblattCanvas.swift` | `SchreibblattPaper` (the ruled pages as a `PencilPaper`), the thin wrapper over `PencilSurface`, + Mac stub |
 | `Features/Shared/Pencil/` | the Pencil controls every drawing screen shares (below) |
 | `Features/Shared/Pencil/Surface/` | the Pencil surface: `PencilPaper`, `PencilSurface`, `PencilPad`, `PencilFullScreen`, `PencilFit` (below) |
@@ -496,6 +525,9 @@ extracts perfectly well, so only the reading-order check catches a botched flip.
 | `-schreibblatt.debugNextTable <n>` | with `blatt`: Weiter n times, a second and a half apart, and logs where it went and the dock's count |
 | `-schreibblatt.debugArrangement <raw>` | with `debugSeed`: seeds that `SchreibblattArrangement` (`single`, `singleBeside`, `list`, …) |
 | `-schreibblatt.debugSeed 1` | a sheet with synthetic ink, so the canvas is reachable without a Pencil |
+| `-schreibblatt.debugAbruf 1` | with `debugSeed`: the seeded sheet is an Abruf sheet ("Abrufblatt"), two words already marked on paper |
+| `-schreibblatt.debugRecall uncover\|marked` | on an Abruf sheet: the iPad presses Aufdecken after 3 s (`marked` also ticks row 1 ✓ and row 2 ✗); on a phone the details open uncovered |
+| `-schreibblatt.debugExportPDF 1` | writes the newest sheet's PDF (as Share would) to the app's Documents/`schreibblatt-debug.pdf` |
 | `-schreibblatt.debugLandscape 1` | with `debugSeed`: the seeded sheet on its side, two by two |
 | `-schreibblatt.debugVerifyPDF 1` | the PDF round trip — **run this on the Mac**, which the test target cannot reach |
 | `-schreibblatt.debugVerifyInk 1` | save → read → overwrite in place → orphan sweep → delete |
@@ -508,7 +540,6 @@ circle-to-erase is checked on the iPad.
 
 ## Not built yet
 
-- Recall mode (German blank in the Vorlage too).
 - OCR grading. `PhotoOCRService` exists, but handwritten German with umlauts reads unreliably and
   a false "wrong" is worse than no verdict.
 - Sync. Travelling means a codec, a `SyncRegistry` entry and the ink through `SyncDocuments`.

@@ -380,7 +380,8 @@ struct SchreibblattSheetPage: View {
             onCelebrate: celebrate,
             onPractice: practiceOrAsk,
             onReopen: { setFinished(false) },
-            onWriteAgain: { writeAgain(sheet.format) })
+            onWriteAgain: { writeAgain(sheet.format) },
+            onMark: { row, right in markRecall(row: row, right: right) })
         .navigationTitle(sheet.title)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -493,6 +494,16 @@ struct SchreibblattSheetPage: View {
     func setFinished(_ finished: Bool) {
         shelf.setFinished(sheet, finished)
         findPracticeCards()
+    }
+
+    /// Abruf on paper: the learner's own ✓/✗ for a word (nil takes it back). Kept on the sheet;
+    /// a ✗ feeds Braucht Übung, never the flashcard schedule.
+    func markRecall(row: Int, right: Bool?) {
+        var marks = sheet.recallMarks
+        marks.set(right, table: SchreibblattRecallMarks.paperTable, row: row)
+        sheet.recallMarksData = marks.encoded
+        sheet.updatedAt = Date()
+        shelf.save(sheet)
     }
 
     func reformat(to format: SchreibblattFormat) {

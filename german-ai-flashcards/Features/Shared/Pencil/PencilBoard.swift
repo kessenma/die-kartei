@@ -553,6 +553,35 @@ final class PencilBoard {
     /// What Zurück (-1) and Weiter (+1) do; the screen that offered the pages sets it.
     @ObservationIgnored private var pageTurn: ((Int) -> Void)?
 
+    /// One button a screen adds to the dock, after Zurück/Weiter (the Schreibblatt's Aufdecken on an
+    /// Abruf sheet). Nil: none.
+    struct ScreenAction: Equatable {
+        var symbol: String
+        /// What VoiceOver says: German with its English.
+        var label: String
+        /// Drawn lit, like the wrist guard when on.
+        var isOn: Bool
+    }
+
+    private(set) var screenAction: ScreenAction?
+    @ObservationIgnored private var screenActionPerform: (() -> Void)?
+
+    func offerAction(_ action: ScreenAction?, perform: (() -> Void)?) {
+        if screenAction != action { screenAction = action }
+        screenActionPerform = perform
+    }
+
+    /// The screen's dock button. Nothing on a finished page.
+    func performScreenAction() {
+        guard !isLocked else { return }
+        screenActionPerform?()
+    }
+
+    /// The pen's strokes, for a screen that reads them (the ink probe). Nil with no canvas.
+    #if canImport(UIKit)
+    var currentDrawing: PKDrawing? { canvas?.drawing }
+    #endif
+
     /// Bumped whenever a scroll or zoom comes to rest (or the sheet is fitted again), so a screen
     /// that reads `visibleSheetRect` knows when to look again. Scrolling itself is not observed.
     private(set) var viewSettles = 0

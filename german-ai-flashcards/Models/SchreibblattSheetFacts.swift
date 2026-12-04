@@ -19,6 +19,10 @@ protocol SchreibblattSheetFacts {
     var title: String { get }
     var repetitions: Int { get }
     var prefillEnglish: Bool { get }
+    /// Abruf: the Vorlage's German is blank too (`SchreibblattLayout.hideGerman`). Frozen.
+    var hideGerman: Bool { get }
+    /// `SchreibblattRecallMarks` as JSON: the learner's own ✓/✗ per row of an Abruf sheet.
+    var recallMarksData: Data? { get }
     var notebookLines: Bool { get }
     /// The English column's width, frozen at creation; 0 for sheets made before it was measured.
     var englishColumnWidth: Double { get }
@@ -64,10 +68,13 @@ extension SchreibblattSheetFacts {
     var layout: SchreibblattLayout {
         SchreibblattLayout(words: words, repetitions: repetitions, prefillEnglish: prefillEnglish,
                            englishColumnWidth: englishColumnWidth > 0 ? CGFloat(englishColumnWidth) : nil,
-                           paper: paper)
+                           paper: paper, hideGerman: hideGerman)
     }
 
     var isFinished: Bool { finishedAt != nil }
+
+    /// The learner's ✓/✗ on an Abruf sheet; empty for any other.
+    var recallMarks: SchreibblattRecallMarks { SchreibblattRecallMarks.decode(recallMarksData) }
 
     /// The words actually on the sheet: a selection bigger than a page keeps only what fits
     /// (`SchreibblattLayout` clamps the same way), so this is what was written, and what

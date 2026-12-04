@@ -263,6 +263,13 @@ struct PencilRail<Settings: View>: View {
                 separator
             }
 
+            if let action = board.screenAction {
+                Button(action: board.performScreenAction) { Image(systemName: action.symbol) }
+                    .buttonStyle(RailButtonStyle(accent: accent, isOn: action.isOn))
+                    .accessibilityLabel(action.label)
+                separator
+            }
+
             Button {
                 board.wristGuard.toggle()
             } label: {

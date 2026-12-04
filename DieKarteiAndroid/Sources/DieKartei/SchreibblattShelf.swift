@@ -31,9 +31,11 @@ final class SchreibblattSheet: Identifiable, Hashable, SchreibblattSheetFacts {
         arrangement: SchreibblattArrangement = .pages,
         notebookLines: Bool = false,
         sourceDeckIDs: [UUID] = [],
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        hideGerman: Bool = false
     ) {
         var record = SchreibblattSheetRecord(id: UUID(), createdAt: createdAt)
+        record.hideGerman = hideGerman
         record.title = title
         record.repetitions = repetitions
         record.prefillEnglish = prefillEnglish
@@ -56,6 +58,8 @@ final class SchreibblattSheet: Identifiable, Hashable, SchreibblattSheetFacts {
     var repetitions: Int { record.repetitions }
     var prefillEnglish: Bool { record.prefillEnglish }
     var notebookLines: Bool { get { record.notebookLines } set { record.notebookLines = newValue } }
+    var hideGerman: Bool { record.hideGerman }
+    var recallMarksData: Data? { get { record.recallMarksData } set { record.recallMarksData = newValue } }
     var englishColumnWidth: Double { record.englishColumnWidth }
     var wordsData: Data? { record.wordsData }
     var sourceDeckIDsData: Data? { record.sourceDeckIDsData }
@@ -83,6 +87,7 @@ final class SchreibblattSheet: Identifiable, Hashable, SchreibblattSheetFacts {
         copy.repetitions = record.repetitions
         copy.prefillEnglish = record.prefillEnglish
         copy.notebookLines = record.notebookLines
+        copy.hideGerman = record.hideGerman
         copy.englishColumnWidth = record.englishColumnWidth
         copy.wordsData = record.wordsData
         copy.sourceDeckIDsData = record.sourceDeckIDsData
@@ -269,8 +274,11 @@ final class SchreibblattShelf {
             SchreibblattPractice.StatFacts(key: SchreibblattPractice.joinKey($0.german), timesMissed: $0.timesMissed,
                                            lastMissedAt: $0.lastMissedAt, isTricky: $0.isTricky)
         }
+        let recalls = SchreibblattRecall.missStats(sheets: sheets.filter { $0.recallMarksData != nil }
+            .map { (words: $0.words, marks: $0.recallMarks, at: $0.updatedAt) })
         return SchreibblattWortwahlView.Facts(cards: cards, articleStats: articles, pairStats: pairs,
-                                              writtenCounts: SchreibblattSheetCodes.writtenCounts(sheets))
+                                              writtenCounts: SchreibblattSheetCodes.writtenCounts(sheets),
+                                              recallStats: recalls)
     }
 
     /// The writing numbers (iOS's `SchreibblattStats.load`): this phone's logged sheets and the

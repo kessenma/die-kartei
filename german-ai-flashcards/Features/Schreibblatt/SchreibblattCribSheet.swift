@@ -20,7 +20,12 @@
 //  An overlay on the canvas, inside the dock's strip, floated with `.offset` rather than laid out:
 //  a positioned child would make the container claim all the space.
 //
-//  See docs/SCHREIBBLATT.md ▸ Spickzettel.
+//  On an Abruf sheet ("Deutsch verdecken") the Spickzettel starts hidden and has no switch: it is
+//  the answer. Aufdecken on the dock (`SchreibblattRecallDock`) shows it for the table being
+//  written, with ✓ / ✗ per row for the learner's own check; Verdecken, its ×, or moving on to
+//  another table hides it again.
+//
+//  See docs/SCHREIBBLATT.md ▸ Spickzettel and ▸ Abruf.
 //
 
 import SwiftUI
@@ -28,9 +33,20 @@ import SwiftUI
 extension View {
     /// The crib sheet over a Schreibblatt canvas. Apply it to the canvas, before `.pencilRail`, so
     /// it floats over the page and never over the dock's strip.
-    func schreibblattCribSheet(layout: SchreibblattLayout, board: PencilBoard) -> some View {
-        modifier(SchreibblattCribSheet(layout: layout, board: board))
+    func schreibblattCribSheet(layout: SchreibblattLayout, board: PencilBoard,
+                               recall: SchreibblattCribRecall? = nil) -> some View {
+        modifier(SchreibblattCribSheet(layout: layout, board: board, recall: recall))
     }
+}
+
+/// The crib sheet on an Abruf sheet: shown only while a table is uncovered, with the marks.
+struct SchreibblattCribRecall {
+    /// The writing table uncovered (1-based); nil while the German is covered.
+    var table: Int?
+    var marks: SchreibblattRecallMarks
+    /// (table, row, right or nil to take it back)
+    var onMark: (Int, Int, Bool?) -> Void
+    var onCover: () -> Void
 }
 
 enum SchreibblattCrib {
@@ -47,6 +63,7 @@ enum SchreibblattCrib {
 private struct SchreibblattCribSheet: ViewModifier {
     let layout: SchreibblattLayout
     let board: PencilBoard
+    let recall: SchreibblattCribRecall?
 
     @AppStorage(SchreibblattCrib.shownKey) private var shown = true
     @AppStorage(SchreibblattCrib.foldedKey) private var folded = false
@@ -69,9 +86,10 @@ private struct SchreibblattCribSheet: ViewModifier {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { area = $0 }
             .overlay(alignment: .topLeading) {
                 // A finished sheet is not being written on, so nothing needs looking up.
-                if shown, !board.isLocked, !layout.words.isEmpty {
-                    CribPanel(words: layout.words, row: row, folded: $folded,
+                if isShown, !board.isLocked, !layout.words.isEmpty {
+                    CribPanel(words: layout.words, row: row, folded: recall == nil ? $folded : .constant(false),
                               maxListHeight: max(120, area.height * 0.55),
+                              recall: recall,
                               onDrag: drag, onDragEnd: drop, onClose: close)
                         .fixedSize()
                         .onGeometryChange(for: CGSize.self) { $0.size } action: { panelSize = $0 }
@@ -79,8 +97,14 @@ private struct SchreibblattCribSheet: ViewModifier {
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: shown)
+            .animation(.easeOut(duration: 0.2), value: isShown)
             .onChange(of: board.lastStroke) { _, stroke in follow(stroke) }
+    }
+
+    /// An Abruf sheet shows it only while a table is uncovered; any other sheet as the switch says.
+    private var isShown: Bool {
+        if let recall { return recall.table != nil }
+        return shown
     }
 
     // MARK: Following the pen
@@ -126,6 +150,10 @@ private struct SchreibblattCribSheet: ViewModifier {
     }
 
     private func close() {
+        if let recall {
+            recall.onCover()
+            return
+        }
         shown = false
         board.announce("Spickzettel aus · Crib sheet off. The list button brings it back.",
                        symbol: "list.bullet.rectangle")
@@ -139,13 +167,14 @@ private struct CribPanel: View {
     let row: Int?
     @Binding var folded: Bool
     let maxListHeight: CGFloat
+    let recall: SchreibblattCribRecall?
     let onDrag: (DragGesture.Value) -> Void
     let onDragEnd: (DragGesture.Value) -> Void
     let onClose: () -> Void
 
     @State private var listHeight: CGFloat = 0
 
-    private static let width: CGFloat = 310
+    private var width: CGFloat { recall == nil ? 310 : 380 }
     private var accent: Color { SchreibblattTile.tint }
 
     var body: some View {
@@ -163,13 +192,13 @@ private struct CribPanel: View {
                 list
             }
         }
-        .frame(width: Self.width)
+        .frame(width: width)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
         .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Spickzettel, crib sheet")
+        .accessibilityLabel(recall == nil ? "Spickzettel, crib sheet" : "Spickzettel, the German uncovered to check")
     }
 
     /// The row being written and the next one: after a word, the next is the one to look up.
@@ -186,30 +215,33 @@ private struct CribPanel: View {
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.tertiary)
             VStack(alignment: .leading, spacing: 0) {
-                Text("Spickzettel")
+                Text(recall?.table.map { "Tabelle \($0) · aufgedeckt" } ?? "Spickzettel")
                     .font(.subheadline.weight(.semibold))
-                Text(row.map { "Crib sheet · \($0 + 1) of \(words.count)" } ?? "Crib sheet · drag to move")
+                Text(recall != nil ? "Mark each word ✓ or ✗"
+                     : row.map { "Crib sheet · \($0 + 1) of \(words.count)" } ?? "Crib sheet · drag to move")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
             Spacer(minLength: 4)
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { folded.toggle() }
-            } label: {
-                Image(systemName: folded ? "chevron.down" : "chevron.up")
-                    .font(.footnote.weight(.semibold))
-                    .frame(width: 30, height: 30)
-                    .contentShape(Rectangle())
+            if recall == nil {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { folded.toggle() }
+                } label: {
+                    Image(systemName: folded ? "chevron.down" : "chevron.up")
+                        .font(.footnote.weight(.semibold))
+                        .frame(width: 30, height: 30)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(folded ? "Show every word" : "Fold to the word being written")
             }
-            .accessibilityLabel(folded ? "Show every word" : "Fold to the word being written")
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
                     .frame(width: 30, height: 30)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("Close the crib sheet")
+            .accessibilityLabel(recall == nil ? "Close the crib sheet" : "Cover the German")
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
@@ -271,6 +303,13 @@ private struct CribPanel: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if let recall, let table = recall.table {
+                let mark = recall.marks.mark(table: table, row: index)
+                HStack(spacing: 2) {
+                    markButton(right: true, chosen: mark == true) { recall.onMark(table, index, mark == true ? nil : true) }
+                    markButton(right: false, chosen: mark == false) { recall.onMark(table, index, mark == false ? nil : false) }
+                }
+            }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
@@ -280,7 +319,22 @@ private struct CribPanel: View {
                 accent.frame(width: 3)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: recall == nil ? .combine : .contain)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    /// ✓ or ✗ for one row of an uncovered table; tapping the chosen one takes it back.
+    private func markButton(right: Bool, chosen: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: right ? (chosen ? "checkmark.circle.fill" : "checkmark.circle")
+                                    : (chosen ? "xmark.circle.fill" : "xmark.circle"))
+                .font(.title3)
+                .foregroundStyle(chosen ? (right ? Color.green : Color.red) : Self.secondaryInk)
+                .frame(width: 34, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(right ? "Right" : "Wrong")
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }

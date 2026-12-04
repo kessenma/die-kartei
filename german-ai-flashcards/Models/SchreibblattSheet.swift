@@ -45,6 +45,9 @@ final class SchreibblattSheet {
     var arrangementRaw: String = "pages"
     /// Notebook ruling on the paper around the tables. Looks only, so it can change at any time.
     var notebookLines: Bool = false
+    /// Abruf ("Deutsch verdecken"): the Vorlage's German is blank too, so every word is written
+    /// from the English, and checked by the learner (`recallMarksData`). Frozen like the rest.
+    var hideGerman: Bool = false
 
     /// The English column's width in points, measured from the words at creation and frozen with
     /// them. 0 for sheets made before it was measured, which keep the fixed split.
@@ -65,6 +68,9 @@ final class SchreibblattSheet {
     /// When the learner said Fertig. A finished sheet is locked (it scrolls and zooms, nothing
     /// writes) until it is opened again; nil while it is being worked on.
     var finishedAt: Date? = nil
+    /// `SchreibblattRecallMarks` as JSON: the learner's ✓/✗ per row of an Abruf sheet. Nil for
+    /// none (and for every other sheet). Local-only, like the ink.
+    var recallMarksData: Data? = nil
     /// When its words went into the day's study log (`StudyDay.sheetWordsWritten`): the first
     /// Fertig only, so reopening and finishing again never counts the sheet twice.
     var loggedAt: Date? = nil
@@ -90,7 +96,8 @@ final class SchreibblattSheet {
         arrangement: SchreibblattArrangement = .pages,
         notebookLines: Bool = false,
         sourceDeckIDs: [UUID] = [],
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        hideGerman: Bool = false
     ) {
         self.id = UUID()
         self.createdAt = createdAt
@@ -101,6 +108,7 @@ final class SchreibblattSheet {
         self.paperRaw = Self.paperRaw(for: orientation)
         self.arrangementRaw = arrangement.rawValue
         self.notebookLines = notebookLines
+        self.hideGerman = hideGerman
         self.englishColumnWidth = Double(SchreibblattRenderer.englishColumnWidth(
             for: words, prefillEnglish: prefillEnglish))
         self.wordsData = try? JSONEncoder().encode(words)
@@ -179,7 +187,7 @@ extension SchreibblattSheet {
                                      prefillEnglish: prefillEnglish,
                                      orientation: format.orientation, arrangement: format.arrangement,
                                      notebookLines: notebookLines,
-                                     sourceDeckIDs: sourceDeckIDs, createdAt: now)
+                                     sourceDeckIDs: sourceDeckIDs, createdAt: now, hideGerman: hideGerman)
         // Byte for byte, not re-encoded or re-measured: the copy lays out exactly as this one.
         copy.wordsData = wordsData
         copy.englishColumnWidth = englishColumnWidth

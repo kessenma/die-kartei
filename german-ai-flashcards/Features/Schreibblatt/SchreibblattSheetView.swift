@@ -143,7 +143,8 @@ private struct SchreibblattSheetPage: View {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
                         }
                         .accessibilityLabel("Full screen")
-                        if !sheet.isFinished {
+                        // An Abruf sheet's Spickzettel is the answer: Aufdecken on the dock shows it.
+                        if !sheet.isFinished, !sheet.hideGerman {
                             SchreibblattCribButton(shown: $cribShown)
                         }
                     }
@@ -230,7 +231,7 @@ private struct SchreibblattSheetPage: View {
                     .id(fullScreen.token)
                     .schreibblattNextTable(layout: layout, board: pencil, single: sheet.arrangement.isSingle,
                                            onFinish: finish)
-                    .schreibblattCribSheet(layout: layout, board: pencil)
+                    .schreibblattCrib(for: sheet, layout: layout, board: pencil, save: { try? modelContext.save() })
                     .pencilRail(pencil, accent: SchreibblattTile.tint,
                                 canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
                                 tips: { SchreibblattTips() })
@@ -381,7 +382,28 @@ private struct SchreibblattSheetPage: View {
             onCelebrate: celebrate,
             onPractice: practiceOrAsk,
             onReopen: { setFinished(false) },
-            onWriteAgain: { writeAgain(sheet.format) })
+            onWriteAgain: { writeAgain(sheet.format) },
+            onMark: { row, right in markOnPaper(row: row, right: right) },
+            uncovered: Self.debugUncovered)
+    }
+
+    /// `-schreibblatt.debugRecall …` (DEBUG): an Abruf sheet's words shown uncovered at once.
+    private static var debugUncovered: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "schreibblatt.debugRecall") != nil
+        #else
+        false
+        #endif
+    }
+
+    /// Abruf on paper: the learner's own ✓/✗ for a word. A ✗ feeds Braucht Übung, never the
+    /// flashcard schedule.
+    private func markOnPaper(row: Int, right: Bool?) {
+        var marks = sheet.recallMarks
+        marks.set(right, table: SchreibblattRecallMarks.paperTable, row: row)
+        sheet.recallMarksData = marks.encoded
+        sheet.updatedAt = Date()
+        try? modelContext.save()
     }
 
     /// The PDF is written when someone shares, with the ink on disk then.
@@ -619,7 +641,7 @@ struct SchreibblattFullScreen: View {
         } end: {
             // The crib sheet's switch, about as wide as Done, so the title stays in the middle; the
             // paper and the fit are in the dock's gear.
-            if sheet.isFinished {
+            if sheet.isFinished || sheet.hideGerman {
                 Label("Done", systemImage: "arrow.down.right.and.arrow.up.left")
                     .padding(.horizontal, 12)
                     .hidden()
@@ -636,7 +658,7 @@ struct SchreibblattFullScreen: View {
                                },
                                snap: snap, single: sheet.arrangement.isSingle)
             .schreibblattNextTable(layout: sheet.layout, board: pencil, single: sheet.arrangement.isSingle)
-            .schreibblattCribSheet(layout: sheet.layout, board: pencil)
+            .schreibblattCrib(for: sheet, layout: sheet.layout, board: pencil, save: { try? modelContext.save() })
             .pencilRail(pencil, accent: SchreibblattTile.tint,
                         canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
                         tips: { SchreibblattTips() })

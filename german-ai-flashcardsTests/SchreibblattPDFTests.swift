@@ -115,6 +115,22 @@ import Testing
         }
     }
 
+    /// Abruf (Deutsch verdecken): the printed sheet has no German at all, the Vorlage's English is
+    /// still on every page, and the pages are the same as the copying sheet's.
+    @Test func anAbrufSheetPrintsNoGermanButKeepsItsEnglish() throws {
+        let words = Self.words
+        let layout = SchreibblattLayout(words: words, repetitions: 3, prefillEnglish: true, hideGerman: true)
+        let pdf = try document(layout)
+        #expect(pdf.pageCount == sheet(repetitions: 3).pageCount)
+        for index in 0..<pdf.pageCount {
+            let text = try #require(pdf.page(at: index)?.string)
+            for word in words {
+                #expect(!text.contains(word.german), "\"\(word.german)\" printed on page \(index) of an Abruf sheet")
+                #expect(text.contains(word.english))
+            }
+        }
+    }
+
     @Test func turningOffPrefillLeavesOnlyTheVorlagesEnglish() throws {
         let layout = sheet(repetitions: 3, prefillEnglish: false)
         let pdf = try document(layout)

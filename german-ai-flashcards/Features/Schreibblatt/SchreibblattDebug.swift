@@ -103,9 +103,18 @@ enum SchreibblattDebugSeeder {
         // `-schreibblatt.debugArrangement single` (or any `SchreibblattArrangement`) seeds that format.
         let arrangement = UserDefaults.standard.string(forKey: "schreibblatt.debugArrangement")
             .flatMap(SchreibblattArrangement.init(rawValue:)) ?? .pages
-        let sheet = SchreibblattSheet(title: "Probeblatt", words: words,
+        // `-schreibblatt.debugAbruf 1` seeds an Abruf sheet (German blank in the Vorlage), with
+        // two words already checked on paper.
+        let abruf = UserDefaults.standard.bool(forKey: "schreibblatt.debugAbruf")
+        let sheet = SchreibblattSheet(title: abruf ? "Abrufblatt" : "Probeblatt", words: words,
                                       repetitions: 5, prefillEnglish: true, orientation: orientation,
-                                      arrangement: arrangement)
+                                      arrangement: arrangement, hideGerman: abruf)
+        if abruf {
+            var marks = SchreibblattRecallMarks()
+            marks.set(true, table: SchreibblattRecallMarks.paperTable, row: 0)
+            marks.set(false, table: SchreibblattRecallMarks.paperTable, row: 2)
+            sheet.recallMarksData = marks.encoded
+        }
         context.insert(sheet)
 
         #if canImport(PencilKit)
@@ -131,6 +140,24 @@ enum SchreibblattDebugSeeder {
 
         try? context.save()
         return sheet
+    }
+
+    /// `-schreibblatt.debugExportPDF 1`: the newest sheet's PDF, as Share would write it, saved to
+    /// the app's Documents so it can be copied off the simulator and looked at.
+    @MainActor
+    static func exportNewestPDF(in context: ModelContext) -> String {
+        guard let sheet = newest(in: context), sheet.canExport,
+              let data = SchreibblattDocument(layout: sheet.layout, title: sheet.title,
+                                              inkFileName: sheet.inkFileName, lines: sheet.notebookLines).data(),
+              let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        else { return "no PDF" }
+        let url = dir.appendingPathComponent("schreibblatt-debug.pdf")
+        do {
+            try data.write(to: url)
+            return url.path
+        } catch {
+            return "not written: \(error)"
+        }
     }
 
     /// The newest sheet, for `-schreibblatt.debugOpen blatt`.

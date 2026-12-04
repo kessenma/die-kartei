@@ -221,6 +221,7 @@ Services/SchreibblattLayout.swift
 Services/SchreibblattParts.swift
 Services/SchreibblattPractice.swift
 Services/SchreibblattPrint.swift
+Services/SchreibblattRecall.swift
 Services/SchreibblattStats.swift
 Services/SchreibblattTableNav.swift
 Services/Schreiben/JournalEntryRecord+Facts.swift

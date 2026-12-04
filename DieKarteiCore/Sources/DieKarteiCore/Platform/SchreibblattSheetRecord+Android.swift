@@ -24,6 +24,10 @@ nonisolated struct SchreibblattSheetRecord: KarteiRecord, LocalOnlyRecord {
     var paperRaw = "a4"
     var arrangementRaw = "pages"
     var notebookLines = false
+    /// Abruf: the Vorlage's German blank too. Written only when on, so older payloads match.
+    var hideGerman = false
+    /// `SchreibblattRecallMarks` JSON, nil for none.
+    var recallMarksData: Data? = nil
     var englishColumnWidth: Double = 0
     /// `[SchreibblattWord]` as JSON, frozen at creation.
     var wordsData: Data? = nil
@@ -57,6 +61,8 @@ nonisolated struct SchreibblattSheetRecord: KarteiRecord, LocalOnlyRecord {
         if let v = p.string("paperRaw") { paperRaw = v }
         if let v = p.string("arrangementRaw") { arrangementRaw = v }
         if let v = p.bool("notebookLines") { notebookLines = v }
+        if let v = p.bool("hideGerman") { hideGerman = v }
+        recallMarksData = p.jsonData("recallMarksData")
         if let v = p.double("englishColumnWidth") { englishColumnWidth = v }
         wordsData = p.jsonData("wordsData")
         sourceDeckIDsData = p.jsonData("sourceDeckIDsData")
@@ -84,6 +90,8 @@ nonisolated struct SchreibblattSheetRecord: KarteiRecord, LocalOnlyRecord {
         f.set("paperRaw", paperRaw)
         f.set("arrangementRaw", arrangementRaw)
         f.set("notebookLines", notebookLines)
+        if hideGerman { f.set("hideGerman", true) }
+        if let recallMarksData { f.set("recallMarksData", jsonData: recallMarksData) }
         f.set("englishColumnWidth", englishColumnWidth)
         f.set("wordsData", jsonData: wordsData)
         f.set("sourceDeckIDsData", jsonData: sourceDeckIDsData)

@@ -46,7 +46,11 @@ extension SchreibblattWortwahlView {
             },
             writtenCounts: Self.writtenCounts(
                 (try? modelContext.fetch(FetchDescriptor<SchreibblattSheet>(
-                    predicate: #Predicate { $0.finishedAt != nil }))) ?? [])
+                    predicate: #Predicate { $0.finishedAt != nil }))) ?? []),
+            recallStats: SchreibblattRecall.missStats(sheets: (
+                (try? modelContext.fetch(FetchDescriptor<SchreibblattSheet>(
+                    predicate: #Predicate { $0.recallMarksData != nil }))) ?? []
+            ).map { (words: $0.words, marks: $0.recallMarks, at: $0.updatedAt) })
         )
     }
 }
