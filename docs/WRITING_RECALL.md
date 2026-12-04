@@ -8,7 +8,8 @@ recognition (the phrase gap face) and sentence dictation (Diktat); what was miss
 written answer *inside* the player, so the normal rating row stays the one place the schedule
 moves.
 
-Built 2026-12-03 on branch `writing-recall` (Phase 1). Research and options:
+Built 2026-12-03 on branch `writing-recall` (Phase 1, then Phase 2: Diktat ▸ Wörter, the second
+try, Schreibblatt ▸ Abruf, the ink probe). Research and options:
 `~/.hermes/cache/scratch/kartei-writing-exercises/REPORT.md`; the brief: "Die Kartei —
 handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
 [Still needs Kyle's iPad](#still-needs-kyles-ipad-and-pencil).
@@ -27,7 +28,8 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
    AI-deck examples, which are shown labelled *ungeprüft* as a self-check, never called wrong.
    Story and chat examples are treated as ungeprüft too (my call: stories are AI-written, chat
    lines are the tutor's; the Phrasen deck mixes both).
-4. **Diktat:** words from decks plus a second try after the reveal: Phase 2, planned below.
+4. **Diktat:** words from decks plus a second try after the reveal: built in Phase 2 (below,
+   and docs/HOEREN.md).
 5. **AI sentence maker:** later, behind Settings ▸ Developer, output ungeprüft and never scored:
    Phase 5, planned below.
 
@@ -65,6 +67,14 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
    computed when the session is dealt, alternatives are parsed from the German side. No
    `SavedCard` field, no codec, no golden change.
 9. **Ä is not A, ß is not ss** (the Spiele and Diktat rule): an umlaut/ß slip is a miss.
+10. **Only the card player moves the schedule** (Phase 2). Diktat ▸ Wörter reads a deck's SRS fields
+    to pick due and weak cards and never writes them (nor `applyDrillResult`); Schreibblatt ▸ Abruf
+    keeps its ✓/✗ on the sheet and feeds Braucht Übung only; the cards move when practised at the
+    checkpoint, through the player's rating row.
+11. **The second try is never the score.** `HoerenItem.corrected` sits beside the first attempt;
+    stats, coach slips and the day's count read the first.
+12. **Nothing grades ink yet.** The ink probe (Settings ▸ Developer, DEBUG and TestFlight only)
+    measures the readers; the learner's screens still never read handwriting (invariant 4).
 
 ## What the face asks (`WriteRecallPlanner`)
 
@@ -182,6 +192,9 @@ bundled match still lifts Goethe sentences to trusted).
 | Settings | `Models/CardStudyPrefs.swift` (keys), `CardStudyPrefs+Device.swift` (`writeFacePencilAvailable`), `Features/Settings/CardSettingsView.swift`, `Features/Cards/FlashcardPreviewOptionsView.swift` |
 | Debug | `Features/Cards/WriteFaceDebug.swift`, hooked in `App/ContentView.swift` |
 | Tests | `DieKarteiCore/Tests/DieKarteiCoreTests/WrittenRecallCoreTests.swift` (checker, planner, trust, prompts, `WriteFaceRulesTests`); `german-ai-flashcardsTests/WritingRecallTests.swift` (bundled lists, labels, a whole session asked, render) |
+| Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:)`, `HoerenItem.corrected`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` (shared with Android), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests` |
+| Phase 2: Abruf | `SchreibblattLayout.hideGerman`, `Services/SchreibblattRecall.swift` (core: marks, miss stats), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallDock.swift`, the crib sheet's recall mode, `SchreibblattSheetDetails` (shared), `PencilBoard.ScreenAction` on the dock; tests core `SchreibblattRecallTests`, `SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish` |
+| Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, hits, report), `Features/Settings/InkProbeView.swift`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
 
 ## Debug launch arguments (DEBUG only)
 
@@ -198,16 +211,51 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.debugOpen writeFullscreen` | The cue, then the player's full-screen button (after 1.5 s): full screen shows the face, not the flip card. |
 | `-cards.debugOpen writeFullscreenRevealed` | The same, then "der Berechtigung" typed and revealed inside full screen (closing it shows the same verdict in the player, Didn't know chosen). |
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
+| `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
+| `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
+| `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. Add `-inkProbe.debugInk 1` to read the next word drawn as glyph-outline strokes, since the simulator can't be written on. |
 
 The revealed states type into the field even on an iPad set to the Pencil.
 
-## Phases
+## Phase 2 (built 2026-12-03)
+
+| Part | What | Where it's described |
+|---|---|---|
+| Diktat ▸ Wörter | A deck as Diktat's source: the card's German (article for a noun, a phrase whole) read and written, due and weak cards first, scored by `DiktatScorer` with the first capital counting | docs/HOEREN.md ▸ Wörter aus einem Deck |
+| Second try | "Nochmal schreiben" under a result that wasn't perfect, kept as `HoerenItem.corrected` (a blob field: nil is omitted, so no codec or golden change; tested); the sentence's headword / participle / Kasus target in bold | docs/HOEREN.md ▸ Diktat |
+| Schreibblatt ▸ Abruf | "Deutsch verdecken" on the setup screen (off, frozen): the Vorlage's German prints blank (one renderer, both PDFs); on the iPad the Spickzettel starts hidden and Aufdecken on the dock shows the current table with ✓/✗; on paper the details screen does; ✗ → Braucht Übung | docs/SCHREIBBLATT.md ▸ Abruf |
+| Ink probe | Settings ▸ Developer ▸ Schrift-Probe (iPad only): 40 card words on the shared Pencil pad, read by Vision (de-DE) and by `PKStrokeRecognizer` (iOS 27, German listed); exact-hit rate per reader, a per-word table, copy/share as text | below |
+| Look–cover–write | not built (see Phases) | |
+
+### The ink probe
+
+- **Reach it on the iPad:** Settings ▸ Developer ▸ Schreiben · Handwriting ▸ Schrift-Probe. The
+  Developer section exists in DEBUG and TestFlight builds only (`ScreenshotSeeding.isAvailable`),
+  so Kyle's TestFlight build has it and App Store users never see it; the row shows on an iPad only.
+- **The words:** a fixed list of 40 (`InkProbe.words`): umlauts (also Ä Ö Ü as capitals), ß, nouns
+  with their article, long compounds, short words, six phrases. Fixed, so two runs (or two iPadOS
+  versions) compare.
+- **A run:** the word is shown, write it once on the pad, tap *Lesen*; the pad clears for the next.
+  The run is kept (`inkProbe.results` in UserDefaults), so it can be left and resumed; "…" ▸
+  Ergebnisse shows the table early, Von vorn starts over.
+- **The readers:** Vision through `WorksheetInkReader.inkOnWhite` + `recognize` (de-DE, language
+  correction off, the worksheet check's path); `PKStrokeRecognizer(preferredLanguages: [de-DE])`
+  with `updateDrawing` + `recognizedText()`, only `if #available(iOS 27, *)` and German is in
+  `supportedLanguages` (the screen lists the languages it reports).
+- **Hits:** exact = equal after `WrittenAnswerCheck.normalize` (case, umlauts, ß as written); "ignoring
+  case" beside it. Copy / Share give a text report: rates, languages, device, then one tab-separated
+  line per word.
+- **On the simulator (iOS 27.2):** `PKStrokeRecognizer` lists 22 languages including de-Latn-DE, and
+  both readers ran on synthetic strokes (`-inkProbe.debugInk 1`: "das Mädchen" as glyph outlines
+  read "das Mädehen" / "dasädenen"). That proves the plumbing only; the hit rates need Kyle's hand.
+
+
 
 **Phase 1 — written recall in the player (this branch).** The four core helpers, the face on
 iOS and the Mac, the setting, the debug arguments. No AI, no schema. Works offline; Today's
 "review due cards" gets it for free (it runs the same player).
 
-**Phase 2 — listening and the sheet.**
+**Phase 2 — listening and the sheet.** Built (above), except look–cover–write.
 - *Diktat ▸ Wörter*: a "Wörter aus einem Deck" source in `DiktatSetupView` (a `deck` case in
   `DiktatConfig`/`DiktatSentenceBank`, core); the card's German, article included, is both the audio
   and the transcript; scored by `DiktatScorer`; still never `applyDrillResult` (Hören invariant),
@@ -226,7 +274,7 @@ iOS and the Mac, the setting, the debug arguments. No AI, no schema. Works offli
   `PKStrokeRecognizer` if German is in `supportedLanguages` (gate with `if #available(iOS 27, *)`;
   the target is 26.2). Hit rate per reader; this decides whether Phase 4's "Prüfen" ships.
 - *Look–cover–write for a new card*: show the word first, Verdecken, then write (Schreib es's cover
-  step). Not built in Phase 1: whether a first exposure should count as assisted is open (below).
+  step). Not built: whether a first exposure should count as assisted is open (Q4 below).
 
 **Phase 3 — content (offline pipeline + a person's read).**
 - Run the screener designed in docs/VOCAB_EXAMPLES.md (copy `training/scripts/past_tense_review.py`)
@@ -286,6 +334,11 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 - The face on a small iPhone with the keyboard up (iPhone 17 and iPad Air were checked on the
   simulator).
 - A real session in Anki and Leitner: the pre-selected rating, Next, a missed card coming back.
+- **The ink probe** (Phase 2): 40 words on his iPad with the Pencil, then Copy the report. That run
+  decides Phase 4's "Prüfen" (decision 2).
+- Abruf on a written sheet: Aufdecken from the dock with the wrist guard on, the ✓/✗ buttons with a
+  finger, the panel over the table being checked; and a printed Abruf sheet.
+- Diktat ▸ Wörter with the device voice: whether a lone article ("die") is read clearly enough.
 
 ## Open questions
 
@@ -315,3 +368,19 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 10. Seen on the emulator: "Entwicklerinnen" for the card's "Entwicklerin" reads "Not the card's
     word", not "Right word, another ending" (the shared checker's ending rule doesn't take -nen).
     Same on iOS. Widen the ending rule for -in/-innen?
+11. Diktat ▸ Wörter: "Save to the Hören deck" still shows for a missed card word, which is already
+    a card in the chosen deck (a second copy in the Hören deck). Keep it (the Hören deck collects
+    listening misses), or hide it for deck rounds? Kept for now, as the plan said "as today".
+12. Diktat ▸ Wörter counts in the Diktat totals but not in the Hörprofil per level (a deck has no
+    level). Right, or give deck rounds their own line in the stats?
+13. The second try shows only under a result that wasn't perfect, and only once per item. Offer it
+    on a perfect answer too, or let it be retried?
+14. Abruf on the iPad: the uncovered Spickzettel opens where the learner last left it (top right by
+    default), which can sit over the table being checked. Move it beside the current table by itself?
+15. Abruf's weight in Braucht Übung: 10 per miss (up to 5), between "last answer was wrong" (25)
+    and a game miss (8). Tune once Kyle has used it.
+16. Ink probe: a fixed list of 40 words, so runs compare. Kyle's own deck words instead (or as a
+    second list)? And which hit rate makes "Prüfen" ship (Phase 4): 95% exact on his hand?
+17. What's New: 1.7 is still at 3982 of 4000 characters. The existing writing bullet was reworded
+    to cover Phase 2 ("Schreiben · Write from memory — Cards, Diktat and Schreibblatt can ask for the
+    German."), no new bullet; the ink probe is developer-only and has none.

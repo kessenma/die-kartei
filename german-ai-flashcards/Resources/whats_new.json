@@ -4,8 +4,8 @@
       "version": "unreleased",
       "highlights": [
         {
-          "title": "Schreiben · Write the answer",
-          "detail": "Cards can ask you to write the German before they turn.",
+          "title": "Schreiben · Write from memory",
+          "detail": "Cards, Diktat and Schreibblatt can ask for the German.",
           "symbol": "pencil.line"
         }
       ]
