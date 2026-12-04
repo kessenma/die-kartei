@@ -1,0 +1,28 @@
+# Single source of truth for the site chrome: names, links and the landing page copy.
+# Edit here, not in the components.
+#
+# Consumed by:
+#   src/layouts/SiteLayout.astro, src/layouts/ArticleLayout.astro   <title>, meta, OG
+#   src/components/site/*                                            header, footer, hero, buttons
+#   src/pages/index.astro                                            landing page sections
+
+name: "Die Kartei"
+url: "https://diekartei.app"
+
+# App Store subtitle / promotional text (AppStore/metadata/en-US/promotional_text.txt)
+subtitle: >-
+  A German tutor that runs entirely on your iPhone, iPad, and Mac. Talk, read, and drill
+  grammar offline, with no account, no server, and no subscription.
+
+description: >-
+  Die Kartei is a German tutor for iPhone, iPad and Mac. Flashcards, grammar, stories,
+  conversation, writing and listening practice, running on your device.
+
+links:
+  # App Store ID 6770390331, confirmed with `asc apps list` (bundle kyle-essenmacher.german-ai-flashcards)
+  app_store: "https://apps.apple.com/us/app/die-kartei/id6770390331"
+  docs: "https://docs.diekartei.app"
+  github: "https://github.com/kessenma/die-kartei"
+  huggingface: "https://huggingface.co/kessenma"
+
+author: "Kyle Essenmacher"

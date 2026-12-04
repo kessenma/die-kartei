@@ -1,0 +1,41 @@
+# Single source of truth for the German tutor article's "chrome" — the bits that
+# appear in more than one place. Edit here, not in the templates.
+#
+# Consumed by:
+#   src/pages/research/german-ai-tutor/index.astro   <title>, <meta description>, Open Graph tags
+#   src/components/german-tutor/text/Header.astro    article masthead, KPIs, links
+#   src/components/site/PostCard.astro               /research/ and landing page cards
+#   src/components/german-tutor/text/Footer.astro    profile link
+#   ...plus inline prose links in text/WhereItStands.astro and text/BakeOffResults.astro
+#      (URLs only — the link text stays in the prose)
+#
+# Values are emitted raw into HTML, so use HTML entities (&amp;) not bare "&".
+
+title: "Building a German AI Tutor App"
+
+badge: "Working draft"
+byline: "Kyle Essenmacher"
+date: "July 2026"
+
+url: "/research/german-ai-tutor/"
+icon: "/assets/img/article/kartei-icon.png"
+icon_alt: "Die Kartei app icon"
+
+# Shown under the headline on both the article and the homepage card.
+standfirst: >-
+  A summer in Vienna, two months of German classes, a year of building
+  on-device LLM apps, Google and IBM open-sourcing their most powerful on-device LLM's, 
+  and training my first German tutor model.
+
+# Kept separate from standfirst on purpose: search engines truncate around 160
+# characters, so this is the short version. Reword both together.
+meta_description: >-
+  A summer in Vienna, two months of German classes, a year of building
+  on-device LLM apps, Google and IBM open-sourcing their most powerful on-device LLM's,
+  and training my first German tutor model.
+
+links:
+  model: "https://huggingface.co/kessenma/gemma4-e4b-german-tutor-4bit"
+  model_e2b: "https://huggingface.co/kessenma/gemma4-e2b-german-tutor-4bit"
+  profile: "https://huggingface.co/kessenma"
+

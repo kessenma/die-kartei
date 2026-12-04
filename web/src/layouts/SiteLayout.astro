@@ -1,0 +1,37 @@
+---
+/*
+  Shell for the brand pages (landing, /research/): fonts, theme, header, footer.
+  Fonts are self-hosted from @fontsource (bundled into /_astro/ with hashed names).
+*/
+import '@fontsource/geist-sans/latin-400.css';
+import '@fontsource/geist-sans/latin-500.css';
+import '@fontsource/geist-sans/latin-600.css';
+import '@fontsource/geist-mono/latin-400.css';
+import '@fontsource/dm-serif-text/latin-400.css';
+import '../styles/site.css';
+import site from '../data/site.yml';
+import Head from '../components/site/Head.astro';
+import SiteHeader from '../components/site/SiteHeader.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+}
+const { title, description = site.description, image, type } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <Head title={title} description={description} image={image} type={type} />
+</head>
+<body>
+  <SiteHeader />
+  <main>
+    <slot />
+  </main>
+  <SiteFooter />
+</body>
+</html>

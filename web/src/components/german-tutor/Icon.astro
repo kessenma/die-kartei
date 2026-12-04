@@ -1,0 +1,55 @@
+---
+/*
+  Inline Lucide icon. Path data lives in src/data/gt_icons.yml — add icons there.
+  Port of _includes/german_tutor/icon.html from the Jekyll site.
+
+  Two modes, picked automatically by whether you pass x/y:
+
+  1. HTML flow (no x/y) — emits a standalone <svg>. Box defaults to 1em, so the
+     icon tracks the surrounding font-size and needs no per-site tuning:
+       <Icon name="brain" />
+       <Icon name="flame" box="18" />
+
+  2. Inside an existing <svg> (pass x and y) — emits a <g transform="translate…">
+     instead, because a bare nested <svg> would ignore positioning. x/y are the
+     icon's TOP-LEFT corner in the parent SVG's user units, not a text baseline:
+       <Icon name="flask-conical" x="185" y="24" box="16" />
+
+  Props
+    name    required, key in src/data/gt_icons.yml
+    box     icon box size. HTML mode default "1em"; SVG mode default 24 (user units)
+    class   extra classes appended to .gt-ico
+    stroke  stroke-width on the 24x24 grid, default 2
+    fill    default "none"; pass "currentColor" for a solid glyph (e.g. a filled star)
+    label   accessible name. Omit for decoration — icons are aria-hidden by default,
+            which is what you want whenever adjacent text already says the same thing.
+*/
+import icons from '../../data/gt_icons.yml';
+
+interface Props {
+  name: string;
+  box?: string | number;
+  class?: string;
+  stroke?: string | number;
+  fill?: string;
+  label?: string;
+  x?: string | number;
+  y?: string | number;
+}
+const { name, box, class: cls, stroke = 2, fill = 'none', label, x, y } = Astro.props;
+const d: string | undefined = (icons as Record<string, string>)[name];
+const a11y = label
+  ? { role: 'img', 'aria-label': label }
+  : { 'aria-hidden': 'true', focusable: 'false' };
+const klass = `gt-ico ${cls ?? ''}`;
+const inSvg = x !== undefined && x !== '';
+const svgBox = inSvg ? Number(box ?? 24) : (box ?? '1em');
+const scale = inSvg ? Number(svgBox) / 24 : 1;
+---
+{d === undefined ? (
+  <Fragment set:html={`<!-- icon not found in src/data/gt_icons.yml: ${name} -->`} />
+) : inSvg ? (
+  <g class={klass} transform={`translate(${x} ${y}) scale(${scale})`} fill={fill} stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" {...a11y} set:html={d} />
+) : (
+  <svg class={klass} width={svgBox} height={svgBox} viewBox="0 0 24 24" fill={fill} stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" {...a11y} set:html={d} />
+)}

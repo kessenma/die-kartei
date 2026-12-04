@@ -1,0 +1,32 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PostList from '../../components/site/PostList.astro';
+---
+<SiteLayout title="Research" description="Notes from building Die Kartei: training an on-device German tutor, and testing teacher models.">
+  <section class="intro">
+    <div class="wrap wrap-narrow">
+      <h1 class="display">Research</h1>
+      <p>Notes from building Die Kartei: how the on-device German tutor was trained and tested.</p>
+    </div>
+  </section>
+  <div class="wrap wrap-narrow list">
+    <PostList />
+  </div>
+</SiteLayout>
+
+<style>
+  .intro {
+    padding: 56px 0 28px;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    margin-bottom: 10px;
+  }
+  .intro p {
+    color: var(--muted-fg);
+    margin: 0;
+  }
+  .list {
+    padding-bottom: 72px;
+  }
+</style>
