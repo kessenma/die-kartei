@@ -1,0 +1,60 @@
+# Single source of truth for the Apple Pencil lessons post's "chrome": the bits that
+# appear in more than one place. Edit here, not in the templates.
+#
+# Consumed by:
+#   src/pages/research/apple-pencil-lessons/index.astro                <title>, <meta description>, Open Graph tags
+#   src/components/apple-pencil-lessons/ApplePencilLessons.astro       article header, body links and footer links
+#   src/components/site/PostCard.astro                                 /research/ and landing page cards
+#
+# Values are emitted raw into HTML, so use HTML entities (&amp;) not bare "&".
+
+title: "Can my iPad read my German handwriting?"
+
+tag: "Short read"
+byline: "Kyle Essenmacher"
+date: "December 2026"
+
+# Dates, quoted: "YYYY-MM-DD" (or "YYYY-MM"). When you revise the post, set `updated` to that day.
+published: "2026-12"
+updated: "2026-12-04"
+
+url: "/research/apple-pencil-lessons/"
+icon: "/assets/img/article/kartei-icon.png"
+icon_alt: "Die Kartei app icon"
+
+# Shown under the headline on both the article and the homepage card.
+standfirst: >-
+  This week I built handwriting exercises for Die Kartei: writing words from memory with the
+  Apple Pencil, a dictation table and a recall sheet. I also tested whether my iPad could read
+  my German handwriting well enough to check it. Not yet. Here's what I measured, and what using
+  the exercises on my own iPad changed.
+
+# Kept separate from standfirst on purpose: search engines truncate around 160
+# characters, so this is the short version. Reword both together.
+meta_description: >-
+  Apple Pencil exercises for learning German: how well Vision and PencilKit read real
+  handwriting, why the app never grades ink, and what device testing changed.
+
+links:
+  app_store: "https://apps.apple.com/us/app/die-kartei/id6770390331"
+  github: "https://github.com/kessenma/die-kartei"
+  wwdc_pencilkit: "https://developer.apple.com/videos/play/wwdc2026/203/"
+  pencilkit_handwriting: "https://developer.apple.com/documentation/pencilkit/recognizing-handwriting-and-converting-to-text"
+  vision_text: "https://developer.apple.com/documentation/vision/vnrecognizetextrequest"
+
+# The research behind writing from memory (from docs/research/apple-pencil-lessons.md).
+papers:
+  candry: "https://doi.org/10.1016/j.system.2020.102206"
+  folse: "https://doi.org/10.2307/40264523"
+  yu: "https://doi.org/10.1177/13621688221117242"
+  kim_webb: "https://doi.org/10.1111/lang.12479"
+
+# Paths inside the Die Kartei repo, joined to links.github as /blob/main/<path>.
+code:
+  writing_doc: "docs/WRITING_RECALL.md"
+  hoeren_doc: "docs/HOEREN.md"
+  schreibblatt_doc: "docs/SCHREIBBLATT.md"
+  checker: "german-ai-flashcards/Services/Writing/WrittenAnswerCheck.swift"
+  probe: "german-ai-flashcards/Services/Writing/InkProbe.swift"
+  diktat_table: "german-ai-flashcards/Features/Hoeren/Diktat/DiktatTableView.swift"
+  recall_table: "german-ai-flashcards/Features/Schreibblatt/SchreibblattRecallTable.swift"
