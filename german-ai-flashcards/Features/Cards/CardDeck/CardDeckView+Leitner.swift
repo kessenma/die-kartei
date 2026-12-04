@@ -141,19 +141,26 @@ extension CardDeckView {
         LeitnerService.boxSwiftUIColor(box)
     }
 
+    /// The one write for a Leitner answer: the box moves, and a Wortschatz card's first answer
+    /// counts as a new word. Next (`leitnerAdvance`) and the Schreiben list's commits both come here.
+    func applyLeitnerResult(_ correct: Bool, toCard index: Int) {
+        guard savedCards.indices.contains(index) else { return }
+        let card = savedCards[index]
+        let firstRating = card.totalReviews == 0
+        if correct {
+            LeitnerService.markCorrect(card)
+        } else {
+            LeitnerService.markWrong(card)
+        }
+        try? modelContext.save()
+        if firstRating, isWortschatzSession {
+            StudyLogService.recordNewWords(1, in: modelContext)
+        }
+    }
+
     func leitnerAdvance() {
         if let correct = leitnerResults[currentIndex], currentIndex < savedCards.count {
-            let card = savedCards[currentIndex]
-            let firstRating = card.totalReviews == 0
-            if correct {
-                LeitnerService.markCorrect(card)
-            } else {
-                LeitnerService.markWrong(card)
-            }
-            try? modelContext.save()
-            if firstRating, isWortschatzSession {
-                StudyLogService.recordNewWords(1, in: modelContext)
-            }
+            applyLeitnerResult(correct, toCard: currentIndex)
             // A wrong answer comes back a few cards later; clear the stale result so the button
             // isn't pre-selected on its return (see `ankiAdvance`).
             if !correct, requeue(currentIndex) {

@@ -45,15 +45,23 @@ extension CardDeckView {
     /// One hue at four strengths (`RatingPalette`), shared with Android's player.
     func ankiButtonColor(_ rating: AnkiRating) -> Color { RatingPalette.color(rating) }
 
+    /// The one SRS write for an Anki rating: SM-2 on the saved card, and a Wortschatz card's first
+    /// rating counted as a new word. Next (`ankiAdvance`) and the Schreiben list's commits
+    /// (`applyWriteListCommits`) both come here.
+    func applyAnkiRating(_ rating: AnkiRating, toCard index: Int) {
+        guard savedCards.indices.contains(index) else { return }
+        let card = savedCards[index]
+        let firstRating = card.totalReviews == 0
+        SpacedRepetitionService.apply(rating: rating, to: card)
+        try? modelContext.save()
+        if firstRating, isWortschatzSession {
+            StudyLogService.recordNewWords(1, in: modelContext)
+        }
+    }
+
     func ankiAdvance() {
         if let rating = ankiRatings[currentIndex], currentIndex < savedCards.count {
-            let card = savedCards[currentIndex]
-            let firstRating = card.totalReviews == 0
-            SpacedRepetitionService.apply(rating: rating, to: card)
-            try? modelContext.save()
-            if firstRating, isWortschatzSession {
-                StudyLogService.recordNewWords(1, in: modelContext)
-            }
+            applyAnkiRating(rating, toCard: currentIndex)
             // A miss comes back a few cards later. Ratings are keyed by card index, so clear this
             // one or the stale Again would pre-select the button (and enable Next) on its return.
             // Applying SM-2 again when the card comes back is intended.

@@ -23,6 +23,7 @@ struct CardSettingsView: View {
     @AppStorage(CardStudyPrefs.writeFaceCardsKey) private var writeFaceCards = WriteCardFilter.all.rawValue
     @AppStorage(CardStudyPrefs.writeFaceShowReadingKey) private var writeFaceShowReading = true
     @AppStorage(CardStudyPrefs.writeFacePadFrameKey) private var writeFacePadFrame = ""
+    @AppStorage(WriteFaceLayout.key) private var writeFaceLayout = WriteFaceLayout.oneCard.rawValue
     @AppStorage(WortschatzPrefs.styleKey) private var wortschatzStyleRaw = FlashcardStyle.anki.rawValue
     @AppStorage(WortschatzPrefs.newPerDayKey) private var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) private var sessionCap = WortschatzPrefs.sessionCapDefault
@@ -102,6 +103,14 @@ struct CardSettingsView: View {
                         .foregroundStyle(.secondary)
 
                     if CardStudyPrefs.writeFacePencilAvailable {
+                        Picker("Ansicht · Layout", selection: $writeFaceLayout) {
+                            ForEach(WriteFaceLayout.allCases, id: \.self) { layout in
+                                Text(layout.label).tag(layout.rawValue)
+                            }
+                        }
+                        Text(WriteFaceLayout.caption)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         Toggle("Zeigen, was der Stift gelesen hat · Show what the Pencil read", isOn: $writeFaceShowReading)
                         Text("After Aufdecken, a line shows what the iPad read from your writing. For testing: it never grades or picks a rating.")
                             .font(.caption)

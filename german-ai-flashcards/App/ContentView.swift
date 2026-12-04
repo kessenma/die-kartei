@@ -733,11 +733,12 @@ struct ContentView: View {
                ) {
                 router.launch(.cardDeck(session))
             }
-            // `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed|writeOptions|writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk`:
+            // `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed|writeOptions|writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk|writeList…`:
             // the Schreiben face on a seeded deck (docs/WRITING_RECALL.md ▸ Debug). Turns the face on.
             if let raw = UserDefaults.standard.string(forKey: "cards.debugOpen") {
                 if let open = WriteFaceDebugOpen(argument: raw),
-                   let deck = WriteFaceDebugSeeder.seed(open, in: modelContext) {
+                   let deck = open.isList ? WriteFaceDebugSeeder.seedList(in: modelContext)
+                                          : WriteFaceDebugSeeder.seed(open, in: modelContext) {
                     UserDefaults.standard.set(true, forKey: CardStudyPrefs.writeFaceKey)
                     open.applyDefaults(.standard)
                     if open.opensFullscreen {
@@ -745,7 +746,11 @@ struct ContentView: View {
                     } else {
                         WriteAnswerFace.debugScript = open.script
                     }
-                    var session = deckStore.session(for: deck, style: .anki)
+                    WriteListDebugScript.pending = open.listScript
+                    // `-cards.debugStyle leitner|default`: the list (or face) in another mode.
+                    let styleArg = (UserDefaults.standard.string(forKey: "cards.debugStyle") ?? "").lowercased()
+                    let style = FlashcardStyle.allCases.first { $0.rawValue.lowercased() == styleArg } ?? .anki
+                    var session = deckStore.session(for: deck, style: style)
                     session.autoStart = !open.showsSetup
                     router.launch(.cardDeck(session))
                     print("[cards] open \(raw): ok")

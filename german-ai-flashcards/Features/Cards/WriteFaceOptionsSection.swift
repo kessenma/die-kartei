@@ -23,6 +23,7 @@ struct WriteFaceOptionsSection: View {
     @AppStorage(CardStudyPrefs.writeFaceCardsKey) private var cardsRaw = WriteCardFilter.all.rawValue
     @AppStorage(CardStudyPrefs.writeFaceShowReadingKey) private var showReading = true
     @AppStorage(CardStudyPrefs.writeFacePadFrameKey) private var padFrame = ""
+    @AppStorage(WriteFaceLayout.key) private var layoutRaw = WriteFaceLayout.oneCard.rawValue
 
     private var filter: WriteCardFilter { WriteCardFilter(rawValue: cardsRaw) ?? .all }
     private var slip: WriteSlipRule { WriteSlipRule(rawValue: slipRaw) ?? .standard }
@@ -31,6 +32,7 @@ struct WriteFaceOptionsSection: View {
         VStack(spacing: 6) {
             DisclosureGroup(isExpanded: $open) {
                 VStack(alignment: .leading, spacing: 16) {
+                    if CardStudyPrefs.writeFacePencilAvailable { layoutRow }
                     lookFirstRow
                     slipRow
                     cardsRow
@@ -47,6 +49,21 @@ struct WriteFaceOptionsSection: View {
         .frame(maxWidth: 320)
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.quaternary.opacity(0.5)))
+    }
+
+    /// iPad: one card at a time, or the round as a list (`WriteFaceLayout`).
+    private var layoutRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Ansicht · Layout")
+                .font(.subheadline)
+            Picker("Layout", selection: $layoutRaw) {
+                ForEach(WriteFaceLayout.allCases, id: \.self) { layout in
+                    Text(layout.label).tag(layout.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            caption(WriteFaceLayout.caption)
+        }
     }
 
     private var lookFirstRow: some View {

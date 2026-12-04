@@ -461,6 +461,7 @@ extension CardDeckView {
         prepareGapQuestions()
         prepareWritePrompts()
         hasStarted = true
+        armWriteList()
     }
 
     @ViewBuilder

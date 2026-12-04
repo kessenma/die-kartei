@@ -5,7 +5,8 @@
 //
 //  `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|
 //  writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed|writeOptions|
-//  writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk`:
+//  writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk|writeList|writeListWriting|
+//  writeListRevealed|writeListEnd|writeListUnrated`:
 //  the Schreiben face on a seeded deck, straight from launch, so each of its states can be
 //  screenshotted on a simulator that can't tap or write (docs/WRITING_RECALL.md ▸ Debug).
 //  Turns `cards.writeFace` on (it stays on) and re-seeds two small decks every launch:
@@ -59,6 +60,16 @@ enum WriteFaceDebugOpen: String, CaseIterable {
     case writeRetry
     /// iPad, Pencil: "die Berechtigung" drawn on the pad and revealed: what the device read.
     case writeInk
+    /// iPad, the list layout (`WriteFaceLayout.list`) on "[debug] Schreiben Liste": nothing written.
+    case writeList
+    /// Three rows written, shown and rated (folded), the fourth written, not shown.
+    case writeListWriting
+    /// The same, the fourth shown with its rating chips.
+    case writeListRevealed
+    /// Every row rated, two missed came back and were written again: the summary.
+    case writeListEnd
+    /// Every row shown, two without a rating: "2 not rated yet" at the end.
+    case writeListUnrated
 
     /// Set at launch for the full-screen cases: the player opens full screen once it shows the
     /// card and hands the face there its script (`CardDeckView.runWriteFaceDebug`).
@@ -66,11 +77,18 @@ enum WriteFaceDebugOpen: String, CaseIterable {
 
     var opensFullscreen: Bool { self == .writeFullscreen || self == .writeFullscreenRevealed }
 
+    /// The list layout on its own seeded deck.
+    var isList: Bool {
+        [.writeList, .writeListWriting, .writeListRevealed, .writeListEnd, .writeListUnrated].contains(self)
+    }
+
     /// Opens the start screen instead of starting the session.
     var showsSetup: Bool { self == .writeOptions || self == .writeOptionsEmpty }
 
     /// Settings this screen needs (they stay until the next debug open; launch arguments win).
     func applyDefaults(_ defaults: UserDefaults) {
+        // The list for the list screens, one card for every other (a launch argument still wins).
+        defaults.set((isList ? WriteFaceLayout.list : .oneCard).rawValue, forKey: WriteFaceLayout.key)
         if showsSetup { defaults.set(true, forKey: CardStudyPrefs.writeFaceOptionsOpenKey) }
         // Every other screen asks all cards (a `-cards.writeFaceCards` argument still wins).
         if self == .writeOptionsEmpty {
@@ -93,6 +111,7 @@ enum WriteFaceDebugOpen: String, CaseIterable {
              .writeOptions, .writeLowercase, .writeSpelling, .writeRetry, .writeInk:
             "Berechtigung"
         case .writeGap, .writeGapRevealed, .writeUnchecked, .writeUncheckedRevealed, .writeOptionsEmpty: "Bereitstellung"
+        case .writeList, .writeListWriting, .writeListRevealed, .writeListEnd, .writeListUnrated: "Berechtigung"
         }
     }
 
@@ -110,7 +129,38 @@ enum WriteFaceDebugOpen: String, CaseIterable {
         case .writeSpelling: WriteFaceDebugScript(typed: "die Berechtigumg", reveal: true)
         case .writeRetry: WriteFaceDebugScript(typed: "der Berechtigung", reveal: true, rewrite: "die Berechtigung")
         case .writeInk: WriteFaceDebugScript(typed: "", reveal: true, ink: "die Berechtigung")
-        case .writeFace, .writeGap, .writeUnchecked, .writeFullscreen, .writeOptions, .writeOptionsEmpty: nil
+        case .writeFace, .writeGap, .writeUnchecked, .writeFullscreen, .writeOptions, .writeOptionsEmpty,
+             .writeList, .writeListWriting, .writeListRevealed, .writeListEnd, .writeListUnrated: nil
+        }
+    }
+
+    /// What the list does by itself (`WriteListView.debugScript`). `"*"` writes the row's answer.
+    var listScript: WriteListDebugScript? {
+        typealias Step = WriteListDebugScript.Step
+        let firstThree = [Step(text: "die Berechtigung", chip: .knew), Step(text: "Bereitstelung", chip: .missed),
+                          Step(text: "installieren", chip: .knew)]
+        switch self {
+        case .writeListWriting:
+            return WriteListDebugScript(steps: firstThree + [Step(text: "die Schnitstelle", reveal: false)])
+        case .writeListRevealed:
+            return WriteListDebugScript(steps: firstThree + [Step(text: "die Schnitstelle")])
+        case .writeListEnd:
+            let rest = [Step(text: "*", chip: .easy), Step(text: "*", chip: .knew), Step(text: "*", chip: .knew),
+                        Step(text: "*", chip: .hard), Step(text: "*", chip: .knew), Step(text: "*", chip: .easy),
+                        Step(text: "die Zuverlassigkeit", chip: .missed)]
+            return WriteListDebugScript(steps: firstThree + rest, finish: true,
+                                        returns: [Step(text: "*", chip: .knew), Step(text: "*", chip: .hard)],
+                                        finishReturns: true)
+        case .writeListUnrated:
+            let rest = [Step(text: "*", chip: .knew), Step(text: nil), Step(text: "*", chip: .knew),
+                        Step(text: "*"), Step(text: "*", chip: .knew), Step(text: "*", chip: .knew),
+                        Step(text: "*", chip: .knew)]
+            // No miss, so nothing comes back and the end asks the two unrated rows.
+            let allKnown = [Step(text: "die Berechtigung", chip: .knew), Step(text: "*", chip: .knew),
+                            Step(text: "installieren", chip: .knew)]
+            return WriteListDebugScript(steps: allKnown + rest, scrollToEnd: true)
+        default:
+            return nil
         }
     }
 }
@@ -134,6 +184,39 @@ enum WriteFaceDebugSeeder {
         ("Bereitstellung", "deployment", "die", "noun", "Nach der Bereitstellung prüfen wir die Anwendung."),
         ("Anwendung", "application", "die", "noun", "Die Anwendung startet heute nicht."),
     ]
+
+    static let listTopic = "[debug] Schreiben Liste"
+
+    /// The list's deck (a document deck: the teacher's sentences, scored), in this order.
+    private static let listRows: [Row] = [
+        ("Berechtigung", "permission, access right", "die", "noun", nil),
+        ("Bereitstellung", "provision, deployment", "die", "noun", "Die Bereitstellung der Software erfolgt automatisch."),
+        ("installieren", "to install", nil, "verb", nil),
+        ("Schnittstelle", "interface", "die", "noun", nil),
+        ("teilnehmen an", "to take part in", nil, CardKind.phrase, nil),
+        ("Anforderung", "requirement", "die", "noun", nil),
+        ("sich bewerben um", "to apply for (a job)", nil, CardKind.phrase, nil),
+        ("Weiterbildung", "further training", "die", "noun", nil),
+        ("Erfahrung", "experience", "die", "noun", nil),
+        ("Zuverlässigkeit", "reliability", "die", "noun", nil),
+    ]
+
+    /// Re-seeds the list's deck, every card new, and returns it.
+    @MainActor
+    static func seedList(in context: ModelContext) -> SavedDeck? {
+        if SyncManager.shared.isRunning { return nil }
+        let existing = (try? context.fetch(FetchDescriptor<SavedDeck>())) ?? []
+        for deck in existing where deck.topic == listTopic { context.delete(deck) }
+        let cards = listRows.enumerated().map { index, row in
+            SavedCard(germanWord: row.de, englishTranslation: row.en, wordType: row.type,
+                      article: row.article, exampleSentence: row.example, sortOrder: index)
+        }
+        let deck = SavedDeck(topic: listTopic, wordCount: cards.count, includeExamples: true, cards: cards)
+        deck.generatorRaw = "document"
+        context.insert(deck)
+        try? context.save()
+        return deck
+    }
 
     /// Re-seeds both decks with `open.firstCard` first and returns the deck to open.
     @MainActor

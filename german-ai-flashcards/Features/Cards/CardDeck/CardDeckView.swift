@@ -76,6 +76,16 @@ struct CardDeckView: View {
     /// purpose, like a review of the missed cards); `writeSubsetOrder` keeps them for Try Again.
     @State var writeCardSubset = false
     @State var writeSubsetOrder: [Int] = []
+    /// iPad: the Schreiben face as one card or as a list (`WriteFaceLayout`, default one card).
+    @AppStorage(WriteFaceLayout.key) var writeLayoutRaw = WriteFaceLayout.oneCard.rawValue
+    /// The Schreiben list running this session (`WriteListRound`), set when the session starts or
+    /// resumes with the list layout; nil for the one-card player.
+    @State var writeList: WriteListRound?
+    /// SRS queue entries done before the list took over (a resumed session), kept ahead of the
+    /// list's own when the queue is saved for a pause.
+    @State var writeListPrefix: [Int] = []
+    /// A folded row's chip caption ("3d", "→ Box 2"), taken before its rating was applied.
+    @State var writeListCaptions: [Int: String] = [:]
     /// "Make this sentence a card": the inspector translating an example sentence for this deck.
     @State var sentenceInspector: WordInspectorModel?
     @State var hasStarted = false
@@ -273,6 +283,8 @@ struct CardDeckView: View {
     /// Dismisses the activity cover, persisting an in-progress session first so the deck's
     /// setup screen (and Home ▸ Continue) can offer to resume it.
     private func closeActivity() {
+        // Leaving the Schreiben list is a move-on: tapped ratings count first.
+        if !isPaused { commitWriteListChosen() }
         if hasStarted, !showQuizSummary, !isPaused {
             savePauseProgress()
         }
@@ -304,6 +316,13 @@ struct CardDeckView: View {
                     emptyLibraryState
                 } else if !hasStarted {
                     setupScreen
+                } else if writeList != nil {
+                    // The Schreiben list (iPad): its summary sits at the end of the list.
+                    ZStack {
+                        writeListScreen
+                        if isPaused { pauseOverlay }
+                    }
+                    .onChange(of: writeFace) { _, on in if !on { leaveWriteList() } }
                 } else if showQuizSummary {
                     quizSummaryScreen
                 } else {
@@ -353,13 +372,16 @@ struct CardDeckView: View {
                             Image(systemName: "xmark").minimumTapTarget()
                         }
                         .accessibilityLabel("Close")
-                        if hasStarted && !cards.isEmpty {
+                        // The list is full width already, and full screen has no list.
+                        if hasStarted && !cards.isEmpty && writeList == nil {
                             Button {
                                 isFullscreen = true
                             } label: {
                                 Image(systemName: "arrow.up.left.and.arrow.down.right").minimumTapTarget()
                             }
                             .accessibilityLabel("Full screen")
+                        }
+                        if hasStarted && !cards.isEmpty {
                             Button {
                                 isPaused ? resumeSession() : pauseSession()
                             } label: {
@@ -531,6 +553,7 @@ struct CardDeckView: View {
             requeueCounts = [:]
             isReviewingMissed = false
             writeCardSubset = false
+            writeList = nil
             hasStarted = false
             isPaused = false
             cardResults = [:]

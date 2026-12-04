@@ -6,6 +6,8 @@ extension CardDeckView {
     // MARK: - Pause / Resume
 
     func pauseSession() {
+        // The Schreiben list: a pause is a move-on, so tapped ratings count first.
+        commitWriteListChosen()
         isPaused = true
         sessionStartTime = nil
         savePauseProgress()
@@ -34,6 +36,7 @@ extension CardDeckView {
         sessionStartTime = nil
         elapsedSeconds = 0
         savedProgress = nil
+        writeList = nil
         clearPauseProgress()
     }
 
@@ -119,6 +122,7 @@ extension CardDeckView {
         savedProgress = nil
         clearPauseProgress()
         hasStarted = true
+        armWriteList()
     }
 
     /// Registered-object lookup by identifier — not a fetch. This used to fetch *every* deck in

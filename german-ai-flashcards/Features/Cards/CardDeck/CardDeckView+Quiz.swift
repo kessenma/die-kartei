@@ -160,14 +160,7 @@ extension CardDeckView {
                     .buttonStyle(.bordered)
 
                     Button {
-                        finishedARound = true
-                        hasStarted = false
-                        isReviewingMissed = false
-                        showQuizSummary = false
-                        cardResults = [:]
-                        currentIndex = 0
-                        cardOrder = []
-                        cardPosition = 0
+                        doneWithRound()
                     } label: {
                         Label("Done", systemImage: "checkmark")
                             .frame(maxWidth: 260)
@@ -178,6 +171,19 @@ extension CardDeckView {
                 Spacer().frame(height: 120)
             }
         }
+    }
+
+    /// The summary's Done: back to the start screen, which then offers the launcher's way on.
+    func doneWithRound() {
+        finishedARound = true
+        hasStarted = false
+        isReviewingMissed = false
+        showQuizSummary = false
+        cardResults = [:]
+        currentIndex = 0
+        cardOrder = []
+        cardPosition = 0
+        writeList = nil
     }
 
     /// The order the plain (non-SRS) deck is played in, falling back to deck order whenever the
@@ -257,6 +263,7 @@ extension CardDeckView {
         }
         currentIndex = order[0]
         showQuizSummary = false
+        armWriteList()
     }
 
     /// A review round counts toward today's streak and study time, the part of a finished session
@@ -296,6 +303,7 @@ extension CardDeckView {
             cardPosition = 0
             currentIndex = cardOrder.first ?? 0
         }
+        armWriteList()
     }
 }
 

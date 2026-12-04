@@ -93,6 +93,82 @@ Built on branch `writing-cards` (batch A, the card face).
    start.") and Start waits. Try Again replays the filtered cards; a paused classic session resumes
    over them. `WriteCardFilter` (core).
 
+## Liste · Schreiben as a list (iPad, approved by Kyle 2026-12-04)
+
+Built on branch `writing-cards` from the design's flow A (`~/.hermes/cache/scratch/kartei-design/
+DESIGN.md`, frames A-1…A-4). "Ansicht · Layout: Eine Karte · One card | Liste · List"
+(`WriteFaceLayout`, `cards.writeFaceLayout`, default one card) in the start screen's Schreiben
+options and Settings ▸ Flashcards, **iPad only**: the iPhone, the Mac and Android keep the one-card
+face (the picker doesn't show there).
+
+**The flow.** The round opens as one scrolling list, one row per card: the cue on the left (English
++ word type, or the gap sentence with its tag: Geprüft / Aus dem Kurs / ungeprüft), a ruled writing
+strip (three bands, 124 points; four bands, 164, for phrase cards and gap sentences), and at the
+row's end Tipp and the eye. The eye turns blue once the row has ink. Tapping it shows the German
+**in the band under the ink, left-aligned with the ink's first letter** (under the strip when the
+ink fills the last band, or for typed rows), Listen takes the eye's place, and the mode's own chips
+sit across the row: Anki Didn't know / Hard / Good / Easy with intervals, Leitner Wrong → Box 1 /
+Correct → Box n, Default ✗ Didn't know / ✓ Knew it. A chip tapped is a choice; once it counts the
+row folds to one line (cue, the ink shrunk to fit, the German, the chip). There is no Next. A card
+rated Didn't know (Anki) or Wrong (Leitner) comes back at the end under "Kommt wieder · Again"
+(the one-card player's rule: at most twice, only with "Repeat missed cards" on; Default has no
+returns, as before). Once every row is shown and rated, "Runde abschließen · Finish the round"
+counts the last choices; if a missed card came back the list scrolls to it, else the round's
+summary appears at the end of the list ("Runde fertig · Round done", cards / gewusst / nicht
+gewusst, an Anki next-review line, Fertig, Noch eine Runde, Nur die verpassten). Taps per card: 2
+(eye, chip), plus one Finish per round.
+
+**How SRS stays one rating per card (row).** `WriteListRound` (pure, app-only, tested):
+- A chip **counts on move-on**: when the learner works in another row (a pen stroke, typing, the
+  hint or the eye there), at Finish, at a pause, or when the player is closed. Until then it can be
+  changed; afterwards it can't.
+- **The learner always taps.** A reveal's suggestion (empty or hinted → Didn't know; a typed
+  answer → the checker's rating, Anki's Hard for a mild slip) is shown on the chip ("Vorgewählt ·
+  Suggested") but never counts. Rows shown and not rated are listed at the end ("2 Zeilen nicht
+  bewertet · 2 not rated yet", with their chips) and Finish waits for them.
+- Each commit goes through the same calls as the one-card Next: `applyAnkiRating` /
+  `applyLeitnerResult` (taken out of `ankiAdvance` / `leitnerAdvance`, so both paths share them)
+  and `cardResults` for Default, then the mode's own finish (`finishAnkiSession`,
+  `finishLeitnerSession`, `finishQuiz`) records the session. `sessionLapses` / `requeueCounts` use
+  `AnkiSessionRules.requeue` with the return put at the end of the list.
+- **Pause/resume can't double-apply.** After every commit the player's queue is rewritten applied
+  rows first (`savedOrder`; `ankiDueIndices`/`ankiDuePosition`, or `cardOrder`/`cardPosition`), so
+  the saved progress resumes at the first row not applied. A row shown but not rated before a pause
+  is asked again from the start after a resume (its ink isn't kept).
+- Nothing names a row's answer before its eye is tapped (invariant 6): an unrevealed row's cue is
+  one VoiceOver element read as `WriteFaceRules.questionLabel`, and a row's German is only built
+  once it is revealed.
+
+**Writing.** One `PencilSurface` per row (`WriteListRowCanvas`, the pad's paper at 1.4×, scrolling
+and pinch off so a finger drag scrolls the list with the wrist guard on) rather than one surface
+for the whole list: rows change height when they open and fold, and a canvas per row keeps each
+row's ink in its row without moving strokes. Each row has its own `PencilBoard` (undo arrow in the
+strip's corner, a two-finger tap undoes; locked after the eye). Ink is kept per row while rows scroll
+out of the lazy stack (`WriteListInk`). With the keyboard chosen (`cards.writeFaceInput`), each row
+is a text field; Return is the eye; the checker's verdict, the marked letters and the suggestion
+show in the opened row as on the face. With "Zeigen, was der Stift gelesen hat" on, the opened
+row shows the "Gelesen · Read" line (display only, invariant 4).
+
+**Decisions I made (Kyle wasn't asked).**
+1. A canvas per row instead of one surface for the list (above). "Row hit-testing" is then the
+   row's own canvas; the geometry helper (`WriteListLayout`) places the German by the ruled band
+   holding the ink's middle.
+2. A suggestion (a typed verdict too) never counts on move-on: only a tapped chip does. Kyle's "the
+   learner always taps" read strictly; on the one-card face Next is that tap.
+3. "Runde abschließen" is an explicit button at the end: the last row has no next row to move on to,
+   and counting it on a timer would be silent.
+4. The layout is read when a session starts (or resumes, or Try Again): changing it mid-session
+   waits for the next one, and the Aa menu doesn't offer it. Switching Schreiben off in the Aa menu
+   mid-list counts the tapped choices and goes on with the one-card player at the first row not
+   rated.
+5. The list runs only in sessions that rate (a saved deck in Default, Anki, Leitner); a loose set of
+   cards with no ratings keeps the one card. Look–cover–write is **later**: in the list a new card
+   is asked like any other (no word shown first; the caption under the picker says so). Nochmal
+   schreiben isn't offered in rows (the one-card face keeps it). No dock: the pen and wrist guard
+   are the learner's stored ones; undo is the row's arrow or a two-finger tap.
+6. The full-screen button is hidden while the list runs. The header counts cards rated at least
+   once ("3 von 10 bewertet"), so a card that came back counts as rated.
+
 ## Invariants
 
 1. **The rating row is the only SRS write.** The face only turns the card (`isFlipped`) and
@@ -255,6 +331,7 @@ bundled match still lifts Goethe sentences to trusted).
 | `cards.writeFaceShowReading` | on (for testing) | Schreiben options, Settings ▸ Flashcards; iPad only |
 | `cards.writeFacePadFrame` (`WritePadFrame.key`) | empty = default place | the pad's grip and corner handle; Zurücksetzen on the pad, in the options and in Settings; iPad only |
 | `cards.writeFaceOptionsOpen` | closed | the options section's own open/closed |
+| `cards.writeFaceLayout` (`WriteFaceLayout.key`) | `oneCard` | Schreiben options and Settings ▸ Flashcards ("Ansicht · Layout"), iPad only; `list` runs the list (read when a session starts) |
 
 `FlashcardPreviewOptionsView` is compiled by Android; both apps pass the `writeFace` binding.
 
@@ -277,6 +354,7 @@ bundled match still lifts Goethe sentences to trusted).
 | Phase 2: look–cover–write | `WriteFaceRules.looksFirst` / `afterLook`, `WriteFaceOutcome.shownFirst` (core), `CardStudyPrefs.writeFaceLookFirstKey`, the look step in `WriteAnswerFace`, `WriteCoverWord` / `WriteCoverButton` (in `WriteItSheet.swift`), `CardDeckView+WriteFace.currentWriteLooksFirst`, `FullscreenCardView.writeLooksFirst`, `CardSettingsView`; tests core `WriteLookFirstTests` |
 | Feedback 2026-12-04 (core) | `Services/Writing/WriteFaceOptions.swift` (`WriteSlipRule`, `WriteCardFilter`, `PadRect`, `WritePadFrame`), `Services/Writing/WrittenAnswerDiff.swift`, `WrittenAnswerCheck.isPluralForm`, `WriteFaceRules.preselect` / `offersRewrite` / `rewriteIsRight` / `capitalNote` / `slipDetail`, `WriteFaceOutcome.hard`; tests core `WriteFaceFeedbackTests`, app `WriteFaceFeedbackAppTests` |
 | Feedback 2026-12-04 (app) | `Features/Cards/WriteFaceOptionsSection.swift` (start screen), `FlashcardPreviewOptionsView.writeOptions`, `Features/Cards/WriteInkReader.swift` (`WriteInkReading`), the pad, diff, reading and Nochmal schreiben in `WriteAnswerFace`, the filter in `CardDeckView+WriteFace` (`applyWriteCardFilter`, `writeFilteredCount`) with `playOrder` / `resetQuiz` / resume, `answerWrite` (Hard), `askToWrite` and full screen's ✗ (no Schreib es), `CardSettingsView` |
+| Liste (iPad) | `Services/Writing/WriteListRound.swift` (app-only, pure: `WriteFaceLayout`, `WriteListRound`, `WriteListChip`, `WriteListLayout`), `Features/Cards/WriteListView.swift` (rows, `WriteListInk`, `WriteListRowCanvas`, footer, debug script), `Features/Cards/CardDeck/CardDeckView+WriteList.swift` (arm, commits, queue mirror, finish, summary), `applyAnkiRating` / `applyLeitnerResult` in `CardDeckView+Anki/+Leitner`, the picker in `WriteFaceOptionsSection` and `CardSettingsView`; tests `german-ai-flashcardsTests/WriteListTests.swift` (`WriteListRoundTests`, `WriteListLayoutTests`, `WriteFaceLayoutTests`) |
 | Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, decoys, hits, runs, report), `Features/Settings/InkProbeView.swift` (screen, `InkProbeReader`, share anchor), `WorksheetInkReader.recognize(_:languageCorrection:)`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
 
 ## Debug launch arguments (DEBUG only)
@@ -300,6 +378,12 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.debugOpen writeSpelling` | The cue answered "die Berechtigumg": the m marked ("n, not m"), Hard chosen (mild rule). |
 | `-cards.debugOpen writeRetry` | "der Berechtigung" revealed, then Nochmal schreiben with "die Berechtigung" typed and checked. |
 | `-cards.debugOpen writeInk` | iPad on the Pencil: "die Berechtigung" drawn as glyph-outline strokes, revealed after 2 s: the Gelesen line (on the simulator PencilKit reads outlines as noise, e.g. „@gergene“). |
+| `-cards.debugOpen writeList` | iPad: "[debug] Schreiben Liste" (10 cards: nouns, a verb, two phrases, a gap sentence) in Anki as the list (sets `cards.writeFaceLayout` to `list`; every other debug open sets it back to one card). |
+| `-cards.debugOpen writeListWriting` | After 2 s: three rows written (glyph-outline ink), shown and rated (Good, Didn't know, Good), the fourth written: the three fold as the pen starts in the fourth. |
+| `-cards.debugOpen writeListRevealed` | The same with the fourth row shown: the German under the ink, the Gelesen line, the four chips. |
+| `-cards.debugOpen writeListEnd` | Every row rated (two Didn't know), Runde abschließen, the two returns written and rated, Finish again: the summary at the end. |
+| `-cards.debugOpen writeListUnrated` | Every row shown, two without a rating (one an empty reveal, Didn't know suggested): "2 Zeilen nicht bewertet" at the end, no Finish. |
+| `-cards.debugStyle leitner\|default` | Any `-cards.debugOpen write…` screen in Leitner or Default instead of Anki. |
 | `-cards.writeFacePadFrame 0.35,0.1,0.6,0.85` | The pad moved and resized (x, y, width, height as fractions of the room under the card). |
 | `-cards.writeFaceCards phrases\|newWords`, `-cards.writeFaceSlip strict\|mild\|none` | The card filter and the slip rule for one launch. |
 | `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
@@ -484,6 +568,11 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 - Abruf on a written sheet: Aufdecken from the dock with the wrist guard on, the ✓/✗ buttons with a
   finger, the panel over the table being checked; and a printed Abruf sheet.
 - Diktat ▸ Wörter with the device voice: whether a lone article ("die") is read clearly enough.
+- **The list (Liste):** writing in 124-point rows with the Pencil, a finger drag scrolling the list
+  over the strips (wrist guard on; with it off a finger writes, so scroll by the cue column), the
+  eye and chips tapped with the Pencil, a row's ink kept when it scrolls away and back, a long
+  session (30+ cards) scrolling smoothly with a canvas per row, and a pause/resume in the middle of
+  a list (applied rows not asked again).
 
 ## Open questions
 
@@ -542,3 +631,10 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
     shared rules changed: a lowercase noun pre-selects Knew, a small slip chooses nothing (Mild has
     no Hard there yet: Android's `answerWrite` doesn't read `WriteFaceOutcome.hard`), plurals are
     endings. Port the rest with the look step?
+19. The list (2026-12-04): a typed row's checker suggestion doesn't count by itself; only a tapped
+    chip does (my strict reading of "the learner always taps"). Let a typed suggestion count on
+    move-on, as Next does on the one-card face?
+20. The list ends with an explicit "Runde abschließen" (one tap per round). Keep, or count the last
+    row's chip after a short pause?
+21. The list header counts cards rated at least once ("3 von 10 bewertet"), so a card that came
+    back counts before its return is written. Count only finished cards instead?
