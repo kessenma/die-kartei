@@ -96,40 +96,49 @@
   <div class="kp-container">
     <div class="kp-header">
       <h1>Die Kartei — Privacy Policy</h1>
-      <span class="kp-version">May 18, 2026 &middot; Version 1.0</span>
+      <span class="kp-version">Version 1.1 &middot; Last updated December 4, 2026</span>
     </div>
 
     <p class="kp-intro">
-      Die Kartei is designed with privacy as a core principle. All AI processing happens entirely on your device — no data is sent to external servers, no cloud processing occurs, and no account is required.
+      Die Kartei needs no account, shows no ads, and has no server of its own. Its developer receives none of your data. Most of the app works on your device alone. A few features, most of them ones you choose to use, send something to Apple, to OpenRouter, or to a website you open. This page lists each one.
     </p>
 
-    <h2>Data Collection</h2>
-    <p>Die Kartei does <strong>not</strong> collect, store, transmit, or share any personal data. This includes:</p>
+    <h2>What the Developer Collects</h2>
+    <p>Nothing. Die Kartei has no server, no sign-up and no analytics, so the developer cannot see:</p>
     <ul>
       <li>Flashcard decks and study content you create</li>
       <li>German vocabulary, phrases, and learning progress</li>
-      <li>AI-generated flashcard content and translations</li>
+      <li>AI-generated flashcard content, stories, chats and translations</li>
       <li>Model selections and app preferences</li>
       <li>Device usage and performance metrics</li>
     </ul>
 
     <h2>On-Device Processing</h2>
-    <p>All AI inference, flashcard generation, and German language processing runs locally on your iPhone using on-device models. No internet connection is required after initial model downloads.</p>
+    <p>The German tutor models and the picture models you download run on your iPhone, iPad or Mac. Apple Intelligence features use Apple's on-device model; the app does not use Apple's Private Cloud Compute. The Die Kartei keyboard does not ask for Full Access and has no network access. The app's memory and crash log stays on your device unless you copy or share it yourself.</p>
 
-    <h2>Network Usage</h2>
-    <p>The only network activity Die Kartei performs is downloading AI models from their respective providers when you explicitly choose to download a model. No user data is transmitted during this process.</p>
+    <h2>What Can Leave Your Device</h2>
+    <ul>
+      <li><strong>iCloud Sync.</strong> If you are signed in to iCloud, your decks, cards, progress, notes, chats, pictures and a few settings sync through Die Kartei's private database in your own iCloud account (Apple CloudKit), so they reach your other devices. Sync is on by default; turn it off in Settings &rsaquo; iCloud Sync, where Delete iCloud Data also removes the copy in iCloud. The developer cannot read this data. Apple's privacy policy applies.</li>
+      <li><strong>Draw on my Mac.</strong> If you send a deck or story to your Mac to be drawn, the request and the pictures travel through the same iCloud sync, between your own devices only.</li>
+      <li><strong>Cloud pictures (optional).</strong> Off until you choose Cloud under Image generation and accept a notice. Then, for each picture, the app sends to <a href="https://openrouter.ai">OpenRouter</a>: the English meaning of the card or word, or the scene description written for a story picture; for a story, its first picture, so the later ones match; an anonymous random tag for this install; and your OpenRouter key. OpenRouter passes the request to the picture model's maker: Meta for Muse Image, Google for Nano Banana. Your decks, chats, notes and progress are not sent. Pictures are billed to your own OpenRouter account by OpenRouter; Die Kartei never charges you and never sees your payment details. <a href="https://openrouter.ai/privacy">OpenRouter's privacy policy</a> and terms, and those of the model's maker, apply to what you send them.</li>
+      <li><strong>Your OpenRouter key.</strong> Kept in your Keychain. If iCloud Keychain is on, Apple carries it to your other devices. It is only ever sent to OpenRouter. Signing in with OpenRouter opens OpenRouter's own sign-in page; a static web page hands the result back to the app and stores nothing.</li>
+      <li><strong>Model downloads.</strong> When you choose to download a German tutor or a picture model, the files come from Hugging Face (huggingface.co). Like any download, this shows Hugging Face your IP address and which files you asked for. None of your learning data is sent.</li>
+      <li><strong>Speech recognition.</strong> When you speak an answer, the app uses Apple's speech recognition, on your device when it supports German there. On devices that don't, Apple processes the audio on its servers, under Apple's privacy policy. This needs your permission for the microphone and speech recognition.</li>
+      <li><strong>Web pages and job ads you open.</strong> When you study a page or job ad from a link, the app loads it from that website, as a browser would, and the website sees the request.</li>
+      <li><strong>Send Feedback.</strong> Opens a GitHub issue form in your browser, filled in with the app version, device model, system version, memory size and the loaded model. Nothing is sent until you post it, and you can edit or remove those details first. Issues on GitHub are public and need a GitHub account; GitHub's privacy policy applies.</li>
+    </ul>
 
     <h2>Third-Party Services</h2>
-    <p>Die Kartei does not integrate with any third-party analytics, advertising, or tracking services.</p>
+    <p>Die Kartei contains no analytics, advertising, crash-reporting or tracking services, and does not track you across apps or websites. The only outside services it talks to are the ones listed above, when you use those features.</p>
 
     <h2>Data Storage</h2>
-    <p>All app data — including flashcard decks, study history, and downloaded models — is stored locally on your device. Deleting the app removes all associated data.</p>
+    <p>Your data is stored on your device, and in your own iCloud if sync is on. Deleting the app removes its data from that device; the copy in iCloud stays until you remove it (Settings &rsaquo; iCloud Sync &rsaquo; Delete iCloud Data, or your device's iCloud storage settings). To remove the OpenRouter key, use Disconnect in the app and delete the key at openrouter.ai/keys.</p>
 
     <h2>Children's Privacy</h2>
-    <p>Die Kartei does not collect data from anyone, including children under 13.</p>
+    <p>The developer collects no data from anyone, including children under 13. Cloud pictures need an OpenRouter account, which has its own age rules (Muse Image asks you to confirm you are 18 or older).</p>
 
     <h2>Changes to This Policy</h2>
-    <p>If this privacy policy is updated, the new version will be posted at this URL. Since Die Kartei collects no data, meaningful changes are unlikely.</p>
+    <p>If this privacy policy is updated, the new version will be posted at this URL with a new date. Version 1.1 (December 4, 2026) adds iCloud Sync, cloud pictures through OpenRouter, Draw on my Mac, model downloads, speech recognition and Send Feedback, which version 1.0 (May 18, 2026) did not describe.</p>
   </div>
 </div>
 
