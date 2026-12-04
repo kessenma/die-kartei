@@ -157,7 +157,7 @@ struct HoerenStatsList: View {
                 }
                 .themedListRow()
             }
-            if !stats.numbersByLevel.isEmpty || !stats.wordsByLevel.isEmpty {
+            if !stats.numbersByLevel.isEmpty || !stats.wordsByLevel.isEmpty || stats.deckWords > 0 {
                 Section {
                     ForEach(["A1", "A2", "B1"], id: \.self) { level in
                         let n = stats.numbersByLevel[level], w = stats.wordsByLevel[level]
@@ -173,10 +173,22 @@ struct HoerenStatsList: View {
                             }
                         }
                     }
+                    if stats.deckWords > 0 {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Aus deinen Decks").font(.headline)
+                                Text("Diktat ▸ Wörter").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text("Words \(percent(stats.deckRight, stats.deckWords)) of \(stats.deckWords)")
+                                .monospacedDigit()
+                                .font(.callout)
+                        }
+                    }
                 } header: {
                     Text("Hörprofil · By level").themedSectionHeader()
                 } footer: {
-                    Text("What you hear right at each level you have practised. The app names no listening level from this yet.")
+                    Text("What you hear right at each level you have practised, and words from your own decks. The app names no listening level from this yet.")
                 }
                 .themedListRow()
             }
@@ -238,6 +250,7 @@ struct HoerenStatsList: View {
         switch cls {
         case .right: "Right"
         case .capital: "Capital letter only"
+        case .typo: "Tippfehler · Typo (counted as heard)"
         case .umlautEszett: "Umlaut or ß"
         case .ending: "Ending only"
         case .word: "Word missed"

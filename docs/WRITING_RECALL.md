@@ -195,7 +195,7 @@ bundled match still lifts Goethe sentences to trusted).
 | Settings | `Models/CardStudyPrefs.swift` (keys), `CardStudyPrefs+Device.swift` (`writeFacePencilAvailable`), `Features/Settings/CardSettingsView.swift`, `Features/Cards/FlashcardPreviewOptionsView.swift` |
 | Debug | `Features/Cards/WriteFaceDebug.swift`, hooked in `App/ContentView.swift` |
 | Tests | `DieKarteiCore/Tests/DieKarteiCoreTests/WrittenRecallCoreTests.swift` (checker, planner, trust, prompts, `WriteFaceRulesTests`); `german-ai-flashcardsTests/WritingRecallTests.swift` (bundled lists, labels, a whole session asked, render) |
-| Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:)`, `HoerenItem.corrected`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` (shared with Android), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests` |
+| Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:strictSpelling:)`, `HoerenItem.corrected` / `secondInk`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` and `DiktatOptionsSections.swift` (shared with Android), `DiktatView+Pencil.swift` (iPad writing panel), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests`, `DiktatTypoTests`, iOS `DiktatUndoTests`. Kyle's 1.7 (10) feedback (typos, own undo per pad, the second try's card, ink that stays, the input toggle, the movable panel, music, voices, the finish screen): docs/HOEREN.md ▸ Diktat |
 | Phase 2: Abruf | `SchreibblattLayout.hideGerman`, `Services/SchreibblattRecall.swift` (core: marks, miss stats), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallDock.swift`, the crib sheet's recall mode, `SchreibblattSheetDetails` (shared), `PencilBoard.ScreenAction` on the dock; tests core `SchreibblattRecallTests`, `SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish` |
 | Phase 2: look–cover–write | `WriteFaceRules.looksFirst` / `afterLook`, `WriteFaceOutcome.shownFirst` (core), `CardStudyPrefs.writeFaceLookFirstKey`, the look step in `WriteAnswerFace`, `WriteCoverWord` / `WriteCoverButton` (in `WriteItSheet.swift`), `CardDeckView+WriteFace.currentWriteLooksFirst`, `FullscreenCardView.writeLooksFirst`, `CardSettingsView`; tests core `WriteLookFirstTests` |
 | Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, decoys, hits, runs, report), `Features/Settings/InkProbeView.swift` (screen, `InkProbeReader`, share anchor), `WorksheetInkReader.recognize(_:languageCorrection:)`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
@@ -215,7 +215,7 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.debugOpen writeFullscreen` | The cue, then the player's full-screen button (after 1.5 s): full screen shows the face, not the flip card. |
 | `-cards.debugOpen writeFullscreenRevealed` | The same, then "der Berechtigung" typed and revealed inside full screen (closing it shows the same verdict in the player, Didn't know chosen). |
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
-| `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
+| `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try card), the second try compared (docs/HOEREN.md). Kyle's feedback round adds `diktatTypo`, `diktatPlay`, `diktatInk`, `diktatOptions`, `diktatFinish` (docs/HOEREN.md ▸ Debug). |
 | `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
 | `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1` | Look–cover–write: the seeded (never reviewed) card shows its word first. With `writeRight` instead of `writeFace`: covered, typed right and revealed, "Richtig" with Didn't know chosen. |
 | `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. With `probe`: `-inkProbe.debugInk N` reads the next N words drawn as glyph-outline strokes (the simulator can't be written on; `-inkProbe.debugFont <PostScript name>` changes the font), `-inkProbe.debugNewRun 1` starts a new run first, `-inkProbe.debugScroll table\|earlier` scrolls there after 2 s, `-inkProbe.debugShare 1` opens the share sheet from the Share button after 3 s (results showing). |
@@ -227,7 +227,7 @@ The revealed states type into the field even on an iPad set to the Pencil.
 | Part | What | Where it's described |
 |---|---|---|
 | Diktat ▸ Wörter | A deck as Diktat's source: the card's German (article for a noun, a phrase whole) read and written, due and weak cards first, scored by `DiktatScorer` with the first capital counting | docs/HOEREN.md ▸ Wörter aus einem Deck |
-| Second try | "Nochmal schreiben" under a result that wasn't perfect, kept as `HoerenItem.corrected` (a blob field: nil is omitted, so no codec or golden change; tested); the sentence's headword / participle / Kasus target in bold | docs/HOEREN.md ▸ Diktat |
+| Second try | "Nochmal schreiben" under a result that wasn't perfect, in a card of its own with the answer at its top and a field as big as the first (on an iPad with the Pencil: the writing panel, its own undo), kept as `HoerenItem.corrected` (a blob field: nil is omitted, so no codec or golden change; tested); the sentence's headword / participle / Kasus target in bold | docs/HOEREN.md ▸ Diktat |
 | Schreibblatt ▸ Abruf | "Deutsch verdecken" on the setup screen (off, frozen): the Vorlage's German prints blank (one renderer, both PDFs); on the iPad the Spickzettel starts hidden and Aufdecken on the dock shows the current table with ✓/✗; on paper the details screen does; ✗ → Braucht Übung | docs/SCHREIBBLATT.md ▸ Abruf |
 | Ink probe | Settings ▸ Developer ▸ Schrift-Probe (iPad only): 40 card words on the shared Pencil pad, read by Vision (correction off and on) and on iOS 27 by `PKStrokeRecognizer` (text, and search for the word and near-miss decoys); a debug header, rates, a per-word table, copy/share as text; runs kept apart | below |
 | Look–cover–write | "Neue Wörter erst zeigen · Show new words first" (Settings ▸ Flashcards, under the Schreiben switch; `cards.writeFaceLookFirst`, off): a card never reviewed (`totalReviews == 0`) shows its word and English first, with Listen and Schreib es's Verdecken; then the normal face. Its answer is assisted (Didn't know pre-selected, invariant 3) | below |
@@ -395,6 +395,9 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 - Abruf on a written sheet: Aufdecken from the dock with the wrist guard on, the ✓/✗ buttons with a
   finger, the panel over the table being checked; and a printed Abruf sheet.
 - Diktat ▸ Wörter with the device voice: whether a lone article ("die") is read clearly enough.
+- Diktat on the iPad (Kyle's 1.7 (10) feedback, built 2026-12-04): Scribble in the movable panel,
+  Undo in the second try (must leave the first answer alone), ink that stays, the music rules with
+  real music, his Premium/Enhanced voices (docs/HOEREN.md ▸ Still open).
 
 ## Open questions
 
@@ -428,10 +431,13 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 11. Diktat ▸ Wörter: "Save to the Hören deck" still shows for a missed card word, which is already
     a card in the chosen deck (a second copy in the Hören deck). Keep it (the Hören deck collects
     listening misses), or hide it for deck rounds? Kept for now, as the plan said "as today".
+    **Unanswered by Kyle (2026-12-04): kept as is.**
 12. Diktat ▸ Wörter counts in the Diktat totals but not in the Hörprofil per level (a deck has no
-    level). Right, or give deck rounds their own line in the stats?
+    level). Right, or give deck rounds their own line in the stats? **Answered (Kyle, 2026-12-04):
+    their own line.** Built: "Aus deinen Decks" in the Hörprofil (`HoerenStats.deckWords`).
 13. The second try shows only under a result that wasn't perfect, and only once per item. Offer it
-    on a perfect answer too, or let it be retried?
+    on a perfect answer too, or let it be retried? **Unanswered by Kyle (2026-12-04): kept as is**
+    (a perfect answer, a typo counted as heard included, gets none).
 14. Abruf on the iPad: the uncovered Spickzettel opens where the learner last left it (top right by
     default), which can sit over the table being checked. Move it beside the current table by itself?
 15. Abruf's weight in Braucht Übung: 10 per miss (up to 5), between "last answer was wrong" (25)

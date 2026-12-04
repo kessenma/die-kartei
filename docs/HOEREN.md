@@ -21,7 +21,11 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
 | Tile, hub, round row, story picker, stats | `Features/Hoeren/HoerenTile.swift`, `HoerenHubView.swift` |
 | Playback with replay counting | `Features/Hoeren/HoerenPlayer.swift` |
 | Zahlen-Diktat screens | `Features/Hoeren/Zahlen/` |
-| Diktat screens, word-by-word view | `Features/Hoeren/Diktat/` |
+| Diktat screens, word-by-word view, finish screen | `Features/Hoeren/Diktat/` (`DiktatView.swift` shared: drill, `DiktatDiffView`, `DiktatLegend`, `DiktatFinishView`) |
+| Diktat's options (writing, voices, music, strict spelling) | `Features/Hoeren/Diktat/DiktatOptionsSections.swift` (shared); keys, voice plan, panel frame, round numbers in `Services/Hoeren/DiktatOptions.swift` (core) |
+| The iPad's writing panel (Scribble field, ink pad) | `Features/Hoeren/Diktat/DiktatView+Pencil.swift` (iOS; Android's `DiktatView+Platform.swift` has empty stand-ins) |
+| What a device offers (Pencil, music rule, voices), the two pads | `DiktatDevice`, `DiktatPads` in each app's `DiktatView+Platform.swift` |
+| Voice and music per play | `HoerenSpeaking` (in `HoerenPlayer.swift`); iOS `SpeechService` (`speak(segments:music:)`), Android `GermanVoicePlayer` |
 | Predict / hidden text / summary / compare | `Features/Hoeren/Gist/StoryGistFlow.swift`, hosted by `StoryDetailView` |
 | Number speller, generator, answer parser, confusions | `Services/Hoeren/GermanNumberSpeller.swift`, `HoerenNumberGenerator.swift`, `HoerenNumberAnswer.swift` |
 | Sentence bank, course source | `Services/Hoeren/DiktatSentenceBank.swift` |
@@ -32,7 +36,7 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
 | The Hören deck | `Services/Hoeren/HoerenDeckStore.swift` |
 | Model and sync | `Models/Hoeren/HoerenRound.swift`, `Services/Sync/Codecs/HoerenCodecs.swift` |
 | Debug | `Features/Hoeren/HoerenDebug.swift` |
-| Tests | `german-ai-flashcardsTests/Hoeren/HoerenCoreTests.swift`; core `DiktatWordsTests` (words from a deck, the bold target, the second try) |
+| Tests | `german-ai-flashcardsTests/Hoeren/HoerenCoreTests.swift`, `DiktatUndoTests.swift` (each writing area undoes only itself); core `DiktatWordsTests` (words from a deck, the bold target, the second try), `DiktatTypoTests` (typos, strict spelling, the stored shape, ink checked by hand, voices, the panel frame, the finish numbers, the deck line) |
 
 ## Zahlen-Diktat
 
@@ -69,13 +73,30 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
 - **Scoring** (`DiktatScorer`): punctuation is shown, never scored. Words align on a folded key
   (lowercase, ä→a, ß→ss) so a missed capital or umlaut still lines up; removed/inserted runs
   between matches pair up as substitutions. Each word is the worst that applies:
-  word > ending > umlaut/ß > capital > right.
+  word > ending > umlaut/ß > typo = capital > right.
   - **Capital** counts as heard (capitals are spelling) and is listed apart; the first word's case
     is ignored.
-  - **Umlaut or ß** counts wrong, following the Spiele rule (`docs/SPIELE.md`: Ä is not A).
+  - **Umlaut or ß** counts wrong, following the Spiele rule (`docs/SPIELE.md`: Ä is not A). Only
+    when one side has ä, ö, ü or ß: the fold behind it also maps ss → s and ue → u, which used to
+    call „Auschreibung“ for „Ausschreibung“ (Kyle, 1.7 (10)) and „Maur“ for „Mauer“ umlaut slips.
+  - **Tippfehler · typo** (Kyle's feedback, 2026-12-04) counts as heard and is listed apart, in
+    purple with the letters that were off bold and underlined (`DiktatScorer.typoSpans`): one edit
+    away (a letter missing, added or changed, or two neighbours swapped; case ignored), in a word
+    of 5+ letters, the first letter right, two determiners never (meinen for deinen is another
+    word), and only when it isn't already a capital, umlaut/ß or ending slip. A typo is never a
+    coach slip and never saved to the Hören deck. **Strenge Rechtschreibung · Strict spelling**
+    (`hoeren.diktatStrictSpelling`, off) counts it as a word miss, as before. The rule is pure and
+    the same on Android; iOS's `UITextChecker` was considered as a hint ("is the typed word a real
+    different word?") and left out, so both apps score alike and an inflected form isn't called a
+    real word. A perfect result with a typo reads "Gehört · Heard", not "Perfekt".
+  - **Stored** as `cls: "right", typo: true` (`DiktatToken`'s own Codable), so an app from before
+    the class (Kyle's other devices on 1.7, Android before it updates) still decodes the round and
+    reads the word as heard; a class an app doesn't know reads as a word miss instead of dropping
+    every item of the round. Untyped tokens encode exactly as before (tested; goldens unchanged).
   - **Ending**: same determiner family (der/den/dem…, ein-, kein-, possessives, dies-, jed-…), a
     pronoun case pair (ihn/ihm, mich/mir…), or a shared stem of 3+ letters with both tails in a
-    short ending list. Tagged with a grammar point when one is safe to name: the Kasus target's
+    short ending list (also with the stem cut back up to two letters, so "kleinem" for "kleinen"
+    is -em for -en, not a typo; Diktat only, the card checker keeps its rule). Tagged with a grammar point when one is safe to name: the Kasus target's
     case (Nominativ → Artikel), a Perfekt participle or auxiliary, a determiner (Artikel), an
     adjective between a determiner and a capitalised noun (Adjektivendungen).
   - Extra words are shown and not counted. Score = right ÷ the sentence's words.
@@ -96,10 +117,45 @@ The old Home tile "Listening" was the phrase library; it is now titled "Phrasen"
   target phrase (`DiktatSentence.target`). Matched folded, or for 4+ letters on its stem with an
   ending ("Bahnhof" → "Bahnhofs"). The round summary bolds from the stored headword.
 - **Nochmal schreiben · Write it again** (written-recall Phase 2): under a result that wasn't
-  perfect, an optional field to copy the sentence once with the answer in view, then *Vergleichen*
-  shows it word by word. It is stored as `HoerenItem.corrected` (a blob field: nil is left out of
-  the JSON, so no codec, record or golden change); the first attempt (`typed`, `diktat`) stays the
-  score, the stats, the coach's slips and the day's count.
+  perfect, an optional second try in **a card of its own** under the result (Kyle: the old field was
+  small and clunky), with "Die Antwort" (the sentence) at its top and the same field as the first
+  answer (same font, lines and card), then *Vergleichen* shows it word by word; Weiter sits under
+  it. On an iPad with the Pencil it is written in the writing panel, the same size as the first
+  answer's, with the sentence on the panel's bar. It is stored as `HoerenItem.corrected` (a blob
+  field: nil is left out of the JSON, so no codec, record or golden change); written in ink it is
+  `secondInk: true` (nothing to compare). The first attempt (`typed`, `diktat`) stays the score,
+  the stats, the coach's slips and the day's count. Offered once, under a result that wasn't
+  perfect (Q13: kept).
+- **Undo per writing area** (Kyle's bug, 1.7 (10)): Undo in the second try took back the first
+  answer's writing too, since both fields shared the window's undo stack. The iPad's Scribble field
+  is a `UITextView` with its own `undoManager` (`DiktatTextView`), each ink pad's canvas keeps its
+  own (`PencilCanvasView`, one `PencilBoard` per pad in `DiktatPads`, new per item), and checking an
+  answer empties the window's text undo (`clearTextUndo`) for the plain fields. `DiktatUndoTests`
+  pins the stacks; the Pencil's own undo needs Kyle's iPad.
+
+### Options · Writing, voices, music, spelling
+
+The setup lists them under Start; the drill's slider button (top right) opens the same sections in
+a sheet (`DiktatOptionsSheet`). All `@AppStorage`, global (`DiktatPrefs`), so every round keeps them.
+
+| Key | Default | What |
+|---|---|---|
+| `hoeren.diktatInput` | `pencil` | iPad only: **Stift** or **Tastatur**, also as a pencil/keyboard toggle with icons above the answer in the drill (`DiktatInputToggle`). Phones, the Mac and Android always type. |
+| `hoeren.diktatInk` | `fade` | With the Stift: **Schreiben und verblassen** (Scribble into a field; the writing turns into text and the app checks it, as before) or **Tinte bleibt** (a pad like the Schreibblatt's; the ink stays, and Aufdecken shows the sentence as words the learner taps if missed: `DiktatScorer.selfChecked`, `HoerenItem.selfChecked`). Fade stays the default: a pad can't be checked by the app (nothing reads ink, docs/WRITING_RECALL.md invariant 4), so the persistent pad isn't simpler. |
+| `hoeren.diktatPad` | lower half | iPad: the writing panel's frame as fractions of the drill (`DiktatPadFrame`): moved by its bar, resized by its corner (min 320×150 pt, kept inside after a rotation), VoiceOver actions bigger / smaller / back. The scroll leaves room for it. Its own small helper: the card face's pad geometry (branch writing-cards) is separate for now. |
+| `hoeren.diktatVoiceMode`, `hoeren.diktatVoices` | one, "" | **Eine Stimme** (a menu: the app's voice or one installed German voice, quality shown), **Zufällig** (a random voice per word from the ticked ones, never the same twice running; all German voices if none ticked), **Abwechselnd** (the ticked ones in turn). Voices missing on this device are skipped; none left means the app's voice (`DiktatVoicePlan`). The voice is picked per item, kept for its replays, named under the play button and stored as `HoerenItem.voice` (blob field, omitted when nil). iOS: AVSpeech German voices (`GermanVoiceCatalog`); Android: the engine's installed offline German voices (the online twins are left out), played by name; the list fills once the engine is up (the setup and the drill re-read it for a few seconds). |
+| `hoeren.music` | `duck` | iOS: **Musik beim Vorlesen** for music from another app. *Leiser*: `.playback` + `.duckOthers`, then `setActive(false, .notifyOthersOnDeactivation)` after each word so the music comes back up. *Pausieren*: a non-mixable `.playback` session interrupts the music, deactivated the same way so the music app may carry on. *Normal*: `.mixWithOthers`, full volume. Only Diktat passes a rule (`HoerenPlayer.music` → `SpeechService.speak(segments:music:)`); cards, stories and the rest keep the old session (duck, left active). Hidden on the Mac and Android. |
+| `hoeren.diktatStrictSpelling` | off | Typos count wrong. |
+
+### The finish
+
+Every round ends on `DiktatFinishView` (it replaced the summary list): die Figur cheering beside the
+gold trophy and the Bauhaus confetti of the Schreibblatt's finish (`SchreibblattJubelScene`,
+`BauhausConfetti`, tap to cheer again, Reduce Motion: no confetti), "Diktat geschafft" with the words
+heard, then the round's numbers (`DiktatRoundStats`, two to a row): words written, words heard,
+right the first time, replays, typos, second tries, time. Then the endings missed, every item word
+by word (with its second try), Noch eine Runde and Fertig. Shared, so Android shows it too (its
+scene is the stand-in).
 
 ### Wörter aus einem Deck · Words from a deck
 
@@ -120,8 +176,11 @@ the deck aside).
 - **Still never `applyDrillResult`, and never the card's schedule**: picking reads the SRS fields,
   nothing writes them. Misses go to the coach (vocabulary touches, an article slip as a cloze) and
   the Hören deck exactly as for a sentence.
-- A deck round is saved with `sourceRaw = "deck:<id>"`; it counts in the Diktat totals but not in
-  the Hörprofil per level (`HoerenStats.wordsByLevel`), since a deck's words have no level.
+- A deck round is saved with `sourceRaw = "deck:<id>"`; it counts in the Diktat totals and on its
+  own line of the Hörprofil, **Aus deinen Decks** (`HoerenStats.deckWords` / `deckRight`, Q12), not
+  per level (`wordsByLevel`), since a deck's words have no level.
+- "Save to the Hören deck" still shows for a missed deck word (Q11: kept).
+- Its row in Zuletzt / Verlauf says "N words", not "N sentences" (`HoerenRoundFacts.summaryLine`).
 - Android: the same shared screens; the decks come from `DeckLibrary`.
 
 ## Stories ▸ Hören (predict, listen, summary, compare)
@@ -179,12 +238,31 @@ reached to read, so nothing cites it. `-today.debugHoerCheck 1` offers the check
 | `-hoeren.debugOpen hub\|zahlen\|diktat\|gist\|stats\|speller\|story` | Opens that screen in a sheet. `story` is the seeded story in Hören mode; `speller` plays each kind as digits and as spelled text. |
 | `-hoeren.debugOpen diktatWords` | Seeds the document deck "[debug] Diktat Wörter" (eight cards, two due and missed) and opens the setup with it chosen. Refuses while sync runs. |
 | `-hoeren.debugOpen diktatWordsPlay` | A word round, "der strasse" typed for "die Straße" and revealed: the English and the second-try field. |
-| `-hoeren.debugOpen diktatRevealed` | A Goethe sentence answered with an ending miss and revealed: the headword in bold, the second-try field. |
+| `-hoeren.debugOpen diktatRevealed` | A Goethe sentence answered with an ending miss and revealed: the headword in bold, the second try in its own card (on an iPad with the Pencil: in the writing panel). |
 | `-hoeren.debugOpen diktatSecond` | The same with the second try typed and compared. |
+| `-hoeren.debugOpen diktatTypo` | Kyle's case: "die Auschreibung" for "die Ausschreibung" in a word round, revealed: the typo in purple, "Gehört · Heard". |
+| `-hoeren.debugOpen diktatPlay` | A fresh three-sentence round, full screen: on an iPad the writing panel and the pencil/keyboard toggle (add `-hoeren.diktatInk stays` for the ink pad, `-hoeren.diktatInput keyboard` for the field). |
+| `-hoeren.debugOpen diktatInk` | Ink that stays, Aufdecken pressed: the sentence as words to tap, the first marked missed (iPad: the panel shows the sentence as glyph-outline ink; pass `-hoeren.diktatInk stays`). |
+| `-hoeren.debugOpen diktatOptions` | A sentence revealed, then the options sheet (after 1.5 s): voices, music, strict spelling (and writing on an iPad). |
+| `-hoeren.debugOpen diktatFinish` | A three-sentence round answered (an ending miss with its second try, a typo, a right one): the finish screen. |
+| `-hoeren.debugSeed 1` also | adds a Diktat ▸ Wörter round (for "Aus deinen Decks" in the stats) if there is none. |
 | `-hoeren.debugVerify 1` | Prints "Hören ALL OK" and the pool sizes, or the failures. |
 | `-hoeren.debugCannedJudge 1` | The DEBUG judge answers ja / teilweise / nein in turn without a model. |
 
 ## Still open
+
+- **Kyle's iPad and Pencil** (the simulator has neither a Pencil nor another app's music): Scribble
+  into the panel's field and Undo from the Scribble palette in the second try (must not reach the
+  first answer); the ink pad's undo, wrist guard and lines; moving and resizing the panel by hand;
+  each music rule with real music playing (does it come back up after Leiser, does the music app
+  carry on after Pausieren); the Premium/Enhanced voices he has installed, Zufällig and Abwechselnd
+  by ear.
+- An *Endlos* table mode for Diktat (rows with a speaker icon, auto-advance) is being mocked up
+  by a design agent; not built.
+- Screens from the build (iOS simulator iPad Air 13" / iPhone Air, Android emulator):
+  `~/.hermes/cache/scratch/kartei-hoeren/shots/`.
+- Android: no music rule yet (`AudioManager` focus with `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` would
+  be the route) and no Pencil options.
 
 - Listen to the speller A/B on a device's premium voice; give digits to a kind only if the voice
   reads them right.

@@ -91,6 +91,14 @@ nonisolated struct HoerenItem: Codable, Hashable, Sendable, Identifiable {
     /// The second try after the reveal ("Nochmal schreiben"), written with the answer in view.
     /// Practice only: the first attempt (`typed`, `diktat`) stays the score. Nil when skipped.
     var corrected: String? = nil
+    /// The voice that read it (an identifier of the device's voices), when Diktat's options chose
+    /// one. Nil: the app's voice.
+    var voice: String? = nil
+    /// Written in ink that stays and checked by the learner word by word (nothing reads ink).
+    /// `typed` is empty then. Nil: typed or Scribbled, checked by the app.
+    var selfChecked: Bool? = nil
+    /// The second try was written in ink (nothing to compare, so `corrected` stays nil).
+    var secondInk: Bool? = nil
 
     // Worum geht's?
     var predictions: [String]? = nil

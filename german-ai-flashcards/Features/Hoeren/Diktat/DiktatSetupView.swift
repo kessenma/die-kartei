@@ -14,6 +14,9 @@
 //  courses come from each app's `DiktatSetupView+Platform.swift` (iOS: SwiftData; Android has no
 //  courses yet, so that section stays hidden). The decks too (`deckChoices`, `deckWords`).
 //
+//  Under the round: Diktat's options (`DiktatOptionsSections`: writing on an iPad, voices, music,
+//  strict spelling), the same ones the exercise's slider button opens.
+//
 
 #if !os(Android)
 import SwiftData
@@ -39,6 +42,8 @@ struct DiktatSetupView: View {
     @State var count = 5
     @State var seeded = false
     @State var running: DiktatConfig?
+    /// The device's German voices, for the voice options.
+    @State var voices: [DiktatVoiceOption] = []
 
     private static let levels: [CEFRLevel] = [.a1, .a2, .b1]
 
@@ -150,6 +155,12 @@ struct DiktatSetupView: View {
                 .disabled(course == nil && deck == nil && sources.isEmpty)
                 .listRowBackground(Color.clear)
             }
+
+            // The options, also in the exercise (its slider button).
+            if DiktatDevice.pencilAvailable { DiktatWritingSection() }
+            if !voices.isEmpty { DiktatVoiceSection(voices: voices) }
+            if DiktatDevice.musicAvailable { DiktatMusicSection() }
+            DiktatSpellingSection()
         }
         .themedListScreen()
         .navigationTitle(HoerenRoundKind.diktat.germanLabel)
@@ -160,8 +171,18 @@ struct DiktatSetupView: View {
                 level = Self.levels.contains(declared) ? declared : (declared.hoerenRank > 2 ? .b1 : .a1)
             }
             countCourses()
+            voices = DiktatDevice.voices()
             decks = deckChoices().filter { $0.wordCount >= DiktatDeckChoice.minimum }
             if deck == nil { deckID = "" }
+        }
+        .task {
+            // Android's speech engine lists its voices once it is up (iOS has them at once).
+            var tries = 0
+            while voices.isEmpty && tries < 8 {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                voices = DiktatDevice.voices()
+                tries += 1
+            }
         }
         .onChange(of: level) { _, _ in countCourses() }
         .onChange(of: deckID) { _, _ in count = min(max(count, countRange.lowerBound), countRange.upperBound) }
