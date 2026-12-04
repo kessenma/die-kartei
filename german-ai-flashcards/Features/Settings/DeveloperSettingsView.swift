@@ -108,6 +108,23 @@ struct DeveloperSettingsView: View {
             }
             .themedListRow()
 
+            // The 40-word ink probe: needs the Apple Pencil, so iPad only.
+            if ThisDevice.kind == .iPad {
+                Section {
+                    NavigationLink {
+                        InkProbeView()
+                    } label: {
+                        Label("Schrift-Probe · Ink probe", systemImage: "pencil.and.scribble")
+                    }
+                } header: {
+                    Text("Schreiben · Handwriting").themedSectionHeader()
+                } footer: {
+                    Text("Write 40 card words with the Pencil; Vision and the Pencil's own recognizer read each one. The hit rates decide whether the app may ever check handwriting.")
+                        .font(.caption2)
+                }
+                .themedListRow()
+            }
+
             Section {
                 Toggle(isOn: $kasusAIStories) {
                     Label("KI-Geschichten im Kasus-Pfad", systemImage: "wand.and.sparkles")

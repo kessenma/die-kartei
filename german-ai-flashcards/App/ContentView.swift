@@ -83,6 +83,7 @@ struct ContentView: View {
     @State private var zeichnenDebug: ZeichnenDebugOpen?
     @State private var schreibenDebug: SchreibenDebugOpen?
     @State private var hoerenDebug: HoerenDebugOpen?
+    @State private var inkProbeDebug: InkProbeDebugOpen?
     @State private var spieleDebug: SpieleDebugOpen?
     /// `-jobPrep.debugOpen hub|count|phrases|formulas|posting|collect|pdf|save`: the job-ad word count and Collect mode.
     @State private var jobVocabDebug: JobVocabDebugOpen?
@@ -294,6 +295,16 @@ struct ContentView: View {
             }
             .environment(router)
             .environment(settingsRouter)
+        }
+        .sheet(item: $inkProbeDebug) { open in
+            NavigationStack {
+                InkProbeView(cannedResults: open == .results ? InkProbeDebugOpen.cannedResults : nil)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { inkProbeDebug = nil }
+                        }
+                    }
+            }
         }
         .sheet(item: $hoerenDebug) { open in
             NavigationStack {
@@ -635,6 +646,10 @@ struct ContentView: View {
                 let seeded = SchreibblattDebugSeeder.seed(in: modelContext)
                 print("[schreibblatt] seeded \(seeded.title): \(seeded.strokeCount) strokes")
             }
+            // `-schreibblatt.debugExportPDF 1`: the newest sheet's PDF into Documents.
+            if UserDefaults.standard.bool(forKey: "schreibblatt.debugExportPDF") {
+                print("[schreibblatt] pdf \(SchreibblattDebugSeeder.exportNewestPDF(in: modelContext))")
+            }
 
             // `-schreibblatt.debugOpen hub|wahl|blatt`: the Schreibblatt hub sits under the third
             // wide tile on Home, its word picker a tap further in; neither can be tapped here.
@@ -677,6 +692,12 @@ struct ContentView: View {
             if let raw = UserDefaults.standard.string(forKey: "hoeren.debugOpen") {
                 hoerenDebug = HoerenDebugOpen(argument: raw)
                 print("[hoeren] open \(raw): \(hoerenDebug == nil ? "no such screen" : "ok")")
+            }
+            // `-inkProbe.debugOpen probe|results`: Settings ▸ Developer ▸ Schrift-Probe (iPad);
+            // `results` is a canned run, since the simulator has no Pencil.
+            if let raw = UserDefaults.standard.string(forKey: "inkProbe.debugOpen") {
+                inkProbeDebug = InkProbeDebugOpen(rawValue: raw)
+                print("[inkProbe] open \(raw): \(inkProbeDebug == nil ? "no such screen" : "ok")")
             }
             if UserDefaults.standard.bool(forKey: "hoeren.debugVerify") {
                 print(HoerenDebugSeeder.runVerification())
