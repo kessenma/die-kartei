@@ -27,6 +27,9 @@ struct FullscreenCardView: View {
     /// The current card's answer if it was revealed in the player already.
     var writeAnswer: WriteFaceAnswer? = nil
     var onWriteAnswer: (WriteFaceAnswer) -> Void = { _ in }
+    /// Look–cover–write: the current card starts with its word in view (the player decides).
+    var writeLooksFirst = false
+    var onWriteCovered: () -> Void = {}
     /// Aufdecken here: the player turns the card and pre-selects the rating, as on its own face.
     var onWriteReveal: (WriteFaceOutcome) -> Void = { _ in }
     var accent: Color = .accentColor
@@ -302,6 +305,8 @@ struct FullscreenCardView: View {
                             onTyping: { writeTyping = $0 },
                             answered: writeAnswer,
                             onAnswer: onWriteAnswer,
+                            lookFirst: writeLooksFirst,
+                            onCovered: onWriteCovered,
                             onReveal: onWriteReveal)
                 .id("fs-write-\(writeFaceToken)")
                 .offset(x: dragOffset * 0.3)

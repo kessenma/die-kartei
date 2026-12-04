@@ -57,7 +57,9 @@ extension CardDeckView {
                 WriteAnswerFace(prompt: prompt, accent: brandAccent,
                                 onTyping: { writeFieldFocused = $0 },
                                 answered: currentWriteAnswer,
-                                onAnswer: { noteWriteAnswer($0) }) { outcome in
+                                onAnswer: { noteWriteAnswer($0) },
+                                lookFirst: currentWriteLooksFirst,
+                                onCovered: { noteWriteCovered() }) { outcome in
                     answerWrite(outcome)
                 }
                 // A card the session brings back (rated Again) asks afresh.

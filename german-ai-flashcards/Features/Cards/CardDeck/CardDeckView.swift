@@ -65,6 +65,10 @@ struct CardDeckView: View {
     /// so the full screen and the player behind it show the same answer.
     @State var writeAnswer: WriteFaceAnswer?
     @State var writeAnswerToken: String?
+    /// Look–cover–write (off by default): a never-reviewed card shows its word first.
+    @AppStorage(CardStudyPrefs.writeFaceLookFirstKey) var writeFaceLookFirst = false
+    /// The face whose word was covered already (`writeFaceToken`), in either view of it.
+    @State var writeCoveredToken: String?
     /// "Make this sentence a card": the inspector translating an example sentence for this deck.
     @State var sentenceInspector: WordInspectorModel?
     @State var hasStarted = false
@@ -448,6 +452,8 @@ struct CardDeckView: View {
                     writeFaceToken: writeFaceToken,
                     writeAnswer: currentWriteAnswer,
                     onWriteAnswer: { noteWriteAnswer($0) },
+                    writeLooksFirst: currentWriteLooksFirst,
+                    onWriteCovered: { noteWriteCovered() },
                     onWriteReveal: { answerWrite($0) },
                     accent: brandAccent,
                     ratesInPlayer: isSRSMode

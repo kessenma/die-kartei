@@ -15,7 +15,13 @@ nonisolated struct WriteFaceOutcome: Equatable, Sendable {
     var suggestion: WrittenSuggestion
     /// The checker's verdict for a typed answer; nil for ink or nothing written.
     var verdict: WrittenVerdict?
+    /// A hint, or nothing written. (A shown-first answer is assisted too: `countsAssisted`.)
     var assisted: Bool
+    /// Look–cover–write: the word was shown before it was written (`afterLook`).
+    var shownFirst: Bool = false
+
+    /// Assisted in the rating's sense (invariant 3): a hint, nothing written, or shown first.
+    var countsAssisted: Bool { assisted || shownFirst }
 }
 
 /// One line saying what happened, in plain words. `cause` lets a player pick its own icon.
@@ -56,6 +62,25 @@ nonisolated enum WriteFaceRules {
         WriteFaceOutcome(suggestion: usedHint || !wrote ? .didntKnow : .yourCall, verdict: nil,
                          assisted: usedHint || !wrote)
     }
+
+    // MARK: Look–cover–write
+
+    /// Whether this showing of a card starts with its word in view (look, cover, write): the
+    /// setting is on, the card was never reviewed, and it is the card's first showing this session
+    /// (a card rated Again comes back without the look). Not yet covered in either view of it.
+    static func looksFirst(settingOn: Bool, neverReviewed: Bool, firstShowing: Bool, covered: Bool) -> Bool {
+        settingOn && neverReviewed && firstShowing && !covered
+    }
+
+    /// An answer written after the word was shown is assisted (invariant 3, extended): Didn't know
+    /// is pre-selected whatever was written, the checker's verdict is kept to show. The learner
+    /// still taps the rating and can change it (invariant 2).
+    static func afterLook(_ outcome: WriteFaceOutcome) -> WriteFaceOutcome {
+        WriteFaceOutcome(suggestion: .didntKnow, verdict: outcome.verdict, assisted: outcome.assisted, shownFirst: true)
+    }
+
+    /// The look step's line under the word.
+    static let lookInstruction = "A new word: look at it, then cover it and write it from memory."
 
     // MARK: Words on the face
 
@@ -113,7 +138,13 @@ nonisolated enum WriteFaceRules {
     /// Plain words for what happened. Never "wrong German": the card's word is the yardstick, and
     /// an ungeprüft sentence never says wrong (invariant 5).
     static func verdictLine(prompt: WriteRecallPrompt, result: WrittenAnswerResult?, usedHint: Bool,
-                            assisted: Bool) -> WriteVerdictLine {
+                            assisted: Bool, shownFirst: Bool = false) -> WriteVerdictLine {
+        if shownFirst {
+            // The checker's words stay (right is still right); the rating is the first look's.
+            var line = verdictLine(prompt: prompt, result: result, usedHint: usedHint, assisted: assisted)
+            line.detail = "Shown first, so it counts as Didn't know this time. Change the rating if you like."
+            return line
+        }
         if usedHint {
             return WriteVerdictLine(title: "With the hint", detail: "A hinted answer counts as Didn't know.",
                                     cause: .hint, good: false)

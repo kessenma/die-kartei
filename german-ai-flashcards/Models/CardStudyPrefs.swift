@@ -31,6 +31,10 @@ enum CardStudyPrefs {
     /// On an iPad, how the Schreiben face takes the answer: `pencil` (self-checked) or `keyboard`
     /// (checked, Scribble works there too). Elsewhere it is always the keyboard.
     static let writeFaceInputKey = "cards.writeFaceInput"
+    /// Look–cover–write on the Schreiben face: a card never reviewed shows its word first, then is
+    /// covered and written from memory; such an answer counts as assisted (`WriteFaceRules.afterLook`).
+    /// Off by default.
+    static let writeFaceLookFirstKey = "cards.writeFaceLookFirst"
 
     // `writeAfterMissAvailable` (an iPad, for the Pencil) lives in CardStudyPrefs+Device.swift,
     // so this file stays Foundation-only and shared with Android.
@@ -49,6 +53,10 @@ enum CardStudyPrefs {
 
     static func writeFace(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
         defaults.bool(forKey: writeFaceKey)
+    }
+
+    static func writeFaceLookFirst(_ defaults: UserDefaults = SharedDefaults.store) -> Bool {
+        defaults.bool(forKey: writeFaceLookFirstKey)
     }
 }
 

@@ -46,6 +46,10 @@ struct WriteAnswerFace: View {
     var answered: WriteFaceAnswer? = nil
     /// The answer, for the player to hand to the other view.
     var onAnswer: (WriteFaceAnswer) -> Void = { _ in }
+    /// Look–cover–write (`WriteFaceRules.looksFirst`): this showing starts with the word in view.
+    var lookFirst: Bool = false
+    /// The word was covered here, so the other view of the card doesn't show it again.
+    var onCovered: () -> Void = {}
     /// Called once, when the learner reveals the answer.
     let onReveal: (WriteFaceOutcome) -> Void
 
@@ -62,6 +66,10 @@ struct WriteAnswerFace: View {
     @State private var forceKeyboard = false
     /// Revealed from `answered`: whatever was written is in the other view, so no pad here.
     @State private var restored = false
+    /// Look–cover–write: the word is in view, nothing to write yet.
+    @State private var looking = false
+    /// The word was shown first: whatever is written counts as assisted (`WriteFaceRules.afterLook`).
+    @State private var lookedFirst = false
     @FocusState private var fieldFocused: Bool
     @Environment(\.appTheme) private var appTheme
     @Environment(\.colorScheme) private var colorScheme
@@ -82,19 +90,24 @@ struct WriteAnswerFace: View {
     var body: some View {
         VStack(spacing: 14) {
             card
-            if usesPencil {
-                if !restored { pad }
-            } else if !revealed {
-                field
+            if looking {
+                lookControls
+            } else {
+                if usesPencil {
+                    if !restored { pad }
+                } else if !revealed {
+                    field
+                }
+                if !revealed { actions }
+                if CardStudyPrefs.writeFacePencilAvailable, !revealed { inputPicker }
             }
-            if !revealed { actions }
-            if CardStudyPrefs.writeFacePencilAvailable, !revealed { inputPicker }
         }
         .frame(maxWidth: 520)
         .padding(.horizontal)
         .padding(.bottom, 6)
         .onChange(of: paper, initial: true) { board.darkPaper = paper.isDark }
         .onAppear {
+            if lookFirst, answered == nil, !revealed, !lookedFirst { looking = true }
             restore()
             runDebugScript()
         }
@@ -107,42 +120,10 @@ struct WriteAnswerFace: View {
 
     private var card: some View {
         VStack(spacing: 12) {
-            switch prompt.kind {
-            case .cue:
-                Text(prompt.english)
-                    .font(.title2.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                Text(cueLine)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            case .sentence, .phrase:
-                Text(sentence)
-                    .font(.system(.title2, design: .serif))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(prompt.english)
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                if prompt.trust == .ungeprueft {
-                    Label(prompt.trust.label, systemImage: "questionmark.circle")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            if revealed {
-                revealedPart
-            } else if usedHint {
-                Text(prompt.hint)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(accent)
-                    .accessibilityLabel("Starts with \(String(prompt.hint.dropLast()))")
+            if looking {
+                lookContent
             } else {
-                Text(instruction)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                question
             }
         }
         .padding(24)
@@ -154,7 +135,98 @@ struct WriteAnswerFace: View {
                                       lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1))
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(revealed ? revealedAccessibilityLabel : questionAccessibilityLabel)
+        .accessibilityLabel(looking ? lookAccessibilityLabel
+                            : revealed ? revealedAccessibilityLabel : questionAccessibilityLabel)
+    }
+
+    // MARK: - Look–cover–write
+
+    /// The word the look step shows: the card's German as the answer would show it.
+    private var lookWord: String { prompt.kind == .cue ? prompt.expected.display : prompt.cardGerman }
+
+    /// A new card's word in view, before it is covered and written: an exception to invariant 6
+    /// the learner switched on, and the answer then counts as assisted.
+    private var lookContent: some View {
+        VStack(spacing: 10) {
+            Text(prompt.english)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            WriteCoverWord(german: lookWord, covered: false)
+                .foregroundStyle(accent)
+            Text(WriteFaceRules.lookInstruction)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var lookAccessibilityLabel: String {
+        "New word: \(lookWord), \(prompt.english). Look at it, then cover it and write it."
+    }
+
+    private var lookControls: some View {
+        HStack(spacing: 12) {
+            Button {
+                SpeechService.shared.speak(lookWord)
+            } label: {
+                Label("Listen", systemImage: "speaker.wave.2.fill")
+                    .font(.footnote.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            WriteCoverButton(covered: false, action: cover)
+        }
+        .tint(accent)
+    }
+
+    private func cover() {
+        guard looking else { return }
+        withAnimation(.easeOut(duration: 0.15)) { looking = false }
+        lookedFirst = true
+        onCovered()
+    }
+
+    // MARK: - The question
+
+    @ViewBuilder
+    private var question: some View {
+        switch prompt.kind {
+        case .cue:
+            Text(prompt.english)
+                .font(.title2.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Text(cueLine)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        case .sentence, .phrase:
+            Text(sentence)
+                .font(.system(.title2, design: .serif))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(prompt.english)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            if prompt.trust == .ungeprueft {
+                Label(prompt.trust.label, systemImage: "questionmark.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+
+        if revealed {
+            revealedPart
+        } else if usedHint {
+            Text(prompt.hint)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(accent)
+                .accessibilityLabel("Starts with \(String(prompt.hint.dropLast()))")
+        } else {
+            Text(instruction)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
     }
 
     // The words are shared with Android (`WriteFaceRules`, core).
@@ -250,7 +322,7 @@ struct WriteAnswerFace: View {
     /// Plain words for what happened (`WriteFaceRules.verdictLine`, shared with Android).
     private var verdictLine: WriteVerdictLine {
         WriteFaceRules.verdictLine(prompt: prompt, result: result, usedHint: usedHint,
-                                   assisted: outcome?.assisted == true)
+                                   assisted: outcome?.assisted == true, shownFirst: outcome?.shownFirst == true)
     }
 
     // MARK: - Writing
@@ -314,7 +386,7 @@ struct WriteAnswerFace: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            if !usedHint, !prompt.hint.isEmpty {
+            if !usedHint, !lookedFirst, !prompt.hint.isEmpty {
                 Button {
                     usedHint = true
                 } label: {
@@ -348,7 +420,7 @@ struct WriteAnswerFace: View {
         guard !revealed else { return }
         fieldFocused = false
         // Shared with Android (`WriteFaceRules`), so both grade the same.
-        let outcome: WriteFaceOutcome
+        var outcome: WriteFaceOutcome
         if usesPencil {
             outcome = WriteFaceRules.revealInk(wrote: board.strokeCount > 0, usedHint: usedHint)
             board.isLocked = true
@@ -357,6 +429,8 @@ struct WriteAnswerFace: View {
             outcome = revealed.outcome
             result = revealed.result
         }
+        // Look–cover–write: shown first, so assisted whatever was written (Didn't know chosen).
+        if lookedFirst { outcome = WriteFaceRules.afterLook(outcome) }
         self.outcome = outcome
         withAnimation(.easeOut(duration: 0.2)) { revealed = true }
         onAnswer(WriteFaceAnswer(typed: typed, usedHint: usedHint, result: result, outcome: outcome, ink: usesPencil))
@@ -381,6 +455,8 @@ struct WriteAnswerFace: View {
         guard let script = Self.debugScript else { return }
         Self.debugScript = nil
         forceKeyboard = true
+        // With look–cover–write on, the script covers the word first, as the learner would.
+        if looking { cover() }
         typed = script.typed
         guard script.reveal else {
             // Typing, with the keyboard up: how the face sits above it.

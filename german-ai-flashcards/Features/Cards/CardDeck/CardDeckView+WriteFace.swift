@@ -27,6 +27,21 @@ extension CardDeckView {
         writeAnswerToken = writeFaceToken
     }
 
+    /// Look–cover–write: this showing starts with the word in view (`WriteFaceRules.looksFirst`):
+    /// the setting is on, the card was never reviewed, it is the card's first showing this
+    /// session, and its word wasn't covered already in the other view.
+    var currentWriteLooksFirst: Bool {
+        guard currentWritePrompt != nil else { return false }
+        let neverReviewed = savedCards.indices.contains(currentIndex) && savedCards[currentIndex].totalReviews == 0
+        return WriteFaceRules.looksFirst(settingOn: writeFaceLookFirst, neverReviewed: neverReviewed,
+                                         firstShowing: (requeueCounts[currentIndex] ?? 0) == 0,
+                                         covered: writeCoveredToken == writeFaceToken)
+    }
+
+    func noteWriteCovered() {
+        writeCoveredToken = writeFaceToken
+    }
+
     /// Whether the card's answer may show outside the face yet (`WriteFaceRules.answerMayShow`):
     /// the validation badge, the example row, a picture.
     var writeAnswerMayShow: Bool {

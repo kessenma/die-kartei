@@ -9,7 +9,7 @@ written answer *inside* the player, so the normal rating row stays the one place
 moves.
 
 Built 2026-12-03 on branch `writing-recall` (Phase 1, then Phase 2: Diktat ▸ Wörter, the second
-try, Schreibblatt ▸ Abruf, the ink probe). Research and options:
+try, Schreibblatt ▸ Abruf, the ink probe, look–cover–write). Research and options:
 `~/.hermes/cache/scratch/kartei-writing-exercises/REPORT.md`; the brief: "Die Kartei —
 handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
 [Still needs Kyle's iPad](#still-needs-kyles-ipad-and-pencil).
@@ -43,7 +43,9 @@ handwriting-first vocabulary exercises" (3 Dec 2026). **Device check open:** see
 2. **The learner always taps.** A pre-selected rating is a suggestion: it can be changed, and
    auto-advance never fires from a pre-selection.
 3. **Assisted is Didn't know.** The first-letter hint, or Aufdecken with an empty field or a blank
-   pad, pre-selects Didn't know (Anki *Again*, Leitner *Wrong*, quiz ✗).
+   pad, pre-selects Didn't know (Anki *Again*, Leitner *Wrong*, quiz ✗). So does an answer written
+   after look–cover–write showed the word (`WriteFaceRules.afterLook`; the checker's verdict is
+   still shown, "Richtig" stays right, only the rating is the first look's).
 4. **Ink is never read.** Nothing looks at the strokes except "is there any" (`strokeCount`).
    The pad is locked after Aufdecken so the writing stays as it was to compare.
 5. **An ungeprüft sentence never says wrong.** It can say "right" (the card's own word); anything
@@ -175,6 +177,7 @@ bundled match still lifts Goethe sentences to trusted).
 |---|---|---|
 | `cards.writeFace` (`CardStudyPrefs.writeFaceKey`) | off | deck start screen (`FlashcardPreviewOptionsView`, both layouts), the player's Aa menu, Settings ▸ Flashcards; the same three on Android (one key, so a future prefs sync lines up) |
 | `cards.writeFaceInput` | `pencil` | the face itself, iPad only |
+| `cards.writeFaceLookFirst` (`CardStudyPrefs.writeFaceLookFirstKey`) | off | Settings ▸ Flashcards, shown under the Schreiben switch when it is on (iOS, Mac) |
 
 `FlashcardPreviewOptionsView` is compiled by Android; both apps pass the `writeFace` binding.
 
@@ -194,6 +197,7 @@ bundled match still lifts Goethe sentences to trusted).
 | Tests | `DieKarteiCore/Tests/DieKarteiCoreTests/WrittenRecallCoreTests.swift` (checker, planner, trust, prompts, `WriteFaceRulesTests`); `german-ai-flashcardsTests/WritingRecallTests.swift` (bundled lists, labels, a whole session asked, render) |
 | Phase 2: Diktat | `Services/Hoeren/DiktatWordSource.swift` (core: `DiktatWordSource`, `DiktatHighlight`), `DiktatScorer.score(firstWordCaseFree:)`, `HoerenItem.corrected`, `DiktatSentence.target`; `Features/Hoeren/Diktat/DiktatSetupView(+Platform).swift`, `DiktatView.swift` (shared with Android), Android `SharedViews/DiktatSetupView+Platform.swift`; tests core `DiktatWordsTests` |
 | Phase 2: Abruf | `SchreibblattLayout.hideGerman`, `Services/SchreibblattRecall.swift` (core: marks, miss stats), `SchreibblattPractice.Reason.recallMisses`, `SchreibblattSheet.hideGerman`/`recallMarksData` (+ Android's record), `Features/Schreibblatt/SchreibblattRecallDock.swift`, the crib sheet's recall mode, `SchreibblattSheetDetails` (shared), `PencilBoard.ScreenAction` on the dock; tests core `SchreibblattRecallTests`, `SchreibblattPDFTests.anAbrufSheetPrintsNoGermanButKeepsItsEnglish` |
+| Phase 2: look–cover–write | `WriteFaceRules.looksFirst` / `afterLook`, `WriteFaceOutcome.shownFirst` (core), `CardStudyPrefs.writeFaceLookFirstKey`, the look step in `WriteAnswerFace`, `WriteCoverWord` / `WriteCoverButton` (in `WriteItSheet.swift`), `CardDeckView+WriteFace.currentWriteLooksFirst`, `FullscreenCardView.writeLooksFirst`, `CardSettingsView`; tests core `WriteLookFirstTests` |
 | Phase 2: ink probe | `Services/Writing/InkProbe.swift` (words, hits, report), `Features/Settings/InkProbeView.swift`, the row in `DeveloperSettingsView`, `PencilBoard.currentDrawing`; tests `InkProbeTests` |
 
 ## Debug launch arguments (DEBUG only)
@@ -213,6 +217,7 @@ bundled match still lifts Goethe sentences to trusted).
 | `-cards.writeFaceInput keyboard` | (any `@AppStorage` key works as a launch argument) the keyboard on an iPad for one launch. |
 | `-hoeren.debugOpen diktatWords\|diktatWordsPlay\|diktatRevealed\|diktatSecond` | Phase 2 Diktat: the setup with a seeded deck chosen, a word answered and revealed, a sentence revealed (bold headword, second-try field), the second try compared (docs/HOEREN.md). |
 | `-schreibblatt.debugSeed 1 -schreibblatt.debugAbruf 1 -schreibblatt.debugOpen blatt` | An Abruf sheet: covered on the iPad; on a phone the details with the German covered. Add `-schreibblatt.debugRecall marked` (iPad: Aufdecken + two marks after 3 s; phone: uncovered) and `-schreibblatt.debugExportPDF 1` (the PDF into Documents) (docs/SCHREIBBLATT.md). |
+| `-cards.debugOpen writeFace -cards.writeFaceLookFirst 1` | Look–cover–write: the seeded (never reviewed) card shows its word first. With `writeRight` instead of `writeFace`: covered, typed right and revealed, "Richtig" with Didn't know chosen. |
 | `-inkProbe.debugOpen probe\|results` | The ink probe in a sheet (iPad); `results` is a canned run of 12 words. Add `-inkProbe.debugInk 1` to read the next word drawn as glyph-outline strokes, since the simulator can't be written on. |
 
 The revealed states type into the field even on an iPad set to the Pencil.
@@ -225,7 +230,24 @@ The revealed states type into the field even on an iPad set to the Pencil.
 | Second try | "Nochmal schreiben" under a result that wasn't perfect, kept as `HoerenItem.corrected` (a blob field: nil is omitted, so no codec or golden change; tested); the sentence's headword / participle / Kasus target in bold | docs/HOEREN.md ▸ Diktat |
 | Schreibblatt ▸ Abruf | "Deutsch verdecken" on the setup screen (off, frozen): the Vorlage's German prints blank (one renderer, both PDFs); on the iPad the Spickzettel starts hidden and Aufdecken on the dock shows the current table with ✓/✗; on paper the details screen does; ✗ → Braucht Übung | docs/SCHREIBBLATT.md ▸ Abruf |
 | Ink probe | Settings ▸ Developer ▸ Schrift-Probe (iPad only): 40 card words on the shared Pencil pad, read by Vision (de-DE) and by `PKStrokeRecognizer` (iOS 27, German listed); exact-hit rate per reader, a per-word table, copy/share as text | below |
-| Look–cover–write | not built (see Phases) | |
+| Look–cover–write | "Neue Wörter erst zeigen · Show new words first" (Settings ▸ Flashcards, under the Schreiben switch; `cards.writeFaceLookFirst`, off): a card never reviewed (`totalReviews == 0`) shows its word and English first, with Listen and Schreib es's Verdecken; then the normal face. Its answer is assisted (Didn't know pre-selected, invariant 3) | below |
+
+### Look–cover–write
+
+- **Which cards** (`WriteFaceRules.looksFirst`): the setting on, the card never reviewed, its first
+  showing this session (a card rated Again comes back without the look), and not yet covered in the
+  other view of it (`CardDeckView.writeCoveredToken`, so full screen and the player agree).
+- **The look**: the English, the German as the answer would show it (with its article on the cue),
+  "A new word: look at it, then cover it and write it from memory.", Listen, and Verdecken
+  (`WriteCoverWord` / `WriteCoverButton`, taken out of `WriteItSheet` so both use one cover step).
+  No pad, field or hint until it is covered. This is a deliberate exception to invariant 6, which
+  the learner switches on; VoiceOver reads "New word: …".
+- **The answer counts as assisted** (`afterLook`): Didn't know is pre-selected whatever was
+  written, typed or ink, and the verdict line adds "Shown first, so it counts as Didn't know this
+  time. Change the rating if you like." The learner still taps (invariant 2). Q4 stays open: this
+  is the conservative reading (a word seen seconds ago isn't recalled yet), easy to change in one
+  function.
+- iOS and the Mac only so far: Android's face has no look step (the rule is in the core for it).
 
 ### The ink probe
 
@@ -255,7 +277,7 @@ The revealed states type into the field even on an iPad set to the Pencil.
 iOS and the Mac, the setting, the debug arguments. No AI, no schema. Works offline; Today's
 "review due cards" gets it for free (it runs the same player).
 
-**Phase 2 — listening and the sheet.** Built (above), except look–cover–write.
+**Phase 2 — listening and the sheet.** Built (above), look–cover–write included (iOS/Mac).
 - *Diktat ▸ Wörter*: a "Wörter aus einem Deck" source in `DiktatSetupView` (a `deck` case in
   `DiktatConfig`/`DiktatSentenceBank`, core); the card's German, article included, is both the audio
   and the transcript; scored by `DiktatScorer`; still never `applyDrillResult` (Hören invariant),
@@ -274,7 +296,7 @@ iOS and the Mac, the setting, the debug arguments. No AI, no schema. Works offli
   `PKStrokeRecognizer` if German is in `supportedLanguages` (gate with `if #available(iOS 27, *)`;
   the target is 26.2). Hit rate per reader; this decides whether Phase 4's "Prüfen" ships.
 - *Look–cover–write for a new card*: show the word first, Verdecken, then write (Schreib es's cover
-  step). Not built: whether a first exposure should count as assisted is open (Q4 below).
+  step). Built behind its own setting; counts as assisted for now (Q4 below).
 
 **Phase 3 — content (offline pipeline + a person's read).**
 - Run the screener designed in docs/VOCAB_EXAMPLES.md (copy `training/scripts/past_tense_review.py`)
@@ -348,7 +370,8 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 3. Should a *spelling* slip (one letter off in a long word) pre-select Didn't know, as now, or
    nothing?
 4. Look–cover–write for new cards (Phase 2): does a word shown first and then written from memory
-   count as assisted (Didn't know) or as a normal answer?
+   count as assisted (Didn't know) or as a normal answer? Built as assisted (Didn't know
+   pre-selected, the verdict still shown); `WriteFaceRules.afterLook` is the one place to change.
 5. Should "Schreib es" (write it after a miss) still open after a written answer the learner then
    rates Didn't know? Now it opens only when he taps Didn't know himself on an ink or unsure answer
    (a pre-selected Didn't know doesn't open it).
@@ -384,3 +407,5 @@ Emulator states (no debug launch args on Android): set `cards.writeFace` to true
 17. What's New: 1.7 is still at 3982 of 4000 characters. The existing writing bullet was reworded
     to cover Phase 2 ("Schreiben · Write from memory — Cards, Diktat and Schreibblatt can ask for the
     German."), no new bullet; the ink probe is developer-only and has none.
+18. Look–cover–write on Android: the core rule is there, the Android face has no look step yet.
+    Build it the same way, or wait until Q4 is settled?

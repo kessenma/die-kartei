@@ -70,20 +70,7 @@ struct WriteItSheet: View {
 
     private var header: some View {
         VStack(spacing: 10) {
-            Text(word.german)
-                .font(.system(size: 34, weight: .semibold))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-                .opacity(covered ? 0 : 1)
-                .overlay {
-                    if covered {
-                        Text("· · ·")
-                            .font(.system(size: 34, weight: .semibold))
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-                .accessibilityLabel(covered ? "Covered" : word.german)
+            WriteCoverWord(german: word.german, covered: covered)
 
             Text(word.english)
                 .font(.title3)
@@ -97,19 +84,56 @@ struct WriteItSheet: View {
                      : "Copy it once, then cover it and write it from memory.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Button {
+                WriteCoverButton(covered: covered) {
                     withAnimation(.easeOut(duration: 0.15)) { covered.toggle() }
-                } label: {
-                    Label(covered ? "Zeigen · Show" : "Verdecken · Cover",
-                          systemImage: covered ? "eye" : "eye.slash")
-                        .font(.footnote.weight(.semibold))
                 }
-                .buttonStyle(.bordered)
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity)
         .background(.bar)
+    }
+}
+
+// MARK: - The cover step
+
+/// Schreib es's cover step, shared with the Schreiben face's look–cover–write
+/// (`WriteAnswerFace`, `CardStudyPrefs.writeFaceLookFirstKey`): the word, and "· · ·" in its place
+/// once covered.
+struct WriteCoverWord: View {
+    let german: String
+    let covered: Bool
+
+    var body: some View {
+        Text(german)
+            .font(.system(size: 34, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.5)
+            .opacity(covered ? 0 : 1)
+            .overlay {
+                if covered {
+                    Text("· · ·")
+                        .font(.system(size: 34, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .accessibilityLabel(covered ? "Covered" : german)
+    }
+}
+
+/// Verdecken · Cover (or Zeigen · Show once covered).
+struct WriteCoverButton: View {
+    let covered: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(covered ? "Zeigen · Show" : "Verdecken · Cover",
+                  systemImage: covered ? "eye" : "eye.slash")
+                .font(.footnote.weight(.semibold))
+        }
+        .buttonStyle(.bordered)
     }
 }

@@ -413,7 +413,8 @@ which show it on an iPhone or a Mac (`writeAfterMissAvailable`). It opens once p
 marked (quiz ✗, Leitner Wrong, Anki Didn't know, a wrong gap choice after a beat, the full-screen
 card's ✗), before any auto-advance, so it names the missed card. Copying practice like the sheet:
 nothing reads the handwriting, nothing is kept, and the rating is already made. Swipe-to-dismiss
-is off so a downward stroke can't close it; Done does.
+is off so a downward stroke can't close it; Done does. Its cover step (`WriteCoverWord`, `WriteCoverButton`) is shared with the Schreiben face's
+look–cover–write (docs/WRITING_RECALL.md).
 
 **Drawing mode.** `.pencilRail` also applies `.hidesNavBar()` (iOS): while a Pencil page is up the
 shell slides the NavBar off, stops it taking touches, and lets the tabs run to the bottom

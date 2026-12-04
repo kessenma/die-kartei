@@ -18,6 +18,7 @@ struct CardSettingsView: View {
     @AppStorage(CardStudyPrefs.repeatMissedKey) private var repeatMissed = true
     @AppStorage(CardStudyPrefs.writeAfterMissKey) private var writeAfterMiss = true
     @AppStorage(CardStudyPrefs.writeFaceKey) private var writeFace = false
+    @AppStorage(CardStudyPrefs.writeFaceLookFirstKey) private var writeFaceLookFirst = false
     @AppStorage(WortschatzPrefs.styleKey) private var wortschatzStyleRaw = FlashcardStyle.anki.rawValue
     @AppStorage(WortschatzPrefs.newPerDayKey) private var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) private var sessionCap = WortschatzPrefs.sessionCapDefault
@@ -70,6 +71,13 @@ struct CardSettingsView: View {
                      : "Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                if writeFace {
+                    Toggle("Neue Wörter erst zeigen · Show new words first", isOn: $writeFaceLookFirst)
+                    Text("A card you have never reviewed shows its word first: look, cover it, then write it from memory. That answer counts as Didn't know, since you just saw it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
 
                 // The Pencil is an iPad's: the iPhone and the Mac never see this switch.
                 if CardStudyPrefs.writeAfterMissAvailable {
