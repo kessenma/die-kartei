@@ -91,6 +91,9 @@ nonisolated enum SchreibblattPictureSpot: String, CaseIterable, Identifiable, Se
         }
     }
 
+    /// For a narrow segmented control (the gear's popover).
+    var shortTitle: String { self == .auto ? "Auto" : title }
+
     var english: String {
         switch self {
         case .auto: "where it fits"

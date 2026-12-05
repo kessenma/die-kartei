@@ -171,6 +171,22 @@ struct SchreibblattCanvas: UIViewRepresentable {
             coordinator?.snapOrigin(now: now, proposed: proposed, velocity: velocity)
         }
         surface.focus = { [weak coordinator] visible in coordinator?.focus(visible) }
+        #if DEBUG
+        // `-schreibblatt.debugZoom <factor>`: zoom out (or in) from the fit, as a pinch would,
+        // once the sheet is laid out: the simulator can't pinch or turn, and Am Rand needs room.
+        let factor = UserDefaults.standard.double(forKey: "schreibblatt.debugZoom")
+        if factor > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak surface] in
+                guard let surface else { return }
+                surface.zoomedByHand = true
+                let canvas = surface.canvas
+                canvas.setZoomScale(max(canvas.minimumZoomScale, canvas.zoomScale * factor), animated: false)
+                surface.zoomChanged()
+                surface.center()
+                surface.board?.viewSettled()
+            }
+        }
+        #endif
         return surface.container
     }
 

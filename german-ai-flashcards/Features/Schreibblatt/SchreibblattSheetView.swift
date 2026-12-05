@@ -208,6 +208,13 @@ private struct SchreibblattSheetPage: View {
             .onAppear {
                 findPracticeCards()
                 debugCheckpoint()
+                #if DEBUG
+                // `-schreibblatt.debugFullScreen 1`: full screen by itself, for a screenshot (the
+                // debug sheet is a form sheet, and the simulator's taps are unreliable).
+                if hasCanvas, UserDefaults.standard.bool(forKey: "schreibblatt.debugFullScreen") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { $fullScreen.open() }
+                }
+                #endif
             }
             // Bilder: only looked up when something shows them (the switch, or paper with picture cells).
             .task(id: picturesOn) {

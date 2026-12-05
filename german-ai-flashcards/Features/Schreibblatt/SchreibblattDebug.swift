@@ -28,10 +28,13 @@ import UIKit
 
 // MARK: - Which screen to open
 
-/// `-schreibblatt.debugOpen hub|wahl|blatt|fertig|mehr`
+/// `-schreibblatt.debugOpen hub|wahl|setup|blatt|fertig|mehr|abruf`
 enum SchreibblattDebugOpen: String, Identifiable, CaseIterable {
     case hub
     case wahl
+    /// The setup screen for the five Bilder cards (`SchreibblattDebugPictures`), with its Bilder
+    /// section: the switch, Wo/Größe/Wann, Bildspalte, the picture count and "Fehlende Bilder machen".
+    case setup
     /// The newest sheet, canvas and all. Needs one to exist — pair it with
     /// `-schreibblatt.debugSeed 1`, since a sheet cannot be made without tapping.
     case blatt
@@ -116,7 +119,9 @@ enum SchreibblattDebugSeeder {
     /// "begonnen" badge and the ink-in-PDF path can be seen without an Apple Pencil.
     @MainActor
     static func seed(in context: ModelContext) -> SchreibblattSheet {
-        let words = [
+        // `-schreibblatt.debugPictures <mode>`: the words are cards with pictures (Bilder).
+        let pictureMode = SchreibblattDebugPictures(rawValue: UserDefaults.standard.string(forKey: "schreibblatt.debugPictures") ?? "")
+        let words = pictureMode != nil ? SchreibblattDebugPictures.seedCards(in: context) : [
             SchreibblattWord(german: "das Haus", english: "the house"),
             SchreibblattWord(german: "der Hund", english: "the dog"),
             SchreibblattWord(german: "die Stadt", english: "the city"),
@@ -133,7 +138,7 @@ enum SchreibblattDebugSeeder {
         // first pass written from memory in a handwriting font (`-schreibblatt.debugInkRows n`: only
         // its first n rows). `-schreibblatt.debugAbrufOld 1` seeds one from before the Lösung table
         // (German blank in the Vorlage), with two words already checked on paper.
-        let abruf = UserDefaults.standard.bool(forKey: "schreibblatt.debugAbruf")
+        let abruf = UserDefaults.standard.bool(forKey: "schreibblatt.debugAbruf") || pictureMode?.isAbruf == true
         let old = abruf && UserDefaults.standard.bool(forKey: "schreibblatt.debugAbrufOld")
         let sheet = SchreibblattSheet(title: abruf ? "Abrufblatt" : "Probeblatt", words: words,
                                       repetitions: abruf && !old ? 3 : 5, prefillEnglish: true, orientation: orientation,
@@ -148,6 +153,7 @@ enum SchreibblattDebugSeeder {
             // A fixed seed, so screenshots compare from run to run.
             sheet.recallSeed = 7
         }
+        pictureMode?.apply(to: sheet)
         context.insert(sheet)
 
         #if canImport(PencilKit)
@@ -172,9 +178,14 @@ enum SchreibblattDebugSeeder {
             return sheet
         }
         #endif
-        // One scrawl per row of the first writing table, roughly where a hand would put it.
-        if let table = layout.tables.first(where: { !$0.isVorlage }) {
-            let strokes = table.rows.map { row -> PKStroke in
+        // One scrawl per row of the first writing table, roughly where a hand would put it
+        // (`-schreibblatt.debugInkRows n`: its first n rows only; 2 with `debugPictures`, so the
+        // third row is the one to write next).
+        let defaults = UserDefaults.standard
+        let inkRows = defaults.object(forKey: "schreibblatt.debugInkRows") != nil
+            ? defaults.integer(forKey: "schreibblatt.debugInkRows") : (pictureMode != nil ? 2 : .max)
+        if let table = layout.tables.first(where: { !$0.isVorlage }), inkRows > 0 {
+            let strokes = table.rows.prefix(inkRows).map { row -> PKStroke in
                 let start = CGPoint(x: row.germanCell.minX + 12, y: row.baselineY)
                 let points = stride(from: 0.0, through: 120.0, by: 8.0).map { dx in
                     PKStrokePoint(
@@ -201,7 +212,9 @@ enum SchreibblattDebugSeeder {
     static func exportNewestPDF(in context: ModelContext) -> String {
         guard let sheet = newest(in: context), sheet.canExport,
               let data = SchreibblattDocument(layout: sheet.layout, title: sheet.title,
-                                              inkFileName: sheet.inkFileName, lines: sheet.notebookLines).data(),
+                                              inkFileName: sheet.inkFileName, lines: sheet.notebookLines,
+                                              pictureSources: SchreibblattPictureLookup.sources(for: sheet.words,
+                                                                                                in: context)).data(),
               let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
         else { return "no PDF" }
         let url = dir.appendingPathComponent("schreibblatt-debug.pdf")
@@ -221,6 +234,99 @@ enum SchreibblattDebugSeeder {
         descriptor.fetchLimit = 1
         return (try? context.fetch(descriptor))?.first
     }
+}
+
+// MARK: - Bilder
+
+/// `-schreibblatt.debugPictures crib|margin|both|auto|column|abruf|abrufBoth` (with
+/// `-schreibblatt.debugSeed 1` and `-schreibblatt.debugOpen blatt`): the seeded sheet's words are
+/// cards of a deck "[debug] Schreibblatt-Bilder", four of five with a picture (an SF Symbol drawn
+/// to a 512 px PNG; das Buch has none, to show a word without one). The live modes turn Bilder on
+/// with that Wo; `column` makes the sheet with the Vorlage's picture column, `abruf` an Abruf sheet
+/// with the prompt "Nur Bild", `abrufBoth` "Bild + Englisch". Writes the settings it needs
+/// (DEBUG; a simulator's own defaults).
+enum SchreibblattDebugPictures: String {
+    case crib, margin, both, auto, column, abruf, abrufBoth
+
+    static let deckTopic = "[debug] Schreibblatt-Bilder"
+
+    var isAbruf: Bool { self == .abruf || self == .abrufBoth }
+
+    @MainActor
+    func apply(to sheet: SchreibblattSheet) {
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: SchreibblattPictureKeys.enabled)
+        switch self {
+        case .crib: defaults.set(SchreibblattPictureSpot.crib.rawValue, forKey: SchreibblattPictureKeys.spot)
+        case .margin: defaults.set(SchreibblattPictureSpot.margin.rawValue, forKey: SchreibblattPictureKeys.spot)
+        case .both: defaults.set(SchreibblattPictureSpot.both.rawValue, forKey: SchreibblattPictureKeys.spot)
+        case .auto: defaults.set(SchreibblattPictureSpot.auto.rawValue, forKey: SchreibblattPictureKeys.spot)
+        case .column:
+            sheet.pictureColumn = true
+            defaults.set(SchreibblattPictureSpot.crib.rawValue, forKey: SchreibblattPictureKeys.spot)
+        case .abruf: sheet.recallCueRaw = SchreibblattRecallCue.pictureOnly.rawValue
+        case .abrufBoth: sheet.recallCueRaw = SchreibblattRecallCue.pictureAndEnglish.rawValue
+        }
+    }
+
+    private static let cards: [(de: String, en: String, article: String, symbol: String?)] = [
+        ("Haus", "the house", "das", "house.fill"),
+        ("Hund", "the dog", "der", "dog.fill"),
+        ("Stadt", "the city", "die", "building.2.fill"),
+        ("Buch", "the book", "das", nil),
+        ("Löffel", "the spoon", "der", "fork.knife"),
+    ]
+
+    /// The deck (made once) and its cards as sheet words, ids and all.
+    @MainActor
+    static func seedCards(in context: ModelContext) -> [SchreibblattWord] {
+        let decks = (try? context.fetch(FetchDescriptor<SavedDeck>())) ?? []
+        let deck: SavedDeck
+        if let existing = decks.first(where: { $0.topic == deckTopic }) {
+            deck = existing
+        } else {
+            let made = cards.enumerated().map { index, card in
+                SavedCard(germanWord: card.de, englishTranslation: card.en, wordType: "noun", article: card.article,
+                          exampleSentence: "", sortOrder: index)
+            }
+            deck = SavedDeck(topic: deckTopic, wordCount: made.count, includeExamples: false, cards: made)
+            context.insert(deck)
+            #if os(iOS)
+            for (card, spec) in zip(made, cards) {
+                guard let symbol = spec.symbol, let png = picture(symbol, index: card.sortOrder) else { continue }
+                let name = CardImageStore.newFileName(for: card.id)
+                if (try? png.write(to: CardImageStore.url(fileName: name, deckID: deck.id), options: .atomic)) != nil {
+                    card.imageFileName = name
+                }
+            }
+            #endif
+            try? context.save()
+        }
+        return deck.cards.sorted { $0.sortOrder < $1.sortOrder }.map { card in
+            SchreibblattWord(id: card.id, german: card.germanWord.withArticle(card.article),
+                             english: card.englishTranslation)
+        }
+    }
+
+    #if os(iOS)
+    /// An SF Symbol, white on a coloured square, as PNG bytes.
+    private static func picture(_ symbol: String, index: Int) -> Data? {
+        let grounds: [UIColor] = [.systemBlue, .systemOrange, .systemTeal, .systemPurple, .systemRed]
+        let side: CGFloat = 512
+        guard let glyph = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 260, weight: .semibold))?
+            .withTintColor(.white, renderingMode: .alwaysOriginal) else { return nil }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { ctx in
+            grounds[index % grounds.count].setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: side, height: side))
+            let size = glyph.size
+            glyph.draw(in: CGRect(x: (side - size.width) / 2, y: (side - size.height) / 2,
+                                  width: size.width, height: size.height))
+        }
+        return image.pngData()
+    }
+    #endif
 }
 
 // MARK: - The PDF round trip

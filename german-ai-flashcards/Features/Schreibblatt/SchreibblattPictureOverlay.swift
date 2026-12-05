@@ -262,19 +262,19 @@ struct SchreibblattPictureMenu: View {
                 Picker(selection: $spot) {
                     ForEach(SchreibblattPictureSpot.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
                 } label: {
-                    Label("Wo · Where", systemImage: "rectangle.lefthalf.inset.filled")
+                    Label { Text("Wo · Where"); Text(spot.title) } icon: { Image(systemName: "rectangle.lefthalf.inset.filled") }
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $size) {
                     ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
                 } label: {
-                    Label("Größe · Size", systemImage: "arrow.up.left.and.arrow.down.right")
+                    Label { Text("Größe · Size"); Text(size.title) } icon: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $timing) {
                     ForEach(SchreibblattPictureTiming.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
                 } label: {
-                    Label("Wann · When", systemImage: "clock")
+                    Label { Text("Wann · When"); Text(timing.title) } icon: { Image(systemName: "clock") }
                 }
                 .pickerStyle(.menu)
             }
@@ -284,7 +284,10 @@ struct SchreibblattPictureMenu: View {
                 .frame(width: 30, height: 30)
                 .contentShape(Rectangle())
         }
+        #if os(iOS)
+        // Several choices in a row without the menu closing on each.
         .menuActionDismissBehavior(.disabled)
+        #endif
         .accessibilityLabel(enabled ? "Bilder, pictures on" : "Bilder, pictures off")
         .accessibilityHint("A picture of the word you are writing")
     }
@@ -312,7 +315,7 @@ struct SchreibblattPictureGearRows: View {
                               ? "Beside the row when the paper there has room at this zoom, else in the Spickzettel."
                               : "Am Rand falls back to the Spickzettel where the paper has no room.") {
                 Picker("Where", selection: $spot) {
-                    ForEach(SchreibblattPictureSpot.allCases) { Text($0.title).tag($0) }
+                    ForEach(SchreibblattPictureSpot.allCases) { Text($0.shortTitle).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()

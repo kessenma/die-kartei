@@ -336,6 +336,9 @@ struct ContentView: View {
                     switch open {
                     case .hub: SchreibblattHubView()
                     case .wahl: SchreibblattWortwahlView()
+                    case .setup:
+                        SchreibblattSetupView(words: SchreibblattDebugPictures.seedCards(in: modelContext),
+                                              sourceDeckIDs: [])
                     case .blatt:
                         if let sheet = SchreibblattDebugSeeder.newest(in: modelContext) {
                             SchreibblattSheetView(sheet: sheet)

@@ -36,7 +36,7 @@ struct SchreibblattPictureOptions: View {
     var body: some View {
         Section {
             Toggle(isOn: $enabled) {
-                twoLines("Bilder · Pictures",
+                twoLines("Bilder beim Schreiben · Pictures while writing",
                          enabled ? "A picture of each word while you write it"
                                  : "Off: no pictures on the sheet")
             }
