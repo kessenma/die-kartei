@@ -40,9 +40,19 @@ protocol SchreibblattSheetFacts {
     var partCount: Int { get }
     /// Which way up and how the tables sit (`paperRaw`, `arrangementRaw`).
     var format: SchreibblattFormat { get }
+    /// Bilder: the Vorlage's picture column, frozen. Android's sheets have none yet (false).
+    var pictureColumn: Bool { get }
+    /// Bilder: Abruf's prompt (`SchreibblattRecallCue`), frozen. Android's sheets: "english".
+    var recallCueRaw: String { get }
 }
 
 extension SchreibblattSheetFacts {
+    /// Android's sheet has no pictures yet: its record keeps no such field, so it reads none.
+    var pictureColumn: Bool { false }
+    var recallCueRaw: String { SchreibblattRecallCue.english.rawValue }
+
+    var recallCue: SchreibblattRecallCue { SchreibblattRecallCue(raw: recallCueRaw) }
+
     /// The frozen words. Empty when the blob is missing or from a version that cannot be read,
     /// which `layout` then turns into an empty sheet rather than a broken one.
     var words: [SchreibblattWord] {
@@ -75,7 +85,8 @@ extension SchreibblattSheetFacts {
     var layout: SchreibblattLayout {
         SchreibblattLayout(words: words, repetitions: repetitions, prefillEnglish: prefillEnglish,
                            englishColumnWidth: englishColumnWidth > 0 ? CGFloat(englishColumnWidth) : nil,
-                           paper: paper, hideGerman: hideGerman, recallSeed: recallSeed)
+                           paper: paper, hideGerman: hideGerman, recallSeed: recallSeed,
+                           pictureColumn: pictureColumn, recallCue: recallCue)
     }
 
     var isFinished: Bool { finishedAt != nil }

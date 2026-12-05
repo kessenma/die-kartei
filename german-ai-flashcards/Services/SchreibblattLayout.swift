@@ -229,6 +229,10 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         /// Abruf's Lösung table: the covered answer, and the ✓ ✗ column. Nil elsewhere.
         var solutionCell: CGRect? = nil
         var marksCell: CGRect? = nil
+        /// Bilder: the square at the left of the English cell where the word's picture goes, in a
+        /// Vorlage with the picture column (`pictureColumn`) or an Abruf prompt that shows the
+        /// picture (`recallCue`). Nil elsewhere. Nothing is drawn there when the word has none.
+        var pictureCell: CGRect? = nil
     }
 
     struct Table: Equatable, Identifiable, Sendable {
@@ -251,6 +255,8 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         var marksDividerX: CGFloat? = nil
         var note: String? = nil
         var strip: CGRect? = nil
+        /// The Vorlage's picture column's right edge (`pictureColumn`); nil without one.
+        var pictureDividerX: CGFloat? = nil
 
         var isVorlage: Bool { repetition == nil }
         var isRecall: Bool { solutionDividerX != nil }
@@ -276,6 +282,14 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// the rest of the row. Kept within `englishColumnShare` of the table. Nil for sheets made
     /// before it was measured: those keep `paper.englishColumnFraction`, so their ink stays put.
     let englishColumnWidth: CGFloat?
+    /// Bildspalte: the Vorlage has a picture cell at the left of each row, and the English column
+    /// is that much wider on every table, so the columns still line up. Frozen on the sheet
+    /// (`SchreibblattSheet.pictureColumn`). Never on an Abruf sheet's Lösung table (no Vorlage).
+    let pictureColumn: Bool
+    /// Abruf's prompt cell (`SchreibblattSheet.recallCueRaw`): the English, the picture and the
+    /// English (that column a picture wider), or the picture alone. Always `.english` on any other
+    /// sheet. Frozen.
+    let recallCue: SchreibblattRecallCue
 
     // MARK: - Geometry
 
@@ -418,11 +432,20 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// always printed, a covered Lösung and a ✓ ✗ column on every pass, each pass after the first
     /// in its own order. `paper` should then be the format's recall paper (`Paper.recall`); a
     /// plain one is turned into it.
+    ///
+    /// `pictureColumn` and `recallCue` are Bilder (docs/SCHREIBBLATT.md ▸ Bilder): both default
+    /// to nothing, and then the sheet lays out byte for byte as before they existed.
     init(words: [SchreibblattWord], repetitions: Int, prefillEnglish: Bool,
          englishColumnWidth: CGFloat? = nil, paper: Paper = .a4, hideGerman: Bool = false,
-         recallSeed: Int = 0) {
+         recallSeed: Int = 0, pictureColumn: Bool = false, recallCue: SchreibblattRecallCue = .english) {
         let recall = hideGerman && recallSeed != 0
         let paper = recall && paper.hasVorlage ? paper.recall : paper
+        let picturesInVorlage = pictureColumn && !recall && paper.hasVorlage
+        let cue: SchreibblattRecallCue = recall ? recallCue : .english
+        // The picture's square, as tall as a row. The English column grows by it where the
+        // English is printed beside the picture, so the measured English keeps its room.
+        let pictureSide = paper.rowHeight
+        let widening: CGFloat = picturesInVorlage || cue == .pictureAndEnglish ? pictureSide : 0
         let rows = min(words.count, Self.maxWordCount(paper: paper))
         let kept = Array(words.prefix(max(0, rows)))
         let passes = max(0, repetitions)
@@ -435,6 +458,8 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         self.hideGerman = hideGerman
         self.recallSeed = recall ? recallSeed : 0
         self.englishColumnWidth = englishColumnWidth
+        self.pictureColumn = picturesInVorlage
+        self.recallCue = cue
         self.headerFrame = CGRect(x: paper.margin, y: paper.margin,
                                   width: paper.size.width - paper.margin * 2,
                                   height: paper.headerHeight)
@@ -452,9 +477,10 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
         let columns = max(1, paper.columns)
         let tableWidth = paper.tableWidth
         let share = recall ? Self.recallEnglishColumnShare : Self.englishColumnShare
-        let dividerOffset = englishColumnWidth.map {
+        let baseDividerOffset = englishColumnWidth.map {
             min(max($0, tableWidth * share.lowerBound), tableWidth * share.upperBound)
         }.map { $0.rounded() } ?? (tableWidth * (recall ? share.lowerBound : paper.englishColumnFraction)).rounded()
+        let dividerOffset = baseDividerOffset + widening
         let solutionWidth = (tableWidth * paper.solutionColumnFraction).rounded()
         let orders = recall
             ? SchreibblattRecall.passOrders(wordCount: kept.count, passes: passes, seed: recallSeed)
@@ -489,6 +515,7 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                 let marksX: CGFloat? = recall ? frame.maxX - paper.marksColumnWidth : nil
                 let solutionX: CGFloat? = marksX.map { $0 - solutionWidth }
                 let order = recall ? orders[(repetition ?? 1) - 1] : Array(kept.indices)
+                let hasPictures = isVorlage ? picturesInVorlage : (recall && cue.showsPicture)
 
                 let builtRows = order.enumerated().map { position, index -> Row in
                     let word = kept[index]
@@ -522,7 +549,10 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                         },
                         marksCell: marksX.map { x in
                             CGRect(x: x, y: rowFrame.minY, width: rowFrame.maxX - x, height: rowFrame.height)
-                        }
+                        },
+                        pictureCell: hasPictures
+                            ? CGRect(x: rowFrame.minX, y: rowFrame.minY, width: pictureSide, height: rowFrame.height)
+                            : nil
                     )
                 }
 
@@ -545,7 +575,8 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
                     note: recall && (repetition ?? 1) > 1 ? "neue Reihenfolge · new order" : nil,
                     strip: recall
                         ? CGRect(x: frame.minX, y: frame.maxY, width: frame.width, height: paper.stripHeight)
-                        : nil
+                        : nil,
+                    pictureDividerX: isVorlage && picturesInVorlage ? frame.minX + pictureSide : nil
                 ))
             }
         }
@@ -557,6 +588,21 @@ nonisolated struct SchreibblattLayout: Equatable, Sendable {
     /// The English column's least and most share of an Abruf Lösung table, which has the Lösung
     /// and the marks to fit beside it too.
     static let recallEnglishColumnShare: ClosedRange<CGFloat> = 0.2...0.32
+
+    /// Where a row's printed English goes, or nil when it is not printed. `hasPicture`: the word
+    /// has a picture to show in `pictureCell`. In the Vorlage's picture column the English always
+    /// starts after the column; on an Abruf prompt it starts after the picture, or gives way to it
+    /// ("Nur Bild"), and a word without a picture gets its English in the whole cell. Every
+    /// renderer (iOS/Mac and Android's PDF) asks here, so the picture and the English never overlap.
+    func englishTextCell(_ row: Row, in table: Table, hasPicture: Bool) -> CGRect? {
+        guard row.showsEnglish else { return nil }
+        guard let picture = row.pictureCell else { return row.englishCell }
+        let after = CGRect(x: picture.maxX, y: row.englishCell.minY,
+                           width: max(0, row.englishCell.maxX - picture.maxX), height: row.englishCell.height)
+        if table.isVorlage { return after }
+        guard hasPicture else { return row.englishCell }
+        return recallCue == .pictureOnly ? nil : after
+    }
 
     /// Where the help line sits under the header strip, page-local; empty with no header.
     var hintFrame: CGRect {

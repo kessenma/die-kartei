@@ -108,6 +108,10 @@ nonisolated enum SchreibblattRenderer {
     ///
     /// Tables outside the context's clip are skipped, so a canvas tile on a long endless sheet only
     /// sets the text it shows. Safe off the main thread: values and Core Text only.
+    ///
+    /// `pictures` (Bilder): the words' thumbnails, drawn in the rows' picture cells (the Vorlage's
+    /// picture column, an Abruf prompt). Decoded once off the main thread at a small size
+    /// (`SchreibblattPictureSet.load`), never per tile.
     static func draw(
         _ layout: SchreibblattLayout,
         page: Int,
@@ -115,7 +119,8 @@ nonisolated enum SchreibblattRenderer {
         title: String? = nil,
         lines: Bool = false,
         palette: Palette = .paper,
-        print: Bool = false
+        print: Bool = false,
+        pictures: SchreibblattPictureSet? = nil
     ) {
         guard page >= 0, page < layout.pageCount else { return }
         let origin = layout.pageOrigin(page)
@@ -145,7 +150,8 @@ nonisolated enum SchreibblattRenderer {
         let clip = ctx.boundingBoxOfClipPath
         let canvas = CGPageCanvas(ctx: ctx)
         for table in layout.tables(onPage: page) where table.labelFrame.union(table.frame).intersects(clip) {
-            drawTable(table, layout: layout, lines: lines, palette: palette, print: print, canvas: canvas, in: ctx)
+            drawTable(table, layout: layout, lines: lines, palette: palette, print: print, pictures: pictures,
+                      canvas: canvas, in: ctx)
         }
         // Abruf's help line, and on paper its fold line and footer: shared with Android's PDF.
         SchreibblattPrint.drawRecallPage(layout, page: page, on: canvas, dy: 0, print: print, ink: palette.ink)
@@ -176,6 +182,7 @@ nonisolated enum SchreibblattRenderer {
         lines: Bool,
         palette: Palette,
         print: Bool,
+        pictures: SchreibblattPictureSet?,
         canvas: CGPageCanvas,
         in ctx: CGContext
     ) {
@@ -208,10 +215,23 @@ nonisolated enum SchreibblattRenderer {
         ctx.move(to: CGPoint(x: table.columnDividerX, y: table.frame.minY))
         ctx.addLine(to: CGPoint(x: table.columnDividerX, y: table.frame.maxY))
         ctx.strokePath()
+        // The Vorlage's picture column: a ruled line, no box per picture.
+        if let x = table.pictureDividerX {
+            ctx.setStrokeColor(palette.rule)
+            ctx.setLineWidth(ruleWidth)
+            ctx.beginPath()
+            ctx.move(to: CGPoint(x: x, y: table.frame.minY))
+            ctx.addLine(to: CGPoint(x: x, y: table.frame.maxY))
+            ctx.strokePath()
+        }
 
         for row in table.rows {
-            if row.showsEnglish {
-                drawText(row.english, in: row.englishCell.insetBy(dx: paper.cellPadding, dy: 0),
+            let picture = row.pictureCell == nil ? nil : pictures?.image(for: layout.words, row: row)
+            if let cell = row.pictureCell, let picture {
+                drawPicture(picture, in: cell, in: ctx)
+            }
+            if let cell = layout.englishTextCell(row, in: table, hasPicture: picture != nil) {
+                drawText(row.english, in: cell.insetBy(dx: paper.cellPadding, dy: 0),
                          baselineY: row.baselineY, size: paper.textSize,
                          color: palette.printedText, in: ctx)
             }
@@ -265,6 +285,27 @@ nonisolated enum SchreibblattRenderer {
             let line = SchreibblattRenderer.makeLine(string, size: size, color: color(SchreibblattPrint.Ink.paper.printedText))
             return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
         }
+    }
+
+    /// A word's picture in its square cell: aspect-fitted, inset from the rules, corners rounded.
+    /// The context is y-down and `CGContext.draw` paints images y-up, so it flips over the cell.
+    static func drawPicture(_ image: CGImage, in cell: CGRect, in ctx: CGContext) {
+        let inset = max(2, cell.height * 0.1)
+        let box = cell.insetBy(dx: inset, dy: inset)
+        guard box.width > 0, box.height > 0, image.width > 0, image.height > 0 else { return }
+        let scale = min(box.width / CGFloat(image.width), box.height / CGFloat(image.height))
+        let size = CGSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale)
+        let rect = CGRect(x: box.midX - size.width / 2, y: box.midY - size.height / 2,
+                          width: size.width, height: size.height)
+        ctx.saveGState()
+        defer { ctx.restoreGState() }
+        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: 2.5, cornerHeight: 2.5, transform: nil))
+        ctx.clip()
+        ctx.interpolationQuality = .medium
+        ctx.translateBy(x: 0, y: rect.midY)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.translateBy(x: 0, y: -rect.midY)
+        ctx.draw(image, in: rect)
     }
 
     // MARK: - Column width

@@ -57,6 +57,14 @@ final class SchreibblattSheet {
     /// them. 0 for sheets made before it was measured, which keep the fixed split.
     var englishColumnWidth: Double = 0
 
+    /// Bilder · Bildspalte: the Vorlage has a picture cell per row, drawn on the iPad and in the
+    /// PDF. It widens the English column, so it is frozen like the rest. Off on every sheet made
+    /// before it, which therefore lays out as it always did.
+    var pictureColumn: Bool = false
+    /// Bilder · Abruf's prompt (`SchreibblattRecallCue`): "english", "pictureAndEnglish" or
+    /// "pictureOnly". Frozen; "english" on every sheet made before it.
+    var recallCueRaw: String = "english"
+
     /// `[SchreibblattWord]` as JSON. Frozen at creation — see the note above.
     var wordsData: Data? = nil
     /// `[UUID]` of the decks the words came from, for an "open the deck" link only.
@@ -194,6 +202,8 @@ extension SchreibblattSheet {
                                      orientation: format.orientation, arrangement: format.arrangement,
                                      notebookLines: notebookLines,
                                      sourceDeckIDs: sourceDeckIDs, createdAt: now, hideGerman: hideGerman)
+        copy.pictureColumn = pictureColumn
+        copy.recallCueRaw = recallCueRaw
         // Byte for byte, not re-encoded or re-measured: the copy lays out exactly as this one.
         // An Abruf copy is the Lösung table with a seed of its own (its init's): the same words in
         // new orders, and an older Abruf sheet's copy gets the new layout too.
@@ -205,10 +215,12 @@ extension SchreibblattSheet {
     /// A new Abruf sheet of some of this one's words (the checkpoint's "nur diese N"): the same
     /// knobs and format, its own order, on its own (not a part of a set).
     func recallCopy(of words: [SchreibblattWord], now: Date = Date()) -> SchreibblattSheet {
-        SchreibblattSheet(title: SchreibblattRecall.retryTitle(title), words: words, repetitions: repetitions,
-                          prefillEnglish: prefillEnglish, orientation: orientation, arrangement: arrangement,
-                          notebookLines: notebookLines, sourceDeckIDs: sourceDeckIDs, createdAt: now,
-                          hideGerman: true)
+        let copy = SchreibblattSheet(title: SchreibblattRecall.retryTitle(title), words: words, repetitions: repetitions,
+                                     prefillEnglish: prefillEnglish, orientation: orientation, arrangement: arrangement,
+                                     notebookLines: notebookLines, sourceDeckIDs: sourceDeckIDs, createdAt: now,
+                                     hideGerman: true)
+        copy.recallCueRaw = recallCueRaw
+        return copy
     }
 
     /// Called before the sheet is deleted: SwiftData does not own the ink file.

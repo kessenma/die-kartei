@@ -30,12 +30,14 @@ nonisolated enum SchreibblattPDF {
     /// Core Graphics refuses a context.
     ///
     /// `ink` is a `PKDrawing.dataRepresentation()` and is drawn above the rules when present, so a
-    /// sheet already written on exports with its handwriting.
+    /// sheet already written on exports with its handwriting. `pictures`: the words' pictures for a
+    /// sheet with the Vorlage's picture column or an Abruf picture prompt (Bilder).
     static func data(
         layout: SchreibblattLayout,
         title: String,
         ink: Data? = nil,
-        lines: Bool = false
+        lines: Bool = false,
+        pictures: SchreibblattPictureSet? = nil
     ) -> Data? {
         guard layout.pageCount > 0 else { return nil }
 
@@ -58,7 +60,8 @@ nonisolated enum SchreibblattPDF {
             ctx.scaleBy(x: 1, y: -1)
 
             // `print`: an Abruf sheet's Lösung behind its fold line, and tick boxes.
-            SchreibblattRenderer.draw(layout, page: page, in: ctx, title: title, lines: lines, print: true)
+            SchreibblattRenderer.draw(layout, page: page, in: ctx, title: title, lines: lines, print: true,
+                                      pictures: pictures)
             #if canImport(PencilKit)
             if let ink {
                 SchreibblattRenderer.drawInk(ink, page: page, in: ctx, layout: layout)
@@ -95,12 +98,23 @@ struct SchreibblattDocument: Transferable {
     let inkFileName: String?
     /// The notebook ruling, which the learner may leave off the paper even when it is on screen.
     var lines = false
+    /// Bilder: each word's picture file (`SchreibblattPictureLookup.sources`), decoded when someone
+    /// shares, and only for a sheet that prints pictures (the Vorlage's picture column, an Abruf
+    /// picture prompt).
+    var pictureSources: [UUID: URL] = [:]
 
     var fileName: String { SchreibblattPDF.fileName(for: title) }
 
+    /// Whether the paper shows pictures at all.
+    static func printsPictures(_ layout: SchreibblattLayout) -> Bool {
+        layout.pictureColumn || layout.recallCue.showsPicture
+    }
+
     func data() -> Data? {
-        SchreibblattPDF.data(layout: layout, title: title, ink: SchreibblattInkStore.read(inkFileName),
-                             lines: lines)
+        let pictures = Self.printsPictures(layout) && !pictureSources.isEmpty
+            ? SchreibblattPictureSet.load(pictureSources) : nil
+        return SchreibblattPDF.data(layout: layout, title: title, ink: SchreibblattInkStore.read(inkFileName),
+                                    lines: lines, pictures: pictures)
     }
 
     static var transferRepresentation: some TransferRepresentation {

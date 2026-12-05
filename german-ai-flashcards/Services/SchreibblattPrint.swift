@@ -234,8 +234,10 @@ nonisolated enum SchreibblattPrint {
 
             for row in table.rows {
                 let baseline = row.baselineY + dy
-                if row.showsEnglish {
-                    text(row.english, in: local(row.englishCell).insetBy(dx: paper.cellPadding, dy: 0),
+                // Android draws no pictures yet: a word's picture is "missing", so an Abruf prompt
+                // keeps its English (`englishTextCell`).
+                if let cell = layout.englishTextCell(row, in: table, hasPicture: false) {
+                    text(row.english, in: local(cell).insetBy(dx: paper.cellPadding, dy: 0),
                          baselineY: baseline, size: paper.textSize, colour: ink.printedText, on: canvas)
                 }
                 if row.showsGerman {
