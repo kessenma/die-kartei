@@ -14,6 +14,11 @@ export const INK = '#1a1a1a';
 export const CREAM = '#f5f1e4';
 export const ALUMINIUM = '#d9d9d6';
 export const GROUND = '#7d7468';
+// The four cases (GrammarPalette.swift)
+export const NOMINATIV = '#4A5260';
+export const AKKUSATIV = '#E2701A';
+export const DATIV = '#0E8794';
+export const GENITIV = '#8A5A2B';
 
 export function Figure({
   id,

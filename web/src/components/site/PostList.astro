@@ -1,19 +1,59 @@
 ---
-// Both research posts as cards, newest first. Used on the landing page and /research/.
+// Research posts as cards. The landing page shows them newest first; /research/ passes
+// `grouped` to show them by topic. A new post: import its yml and add it to one topic.
 import gt from '../../data/german_tutor.yml';
 import kb from '../../data/kolibri_bakeoff.yml';
 import ap from '../../data/apple_pencil_lessons.yml';
 import PostCard from './PostCard.astro';
 
-const posts = [ap, kb, gt];
+interface Props {
+  grouped?: boolean;
+}
+const { grouped = false } = Astro.props;
+
+// Each topic's posts in reading order.
+const topics = [
+  { title: 'The lessons', lead: 'How the exercises are designed, and what I still have to test.', posts: [ap] },
+  { title: 'The tutor model', lead: 'Training the German tutor that runs in the app, and choosing its teacher.', posts: [gt, kb] },
+];
+const newestFirst = [ap, kb, gt];
 ---
-<div class="posts">
-  {posts.map((p) => <PostCard post={p} />)}
-</div>
+{grouped ? (
+  topics.map((t) => (
+    <section class="topic">
+      <h2>{t.title}</h2>
+      <p class="lead">{t.lead}</p>
+      <div class="posts">
+        {t.posts.map((p) => <PostCard post={p} />)}
+      </div>
+    </section>
+  ))
+) : (
+  <div class="posts">
+    {newestFirst.map((p) => <PostCard post={p} />)}
+  </div>
+)}
 
 <style>
   .posts {
     display: grid;
     gap: 18px;
+  }
+  .topic + .topic {
+    margin-top: 44px;
+  }
+  .topic h2 {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted-fg);
+    margin: 0 0 4px;
+  }
+  .lead {
+    margin: 0 0 16px;
+    color: var(--muted-fg);
+    font-size: 0.95rem;
   }
 </style>

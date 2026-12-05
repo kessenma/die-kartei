@@ -1,0 +1,104 @@
+---
+title: Eigene Decks · Your own decks
+description: Make a deck from a topic or from a document, add pictures, and queue the work for later.
+---
+
+Two ways to make a deck, both in the **Vocabulary** room on Home: from a topic, or from a document
+you bring. Decks land in the [Library](/features/karten/#bibliothek--library).
+
+## Aus einem Thema · From a topic
+
+<Tags of="apple-ai wortschatz" />
+
+Type a topic, or tap Surprise me or Browse 100 topics. The model writes the cards, the dictionary
+checks them, and you keep the ones you want.
+
+<Shots>
+  <Shot id="karten-06-create" where="sim" alt="The Create screen: a topic field, Surprise me, Browse 100 topics, and options for word type, number of cards and examples">
+    Home ▸ All Activities ▸ Vocabulary ▸ Generate Flashcards; pick Apple Intelligence in the Model row (it starts as "Not loaded"), tap Options to open it. Top of the screen: topic field, both topic buttons, word type, number of cards, example sentences (gender and conjugation tables are further down).
+  </Shot>
+  <Shot id="karten-07-pick-cards" where="sim-ai" alt="Keep Which Cards?: a list of generated cards with check marks and a count of how many are selected">
+    Create ▸ type a topic ("kitchen": idb can't type ü) ▸ Generate 10 Flashcards with Apple Intelligence, then the "Keep Which Cards?" list; untick one so it reads "9 of 10 selected".
+  </Shot>
+</Shots>
+
+- Options: word type, number of cards, example sentences, gender (der/die/das), conjugation tables and their tenses.
+- **AI pictures** draws the pictures as part of making the deck, for every card or only the cards you keep.
+- While it runs, **Stop & Keep Cards** saves what's written so far.
+- **Add to Batch Queue instead** queues the deck for [later](#batch--overnight).
+
+## Aus einem Dokument · From a document
+
+<Tags of="no-ai wortschatz own leaves" />
+
+Bring in a PDF, a photo, a link or pasted text. A word list (German · English) is paired into cards
+for you. In a story or handout, highlight what you want, and each highlight becomes one card.
+
+<Shot
+  id="karten-08-document-builder"
+  where="sim"
+  alt="The document builder: a strip of page thumbnails, the paired rows with word-class tags, and a Make the deck button"
+  marks={[
+    { title: 'Seiten · Pages', text: 'The pages that read as a word table are on. Tap one to add or drop it, or type a range.', x: 222, y: 141 },
+    { title: 'Rows', text: 'Each row is a card. Tap a word-class tag to correct it; an orange dot marks a guessed split.', x: 290, y: 636 },
+    { title: 'Make the deck', text: 'Says how many cards it will make.', x: 30, y: 786 },
+  ]}
+>
+  Builder over the seeded slide module "Vokabeltraining · Modul 01" with its page strip. `-classNotes.debugSeed 1 -classNotes.debugOpen slides`, scrolled so the page strip sits under the nav bar.
+</Shot>
+
+- A complete word list needs no model. Rows without English, and highlights, are translated by Apple Intelligence or the German tutor.
+- **Only marked rows (✓)** keeps just the words your teacher ticked. **Hide repeats** drops words already on another page.
+- Fix what the reader got wrong before saving: edit, add, swap or delete rows, **Read the list again**, or **Let the tutor pair the list**.
+- **Your documents** makes a deck from a handout or paper that's already in the app.
+- The deck keeps the document: **Open the original** on its start screen. A deck can belong to a [course](/features/deutschkurs/).
+- Take a photo needs a real camera.
+
+## Bilder · Pictures
+
+<Tags of="pictures wortschatz leaves" />
+
+A card can carry a picture. **Illustrate this deck** on the start screen draws one for each card
+without one. Pick the look under Picture style (Flat Icon, Cartoon, Watercolor, Photo and more),
+and whether a picture shows just the word or a little scene. **Draw a sample** tries a style on
+one word first.
+
+<Shot id="karten-11-card-picture" where="mac" alt="A flashcard with a drawn picture of a kitchen word on its front">
+  A real picture drawn on the Mac, never the `-cards.debugSeedPictures` stand-ins. `-macPictures.debugModel klein -macPictures.debugDownload 1 -macPictures.debugFakeOrder 1 -macPictures.debugDrawNow 1`, open the kitchen deck, keep the "Mac-Bilder test" name out of frame.
+</Shot>
+
+Pictures come from one of three places: a picture model on the device, your own OpenRouter account,
+or your Mac. [Das Modell](/modelle/#bilder--pictures) compares their speed, quality and cost.
+
+With iCloud Sync on, a deck on your iPhone or iPad shows **Draw on my Mac**. The Mac draws it the
+next time you open the app there.
+
+<Shots>
+  <Shot id="karten-12-draw-on-mac" where="sim" alt="A deck screen on iPhone with the Draw on my Mac button">
+    `-macPictures.debugFakeMac 1`; Library ▸ any deck. Show "Draw on my Mac" (a second shot after tapping shows "Waiting for your Mac"). Not captured yet: with this argument the row didn't appear on the Goethe A2 deck's start screen (checked 2026-11-28).
+  </Shot>
+  <Shot id="karten-13-mac-inbox" where="mac" alt="The Mac app's banner saying decks from your iPhone are waiting for pictures, with Draw Now">
+    Mac app with `-macPictures.debugFakeOrder 1`: the banner "… from your iPhone are waiting for pictures · Draw Now".
+  </Shot>
+</Shots>
+
+- A run keeps going in the background. A **Bilder · Drawing pictures** pill shows the count, with Stop.
+- **Redraw in this style** replaces a deck's pictures with new ones in the current style.
+- If a cloud run comes up short, a banner says how many were drawn and why, with a button for the fix (add credit, raise the key's limit, reconnect).
+
+## Batch · Overnight
+
+<Tags of="apple-ai wortschatz lesen your-level leaves" />
+
+The Batch tile on Home queues flashcard decks, short stories and card pictures, then runs them one
+after another. **Plan It for Me** fills the queue from a few questions.
+
+<Shot id="karten-15-batch-queue" where="sim" alt="The Batch Queue with three jobs under Up Next and the Plan It for Me button">
+  Home ▸ All Activities ▸ Batch (near the bottom) ▸ Add a Flashcard Deck three times (animals, kitchen, weather). Add Pictures needs the on-device picture model and Add a Short Story needs the tutor, so neither queues here. Don't press Run.
+</Shot>
+
+- Decks need Apple Intelligence or the German tutor. Stories need the German tutor downloaded. Pictures need one of the picture sources above.
+- **Pause** finishes the current job and holds the rest, **Stop** ends the run, and Edit reorders the queue. Tap a finished job to open what it made.
+- You can leave the app while it runs. A notification says when the queue is finished.
+
+<Callout title="For builders">Design notes: [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md), [MAC_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/MAC_PICTURES.md).</Callout>

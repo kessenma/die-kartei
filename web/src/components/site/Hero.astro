@@ -12,7 +12,6 @@ import AppStoreButton from './AppStoreButton.astro';
       <AppStoreButton />
       <a class="docs" href={site.links.docs}>Read the docs →</a>
     </div>
-    <p class="platforms">iPhone · iPad · Mac</p>
   </div>
 </section>
 
@@ -49,13 +48,6 @@ import AppStoreButton from './AppStoreButton.astro';
   }
   .docs:hover {
     text-decoration: underline;
-  }
-  .platforms {
-    margin: 22px 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--muted-fg);
-    letter-spacing: 0.04em;
   }
   @media (max-width: 640px) {
     .hero {

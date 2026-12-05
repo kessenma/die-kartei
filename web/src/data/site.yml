@@ -9,14 +9,15 @@
 name: "Die Kartei"
 url: "https://diekartei.app"
 
-# App Store subtitle / promotional text (AppStore/metadata/en-US/promotional_text.txt)
+# Hero line. Shorter than the App Store promotional text
+# (AppStore/metadata/en-US/promotional_text.txt): accounts, servers and cost are said once,
+# in the "On your device" section (PrivacyNote.astro).
 subtitle: >-
-  A German tutor that runs on your iPhone, iPad, and Mac. Talk, read, and drill grammar
-  offline, with no account, no server, and no subscription.
+  A German tutor that runs on your iPhone, iPad and Mac. Talk, read, write and drill grammar.
 
 description: >-
   Die Kartei is a German tutor for iPhone, iPad and Mac. Flashcards, grammar, stories,
-  conversation, writing and listening practice, running on your device.
+  conversation, writing and listening practice.
 
 links:
   # App Store ID 6770390331, confirmed with `asc apps list` (bundle kyle-essenmacher.german-ai-flashcards)

@@ -7,11 +7,6 @@ import FeatureBlurb from './FeatureBlurb.astro';
 <section class="section" id="features">
   <div class="wrap">
     <h2 class="section-title">What's in it</h2>
-    <p class="section-lead">
-      Flashcards, grammar, stories, conversation, writing and listening practice. Most of it works
-      offline with no AI model at all; the rest uses Apple Intelligence or the German tutor, a model
-      you download once.
-    </p>
     <div class="grid">
       {features.grid.map((f) => <FeatureBlurb {...f} />)}
     </div>
@@ -32,6 +27,7 @@ import FeatureBlurb from './FeatureBlurb.astro';
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 40px 28px;
+    margin-top: 24px;
   }
   .more-title {
     font-size: 1.1rem;

@@ -66,7 +66,7 @@ export function TagFinderClient({ rows }: { rows: FinderRow[] }) {
     if (!tag || !isTag(tag)) return;
     const g = TAGS[tag].group;
     if (tag === 'no-ai') setHave('none');
-    else if (tag === 'apple-ai') setHave('apple');
+    else if (tag === 'apple-ai' || tag === 'apple-only') setHave('apple');
     else if (tag === 'tutor') setHave('tutor');
     else if (g === 'skill') setSkills([tag]);
     else if (g === 'level' && tag !== 'your-level') setLevel(tag);

@@ -13,7 +13,7 @@ answer them, and gives you back her own slides with your answers written in.
 3. **Answer** each page in the app or on the slide with the Apple Pencil.
 4. **Check** it, if you want. The check is only for you.
 5. **Share** the worked pages back, and mark them as sent.
-6. **Save the words**: the lesson's noun lists go into the course deck.
+6. **Save the words**: the lesson's noun lists go into the course deck, and lines filled in from her answers can become phrase cards.
 
 ## Die Hausaufgabe · Pick the pages
 
@@ -21,6 +21,7 @@ answer them, and gives you back her own slides with your answers written in.
 
 The app reads the PDF and lists the exercise pages it found. Each one is answered **In the app**
 or with the **Pencil**. If the PDF has her Lösungen pages, the app reads them as the answer key.
+**Show the other pages** adds any page of the PDF to write on, also when no exercises were found.
 
 <Shot id="uebung-01-setup" where="sim-ipad" alt="Worksheet setup: the exercise pages found, each set to In the app or Pencil">
   Setup with the exercise pages ticked, one set to Pencil, and the "Her answer key was found for N Übungen" footer if it shows. The setup is a sheet over the handout in normal use: Home ▸ All Activities ▸ Deutschkurs ▸ HR-Deutsch mit Anna ▸ Handouts ▸ Beispielblatt · Übungen ▸ Do the exercises here, scrolled to show all five, Genitiv G2 set to Pencil. The sample handout comes from one `-classNotes.debugSeed 1 -classNotes.debugOpen worksheet-setup` launch; drop "[debug] " from `ZCLASSCOURSE.ZNAME` in `default.store` before shooting. The app's sample sheet only (`WorksheetSamplePDF`), never a teacher's PDF.
@@ -70,7 +71,7 @@ in the app. **Lösungen** shows her answers in green, when the PDF has them.
 <Tags of="no-ai grammatik own" />
 
 The check is optional and only for you: what you share shows just your answers, unless you pick
-**With the check marks**. Handwriting is read on the device first, and you confirm what it read.
+**With the check marks**. Handwriting is read first, and you confirm what it read.
 
 <Shot
   id="uebung-04-check"
@@ -89,8 +90,8 @@ The check goes in this order, and it never guesses:
 
 - **Her answer key**, when the PDF has one.
 - **The article rules**: an article after a preposition, a group put into a case (ein Brot → mit
-  einem Brot). No model needed.
-- **What's left** goes to a model on your device, if you have one. Without one it stays "left for
+  einem Brot).
+- **What's left** goes to your AI model, if you have one. Without one it stays "left for
   your teacher".
 - When the app or the model isn't sure, it says "prüfen" rather than calling an answer wrong.
 
@@ -108,7 +109,7 @@ back on Today the next day and again a week later, with the answers hidden.
 
 - The redo is typed only and never changes what you sent.
 - **Wörter** puts the lesson's "Nomen:" lists and vocabulary slides into the course deck, with
-  the dictionary's English. Filling in missing English needs a model on your device.
+  the dictionary's English. Filling in missing English needs an AI model.
 
 ## Her material stays yours
 

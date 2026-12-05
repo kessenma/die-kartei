@@ -5,18 +5,22 @@ icon: Cpu
 ---
 
 Most of Die Kartei needs no AI model at all. The parts that write German for you run on your device,
-either on Apple Intelligence or on the German tutor, a model you download once. Pictures are optional
-and come from your device, your Mac, or your own OpenRouter account.
+either on Apple Intelligence or on the German tutor, a model you download once. Pictures are
+optional; [Bilder](#bilder--pictures) has the three ways to draw them.
 
 ## Was braucht was · What needs what
+
+One square for each feature section in these docs, coloured by what it needs:
+
+<NeedsIllustration />
 
 | Needs | What |
 | --- | --- |
 | **Nothing** | Studying cards, Wortschatz and Card Matching. Every grammar drill: der · die · das, the cases, prepositions, verbs. The placement check. Hören (Zahlen-Diktat, Diktat). Writing in Schreiben, the Schreibblatt, Zeichnen. Galgenmännchen. Progress and settings. |
 | **Apple Intelligence or a German tutor** | Generate Flashcards (a deck from a topic), Flashcards from a Document, Study a Paper or Link, Scan a Photo, Conversation practice, Say it in German, checking a phrase, the Weekly recap chat, translating a handout, checking a worksheet. |
 | **Apple Intelligence only** | The German [keyboard](/features/tastatur/) and the Mac's Schreibhilfe. |
-| **A German tutor** | Short stories (writing, questions, grading), the essay and journal check in [Schreiben](/features/schreiben/), looking up words in stories, job ads and handouts, the tutor's hint in Galgenmännchen. |
-| **Pictures** | On your iPhone, iPad or Mac (a separate download), on your [Mac for another device](/mac/), or in the cloud on your own OpenRouter account. Nothing needs pictures. |
+| **A German tutor** | Short stories (writing, questions, grading), the essay and journal check in [Schreiben](/features/schreiben/), looking up words in stories, job ads and handouts. |
+| **Pictures** | A picture source, see [Bilder](#bilder--pictures). Nothing needs pictures. |
 
 - Conversations work on Apple Intelligence, but the tutor corrects more reliably. The app offers the upgrade under New Conversation.
 - Apple Intelligence needs a device that supports it, with it turned on. Without it, and before a download, the app runs everything in the first row.
@@ -67,12 +71,13 @@ explains the numbers.
 </Shots>
 
 - The download keeps going while you use the app. If it's cut off, it carries on where it stopped.
+- When a tutor has been retrained, the app offers the new version once at launch: it removes the old copy first, so you never need room for both.
 - **Cancel** stops it and keeps what's done. The card then reads Paused, with the size saved, and a tap continues.
 - **Storage**, at the bottom, lists every downloaded model with its size. Swipe one to delete it, or delete them all. Your decks and progress stay.
 
 ## Bilder · Pictures
 
-Pictures for cards and stories are optional. Choose where they're drawn under **Image generation**.
+Choose where pictures for cards and stories are drawn under **Image generation**.
 
 <Shot id="modell-05-pictures-on-device" where="sim" alt="Image generation set to On this iPhone: the BK-SDM Tiny model with its Download button, and Storage below">
   Model & Downloads scrolled to Image generation, "On this iPhone" selected, not downloaded (Picture quality and Watch pictures being drawn only appear once the model is downloaded). `-settings.debugOpenModel 1`, swipe up.
@@ -80,7 +85,7 @@ Pictures for cards and stories are optional. Choose where they're drawn under **
 
 - **On this iPhone, iPad or Mac:** BK-SDM Tiny (about 1 GB) or Stable Diffusion 2.1 (1.2 GB). About a minute or two a picture, and the pictures are plainer. Nothing is sent anywhere.
 - **On your Mac:** the Mac adds Z-Image Turbo and FLUX.2 klein, which draw much better pictures. An iPhone or iPad can send decks and stories to your Mac to be drawn there, through your own iCloud sync. It takes more setup. See [Mac](/mac/).
-- **Cloud:** the quick way to good pictures, a few seconds each. It needs your own OpenRouter account with credit: Muse Image (Meta) is about 1 cent a picture, Nano Banana (Google) about 4. OpenRouter bills you; this app never charges you.
+- **Cloud:** the quick way to good pictures, about 10 to 20 seconds each. It needs your own OpenRouter account with credit: Muse Image (Meta) is about 1 cent a picture, Nano Banana (Google) about 4. OpenRouter bills you; this app never charges you.
 
 <OpenRouterMark />
 
@@ -95,6 +100,8 @@ Pictures for cards and stories are optional. Choose where they're drawn under **
 
 - What's sent: the English meaning of each card or word you have drawn, the scene descriptions for a story's pictures, and a story's first picture so the later ones match. OpenRouter passes it to the model's maker. Your decks, chats and progress are not sent.
 - **Sign in with OpenRouter**, or **Paste a key instead**. The key is kept in your Keychain and reaches your other devices through iCloud Keychain.
+- **Muse Image needs one step first:** OpenRouter asks for an 18+ confirmation on the model's page, once per account. Until then it draws nothing; the row links there.
+- Once connected, the screen shows what the key has spent and has left, links to add credit or set a limit on OpenRouter, and **Disconnect** (this device only, or all your devices).
 
 ## Speicher · Memory
 
