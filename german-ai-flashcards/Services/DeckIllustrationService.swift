@@ -98,13 +98,15 @@ final class DeckIllustrationService {
     /// failed is just a deck without pictures.
     ///
     /// Pass `redrawAll` to include cards that already have a picture — how a new
-    /// `CardImageStyle` reaches an illustrated deck.
+    /// `CardImageStyle` reaches an illustrated deck. `only` limits the run to those cards (the
+    /// Schreibblatt's "Fehlende Bilder machen": a sheet's words, not the whole deck).
     @discardableResult
     func illustrate(
         deckUUID: UUID,
         in modelContext: ModelContext,
         mlxService: MLXGenerationService,
-        redrawAll: Bool = false
+        redrawAll: Bool = false,
+        only: Set<UUID>? = nil
     ) async -> Int {
         guard !isRunning else { return 0 }
 
@@ -112,6 +114,7 @@ final class DeckIllustrationService {
         guard let deck = try? modelContext.fetch(descriptor).first else { return 0 }
         let pending = deck.cards
             .filter { redrawAll || $0.imageFileName == nil }
+            .filter { only?.contains($0.id) ?? true }
             .sorted { $0.sortOrder < $1.sortOrder }
         guard !pending.isEmpty else { return 0 }
 
@@ -350,6 +353,7 @@ final class DeckIllustrationService {
         modelContext: ModelContext,
         mlxService: MLXGenerationService,
         redrawAll: Bool = false,
+        only: Set<UUID>? = nil,
         onFinish: (@MainActor () -> Void)? = nil
     ) {
         let service = shared
@@ -369,7 +373,7 @@ final class DeckIllustrationService {
             }
 
             let drawn = await service.illustrate(
-                deckUUID: deckUUID, in: modelContext, mlxService: mlxService, redrawAll: redrawAll
+                deckUUID: deckUUID, in: modelContext, mlxService: mlxService, redrawAll: redrawAll, only: only
             )
             progressPump.cancel()
 

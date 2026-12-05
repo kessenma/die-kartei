@@ -18,6 +18,10 @@
 //  its own order; the learner checks himself (docs/SCHREIBBLATT.md ▸ Abruf). Frozen on the sheet
 //  like the other knobs. The English is always printed then, so its switch steps aside.
 //
+//  Bilder · Pictures (iOS only for now): the section and the knobs it freezes on a new sheet are
+//  `picturesSection` / `applyPictureKnobs` in `SchreibblattSetupView+Platform.swift`; Android's are
+//  empty (docs/SCHREIBBLATT.md ▸ Bilder).
+//
 //  Shared with Android: the store (saving the new sheets, a deck's name) is each app's own, in
 //  `SchreibblattSetupView+Platform.swift`.
 //
@@ -186,6 +190,8 @@ struct SchreibblattSetupView: View {
             }
             .themedListRow()
 
+            picturesSection
+
             Section {
                 Button {
                     start()
@@ -247,7 +253,7 @@ struct SchreibblattSetupView: View {
 
     private func makeSheet(title: String, words: [SchreibblattWord], repetitions: Int, deckIDs: [UUID],
                            createdAt: Date = Date()) -> SchreibblattSheet {
-        SchreibblattSheet(
+        let sheet = SchreibblattSheet(
             title: title,
             words: words,
             repetitions: repetitions,
@@ -259,6 +265,8 @@ struct SchreibblattSetupView: View {
             createdAt: createdAt,
             hideGerman: hideGerman
         )
+        applyPictureKnobs(to: sheet)
+        return sheet
     }
 
     /// The decks one part's words came from.

@@ -25,6 +25,11 @@
 //  written, with ✓ / ✗ per row for the learner's own check; Verdecken, its ×, or moving on to
 //  another table hides it again.
 //
+//  Bilder (docs/SCHREIBBLATT.md ▸ Bilder): with pictures on and the Spickzettel as their place, the
+//  picture of the word to write (`SchreibblattSheetPictures.cribWord`, chosen by
+//  `.schreibblattLivePictures`) sits at the top; folded, the picture and that word. The title
+//  strip's picture button holds the live picture settings.
+//
 //  See docs/SCHREIBBLATT.md ▸ Spickzettel and ▸ Abruf.
 //
 
@@ -34,8 +39,9 @@ extension View {
     /// The crib sheet over a Schreibblatt canvas. Apply it to the canvas, before `.pencilRail`, so
     /// it floats over the page and never over the dock's strip.
     func schreibblattCribSheet(layout: SchreibblattLayout, board: PencilBoard,
-                               recall: SchreibblattCribRecall? = nil) -> some View {
-        modifier(SchreibblattCribSheet(layout: layout, board: board, recall: recall))
+                               recall: SchreibblattCribRecall? = nil,
+                               pictures: SchreibblattSheetPictures? = nil) -> some View {
+        modifier(SchreibblattCribSheet(layout: layout, board: board, recall: recall, pictures: pictures))
     }
 }
 
@@ -64,8 +70,10 @@ private struct SchreibblattCribSheet: ViewModifier {
     let layout: SchreibblattLayout
     let board: PencilBoard
     let recall: SchreibblattCribRecall?
+    let pictures: SchreibblattSheetPictures?
 
     @AppStorage(SchreibblattCrib.shownKey) private var shown = true
+    @AppStorage(SchreibblattPictureKeys.size) private var pictureSize: SchreibblattPictureSize = .medium
     @AppStorage(SchreibblattCrib.foldedKey) private var folded = false
     /// Where the panel sits in the space it can move in: 0 is the leading/top edge, 1 the other.
     @AppStorage(SchreibblattCrib.xKey) private var unitX = 1.0
@@ -89,7 +97,7 @@ private struct SchreibblattCribSheet: ViewModifier {
                 if isShown, !board.isLocked, !layout.words.isEmpty {
                     CribPanel(words: layout.words, row: row, folded: recall == nil ? $folded : .constant(false),
                               maxListHeight: max(120, area.height * 0.55),
-                              recall: recall,
+                              recall: recall, picture: picture, pictureMenu: recall == nil && pictures != nil,
                               onDrag: drag, onDragEnd: drop, onClose: close)
                         .fixedSize()
                         .onGeometryChange(for: CGSize.self) { $0.size } action: { panelSize = $0 }
@@ -99,6 +107,13 @@ private struct SchreibblattCribSheet: ViewModifier {
             }
             .animation(.easeOut(duration: 0.2), value: isShown)
             .onChange(of: board.lastStroke) { _, stroke in follow(stroke) }
+    }
+
+    /// The picture at the top: the word the live pictures chose for the Spickzettel, if it has one.
+    private var picture: CribPicture? {
+        guard recall == nil, let pictures, let index = pictures.cribWord,
+              let image = pictures.image(word: index, in: layout) else { return nil }
+        return CribPicture(image: image, word: layout.words[index], side: pictureSize.side)
     }
 
     /// An Abruf sheet shows it only while a table is uncovered; any other sheet as the switch says.
@@ -162,12 +177,26 @@ private struct SchreibblattCribSheet: ViewModifier {
 
 // MARK: - The panel
 
+/// The word picture at the top of the Spickzettel.
+struct CribPicture: Equatable {
+    let image: CGImage
+    let word: SchreibblattWord
+    let side: CGFloat
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.image === rhs.image && lhs.word == rhs.word && lhs.side == rhs.side
+    }
+}
+
 private struct CribPanel: View {
     let words: [SchreibblattWord]
     let row: Int?
     @Binding var folded: Bool
     let maxListHeight: CGFloat
     let recall: SchreibblattCribRecall?
+    let picture: CribPicture?
+    /// The title strip's picture button (not on an Abruf sheet).
+    let pictureMenu: Bool
     let onDrag: (DragGesture.Value) -> Void
     let onDragEnd: (DragGesture.Value) -> Void
     let onClose: () -> Void
@@ -181,7 +210,16 @@ private struct CribPanel: View {
         VStack(spacing: 0) {
             titleStrip
             Divider()
-            if folded {
+            if let picture {
+                pictureBlock(picture)
+                    .id(picture.word.id)
+                    .transition(.opacity)
+                if !folded { rule }
+            }
+            if folded, picture != nil {
+                // Folded with a picture: the picture and its word are the whole crib.
+                EmptyView()
+            } else if folded {
                 VStack(spacing: 0) {
                     ForEach(foldedRows, id: \.self) { index in
                         wordRow(index)
@@ -193,6 +231,7 @@ private struct CribPanel: View {
             }
         }
         .frame(width: width)
+        .animation(.easeOut(duration: 0.2), value: picture)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
@@ -224,6 +263,9 @@ private struct CribPanel: View {
                     .monospacedDigit()
             }
             Spacer(minLength: 4)
+            if pictureMenu {
+                SchreibblattPictureMenu()
+            }
             if recall == nil {
                 Button {
                     withAnimation(.easeOut(duration: 0.2)) { folded.toggle() }
@@ -253,6 +295,33 @@ private struct CribPanel: View {
         .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .global)
             .onChanged(onDrag)
             .onEnded(onDragEnd))
+    }
+
+    // MARK: The picture
+
+    /// The word's picture with the word beside it: the German to copy, its English under it.
+    private func pictureBlock(_ picture: CribPicture) -> some View {
+        HStack(spacing: 12) {
+            Image(decorative: picture.image, scale: 1)
+                .resizable()
+                .scaledToFit()
+                .frame(width: picture.side, height: picture.side)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(picture.word.german)
+                    .font(.headline)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                Text(picture.word.english)
+                    .font(.caption)
+                    .foregroundStyle(Self.secondaryInk)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Bild · Picture: \(picture.word.german), \(picture.word.english)")
     }
 
     // MARK: The words

@@ -70,6 +70,9 @@ private struct SchreibblattSheetPage: View {
     @AppStorage("schreibblatt.paper") private var paper: SchreibblattPaperStyle = .white
     @AppStorage(SchreibblattCrib.shownKey) private var cribShown = true
     @AppStorage(SchreibblattCanvasSettings.snapKey) private var snap = false
+    @AppStorage(SchreibblattPictureKeys.enabled) private var picturesOn = false
+    /// Bilder: the words' pictures, looked up and decoded once (docs/SCHREIBBLATT.md ▸ Bilder).
+    @State private var pictures = SchreibblattSheetPictures()
 
     /// Full screen, and the hand-off that keeps two canvases off one sheet (`PencilFullScreen`).
     @State private var fullScreen = PencilHandOff()
@@ -206,6 +209,11 @@ private struct SchreibblattSheetPage: View {
                 findPracticeCards()
                 debugCheckpoint()
             }
+            // Bilder: only looked up when something shows them (the switch, or paper with picture cells).
+            .task(id: picturesOn) {
+                guard picturesOn || SchreibblattDocument.printsPictures(layout) else { return }
+                await pictures.load(sheet.words, in: modelContext)
+            }
             .onChange(of: sheet.finishedAt, initial: true) {
                 pencil.isLocked = sheet.isFinished
             }
@@ -230,11 +238,15 @@ private struct SchreibblattSheetPage: View {
                     SchreibblattCanvas(layout: layout, ink: ink, fit: sheet.arrangement.isSingle ? .page : fit,
                                        lines: sheet.notebookLines, paper: paper, pencil: pencil,
                                        onChange: { data, strokes in save(data, strokes: strokes) },
-                                       snap: snap, single: sheet.arrangement.isSingle)
+                                       snap: snap, single: sheet.arrangement.isSingle,
+                                       pictures: pictures.paperSet(for: layout))
                     .id(fullScreen.token)
                     .schreibblattNextTable(layout: layout, board: pencil, single: sheet.arrangement.isSingle,
                                            onFinish: finish)
-                    .schreibblattCrib(for: sheet, layout: layout, board: pencil, save: { try? modelContext.save() })
+                    .schreibblattLivePictures(layout: layout, board: pencil, pictures: pictures,
+                                              active: picturesOn && !sheet.hideGerman)
+                    .schreibblattCrib(for: sheet, layout: layout, board: pencil, pictures: pictures,
+                                      save: { try? modelContext.save() })
                     .pencilRail(pencil, accent: SchreibblattTile.tint,
                                 canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
                                 tips: { SchreibblattTips() })
@@ -434,7 +446,8 @@ private struct SchreibblattSheetPage: View {
 
     /// The PDF is written when someone shares, with the ink on disk then.
     private func document(lines: Bool) -> SchreibblattDocument {
-        SchreibblattDocument(layout: layout, title: sheet.title, inkFileName: sheet.inkFileName, lines: lines)
+        SchreibblattDocument(layout: layout, title: sheet.title, inkFileName: sheet.inkFileName, lines: lines,
+                             pictureSources: pictures.sources)
     }
 
     private func save(_ data: Data, strokes: Int) {
@@ -670,8 +683,10 @@ struct SchreibblattFullScreen: View {
     @AppStorage("schreibblatt.paper") private var paper: SchreibblattPaperStyle = .white
     @AppStorage(SchreibblattCrib.shownKey) private var cribShown = true
     @AppStorage(SchreibblattCanvasSettings.snapKey) private var snap = false
+    @AppStorage(SchreibblattPictureKeys.enabled) private var picturesOn = false
     @State private var ink: Data?
     @State private var pencil = PencilBoard()
+    @State private var pictures = SchreibblattSheetPictures()
 
     init(sheet: SchreibblattSheet) {
         self.sheet = sheet
@@ -701,9 +716,13 @@ struct SchreibblattFullScreen: View {
                                    sheet.saveInk(data, strokeCount: strokes)
                                    try? modelContext.save()
                                },
-                               snap: snap, single: sheet.arrangement.isSingle)
+                               snap: snap, single: sheet.arrangement.isSingle,
+                               pictures: pictures.paperSet(for: sheet.layout))
             .schreibblattNextTable(layout: sheet.layout, board: pencil, single: sheet.arrangement.isSingle)
-            .schreibblattCrib(for: sheet, layout: sheet.layout, board: pencil, save: { try? modelContext.save() })
+            .schreibblattLivePictures(layout: sheet.layout, board: pencil, pictures: pictures,
+                                      active: picturesOn && !sheet.hideGerman)
+            .schreibblattCrib(for: sheet, layout: sheet.layout, board: pencil, pictures: pictures,
+                              save: { try? modelContext.save() })
             .pencilRail(pencil, accent: SchreibblattTile.tint,
                         canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
                         tips: { SchreibblattTips() })
@@ -714,6 +733,10 @@ struct SchreibblattFullScreen: View {
         }
         .onChange(of: paper, initial: true) {
             pencil.darkPaper = paper.isDark
+        }
+        .task(id: picturesOn) {
+            guard picturesOn || SchreibblattDocument.printsPictures(sheet.layout) else { return }
+            await pictures.load(sheet.words, in: modelContext)
         }
     }
 }
@@ -726,6 +749,9 @@ struct SchreibblattTips: View {
                      accent: SchreibblattTile.tint)
         PencilTipRow(symbol: "list.bullet.rectangle", title: "Spickzettel · Crib sheet",
                      detail: "The words float over the page and mark the row you are writing. Drag it by its title, fold it to the word you are on and the next, or close it; the list button at the top brings it back.",
+                     accent: SchreibblattTile.tint)
+        PencilTipRow(symbol: "photo", title: "Bilder · Pictures",
+                     detail: "Turn on Bilder (the picture button on the Spickzettel, or the gear) to see a picture of the word you are writing, in the Spickzettel or beside the row.",
                      accent: SchreibblattTile.tint)
     }
 }
@@ -782,6 +808,7 @@ struct SchreibblattCanvasSettings: View {
         })) {
             PencilSettingsLabel("Heftlinien · Notebook lines", caption: "Ruled like an exercise book, in line with the tables' rows.")
         }
+        SchreibblattPictureGearRows(recall: sheet.hideGerman)
         if sheet.arrangement.isSingle {
             PencilSettingsLabel("Einzeln · One at a time",
                                 caption: "One table on the screen at a time, fitted whole. Weiter on the dock, or a two-finger swipe, brings the next.")
