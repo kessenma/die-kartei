@@ -2,15 +2,15 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostList from '../../components/site/PostList.astro';
 ---
-<SiteLayout title="Research" description="Notes from building Die Kartei: training an on-device German tutor, and testing teacher models.">
+<SiteLayout title="Research" description="Notes from building Die Kartei: how the lessons are designed, and how its German tutor model was trained and tested.">
   <section class="intro">
     <div class="wrap wrap-narrow">
       <h1 class="display">Research</h1>
-      <p>Notes from building Die Kartei: how the on-device German tutor was trained and tested.</p>
+      <p>Notes from building Die Kartei: the lessons, and the tutor model behind them.</p>
     </div>
   </section>
   <div class="wrap wrap-narrow list">
-    <PostList />
+    <PostList grouped />
   </div>
 </SiteLayout>
 
