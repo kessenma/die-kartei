@@ -23,7 +23,9 @@ checks them, and you keep the ones you want.
 </Shots>
 
 - Options: word type, number of cards, example sentences, gender (der/die/das), conjugation tables and their tenses.
+- **AI pictures** draws the pictures as part of making the deck, for every card or only the cards you keep.
 - While it runs, **Stop & Keep Cards** saves what's written so far.
+- **Add to Batch Queue instead** queues the deck for [later](#batch--overnight).
 
 ## Aus einem Dokument · From a document
 
@@ -47,6 +49,8 @@ for you. In a story or handout, highlight what you want, and each highlight beco
 
 - A complete word list needs no model. Rows without English, and highlights, are translated by Apple Intelligence or the German tutor.
 - **Only marked rows (✓)** keeps just the words your teacher ticked. **Hide repeats** drops words already on another page.
+- Fix what the reader got wrong before saving: edit, add, swap or delete rows, **Read the list again**, or **Let the tutor pair the list**.
+- **Your documents** makes a deck from a handout or paper that's already in the app.
 - The deck keeps the document: **Open the original** on its start screen. A deck can belong to a [course](/features/deutschkurs/).
 - Take a photo needs a real camera.
 
@@ -55,7 +59,9 @@ for you. In a story or handout, highlight what you want, and each highlight beco
 <Tags of="pictures wortschatz leaves" />
 
 A card can carry a picture. **Illustrate this deck** on the start screen draws one for each card
-without one. Pick the look under Picture style (Flat Icon, Cartoon, Watercolor, Photo and more).
+without one. Pick the look under Picture style (Flat Icon, Cartoon, Watercolor, Photo and more),
+and whether a picture shows just the word or a little scene. **Draw a sample** tries a style on
+one word first.
 
 <Shot id="karten-11-card-picture" where="mac" alt="A flashcard with a drawn picture of a kitchen word on its front">
   A real picture drawn on the Mac, never the `-cards.debugSeedPictures` stand-ins. `-macPictures.debugModel klein -macPictures.debugDownload 1 -macPictures.debugFakeOrder 1 -macPictures.debugDrawNow 1`, open the kitchen deck, keep the "Mac-Bilder test" name out of frame.
@@ -77,6 +83,8 @@ next time you open the app there.
 </Shots>
 
 - A run keeps going in the background. A **Bilder · Drawing pictures** pill shows the count, with Stop.
+- **Redraw in this style** replaces a deck's pictures with new ones in the current style.
+- If a cloud run comes up short, a banner says how many were drawn and why, with a button for the fix (add credit, raise the key's limit, reconnect).
 
 ## Batch · Overnight
 
@@ -90,5 +98,7 @@ after another. **Plan It for Me** fills the queue from a few questions.
 </Shot>
 
 - Decks need Apple Intelligence or the German tutor. Stories need the German tutor downloaded. Pictures need one of the picture sources above.
+- **Pause** finishes the current job and holds the rest, **Stop** ends the run, and Edit reorders the queue. Tap a finished job to open what it made.
+- You can leave the app while it runs. A notification says when the queue is finished.
 
 <Callout title="For builders">Design notes: [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md), [CLOUD_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/CLOUD_PICTURES.md), [MAC_PICTURES](https://github.com/kessenma/die-kartei/blob/main/docs/MAC_PICTURES.md).</Callout>

@@ -53,7 +53,7 @@ gender check. The back shows the article in its gender colour, the plural and an
     alt="A German card front showing a noun without its article and the prompt der · die · das?"
     marks={[
       { title: 'der · die · das?', text: 'Say the article before you flip. Ask der / die / das first is on by default.', x: 128, y: 377 },
-      { title: 'Text size', text: 'Full screen and pause are here too.', x: 318, y: 84 },
+      { title: 'Card options', text: 'Which side comes first, der · die · das first, Schreiben, where examples and pictures show. Full screen and pause are at the top left.', x: 318, y: 84 },
     ]}
   >
     A Wortschatz session on a **noun**, German front, style Anki. `-wortschatz.debugSeed 1 -wortschatz.debugOpenSession 1`; the first card is a verb, so flip it, tap Good, then Next (idb taps need `--duration 0.25`) to reach a noun.
@@ -80,6 +80,8 @@ Every deck can be studied three ways (Wortschatz uses Anki or Leitner):
 
 - A card you mark Didn't know comes back a few cards later in the same session (Settings ▸ Flashcards ▸ Repeat missed cards).
 - Pause keeps your place. The deck offers Continue or Start Fresh next time.
+- The end of a round lists the words you missed. **Review Missed Cards** goes through only those; **Try Again** repeats the deck.
+- The **Aa** menu in the player sets how a picture sits on the card (Immersive or High contrast), which side carries it, and which side shows the example.
 - On iPad, a miss can open a lined page to write the word by hand. See [Schreib es](/features/schreiben/schreibblatt/).
   With [Schreiben](/features/karten/schreiben/) on, a card it asked offers Nochmal schreiben instead.
 
@@ -118,19 +120,22 @@ Opening a deck shows its start screen: how to study it, which side comes first, 
 </Shot>
 
 - **Dictionary Check**: a Wiktionary dictionary ships with the app and works offline. It fixes a wrong
-  article before you see the card ("Corrected for you") and flags words it can't find.
+  article before you see the card ("Corrected for you") and flags words it can't find. For a flagged
+  word you can set the article yourself, mark it correct, or ask your model.
 
 <Shot id="karten-10-wortliste" where="sim-ipad" alt="The Wortliste: every word in a deck as a table with gender, progress and missed-last-time columns">
   Full screen: launch once with `-classNotes.debugSeed 1`, once with `-classNotes.debugOpen wordlist` (seeds the progress), drop "[debug] " from `ZCLASSCOURSE.ZNAME` and the "[debug] Wortliste" sheet in `default.store`, then launch plain: Home ▸ All Activities ▸ Deutschkurs ▸ Deutsch A2 an der Uni ▸ See all words. Some rows "Missed last time", the gender counts at the top.
 </Shot>
 
 - The Wortliste can be shared as a PDF table, a spreadsheet (CSV) or text, with or without your progress.
+- **Test yourself** in the Wortliste's ⋯ menu hides the German or the English column; tap a row to show it. The list also sorts (A–Z, word type, missed first, most written), searches, and counts how often you wrote each word by hand.
 
 ## Bibliothek · Library
 
 <Tags of="no-ai wortschatz" />
 
-Every deck you've made is in the Library tab, with its last score.
+Every deck you've made is in the Library tab, with its last score. The Library's other segments
+hold your Chats, Reading (stories, papers, scans, job ads, handouts) and Phrases.
 
 <Shot
   id="karten-14-library"
@@ -146,6 +151,7 @@ Every deck you've made is in the Library tab, with its last score.
   `-classNotes.debugRemove 1` if the class-notes seed ran (its course is named "[debug] …" and shows on the Hänsel row). The seed has no paused or picture deck.
 </Shot>
 
+- **Stats** on a deck (ⓘ, long-press or swipe) shows its quiz history: rounds taken, average and best score.
 - Opening a **.kartei** file shows what's in it, then Add to my decks (or Replace my copy / Keep both if you have it already). On the Mac: File ▸ Import Deck… (⌘O).
 
 <Callout title="For builders">Design notes: [WORTSCHATZ](https://github.com/kessenma/die-kartei/blob/main/docs/WORTSCHATZ.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md).</Callout>
