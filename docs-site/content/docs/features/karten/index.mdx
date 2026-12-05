@@ -1,0 +1,148 @@
+---
+title: Karten · Flashcards
+description: The Goethe word box, how a review works, a deck's start screen and the Library.
+---
+
+Flashcards live in the **Vocabulary** room on Home. It holds the Goethe word box, two ways to make
+[your own decks](/features/karten/decks/), and [Card Matching](/features/spiele/). A card can
+also ask you to [write its German](/features/karten/schreiben/).
+
+<Shot id="karten-01-vocabulary" where="sim" was="vocabulary" alt="The Vocabulary room: Generate Flashcards, Flashcards from a Document, Wortschatz · Goethe and Card Matching">
+  Home ▸ All Activities ▸ Vocabulary tile, with `-screenshots.debugFill 1`. All four rows visible.
+</Shot>
+
+## Wortschatz · Goethe
+
+<Tags of="no-ai wortschatz a1 a2 b1" />
+
+The Goethe-Institut A1–B1 lists, 2,825 words, as one box. Each day you get the reviews that are due,
+then a few new words. It isn't in the Library: open it from Vocabulary ▸ Wortschatz · Goethe.
+
+<Shot
+  id="karten-02-wortschatz"
+  where="sim"
+  was="wortschatz"
+  alt="The Wortschatz screen scrolled to the scope chips and the Karteikasten chart, with words spread over the boxes"
+  marks={[
+    { title: 'Fällig heute · Due today', text: 'Reviews first, then up to 15 new words a day. You can set 5 to 50, and "Learn 10 more new words" adds a batch.' },
+    { title: 'Start', text: 'Every rating saves as you go, so stopping early is fine.' },
+    { title: 'Scope', text: 'Pick levels and word types. A level you switch off keeps its progress.', x: 110, y: 138 },
+    { title: 'Der Karteikasten · Your word box', text: 'How many words wait in each box, and how many you know.', x: 322, y: 308 },
+  ]}
+>
+  Hub with reviews due and new words, chips, and the chart with a spread of boxes, scrolled so the
+  chart is fully in view. `-wortschatz.debugSeed 1 -wortschatz.debugOpen 1` (undo with `-wortschatz.debugRestore 1`), scroll until Scope sits under the nav bar. Fällig heute and Start are above, out of frame (the hub is too tall for one screen).
+</Shot>
+
+- **More** on the same screen: Browse all words (each word with its status), Vorschau · Preview (flip
+  through without scoring), [Perfekt Verbs](/features/grammatik/artikel-verben/), Card Matching and Der · Die · Das.
+- **Heute · Today** lists every word you rated today, missed ones first.
+
+## Eine Wiederholung · A review
+
+<Tags of="no-ai wortschatz" />
+
+Tap a card to turn it over. On a German front a noun hides its article, so each noun is also a
+gender check. The back shows the article in its gender colour, the plural and an example.
+
+<Shots>
+  <Shot
+    id="karten-03-review-front"
+    where="sim"
+    was="card"
+    alt="A German card front showing a noun without its article and the prompt der · die · das?"
+    marks={[
+      { title: 'der · die · das?', text: 'Say the article before you flip. Ask der / die / das first is on by default.', x: 128, y: 377 },
+      { title: 'Text size', text: 'Full screen and pause are here too.', x: 318, y: 84 },
+    ]}
+  >
+    A Wortschatz session on a **noun**, German front, style Anki. `-wortschatz.debugSeed 1 -wortschatz.debugOpenSession 1`; the first card is a verb, so flip it, tap Good, then Next (idb taps need `--duration 0.25`) to reach a noun.
+  </Shot>
+  <Shot
+    id="karten-04-review-back"
+    where="sim"
+    alt="The same card flipped: the English meaning, the article in its gender colour, and the four Anki buttons with when each brings the card back"
+    marks={[
+      { title: 'Rate it', text: 'In Anki, only Didn\'t know counts as a miss. Each button shows when the card comes back.', x: 20, y: 610 },
+    ]}
+  >
+    Same card, tapped once: gender-coloured article, Didn't know / Hard / Good / Easy. The Goethe cards have no plural line or example; a document deck with "Keep examples and plurals" shows them.
+  </Shot>
+</Shots>
+
+Every deck can be studied three ways (Wortschatz uses Anki or Leitner):
+
+- **Default**: flip cards, mark ✓ or ✗, and get a score at the end.
+- **Anki**: Didn't know, Hard, Good, Easy. Cards come back on a spaced schedule.
+- **Leitner**: Correct moves a card up a box, Wrong sends it back to Box 1.
+- A card you mark Didn't know comes back a few cards later in the same session (Settings ▸ Flashcards ▸ Repeat missed cards).
+- Pause keeps your place. The deck offers Continue or Start Fresh next time.
+- On iPad, a miss can open a lined page to write the word by hand. See [Schreib es](/features/schreiben/schreibblatt/).
+  With [Schreiben](/features/karten/schreiben/) on, a card it asked offers Nochmal schreiben instead.
+
+## Wortgruppen · Phrase cards
+
+<Tags of="no-ai wortschatz" />
+
+A card can hold a phrase as well as a word. With Gaps on phrase cards on, a phrase shows with one
+word missing (the verb or the preposition) and four to choose from. Phrases never get an article.
+
+<Shot id="karten-05-phrase-gap" where="sim" alt="A phrase card with one word missing and four choices to pick from">
+  After a pick, so the right answer shows. `-classNotes.debugSeed 1`; Library ▸ "Hänsel und Gretel Vokabelliste" ▸ Start, advance to a phrase card (with shuffle off, the third card is "große Teuerung") and pick the right word.
+</Shot>
+
+- Phrases come from highlighting a document, from **Save phrase** in a story, a job ad or a chat, and
+  from **Make this sentence a card** next to a card's example (that one needs Apple Intelligence or the German tutor).
+
+## Der Deckbildschirm · Deck start
+
+<Tags of="no-ai wortschatz" />
+
+Opening a deck shows its start screen: how to study it, which side comes first, and what's in it.
+
+<Shot
+  id="karten-09-deck-start"
+  where="sim"
+  alt="A deck's start screen: the dictionary check line, study mode, See all words, front side and the phrase-gap toggle"
+  marks={[
+    { title: 'Study mode', text: 'Default, Anki or Leitner, per deck.', x: 36, y: 468 },
+    { title: 'Front side', text: 'German or English first, plus shuffle and gaps on phrase cards.', x: 58, y: 621 },
+    { title: 'Dictionary check', text: 'N of M checked against the dictionary. Tap it to see what was fixed.', x: 46, y: 368 },
+    { title: 'See all words', text: 'Opens the Wortliste.', x: 110, y: 543 },
+  ]}
+>
+  `-classNotes.debugSeed 1`; Library ▸ "Hänsel und Gretel Vokabelliste". The seeded deck has phrases, so the phrase-gap toggle shows.
+</Shot>
+
+- **Dictionary Check**: a Wiktionary dictionary ships with the app and works offline. It fixes a wrong
+  article before you see the card ("Corrected for you") and flags words it can't find.
+
+<Shot id="karten-10-wortliste" where="sim-ipad" alt="The Wortliste: every word in a deck as a table with gender, progress and missed-last-time columns">
+  Full screen: launch once with `-classNotes.debugSeed 1`, once with `-classNotes.debugOpen wordlist` (seeds the progress), drop "[debug] " from `ZCLASSCOURSE.ZNAME` and the "[debug] Wortliste" sheet in `default.store`, then launch plain: Home ▸ All Activities ▸ Deutschkurs ▸ Deutsch A2 an der Uni ▸ See all words. Some rows "Missed last time", the gender counts at the top.
+</Shot>
+
+- The Wortliste can be shared as a PDF table, a spreadsheet (CSV) or text, with or without your progress.
+
+## Bibliothek · Library
+
+<Tags of="no-ai wortschatz" />
+
+Every deck you've made is in the Library tab, with its last score.
+
+<Shot
+  id="karten-14-library"
+  where="sim"
+  was="library"
+  alt="The Library tab with a list of decks, each with its card count and last score"
+  marks={[
+    { title: 'Mix decks', text: 'Study several decks as one session. Each deck keeps its own progress.', x: 24, y: 160 },
+    { title: 'Swipe a deck', text: 'Share sends it as a .kartei file. Course puts it on a course page.', x: 305, y: 395 },
+  ]}
+>
+  Decks list: Hänsel document deck, Neu dazugelernt (110 cards), Goethe A2 and A1, last scores. `-screenshots.debugFill 1`, then
+  `-classNotes.debugRemove 1` if the class-notes seed ran (its course is named "[debug] …" and shows on the Hänsel row). The seed has no paused or picture deck.
+</Shot>
+
+- Opening a **.kartei** file shows what's in it, then Add to my decks (or Replace my copy / Keep both if you have it already). On the Mac: File ▸ Import Deck… (⌘O).
+
+<Callout title="For builders">Design notes: [WORTSCHATZ](https://github.com/kessenma/die-kartei/blob/main/docs/WORTSCHATZ.md), [PHRASES](https://github.com/kessenma/die-kartei/blob/main/docs/PHRASES.md).</Callout>

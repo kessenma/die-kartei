@@ -73,7 +73,7 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
 | `home` | index | `zeichnen` | features/schreiben/zeichnen |
 | `start` | start | `tastatur` | features/tastatur |
 | `modell` | modelle | `hoeren` | features/hoeren |
-| `karten` | features/karten | `spiele` | features/spiele |
+| `karten` | features/karten/ (index, schreiben, decks) | `spiele` | features/spiele |
 | `faelle` | features/grammatik/index | `beruf` | features/beruf |
 | `praep` | features/grammatik/praepositionen | `kurs` | features/deutschkurs/index |
 | `artikel` | features/grammatik/artikel-verben | `uebung` | features/deutschkurs/uebungen |
@@ -89,7 +89,8 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
   `start.mdx`) gets `<Tags of="…" />` on the line after the heading, blank line between. The page
   header and the Finden page (`finden.mdx`, `<TagFinder />`) are built from them. `npm run tags`
   checks them (`-- --list` prints all).
-  - **Needs:** one of `no-ai`, `apple-ai` (Apple Intelligence or a German tutor), `tutor` (a
+  - **Needs:** one of `no-ai`, `apple-ai` (Apple Intelligence or a German tutor), `apple-only`
+    (only Apple Intelligence can run it: the keyboard, the Mac's Schreibhilfe), `tutor` (a
     German tutor only): the least the section needs to work. `pictures` when it needs a picture
     source (picture model, your Mac, OpenRouter): alone, or with `apple-ai`/`tutor`, never with
     `no-ai`. A section that's mostly no-AI with one optional AI extra stays `no-ai` (say the extra
@@ -110,8 +111,13 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
   Sync. Picture sources, speed and prices: Das Modell ▸ Bilder (`/modelle/#bilder--pictures`).
   A feature page says where data goes only when it differs from that default: something that
   doesn't sync, or something sent to a service (tag `leaves`). No "on the device" asides.
-- **Say what each feature needs**, plainly: nothing, Apple Intelligence or any model, the German
-  tutor (MLX download), a picture model or your own OpenRouter account, an iPad and Pencil.
+- **The badges say what a section needs; the text doesn't say it again.** No "needs no AI",
+  "works with Apple Intelligence or the tutor", "needs the German tutor" or "on iPad" sentence
+  when the section's tag already says it, and no page intro that sums up its sections' needs (the
+  page header shows the combined badges). Write a need only when the badge can't carry it: one
+  extra in a section that needs more than its tag (a tutor button in a no-AI section), a
+  difference in quality (the tutor corrects better than Apple Intelligence), or what another
+  device does instead. If a need has no badge, add the tag rather than a sentence.
 - Describe what's built as built and what's planned as planned; say what's not done.
 - The developer notes in `../docs/*.md` stay the source of truth for each subsystem; pages here
   summarise and link to them rather than copying them.
