@@ -1,21 +1,6 @@
 {
   "releases": [
     {
-      "version": "unreleased",
-      "highlights": [
-        {
-          "title": "Hilfe · Help & Docs",
-          "detail": "Settings ▸ About ▸ Help & Docs links the new feature guide, the website and the privacy policy.",
-          "symbol": "questionmark.circle"
-        },
-        {
-          "title": "Schreibblatt · Bilder",
-          "detail": "Turn on Bilder to see each word's picture as you write.",
-          "symbol": "photo"
-        }
-      ]
-    },
-    {
       "version": "1.7",
       "date": "2026-11-08",
       "highlights": [
@@ -128,6 +113,16 @@
           "title": "Schreiben · Write from memory",
           "detail": "Cards, Diktat and Schreibblatt can ask for the German.",
           "symbol": "pencil.line"
+        },
+        {
+          "title": "Hilfe · Help & Docs",
+          "detail": "Settings ▸ About ▸ Help & Docs links the new feature guide, the website and the privacy policy.",
+          "symbol": "questionmark.circle"
+        },
+        {
+          "title": "Schreibblatt · Bilder",
+          "detail": "Turn on Bilder to see each word's picture as you write.",
+          "symbol": "photo"
         }
       ]
     },
