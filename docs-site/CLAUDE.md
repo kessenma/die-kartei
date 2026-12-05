@@ -105,6 +105,11 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
     `wip` (not finished; say so in the text too).
   - Verify each tag in code, like any other claim.
 - **Voice**: short and humble. No hype, no dates on plans, no "beta" or "free for now".
+- **One home per fact; other pages link to it.** Runs on your device / no account: one sentence on
+  the home page, the detail on Das Modell. iCloud and "no server of ours": Einstellungen ▸ iCloud
+  Sync. Picture sources, speed and prices: Das Modell ▸ Bilder (`/modelle/#bilder--pictures`).
+  A feature page says where data goes only when it differs from that default: something that
+  doesn't sync, or something sent to a service (tag `leaves`). No "on the device" asides.
 - **Say what each feature needs**, plainly: nothing, Apple Intelligence or any model, the German
   tutor (MLX download), a picture model or your own OpenRouter account, an iPad and Pencil.
 - Describe what's built as built and what's planned as planned; say what's not done.
