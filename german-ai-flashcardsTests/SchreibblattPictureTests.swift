@@ -257,6 +257,49 @@ import UniformTypeIdentifiers
         #expect(layout.pictureMarginSlot(table: table, row: table.rows[0], visible: wide, zoom: 0.8, side: 84) != nil)
     }
 
+    @Test func amRandShrinksToFitAPageFittedToItsWidthButNeverBelowTheFloor() throws {
+        let layout = SchreibblattLayout(words: Self.words, repetitions: 5, prefillEnglish: true)
+        let table = try #require(layout.writingTable(pass: 1))
+        let row = table.rows[2]
+        let width = layout.paper.size.width
+        func visible(_ zoom: CGFloat) -> CGRect {
+            CGRect(x: 0, y: table.frame.minY - 50, width: width, height: 1000 / zoom)
+        }
+        // Upright, full screen, the page fitted to the canvas beside the dock (70 pt): iPad Pro 11
+        // (764 pt), Air 11 (750) and Pro 13 (962). The 40 pt margin is ~50-65 pt on screen.
+        for canvas: CGFloat in [764, 750, 962] {
+            let zoom = canvas / width
+            // Not even Klein fits at its size...
+            #expect(layout.pictureMarginSlot(table: table, row: row, visible: visible(zoom), zoom: zoom, side: 56) == nil)
+            // ...but a smaller picture does, left of the row, over no table.
+            let slot = try #require(layout.pictureMarginFit(table: table, row: row, visible: visible(zoom), zoom: zoom, side: 84))
+            let onScreen = slot.width * zoom
+            #expect(onScreen >= SchreibblattPictureSize.floor - 0.001)
+            #expect(onScreen < 56)
+            #expect(slot.maxX <= table.frame.minX)
+            #expect(slot.minX >= 0)
+            #expect(abs(slot.midY - row.frame.midY) < 0.001)
+            #expect(!layout.tables.contains { $0.frame.union($0.labelFrame).intersects(slot) })
+            // Automatisch takes Am Rand once the floor fits.
+            #expect(SchreibblattPictureSpot.resolve(.auto, marginFits: true) == .init(crib: false, margin: true))
+        }
+        // iPad mini upright (686 pt): the margin is ~46 pt on screen, under the floor plus room:
+        // the Spickzettel, as before.
+        let mini = 686 / width
+        #expect(layout.pictureMarginFit(table: table, row: row, visible: visible(mini), zoom: mini, side: 56) == nil)
+        // A picture that fits at its size keeps it.
+        let wide = CGRect(x: -400, y: table.frame.minY - 50, width: 1400, height: 1000)
+        let full = try #require(layout.pictureMarginFit(table: table, row: row, visible: wide, zoom: 0.8, side: 84))
+        #expect(full == layout.pictureMarginSlot(table: table, row: row, visible: wide, zoom: 0.8, side: 84))
+        #expect(abs(full.width * 0.8 - 84) < 0.001)
+        // Ink on both sides of a shrunk slot: no slot (the Spickzettel).
+        let zoom = 764 / width
+        let left = try #require(layout.pictureMarginFit(table: table, row: row, visible: visible(zoom), zoom: zoom, side: 84))
+        let right = CGRect(x: table.frame.maxX, y: left.minY, width: 40, height: left.height)
+        #expect(layout.pictureMarginFit(table: table, row: row, visible: visible(zoom), zoom: zoom, side: 84,
+                                        avoid: [left, right]) == nil)
+    }
+
     @Test func theMarginSlotAvoidsInkAndNeighbouringTables() throws {
         let layout = SchreibblattLayout(words: Self.words, repetitions: 5, prefillEnglish: true)
         let table = try #require(layout.writingTable(pass: 1))

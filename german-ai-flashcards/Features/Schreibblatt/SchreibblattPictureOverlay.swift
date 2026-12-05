@@ -12,7 +12,8 @@
 //   • the controls: the Spickzettel's picture menu and the gear's rows, bound to the same keys as
 //     the setup screen (`SchreibblattPictureKeys`).
 //  The picture is an overlay over the canvas, never in it: it takes no touches and never covers a
-//  table or a stroke (`SchreibblattLayout.pictureMarginSlot`).
+//  table or a stroke (`SchreibblattLayout.pictureMarginFit`, which shrinks it to fit a narrow
+//  margin, never below `SchreibblattPictureSize.floor`).
 //
 
 import SwiftData
@@ -174,7 +175,7 @@ private struct SchreibblattLivePicture: ViewModifier {
     @ViewBuilder
     private func marginPicture(_ image: CGImage, table: SchreibblattLayout.Table, row: SchreibblattLayout.Row,
                                viewport: PencilBoard.Viewport, side: CGFloat, avoid: [CGRect]) -> some View {
-        if let slot = layout.pictureMarginSlot(table: table, row: row, visible: viewport.visibleSheetRect,
+        if let slot = layout.pictureMarginFit(table: table, row: row, visible: viewport.visibleSheetRect,
                                                zoom: viewport.zoom, side: side, gap: Self.gap, avoid: avoid) {
             let rect = viewport.onScreen(slot)
             Image(decorative: image, scale: 1)
@@ -206,7 +207,7 @@ private struct SchreibblattLivePicture: ViewModifier {
         if avoid != near { avoid = near }
         var fits = false
         if let viewport = board.viewport {
-            fits = layout.pictureMarginSlot(table: table, row: row, visible: viewport.visibleSheetRect,
+            fits = layout.pictureMarginFit(table: table, row: row, visible: viewport.visibleSheetRect,
                                             zoom: viewport.zoom, side: size.side, gap: Self.gap, avoid: near) != nil
         }
         if marginFits != fits { marginFits = fits }
@@ -246,7 +247,8 @@ private struct SchreibblattLivePicture: ViewModifier {
 // MARK: - The controls
 
 /// The Spickzettel's picture button: every live setting one tap away, bound to the same keys as
-/// the setup screen and the gear.
+/// the setup screen and the gear. Each submenu's label carries its current value
+/// ("Wo · Where: Automatisch"): a menu Picker's label shows no value of its own.
 struct SchreibblattPictureMenu: View {
     @AppStorage(SchreibblattPictureKeys.enabled) private var enabled = false
     @AppStorage(SchreibblattPictureKeys.spot) private var spot: SchreibblattPictureSpot = .auto
@@ -262,19 +264,19 @@ struct SchreibblattPictureMenu: View {
                 Picker(selection: $spot) {
                     ForEach(SchreibblattPictureSpot.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
                 } label: {
-                    Label { Text("Wo · Where"); Text(spot.title) } icon: { Image(systemName: "rectangle.lefthalf.inset.filled") }
+                    Label { Text("Wo · Where: \(Self.unbroken(spot.title))") } icon: { Image(systemName: "rectangle.lefthalf.inset.filled") }
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $size) {
                     ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
                 } label: {
-                    Label { Text("Größe · Size"); Text(size.title) } icon: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                    Label { Text("Größe · Size: \(Self.unbroken(size.title))") } icon: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $timing) {
                     ForEach(SchreibblattPictureTiming.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
                 } label: {
-                    Label { Text("Wann · When"); Text(timing.title) } icon: { Image(systemName: "clock") }
+                    Label { Text("Wann · When: \(Self.unbroken(timing.title))") } icon: { Image(systemName: "clock") }
                 }
                 .pickerStyle(.menu)
             }
@@ -290,6 +292,11 @@ struct SchreibblattPictureMenu: View {
         #endif
         .accessibilityLabel(enabled ? "Bilder, pictures on" : "Bilder, pictures off")
         .accessibilityHint("A picture of the word you are writing")
+    }
+
+    /// A value kept on one line ("Vor der Zeile"), so a narrow menu wraps after the label instead.
+    private static func unbroken(_ value: String) -> String {
+        value.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 
@@ -313,7 +320,7 @@ struct SchreibblattPictureGearRows: View {
         if enabled && !recall {
             PencilSettingsRow("Wo · Where", caption: spot == .auto
                               ? "Beside the row when the paper there has room at this zoom, else in the Spickzettel."
-                              : "Am Rand falls back to the Spickzettel where the paper has no room.") {
+                              : "Am Rand shrinks the picture to fit a narrow margin, and uses the Spickzettel where even a small one has no room.") {
                 Picker("Where", selection: $spot) {
                     ForEach(SchreibblattPictureSpot.allCases) { Text($0.shortTitle).tag($0) }
                 }

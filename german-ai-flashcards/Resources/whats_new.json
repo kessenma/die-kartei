@@ -10,7 +10,7 @@
         },
         {
           "title": "Schreibblatt · Bilder",
-          "detail": "Turn on Bilder to see each word's picture as you write it.",
+          "detail": "Turn on Bilder to see each word's picture as you write.",
           "symbol": "photo"
         }
       ]
@@ -21,7 +21,7 @@
       "highlights": [
         {
           "title": "Wortgruppen · Phrases",
-          "detail": "Phrases like „eine Störung beheben“ become cards that hide the verb or preposition for you to pick, added from Save phrase, example sentences or a lesson's answers.",
+          "detail": "Phrases like „eine Störung beheben“ become cards that hide the verb or preposition for you to pick.",
           "symbol": "text.word.spacing"
         },
         {
@@ -61,7 +61,7 @@
         },
         {
           "title": "Hören · Listening room",
-          "detail": "A new room on Home: type numbers you hear once, write down sentences from dictation and see which endings you missed, and track what your ear catches.",
+          "detail": "A new room on Home: type numbers you hear, write sentences from dictation and see which endings you missed.",
           "symbol": "headphones"
         },
         {

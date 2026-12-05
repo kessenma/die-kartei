@@ -232,7 +232,9 @@ works best depends on the screen. Four ways, all built (branch `schreibblatt-pic
 **Settings.** One master switch, then the live preferences, all `@AppStorage` keys, the same in
 three places: the setup screen's Bilder section (`SchreibblattPictureOptions`), the gear ▸ Blatt
 (`SchreibblattPictureGearRows`) and the picture button in the Spickzettel's title strip
-(`SchreibblattPictureMenu`, a menu: one tap to the choices).
+(`SchreibblattPictureMenu`, a menu: one tap to the choices; each submenu names its current value,
+"Wo · Where: Automatisch"). On the setup screen each choice keeps its value at the row's end and its
+caption wraps beside it.
 
 | Key | Default | Means |
 |---|---|---|
@@ -244,16 +246,30 @@ three places: the setup screen's Bilder section (`SchreibblattPictureOptions`), 
 | `schreibblatt.recallCue` | `english` | Hinweis for the next Abruf sheet made (setup screen only) |
 
 **Automatisch** is the screen-size rule (`SchreibblattPictureSpot.resolve` +
-`SchreibblattLayout.pictureMarginSlot`, pure, tested): Am Rand when the free space beside the
-current row, in screen points at the current zoom, fits the picture at its size with 8 pt to spare
-on each side; else the Spickzettel. The free space runs from the table's edge to the next table in
-that band of rows, or to the edge of the screen (the grey gutter around a page counts: it is
-paper-free screen, never ink). It is decided again whenever the view settles (rotation, full
-screen, a pinch, Weiter), never mid-scroll, so it cannot flicker. What that means in practice
-(simulator shots): an upright A4 page fitted to its width has a 40 pt margin, 50–64 pt on screen,
-so on every iPad in portrait the picture goes to the Spickzettel; zoomed out (or a whole page on a
-wide screen, or landscape) there is room and it moves beside the row. Tables side by side (2×2,
-Endlos nebeneinander, Einzeln beside) only have the outer margins, so it mostly stays in the crib.
+`SchreibblattLayout.pictureMarginFit`, pure, tested): Am Rand when the free space beside the
+current row, in screen points at the current zoom, fits the picture: at its size with 8 pt to spare
+on each side, or else **shrunk to fit** with 6 pt to spare, but never below 36 pt
+(`SchreibblattPictureSize.floor`); else the Spickzettel. So Automatisch picks Am Rand once even the
+36 pt floor fits, and Am Rand chosen by hand uses the same smaller picture; below the floor both
+fall back to the Spickzettel. Only the picture shrinks: the sheet's layout (its 40 pt margin) never
+changes, so existing sheets look exactly as before. The free space runs from the table's edge to
+the next table in that band of rows, or to the edge of the screen (the grey gutter around a page
+counts: it is paper-free screen, never ink). It is decided again whenever the view settles
+(rotation, full screen, a pinch, Weiter), never mid-scroll, so it cannot flicker.
+
+What that means upright, full screen, the page fitted to its width (the canvas starts 70 pt in,
+beside the dock; simulator shots and `amRandShrinksToFitAPageFittedToItsWidthButNeverBelowTheFloor`):
+
+| iPad, upright | canvas | 40 pt margin on screen | Am Rand / Automatisch |
+|---|---|---|---|
+| Pro 13 | 962 pt | ~65 pt | beside the row, ~52 pt |
+| Pro 11 | 764 pt | ~51 pt | beside the row, ~39 pt |
+| Air 11 | 750 pt | ~50 pt | beside the row, ~38 pt |
+| mini | 686 pt | ~46 pt | Spickzettel (34 pt < 36 pt floor) |
+
+Zoomed out (or a whole page on a wide screen, or landscape) there is room for the chosen size.
+Tables side by side (2×2, Endlos nebeneinander, Einzeln beside) only have the outer margins, so it
+mostly stays in the crib.
 
 **Wann.** `SchreibblattPictureTiming.row` (pure, tested). *Vor der Zeile* (default): a table not
 yet written in shows its first unwritten row; while the pen is in a row, that row; once the pen has
@@ -316,7 +332,8 @@ Model). Wortschatz (goethe-srs) cards and words whose card is gone are counted b
    than a dot in its German cell).
 5. The Spickzettel picture needs the Spickzettel open; with it closed and no room beside the row,
    no picture shows (the setting's caption says so).
-6. Sizes: Klein 56, Mittel 84, Groß 120 pt; the Bildspalte and Abruf cells are a row's height (28 pt
+6. Sizes: Klein 56, Mittel 84, Groß 120 pt; Am Rand shrinks to fit a narrow margin, down to 36 pt
+   (6 pt to spare each side instead of 8). The Bildspalte and Abruf cells are a row's height (28 pt
    on paper, ~8 mm).
 7. The Bildspalte has a ruled line after the picture column but no box per picture.
 
@@ -328,17 +345,18 @@ the core (`SchreibblattPictureRules.swift`) for when it does.
 
 **Open questions for Kyle:**
 
-- Which way reads best on your iPad Pro 11 in portrait at Seitenbreite? There Automatisch is always
-  the Spickzettel (the 40 pt margin is too narrow for even Klein); is that right, or should Am Rand
-  get a smaller size, or should the page fit leave a wider margin when pictures are on?
+- Which way reads best on your iPad Pro 11 in portrait at Seitenbreite? Automatisch now puts a
+  ~39 pt picture in the margin there (the margin picture shrinks to fit, floor 36 pt); is that big
+  enough, or would you rather keep the Spickzettel's bigger picture there?
+- The iPad mini upright still has no room (34 pt); fine, or should the floor go lower?
+- A Spickzettel dragged once keeps its place for good. Want a way back to its own placement
+  (say, a double tap on its title strip)?
 - "Vor der Zeile": is 1.2 s of rest the right moment for the next picture, or should it wait for the
   pen to land in the next row (that is "Beim Schreiben")?
 - Should Bilder off also hide a sheet's frozen Bildspalte on screen (it would still print)?
 - Bildspalte in the writing tables too, or only the Vorlage (as now)?
 - "Fehlende Bilder machen" draws card pictures in the learner's `CardImageStyle`; or should it draw
   Bildermappe pictures in a `WordArtStyle` instead (then goethe-srs words could get one too)?
-- The Spickzettel with a picture is taller; in landscape 2×2 its default top-right place covers
-  table 1. Move its default (e.g. bottom right) when pictures are on?
 
 ## Abschließen · The finish
 
@@ -449,7 +467,7 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
 10. **Pictures are additive and never touch the ink.** `pictureColumn` and `recallCueRaw` default to
    nothing, so every sheet made before them lays out byte for byte as before
    (`SchreibblattPictureTests.sheetsWithoutPicturesLayOutByteForByteAsBefore`). A live picture is an
-   overlay that never covers a table, its label or a stroke (`pictureMarginSlot`), and no picture is
+   overlay that never covers a table, its label or a stroke (`pictureMarginFit`), and no picture is
    ever decoded per tile. A picture never shows the German.
 
 ## Files
@@ -475,6 +493,7 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
 | `Features/Schreibblatt/SchreibblattSeriesView.swift` | a set of parts: progress, next part, practice, every part |
 | `Services/SchreibblattParts.swift` | the pure splitting, the practice offers, the next part |
 | `Features/Schreibblatt/SchreibblattCribSheet.swift` | the Spickzettel: the floating word table that follows the pen; on an Abruf sheet the uncovered table with ✓ / ✗ |
+| `Services/SchreibblattCribPlacement.swift` | the Spickzettel's own place before it is dragged, pure: free room over no table, else the corner covering least |
 | `Features/Schreibblatt/SchreibblattRecallTable.swift` | Abruf's Lösung table on the iPad: the overlay (covered Lösung, row eyes, ✓/✗, the strip under each table), the dock's eye, saving the marks |
 | `Features/Schreibblatt/SchreibblattRecallDock.swift` | older Abruf sheets on the iPad: Aufdecken on the dock, the covered Spickzettel; also routes a sheet to its crib (`schreibblattCrib(for:)`) |
 | `Services/SchreibblattRecall.swift` | Abruf (core): the pass orders, marks (uncovered tables and rows, peeks, Rest richtig), the line under a table, the checkpoint's summary, misses as Braucht-Übung stats |
@@ -483,7 +502,7 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
 | `Features/Shared/Pencil/Surface/` | the Pencil surface: `PencilPaper`, `PencilSurface`, `PencilPad`, `PencilFullScreen`, `PencilFit` (below) |
 | `App/NavBarVisibility.swift` | drawing mode: a Pencil page takes the tab bar away (`hidesNavBar()`) |
 | `Features/Schreibblatt/SchreibblattDebug.swift` | launch arguments, seeder, self-verifiers |
-| `Services/SchreibblattPictureRules.swift` | Bilder, pure (core): the keys, `SchreibblattRecallCue`, the spot rule, the timing rule, the margin slot, which file |
+| `Services/SchreibblattPictureRules.swift` | Bilder, pure (core): the keys, `SchreibblattRecallCue`, the spot rule, the timing rule, the margin slot (and its shrink to fit), which file |
 | `Services/SchreibblattPictures.swift` | Bilder on Apple platforms: `SchreibblattPictureSet` (thumbnails, decoded off-main, cached), `SchreibblattPictureLookup` (card picture, else Bildermappe; the setup screen's count and what can be drawn) |
 | `Features/Schreibblatt/SchreibblattPictureOverlay.swift` | Bilder on the iPad: `SchreibblattSheetPictures`, `.schreibblattLivePictures` (which row, where, the margin picture), the Spickzettel's picture menu, the gear's rows |
 | `Features/Schreibblatt/SchreibblattPictureOptions.swift` | Bilder on the setup screen: the switch, Wo/Größe/Wann, Bildspalte or Hinweis, the count, Fehlende Bilder machen (`SchreibblattPictureMaker`) |
@@ -573,7 +592,18 @@ sheets. A deck deleted since is left off.
   and erasing don't either. **Only its title strip drags it**, in global space, so a Pencil near
   it never moves it and dragging never inks the page; where it is let go is kept as a place in
   the free space (`cribX`/`cribY`, 0 to 1), so it stays on screen through rotation and full
-  screen. Folded, it shows the row being written and the next one. A finished sheet hides it.
+  screen. **Until it is first dragged it places itself** (`SchreibblattCribPlacement.origin`, pure,
+  tested): where it covers no table (or label, or stroke) at the current fit, nearest the top
+  right, when there is such room (beside, between, above or below the tables on screen); else the
+  corner that covers least: rows still to write counted by how much of each is covered, Vorlage
+  rows at a quarter (the crib shows the same words), and strokes; ties go top right, bottom right,
+  top left, bottom left. It is placed again when the fit changes (rotation, full screen, a pinch)
+  or the panel outgrows the size it was placed for (a picture comes), never on a plain scroll or
+  when it shrinks, so it does not hop while being read. In practice: Querformat 2×2 puts it in the
+  free paper under tables 2 and 3 instead of over table 1's ink; an upright page fitted to its
+  width has no free room, so it stays top right over the Vorlage's German. A crib dragged once
+  (in any build) keeps its place; there is no "back to automatic" yet.
+  Folded, it shows the row being written and the next one. A finished sheet hides it.
   **Its rows use plain colours, not `.secondary` or `Divider`**: hierarchical styles over the
   material are drawn vibrant, and inside its scroll view they rendered invisible.
 - **"…"**: Seite (turn a blank sheet, or start a blank copy the other way up), Ansicht,
@@ -720,8 +750,10 @@ over value structs. `SchreibblattPDFTests` reads real PDF bytes back with PDFKit
 `SchreibblattVerifierTests` runs the two self-verifiers. `SchreibblattPictureTests` covers Bilder: the
 spot and timing rules, which file, old sheets unchanged, the picture column and the Abruf prompt in
 the layout (and its fallback to the English), the margin slot (room, ink, neighbouring tables, a
-row off screen), small thumbnails, and the PDF read back as pixels (pictures where the words have
-one, plain paper where not, no English beside a Nur-Bild picture). `SchreibblattPartsTests` covers the split,
+row off screen, shrinking to fit an upright page down to the floor), small thumbnails, and the PDF read back as pixels (pictures where the words have
+one, plain paper where not, no English beside a Nur-Bild picture). `SchreibblattCribPlacementTests`
+covers the Spickzettel's own place (free room first, else the corner over the Vorlage or without
+ink; Querformat 2×2 never over table 1's ink). `SchreibblattPartsTests` covers the split,
 the checkpoint offers, the next part and the day counter. `SchreibblattTableNavTests` covers which
 table "Nächste Tabelle" brings up; `SchreibblattStatsTests` the writing numbers and their turn.
 

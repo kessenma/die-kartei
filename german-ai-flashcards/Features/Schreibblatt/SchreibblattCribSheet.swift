@@ -12,6 +12,10 @@
 //   • Dragged by its title strip only, so a Pencil writing near it never moves it; it stays where
 //     it is let go, as a place in the free space (`schreibblatt.cribX`/`cribY`, 0 to 1), so it
 //     stays on screen through rotation and full screen.
+//   • Until it is first dragged it places itself (`SchreibblattCribPlacement.origin`): where it
+//     covers no table at the current fit, else the corner covering the fewest rows and least ink.
+//     Decided again when the fit changes (rotation, full screen, a pinch) or the panel grows (a
+//     picture comes), never on a plain scroll, so it does not hop while being read.
 //   • Folded, it is two rows: the one being written and the next, which is the one to look up
 //     after finishing a word.
 //   • Closed with its ×; the top bar's button, the full-screen bar's and the dock's gear bring it
@@ -76,8 +80,12 @@ private struct SchreibblattCribSheet: ViewModifier {
     @AppStorage(SchreibblattPictureKeys.size) private var pictureSize: SchreibblattPictureSize = .medium
     @AppStorage(SchreibblattCrib.foldedKey) private var folded = false
     /// Where the panel sits in the space it can move in: 0 is the leading/top edge, 1 the other.
-    @AppStorage(SchreibblattCrib.xKey) private var unitX = 1.0
-    @AppStorage(SchreibblattCrib.yKey) private var unitY = 0.0
+    /// Nil until the learner drags it: then it places itself (`autoOrigin`).
+    @AppStorage(SchreibblattCrib.xKey) private var unitX: Double?
+    @AppStorage(SchreibblattCrib.yKey) private var unitY: Double?
+    /// Its own place before it is dragged, and what that place was chosen for.
+    @State private var autoOrigin: CGPoint?
+    @State private var placedFor: Placed?
 
     @State private var area: CGSize = .zero
     @State private var panelSize: CGSize = .zero
@@ -107,6 +115,10 @@ private struct SchreibblattCribSheet: ViewModifier {
             }
             .animation(.easeOut(duration: 0.2), value: isShown)
             .onChange(of: board.lastStroke) { _, stroke in follow(stroke) }
+            .onChange(of: board.viewSettles) { place() }
+            .onChange(of: area) { place() }
+            .onChange(of: panelSize) { place() }
+            .onAppear { DispatchQueue.main.async { place() } }
     }
 
     /// The picture at the top: the word the live pictures chose for the Spickzettel, if it has one.
@@ -143,7 +155,48 @@ private struct SchreibblattCribSheet: ViewModifier {
 
     private var origin: CGPoint {
         if let dragOrigin { return clamped(dragOrigin) }
-        return CGPoint(x: Self.margin + room.width * unitX, y: Self.margin + room.height * unitY)
+        if let unitX, let unitY {
+            return CGPoint(x: Self.margin + room.width * unitX, y: Self.margin + room.height * unitY)
+        }
+        // Top right until it has placed itself.
+        return clamped(autoOrigin ?? CGPoint(x: Self.margin + room.width, y: Self.margin))
+    }
+
+    /// What the default place was chosen for: the screen, the zoom and the panel's size.
+    struct Placed: Equatable {
+        var area: CGSize
+        var zoom: CGFloat
+        var panel: CGSize
+    }
+
+    /// Its default place (`SchreibblattCribPlacement`), for a crib never dragged: again when the
+    /// fit changes or the panel outgrows the size it was placed for; a scroll or a smaller panel
+    /// (a word without a picture) keeps it where it is.
+    private func place() {
+        guard unitX == nil || unitY == nil, area.width > 0, panelSize.width > 0,
+              let viewport = board.currentViewport else { return }
+        if let placedFor, placedFor.area == area, abs(placedFor.zoom - viewport.zoom) < 0.001,
+           panelSize.width <= placedFor.panel.width + 0.5, panelSize.height <= placedFor.panel.height + 0.5 {
+            return
+        }
+        let panel = CGSize(width: max(panelSize.width, placedFor?.area == area ? placedFor?.panel.width ?? 0 : 0),
+                           height: max(panelSize.height, placedFor?.area == area ? placedFor?.panel.height ?? 0 : 0))
+        let tables = layout.tables.map { table in
+            SchreibblattCribPlacement.Table(frame: viewport.onScreen(table.frame.union(table.labelFrame)),
+                                            rows: table.rows.map { viewport.onScreen($0.frame) },
+                                            isVorlage: table.isVorlage)
+        }
+        let ink = board.inkBounds(in: viewport.visibleSheetRect).map(viewport.onScreen)
+        let spot = SchreibblattCribPlacement.origin(panel: panel, area: area, margin: Self.margin,
+                                                    tables: tables, ink: ink)
+        let first = placedFor == nil
+        placedFor = Placed(area: area, zoom: viewport.zoom, panel: panel)
+        guard spot != autoOrigin else { return }
+        if first {
+            autoOrigin = spot
+        } else {
+            withAnimation(.easeOut(duration: 0.25)) { autoOrigin = spot }
+        }
     }
 
     private func clamped(_ point: CGPoint) -> CGPoint {

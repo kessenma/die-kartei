@@ -133,6 +133,14 @@ nonisolated enum SchreibblattPictureSize: String, CaseIterable, Identifiable, Se
         }
     }
 
+    /// Am Rand shrinks a picture to fit the margin, never below this (screen points): an upright
+    /// page fitted to its width leaves ~46-65 pt of margin on screen, too little for Klein.
+    static let floor: CGFloat = 36
+    /// The room kept around a shrunk picture, each side (a picture at its size keeps 8): on an
+    /// iPad Pro 11 or Air 11 upright the 40 pt margin is ~50-51 pt on screen, so 36 + 2 × 8 would
+    /// miss by a point.
+    static let shrunkGap: CGFloat = 6
+
     var title: String {
         switch self {
         case .small: "Klein"
@@ -260,5 +268,41 @@ nonisolated extension SchreibblattLayout {
                 && !others.contains { $0.intersects(slot) }
                 && !avoid.contains { !$0.isNull && $0.intersects(slot) }
         }
+    }
+
+    /// Am Rand's slot: the picture at `side` (`pictureMarginSlot`) when it fits; else as big as the
+    /// free paper beside the row allows (`shrunkGap` to spare), left side first, but never below
+    /// `floor` screen points; nil when not even that fits (then the picture goes to the
+    /// Spickzettel). What makes Am Rand (and Automatisch) work on an upright page fitted to its
+    /// width, whose 40 pt margin is too narrow for Klein. The sheet's layout never changes: only
+    /// the picture shrinks.
+    func pictureMarginFit(table: Table, row: Row, visible: CGRect, zoom: CGFloat, side: CGFloat,
+                          floor: CGFloat = SchreibblattPictureSize.floor, gap: CGFloat = 8,
+                          shrunkGap: CGFloat = SchreibblattPictureSize.shrunkGap,
+                          avoid: [CGRect] = []) -> CGRect? {
+        if let slot = pictureMarginSlot(table: table, row: row, visible: visible, zoom: zoom, side: side,
+                                        gap: gap, avoid: avoid) {
+            return slot
+        }
+        guard zoom > 0, floor > 0, floor < side, !visible.isNull, !visible.isEmpty else { return nil }
+        // The room left and right of the table in the band of a floor-sized picture, on screen.
+        let s = floor / zoom
+        let y = min(max(row.frame.midY - s / 2, visible.minY), visible.maxY - s)
+        let band = CGRect(x: -CGFloat.greatestFiniteMagnitude / 4, y: y,
+                          width: CGFloat.greatestFiniteMagnitude / 2, height: s)
+        let inBand = tables.filter { $0.id != table.id }.map { $0.frame.union($0.labelFrame) }.filter { $0.intersects(band) }
+        let leftEdge = max(visible.minX, inBand.filter { $0.maxX <= table.frame.minX }.map(\.maxX).max() ?? -.infinity)
+        let rightEdge = min(visible.maxX, inBand.filter { $0.minX >= table.frame.maxX }.map(\.minX).min() ?? .infinity)
+        let g = min(gap, shrunkGap)
+        let rooms = [(table.frame.minX - leftEdge) * zoom - g * 2, (rightEdge - table.frame.maxX) * zoom - g * 2]
+        var sizes: [CGFloat] = rooms.map { min(side, $0.rounded(.down)) }.filter { $0 >= floor && $0 < side }
+        sizes.append(floor)
+        for size in sizes {
+            if let slot = pictureMarginSlot(table: table, row: row, visible: visible, zoom: zoom, side: size,
+                                            gap: g, avoid: avoid) {
+                return slot
+            }
+        }
+        return nil
     }
 }

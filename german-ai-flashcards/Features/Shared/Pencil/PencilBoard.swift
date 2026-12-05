@@ -734,6 +734,13 @@ final class PencilBoard {
         canvas.flatMap(PencilScroll.visibleSheetRect(of:))
     }
 
+    /// Where the paper is on screen now, read when asked like `visibleSheetRect` (not observed,
+    /// and without `tracksViewport`): what places the Spickzettel by default.
+    var currentViewport: Viewport? {
+        guard let canvas, canvas.zoomScale > 0, canvas.bounds.width > 0 else { return nil }
+        return Viewport(offset: canvas.contentOffset, zoom: canvas.zoomScale, size: canvas.bounds.size)
+    }
+
     /// Scrolls a sheet-space rect into view at the current zoom (`PencilScroll.offset`): its top
     /// `padding` below the top of the screen, or `centred` in the middle of it. The zoom is the
     /// learner's and stays. What the Schreibblatt's Weiter does, so a hand on the glass with the
@@ -773,6 +780,7 @@ final class PencilBoard {
     func redo() {}
     func clear() {}
     var visibleSheetRect: CGRect? { nil }
+    var currentViewport: Viewport? { nil }
     func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, centred: Bool = false, animated: Bool = true) {}
     func inkBounds(in rect: CGRect) -> [CGRect] { [] }
     private func push() {}

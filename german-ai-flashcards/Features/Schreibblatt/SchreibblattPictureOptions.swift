@@ -42,31 +42,31 @@ struct SchreibblattPictureOptions: View {
             }
             if enabled {
                 if hideGerman {
-                    Picker(selection: $cue) {
-                        ForEach(SchreibblattRecallCue.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        twoLines("Hinweis · Prompt",
-                                 cue == .english ? "Each row shows the English to recall from"
-                                     : cue == .pictureOnly ? "Each row shows the picture; a word without one keeps its English"
-                                     : "Each row shows the picture and the English")
+                    pickerRow("Hinweis · Prompt",
+                              cue == .english ? "Each row shows the English to recall from"
+                                  : cue == .pictureOnly ? "Each row shows the picture; a word without one keeps its English"
+                                  : "Each row shows the picture and the English") {
+                        Picker("Hinweis · Prompt", selection: $cue) {
+                            ForEach(SchreibblattRecallCue.allCases) { Text($0.title).tag($0) }
+                        }
                     }
                 } else {
-                    Picker(selection: $spot) {
-                        ForEach(SchreibblattPictureSpot.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        twoLines("Wo · Where", spotCaption)
+                    pickerRow("Wo · Where", spotCaption) {
+                        Picker("Wo · Where", selection: $spot) {
+                            ForEach(SchreibblattPictureSpot.allCases) { Text($0.title).tag($0) }
+                        }
                     }
-                    Picker(selection: $size) {
-                        ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        twoLines("Größe · Size", "How big the picture is on the screen")
+                    pickerRow("Größe · Size", "How big the picture is on the screen") {
+                        Picker("Größe · Size", selection: $size) {
+                            ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
+                        }
                     }
-                    Picker(selection: $timing) {
-                        ForEach(SchreibblattPictureTiming.allCases) { Text($0.title).tag($0) }
-                    } label: {
-                        twoLines("Wann · When", timing == .beforeRow
-                                 ? "Before the row: the next picture comes when you finish a word and lift the pen"
-                                 : "While writing: the picture comes with your first stroke in the row")
+                    pickerRow("Wann · When", timing == .beforeRow
+                              ? "Before the row: the next picture comes when you finish a word and lift the pen"
+                              : "While writing: the picture comes with your first stroke in the row") {
+                        Picker("Wann · When", selection: $timing) {
+                            ForEach(SchreibblattPictureTiming.allCases) { Text($0.title).tag($0) }
+                        }
                     }
                     Toggle(isOn: $column) {
                         twoLines("Bildspalte · Picture column",
@@ -100,7 +100,7 @@ struct SchreibblattPictureOptions: View {
         switch spot {
         case .auto: "Beside the row when the paper there has room on this screen, else in the Spickzettel"
         case .crib: "At the top of the Spickzettel (it has to be open)"
-        case .margin: "In the paper beside the row; where there is no room, in the Spickzettel"
+        case .margin: "Beside the row, smaller in a narrow margin; with no room, in the Spickzettel"
         case .both: "Beside the row and in the Spickzettel"
         }
     }
@@ -165,6 +165,19 @@ struct SchreibblattPictureOptions: View {
     private func draw() {
         guard let mlxService, let groups = summary?.makeable, !groups.isEmpty else { return }
         SchreibblattPictureMaker.draw(groups, modelContext: modelContext, mlxService: mlxService)
+    }
+
+    /// A choice with its caption: the caption wraps in its own column and the value stays at the
+    /// trailing edge. A Picker labelled with both would drop its value under a long caption.
+    private func pickerRow(_ title: String, _ caption: String, @ViewBuilder picker: () -> some View) -> some View {
+        HStack(spacing: 12) {
+            twoLines(title, caption)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            picker()
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .fixedSize()
+        }
     }
 
     private func twoLines(_ title: String, _ caption: String, systemImage: String? = nil) -> some View {
