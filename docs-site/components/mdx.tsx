@@ -5,6 +5,14 @@ import type { MDXComponents } from 'mdx/types';
 import { IconCard } from './icon-card';
 import { AndroidIllustration } from './illustrations/AndroidIllustration';
 import { BuildIllustration } from './illustrations/BuildIllustration';
+import { FaelleIllustration } from './illustrations/FaelleIllustration';
+import { HoerenIllustration } from './illustrations/HoerenIllustration';
+import { LeitnerIllustration } from './illustrations/LeitnerIllustration';
+import { NeedsIllustration } from './illustrations/NeedsIllustration';
+import { PyramideIllustration } from './illustrations/PyramideIllustration';
+import { SchreibblattIllustration } from './illustrations/SchreibblattIllustration';
+import { SprechenIllustration } from './illustrations/SprechenIllustration';
+import { WechselIllustration } from './illustrations/WechselIllustration';
 import { KarteiIllustration } from './illustrations/KarteiIllustration';
 import { RoadmapIllustration } from './illustrations/RoadmapIllustration';
 import { SyncIllustration } from './illustrations/SyncIllustration';
@@ -31,6 +39,14 @@ export function getMDXComponents(components?: MDXComponents) {
     AndroidIllustration,
     BuildIllustration,
     KarteiIllustration,
+    FaelleIllustration,
+    HoerenIllustration,
+    LeitnerIllustration,
+    NeedsIllustration,
+    PyramideIllustration,
+    SchreibblattIllustration,
+    SprechenIllustration,
+    WechselIllustration,
     RoadmapIllustration,
     SyncIllustration,
     OpenRouterMark,

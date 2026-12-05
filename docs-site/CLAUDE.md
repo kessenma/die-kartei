@@ -82,9 +82,14 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
 | `schreib` | features/schreiben/index | `mac` | mac |
 | `journal` | features/schreiben/schreiben | `blatt` | features/schreiben/schreibblatt |
 
-- **Builder pages** (Android, roadmap) get a Bauhaus illustration from `components/illustrations/`
-  in the gender colours, without a caption. Prefix CSS classes `dk-<page>-` and keep the
-  reduced-motion off switch.
+- **Illustrations** (`components/illustrations/`, registered in `components/mdx.tsx`): flat Bauhaus
+  shapes in the app's colours (gender colours, case colours in `shared.tsx`), slow motion, no
+  caption. Prefix CSS classes `dk-<page>-` and keep the reduced-motion off switch. Builder pages
+  (Android, roadmap) get one each. A feature page gets one only where it shows an idea a
+  screenshot can't (how the Leitner boxes work, Wohin? vs Wo?), never as decoration, and after
+  the text it explains. Words in a picture are the app's own German labels, in `currentColor`
+  so they read in dark mode. Handwriting is drawn with `handwriting.tsx` (`<Written>`, single
+  lines that write themselves). `<NeedsIllustration />` counts the pages' own tags at build time.
 - **Tags** (`lib/tags.ts`, `components/tags.tsx`): every `##` section of a feature page (`features/**`,
   `start.mdx`) gets `<Tags of="…" />` on the line after the heading, blank line between. The page
   header and the Finden page (`finden.mdx`, `<TagFinder />`) are built from them. `npm run tags`

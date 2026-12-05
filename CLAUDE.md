@@ -134,8 +134,9 @@ bug.
 1. Find the page: `grep -rn "<the screen's on-screen label>" docs-site/content/docs`. Page per
    area is in the page-code table in `docs-site/CLAUDE.md`. A new room or area gets a new page
    (and its entry in that folder's `meta.json`).
-2. Update the copy: what it does, what it needs (no AI, Apple Intelligence, the German tutor,
-   pictures, iPad + Pencil), with the app's own labels. Remove what's gone; say what isn't built.
+2. Update the copy: what it does, with the app's own labels. What it needs (no AI, Apple
+   Intelligence, the German tutor, pictures, iPad + Pencil) goes in the tags (step 3), not in the
+   text; write a need only when the badge can't say it. Remove what's gone; say what isn't built.
 3. Update the section's `<Tags of="…" />` (needs, skill, level, device, own, leaves, wip), checked
    against the code. A new `##` section gets a tags line.
 4. Screenshots: if a screen a shot shows changed visibly (layout, labels, new controls), retake it.
