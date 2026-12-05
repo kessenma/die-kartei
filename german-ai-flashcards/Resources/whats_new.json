@@ -7,6 +7,11 @@
           "title": "Hilfe · Help & Docs",
           "detail": "Settings ▸ About ▸ Help & Docs links the new feature guide, the website and the privacy policy.",
           "symbol": "questionmark.circle"
+        },
+        {
+          "title": "Schreibblatt · Bilder",
+          "detail": "Turn on Bilder to see each word's picture as you write it.",
+          "symbol": "photo"
         }
       ]
     },

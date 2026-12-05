@@ -216,6 +216,130 @@ written on: the Vorlage with its German blank, and on the iPad the Spickzettel a
 12. Phone, Mac and Android keep their details screen for marking (one column, "Papier" in the grid);
     their printed sheet is the new Lösung table.
 
+## Bilder · Pictures
+
+Kyle asked for a picture of the word to come up while he writes it, to tie the word to its
+meaning, behind a switch; then for every way of showing it, each a setting, because which one
+works best depends on the screen. Four ways, all built (branch `schreibblatt-pictures`):
+
+| Way | What it does | Kind |
+|---|---|---|
+| **Spickzettel** | the picture of the word to write at the top of the floating crib sheet, with the word beside it; it changes as the pen moves on. Folded, the crib is just the picture and that word | live |
+| **Am Rand · Beside the row** | a small picture in the free paper beside the row being written (left of the table first: a right hand rests right of the pen, else right of it), moving down row by row. Never over a table, a table's label or a stroke; where the paper has no room it goes to the Spickzettel | live |
+| **Bildspalte · Picture column** | the Vorlage gets a picture cell at the left of each row, drawn by the renderer, so it is on the iPad and in the PDF | frozen on the sheet |
+| **Abruf · Hinweis** | on an Abruf sheet the prompt cell shows the picture: Englisch (default) / Bild + Englisch / Nur Bild. A word without a picture keeps its English; the German never shows | frozen on the sheet |
+
+**Settings.** One master switch, then the live preferences, all `@AppStorage` keys, the same in
+three places: the setup screen's Bilder section (`SchreibblattPictureOptions`), the gear ▸ Blatt
+(`SchreibblattPictureGearRows`) and the picture button in the Spickzettel's title strip
+(`SchreibblattPictureMenu`, a menu: one tap to the choices).
+
+| Key | Default | Means |
+|---|---|---|
+| `schreibblatt.pictures` | off | Bilder at all: the live pictures, and whether a new sheet gets the frozen knobs below |
+| `schreibblatt.pictureSpot` | `auto` | Wo · Where: Automatisch / Spickzettel / Am Rand / Beides |
+| `schreibblatt.pictureSize` | `medium` | Größe · Size: Klein 56 / Mittel 84 / Groß 120 screen points (the same whatever the zoom) |
+| `schreibblatt.pictureTiming` | `beforeRow` | Wann · When: Vor der Zeile / Beim Schreiben |
+| `schreibblatt.pictureColumn` | off | Bildspalte for the next sheet made (setup screen only) |
+| `schreibblatt.recallCue` | `english` | Hinweis for the next Abruf sheet made (setup screen only) |
+
+**Automatisch** is the screen-size rule (`SchreibblattPictureSpot.resolve` +
+`SchreibblattLayout.pictureMarginSlot`, pure, tested): Am Rand when the free space beside the
+current row, in screen points at the current zoom, fits the picture at its size with 8 pt to spare
+on each side; else the Spickzettel. The free space runs from the table's edge to the next table in
+that band of rows, or to the edge of the screen (the grey gutter around a page counts: it is
+paper-free screen, never ink). It is decided again whenever the view settles (rotation, full
+screen, a pinch, Weiter), never mid-scroll, so it cannot flicker. What that means in practice
+(simulator shots): an upright A4 page fitted to its width has a 40 pt margin, 50–64 pt on screen,
+so on every iPad in portrait the picture goes to the Spickzettel; zoomed out (or a whole page on a
+wide screen, or landscape) there is room and it moves beside the row. Tables side by side (2×2,
+Endlos nebeneinander, Einzeln beside) only have the outer margins, so it mostly stays in the crib.
+
+**Wann.** `SchreibblattPictureTiming.row` (pure, tested). *Vor der Zeile* (default): a table not
+yet written in shows its first unwritten row; while the pen is in a row, that row; once the pen has
+rested 1.2 s after a stroke in a written row, the next row's picture comes, so it is there before
+the word is begun. *Beim Schreiben*: the row of the pen's newest stroke, nothing before the first
+stroke. The current table is the one the dock counts (`PencilBoard.pages.current`, so Weiter moves
+the picture too), else the one under the pen or showing most.
+
+**Which picture.** `SchreibblattPictureLookup` (main actor): the card's own picture
+(`SavedCard.imageFileName`, `CardImageStore`) first, else the newest Bildermappe picture of the word
+(`WordArtwork` by `WordArtKey.make`, not in progress), only files that are really on disk
+(`SchreibblattPictureSource.choose`, pure). No picture: nothing is shown, no empty box (the margin
+and the crib simply show none; a Bildspalte cell stays blank paper). Read only: nothing here
+writes a picture, goethe-srs cards included.
+
+**Performance.** `SchreibblattSheetPictures` looks the words up once per sheet (when Bilder is on,
+or the paper has picture cells) and decodes thumbnails off the main thread through ImageIO at 320
+px (`SchreibblattPictureSet.load`, cached by path in `SchreibblattThumbnailCache`; card and
+Bildermappe files get a new name on every redraw, so a path never goes stale). The tiled paper's
+`draw`, which runs off the main thread, only draws those `CGImage`s into 28 pt cells; the paper is
+replaced once when they arrive (`restyle`, same geometry), and only for a sheet with picture cells.
+The live pictures are SwiftUI overlays over the canvas (the margin one placed by
+`PencilBoard.viewport` in a `SchreibblattViewportReader`, so only it redraws as the paper moves);
+they take no touches. The PDF decodes the same thumbnails when someone shares
+(`SchreibblattDocument.pictureSources`).
+
+**Bildspalte geometry** (frozen, `SchreibblattSheet.pictureColumn`): the picture cell is a square
+as tall as a row (28 pt) at the left of each Vorlage row, with a ruled line after it, and the
+English column is that much wider on *every* table so the columns still line up (the measured
+`englishColumnWidth` is unchanged; the layout adds the cell). Writing tables get no cell. Never on a
+Lösung table (no Vorlage).
+
+**Abruf Hinweis geometry** (frozen, `SchreibblattSheet.recallCueRaw`): the picture square sits at
+the left of the prompt cell. *Bild + Englisch* widens the English column by the square (the English
+follows the picture); *Nur Bild* does not widen it (the picture takes the English's place). A word
+without a picture prints its English in the whole cell either way
+(`SchreibblattLayout.englishTextCell`, which every renderer asks, Android's PDF included). The
+picture is the only thing added; the German stays in the covered Lösung.
+
+**Fehlende Bilder machen · Make missing pictures.** The setup screen says how many of the words have
+a picture ("4 von 5 Wörtern haben ein Bild"), and offers to draw the missing card pictures through
+the app's own deck run (`DeckIllustrationService.launch`, now with `only:` so just these cards, in
+the learner's picture source, the background pill and run report as usual), deck by deck
+(`SchreibblattPictureMaker`; a stopped run or one stopped on credit or a key stops the rest). Only
+after a confirmation that says where they are drawn and, for the cloud, that OpenRouter bills about
+1¢ a picture: never by itself. Without a picture source it says where to set one (Settings ▸
+Model). Wortschatz (goethe-srs) cards and words whose card is gone are counted but never drawn
+("can only get one in Zeichnen ▸ Bildermappe").
+
+**Calls made while building it (Kyle wasn't asked; change any):**
+
+1. The master switch also decides whether a new sheet gets Bildspalte or a Hinweis: with Bilder off,
+   no sheet is made with pictures. Sheets already made keep theirs (frozen).
+2. Abruf sheets show no live picture (no Spickzettel there; their prompt is the place for it).
+   Older Abruf sheets (blank Vorlage) get none either.
+3. Am Rand prefers the left of the table (a right hand rests right of the pen) and falls back to
+   the right; a stroke where the slot would go moves it to the other side or to the crib.
+4. "Vor der Zeile" moves on after the pen rests 1.2 s in a written row
+   (`SchreibblattPictureTiming.pause`); a row counts as written by the nudge's rule (a stroke bigger
+   than a dot in its German cell).
+5. The Spickzettel picture needs the Spickzettel open; with it closed and no room beside the row,
+   no picture shows (the setting's caption says so).
+6. Sizes: Klein 56, Mittel 84, Groß 120 pt; the Bildspalte and Abruf cells are a row's height (28 pt
+   on paper, ~8 mm).
+7. The Bildspalte has a ruled line after the picture column but no box per picture.
+
+**Android** has none of this yet: the setup screen's Bilder section and the frozen knobs are empty
+there (`picturesSection`, `applyPictureKnobs` in its `SchreibblattSetupView+Platform.swift`), its
+sheet reads no picture fields (`SchreibblattSheetFacts` defaults: false / "english"), and its PDF
+asks `englishTextCell` with no picture, so a sheet looks exactly as before. The pure rules are in
+the core (`SchreibblattPictureRules.swift`) for when it does.
+
+**Open questions for Kyle:**
+
+- Which way reads best on your iPad Pro 11 in portrait at Seitenbreite? There Automatisch is always
+  the Spickzettel (the 40 pt margin is too narrow for even Klein); is that right, or should Am Rand
+  get a smaller size, or should the page fit leave a wider margin when pictures are on?
+- "Vor der Zeile": is 1.2 s of rest the right moment for the next picture, or should it wait for the
+  pen to land in the next row (that is "Beim Schreiben")?
+- Should Bilder off also hide a sheet's frozen Bildspalte on screen (it would still print)?
+- Bildspalte in the writing tables too, or only the Vorlage (as now)?
+- "Fehlende Bilder machen" draws card pictures in the learner's `CardImageStyle`; or should it draw
+  Bildermappe pictures in a `WordArtStyle` instead (then goethe-srs words could get one too)?
+- The Spickzettel with a picture is taller; in landscape 2×2 its default top-right place covers
+  table 1. Move its default (e.g. bottom right) when pictures are on?
+
 ## Abschließen · The finish
 
 `SchreibblattCelebration`, a full-screen cover from the page: die Figur cheering beside a gold
@@ -322,6 +446,11 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
    included). A blank sheet may still turn (`SchreibblattSheetView.turn`); a written one is offered
    a blank copy the other way up instead. The layout must rebuild byte for byte or the ink
    sits on the wrong rules.
+10. **Pictures are additive and never touch the ink.** `pictureColumn` and `recallCueRaw` default to
+   nothing, so every sheet made before them lays out byte for byte as before
+   (`SchreibblattPictureTests.sheetsWithoutPicturesLayOutByteForByteAsBefore`). A live picture is an
+   overlay that never covers a table, its label or a stroke (`pictureMarginSlot`), and no picture is
+   ever decoded per tile. A picture never shows the German.
 
 ## Files
 
@@ -354,6 +483,10 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
 | `Features/Shared/Pencil/Surface/` | the Pencil surface: `PencilPaper`, `PencilSurface`, `PencilPad`, `PencilFullScreen`, `PencilFit` (below) |
 | `App/NavBarVisibility.swift` | drawing mode: a Pencil page takes the tab bar away (`hidesNavBar()`) |
 | `Features/Schreibblatt/SchreibblattDebug.swift` | launch arguments, seeder, self-verifiers |
+| `Services/SchreibblattPictureRules.swift` | Bilder, pure (core): the keys, `SchreibblattRecallCue`, the spot rule, the timing rule, the margin slot, which file |
+| `Services/SchreibblattPictures.swift` | Bilder on Apple platforms: `SchreibblattPictureSet` (thumbnails, decoded off-main, cached), `SchreibblattPictureLookup` (card picture, else Bildermappe; the setup screen's count and what can be drawn) |
+| `Features/Schreibblatt/SchreibblattPictureOverlay.swift` | Bilder on the iPad: `SchreibblattSheetPictures`, `.schreibblattLivePictures` (which row, where, the margin picture), the Spickzettel's picture menu, the gear's rows |
+| `Features/Schreibblatt/SchreibblattPictureOptions.swift` | Bilder on the setup screen: the switch, Wo/Größe/Wann, Bildspalte or Hinweis, the count, Fehlende Bilder machen (`SchreibblattPictureMaker`) |
 
 ## Platforms
 
@@ -584,7 +717,11 @@ every format, older sheets' layout, the seed on Android's record, peeks and Rest
 status line and the checkpoint summary; `SchreibblattPDFTests.anAbrufSheetPrintsTheLoesungBehindTheFold`
 reads the printed Lösung back, right of the fold, each pass in its order. `SchreibblattPracticeTests` covers the join, the lenses and the ranking
 over value structs. `SchreibblattPDFTests` reads real PDF bytes back with PDFKit.
-`SchreibblattVerifierTests` runs the two self-verifiers. `SchreibblattPartsTests` covers the split,
+`SchreibblattVerifierTests` runs the two self-verifiers. `SchreibblattPictureTests` covers Bilder: the
+spot and timing rules, which file, old sheets unchanged, the picture column and the Abruf prompt in
+the layout (and its fallback to the English), the margin slot (room, ink, neighbouring tables, a
+row off screen), small thumbnails, and the PDF read back as pixels (pictures where the words have
+one, plain paper where not, no English beside a Nur-Bild picture). `SchreibblattPartsTests` covers the split,
 the checkpoint offers, the next part and the day counter. `SchreibblattTableNavTests` covers which
 table "Nächste Tabelle" brings up; `SchreibblattStatsTests` the writing numbers and their turn.
 
@@ -594,7 +731,7 @@ extracts perfectly well, so only the reading-order check catches a botched flip.
 
 | Launch argument | What it does |
 |---|---|
-| `-schreibblatt.debugOpen hub\|wahl\|blatt\|fertig\|mehr\|abruf` | opens a screen (one presenting argument per launch); `fertig` is the finish screen, `mehr` the checkpoint back from the cards with Mehr Karten, `abruf` an Abruf sheet's checkpoint at its full (page sheet) height |
+| `-schreibblatt.debugOpen hub\|wahl\|setup\|blatt\|fertig\|mehr\|abruf` | opens a screen (one presenting argument per launch); `setup` the setup screen for the five Bilder cards (its Bilder section: add `-schreibblatt.pictures 1`, and `-schreibblatt.hideGerman 1` for the Abruf Hinweis), `fertig` is the finish screen, `mehr` the checkpoint back from the cards with Mehr Karten, `abruf` an Abruf sheet's checkpoint at its full (page sheet) height |
 | `-schreibblatt.debugInkImage 1` | the sheet's opening ink also drawn as a picture under the canvas: the iPad Pro 13 (M5) and iPad mini (A20 Pro) simulators on iOS 27.2 draw no PencilKit ink, so screenshots there need it |
 | `-schreibblatt.debugNextTable <n>` | with `blatt`: Weiter n times, a second and a half apart, and logs where it went and the dock's count |
 | `-schreibblatt.debugArrangement <raw>` | with `debugSeed`: seeds that `SchreibblattArrangement` (`single`, `singleBeside`, `list`, …) |
@@ -605,6 +742,11 @@ extracts perfectly well, so only the reading-order check catches a botched flip.
 | `-schreibblatt.debugLandscape 1` | with `debugSeed`: the seeded sheet on its side, two by two |
 | `-schreibblatt.debugVerifyPDF 1` | the PDF round trip — **run this on the Mac**, which the test target cannot reach |
 | `-schreibblatt.debugVerifyInk 1` | save → read → overwrite in place → orphan sweep → delete |
+| `-schreibblatt.debugPictures crib\|margin\|both\|auto\|column\|abruf\|abrufBoth` | with `debugSeed` (+ `debugOpen blatt`): the seeded sheet's words are the cards of a deck „[debug] Schreibblatt-Bilder" (das Haus, der Hund, die Stadt, das Buch, der Löffel), all but das Buch with a picture (an SF Symbol drawn to a 512 px PNG, DEBUG only). The live modes turn Bilder on with that Wo (they write the setting); `column` makes the sheet with the Bildspalte (Wo: Spickzettel); `abruf` an Abruf sheet with Hinweis „Nur Bild", `abrufBoth` „Bild + Englisch". Ink in the first two rows only, so „Vor der Zeile" shows row 3 (die Stadt) |
+| `-schreibblatt.debugInkRows n` | with `debugSeed`: ink in the first n rows of the first table only (also on an Abruf sheet) |
+| `-schreibblatt.debugFullScreen 1` | with `debugOpen blatt`: full screen after 2 s by itself (the debug sheet is a form sheet) |
+| `-schreibblatt.debugZoom <factor>` | the canvas zoomed by that factor from the fit after 3 s, as a pinch would (at least the surface's minimum, 0.8 of the fit): the simulator can't pinch or turn, and Am Rand needs room. `0.8` shows it beside the row on every iPad in portrait |
+| `-schreibblatt.pictureSpot …`, `-schreibblatt.pictureSize small\|medium\|large`, `-schreibblatt.pictureTiming …`, `-schreibblatt.cribFolded 1`, `-schreibblatt.fit page` | any `@AppStorage` key overrides its setting for one launch |
 
 Unusually for this app the whole feature runs in the simulator: PencilKit takes mouse input as
 finger input with `.anyInput`, and nothing loads an MLX model. Still unverified on hardware: real
