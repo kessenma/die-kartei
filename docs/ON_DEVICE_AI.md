@@ -26,10 +26,10 @@ core so Android behaves the same.
 
 | # | Feature | Status | Wireframe | Needs |
 |---|---|---|---|---|
-| 1 | Scorer: "Passt auch" and vetted gap choices | Building | `wf-1.jpg` | German tutor (not Apple Intelligence) |
-| 3 | Verstanden? Read a Diktat sentence aloud | Building | `wf-3.jpg` | No AI (system speech recognition) |
-| 4 | Lautpaare: ear training on sound pairs | Building | `wf-4.jpg` | No AI |
-| 5 | Nacherzählen: retell a story | Building | `wf-5.jpg` | German tutor (as the Aufsatz check) |
+| 1 | Scorer: "Passt auch" and vetted gap choices | Built, not tried yet | `wf-1.jpg` | German tutor (not Apple Intelligence) |
+| 3 | Verstanden? Read a Diktat sentence aloud | Built, not tried yet | `wf-3.jpg` | No AI (system speech recognition) |
+| 4 | Lautpaare: ear training on sound pairs | Built, not tried yet | `wf-4.jpg` | No AI |
+| 5 | Nacherzählen: retell a story | Built, not tried yet | `wf-5.jpg` | German tutor (as the Aufsatz check) |
 | 6 | Bild beschreiben (DTZ Sprechen Teil 2) | Later (no DTZ planned) | `wf-6.jpg` | Tutor for follow-ups; own photo needs a Gemma tutor's image input |
 | 2 | Echte Stimmen: import a voice message or clip | Thinking about | `wf-2.jpg` | `SpeechTranscriber` (iOS 26) |
 
