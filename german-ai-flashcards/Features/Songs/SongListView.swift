@@ -30,7 +30,7 @@ struct SongListView: View {
                     ContentUnavailableView {
                         Label("No songs yet", systemImage: "music.note")
                     } description: {
-                        Text("Share a German song from Spotify, YouTube or Apple Music, or search for one, and read its lyrics line by line.")
+                        Text("Share a German song from Spotify, YouTube, Apple Music or SoundCloud, or search for one, and read its lyrics line by line.")
                     } actions: {
                         Button("Add a song") { showImport = true }
                     }

@@ -12,13 +12,14 @@ import Foundation
 
 /// Where a song was brought in from (`Song.SourceKind`).
 nonisolated enum SongSourceKind: String, CaseIterable {
-    case spotify, youtube, appleMusic, search, paste
+    case spotify, youtube, appleMusic, soundcloud, search, paste
 
     var label: String {
         switch self {
         case .spotify:    "Spotify"
         case .youtube:    "YouTube"
         case .appleMusic: "Apple Music"
+        case .soundcloud: "SoundCloud"
         case .search:     "Search"
         case .paste:      "Pasted lyrics"
         }
@@ -26,7 +27,7 @@ nonisolated enum SongSourceKind: String, CaseIterable {
 
     var systemImage: String {
         switch self {
-        case .spotify, .appleMusic: "music.note"
+        case .spotify, .appleMusic, .soundcloud: "music.note"
         case .youtube:              "play.rectangle"
         case .search:               "magnifyingglass"
         case .paste:                "doc.on.clipboard"
@@ -38,6 +39,7 @@ nonisolated enum SongSourceKind: String, CaseIterable {
         case .spotify:    self = .spotify
         case .youtube:    self = .youtube
         case .appleMusic: self = .appleMusic
+        case .soundcloud: self = .soundcloud
         }
     }
 }

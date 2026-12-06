@@ -4,7 +4,7 @@
 //
 //  A German song the learner reads along with (docs/SONGS.md): its lyrics, line by line, with
 //  what the learner looked up, the tutor's English for each line, and the song's own deck. The
-//  lyrics come from a Spotify / YouTube / Apple Music link or a search (through LRCLIB), or are
+//  lyrics come from a Spotify / YouTube / Apple Music / SoundCloud link or a search (through LRCLIB), or are
 //  pasted in.
 //
 //  Every property is defaulted or set in `init` so the entity is an additive migration (the app's
@@ -25,7 +25,7 @@ final class Song {
     var artist: String = ""
     var album: String? = nil
     var durationSeconds: Double? = nil
-    /// The link the song was brought in from (Spotify, YouTube, Apple Music), to open it again.
+    /// The link the song was brought in from (Spotify, YouTube, Apple Music, SoundCloud), to open it again.
     var sourceURL: String? = nil
     /// Raw `Song.SourceKind`.
     var sourceKindRaw: String = "paste"

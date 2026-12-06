@@ -125,7 +125,7 @@ nonisolated enum LRCLyrics {
 nonisolated enum SongSources {
     /// LRCLIB's own page, opened in the browser.
     static let lrclibAbout = URL(string: "https://lrclib.net")!
-    static let privacyNote = "To find lyrics, the song's title and artist go to LRCLIB, a free lyrics library its listeners write. A shared link is first read at Spotify, YouTube or Apple to learn which song it is. Nothing else of yours is sent. Songs you save stay in the app and sync with your other devices when sync is on."
+    static let privacyNote = "To find lyrics, the song's title and artist go to LRCLIB, a free lyrics library its listeners write. A shared link is first read at Spotify, YouTube, Apple or SoundCloud to learn which song it is. Nothing else of yours is sent. Songs you save stay in the app and sync with your other devices when sync is on."
 }
 
 /// One record from LRCLIB.

@@ -2,13 +2,15 @@
 //  SongLinkResolver.swift
 //  german-ai-flashcards
 //
-//  Which song a shared link is (docs/SONGS.md). Spotify, YouTube and Apple Music share a page
-//  link, not lyrics; all three say the title and the artist without a sign-in:
+//  Which song a shared link is (docs/SONGS.md). Spotify, YouTube, Apple Music and SoundCloud share
+//  a page link, not lyrics; all four say the title and the artist without a sign-in:
 //  - Spotify: the track page's `og:title` (the title) and `og:description`
 //    („Artist · Album · Song · Year“).
 //  - YouTube: the public oEmbed endpoint (`title`, `author_name`); a video title is usually
 //    „Artist - Title (Official Video)“.
 //  - Apple Music: the track id in the link, looked up in the public iTunes Search API.
+//  - SoundCloud: the public oEmbed endpoint (`title` „Title by Artist“, `author_name`); a short
+//    link (on.soundcloud.com) is followed first.
 //  The parsers are pure and tested; the fetches are thin.
 //
 
@@ -18,13 +20,14 @@ import FoundationNetworking  // URLSession off Apple platforms (Android)
 #endif
 
 nonisolated enum SongLinkKind: String, Sendable, CaseIterable {
-    case spotify, youtube, appleMusic
+    case spotify, youtube, appleMusic, soundcloud
 
     var label: String {
         switch self {
         case .spotify: "Spotify"
         case .youtube: "YouTube"
         case .appleMusic: "Apple Music"
+        case .soundcloud: "SoundCloud"
         }
     }
 }
@@ -47,7 +50,7 @@ nonisolated enum SongLinkError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .notALink: "That isn't a link."
-        case .unsupported: "Links from Spotify, YouTube and Apple Music work here. For anything else, search by title."
+        case .unsupported: "Links from Spotify, YouTube, Apple Music and SoundCloud work here. For anything else, search by title."
         case .notATrack(let kind): "That \(kind.label) link isn't a single song. Share the song itself, not an album or a playlist."
         case .unreadable(let kind): "Couldn't read the song from that \(kind.label) link. Search by title instead."
         case .network(let message): "Couldn't open the link: \(message)"
@@ -82,7 +85,27 @@ nonisolated enum SongLinkResolver {
         }
         if host == "youtu.be" || host == "youtube.com" || host.hasSuffix(".youtube.com") { return .youtube }
         if host == "music.apple.com" || host == "itunes.apple.com" || host == "geo.music.apple.com" { return .appleMusic }
+        if host == "soundcloud.com" || host == "m.soundcloud.com" || host == "www.soundcloud.com" || host == "on.soundcloud.com" {
+            return .soundcloud
+        }
         return nil
+    }
+
+    /// A SoundCloud track page: `soundcloud.com/<artist>/<track>`. Nil for a profile, a playlist
+    /// (`/sets/`), a short link not followed yet (on.soundcloud.com), or the site's own pages.
+    static func soundCloudTrackURL(_ url: URL) -> URL? {
+        guard let host = url.host?.lowercased(), host != "on.soundcloud.com" else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        let reserved: Set<String> = ["discover", "search", "stream", "you", "charts", "upload", "settings", "pages", "tags"]
+        guard parts.count >= 2, !reserved.contains(parts[0].lowercased()) else { return nil }
+        let second = parts[1].lowercased()
+        guard !["sets", "albums", "tracks", "likes", "reposts", "popular-tracks", "followers", "following"].contains(second)
+        else { return nil }
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "soundcloud.com"
+        components.path = "/" + parts.prefix(2).joined(separator: "/")
+        return components.url
     }
 
     /// `open.spotify.com/track/<id>` (also `/intl-de/track/<id>`); nil for an album, playlist,
@@ -167,6 +190,33 @@ nonisolated enum SongLinkResolver {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let title = json["title"] as? String, !title.isEmpty else { return nil }
         return youTubeReference(title: title, author: json["author_name"] as? String)
+    }
+
+    /// SoundCloud's oEmbed answer: `title` is „Title by Artist“ and `author_name` the uploader. The
+    /// „ by <uploader>“ tail goes when it is the uploader; else the uploader is the artist. A
+    /// title „Artist - Title“ (a label's upload) is split like a video's.
+    static func soundCloudReference(title rawTitle: String, author: String?) -> SongReference {
+        var title = decodeEntities(rawTitle).trimmingCharacters(in: .whitespaces)
+        let uploader = author.map { decodeEntities($0).trimmingCharacters(in: .whitespaces) }.flatMap { $0.isEmpty ? nil : $0 }
+        if let uploader, let range = title.range(of: " by " + uploader, options: [.caseInsensitive, .backwards]),
+           range.upperBound == title.endIndex {
+            title = String(title[..<range.lowerBound])
+        }
+        let cleaned = cleanVideoTitle(title)
+        for separator in [" - ", " – ", " — "] {
+            if let range = cleaned.range(of: separator) {
+                let left = cleaned[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
+                let right = cleaned[range.upperBound...].trimmingCharacters(in: .whitespaces)
+                if !left.isEmpty, !right.isEmpty { return SongReference(title: right, artist: left) }
+            }
+        }
+        return SongReference(title: cleaned, artist: uploader.map(cleanChannel))
+    }
+
+    static func soundCloudOEmbed(_ data: Data) -> SongReference? {
+        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let title = json["title"] as? String, !title.isEmpty else { return nil }
+        return soundCloudReference(title: title, author: json["author_name"] as? String)
     }
 
     /// The iTunes lookup answer's first track.
@@ -304,6 +354,22 @@ nonisolated enum SongLinkResolver {
                 + (appleMusicCountry(url).map { [URLQueryItem(name: "country", value: $0)] } ?? [])
             let (data, _) = try await get(components.url!)
             guard let reference = iTunesReference(data) else { throw SongLinkError.unreadable(.appleMusic) }
+            return (kind, reference)
+        case .soundcloud:
+            var trackURL = soundCloudTrackURL(url)
+            if trackURL == nil, url.host?.lowercased() == "on.soundcloud.com" {
+                // A short link: follow it to the track page.
+                let (_, final) = try await get(url)
+                trackURL = final.flatMap(soundCloudTrackURL)
+            }
+            guard let trackURL else { throw SongLinkError.notATrack(.soundcloud) }
+            var components = URLComponents(string: "https://soundcloud.com/oembed")!
+            components.queryItems = [
+                URLQueryItem(name: "format", value: "json"),
+                URLQueryItem(name: "url", value: trackURL.absoluteString),
+            ]
+            let (data, _) = try await get(components.url!)
+            guard let reference = soundCloudOEmbed(data) else { throw SongLinkError.unreadable(.soundcloud) }
             return (kind, reference)
         }
     }

@@ -113,6 +113,9 @@ struct ModelPickerSheet: View {
     @Binding var selection: MLXModel
     var modelManager: MLXModelManager
     var mlxService: MLXGenerationService
+    /// Which downloaded models to offer. nil = all of them (every caller before the songs).
+    /// The song translator passes the German tutors only (`StoryStudyService.isEligible`).
+    var only: ((MLXModel) -> Bool)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.appTheme) private var appTheme
@@ -122,7 +125,7 @@ struct ModelPickerSheet: View {
     @State private var modelForInfo: MLXModel?
 
     var body: some View {
-        let downloaded = MLXModel.allCases.filter { $0.isDownloaded }
+        let downloaded = MLXModel.allCases.filter { $0.isDownloaded && (only?($0) ?? true) }
         let lastLoaded = modelManager.lastLoadedModel
         // Promote the hero to its own section when it's downloaded and the device can run it.
         let heroFeatured = downloaded.contains(.hero) && DeviceCapability.canRunHero

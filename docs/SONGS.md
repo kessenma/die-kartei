@@ -1,7 +1,7 @@
 # Lieder · Songs — reading a German song along
 
 **What:** a list of songs under **Hören ▸ Lieder · Songs** (also Library ▸ Reading ▸ Songs). A song
-comes in from a Spotify, YouTube or Apple Music link, from a search by title, or as pasted
+comes in from a Spotify, YouTube, Apple Music or SoundCloud link, from a search by title, or as pasted
 lyrics. Its reader shows the lyrics stanza by stanza with the same reading toolkit as the job ads
 and stories, plus two things of its own:
 
@@ -51,6 +51,11 @@ still say which song it is, without a sign-in, and that is all this needs.
     bracketed furniture (official, video, lyrics, 4K, live…) and „| …“ tails are dropped; with no
     dash the channel is the artist („… - Topic“, „…VEVO“ trimmed).
   - Apple Music (`?i=<id>` or `/song/<name>/<id>`): the public iTunes lookup API.
+  - SoundCloud (`soundcloud.com`, `m.soundcloud.com`; `on.soundcloud.com` short links are followed):
+    the public oEmbed endpoint (`soundcloud.com/oembed?format=json&url=…`, no key) gives „Title by
+    Artist“ and the uploader. The „ by <uploader>“ tail goes; otherwise the uploader is the artist,
+    and a label's „Artist - Title“ is split like a video title (furniture dropped the same way).
+    Profiles and `/sets/` say they aren't a song.
   - An album or playlist link says so (`SongLinkError.notATrack`).
 - **The lyrics** come from [LRCLIB](https://lrclib.net): free, no key, run by its listeners.
   `LRCLIBClient.search(artist:title:duration:)` asks by track and artist first, then free text.
@@ -107,7 +112,13 @@ sorted by how often they are sung. Recounted off the main actor after every save
 - `explain`: the line with the one before and after, at most three sentences (meaning, spoken
   forms, one point worth noticing). Kept per line (`lineNotes`); the footer says tutors can be
   wrong about songs.
-- The tutor is the one already used on this song, else the story tutor, else whatever is on disk
+- „with: <tutor> ▾“ under „Put the English under every line“ and „Translate again“ picks the
+  tutor that translates this song: the shared `ModelPickerSheet` with `only:` the German tutors
+  (`StoryStudyService.isEligible`; Apple Intelligence is left out, it refused lyrics as unsafe
+  content). Kept in `translationModelRaw`, so it syncs. On Android a menu of the tutors on the
+  phone (`SongTutorMenu`); translating with one also makes it the phone's tutor (one llama.cpp
+  model at a time).
+- The tutor is the one chosen for (or already used on) this song, else the story tutor, else whatever is on disk
   (`StoryStudyService.followUpModel`: the German tutors only, as for stories and job ads);
   nothing starts a download. MLX tutors don't run in the simulator, so translating and explaining
   are device / Mac checks. A probe of the prompts on Apple Intelligence (macOS, FoundationModels)

@@ -2,7 +2,7 @@
 //  SongImportView.swift
 //  german-ai-flashcards
 //
-//  Bring a song in (docs/SONGS.md ▸ Ein Lied holen): a Spotify, YouTube or Apple Music link says
+//  Bring a song in (docs/SONGS.md ▸ Ein Lied holen): a Spotify, YouTube, Apple Music or SoundCloud link says
 //  which song it is (`SongLinkResolver`), LRCLIB finds its lyrics (`LRCLIBClient`), the learner
 //  picks the right version and saves it. A search by title works the same without a link, and
 //  the lyrics can always be pasted by hand.
@@ -81,7 +81,7 @@ struct SongImportView: View {
     private var linkSection: some View {
         Section {
             HStack(spacing: 8) {
-                TextField("Spotify, YouTube or Apple Music link", text: $linkText)
+                TextField("Spotify, YouTube, Apple Music or SoundCloud link", text: $linkText)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
@@ -118,7 +118,7 @@ struct SongImportView: View {
         } header: {
             Text("Von einem Link · From a link").themedSectionHeader()
         } footer: {
-            Text("In Spotify, YouTube or Apple Music, tap Share ▸ Copy link on the song, then paste it here.")
+            Text("In Spotify, YouTube, Apple Music or SoundCloud, tap Share ▸ Copy link on the song, then paste it here.")
         }
         .themedListRow()
     }

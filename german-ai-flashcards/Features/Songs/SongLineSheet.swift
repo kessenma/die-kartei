@@ -13,13 +13,22 @@ import SwiftData
 struct SongLineSheet: View {
     @Bindable var song: Song
     let line: String
-    let tutor: MLXModel
+    @Bindable var modelManager: MLXModelManager
+    var mlxService: MLXGenerationService
     let translator: SongTranslationService
     /// Pick the line (or a part of it) for the deck.
     var onPick: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @State private var revealed = false
+    @State private var choosingTutor = false
+
+    /// The song's translation tutor (the reader's rule): the one chosen for it, else the one
+    /// that answered its lookups, else the story tutor.
+    private var tutor: MLXModel {
+        StoryStudyService.followUpModel(wrote: song.translationModel ?? song.model, fallback: modelManager.selectedStoryModel)
+    }
 
     private var key: String { SongText.lineKey(line) }
     private var english: String? { song.english(for: line) }
@@ -65,6 +74,8 @@ struct SongLineSheet: View {
                                         .font(.subheadline)
                                 }
                                 .disabled(busyHere)
+                                SongTutorChoiceRow(tutor: tutor) { choosingTutor = true }
+                                    .disabled(busyHere)
                             }
                         } else {
                             Button {
@@ -171,6 +182,41 @@ struct SongLineSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // On the sheet's root, not a row: this sheet is itself a sheet (ModelPickerButton.present).
+        .sheet(isPresented: $choosingTutor) {
+            ModelPickerSheet(selection: SongTutorChoiceRow.binding(song: song, current: tutor, context: modelContext),
+                             modelManager: modelManager, mlxService: mlxService, only: StoryStudyService.isEligible)
+        }
+    }
+}
+
+/// „with: Gemma 4 E2B German Tutor ▾“: which tutor translates this song. Opens the shared model
+/// picker limited to the German tutors (Apple Intelligence refused lyrics as unsafe content).
+struct SongTutorChoiceRow: View {
+    let tutor: MLXModel
+    var choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            HStack(spacing: 6) {
+                Text("with:").foregroundStyle(.secondary)
+                Text(tutor.rawValue).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(.secondary)
+            }
+            .font(.subheadline)
+        }
+        .accessibilityLabel("Translating with \(tutor.rawValue). Choose another tutor")
+    }
+
+    /// The song's translation tutor, written where it syncs (`translationModelRaw`).
+    @MainActor
+    static func binding(song: Song, current: MLXModel, context: ModelContext) -> Binding<MLXModel> {
+        Binding(get: { current }, set: { model in
+            guard song.translationModelRaw != model.rawValue else { return }
+            song.translationModelRaw = model.rawValue
+            song.updatedAt = .now
+            try? context.save()
+        })
     }
 }
 

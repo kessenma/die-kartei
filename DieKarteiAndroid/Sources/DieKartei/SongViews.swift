@@ -26,7 +26,7 @@ struct SongListView: View {
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
                         Text("No songs yet").font(.headline)
-                        Text("Share a German song from Spotify, YouTube or Apple Music, or search for one, and read its lyrics line by line.")
+                        Text("Share a German song from Spotify, YouTube, Apple Music or SoundCloud, or search for one, and read its lyrics line by line.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -206,7 +206,7 @@ struct SongImportView: View {
     var linkSection: some View {
         Section {
             HStack(spacing: 8) {
-                TextField("Spotify, YouTube or Apple Music link", text: $linkText)
+                TextField("Spotify, YouTube, Apple Music or SoundCloud link", text: $linkText)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
                     .keyboardType(.URL)
@@ -241,7 +241,7 @@ struct SongImportView: View {
         } header: {
             Text("Von einem Link · From a link").themedSectionHeader()
         } footer: {
-            Text("In Spotify, YouTube or Apple Music, tap Share ▸ Copy link on the song, then paste it here.")
+            Text("In Spotify, YouTube, Apple Music or SoundCloud, tap Share ▸ Copy link on the song, then paste it here.")
         }
         .themedListRow()
     }
@@ -574,8 +574,9 @@ struct SongDetailView: View {
 
     var song: SongRecord? { library.song(songID) }
 
-    /// The phone's tutor, when one is on it. Never starts a download.
-    var tutor: MLXModel? { tutors.available }
+    /// The song's translation tutor when it's on this phone, else the phone's tutor. Never starts a
+    /// download.
+    var tutor: MLXModel? { song.flatMap { SongTutorMenu.tutor(for: $0) } ?? tutors.available }
 
     var body: some View {
         List {
@@ -929,6 +930,7 @@ struct SongDetailView: View {
                         Label(missing == total ? "Put the English under every line" : "Translate the other \(missing) lines",
                               decorativeSystemImage: "character.book.closed")
                     }
+                    SongTutorMenu(songID: songID, tutor: tutor)
                     if case .failed(let message) = translator.phase {
                         Text(message).font(.caption).foregroundStyle(.orange)
                     } else if case .cancelled = translator.phase {
@@ -1200,6 +1202,49 @@ struct SongRowKey<Value>: Identifiable {
     }
 }
 
+/// „with: Gemma 4 E2B German Tutor ▾“ (iOS `SongTutorChoiceRow`): which tutor translates this
+/// song, from the tutors on this phone. Kept in `translationModelRaw`, so it syncs. Android's
+/// runtime holds one tutor at a time, so translating with it also makes it the phone's tutor
+/// (Settings ▸ Model), as every tutor feature's load does.
+struct SongTutorMenu: View {
+    let songID: UUID
+    let tutor: MLXModel
+    @State var tutors = TutorStore.shared
+
+    var onPhone: [MLXModel] { MLXModel.ggufTutors.filter { tutors.isOnDevice($0) } }
+
+    var body: some View {
+        Menu {
+            ForEach(onPhone, id: \.rawValue) { model in
+                Button(model == tutor ? "✓ \(model.displayName)" : model.displayName) { choose(model) }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text("with:").foregroundStyle(.secondary)
+                Text(tutor.displayName).lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down").font(.caption2).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline)
+        }
+    }
+
+    func choose(_ model: MLXModel) {
+        let library = SongLibrary.shared
+        guard var song = library.song(songID), song.translationModelRaw != model.rawValue else { return }
+        song.translationModelRaw = model.rawValue
+        song.updatedAt = Date()
+        library.save(song)
+    }
+
+    /// The song's chosen translation tutor, when its file is on this phone.
+    @MainActor
+    static func tutor(for song: SongRecord) -> MLXModel? {
+        guard let model = song.translationModel, model.gguf != nil, TutorStore.shared.isOnDevice(model) else { return nil }
+        return model
+    }
+}
+
 // MARK: - Line sheet (iOS SongLineSheet)
 
 struct SongLineSheet: View {
@@ -1220,7 +1265,7 @@ struct SongLineSheet: View {
     var note: String? { song?.noteIndex[key] }
     var forms: [SongSpeechMatch] { SongSpeech.matches(in: line) }
     var busyHere: Bool { translator.isRunning }
-    var tutor: MLXModel? { tutors.available }
+    var tutor: MLXModel? { song.flatMap { SongTutorMenu.tutor(for: $0) } ?? tutors.available }
 
     var body: some View {
         NavigationStack {
@@ -1259,6 +1304,8 @@ struct SongLineSheet: View {
                                         .font(.subheadline)
                                 }
                                 .disabled(busyHere)
+                                SongTutorMenu(songID: songID, tutor: tutor)
+                                    .disabled(busyHere)
                             }
                         } else {
                             Button {

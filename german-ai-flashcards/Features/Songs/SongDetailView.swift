@@ -34,6 +34,7 @@ struct SongDetailView: View {
     @State private var phraseDraft: PhraseDraft?
     @State private var showHelp = false
     @State private var showEdit = false
+    @State private var choosingTutor = false
     @State private var openLine: SongLineRef?
     @AppStorage("songs.showEnglish") private var showEnglish = true
 
@@ -155,7 +156,8 @@ struct SongDetailView: View {
             SongLineSheet(
                 song: song,
                 line: ref.line,
-                tutor: tutor,
+                modelManager: modelManager,
+                mlxService: mlxService,
                 translator: translatorService,
                 onPick: { phrase in
                     basket.add(phrase, example: ref.line)
@@ -163,6 +165,10 @@ struct SongDetailView: View {
                 }
             )
             .tint(accent)
+        }
+        .sheet(isPresented: $choosingTutor) {
+            ModelPickerSheet(selection: SongTutorChoiceRow.binding(song: song, current: tutor, context: modelContext),
+                             modelManager: modelManager, mlxService: mlxService, only: StoryStudyService.isEligible)
         }
         .sheet(isPresented: $showEdit) {
             SongEditSheet(song: song) {
@@ -455,6 +461,7 @@ struct SongDetailView: View {
                         Label(missing == total ? "Put the English under every line" : "Translate the other \(missing) lines",
                               systemImage: "character.book.closed")
                     }
+                    SongTutorChoiceRow(tutor: tutor) { choosingTutor = true }
                     if case .failed(let message) = translatorService.phase {
                         Text(message).font(.caption).foregroundStyle(.orange)
                     } else if case .cancelled = translatorService.phase {
