@@ -133,7 +133,7 @@ enum StoryRetell {
                 return "\(target.lowerBound)–\(target.upperBound) Sätze · \(target.lowerBound)–\(target.upperBound) sentences"
             case ..<target.lowerBound:
                 let more = target.lowerBound - count
-                return "Noch \(more) für eine ganze Nacherzählung · \(more) more make a full retelling"
+                return "Noch \(more) für eine ganze Nacherzählung · \(more) more \(more == 1 ? "makes" : "make") a full retelling"
             case target:
                 return nil
             case ...StoryRetell.maxCheckedSentences:

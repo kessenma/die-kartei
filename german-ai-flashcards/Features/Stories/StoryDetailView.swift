@@ -96,6 +96,7 @@ struct StoryDetailView: View {
     private var theme: ModelTheme { storyModel.theme }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             headerSection.themedListRow()
             modeSection
@@ -108,7 +109,16 @@ struct StoryDetailView: View {
             // Below both modes: words can be looked up from the transcript too.
             lookupSection
             questionSection
-            if showsRetell { retellSection }
+            if showsRetell { retellSection.id("retell") }
+        }
+        #if DEBUG
+        // `-stories.debugOpen 1 -stories.debugRetell entry`: the Nacherzählen row at the bottom.
+        .task {
+            guard StoryRetellDebug.state == .entry else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation { proxy.scrollTo("retell", anchor: .bottom) }
+        }
+        #endif
         }
         // Innermost so it wins over `.themedListScreen()`'s own tint: Klar keeps the story model's
         // brand accent (pixel-identical to the old `.tint(theme.accent)`); the identity themes take

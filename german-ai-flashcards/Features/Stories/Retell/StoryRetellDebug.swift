@@ -5,7 +5,7 @@
 //  DEBUG: Nacherzählen's states without a tutor or taps (the simulator can run neither MLX nor,
 //  reliably, idb). `-stories.debugRetell <state>` seeds the debug story (`StoryDebugSeeder`),
 //  gives it key points if it has none, and opens the retell screen full screen (add
-//  `-stories.debugRetellSheet 1` for a form sheet: the compact, iPhone-width layout on an iPad).
+//  `-stories.debugRetellSheet 1` for a sheet the size of an iPhone: the compact layout at 393 pt).
 //
 //  write       a four-sentence retelling typed in
 //  peek        the same, holding "kurz zeigen"
@@ -17,6 +17,8 @@
 //  nopictures  the word cues (the story's pictures hidden)
 //  notutor     no tutor on the device: "Key points only"
 //  pencil      the iPad's Pencil sheet
+//  entry       with `-stories.debugOpen 1`: the story screen scrolled to the Nacherzählen row
+//  settings    Settings ▸ Stories in a sheet, with the Nacherzählen switch
 //
 //  The canned tutor answers in the check's own line format, so its reply goes through the real
 //  parser and gates.
@@ -29,6 +31,10 @@ import SwiftData
 enum StoryRetellDebug {
     enum State: String {
         case write, peek, spoken, checking, checked, ticked, text, nopictures, notutor, pencil
+        /// With `-stories.debugOpen 1`: the story screen scrolled to its Nacherzählen row.
+        case entry
+        /// Settings ▸ Stories, with the Nacherzählen switch.
+        case settings
     }
 
     static let launchKey = "stories.debugRetell"
@@ -87,7 +93,7 @@ final class StoryRetellCannedTutor: WritingTutor {
 
     static let fixes: [String: (corrected: String, reason: String, category: String)] = [
         "Sie gehen in der Zoo und essen eine Currywurst.":
-            ("Sie gehen in den Zoo und essen eine Currywurst.", "Zoo is masculine; in + movement takes Akkusativ: den", "wechselpraepositionen"),
+            ("Sie gehen in den Zoo und essen eine Currywurst.", "der Zoo, and in + movement takes Akkusativ: den", "wechselpraepositionen"),
     ]
 
     func reply(system: String, user: String, maxTokens: Int) async throws -> String {
@@ -145,7 +151,7 @@ extension StoryRetellView {
                 for (index, value) in marks.enumerated() where index < story.keyPoints.count {
                     step.tick(index, value, points: story.keyPoints.count)
                 }
-                if state == .text { step.textShown = true }
+                if state == .text { step.textShown = true } else { scrollTarget = "keypoints" }
             }
         default:
             break
@@ -159,7 +165,7 @@ import SwiftUI
 
 /// `-stories.debugRetell <state>`: seeds the debug story and opens the retell screen over the
 /// app, full screen (regular width on an iPad) or, with `-stories.debugRetellSheet 1`, in a
-/// form sheet (compact width, the iPhone layout).
+/// sheet the size of an iPhone (393 × 820 points, compact width).
 struct StoryRetellDebugPresenter: ViewModifier {
     let modelManager: MLXModelManager
     let mlxService: MLXGenerationService
@@ -168,13 +174,18 @@ struct StoryRetellDebugPresenter: ViewModifier {
     @State private var coverStory: StudyStory?
     @State private var sheetStory: StudyStory?
     @State private var opened = false
+    @State private var showSettings = false
 
     func body(content: Content) -> some View {
         content
             .task {
-                guard StoryRetellDebug.state != nil, !opened else { return }
+                guard let state = StoryRetellDebug.state, state != .entry, !opened else { return }
                 opened = true
                 try? await Task.sleep(for: .seconds(1))
+                if state == .settings {
+                    showSettings = true
+                    return
+                }
                 guard let story = StoryRetellDebug.story(in: modelContext) else {
                     print("[stories] retell: no debug story (sync running?)")
                     return
@@ -182,7 +193,19 @@ struct StoryRetellDebugPresenter: ViewModifier {
                 if StoryRetellDebug.inSheet { sheetStory = story } else { coverStory = story }
             }
             .fullScreenCover(item: $coverStory) { story in screen(story) { coverStory = nil } }
-            .sheet(item: $sheetStory) { story in screen(story) { sheetStory = nil } }
+            .sheet(isPresented: $showSettings) {
+                NavigationStack {
+                    List { StorySettingsView(modelManager: modelManager) }
+                        .themedListScreen()
+                        .navigationTitle("Stories")
+                }
+            }
+            // An iPhone's size inside the iPad's sheet: the compact layout at 393 points.
+            .sheet(item: $sheetStory) { story in
+                screen(story) { sheetStory = nil }
+                    .frame(width: 393, height: 820)
+                    .presentationSizing(.fitted)
+            }
     }
 
     private func screen(_ story: StudyStory, close: @escaping () -> Void) -> some View {

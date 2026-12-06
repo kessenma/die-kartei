@@ -32,6 +32,7 @@ struct StoryRetellView: View {
     @State var step = StoryRetell.Step()
     @State var runner = WritingCheckRunner()
     @State var peeking = false
+    @State var scrollTarget: String?
     @State private var startedAt = Date()
     @State private var restored = false
     @FocusState private var editorFocused: Bool
@@ -68,6 +69,7 @@ struct StoryRetellView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             headerSection.themedListRow()
             cueSection
@@ -76,10 +78,20 @@ struct StoryRetellView: View {
                 checkSection.themedListRow()
             } else {
                 sentencesSection.themedListRow()
-                keyPointsSection.themedListRow()
-                if step.textShown { storyTextSection.themedListRow() }
+                keyPointsSection.themedListRow().id("keypoints")
+                if step.textShown { storyTextSection.themedListRow().id("storytext") }
                 finishSection
             }
+        }
+        // Text zeigen brings the story into view; the DEBUG states scroll to what they show.
+        .onChange(of: scrollTarget) { _, target in
+            guard let target else { return }
+            withAnimation { proxy.scrollTo(target, anchor: .top) }
+            scrollTarget = nil
+        }
+        .onChange(of: step.textShown) { _, shown in
+            if shown { scrollTarget = "storytext" }
+        }
         }
         .tint(appTheme.accent(model: theme))
         .themedListScreen()
@@ -101,6 +113,7 @@ struct StoryRetellView: View {
             } onCheck: {
                 runCheck()
             }
+            .presentationSizing(.page)
         }
         .onAppear {
             SyncInUse.begin(story.id)
@@ -126,9 +139,13 @@ struct StoryRetellView: View {
                     .font(.title3.weight(.bold))
                 HStack(spacing: 8) {
                     CEFRLevelChip(level: story.level)
-                    Text(step.textShown ? "Text shown" : "Text verborgen · hidden")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    ViewThatFits(in: .horizontal) {
+                        Text(step.textShown ? "Text gezeigt · shown" : "Text verborgen · hidden")
+                        Text(step.textShown ? "Text gezeigt" : "Text verborgen")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
                     Spacer(minLength: 4)
                     if !step.textShown { peekButton }
                 }
@@ -174,7 +191,8 @@ struct StoryRetellView: View {
         }
         .padding(20)
         .frame(maxWidth: 700, maxHeight: .infinity, alignment: .top)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: .black.opacity(0.18), radius: 18, y: 6)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .allowsHitTesting(false)
@@ -212,7 +230,7 @@ struct StoryRetellView: View {
     private var writingSection: some View {
         Section {
             TextField("Erzähl die Geschichte nach …", text: $text, axis: .vertical)
-                .lineLimit(6...14)
+                .lineLimit(sizeClass == .regular ? 6...14 : 4...14)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.sentences)
                 .focused($editorFocused)
@@ -316,25 +334,37 @@ struct StoryRetellView: View {
 
     private var checkSection: some View {
         Section {
-            Button(action: runCheck) {
-                HStack(spacing: 8) {
-                    if runner.phase.isRunning { ProgressView().tint(.white) }
-                    Text(draft.buttonTitle)
+            if tutorAvailable {
+                VStack(alignment: .leading, spacing: 8) {
+                    Button(action: runCheck) {
+                        HStack(spacing: 8) {
+                            if runner.phase.isRunning { ProgressView().tint(.white) }
+                            Text(runner.phase.isRunning ? "Prüft … · Checking" : draft.buttonTitle)
+                        }
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                        .foregroundStyle(.white)
+                        .background(theme.linear, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(14), style: .continuous))
+                        .opacity(canCheck || runner.phase.isRunning ? 1 : 0.45)
+                    }
+                    .buttonStyle(.plain)
+                    // Not `.disabled` while running: that would dim the running check.
+                    .disabled(!canCheck && !runner.phase.isRunning)
+                    Group {
+                        if let status = runner.statusText {
+                            Text(status)
+                        } else if heard != nil {
+                            Text("Add or drop what you said first.")
+                        }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
                 }
-                .font(.headline)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .foregroundStyle(.white)
-                .background(theme.linear, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(14), style: .continuous))
-                .opacity(canCheck ? 1 : 0.45)
-            }
-            .buttonStyle(.plain)
-            .disabled(!canCheck)
-            .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
-            if let status = runner.statusText {
-                Text(status).font(.caption).foregroundStyle(.secondary)
-            }
-            if !tutorAvailable {
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            } else {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("No tutor is downloaded here, so your sentences can't be checked. You can still tick the key points and compare with the text.")
                         .font(.caption)
@@ -495,7 +525,7 @@ struct StoryRetellView: View {
     }
 
     private var canCheck: Bool {
-        draft.canCheck && tutorAvailable && !runner.phase.isRunning && !recognizer.isRecording
+        draft.canCheck && tutorAvailable && !runner.phase.isRunning && !recognizer.isRecording && heard == nil
     }
 
     func runCheck() {
