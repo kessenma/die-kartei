@@ -26,7 +26,7 @@ core so Android behaves the same.
 
 | # | Feature | Status | Wireframe | Needs |
 |---|---|---|---|---|
-| 1 | Scorer: "Passt auch" and vetted gap choices | Built, not tried yet | `wf-1.jpg` | German tutor (not Apple Intelligence) |
+| 1 | Scorer: "Passt auch" and vetted gap choices | Built on iOS and Android, not tried yet | `wf-1.jpg` | German tutor (not Apple Intelligence) |
 | 3 | Verstanden? Read a Diktat sentence aloud | Built, not tried yet | `wf-3.jpg` | No AI (system speech recognition) |
 | 4 | Lautpaare: ear training on sound pairs | Built, not tried yet | `wf-4.jpg` | No AI |
 | 5 | Nacherzählen: retell a story | Built, not tried yet | `wf-5.jpg` | German tutor (as the Aufsatz check) |
@@ -169,6 +169,104 @@ and the tutors weren't downloaded again.
 **Still needs Kyle's iPhone/iPad (TestFlight).** The load at Start on a phone (time, memory, the
 iPad's slim headroom), Passt auch and vetting with the real tutor, the Developer scorer probe on
 the phone for ms a gap, and whether 1 nat feels right on real typed alternatives.
+
+### Android (branch `on-device-ai`, 2026-12-06)
+
+Built: llama.cpp scoring behind the same `TutorScoring`, the Developer probe, the start-screen
+switch and Settings ▸ Flashcards, Passt auch on the Android Schreiben face, and vetted phrase-gap
+choices; the phrase-gap face itself came to Android with it (it wasn't there). Same constants
+(1 nat margin, 3 nat lead), same keys (`cards.scorer`, `scorer.showScores`, `cards.phraseGaps`).
+
+**How it scores** (`TutorEngine.score`, `TutorStore: TutorScoring`). Same method as MLX: the
+candidate tokenized on its own (no BOS, specials not parsed) after the user turn rendered by the
+core's `ChatPromptFormat` (Gemma's byte-identical template, the model turn opened, thinking off;
+BOS from the tokenizer); score = the sum of its tokens' log-probabilities (`llama_get_logits_ith`,
+log-softmax in double in C, `CLlama.c` `kartei_log_probs`, built `-O2` even in the debug APK).
+What differs is the batching: the engine's context has two separate KV streams (chat and check,
+`kv_unified = false`), and llama.cpp copies a whole stream to give a sequence a prefix there, so
+the candidates don't run side by side as sequences in one `llama_decode`. Instead, in the check
+slot, the prompt plus the candidates' common first tokens (the sentence up to the gap) are read
+once, each candidate reads only its own rest from there, and `llama_memory_seq_rm` cuts the slot
+back before the next. The prompt stays cached for the next call (a vetting deal's second batch).
+On the CPU a token costs about the same alone or in a batch, so this loses little; per call it is
+~25 shared tokens (~11 of them cached), ~4 own tokens a candidate, ~4 decodes and ~18 logit rows.
+A scoring call counts in `TutorStore.activeGenerations`, refuses (`busy`) while a reply, check or
+story runs, while a load runs, or when the phone reports low memory; the load at Start goes
+through `TutorStore.loadTutor`/`ensureLoaded` (the RAM gate; Android holds one tutor).
+
+**Measured: the 331-gap probe** (Settings ▸ Developer ▸ Scorer probe, E2B Q4_K_M GGUF; rows in
+`files/scorer-probe-<model>.json` with the iOS probe's fields; copies beside the MLX rows:
+`~/ws/kartei-ai-audit/probes/results/e2b-en-llama-emu.json`, `e2b-en-llama-pixel.json`).
+
+| | Right | Lead ≥ 3 answers (wrong) | ms a gap |
+|---|---|---|---|
+| iOS/MLX 4-bit (Mac mini, `e2b-en-swift.json`) | 323/331 | 305 (2) | 107 |
+| Android emulator (arm64 AVD, CPU) | 321/331 | 303 (2) | 296 |
+| Pixel 9a (Tensor G4, CPU, 4 threads) | 321/331 | 305 (2) | 1114 (832 the first 40) |
+
+Same two wrong above the lead as MLX (`rx-s-person-kaemmen-2pl`, `praep-wechsel-011`). Four items
+flip against MLX, all near-ties there: `rx-s-case-ausziehen-2sg-mantel` (MLX wrong *dich* by 0.47,
+llama.cpp right *dir*), and three *euch* items now wrong (`rx-s-person-waschen-2pl-gesicht` *sich*
+by 1.9, MLX right by 0.38; `rx-s-person-umziehen-2pl-t-schnell` *sich* by 0.09, MLX 0.35;
+`rx-s-person-rasieren-2pl-gesicht` *dir* by 0.74, MLX 2.57) — the model's known 2nd-plural
+weak spot (S13), below the 3-nat lead either way. Scores differ from MLX by 0.8 nats on average
+(per option; the long cloze texts drift by up to 9 nats in absolute terms, equally across their
+options, so their picks all stay right): Q4_K_M against MLX 4-bit, no sign of a template, BOS or
+off-by-one bug (those move every score by tens of nats). The Pixel picks
+as the emulator on all 331 (scores within 0.4 nats on average: other CPU kernels), so the same four
+flips. Pixel speed: 332 ms a candidate in the engine; the first 40 gaps took 832 ms each, then the
+phone warmed up and slowed to 1.1–1.6 s (six minutes of steady load). In the app a Passt auch call
+scores two candidates and a gap's first vetting call four, inside their 4 s and 6 s limits. Where
+the time goes: ~4 `llama_decode`s a call, each streaming the weights once (the Pixel generates 13.6
+tokens/s, ~74 ms a decode), plus the prompt. A faster route, not built: a second small llama
+context with a unified KV cache for the scorer, where `llama_memory_seq_cp` shares the prompt with
+every candidate for free and all the candidates' rests go in one decode (~2 decodes a call); it
+costs its own compute buffer next to the tutor, to be measured first.
+
+**Device checks.** Emulator, seeded deck (Settings ▸ Developer ▸ Seed „[debug] Bewerbung“, iOS's
+`ScorerDebugSeeder` rows plus *anfangen* and *sich freuen auf*), Anki, real tutor: the start
+screen shows „Passt auch prüfen“ with the tutor named (`android-shots/scorer/emu-start-option.png`);
+Start loaded E2B in 3–7 s; „beginnen“ written for *anfangen* („Der Film soll um acht Uhr _____.“)
+scored Δ +2.5 → „Passt auch · Also fits“, nothing pre-selected (`emu-passt-auch.png`); „anfangen“
+for *beginnen* (Δ −3.4) and „starten“ (not in the word list) kept „Not the card's word“, Didn't
+know chosen; „sich bewerben _____“ swapped *auf* (−4.2) and *für* (−3.0, key −1.9) for *seit*, *von*,
+*an* (`emu-gap-vetted.png`); a gap card already on screen before the tutor was ready kept its deal
+and showed no readout. No FATAL. Pixel 9a (the
+debug APK installed with `install -r`; Kyle's data untouched; E2B already chosen): the probe (load
+2.6 s; app memory PSS 0.38 GB before, 3.1–3.2 GB with E2B in memory while scoring, mostly the
+GGUF's mapped pages; no FATAL), and the switch in Settings ▸ Flashcards
+(`pixel-settings-flashcards.png`). Not seen on the Pixel: the deck start screen and opening a deck
+with the switch on. The Pixel has no Library decks (Wortschatz starts without a start screen, and
+leaving it mid-session keeps a paused session), and adding a deck there would be data; the emulator
+covered both, and the probe covers the load and memory. The probe's rows file was copied off the
+phone and deleted there.
+
+**What differs from iOS, and why.**
+- *Passt auch's word check.* iOS requires the word in the bundled Wiktionary; Android doesn't ship
+  that database (42 MB; `KasusWiktionary` answers nil), so `ScorerWords` uses the Goethe A1–B1
+  lists the app ships: their words and every word of their example sentences (inflected forms
+  included). Narrower than Wiktionary (*starten* isn't in it), so Android says Passt auch less
+  often, never more. Question S16.
+- *Phrase gaps are new on Android* (`PhraseGapCardView` linked, `answerGap` as iOS's), on by
+  default with the switch on the start screen, as on iOS. Question S17.
+- *The tutor that loads* becomes the chosen tutor when it isn't already (Android keeps one tutor
+  and loads the chosen one); only when the chosen tutor isn't on the phone. Question S18.
+- No `-scorer.debug…` launch arguments (Android has none): the probe and a seeder under
+  Settings ▸ Developer (debug builds) instead. No „Prüfe die Auswahl …“ shot (it lasts a moment).
+- Android's player has no full-screen card, so S7 doesn't arise there.
+
+**Files.** Core (shared with iOS): `Services/Tutor/DeckScorer.swift` (new: `DeckScorerState`,
+`DeckScorer.alsoFits`, `DeckScorer.vet`, `vetOrder`, `withTimeout`, moved out of iOS's
+`CardDeckView+Scorer`, which now calls them), `PhraseGapPlanner.seed(topic:)` and
+`taughtVerbPrepositions()` (moved out of iOS's `prepareGapQuestions`). Linked iOS views:
+`Features/Cards/PhraseGapCardView.swift` (`private` dropped on its state for Skip, the option row
+`readableWidth`), `Features/Cards/TutorScoreReadout.swift` (moved out of `CardDeckView+Scorer`).
+Android: `TutorEngine.swift` (`score`, `ScoreStats`), `TutorStore.swift` (`TutorScoring`,
+`activeGenerations`, `scoreTotals`), `CLlama.c` + `include/kartei_scoring.h`, `Package.swift`
+(`-O2` for CLlama), `CardPlayerView.swift` + `CardPlayerView+Scorer.swift` (load at Start, Passt
+auch, gaps, vetting, `ScorerWords`), `WriteAnswerFace.swift` (`alsoFits`, „Prüfe … · Checking“, the
+readout), `ScorerProbeScreen.swift`, `SettingsView.swift` (Flashcards switch; Developer: numbers,
+probe, seeder), `DeckLibrary.seedScorerDebugDeck`.
 
 ## 3. Verstanden? Read it aloud
 

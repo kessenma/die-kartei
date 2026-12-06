@@ -112,6 +112,24 @@ S15. Two answers that may both be right, from the near list (key still wins, by 
 | `rx-s-case-waschen-2sg-hand` | Du wäschst [dir] die Hände. | You wash your hands. | +2.97 | dich |
 </details>
 
+### Android (questions from the port)
+
+S16. **Passt auch's dictionary on Android.** iOS asks the scorer only about a word that's in the
+   bundled Wiktionary. Android doesn't ship that 42 MB database, so it checks the Goethe A1–B1 lists
+   the app ships instead (their words and every word of their example sentences). That list is
+   smaller (*starten* isn't in it), so Android says Passt auch less often than iOS, never more.
+   Recommend: keep until Android gets the Wiktionary database. Alternative: accept any word of
+   letters on Android and rely on the 1-nat margin. *Assumed: the Goethe lists.*
+S17. **Phrase gaps came to Android with the scorer.** Android's player had no phrase-gap face, so
+   vetting had nothing to vet: it now shows iOS's gap face (the same view, the same deal per deck,
+   the same rating rules), on by default with „Gaps on phrase cards“ on the deck's start screen, as
+   on iOS. Your decks with phrase cards look different on the Pixel from this build on.
+   Recommend: keep (parity). Alternative: off by default on Android. *Assumed: on, as iOS.*
+S18. **Which tutor loads on Android.** Same order as S2, but Android keeps one tutor and loads the
+   one chosen in Model & Downloads; when the chosen tutor isn't on the phone and the scorer loads
+   another (say E2B), that one becomes the chosen tutor (chat uses it too). Your Pixel has E2B
+   chosen, so nothing changes there. Recommend: keep. *Assumed: as described.*
+
 ## 3. Verstanden?
 
 V1. **Where the switch lives.** Now: „Verstanden? · Read it aloud“ under Diktat's setup (below

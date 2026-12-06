@@ -648,3 +648,23 @@ A real phone (the emulator has no vibration motor); Settings ▸ Haptics on „A
 - [ ] **Remove animations.** Settings ▸ Accessibility ▸ Remove animations on, repeat a miss and a hit
   in a Kasus drill. *Expect:* no shake and no pop, but the colours and the haptics as before. Turn
   it off again.
+
+## The tutor as a scorer (on-device AI ▸ 1)
+
+On the Pixel with the E2B tutor downloaded; a deck with Schreiben on, or with phrase cards.
+- [ ] **Passt auch on a real card.** A deck whose card sentence has a near-synonym (e.g. *anfangen*
+  in „Der Film soll um acht Uhr _____.“): write „beginnen“, Aufdecken. *Expect:* a moment's
+  „Prüfe … · Checking“, then „Passt auch · Also fits — The card wanted anfangen. Rate it yourself.“
+  with no rating chosen; a clearly wrong word („Tisch“) keeps „Not the card's word“ and Didn't know.
+- [ ] **1 nat feels right?** A week of Schreiben with the switch on. *Expect:* Passt auch only on
+  words that really fit the sentence; note any that it lets through or misses (S4, S16).
+- [ ] **Vetted gaps.** A deck of phrases (verb + preposition), Gaps on phrase cards on. *Expect:*
+  no board where two choices both read as right; a card may wait a moment („Prüfe die Auswahl …“)
+  the first time; with Settings ▸ Developer ▸ „Scorer: show the numbers“ on, the yellow line says
+  what was swapped.
+- [ ] **A deck with the switch on (not checked on the Pixel: it has no Library decks).** Import a
+  deck with Schreiben on or phrase cards, open it. *Expect:* „Passt auch prüfen · Tutor checks“
+  on its start screen naming Gemma 4 E2B; Start loads the tutor in the background (a few seconds,
+  the cards work meanwhile); `adb shell dumpsys meminfo com.kessenma.diekartei` about 3.2 GB PSS.
+- [ ] **Busy tutor.** Start a story or a chat reply, then open a Schreiben deck at once. *Expect:*
+  the cards work as before (no Passt auch while the tutor writes), no stall.
