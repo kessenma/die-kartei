@@ -735,7 +735,7 @@ struct WriteAnswerFace: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            if !usedHint, !lookedFirst, !prompt.hint.isEmpty {
+            if !usedHint, !lookedFirst, !checkingFit, !prompt.hint.isEmpty {
                 Button {
                     usedHint = true
                 } label: {
@@ -875,7 +875,7 @@ struct WriteAnswerFace: View {
             return
         }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.5))
+            try? await Task.sleep(for: .seconds(script.revealDelay))
             reveal()
             // Nochmal schreiben: open it and write the answer right, then check.
             guard let again = script.rewrite else { return }

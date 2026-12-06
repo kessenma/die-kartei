@@ -771,7 +771,7 @@ struct ContentView: View {
                 }
             }
             // `-scorer.debugOpen passtAuch|passtAuchNo|passtAuchChecking|gap|options`: the tutor as
-            // a scorer with canned scores on "[debug] Scorer" (docs/ON_DEVICE_AI.md ▸ 1).
+            // a scorer with canned scores on "[debug] Bewerbung" (docs/ON_DEVICE_AI.md ▸ 1).
             // `-scorer.debugCanned 1`: the canned scorer alone. `-scorer.debugProbe <out.json>`
             // (Mac): the 331 bundled gaps through the real tutor, rows written, summary printed.
             ScorerDebug.applyLaunchArguments()

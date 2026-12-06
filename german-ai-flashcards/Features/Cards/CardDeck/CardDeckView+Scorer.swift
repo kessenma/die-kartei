@@ -18,12 +18,16 @@ final class DeckScorerState {
     /// The numbers behind each vetted deal (Settings ▸ Developer ▸ show the scorer's numbers).
     var gapReadouts: [Int: String] = [:]
     var vetTask: Task<Void, Never>?
+    /// The current card, held back while its choices are vetted (the tutor was ready before it
+    /// showed): a moment's spinner instead of choices that might change.
+    var holding: Int?
     /// The tutor load this session started, so it starts once.
     var loadRequested = false
 
     func reset() {
         vetTask?.cancel()
         vetTask = nil
+        holding = nil
         deals = [:]
         shownGaps = []
         vettedGaps = []
@@ -93,8 +97,14 @@ extension CardDeckView {
         scorerState.loadRequested = true
         if mlxService.loadedModel == tutor { vetGapsIfReady(); return }
         guard !mlxService.isLoading, !mlxService.isGenerating else { return }
+        #if DEBUG
+        print("[scorer] loading \(tutor.rawValue) for this deck")
+        #endif
         Task { @MainActor in
             await mlxService.loadModel(tutor)
+            #if DEBUG
+            print("[scorer] \(mlxService.loadedModel == tutor ? "ready" : "not loaded: \(mlxService.loadError ?? "?")")")
+            #endif
             vetGapsIfReady()
         }
         #endif
@@ -145,9 +155,13 @@ extension CardDeckView {
         guard !pending.isEmpty else { return }
         let english = Dictionary(uniqueKeysWithValues: pending.map { ($0, cards[$0].englishTranslation) })
         let state = scorerState
+        // The current card isn't on screen yet: hold it until its own vetting is done (bounded by
+        // the call's timeout), so its choices never change in front of the learner.
+        if pending.first == currentIndex, !state.shownGaps.contains(currentIndex) { state.holding = currentIndex }
         state.vetTask = Task { @MainActor in
-            defer { state.vetTask = nil }
+            defer { state.vetTask = nil; state.holding = nil }
             for index in pending {
+                defer { if state.holding == index { state.holding = nil } }
                 guard !Task.isCancelled, let deal = state.deals[index], !state.shownGaps.contains(index) else { continue }
                 let user = TutorScorer.request(english: english[index])
                 let vetting = try? await TutorScorer.vet(key: deal.gap.answer, pool: deal.pool) { words in

@@ -37,6 +37,9 @@ enum ScorerDebug {
         return delay > 0 ? DelayedScorer(inner: scripted, delay: delay) : scripted
     }
 
+    /// `-scorer.debugReal 1`: no canned scores; the deck loads the real tutor at Start (Mac, device).
+    static var usesRealTutor: Bool { UserDefaults.standard.bool(forKey: "scorer.debugReal") }
+
     /// Turns the canned scorer on for `-scorer.debugCanned 1`.
     static func applyLaunchArguments() {
         if UserDefaults.standard.bool(forKey: "scorer.debugCanned"), canned == nil { canned = makeCanned() }
@@ -79,16 +82,18 @@ enum ScorerDebugOpen: String, CaseIterable {
     var firstCard: String { self == .gap ? "Erfahrung mit Git" : "beginnen" }
 
     var script: WriteFaceDebugScript? {
+        // `-scorer.debugReal 1` (Mac): the real tutor loads at Start, so the reveal waits for it.
+        let delay = ScorerDebug.usesRealTutor ? max(1.5, UserDefaults.standard.double(forKey: "scorer.debugRevealDelay")) : 1.5
         switch self {
-        case .passtAuch, .passtAuchChecking: WriteFaceDebugScript(typed: "anfangen", reveal: true)
-        case .passtAuchNo: WriteFaceDebugScript(typed: "Tisch", reveal: true)
-        case .gap, .options: nil
+        case .passtAuch, .passtAuchChecking: return WriteFaceDebugScript(typed: "anfangen", reveal: true, revealDelay: delay)
+        case .passtAuchNo: return WriteFaceDebugScript(typed: "Tisch", reveal: true, revealDelay: delay)
+        case .gap, .options: return nil
         }
     }
 
     /// Sets the canned scorer and the settings this screen needs.
     func apply(_ defaults: UserDefaults) {
-        ScorerDebug.canned = ScorerDebug.makeCanned(delay: self == .passtAuchChecking ? 45 : 0)
+        ScorerDebug.canned = ScorerDebug.usesRealTutor ? nil : ScorerDebug.makeCanned(delay: self == .passtAuchChecking ? 45 : 0)
         defaults.set(usesWriteFace, forKey: CardStudyPrefs.writeFaceKey)
         defaults.set(true, forKey: CardStudyPrefs.phraseGapsKey)
         defaults.set(true, forKey: TutorScorerPrefs.key)
@@ -99,7 +104,9 @@ enum ScorerDebugOpen: String, CaseIterable {
 }
 
 enum ScorerDebugSeeder {
-    static let topic = "[debug] Scorer"
+    /// Its seed deals „bei“ among the first three choices for „Erfahrung mit Git“, so the gap
+    /// screen shows a swap („Erfahrung bei SAP“ is German: bei may be right).
+    static let topic = "[debug] Bewerbung"
 
     private typealias Row = (de: String, en: String, article: String?, type: String, example: String?)
 

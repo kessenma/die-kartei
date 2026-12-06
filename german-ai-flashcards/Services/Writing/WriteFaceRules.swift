@@ -104,6 +104,8 @@ nonisolated enum WriteFaceRules {
     /// right), or ink (self-checked, so the learner decides whether it was a miss).
     static func offersRewrite(_ outcome: WriteFaceOutcome, ink: Bool) -> Bool {
         if ink { return true }
+        // Passt auch: the tutor thinks the word fits, so it isn't offered as a miss to rewrite.
+        if outcome.alsoFits { return false }
         if outcome.countsAssisted { return true }
         guard let verdict = outcome.verdict else { return false }
         return verdict != .right && verdict != .capitalOnly

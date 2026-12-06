@@ -90,6 +90,9 @@ import Testing
         #expect(fits.alsoFits && fits.suggestion == .yourCall)
         #expect(WriteFaceRules.preselect(fits, twoButtons: false) == nil)
         #expect(WriteFaceRules.preselect(fits, twoButtons: true) == nil)
+        // Not offered as a miss to write again (today's "not the card's word" is).
+        #expect(WriteFaceRules.offersRewrite(typed.outcome, ink: false))
+        #expect(!WriteFaceRules.offersRewrite(fits, ink: false))
         let line = WriteFaceRules.verdictLine(prompt: prompt, result: typed.result, usedHint: false, assisted: false,
                                               alsoFits: fits.alsoFits)
         #expect(line.title == "Passt auch · Also fits")

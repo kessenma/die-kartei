@@ -65,6 +65,11 @@ extension CardDeckView {
                 }
                 // A card the session brings back (rated Again) asks afresh.
                 .id("write-\(writeFaceToken)")
+            } else if scorerState.holding == currentIndex, currentGapQuestion != nil {
+                // The tutor is checking this card's choices (a fraction of a second).
+                ProgressView("Prüfe die Auswahl … · Checking the choices")
+                    .font(.caption)
+                    .frame(maxWidth: .infinity, minHeight: 200)
             } else if let gap = currentGapQuestion {
                 PhraseGapCardView(
                     question: gap,
