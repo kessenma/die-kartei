@@ -108,6 +108,23 @@ struct DeveloperSettingsView: View {
             }
             .themedListRow()
 
+            // Verstanden?: how the speech recognizer treats Kyle's reading (iPhone and iPad).
+            #if os(iOS)
+            Section {
+                NavigationLink {
+                    ReadAloudProbeView()
+                } label: {
+                    Label("Vorlese-Probe · Read-aloud probe", systemImage: "mic.badge.plus")
+                }
+            } header: {
+                Text("Hören · Verstanden?").themedSectionHeader()
+            } footer: {
+                Text("Read 40 sentences aloud, 10 with a planted mistake. Shows how often the speech recognizer misses a word read right, and how often it repairs a mistake into the right form.")
+                    .font(.caption2)
+            }
+            .themedListRow()
+            #endif
+
             // The 40-word ink probe: needs the Apple Pencil, so iPad only.
             if ThisDevice.kind == .iPad {
                 Section {

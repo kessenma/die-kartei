@@ -52,6 +52,8 @@ struct DiktatView: View {
     @AppStorage(DiktatPrefs.strictKey) var strictSpelling = false
     /// Where the iPad's writing panel sits (`DiktatPadFrame.raw`; "" is the standard place).
     @AppStorage(DiktatPrefs.padKey) var padRaw = ""
+    /// Verstanden?: read each revealed sentence aloud (off by default).
+    @AppStorage(DiktatPrefs.readAloudKey) var readAloudSetting = false
 
     @State var sentences: [DiktatSentence]
     @State var player = HoerenPlayer()
@@ -81,6 +83,8 @@ struct DiktatView: View {
     @State var showOptions = false
     /// The drill's size, for the iPad's writing panel.
     @State var containerSize = CGSize.zero
+    /// Bumped by Verstanden? to bring its card into view (a result under the fold).
+    @State var readAloudScroll = 0
     @FocusState var fieldFocused: Bool
     @FocusState var secondFocused: Bool
 
@@ -100,6 +104,12 @@ struct DiktatView: View {
     var usesPencil: Bool { DiktatDevice.pencilAvailable && inputRaw == DiktatInput.pencil.rawValue }
     /// Ink that stays (checked by the learner) rather than Scribble.
     var inkStays: Bool { usesPencil && inkRaw == DiktatInk.stays.rawValue }
+    /// Verstanden? after the reveal: on, a device that can record (`DiktatDevice`), sentences only
+    /// (not Diktat ▸ Wörter), never in the Hör-Check. The debug stages force it on.
+    var readAloudOn: Bool {
+        guard DiktatDevice.readAloudAvailable, !isWords, !config.sourceRaw.hasPrefix(HoerenCheck.tag + ":") else { return false }
+        return readAloudSetting || (debugStage?.hasPrefix("readAloud") ?? false)
+    }
     /// The second try is open: revealed, not perfect, not yet written.
     var secondTryOpen: Bool {
         guard let result else { return false }
@@ -140,7 +150,8 @@ struct DiktatView: View {
         }
         .sheet(isPresented: $showOptions) {
             DiktatOptionsSheet(voices: voices, showsWriting: DiktatDevice.pencilAvailable,
-                               showsMusic: DiktatDevice.musicAvailable)
+                               showsMusic: DiktatDevice.musicAvailable,
+                               showsReadAloud: DiktatDevice.readAloudAvailable && !isWords)
         }
         .themedScreen()
         .onAppear {
@@ -171,48 +182,59 @@ struct DiktatView: View {
 
     private func drill(_ sentence: DiktatSentence) -> some View {
         let insets = pencilInsets(in: containerSize)
-        return ScrollView {
-            VStack(spacing: 20) {
-                VStack(spacing: 6) {
-                    ProgressView(value: Double(index), total: Double(max(1, sentences.count)))
-                        .tint(HoerenTile.tint)
-                    Text(isWords ? "Wort \(index + 1) von \(sentences.count)" : "Satz \(index + 1) von \(sentences.count)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-
-                controls(sentence)
-
-                if DiktatDevice.pencilAvailable && result == nil && !inkChecking {
-                    DiktatInputToggle()
-                        .readableWidth(320)
-                }
-
-                if let result {
-                    resultCard(result, sentence: sentence)
-                    if !result.isPerfect {
-                        secondTryCard(sentence)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 20) {
+                    VStack(spacing: 6) {
+                        ProgressView(value: Double(index), total: Double(max(1, sentences.count)))
+                            .tint(HoerenTile.tint)
+                        Text(isWords ? "Wort \(index + 1) von \(sentences.count)" : "Satz \(index + 1) von \(sentences.count)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
                     }
-                    nextButton
-                } else if inkChecking {
-                    selfCheckCard(sentence)
-                } else if usesPencil {
-                    Text(isWords ? "Write the word in the writing area. A noun gets its article: der, die or das."
-                                 : "Write what you hear in the writing area. Where you miss a word, let the grammar fill the gap.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                } else {
-                    writingField(sentence)
+
+                    controls(sentence)
+
+                    if DiktatDevice.pencilAvailable && result == nil && !inkChecking {
+                        DiktatInputToggle()
+                            .readableWidth(320)
+                    }
+
+                    if let result {
+                        resultCard(result, sentence: sentence)
+                        if !result.isPerfect {
+                            secondTryCard(sentence)
+                        }
+                        if readAloudOn {
+                            // Jetzt du: its own Überspringen / Nochmal / Weiter (each app's platform file).
+                            readAloudStep(sentence)
+                                .id("readAloud")
+                        } else {
+                            nextButton
+                        }
+                    } else if inkChecking {
+                        selfCheckCard(sentence)
+                    } else if usesPencil {
+                        Text(isWords ? "Write the word in the writing area. A noun gets its article: der, die or das."
+                                     : "Write what you hear in the writing area. Where you miss a word, let the grammar fill the gap.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    } else {
+                        writingField(sentence)
+                    }
                 }
+                .padding(20)
+                .padding(.top, CGFloat(insets.top))
+                .padding(.bottom, CGFloat(insets.bottom))
+                .readableWidth(640)
+                .frame(maxWidth: .infinity)
             }
-            .padding(20)
-            .padding(.top, CGFloat(insets.top))
-            .padding(.bottom, CGFloat(insets.bottom))
-            .readableWidth(640)
-            .frame(maxWidth: .infinity)
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: readAloudScroll) {
+                withAnimation { proxy.scrollTo("readAloud", anchor: .top) }
+            }
         }
-        .scrollDismissesKeyboard(.interactively)
         .onGeometryChange(for: CGSize.self) { $0.size } action: { containerSize = $0 }
         .overlay {
             if usesPencil && (result == nil || secondTryOpen) {
@@ -598,7 +620,13 @@ struct DiktatView: View {
         clearTextUndo()
     }
 
-    private func next() {
+    /// The last item's Verstanden? counts (practice only: not the score, the schedule or the coach).
+    func noteReadAloud(_ record: ReadAloudRecord) {
+        guard let last = results.indices.last, results[last].id == index else { return }
+        results[last].readAloud = record
+    }
+
+    func next() {
         clearItem()
         player.reset()
         index += 1
@@ -640,7 +668,7 @@ struct DiktatView: View {
 
     /// Simulator screenshots: the states a launch argument asks for.
     private func runDebug(_ answer: String, _ sentence: DiktatSentence) {
-        if debugStage == "finish" {
+        if debugStage == "finish" || debugStage == "finishReadAloud" {
             for (i, s) in sentences.enumerated() {
                 index = i
                 // The first as answered, the second with a typo, the rest right.
@@ -655,6 +683,11 @@ struct DiktatView: View {
             results = results.enumerated().map { i, item in
                 var copy = item
                 copy.replays = i % 2
+                if debugStage == "finishReadAloud" {
+                    // Verstanden? on two of the sentences.
+                    let words = item.diktat?.referenceCount ?? 0
+                    if i < 2 { copy.readAloud = ReadAloudRecord(words: words, understood: max(0, words - (i == 0 ? 2 : 0)), tries: i + 1) }
+                }
                 return copy
             }
             index = sentences.count
@@ -952,7 +985,7 @@ struct DiktatFinishView: View {
 
     /// The numbers, two to a row.
     private func statGrid(_ stats: DiktatRoundStats) -> some View {
-        let tiles: [Tile] = [
+        var tiles: [Tile] = [
             Tile(symbol: "pencil.line", value: "\(stats.wordsWritten)", german: "Wörter geschrieben", english: "Words written"),
             Tile(symbol: "ear", value: "\(stats.wordsHeard) / \(stats.words)", german: "Wörter gehört", english: "Words heard"),
             Tile(symbol: "checkmark.seal", value: "\(stats.rightFirstTry) / \(stats.items)", german: "Gleich richtig",
@@ -962,6 +995,11 @@ struct DiktatFinishView: View {
             Tile(symbol: "square.and.pencil", value: "\(stats.secondTries)", german: "Nochmal geschrieben", english: "Second tries"),
             Tile(symbol: "timer", value: stats.timeLabel, german: "Zeit", english: "Time"),
         ]
+        if stats.readAloud > 0 {
+            // Verstanden?: its own number, never part of the Diktat's.
+            tiles.append(Tile(symbol: "mic", value: "\(stats.readAloud)", german: "Laut gelesen",
+                              english: "Read aloud · \(percent(stats.readAloudUnderstood, stats.readAloudWords)) of words understood"))
+        }
         let rows: [[Tile]] = stride(from: 0, to: tiles.count, by: 2).map { Array(tiles[$0..<min($0 + 2, tiles.count)]) }
         return VStack(spacing: 10) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in

@@ -35,6 +35,16 @@ enum DiktatDevice {
         #endif
     }
 
+    /// Verstanden? (read a revealed sentence aloud): iPhone and iPad. Not on the Mac for now (its
+    /// microphone path is untested; docs/ON_DEVICE_AI.md ▸ 3).
+    static var readAloudAvailable: Bool {
+        #if os(iOS)
+        true
+        #else
+        false
+        #endif
+    }
+
     /// Where more voices come from.
     static var moreVoicesHint: String {
         #if os(macOS)
@@ -122,6 +132,19 @@ extension DiktatView {
         #elseif canImport(AppKit)
         NSApplication.shared.keyWindow?.undoManager?.removeAllActions()
         #endif
+    }
+
+    /// Verstanden?: „Jetzt du“ under a revealed sentence (`ReadAloudStepView`), new per item, with
+    /// the item's voice for „Stimme“. It replaces the Weiter button: Überspringen, Nochmal, Weiter.
+    func readAloudStep(_ sentence: DiktatSentence) -> some View {
+        ReadAloudStepView(sentence: sentence.text, voice: itemVoice,
+                          music: DiktatDevice.musicAvailable ? (HoerenMusic(rawValue: musicRaw) ?? .duck) : nil,
+                          isLast: index + 1 >= sentences.count,
+                          debugStage: debugStage,
+                          onRead: { noteReadAloud($0) },
+                          onShow: { readAloudScroll += 1 },
+                          onNext: { next() })
+            .id("\(index)|\(sentence.text)")
     }
 
     /// The dictionary's English for a missed word, with the article when it's a noun of one gender.

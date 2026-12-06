@@ -145,6 +145,15 @@ struct HoerenStatsList: View {
                             Text("\(stats.diktatMisses[cls] ?? 0)").foregroundStyle(.secondary).monospacedDigit()
                         }
                     }
+                    if stats.readAloudSentences > 0 {
+                        // Verstanden?: its own line, never part of the Diktat numbers above.
+                        HStack {
+                            Text("Laut gelesen · Read aloud")
+                            Spacer()
+                            Text("\(stats.readAloudSentences) · \(percent(stats.readAloudUnderstood, stats.readAloudWords)) understood")
+                                .foregroundStyle(.secondary).monospacedDigit()
+                        }
+                    }
                     ForEach(stats.endingByFocus.sorted { $0.value > $1.value }, id: \.key) { focus, n in
                         HStack {
                             Text("Endings · \(focus.germanLabel)").font(.callout)

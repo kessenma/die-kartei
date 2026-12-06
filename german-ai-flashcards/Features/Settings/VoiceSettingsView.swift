@@ -9,6 +9,7 @@ struct VoiceSettingsView: View {
     @Bindable var modelManager: MLXModelManager
 
     @State private var germanVoices: [AVSpeechSynthesisVoice] = []
+    @AppStorage(DiktatPrefs.readAloudKey) private var readAloud = false
     @State private var showVoiceGuide = false
     private var voiceSetup: VoiceSetup { .shared }
 
@@ -71,6 +72,19 @@ struct VoiceSettingsView: View {
             }
 
             DialogueVoicePickerSection(modelManager: modelManager)
+
+            // The same switch as Diktat's options (`hoeren.diktatReadAloud`).
+            if DiktatDevice.readAloudAvailable {
+                Section {
+                    Toggle(isOn: $readAloud) {
+                        Text("Verstanden? · Read it aloud")
+                    }
+                } header: {
+                    Text("Hören ▸ Diktat")
+                } footer: {
+                    Text(DiktatReadAloudSection.footer(readAloud))
+                }
+            }
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
