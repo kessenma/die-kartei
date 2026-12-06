@@ -25,6 +25,8 @@ extension TutorStore: WritingTutor {
             guard let self else { throw CancellationError() }
             return try await self.complete(system: system, user: user, maxTokens: maxTokens)
         }
+        // The model's answer as given, for judging a check that reads oddly („didn't answer“).
+        logger.info("Schreiben check reply (\(text.count) chars): \(String(text.prefix(800)))")
         return text
     }
 

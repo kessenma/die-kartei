@@ -362,7 +362,9 @@ struct StoryRetellView: View {
     var sentencesSection: some View {
         Section {
             if let check = step.check {
-                ForEach(check.sentences) { sentence in
+                // String keys: Android's List keys every row of all its sections together, and
+                // the key points below are keyed 0, 1, 2… too.
+                ForEach(check.sentences, id: \.retellRowKey) { sentence in
                     StoryRetellSentenceRow(sentence: sentence)
                 }
                 if draft.leftOut > 0 {

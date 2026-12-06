@@ -465,3 +465,9 @@ wineglass.fill,1,Conversation(1),,wine_bar,Rounded FILL1,exact,,,
 plus.square.on.square,1,JobPrep(1),,library_add,Rounded,exact,,,added after the inventory (JobVocabSaveSheet)
 square.and.arrow.down.on.square,1,JobPrep(1),,place_item,Rounded,close,,,added after the inventory (JobPostingBulkImport)
 figure.run,1,Grammar(1),,directions_run,Rounded,exact,,,Verben (GrammarArea)
+mic,1,Stories(1),,mic,Rounded,exact,,,
+text.append,1,Stories(1),,playlist_add,Rounded,close,,,
+minus,1,Stories(1),,remove,Rounded,exact,,,
+crown.fill,1,Stories(1),,crown,Rounded FILL1,exact,,,
+radio.fill,1,Stories(1),,radio,Rounded FILL1,exact,,,
+square.stack,1,Schreibblatt(1),,filter_none,Rounded,close,,,

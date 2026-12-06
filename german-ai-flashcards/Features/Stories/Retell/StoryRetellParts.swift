@@ -29,6 +29,11 @@ struct StoryRetellWordCues: View {
     }
 }
 
+extension WritingSentenceCheck {
+    /// The sentence's row key in the retell list ("sentence-2"), apart from the key points' 0, 1, 2…
+    var retellRowKey: String { "sentence-\(index)" }
+}
+
 /// One sentence after the check.
 struct StoryRetellSentenceRow: View {
     let sentence: WritingSentenceCheck

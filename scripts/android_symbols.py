@@ -251,7 +251,8 @@ def plan() -> dict[str, tuple[str, str, bool, str]]:
 
 # ---------------------------------------------------------------- guard
 
-SYMBOL_CONTEXT = re.compile(r'(?:systemName|systemImage|selectedIcon|icon|symbol|image)\s*:\s*"([a-z0-9.]+)"')
+# `decorativeSystemImage:` too; a name starts with a letter (`symbol: "."` is punctuation).
+SYMBOL_CONTEXT = re.compile(r'(?:systemName|[sS]ystemImage|selectedIcon|icon|symbol|image)\s*:\s*"([a-z][a-z0-9.]*)"')
 BARE_LITERAL = re.compile(r'"([a-z0-9]+(?:\.[a-z0-9]+)+|[a-z]+[0-9]*)"')
 
 
@@ -277,6 +278,11 @@ def symbol_literals() -> dict[str, set[str]]:
         for body in re.findall(r'var (?:systemImage|icon|symbol|symbolName|iconName)\s*:\s*String\s*\{(.*?)\n    \}', text, re.S):
             for lit in re.findall(r'"([a-z0-9.]+)"', body):
                 found.setdefault(lit, set()).add(f.name)
+    # The iOS views the module links (shared_views.txt) draw their symbols on Android too; only
+    # their literals in a symbol context (the switch-body scan above misreads some of them).
+    for f in (PKG / "Sources/DieKartei/SharedViews").glob("*.swift"):
+        for m in SYMBOL_CONTEXT.finditer(f.read_text(errors="ignore")):
+            found.setdefault(m.group(1), set()).add(f.name)
     return found
 
 
