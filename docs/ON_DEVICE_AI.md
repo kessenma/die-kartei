@@ -60,7 +60,7 @@ docs site `features/karten/schreiben.mdx` and `features/karten/index.mdx` (tag: 
 
 Built: the core call, Passt auch on the Schreiben face, vetted phrase-gap choices, the switch on the
 deck's start screen and in Settings, the Mac content check, and the Swift probe. Open questions:
-`docs/on-device-ai/questions-scorer.md`.
+`docs/on-device-ai/QUESTIONS.md`.
 
 **Measured on the Mac (Mac mini, Gemma 4 E2B, same 331 gaps, with the English).** The Swift scorer
 (`-scorer.debugProbe`) picks the same option as the Python probe on all 331 items: 323/331 right
@@ -147,7 +147,7 @@ off so `HubCacheLocation` reads `~/.cache/huggingface/hub` (E2B and both Granite
 
 **Content check** (`training/scripts/gap_key_check.py`, needs mlx-lm; nothing changed): E2B, 331
 gaps, 34 s. The key loses on 8 and leads by less than 3 nats on 21 more; the list and my read are
-in `questions-scorer.md` (praep-wechsel-011 as expected; also praep-wechsel-006 „in dem Kino“, the
+in `docs/on-device-ai/QUESTIONS.md` (praep-wechsel-011 as expected; also praep-wechsel-006 „in dem Kino“, the
 *kämmen* items' English, and two cloze gaps where a second option is German too).
 
 **Checked on the simulator** (iPhone 17, iOS 27.2, canned scores) with the debug opens above:
@@ -185,7 +185,7 @@ no AI), Settings ▸ Sources if a study is cited in the app (`FSI_DLI_ROADMAP.md
 
 ### Build notes (branch `ai-verstanden`, iOS; not yet tried on a device)
 
-Open questions: `docs/on-device-ai/questions-verstanden.md`.
+Open questions: `docs/on-device-ai/QUESTIONS.md`.
 
 **Flow.** With the switch on, a revealed sentence in a normal Diktat round gets „Jetzt du · Your
 turn“ under the result (and under the second try, if open) in place of the Weiter button: the red
@@ -285,7 +285,7 @@ with a `<Shot>` slot and tags), Settings ▸ Sources (the HVPT meta-analysis).
 
 ### Build notes (branch `ai-lautpaare`, iOS and Mac; 2026-12-06)
 
-Built and pushed, not merged. Open questions: `docs/on-device-ai/questions-lautpaare.md`.
+Built and pushed, not merged. Open questions: `docs/on-device-ai/QUESTIONS.md`.
 
 **What it does.** Hören ▸ **Lautpaare · Sound pairs** (a row under Worum geht's?). The start screen
 lists the contrasts with percent right, rounds and a bar; a pinned bar under it says which
@@ -411,7 +411,7 @@ Docs when it ships: `docs/SHORT_STORIES.md`, `docs/SCHREIBEN.md` (the check's ca
 `features/lesen.mdx` (tag: tutor).
 
 **Build notes (branch `ai-nacherzaehlen`, iOS; open questions in
-`docs/on-device-ai/questions-nacherzaehlen.md`).**
+`docs/on-device-ai/QUESTIONS.md`).**
 
 - **Where.** The story screen's last row, „Nacherzählen · Retell“ (both modes), and in Hören a
   „Weiter: Nacherzählen“ button under the compare card once Fertig is pressed. Pushed like the quiz.
