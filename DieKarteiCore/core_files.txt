@@ -285,7 +285,10 @@ Services/Tutor/ConversationHost.swift
 Services/Tutor/ConversationSession.swift
 Services/Tutor/DueWordReview.swift
 Services/Tutor/ModelJSON.swift
+Services/Tutor/ScorerProbe.swift
 Services/Tutor/TutorGenerating.swift
+Services/Tutor/TutorScorer.swift
+Services/Tutor/TutorScoring.swift
 Services/Tutor/TutorStatus.swift
 Services/WeekInReviewService.swift
 Services/WhatsNewRelease.swift
