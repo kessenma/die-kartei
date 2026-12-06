@@ -118,6 +118,13 @@ nonisolated enum LRCLyrics {
 
 // MARK: - LRCLIB
 
+/// Where a song's data goes, said once for the add sheet and the reader.
+nonisolated enum SongSources {
+    /// LRCLIB's own page, opened in the browser.
+    static let lrclibAbout = URL(string: "https://lrclib.net")!
+    static let privacyNote = "To find lyrics, the song's title and artist go to LRCLIB, a free lyrics library its listeners write. A shared link is first read at Spotify, YouTube or Apple to learn which song it is. Nothing else of yours is sent. Songs you save stay in the app and sync with your other devices when sync is on."
+}
+
 /// One record from LRCLIB.
 nonisolated struct LyricsMatch: Identifiable, Hashable, Sendable, Decodable {
     let id: Int

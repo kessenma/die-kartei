@@ -25,6 +25,8 @@ final class SongTranslationService {
     private(set) var statusText = ""
     /// The line being explained right now.
     private(set) var explainingLine: String?
+    /// The line being translated again right now.
+    private(set) var retranslatingLine: String?
     private var cancelRequested = false
 
     var isRunning: Bool {
@@ -84,18 +86,20 @@ final class SongTranslationService {
             progress = Double(done) / Double(total)
             statusText = "Line \(done + 1) of \(total)…"
 
-            var english = await translateNumbered(batch, song: song, model: model)
-            if english == nil {
-                // Numbering lost: one line at a time.
-                var single: [String] = []
-                for line in batch where !cancelRequested {
-                    single.append((await translateNumbered([line], song: song, model: model))?.first ?? "")
-                }
-                english = single
-            }
+            // Numbering lost: every line goes to the one-line prompt below.
+            let english = await translateNumbered(batch, song: song, model: model)
+                ?? Array(repeating: "", count: batch.count)
             var glosses = song.lineTranslations
-            for (line, text) in zip(batch, english ?? []) where !text.isEmpty {
-                glosses = SongLineGloss.upsert(glosses, german: line, english: text)
+            for (line, text) in zip(batch, english) where !cancelRequested {
+                var answer = text
+                // The German handed back (the first verse of „Nur zu weit“ on a tutor came back
+                // as its own German, commas added): ask once more, on its own, with an example.
+                if answer.isEmpty || SongPrompts.isEcho(german: line, english: answer) {
+                    answer = await translateOne(line, song: song, model: model) ?? ""
+                }
+                if !answer.isEmpty, !SongPrompts.isEcho(german: line, english: answer) {
+                    glosses = SongLineGloss.upsert(glosses, german: line, english: answer)
+                }
             }
             song.setTranslations(glosses)
             song.translationModelRaw = model.rawValue
@@ -114,6 +118,17 @@ final class SongTranslationService {
         }
     }
 
+    private func translateOne(_ line: String, song: Song, model: MLXModel) async -> String? {
+        guard let raw = try? await mlxService.generateText(
+            system: SongPrompts.translateSystem,
+            user: SongPrompts.translateOneUser(line, title: song.title, artist: song.artist),
+            model: model,
+            maxTokens: SongPrompts.translateTokens(for: [line])
+        ) else { return nil }
+        let answer = SongPrompts.single(ConversationPrompts.stripThinkBlocks(raw))
+        return answer.isEmpty ? nil : answer
+    }
+
     private func translateNumbered(_ lines: [String], song: Song, model: MLXModel) async -> [String]? {
         guard let raw = try? await mlxService.generateText(
             system: SongPrompts.translateSystem,
@@ -122,6 +137,28 @@ final class SongTranslationService {
             maxTokens: SongPrompts.translateTokens(for: lines)
         ) else { return nil }
         return SongPrompts.numbered(ConversationPrompts.stripThinkBlocks(raw), count: lines.count)
+    }
+
+    /// One line translated anew (the line sheet's „Translate again“), replacing its English.
+    @discardableResult
+    func retranslate(_ line: String, in song: Song, model: MLXModel) async -> String? {
+        cancelRequested = false
+        retranslatingLine = line
+        defer { retranslatingLine = nil }
+        guard await ensureLoaded(model) else { return nil }
+        phase = .translating
+        statusText = "Translating the line…"
+        guard let answer = await translateOne(line, song: song, model: model),
+              !SongPrompts.isEcho(german: line, english: answer) else {
+            phase = .failed("The tutor gave the German back. Try again.")
+            return nil
+        }
+        song.setTranslation(answer, for: line)
+        song.translationModelRaw = model.rawValue
+        try? modelContext.save()
+        phase = .done
+        statusText = ""
+        return answer
     }
 
     /// The tutor's note on one line, kept with the song. Returns it, or nil on failure.

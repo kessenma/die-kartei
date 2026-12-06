@@ -274,6 +274,33 @@ import Testing
 
     // MARK: The tutor
 
+    @Test func germanHandedBackIsCaughtAndAskedAgain() {
+        // The first verse of „Nur zu weit“ came back like this on Kyle's phone.
+        #expect(SongPrompts.isEcho(german: "Fixiere meinen Blick auf einen Punkt", english: "Fixiere meinen Blick auf einen Punkt."))
+        #expect(SongPrompts.isEcho(german: "Merkst du dass ich garnicht schwimmen kann", english: "Merkst du, dass ich gar nicht schwimmen kann."))
+        #expect(SongPrompts.isEcho(german: "35 Millimeter voller Tränen", english: "35 Millimeter voller Tränen."))
+        #expect(SongPrompts.isEcho(german: "Den nur ich erahn", english: "Den nur ich erahn."))
+        // Real English passes, names and numbers shared or not.
+        #expect(!SongPrompts.isEcho(german: "Und ich will dich sehen", english: "And I want to see you"))
+        #expect(!SongPrompts.isEcho(german: "35 Millimeter voller Tränen", english: "35 millimeters full of tears"))
+        #expect(!SongPrompts.isEcho(german: "Es tut mir leid Pocahontas", english: "I'm sorry, Pocahontas"))
+        #expect(!SongPrompts.isEcho(german: "Gegen die ich lauf", english: "Against which I run"))
+        // Sung sounds may stay as they are.
+        #expect(!SongPrompts.isEcho(german: "Oh, oh, lalala", english: "Oh, oh, lalala"))
+        #expect(!SongPrompts.isEcho(german: "Pocahontas", english: "Pocahontas"))
+
+        let song = Song(title: "Nur zu weit", lyrics: "Den nur ich erahn\nUnd ich will dich sehen")
+        song.setTranslation("Den nur ich erahn.", for: "Den nur ich erahn")
+        song.setTranslation("And I want to see you", for: "Und ich will dich sehen")
+        #expect(song.untranslatedLines == ["Den nur ich erahn"])
+        #expect(song.english(for: "Den nur ich erahn") == nil)
+        #expect(song.english(for: "Und ich will dich sehen") == "And I want to see you")
+
+        #expect(SongPrompts.single("English: Fixing my gaze on a point\nGerman: x") == "Fixing my gaze on a point")
+        #expect(SongPrompts.single("\n\n„Only I can sense it“") == "Only I can sense it")
+        #expect(SongPrompts.translateOneUser("Den nur ich erahn", title: "Nur zu weit", artist: "X").hasSuffix("German: Den nur ich erahn\nEnglish:"))
+    }
+
     @Test func numberedAnswersLandOnTheirLines() {
         let raw = """
         Here you go:
@@ -296,7 +323,7 @@ import Testing
     @Test func translationsAndNotesAreKeptPerLine() {
         let song = Song(title: "Haltestelle", lyrics: lyrics)
         #expect(!song.isTranslated)
-        for line in song.distinctLines { song.setTranslation("en: \(line)", for: line) }
+        for (i, line) in song.distinctLines.enumerated() { song.setTranslation("English line \(i)", for: line) }
         #expect(song.isTranslated)
         #expect(song.untranslatedLines.isEmpty)
         song.setTranslation("It's fine, it's good", for: "is' schon okay, is' schon gut")

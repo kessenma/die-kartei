@@ -242,7 +242,10 @@ struct SongDetailView: View {
             .padding(.vertical, 2)
         } footer: {
             if song.lyricsProviderRaw == "lrclib" {
-                Text("Lyrics from LRCLIB, a free library its listeners write. If a line is wrong, fix it under ⋯ ▸ Edit the lyrics.")
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Lyrics from LRCLIB, a free library its listeners write. If a line is wrong, fix it under ⋯ ▸ Edit the lyrics.")
+                    Link("lrclib.net", destination: SongSources.lrclibAbout)
+                }
             }
         }
     }
@@ -363,7 +366,7 @@ struct SongDetailView: View {
             ForEach(Array(stanzas.enumerated()), id: \.offset) { _, stanza in
                 VStack(alignment: .leading, spacing: showEnglish ? 10 : 2) {
                     ForEach(Array(stanza.enumerated()), id: \.offset) { _, line in
-                        lineView(line, english: showEnglish ? index[SongText.lineKey(line)] : nil,
+                        lineView(line, english: showEnglish ? song.english(for: line) : nil,
                                  hasNote: notes[SongText.lineKey(line)] != nil)
                     }
                 }
@@ -435,7 +438,7 @@ struct SongDetailView: View {
         let total = song.distinctLines.count
         if total > 0, missing > 0 || translatorService.isRunning {
             Section {
-                if translatorService.isRunning, translatorService.explainingLine == nil {
+                if translatorService.isRunning, translatorService.explainingLine == nil, translatorService.retranslatingLine == nil {
                     VStack(alignment: .leading, spacing: 6) {
                         ProgressView(value: translatorService.progress)
                         HStack {

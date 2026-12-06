@@ -160,10 +160,21 @@ final class Song {
         updatedAt = .now
     }
 
-    /// Lines of the current lyrics that have no English yet.
+    /// Lines of the current lyrics that have no English yet. A line whose „English“ is its own
+    /// German handed back (`SongPrompts.isEcho`) counts as untranslated, so it can be asked again.
     var untranslatedLines: [String] {
         let index = translationIndex
-        return distinctLines.filter { index[SongText.lineKey($0)] == nil }
+        return distinctLines.filter { line in
+            guard let english = index[SongText.lineKey(line)] else { return true }
+            return SongPrompts.isEcho(german: line, english: english)
+        }
+    }
+
+    /// The English to show under a line: nil when there is none or it's the German echoed.
+    func english(for line: String) -> String? {
+        guard let english = translationIndex[SongText.lineKey(line)],
+              !SongPrompts.isEcho(german: line, english: english) else { return nil }
+        return english
     }
 
     var isTranslated: Bool { !distinctLines.isEmpty && untranslatedLines.isEmpty }

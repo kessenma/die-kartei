@@ -23,14 +23,62 @@ nonisolated enum SongPrompts {
         return """
         These are lines from the German song \(song). Translate each numbered line into natural \
         English that keeps its meaning. Songs shorten words („hab'“ is „habe“, „nix“ is \
-        „nichts“): translate what is meant. Reply with exactly \(lines.count) lines, each starting \
-        with its number and a period, in the same order. Output nothing else.
+        „nichts“): translate what is meant. Write every line in English; never repeat or correct \
+        the German. Reply with exactly \(lines.count) lines, each starting with its number and a \
+        period, in the same order. Output nothing else.
+
+        Example: „1. Ich hab' nix mehr zu sagen“ becomes „1. I have nothing left to say“.
 
         \(lines.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n"))
         """
     }
 
     static func translateTokens(for lines: [String]) -> Int { 40 + lines.count * 48 }
+
+    /// One line asked again after its batch came back in German: the German and an „English:“
+    /// slot to fill, which a German-trained tutor keeps to better than a numbered list.
+    static func translateOneUser(_ line: String, title: String, artist: String) -> String {
+        let song = artist.isEmpty ? "„\(title)“" : "„\(title)“ by \(artist)"
+        return """
+        Translate this line from the German song \(song) into English. Reply with the English \
+        only, one line, no quotation marks. Do not write German.
+
+        German: Ich hab' dich gestern noch geseh'n
+        English: I saw you just yesterday
+
+        German: \(line)
+        English:
+        """
+    }
+
+    /// The answer to `translateOneUser`, without a repeated „English:“ label.
+    static func single(_ raw: String) -> String {
+        var text = raw.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty } ?? ""
+        for label in ["English:", "Englisch:", "Translation:"] where text.hasPrefix(label) {
+            text = String(text.dropFirst(label.count))
+        }
+        return text.trimmingCharacters(in: CharacterSet(charactersIn: "\"“”„ ").union(.whitespaces))
+    }
+
+    /// The tutor handed the German back (often tidied: a comma added, „garnicht“ split) instead
+    /// of translating it. True when most of the answer's words are the line's own words. A line
+    /// of sung sounds or names („Oh, oh, lalala“, „Pocahontas“) may stay as it is.
+    static func isEcho(german: String, english: String) -> Bool {
+        func words(_ s: String) -> [String] {
+            s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        }
+        let source = words(german)
+        let answer = words(english)
+        guard !answer.isEmpty else { return false }
+        // Two or more words that could be translated: sung sounds and lone names stay as they are.
+        let translatable = source.filter { $0.count > 2 && !$0.allSatisfy(\.isNumber) && !SongVocab.isFiller($0) }
+        guard translatable.count >= 2 else { return false }
+        let sourceSet = Set(source)
+        let shared = answer.filter { sourceSet.contains($0) }.count
+        return Double(shared) / Double(answer.count) >= 0.6
+    }
 
     /// The numbered answer, in order, or nil unless every line came back.
     static func numbered(_ raw: String, count: Int) -> [String]? {

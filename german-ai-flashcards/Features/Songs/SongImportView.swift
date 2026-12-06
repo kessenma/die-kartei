@@ -39,6 +39,9 @@ struct SongImportView: View {
     @State private var linkURL: URL?
     @State private var matches: [LyricsMatch] = []
     @State private var startedInitial = false
+    @FocusState private var focus: Field?
+
+    enum Field { case link, query }
 
     private var busy: Bool { phase == .resolving || phase == .searching }
 
@@ -51,11 +54,16 @@ struct SongImportView: View {
                 pasteSection
             }
             .themedListScreen()
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Ein Lied · Add a song")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focus = nil }
                 }
             }
             .onAppear {
@@ -76,6 +84,9 @@ struct SongImportView: View {
                 TextField("Spotify, YouTube or Apple Music link", text: $linkText)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+                    .keyboardType(.URL)
+                    .submitLabel(.search)
+                    .focused($focus, equals: .link)
                     .onSubmit(findFromLink)
                 if linkText.isEmpty {
                     PasteButton(payloadType: String.self) { strings in
@@ -116,6 +127,8 @@ struct SongImportView: View {
         Section {
             TextField("Title and artist, e.g. Pocahontas AnnenMayKantereit", text: $queryText)
                 .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($focus, equals: .query)
                 .onSubmit(search)
             Button {
                 search()
@@ -183,8 +196,11 @@ struct SongImportView: View {
             } label: {
                 Label("Paste the lyrics yourself", systemImage: "doc.on.clipboard")
             }
+            Link(destination: SongSources.lrclibAbout) {
+                Label("Where the lyrics come from: lrclib.net", systemImage: "arrow.up.right.square")
+            }
         } footer: {
-            Text("Lyrics come from LRCLIB, a free library its listeners write and correct; nothing of yours is sent but the song's title and artist. Songs you save stay with you and sync through iCloud when it is on.")
+            Text(SongSources.privacyNote)
         }
         .themedListRow()
     }
@@ -192,6 +208,7 @@ struct SongImportView: View {
     // MARK: - Actions
 
     private func findFromLink() {
+        focus = nil
         guard let url = SongLinkResolver.firstURL(in: linkText) else {
             phase = .failed(SongLinkError.notALink.errorDescription ?? "")
             return
@@ -218,6 +235,7 @@ struct SongImportView: View {
     }
 
     private func search() {
+        focus = nil
         let query = queryText.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return }
         phase = .searching

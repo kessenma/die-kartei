@@ -22,7 +22,7 @@ struct SongLineSheet: View {
     @State private var revealed = false
 
     private var key: String { SongText.lineKey(line) }
-    private var english: String? { song.translationIndex[key] }
+    private var english: String? { song.english(for: line) }
     private var note: String? { song.noteIndex[key] }
     private var forms: [SongSpeechMatch] { SongSpeech.matches(in: line) }
     private var busyHere: Bool { translator.isRunning }
@@ -49,9 +49,23 @@ struct SongLineSheet: View {
                 .themedListRow()
 
                 Section {
-                    if let english {
+                    if translator.retranslatingLine == line {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text(translator.statusText).font(.caption).foregroundStyle(.secondary)
+                        }
+                    } else if let english {
                         if revealed || note != nil {
                             Text(english).font(.body)
+                            if tutor.isDownloaded {
+                                Button {
+                                    Task { await translator.retranslate(line, in: song, model: tutor) }
+                                } label: {
+                                    Label("Translate again", systemImage: "arrow.clockwise")
+                                        .font(.subheadline)
+                                }
+                                .disabled(busyHere)
+                            }
                         } else {
                             Button {
                                 withAnimation(.snappy) { revealed = true }
