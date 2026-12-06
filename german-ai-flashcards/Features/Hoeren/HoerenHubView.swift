@@ -17,6 +17,8 @@ struct HoerenHubView: View {
     let mlxService: MLXGenerationService
 
     @Query(sort: \HoerenRound.date, order: .reverse) private var rounds: [HoerenRound]
+    /// Lautpaare's row can be hidden (its own screen, or ⋯ here); default shown.
+    @AppStorage(LautpaarePrefs.shownKey) private var lautpaareShown = LautpaarePrefs.shownDefault
 
     private var recent: [HoerenRound] { Array(rounds.prefix(5)) }
 
@@ -38,10 +40,20 @@ struct HoerenHubView: View {
                 } label: {
                     HoerenExerciseRow(kind: .gist)
                 }
+                if lautpaareShown {
+                    NavigationLink {
+                        LautpaareView(modelManager: modelManager)
+                    } label: {
+                        HoerenExerciseRow(kind: .lautpaare)
+                    }
+                    .swipeActions {
+                        Button("Ausblenden · Hide") { lautpaareShown = false }
+                    }
+                }
             } header: {
                 Text("Hören").themedSectionHeader()
             } footer: {
-                Text("Listening is its own skill: the ear has to keep up without the text. These follow how the US Defense Language Institute tests it.")
+                Text("Listening is its own skill: the ear has to keep up without the text. The first three follow how the US Defense Language Institute tests it.")
             }
             .themedListRow()
 
@@ -73,6 +85,15 @@ struct HoerenHubView: View {
         }
         .themedListScreen()
         .navigationTitle(HoerenTile.title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Toggle("Lautpaare zeigen · Show Lautpaare", isOn: $lautpaareShown)
+                } label: {
+                    Label("Optionen · Options", systemImage: "ellipsis.circle")
+                }
+            }
+        }
     }
 }
 

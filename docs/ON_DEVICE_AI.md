@@ -283,6 +283,123 @@ system voices, stats per contrast. Pure core session logic, like `HoerenNumberGe
 Docs when it ships: `docs/HOEREN.md` (new section), docs site `features/hoeren.mdx` (new section
 with a `<Shot>` slot and tags), Settings ▸ Sources (the HVPT meta-analysis).
 
+### Build notes (branch `ai-lautpaare`, iOS and Mac; 2026-12-06)
+
+Built and pushed, not merged. Open questions: `docs/on-device-ai/questions-lautpaare.md`.
+
+**What it does.** Hören ▸ **Lautpaare · Sound pairs** (a row under Worum geht's?). The start screen
+lists the contrasts with percent right, rounds and a bar; a pinned bar under it says which
+contrasts lead today's round („Heute: … come first; they're your weakest“), **Runde starten · 20
+Paare**, and how many German voices are installed with an **add voices** link (Settings ▸ Voice);
+with one voice, a line says every word will sound the same. The drill plays one word in one
+voice; two big buttons (word + English) to pick; right/wrong shows on the buttons and in a line
+(a wrong pick adds the contrast's tip); both words play side by side in that voice; **Weiter**.
+The voice's name and „Stimme 3 von 5“ show under the speaker. The finish: score, this round per
+contrast, the mix-ups with their voice, Noch eine Runde.
+
+**Files.**
+
+| What | Where |
+|---|---|
+| Content types and checks, round planner, voice plan, round state, stats per contrast (pure, core) | `Services/Hoeren/Lautpaare.swift` (in `DieKarteiCore/core_files.txt`) |
+| Start screen, contrast row, bar, `LautpaareSetup` | `Features/Hoeren/Lautpaare/LautpaareView.swift` |
+| Drill and finish, saving | `Features/Hoeren/Lautpaare/LautpaareDrillView.swift` |
+| Debug seeder and screens | `Features/Hoeren/Lautpaare/LautpaareDebug.swift` (+ cases in `HoerenDebug.swift`) |
+| Hören row, swipe to hide, ⋯ menu to show again | `Features/Hoeren/HoerenHubView.swift` |
+| New kind, item fields | `HoerenRoundKind.lautpaare`, `HoerenItem.soundPair` / `soundContrast` (`Models/Hoeren/HoerenItem.swift`); `HoerenStats.lautpaareAsked/Right` and a „Lautpaare“ line in Statistik |
+| Pairs | `Resources/lautpaare.json` (built, don't edit) from `training/lautpaare/lautpaare_candidates.json` (authored) by `training/scripts/lautpaare_build.py` |
+| Voice check | `training/scripts/lautpaare_voice_check.py`, results `training/lautpaare/VOICE_CHECK.md` (+ `voice_check_results.jsonl`, `voice_check_summary.json`) |
+| Tests | core `LautpaareTests` (15), iOS `LautpaareContentTests` (5); `scripts/check_content.py` runs the build script's rules on the bundle |
+
+**Invariants.**
+
+- Pairs are authored by hand and bundled; nothing is generated at runtime. Every word has an
+  English gloss, a part of speech and a source: `goethe-a1|a2|b1` (the word or its lemma is a
+  headword), `wiktionary` (the form is in `wiktionary_de.db`), or `closed-class` (wen, den, vier,
+  diese, eine…: in neither list). The build stops on a word with none.
+- A round: 20 items; each contrast at least once, the rest mostly to the weaker ones (score =
+  (right+1)/(asked+2), so an unheard contrast sits at ½); the two weakest contrasts with history
+  lead the round; before any history, a plain mix. Within a contrast, the weakest pairs first and a
+  repeated pair plays its other word. Never the same pair twice running when a swap allows it.
+- Voices: every installed German AVSpeech voice (`DiktatDevice.voices()`, as Diktat's Zufällig with
+  none ticked) in shuffled turns, never the same voice twice running with 2+; one voice: always it;
+  none: the app's voice. A word is spoken alone, with Diktat's music rule (`hoeren.music`).
+- Replays before answering count (`HoerenItem.replays`; first pass = right with none). Playing the
+  two words after the answer doesn't.
+- Storage: a `HoerenRound` of kind `lautpaare`, items as `HoerenItem` (`expected` = the word
+  played, `typed` = the word picked, `voice`, `soundPair`, `soundContrast`). The two new fields are
+  optional blob fields, left out of the JSON when nil: no codec, record or golden change. Synced
+  like every Hören round. An older build reads the kind as unknown: a plain „Hören“ row with
+  „17/20 right“ in Zuletzt/Verlauf, skipped by its stats (tested on a record with an unknown kind).
+  Stats per contrast are folded from the items, so a pair dropped later keeps its contrast's history.
+- Day credit as every Hören drill: `HoerenScoringService.save` → `StudyDay.hoerenItems` += items
+  (1 XP each). Nothing goes to the coach, `applyDrillResult` or a card's schedule.
+- A debug screen state is never saved as a round.
+
+**Settings keys.** `hoeren.lautpaareShown` (Bool, default **true**): the row in Hören; hidden by
+the row's swipe or the screen's „Aus Hören ausblenden“, shown again from Hören's ⋯ menu.
+Round size 20 (`LautpaarePrefs.roundSize`, no setting). The music rule is Diktat's `hoeren.music`.
+
+**Debug launch arguments** (DEBUG): `-hoeren.debugOpen lautpaare` (start screen),
+`lautpaareSeeded` (twelve rounds seeded first, ü/u and i/ü weak, e/ö never heard; refuses while
+sync runs; rounds tagged `sourceRaw = lautpaare:debug`), `lautpaareDrill` (a fresh round, seed 11),
+`lautpaareAnswered` (first item answered wrong), `lautpaareRight` (answered right),
+`lautpaareMidway` (9 of 20), `lautpaareFinish` (the finish). Add `-hoeren.debugVoices 1` for five
+named voices (the simulator has one German voice); `-hoeren.lautpaareShown 0` hides the row.
+
+**The Mac voice check.** 65 authored pairs (8 contrasts) × 10 German macOS voices (Anna compact and
+super-compact, the eight Eloquence voices: Eddy, Flo, Grandma, Grandpa, Reed, Rocko, Sandy,
+Shelley; no Premium/Enhanced German voice is installed on this Mac), each word rendered with `say
+-v <identifier>`, 16 kHz WAV, played to the Gemma 4 E2B tutor (4-bit, mlx-vlm 0.8.3) asked „Welches
+Wort hörst du: "A" oder "B"?“. Per clip: log P(target) − log P(other), both orders averaged. The
+listener has strong word priors (it hears „Stadt“ for both Staat and Stadt), so a pair passes in a
+voice when its two clips pull apart in the right direction by more than the same word does between
+two voices (null 80th percentile = 0.28 nats; 11 700 comparisons). Kept when it passes in at least
+half the voices (an indistinguishable pair survives that ~3% of the time). **Kept 39 of 65.**
+
+| Contrast | Authored | Kept |
+|---|---|---|
+| lang / kurz | 16 | 6 |
+| ü / u | 6 | 4 |
+| ö / o | 4 | 3 |
+| Umlaut-Plural | 9 | 4 |
+| i / ü | 9 | 5 |
+| e / ö | 6 | 4 |
+| ch / sch | 5 | 4 |
+| -e / -er | 10 | 9 |
+
+| Voice | Pairs passed (of 65) | Right word for both clips |
+|---|---|---|
+| Anna (compact) | 55 | 40 |
+| Anna (super-compact) | 30 | 13 |
+| Flo | 41 | 17 |
+| Shelley | 39 | 17 |
+| Reed | 37 | 16 |
+| Eddy | 36 | 15 |
+| Rocko | 32 | 14 |
+| Grandpa | 30 | 12 |
+| Grandma | 27 | 9 |
+| Sandy | 27 | 9 |
+
+Dropped: Hüte/Hütte, wen/wenn, Beet/Bett, fühlen/füllen, ihn/in, den/denn, kam/Kamm, Höhle/Hölle,
+Saat/satt, Hasen/hassen, fuhren/führen, fuhr/für, fordern/fördern, Bruder/Brüder, Tochter/Töchter,
+Apfel/Äpfel, Vogel/Vögel, Mantel/Mäntel, Tier/Tür, vier/für, Ziege/Züge, Biene/Bühne, Hefe/Höfe,
+Besen/bösen, Kirche/Kirsche, Liebe/lieber. Per-voice failures per pair: `VOICE_CHECK.md`.
+
+Read it with care: the listener is a 2B model that barely tells vowel length in any voice (6 of 16
+long/short pairs survive), and it does far better on the most natural voice (Anna compact) than on
+the formant-synth Eloquence voices, so a drop often means "the listener can't", not "the voice
+can't". **iOS voices are not the macOS `say` voices** (other builds; the Premium/Enhanced voices
+learners install weren't checked at all), and **a native speaker's listen-through is still owed**
+(questions file, 1–2). Word-stress pairs (umfahren / umfahren) are left out of v1: synthetic voices
+are unreliable at stress and this check can't judge it.
+
+**Needs Kyle's iPhone.** Every kept pair in his installed voices by ear (and whether a voice
+should be left out); the sound of a single isolated word in Premium/Enhanced voices; music ducking
+between words; the feel of 20 items (about two minutes?).
+
+Screens (iPhone 18 Pro Max simulator): `~/.hermes/cache/scratch/ai-lautpaare/shots/`.
+
 ## 5. Nacherzählen
 
 After a story, the text hides and its pictures stay as cues. Retell in 3–5 German sentences

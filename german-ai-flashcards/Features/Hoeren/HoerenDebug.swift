@@ -47,6 +47,9 @@ enum HoerenDebugOpen: String, Identifiable, CaseIterable {
     /// refused, the finish with read-aloud numbers; the Developer probe fresh and with a canned run.
     case readAloud, readAloudRecording, readAloudResult, readAloudDenied, readAloudFinish
     case readAloudProbe, readAloudProbeResults
+    /// Lautpaare (LautpaareDebug.swift): the start screen, the same with twelve rounds seeded,
+    /// a fresh drill, the first item answered wrong / right, nine of twenty, the finish.
+    case lautpaare, lautpaareSeeded, lautpaareDrill, lautpaareAnswered, lautpaareRight, lautpaareMidway, lautpaareFinish
 
     var id: String { rawValue }
 
@@ -336,6 +339,8 @@ struct HoerenDebugScreen: View {
                                                      sourceRaw: DiktatWordSource.sourceRaw(deck: UUID()), table: true),
                                 debugStage: stage)
             }
+        case .lautpaare, .lautpaareSeeded, .lautpaareDrill, .lautpaareAnswered, .lautpaareRight, .lautpaareMidway, .lautpaareFinish:
+            LautpaareDebugScreen(open: open, modelManager: modelManager)
         case .story:
             if let story = HoerenDebugSeeder.story(in: modelContext) {
                 StoryDetailView(story: story, modelManager: modelManager, mlxService: mlxService, initialMode: .listen)
