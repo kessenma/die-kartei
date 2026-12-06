@@ -316,9 +316,32 @@ def check_writing_prompts(f: Findings, lex: Lexicon) -> None:
             f.add(corpus, "too-much-scaffold", pid, "")
 
 
+def check_lautpaare(f: Findings, lex: Lexicon) -> None:
+    """Hören ▸ Lautpaare's pairs (docs/ON_DEVICE_AI.md ▸ 4). The rules live in
+    training/scripts/lautpaare_build.py (ids, glosses, parts of speech, one word each, every word
+    in a Goethe list, the Wiktionary db or marked closed-class); this runs them on the bundle."""
+    corpus = "lautpaare.json"
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lautpaare_build", REPO / "training/scripts/lautpaare_build.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    data = load(corpus)
+    for issue in build.problems(data, build.Sources()):
+        f.add(corpus, "lautpaare", issue.split(":")[0], issue)
+    for p in data["pairs"]:
+        if p["id"] != build.pair_id(p["a"]["text"], p["b"]["text"]):
+            f.add(corpus, "id-mismatch", p["id"], "")
+        for side in ("a", "b"):
+            w = p[side]
+            if w["english"] != w["english"].strip():
+                f.add(corpus, "whitespace", p["id"], repr(w["english"]))
+            if w.get("article"):
+                lex.check(f, corpus, p["id"], w["text"], ARTICLE_TO_GENDER.get(w["article"], "?"))
+
+
 CHECKS = [check_past_tense, check_vocabulary, check_grammar_exercises, check_placement,
           check_gap_choice, check_verb_prepositions, check_kasus, check_prepositions,
-          check_writing_prompts]
+          check_writing_prompts, check_lautpaare]
 
 
 # ------------------------------------------------------------------ axis 2

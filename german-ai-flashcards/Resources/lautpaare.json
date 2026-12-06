@@ -1,0 +1,890 @@
+{
+ "version": 1,
+ "about": "Lautpaare · Sound pairs. Authored by hand (training/lautpaare/lautpaare_candidates.json), kept when the German macOS voices said them apart (training/lautpaare/VOICE_CHECK.md). Built by training/scripts/lautpaare_build.py; do not edit by hand.",
+ "contrasts": [
+  {
+   "id": "lang-kurz",
+   "label": "lang / kurz",
+   "english": "long or short vowel",
+   "tip": "A doubled consonant after the vowel usually means it is short."
+  },
+  {
+   "id": "u-ue",
+   "label": "ü / u",
+   "english": "u or ü",
+   "tip": "For ü, say i and round your lips."
+  },
+  {
+   "id": "o-oe",
+   "label": "ö / o",
+   "english": "o or ö",
+   "tip": "For ö, say e and round your lips."
+  },
+  {
+   "id": "umlaut-plural",
+   "label": "Umlaut-Plural",
+   "english": "one or many: the umlaut makes the plural",
+   "tip": "Many plurals differ from the singular only by the umlaut."
+  },
+  {
+   "id": "i-ue",
+   "label": "i / ü",
+   "english": "i or ü",
+   "tip": "ü is an i with rounded lips."
+  },
+  {
+   "id": "e-oe",
+   "label": "e / ö",
+   "english": "e or ö",
+   "tip": "ö is an e with rounded lips."
+  },
+  {
+   "id": "ch-sch",
+   "label": "ch / sch",
+   "english": "ch or sch",
+   "tip": "ch is breathed (ich, Buch); sch is hushed (Tisch)."
+  },
+  {
+   "id": "e-er",
+   "label": "-e / -er",
+   "english": "ending -e or -er",
+   "tip": "A final -er sounds like a short, dark a, not like -e."
+  }
+ ],
+ "pairs": [
+  {
+   "id": "staat-stadt",
+   "contrast": "lang-kurz",
+   "a": {
+    "text": "Staat",
+    "english": "state, country",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "Stadt",
+    "english": "city, town",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "miete-mitte",
+   "contrast": "lang-kurz",
+   "a": {
+    "text": "Miete",
+    "english": "rent",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "b": {
+    "text": "Mitte",
+    "english": "middle",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "ofen-offen",
+   "contrast": "lang-kurz",
+   "a": {
+    "text": "Ofen",
+    "english": "oven, stove",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "offen",
+    "english": "open",
+    "pos": "adjective",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 5
+  },
+  {
+   "id": "bieten-bitten",
+   "contrast": "lang-kurz",
+   "a": {
+    "text": "bieten",
+    "english": "to offer",
+    "pos": "verb",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "bitten",
+    "english": "to ask (for)",
+    "pos": "verb",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 7
+  },
+  {
+   "id": "kahn-kann",
+   "contrast": "lang-kurz",
+   "a": {
+    "text": "Kahn",
+    "english": "small boat, punt",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "kann",
+    "english": "can",
+    "pos": "verb",
+    "lemma": "können",
+    "form": "present",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 5
+  },
+  {
+   "id": "rate-ratte",
+   "contrast": "lang-kurz",
+   "a": {
+    "text": "Rate",
+    "english": "instalment; rate",
+    "pos": "noun",
+    "article": "die",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "Ratte",
+    "english": "rat",
+    "pos": "noun",
+    "article": "die",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "drucken-druecken",
+   "contrast": "u-ue",
+   "a": {
+    "text": "drucken",
+    "english": "to print",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "drücken",
+    "english": "to press, to push",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 6
+  },
+  {
+   "id": "kuchen-kuechen",
+   "contrast": "u-ue",
+   "a": {
+    "text": "Kuchen",
+    "english": "cake",
+    "pos": "noun",
+    "article": "der",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "Küchen",
+    "english": "kitchens",
+    "pos": "noun",
+    "lemma": "Küche",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "wurde-wuerde",
+   "contrast": "u-ue",
+   "a": {
+    "text": "wurde",
+    "english": "became; was (passive)",
+    "pos": "verb",
+    "lemma": "werden",
+    "form": "past",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "würde",
+    "english": "would",
+    "pos": "verb",
+    "lemma": "werden",
+    "form": "Konjunktiv II",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 6
+  },
+  {
+   "id": "musste-muesste",
+   "contrast": "u-ue",
+   "a": {
+    "text": "musste",
+    "english": "had to",
+    "pos": "verb",
+    "lemma": "müssen",
+    "form": "past",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "müsste",
+    "english": "would have to",
+    "pos": "verb",
+    "lemma": "müssen",
+    "form": "Konjunktiv II",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 7
+  },
+  {
+   "id": "schon-schoen",
+   "contrast": "o-oe",
+   "a": {
+    "text": "schon",
+    "english": "already",
+    "pos": "adverb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "schön",
+    "english": "beautiful, nice",
+    "pos": "adjective",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "konnte-koennte",
+   "contrast": "o-oe",
+   "a": {
+    "text": "konnte",
+    "english": "could, was able to",
+    "pos": "verb",
+    "lemma": "können",
+    "form": "past",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "könnte",
+    "english": "could, might",
+    "pos": "verb",
+    "lemma": "können",
+    "form": "Konjunktiv II",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "mochte-moechte",
+   "contrast": "o-oe",
+   "a": {
+    "text": "mochte",
+    "english": "liked",
+    "pos": "verb",
+    "lemma": "mögen",
+    "form": "past",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "möchte",
+    "english": "would like",
+    "pos": "verb",
+    "lemma": "mögen",
+    "form": "Konjunktiv II",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "mutter-muetter",
+   "contrast": "umlaut-plural",
+   "a": {
+    "text": "Mutter",
+    "english": "mother",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "Mütter",
+    "english": "mothers",
+    "pos": "noun",
+    "lemma": "Mutter",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 7
+  },
+  {
+   "id": "vater-vaeter",
+   "contrast": "umlaut-plural",
+   "a": {
+    "text": "Vater",
+    "english": "father",
+    "pos": "noun",
+    "article": "der",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "Väter",
+    "english": "fathers",
+    "pos": "noun",
+    "lemma": "Vater",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 7
+  },
+  {
+   "id": "garten-gaerten",
+   "contrast": "umlaut-plural",
+   "a": {
+    "text": "Garten",
+    "english": "garden",
+    "pos": "noun",
+    "article": "der",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "Gärten",
+    "english": "gardens",
+    "pos": "noun",
+    "lemma": "Garten",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 6
+  },
+  {
+   "id": "laden-laeden",
+   "contrast": "umlaut-plural",
+   "a": {
+    "text": "Laden",
+    "english": "shop",
+    "pos": "noun",
+    "article": "der",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "Läden",
+    "english": "shops",
+    "pos": "noun",
+    "lemma": "Laden",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "kiste-kueste",
+   "contrast": "i-ue",
+   "a": {
+    "text": "Kiste",
+    "english": "box, crate",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "b": {
+    "text": "Küste",
+    "english": "coast",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "spielen-spuelen",
+   "contrast": "i-ue",
+   "a": {
+    "text": "spielen",
+    "english": "to play",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "spülen",
+    "english": "to rinse, to wash up",
+    "pos": "verb",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 5
+  },
+  {
+   "id": "kissen-kuessen",
+   "contrast": "i-ue",
+   "a": {
+    "text": "Kissen",
+    "english": "pillow, cushion",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "b": {
+    "text": "küssen",
+    "english": "to kiss",
+    "pos": "verb",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "liegen-luegen",
+   "contrast": "i-ue",
+   "a": {
+    "text": "liegen",
+    "english": "to lie (lying down)",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "lügen",
+    "english": "to lie (tell lies)",
+    "pos": "verb",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "gericht-geruecht",
+   "contrast": "i-ue",
+   "a": {
+    "text": "Gericht",
+    "english": "court; dish",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "b": {
+    "text": "Gerücht",
+    "english": "rumour",
+    "pos": "noun",
+    "article": "das",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 6
+  },
+  {
+   "id": "kennen-koennen",
+   "contrast": "e-oe",
+   "a": {
+    "text": "kennen",
+    "english": "to know (a person, a place)",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "können",
+    "english": "can, to be able to",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "lesen-loesen",
+   "contrast": "e-oe",
+   "a": {
+    "text": "lesen",
+    "english": "to read",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "lösen",
+    "english": "to solve; to loosen",
+    "pos": "verb",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 6
+  },
+  {
+   "id": "meere-moehre",
+   "contrast": "e-oe",
+   "a": {
+    "text": "Meere",
+    "english": "seas",
+    "pos": "noun",
+    "lemma": "Meer",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "Möhre",
+    "english": "carrot",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "kennt-koennt",
+   "contrast": "e-oe",
+   "a": {
+    "text": "kennt",
+    "english": "knows (a person, a place)",
+    "pos": "verb",
+    "lemma": "kennen",
+    "form": "present",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "könnt",
+    "english": "(you all) can",
+    "pos": "verb",
+    "lemma": "können",
+    "form": "present",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "buch-busch",
+   "contrast": "ch-sch",
+   "a": {
+    "text": "Buch",
+    "english": "book",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "b": {
+    "text": "Busch",
+    "english": "bush",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "rauchen-rauschen",
+   "contrast": "ch-sch",
+   "a": {
+    "text": "rauchen",
+    "english": "to smoke",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "rauschen",
+    "english": "to rush, to roar (water, wind)",
+    "pos": "verb",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "wachen-waschen",
+   "contrast": "ch-sch",
+   "a": {
+    "text": "wachen",
+    "english": "to keep watch",
+    "pos": "verb",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "waschen",
+    "english": "to wash",
+    "pos": "verb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "rauch-rausch",
+   "contrast": "ch-sch",
+   "a": {
+    "text": "Rauch",
+    "english": "smoke",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "Rausch",
+    "english": "rush, high",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "bitte-bitter",
+   "contrast": "e-er",
+   "a": {
+    "text": "bitte",
+    "english": "please",
+    "pos": "adverb",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "bitter",
+    "english": "bitter",
+    "pos": "adjective",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "lehre-lehrer",
+   "contrast": "e-er",
+   "a": {
+    "text": "Lehre",
+    "english": "apprenticeship; teaching",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "b": {
+    "text": "Lehrer",
+    "english": "teacher",
+    "pos": "noun",
+    "article": "der",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 5
+  },
+  {
+   "id": "messe-messer",
+   "contrast": "e-er",
+   "a": {
+    "text": "Messe",
+    "english": "trade fair; mass",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "b": {
+    "text": "Messer",
+    "english": "knife",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "A2",
+    "source": "goethe-a2"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "wette-wetter",
+   "contrast": "e-er",
+   "a": {
+    "text": "Wette",
+    "english": "bet",
+    "pos": "noun",
+    "article": "die",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "Wetter",
+    "english": "weather",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  },
+  {
+   "id": "lage-lager",
+   "contrast": "e-er",
+   "a": {
+    "text": "Lage",
+    "english": "situation, location",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "b": {
+    "text": "Lager",
+    "english": "warehouse, camp",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 10
+  },
+  {
+   "id": "diese-dieser",
+   "contrast": "e-er",
+   "a": {
+    "text": "diese",
+    "english": "this, these (die)",
+    "pos": "determiner",
+    "lemma": "dieser",
+    "source": "closed-class"
+   },
+   "b": {
+    "text": "dieser",
+    "english": "this (der)",
+    "pos": "determiner",
+    "source": "closed-class"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 5
+  },
+  {
+   "id": "wunde-wunder",
+   "contrast": "e-er",
+   "a": {
+    "text": "Wunde",
+    "english": "wound",
+    "pos": "noun",
+    "article": "die",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "b": {
+    "text": "Wunder",
+    "english": "miracle",
+    "pos": "noun",
+    "article": "das",
+    "goethe": "B1",
+    "source": "goethe-b1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 8
+  },
+  {
+   "id": "fische-fischer",
+   "contrast": "e-er",
+   "a": {
+    "text": "Fische",
+    "english": "fish (plural)",
+    "pos": "noun",
+    "lemma": "Fisch",
+    "form": "plural",
+    "goethe": "A1",
+    "source": "wiktionary"
+   },
+   "b": {
+    "text": "Fischer",
+    "english": "fisherman",
+    "pos": "noun",
+    "article": "der",
+    "source": "wiktionary"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 7
+  },
+  {
+   "id": "eine-einer",
+   "contrast": "e-er",
+   "a": {
+    "text": "eine",
+    "english": "a, one (die)",
+    "pos": "article",
+    "lemma": "ein",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "b": {
+    "text": "einer",
+    "english": "one (der); of a (die)",
+    "pos": "article",
+    "lemma": "ein",
+    "goethe": "A1",
+    "source": "goethe-a1"
+   },
+   "macVoices": 10,
+   "macVoicesPassed": 9
+  }
+ ]
+}

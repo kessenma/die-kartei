@@ -1,0 +1,7722 @@
+{
+ "model": "kessenma/gemma4-e2b-german-tutor-4bit",
+ "threshold": 0.28,
+ "null": "Null (same word, two voices; 11700 comparisons): median 0.00, 80th percentile 0.28, 90th 0.53, 95th 0.80.",
+ "voices": [
+  "Anna-compact",
+  "Anna-super-compact",
+  "Eddy-eloquence",
+  "Flo-eloquence",
+  "Grandma-eloquence",
+  "Grandpa-eloquence",
+  "Reed-eloquence",
+  "Rocko-eloquence",
+  "Sandy-eloquence",
+  "Shelley-eloquence"
+ ],
+ "pairs": [
+  {
+   "id": "staat-stadt",
+   "contrast": "lang-kurz",
+   "a": "Staat",
+   "b": "Stadt",
+   "voices": 10,
+   "passed": 8,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.21,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stadt.",
+      "Stadt."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.05,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Start.",
+      "Stardard."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.02,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stahl.",
+      "Stall."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stadt",
+      "Stadt."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.58,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stahl.",
+      "Stadt."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.89,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Start.",
+      "Stadtholder"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.21,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stahl.",
+      "Stall."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.6,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stadtholder.",
+      "Stadt"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Staat.",
+      "Stachel."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.46,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stahl.",
+      "Stadt."
+     ]
+    }
+   }
+  },
+  {
+   "id": "miete-mitte",
+   "contrast": "lang-kurz",
+   "a": "Miete",
+   "b": "Mitte",
+   "voices": 10,
+   "passed": 10,
+   "right": 0,
+   "freeRight": 8,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.25,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mäe.",
+      "Mitte."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.47,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.22,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.72,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 1.69,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Miete.",
+      "Mitter."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 2.0,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.91,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 1.84,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.66,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "huete-huette",
+   "contrast": "lang-kurz",
+   "a": "Hüte",
+   "b": "Hütte",
+   "voices": 10,
+   "passed": 3,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pute.",
+      "Pflanze"
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.38,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kue.",
+      "Hut."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.28,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Übersetzung.",
+      "Hüte."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hütte.",
+      "Hütte."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hütte.",
+      "Füß."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.38,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Übersetzung",
+      "Hörte."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.38,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Übersetzung",
+      "Hüte."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.94,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hüte.",
+      "Hut."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "Süßigkeit."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hütte.",
+      "Hütte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "ofen-offen",
+   "contrast": "lang-kurz",
+   "a": "Ofen",
+   "b": "offen",
+   "voices": 10,
+   "passed": 5,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.69,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Offen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Affen.",
+      "Affen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Oven\"",
+      "Offen."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Offen."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Offen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Oven\"",
+      "Offen."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Open\"",
+      "Open"
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Oven.",
+      "Offen."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Open\"",
+      "Open"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.4,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Offen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wen-wenn",
+   "contrast": "lang-kurz",
+   "a": "wen",
+   "b": "wenn",
+   "voices": 10,
+   "passed": 3,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.0,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wind.",
+      "\"Wenn\""
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wand.",
+      "Wand."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mensch.",
+      "Mend."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wind.",
+      "Mensch."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mensch.",
+      "Mensch."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Zahn",
+      "Med."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Nenn\"",
+      "Med."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mensch.",
+      "Maden."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Nenn.",
+      "Mennon."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Niemand\"",
+      "Mensch."
+     ]
+    }
+   }
+  },
+  {
+   "id": "beet-bett",
+   "contrast": "lang-kurz",
+   "a": "Beet",
+   "b": "Bett",
+   "voices": 10,
+   "passed": 1,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bet.",
+      "Bett."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.24,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Spitzhacke.",
+      "Betrieb."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.11,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bet.",
+      "Bett."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.34,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bitsch.",
+      "Bet."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.21,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Päge.",
+      "Bätsch."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Däge\"",
+      "Bet."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.21,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Bit\"",
+      "Bet."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.17,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bet.",
+      "Bakt."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pech.",
+      "Pinguin"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bitsch.",
+      "Pflanze"
+     ]
+    }
+   }
+  },
+  {
+   "id": "bieten-bitten",
+   "contrast": "lang-kurz",
+   "a": "bieten",
+   "b": "bitten",
+   "voices": 10,
+   "passed": 7,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bieten.",
+      "Bitte"
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.62,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bieten.",
+      "Bitte"
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.06,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Beten.",
+      "Bitte."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Peten.",
+      "Pflanze"
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bierse.",
+      "\"Dschungel\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Tee\"",
+      "\"Ditten\""
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.97,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bitte",
+      "Pflanze"
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.94,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Beten.",
+      "Pflanze"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pitzen.",
+      "Tirn"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.28,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Betonung.",
+      "Pflanze"
+     ]
+    }
+   }
+  },
+  {
+   "id": "fuehlen-fuellen",
+   "contrast": "lang-kurz",
+   "a": "fühlen",
+   "b": "füllen",
+   "voices": 10,
+   "passed": 4,
+   "right": 1,
+   "freeRight": 1,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.24,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fühlen.",
+      "Füllen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.35,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fallen.",
+      "Fallen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Führer.",
+      "\"Spreen\""
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "Pflanze"
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Eisberg\"",
+      "\"Wellen\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Spreen.",
+      "Sterne."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Überschuss.",
+      "Feld."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.28,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Grün.",
+      "Früg."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.32,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "Pflanze"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Eisbär",
+      "Wurst"
+     ]
+    }
+   }
+  },
+  {
+   "id": "ihn-in",
+   "contrast": "lang-kurz",
+   "a": "ihn",
+   "b": "in",
+   "voices": 10,
+   "passed": 2,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sonne.",
+      "Antwort: \"In\""
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "In.",
+      "In."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.75,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Insekten.",
+      "Individuum."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Unicorn.",
+      "\"Irrsinn\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Insekten.",
+      "Insekten."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.56,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Insekten.",
+      "\"Einkauf\""
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.41,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "In.",
+      "Insekten."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.56,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Insekt.",
+      "\"Einkauf\""
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Insekt.",
+      "Insekten."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Insekt.",
+      "\"I\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "den-denn",
+   "contrast": "lang-kurz",
+   "a": "den",
+   "b": "denn",
+   "voices": 10,
+   "passed": 0,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "\"Bürokratie\""
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dankeschön.",
+      "Dankeschön."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Den.",
+      "Nebel."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dünn.",
+      "\"Den\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.05,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Nebel\"",
+      "Löwen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.2,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dünkel",
+      "Nebel."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Den.",
+      "Nebel."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.14,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Den\"",
+      "Nebel."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Tee.",
+      "Tenne."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Den\"",
+      "Den."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kam-kamm",
+   "contrast": "lang-kurz",
+   "a": "kam",
+   "b": "Kamm",
+   "voices": 10,
+   "passed": 0,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kamm.",
+      "Kamm."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Camouflage",
+      "Camouflage"
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krabben",
+      "Krabben"
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Kabo."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krampf.",
+      "Kamm."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krabben.",
+      "Krabben"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krabben",
+      "Krabben"
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.02,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kopf.",
+      "Käse"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.27,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kamm.",
+      "Kabu."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kabu.",
+      "Kamo."
+     ]
+    }
+   }
+  },
+  {
+   "id": "hoehle-hoelle",
+   "contrast": "lang-kurz",
+   "a": "Höhle",
+   "b": "Hölle",
+   "voices": 10,
+   "passed": 1,
+   "right": 4,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.39,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pele.",
+      "Hölle."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.2,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hahaha.",
+      "Hau."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.23,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hülsche.",
+      "Halle"
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.07,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Himmel.",
+      "Hörnchen."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Himmel.",
+      "Hälsche."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.26,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hörspiel.",
+      "Hallo."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Öl.",
+      "Älter."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.2,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Scherz.",
+      "Hörst du das Wort \"H"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Schnee",
+      "Sonne."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Himmel.",
+      "Hahn."
+     ]
+    }
+   }
+  },
+  {
+   "id": "saat-satt",
+   "contrast": "lang-kurz",
+   "a": "Saat",
+   "b": "satt",
+   "voices": 10,
+   "passed": 1,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": -0.41,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Satt.",
+      "Sack."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.85,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Soteriologie.",
+      "Sack."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat.",
+      "Salat."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sack.",
+      "Sack."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.17,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat",
+      "Sack."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat.",
+      "Salz."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat.",
+      "Salat."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat.",
+      "Sack."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.04,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Nacht."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat.",
+      "Satt."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kahn-kann",
+   "contrast": "lang-kurz",
+   "a": "Kahn",
+   "b": "kann",
+   "voices": 10,
+   "passed": 5,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": -0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kranfisch.",
+      "Kähm."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.74,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kahn."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.11,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kard.",
+      "Kahn."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kran.",
+      "Kahn."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kahn."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kalt."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.21,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kard.",
+      "Kalt."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.28,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Korb.",
+      "Käse."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.22,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kannen.",
+      "Kudzu."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kahn."
+     ]
+    }
+   }
+  },
+  {
+   "id": "hasen-hassen",
+   "contrast": "lang-kurz",
+   "a": "Hasen",
+   "b": "hassen",
+   "voices": 10,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.17,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hase.",
+      "Hassen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Häuzen.",
+      "Hasseln."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hosen.",
+      "Hosen."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.36,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hosen.",
+      "Hosen."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.11,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hasselbackene",
+      "Hasselback."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.44,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hosen.",
+      "Hosen."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hosen.",
+      "Hosen."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pausen.",
+      "Hosen."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.02,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hagenütten.",
+      "Hosen."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.33,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hosen.",
+      "Hosen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rate-ratte",
+   "contrast": "lang-kurz",
+   "a": "Rate",
+   "b": "Ratte",
+   "voices": 10,
+   "passed": 8,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.94,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gras.",
+      "Ratte."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.02,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Reid.",
+      "Rad."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.33,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Krake."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krake",
+      "Kräte."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.87,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Krake",
+      "Krake."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Grate.",
+      "Krake."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.64,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Krake",
+      "Krake."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.4,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gras.",
+      "Krake"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krake",
+      "Krake"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kralle",
+      "Krake."
+     ]
+    }
+   }
+  },
+  {
+   "id": "drucken-druecken",
+   "contrast": "u-ue",
+   "a": "drucken",
+   "b": "drücken",
+   "voices": 10,
+   "passed": 6,
+   "right": 6,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.75,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Drucken.",
+      "Drücken."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Drucken.",
+      "Drucken."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.53,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Token.",
+      "Trocken."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.41,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Socken.",
+      "Socken."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Schocken.",
+      "Sack."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.41,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Token.",
+      "Sack."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.47,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pummel.",
+      "Dicken."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.5,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Token.",
+      "Socken."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Socken.",
+      "Sack."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Schocken.",
+      "Sack."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kuchen-kuechen",
+   "contrast": "u-ue",
+   "a": "Kuchen",
+   "b": "Küchen",
+   "voices": 10,
+   "passed": 9,
+   "right": 9,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.85,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kuchen.",
+      "Küche."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.52,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krunken.",
+      "Kuchen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.45,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Suchen.",
+      "Käfer."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.37,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hocken.",
+      "Käfer."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.61,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hocken.",
+      "Käfer."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.3,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Suren.",
+      "Käse."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.3,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hocken.",
+      "Käfer."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.28,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Puren",
+      "Kritiker."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.74,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kuchen",
+      "Kürzung."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.38,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hocken.",
+      "Käfer."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fuhren-fuehren",
+   "contrast": "u-ue",
+   "a": "fuhren",
+   "b": "führen",
+   "voices": 10,
+   "passed": 0,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.24,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Foren.",
+      "Führen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Führer.",
+      "Foren."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Oud\"",
+      "\"Führer\""
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.05,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hören.",
+      "Hören."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Ohr.",
+      "Erinnerung."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.28,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Süßigkeit\"",
+      "Süßigkeit."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Oud\"",
+      "Hören."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.15,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Omen\"",
+      "Süßigkeit."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Büro\".",
+      "Süßigkeit."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Ohr.",
+      "Eisbär"
+     ]
+    }
+   }
+  },
+  {
+   "id": "wurde-wuerde",
+   "contrast": "u-ue",
+   "a": "wurde",
+   "b": "würde",
+   "voices": 10,
+   "passed": 6,
+   "right": 3,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.05,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wurde.",
+      "Wilde."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Word.",
+      "Word."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wort.",
+      "\"Grüße\""
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wort.",
+      "\"Müßig\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wade.",
+      "\"Süßigkeit\"."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Gladiators.",
+      "Gräz."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.63,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wurde.",
+      "Gedanken."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wasser.",
+      "Gedanken."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Moder.",
+      "\"Brüder\""
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.86,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wurde",
+      "Wilde."
+     ]
+    }
+   }
+  },
+  {
+   "id": "musste-muesste",
+   "contrast": "u-ue",
+   "a": "musste",
+   "b": "müsste",
+   "voices": 10,
+   "passed": 7,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.47,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muss.",
+      "Müste."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mustard",
+      "Mustard"
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.85,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Lust."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.54,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Müste.",
+      "Mürst."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.59,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster",
+      "Nurstet."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.57,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster",
+      "Nester."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.74,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Büste.",
+      "Müste."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Büste",
+      "Bester."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Mischung"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.51,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster",
+      "Mürrisch."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fuhr-fuer",
+   "contrast": "u-ue",
+   "a": "fuhr",
+   "b": "für",
+   "voices": 10,
+   "passed": 2,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.69,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vorhut.",
+      "Fisch."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fuer.",
+      "Furcht."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"U-boat\"",
+      "Süßigkeit."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Uhu.",
+      "\"Überschuss\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Owa.",
+      "\"Säugetier\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Allah.",
+      "Säugetier."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wow.",
+      "\"Überschuss\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"U-Bahn\"",
+      "Süßigkeit."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Umwack\"",
+      "Sierranif."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"O\"",
+      "\"Süßigkeit\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "schon-schoen",
+   "contrast": "o-oe",
+   "a": "schon",
+   "b": "schön",
+   "voices": 10,
+   "passed": 10,
+   "right": 5,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.88,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Schon.",
+      "Schön."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.38,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Schon.",
+      "Schön."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.19,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schon.",
+      "Süß."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.59,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sonne.",
+      "Sure."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 1.06,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schornstein.",
+      "Schnee."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 1.09,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schornstein.",
+      "Sonne."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.03,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schon.",
+      "Scherz"
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.03,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schon.",
+      "Schur."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 1.16,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sonne.",
+      "Schnee"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.09,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sohn.",
+      "Schön."
+     ]
+    }
+   }
+  },
+  {
+   "id": "konnte-koennte",
+   "contrast": "o-oe",
+   "a": "konnte",
+   "b": "könnte",
+   "voices": 10,
+   "passed": 9,
+   "right": 6,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.21,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Könnte.",
+      "Könnte."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kahn."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Konne",
+      "Känte."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.89,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kunde.",
+      "Käse."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.51,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Konzert.",
+      "Känte."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.59,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Konte.",
+      "Kante."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Konne.",
+      "Känte."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.93,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kunde",
+      "Kunde."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.48,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kunde.",
+      "Könnte."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.77,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Konte.",
+      "Käse."
+     ]
+    }
+   }
+  },
+  {
+   "id": "mochte-moechte",
+   "contrast": "o-oe",
+   "a": "mochte",
+   "b": "möchte",
+   "voices": 10,
+   "passed": 8,
+   "right": 3,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.35,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Mochte",
+      "Möchte."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Marmot",
+      "Marche."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Maultier.",
+      "Nächste."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mochte",
+      "Mischung."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.59,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Maultier.",
+      "Nächte."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Nächster."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.78,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mochte",
+      "Nächste."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bosse.",
+      "Muster."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.72,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Mischung."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.25,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mochte",
+      "Nächste."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fordern-foerdern",
+   "contrast": "o-oe",
+   "a": "fordern",
+   "b": "fördern",
+   "voices": 10,
+   "passed": 1,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fald.",
+      "Feld."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Forderung.",
+      "Forderung."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Faden.",
+      "Faden."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.4,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Faden.",
+      "\"Wurzeln\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Verlangen",
+      "Pardon."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Faden.",
+      "Scherz."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Verlangen",
+      "Fasan."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Faden.",
+      "Sardine."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Fohn.",
+      "Wurzel."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Verlangen",
+      "Verdunkelung."
+     ]
+    }
+   }
+  },
+  {
+   "id": "mutter-muetter",
+   "contrast": "umlaut-plural",
+   "a": "Mutter",
+   "b": "Mütter",
+   "voices": 10,
+   "passed": 7,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mütterchen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mutter."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.06,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mutter."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.78,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mutter."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mochi.",
+      "\"Nacht\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Motor.",
+      "Nerd."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.12,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Möter."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Butter.",
+      "Büter."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.75,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mutter."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.03,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mörte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "bruder-brueder",
+   "contrast": "umlaut-plural",
+   "a": "Bruder",
+   "b": "Brüder",
+   "voices": 10,
+   "passed": 1,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.18,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bruder.",
+      "Bruder."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bruder.",
+      "Bruder."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Büro\".",
+      "Pferde."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Blunder."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.15,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Gedanken\"",
+      "\"Mauer\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pudding.",
+      "\"Bürger\"."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Brodie\"",
+      "Pferde."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Tundra\"",
+      "Pferde."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Büro.",
+      "Grüße."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Gedanken\"",
+      "\"Süßigkeit\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "vater-vaeter",
+   "contrast": "umlaut-plural",
+   "a": "Vater",
+   "b": "Väter",
+   "voices": 10,
+   "passed": 7,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.17,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Fett."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wasser.",
+      "Warter."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.36,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Meteo"
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.32,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pater.",
+      "Pädagogik."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.32,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pazifismus.",
+      "Märchen"
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Päta."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.36,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater",
+      "Meteo."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Mute."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.43,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mitter."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.36,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pferde.",
+      "Märchen"
+     ]
+    }
+   }
+  },
+  {
+   "id": "tochter-toechter",
+   "contrast": "umlaut-plural",
+   "a": "Tochter",
+   "b": "Töchter",
+   "voices": 10,
+   "passed": 3,
+   "right": 5,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.22,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Socke",
+      "Eisbär"
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.35,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Tschotchter.",
+      "Tschick."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.02,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Solfeggio.",
+      "Äxta."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.05,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sotter.",
+      "Scherz."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.28,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salz.",
+      "Schlacht."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.11,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Salat.",
+      "Pest."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.11,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Alter.",
+      "\"Esstärker\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Oster.",
+      "Erstaunt."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.44,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schlange.",
+      "Pest."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.34,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sotter.",
+      "Fächer"
+     ]
+    }
+   }
+  },
+  {
+   "id": "apfel-aepfel",
+   "contrast": "umlaut-plural",
+   "a": "Apfel",
+   "b": "Äpfel",
+   "voices": 10,
+   "passed": 1,
+   "right": 0,
+   "freeRight": 2,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.15,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Affe.",
+      "Esche."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.26,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Apfel.",
+      "Äpfel."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.27,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Esel."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.24,
+     "right": false,
+     "passed": false,
+     "freeRight": true,
+     "free": [
+      "Apfel.",
+      "Äpfel."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.24,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "vogel-voegel",
+   "contrast": "umlaut-plural",
+   "a": "Vogel",
+   "b": "Vögel",
+   "voices": 10,
+   "passed": 2,
+   "right": 3,
+   "freeRight": 1,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.1,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Vogel.",
+      "Vögel."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.04,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Vogelschreiber.",
+      "Vogel."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Oger.",
+      "Füg."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Oogel.",
+      "Pferde."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Ode\"",
+      "Mürgelei."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.16,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Ougelei\"",
+      "Möglichkeit."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Oogel.",
+      "\"Füg\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Oogel.",
+      "Früchte."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Gugelhupf.",
+      "Murgel."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.32,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Ode\"",
+      "\"Wurzel\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "garten-gaerten",
+   "contrast": "umlaut-plural",
+   "a": "Garten",
+   "b": "Gärten",
+   "voices": 10,
+   "passed": 6,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Gärtner"
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Garten."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.19,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Gältig."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gäulten.",
+      "Kähton."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gärtner",
+      "Käse."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kartoffel",
+      "Käzel."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.88,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Gäulten."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Geltend."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Pionier."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Geotonn."
+     ]
+    }
+   }
+  },
+  {
+   "id": "mantel-maentel",
+   "contrast": "umlaut-plural",
+   "a": "Mantel",
+   "b": "Mäntel",
+   "voices": 10,
+   "passed": 2,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mante.",
+      "Mäntel."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mantel.",
+      "Montel."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Machtel.",
+      "Mental."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Muffin.",
+      "Mittel."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mante.",
+      "Mandel."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mandel.",
+      "Mandel."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Muggle.",
+      "Mental."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Muggle.",
+      "Mental."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Matsch.",
+      "Mensch."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Manta.",
+      "Mental."
+     ]
+    }
+   }
+  },
+  {
+   "id": "laden-laeden",
+   "contrast": "umlaut-plural",
+   "a": "Laden",
+   "b": "Läden",
+   "voices": 10,
+   "passed": 9,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.54,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Laden."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.4,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "London"
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.84,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Laden."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.63,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Leaden."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.32,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "\"Nebel\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.63,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Laden."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.71,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "\"Laden\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.66,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Laden."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Meladen."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.77,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Leder."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kiste-kueste",
+   "contrast": "i-ue",
+   "a": "Kiste",
+   "b": "Küste",
+   "voices": 10,
+   "passed": 10,
+   "right": 7,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 4.97,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kiste.",
+      "Küsse."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 3.0,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kisst.",
+      "Kastump."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.84,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kürst."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 2.78,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kiste.",
+      "Küssest du?"
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 2.75,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 1.72,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Küsse."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.97,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.34,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kürst."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.88,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kiste.",
+      "Küsschen."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 2.66,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kürzung."
+     ]
+    }
+   }
+  },
+  {
+   "id": "tier-tuer",
+   "contrast": "i-ue",
+   "a": "Tier",
+   "b": "Tür",
+   "voices": 10,
+   "passed": 3,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.09,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Antwort: \"Tief\"",
+      "Tee."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.62,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Tier.",
+      "Tschick."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Iya\"",
+      "Süßigkeit."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Süßigkeit."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sierrastein.",
+      "Scherz."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sierraste.",
+      "Sieg."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Sie\"",
+      "Säuße."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sierraste.",
+      "Sierraste."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sinn.",
+      "Sierranif."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Sieg."
+     ]
+    }
+   }
+  },
+  {
+   "id": "vier-fuer",
+   "contrast": "i-ue",
+   "a": "vier",
+   "b": "für",
+   "voices": 10,
+   "passed": 4,
+   "right": 2,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.31,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vier.",
+      "Fisch."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.16,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Viremb.",
+      "Furcht."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.28,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sonne",
+      "Süßigkeit."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Schenker\"",
+      "\"Überschuss\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Eierstick\"",
+      "\"Säugetier\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Silly.",
+      "Säugetier."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Schiessen\"",
+      "\"Überschuss\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Schildkröte.",
+      "Süßigkeit."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sonne",
+      "Sierranif."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Schenker\"",
+      "\"Süßigkeit\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "spielen-spuelen",
+   "contrast": "i-ue",
+   "a": "spielen",
+   "b": "spülen",
+   "voices": 10,
+   "passed": 5,
+   "right": 3,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.5,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Spielen.",
+      "Spülen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.19,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Spiegel.",
+      "Spülen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.3,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Spieren.",
+      "Süßigkeit."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.3,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Spiegel.",
+      "Spiegel."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sinn.",
+      "Stange."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Spielen.",
+      "Stille."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.33,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Inspieren.",
+      "Süß."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sonne.",
+      "Sonne."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Stille.",
+      "Spiegel."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.05,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Spiegel.",
+      "Spiegel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kissen-kuessen",
+   "contrast": "i-ue",
+   "a": "Kissen",
+   "b": "küssen",
+   "voices": 10,
+   "passed": 8,
+   "right": 5,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.55,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Küsschen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -1.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kitsune.",
+      "Kassern."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eisbär.",
+      "Kürzung."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.76,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Kürzung."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 1.13,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Gletscher"
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.14,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kürzung."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.72,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse"
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.27,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Kürzung."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 1.45,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Kuss."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse",
+      "Käse"
+     ]
+    }
+   }
+  },
+  {
+   "id": "liegen-luegen",
+   "contrast": "i-ue",
+   "a": "liegen",
+   "b": "lügen",
+   "voices": 10,
+   "passed": 8,
+   "right": 7,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.94,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Legen.",
+      "Lügen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.53,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Legion.",
+      "Löwen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 2.06,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Legen.",
+      "Lügen."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.71,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Elegance\"",
+      "Lügen."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Minge.",
+      "Regen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liegen.",
+      "Sägen."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.77,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Legen.",
+      "Lügen."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.69,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liegen.",
+      "Hörst du das Wort \"B"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.54,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mägen.",
+      "Lektion."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.74,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liegen.",
+      "Lügen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "ziege-zuege",
+   "contrast": "i-ue",
+   "a": "Ziege",
+   "b": "Züge",
+   "voices": 10,
+   "passed": 1,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.84,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ziegenbock.",
+      "Zügel."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Zäpfchen.",
+      "Zürcher"
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": -0.04,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Siege.",
+      "Süßigkeit."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.04,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Süßigkeit."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Süßigkeit."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.14,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Sicherheit."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Siege.",
+      "Süßigkeit."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Seele."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.15,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kiege",
+      "Sieg."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.05,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Süßigkeit."
+     ]
+    }
+   }
+  },
+  {
+   "id": "biene-buehne",
+   "contrast": "i-ue",
+   "a": "Biene",
+   "b": "Bühne",
+   "voices": 10,
+   "passed": 2,
+   "right": 2,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.6,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bienen.",
+      "Böhne."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pfeifen.",
+      "Paffe."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pinsel.",
+      "Däkel."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.15,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pele.",
+      "Pele."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.43,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pinsel.",
+      "Tenne."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pinsel.",
+      "Tenne."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Melange",
+      "\"Tee\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Melange",
+      "Penne."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pinguin.",
+      "Tenne."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pele.",
+      "Pele."
+     ]
+    }
+   }
+  },
+  {
+   "id": "gericht-geruecht",
+   "contrast": "i-ue",
+   "a": "Gericht",
+   "b": "Gerücht",
+   "voices": 10,
+   "passed": 6,
+   "right": 3,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.88,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Gericht.",
+      "Gerücht"
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gericht.",
+      "Geräusch."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.34,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gericht.",
+      "Gefährlich."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.44,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Jüpiter\".",
+      "\"Pfft\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Gedanken.",
+      "Gedanke."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Gedächtnisverlust.",
+      "Gepächter."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gericht.",
+      "\"Büschel\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Drüst.",
+      "Drache."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Ries.",
+      "Rüssel."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Eisberg\"",
+      "Gepflegte"
+     ]
+    }
+   }
+  },
+  {
+   "id": "kennen-koennen",
+   "contrast": "e-oe",
+   "a": "kennen",
+   "b": "können",
+   "voices": 10,
+   "passed": 9,
+   "right": 6,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 3.54,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.78,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kännä.",
+      "Kannen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 2.29,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Können."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 2.03,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käme.",
+      "Können."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.75,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Kännchen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kännä.",
+      "Käse."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 2.57,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.5,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 1.12,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Käfer."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.6,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Käfer."
+     ]
+    }
+   }
+  },
+  {
+   "id": "lesen-loesen",
+   "contrast": "e-oe",
+   "a": "lesen",
+   "b": "lösen",
+   "voices": 10,
+   "passed": 6,
+   "right": 6,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.28,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lesen.",
+      "Lösen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.2,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Lessen.",
+      "Lassen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Neubarn.",
+      "\"Lärsen\""
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.68,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lesen.",
+      "\"Schenkel\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Nase.",
+      "Lernen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 1.07,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lese.",
+      "\"Serenität\""
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.59,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Nase.",
+      "\"Errsinn\""
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.88,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lachen.",
+      "Löwenzahn."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Niesen.",
+      "Löwen."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.66,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lesen.",
+      "\"Ersatz\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "hefe-hoefe",
+   "contrast": "e-oe",
+   "a": "Hefe",
+   "b": "Höfe",
+   "voices": 10,
+   "passed": 3,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.82,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hilfe.",
+      "Puffer."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Häfe.",
+      "Haf."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.17,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Säuberung.",
+      "Humpf."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.33,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "\"Schiff\"",
+      "Humm."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.18,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Häube.",
+      "Hämatopoese."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.36,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Häuptling.",
+      "Scherz."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Ape\"",
+      "Häuptling."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "Humpf."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Schiff.",
+      "\"Süßigkeit\""
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.21,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Seewolf.",
+      "Humpel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "meere-moehre",
+   "contrast": "e-oe",
+   "a": "Meere",
+   "b": "Möhre",
+   "voices": 10,
+   "passed": 10,
+   "right": 10,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.17,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Müre."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Märchen",
+      "Mutter."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.76,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Nebel."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.74,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Löwe."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.5,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Löwe."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.48,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Löwe."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Niere."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Märchen",
+      "Bürger."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.75,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Miele.",
+      "Mühe."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.59,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Löwe."
+     ]
+    }
+   }
+  },
+  {
+   "id": "besen-boesen",
+   "contrast": "e-oe",
+   "a": "Besen",
+   "b": "bösen",
+   "voices": 10,
+   "passed": 0,
+   "right": 0,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.17,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Besen.",
+      "Dösen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.14,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pessen.",
+      "Pessen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.18,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Däsen.",
+      "Borsen."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.02,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Benzin.",
+      "Persönlichkeit."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Esel.",
+      "Persönlichkeit."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dosen.",
+      "Morsen."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Däsen.",
+      "Borsen."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Däsen.",
+      "Persönlichkeit."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.2,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Dschungel\"",
+      "Puergenz."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": -0.11,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Bessen\"",
+      "Borscht."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kennt-koennt",
+   "contrast": "e-oe",
+   "a": "kennt",
+   "b": "könnt",
+   "voices": 10,
+   "passed": 10,
+   "right": 6,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.13,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Könnte."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.55,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kant.",
+      "Kahn."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.35,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kudschuk."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.83,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kudschuk."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kenne.",
+      "Käse."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.43,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Käpten."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Kudschuk."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.65,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käpten.",
+      "Kudzu."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.74,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.11,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Entschuldigung, ich habe das",
+      "Könnte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kirche-kirsche",
+   "contrast": "ch-sch",
+   "a": "Kirche",
+   "b": "Kirsche",
+   "voices": 10,
+   "passed": 2,
+   "right": 1,
+   "freeRight": 1,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kirche.",
+      "Kirsche."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kersa.",
+      "Kürsch."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kirchen.",
+      "Eisbär."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Kirchenschiff."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kirchenschiff."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kiehl."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kirchenschiff.",
+      "Kiasu."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kiasch."
+     ]
+    }
+   }
+  },
+  {
+   "id": "buch-busch",
+   "contrast": "ch-sch",
+   "a": "Buch",
+   "b": "Busch",
+   "voices": 10,
+   "passed": 8,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.0,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bürokratie.",
+      "Borscht."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pungent.",
+      "Borscht."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.88,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Puh.",
+      "Puscht."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Puh.",
+      "Puschnäpfchen."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bock.",
+      "Bosse."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Puh.",
+      "Puschnäpfchen."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.03,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bock.",
+      "Puschnäpfchen."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Ohm\".",
+      "Puschn."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.43,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Puh.",
+      "Puschnäpfchen"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Puh.",
+      "Puschnäpfchen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rauchen-rauschen",
+   "contrast": "ch-sch",
+   "a": "rauchen",
+   "b": "rauschen",
+   "voices": 10,
+   "passed": 10,
+   "right": 1,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.96,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Brauchen.",
+      "Rauschen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.66,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Rachen.",
+      "Russland."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.81,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Klausen.",
+      "Klausen."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.13,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse",
+      "Klausen."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 1.62,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauchen.",
+      "Rauschen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.84,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Glauben.",
+      "Rauschen"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.35,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Glück.",
+      "Klausen."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.72,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse",
+      "Klausen."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer",
+      "Pflanze"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.56,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauchen.",
+      "Rauschen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wachen-waschen",
+   "contrast": "ch-sch",
+   "a": "wachen",
+   "b": "waschen",
+   "voices": 10,
+   "passed": 9,
+   "right": 3,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.8,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.48,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.62,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wagen.",
+      "Waschen."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.51,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Macken.",
+      "Mussel."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.76,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wachmann.",
+      "Faszinierend."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vakuum.",
+      "Lachen."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wagen.",
+      "Flussschiff."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.33,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muffin.",
+      "Borschen."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.07,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Märchen",
+      "Russisch."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.67,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rauch-rausch",
+   "contrast": "ch-sch",
+   "a": "Rauch",
+   "b": "Rausch",
+   "voices": 10,
+   "passed": 9,
+   "right": 7,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.94,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Rauch.",
+      "Strasbourg"
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Rauschen.",
+      "Rauschen."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.47,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Glück.",
+      "Klaus."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.06,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Klaue.",
+      "Klaus."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.75,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauch.",
+      "Rausch."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.56,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Klaus.",
+      "Klaus."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.03,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Klaus.",
+      "Klaus."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.69,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauch.",
+      "Rausch."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 1.09,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Klaus.",
+      "Klaus."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.09,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käuche.",
+      "Klaus."
+     ]
+    }
+   }
+  },
+  {
+   "id": "bitte-bitter",
+   "contrast": "e-er",
+   "a": "bitte",
+   "b": "bitter",
+   "voices": 10,
+   "passed": 8,
+   "right": 6,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 3.31,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Bitte",
+      "Bitter."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wiederkommen.",
+      "Bitter."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 2.91,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Bitte",
+      "Bitter."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.53,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pferde.",
+      "Bitter."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Pinguin\"",
+      "\"Dschungel\""
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dschungel",
+      "\"Dschungel\""
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 2.97,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pflanze",
+      "Mitter."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.97,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pille.",
+      "Pferde."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pestilenz.",
+      "\"Dither\""
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.12,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pest.",
+      "\"Dschungel\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "liebe-lieber",
+   "contrast": "e-er",
+   "a": "Liebe",
+   "b": "lieber",
+   "voices": 10,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 2,
+   "keep": false,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.18,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liebe",
+      "Lieber."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.57,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liebe",
+      "Lieber."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Liebe",
+      "Mieder."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": -0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Ebb\"",
+      "\"Eber\""
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Nebel.",
+      "Mieder."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liebe",
+      "Elefant"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.08,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Neubarkt.",
+      "Mieder."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.42,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Nebel.",
+      "Lieber."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Müßig.",
+      "Mieder."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.1,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Liew.",
+      "Elefant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "lehre-lehrer",
+   "contrast": "e-er",
+   "a": "Lehre",
+   "b": "Lehrer",
+   "voices": 10,
+   "passed": 5,
+   "right": 0,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.06,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lehre.",
+      "Lehrer."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Leher.",
+      "Lärr."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Nebel.",
+      "Nebraska"
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.84,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liebe.",
+      "Lieber."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Nebel.",
+      "Niere."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": -0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Liebe",
+      "Elefant"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": -0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Neumarkt.",
+      "Neuwa."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Liebe",
+      "Lieber."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liebe.",
+      "Neubarn."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liebe",
+      "Elefant"
+     ]
+    }
+   }
+  },
+  {
+   "id": "messe-messer",
+   "contrast": "e-er",
+   "a": "Messe",
+   "b": "Messer",
+   "voices": 10,
+   "passed": 8,
+   "right": 1,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.25,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Messe.",
+      "Messer."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.94,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Masse.",
+      "Messer."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.69,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Nasse.",
+      "Nessel."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Messer.",
+      "Messer."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Nessel.",
+      "Nessel."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Nessel.",
+      "Nessel."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Nessel.",
+      "Nessel."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.97,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Masse.",
+      "Messer."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mischung.",
+      "Messer."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Messer.",
+      "Messer."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wette-wetter",
+   "contrast": "e-er",
+   "a": "Wette",
+   "b": "Wetter",
+   "voices": 10,
+   "passed": 9,
+   "right": 6,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 3.22,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wette.",
+      "Wetter."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.75,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wetter.",
+      "Wetter."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 2.28,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mete.",
+      "Mutter."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mäppel.",
+      "Mutter."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mäuse.",
+      "Märchen."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 2.66,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Welle.",
+      "Wetter."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 2.47,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mete.",
+      "Meteo."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.97,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mätsch.",
+      "Meteo"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 1.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Winter.",
+      "Winter."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mettelse.",
+      "Meteo."
+     ]
+    }
+   }
+  },
+  {
+   "id": "lage-lager",
+   "contrast": "e-er",
+   "a": "Lage",
+   "b": "Lager",
+   "voices": 10,
+   "passed": 10,
+   "right": 8,
+   "freeRight": 8,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.97,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laga.",
+      "Locker."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.69,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 1.47,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 1.97,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 1.5,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lager",
+      "Lader"
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 2.0,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager"
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.53,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    }
+   }
+  },
+  {
+   "id": "diese-dieser",
+   "contrast": "e-er",
+   "a": "diese",
+   "b": "dieser",
+   "voices": 10,
+   "passed": 5,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "Gedanken."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": -0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dschungel",
+      "Teaser."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Säge.",
+      "Dinosaurier"
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Tee.",
+      "Dinosaurier"
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Eis.\"",
+      "Sierraste."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Diese.",
+      "Dinosaurier"
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Säge.",
+      "Dinosaurier"
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "Sauer."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Pizza",
+      "Pijara."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.04,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "\"Dese\"",
+      "Dinosaurier"
+     ]
+    }
+   }
+  },
+  {
+   "id": "wunde-wunder",
+   "contrast": "e-er",
+   "a": "Wunde",
+   "b": "Wunder",
+   "voices": 10,
+   "passed": 8,
+   "right": 7,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 3.03,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wunderbar."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.41,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wand.",
+      "Wanderlust"
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wut."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 1.59,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wunde.",
+      "Wunder."
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 1.34,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wunderbar."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 1.06,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunder.",
+      "Wunderbar."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.69,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wurst.",
+      "Wunderbar."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hund.",
+      "Hunde."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": -0.69,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wunder.",
+      "Mond."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 1.5,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wunde.",
+      "Wunder."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fische-fischer",
+   "contrast": "e-er",
+   "a": "Fische",
+   "b": "Fischer",
+   "voices": 10,
+   "passed": 7,
+   "right": 1,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 2.19,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fische.",
+      "Fischer."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 1.03,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fascia.",
+      "Fischer."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sprech.",
+      "Fisch."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schiß.",
+      "Scherz"
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mischung.",
+      "Scherz."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Fisch.",
+      "Esch."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.34,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fisch.",
+      "Fische."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.12,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Schiessen.",
+      "Schiessen."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mischung.",
+      "Mischung."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pfeife.",
+      "\"Scherz\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "eine-einer",
+   "contrast": "e-er",
+   "a": "eine",
+   "b": "einer",
+   "voices": 10,
+   "passed": 9,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Anna-compact": {
+     "shift": 0.64,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eule.",
+      "Einer."
+     ]
+    },
+    "Anna-super-compact": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eisbär",
+      "Einer."
+     ]
+    },
+    "Eddy-eloquence": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eule.",
+      "Einer."
+     ]
+    },
+    "Flo-eloquence": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eine.",
+      "Eisbär"
+     ]
+    },
+    "Grandma-eloquence": {
+     "shift": 0.51,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Aubergebot.",
+      "Eule."
+     ]
+    },
+    "Grandpa-eloquence": {
+     "shift": 0.42,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eule.",
+      "Einer."
+     ]
+    },
+    "Reed-eloquence": {
+     "shift": 0.45,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eule.",
+      "Einer."
+     ]
+    },
+    "Rocko-eloquence": {
+     "shift": 0.13,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Eule.",
+      "Eine."
+     ]
+    },
+    "Sandy-eloquence": {
+     "shift": 0.35,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eine.",
+      "Eine."
+     ]
+    },
+    "Shelley-eloquence": {
+     "shift": 0.42,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eule.",
+      "Einer."
+     ]
+    }
+   }
+  }
+ ],
+ "perVoice": {
+  "Anna-compact": {
+   "passed": 55,
+   "right": 40,
+   "failed": [
+    "huete-huette",
+    "den-denn",
+    "kam-kamm",
+    "saat-satt",
+    "kahn-kann",
+    "fuhren-fuehren",
+    "vater-vaeter",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "besen-boesen"
+   ]
+  },
+  "Anna-super-compact": {
+   "passed": 30,
+   "right": 13,
+   "failed": [
+    "staat-stadt",
+    "huete-huette",
+    "ofen-offen",
+    "wen-wenn",
+    "beet-bett",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "hasen-hassen",
+    "drucken-druecken",
+    "kuchen-kuechen",
+    "fuhren-fuehren",
+    "wurde-wuerde",
+    "musste-muesste",
+    "konnte-koennte",
+    "mochte-moechte",
+    "fordern-foerdern",
+    "mutter-muetter",
+    "bruder-brueder",
+    "vater-vaeter",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "garten-gaerten",
+    "mantel-maentel",
+    "laden-laeden",
+    "kissen-kuessen",
+    "ziege-zuege",
+    "biene-buehne",
+    "lesen-loesen",
+    "hefe-hoefe",
+    "besen-boesen",
+    "kirche-kirsche",
+    "rauch-rausch",
+    "diese-dieser"
+   ]
+  },
+  "Eddy-eloquence": {
+   "passed": 36,
+   "right": 15,
+   "failed": [
+    "huete-huette",
+    "ofen-offen",
+    "wen-wenn",
+    "beet-bett",
+    "fuehlen-fuellen",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "kahn-kann",
+    "hasen-hassen",
+    "fuhren-fuehren",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "bruder-brueder",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "mantel-maentel",
+    "tier-tuer",
+    "ziege-zuege",
+    "biene-buehne",
+    "lesen-loesen",
+    "hefe-hoefe",
+    "besen-boesen",
+    "liebe-lieber",
+    "lehre-lehrer",
+    "wunde-wunder"
+   ]
+  },
+  "Flo-eloquence": {
+   "passed": 41,
+   "right": 17,
+   "failed": [
+    "huete-huette",
+    "beet-bett",
+    "fuehlen-fuellen",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "kahn-kann",
+    "rate-ratte",
+    "fuhren-fuehren",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "bruder-brueder",
+    "tochter-toechter",
+    "vogel-voegel",
+    "mantel-maentel",
+    "vier-fuer",
+    "ziege-zuege",
+    "biene-buehne",
+    "gericht-geruecht",
+    "besen-boesen",
+    "kirche-kirsche",
+    "liebe-lieber"
+   ]
+  },
+  "Grandma-eloquence": {
+   "passed": 27,
+   "right": 9,
+   "failed": [
+    "ofen-offen",
+    "wen-wenn",
+    "beet-bett",
+    "bieten-bitten",
+    "fuehlen-fuellen",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "hasen-hassen",
+    "drucken-druecken",
+    "fuhren-fuehren",
+    "wurde-wuerde",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "mutter-muetter",
+    "bruder-brueder",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "mantel-maentel",
+    "tier-tuer",
+    "vier-fuer",
+    "spielen-spuelen",
+    "liegen-luegen",
+    "ziege-zuege",
+    "gericht-geruecht",
+    "lesen-loesen",
+    "hefe-hoefe",
+    "besen-boesen",
+    "kirche-kirsche",
+    "bitte-bitter",
+    "liebe-lieber",
+    "lehre-lehrer",
+    "wette-wetter",
+    "diese-dieser",
+    "fische-fischer"
+   ]
+  },
+  "Grandpa-eloquence": {
+   "passed": 30,
+   "right": 12,
+   "failed": [
+    "huete-huette",
+    "wen-wenn",
+    "beet-bett",
+    "bieten-bitten",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "fuhren-fuehren",
+    "wurde-wuerde",
+    "fuhr-fuer",
+    "mochte-moechte",
+    "fordern-foerdern",
+    "bruder-brueder",
+    "vater-vaeter",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "garten-gaerten",
+    "tier-tuer",
+    "vier-fuer",
+    "spielen-spuelen",
+    "kissen-kuessen",
+    "ziege-zuege",
+    "biene-buehne",
+    "gericht-geruecht",
+    "kennen-koennen",
+    "besen-boesen",
+    "kirche-kirsche",
+    "buch-busch",
+    "bitte-bitter",
+    "lehre-lehrer",
+    "messe-messer",
+    "fische-fischer"
+   ]
+  },
+  "Reed-eloquence": {
+   "passed": 37,
+   "right": 16,
+   "failed": [
+    "huete-huette",
+    "ofen-offen",
+    "beet-bett",
+    "fuehlen-fuellen",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "kahn-kann",
+    "hasen-hassen",
+    "fuhren-fuehren",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "bruder-brueder",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "mantel-maentel",
+    "tier-tuer",
+    "vier-fuer",
+    "ziege-zuege",
+    "biene-buehne",
+    "hefe-hoefe",
+    "besen-boesen",
+    "kirche-kirsche",
+    "liebe-lieber",
+    "lehre-lehrer"
+   ]
+  },
+  "Rocko-eloquence": {
+   "passed": 32,
+   "right": 14,
+   "failed": [
+    "ofen-offen",
+    "wen-wenn",
+    "beet-bett",
+    "fuehlen-fuellen",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "hasen-hassen",
+    "fuhren-fuehren",
+    "musste-muesste",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "mutter-muetter",
+    "bruder-brueder",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "mantel-maentel",
+    "tier-tuer",
+    "vier-fuer",
+    "spielen-spuelen",
+    "ziege-zuege",
+    "biene-buehne",
+    "hefe-hoefe",
+    "besen-boesen",
+    "kirche-kirsche",
+    "buch-busch",
+    "lehre-lehrer",
+    "diese-dieser",
+    "fische-fischer",
+    "eine-einer"
+   ]
+  },
+  "Sandy-eloquence": {
+   "passed": 27,
+   "right": 9,
+   "failed": [
+    "staat-stadt",
+    "huete-huette",
+    "wen-wenn",
+    "beet-bett",
+    "bieten-bitten",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "kahn-kann",
+    "hasen-hassen",
+    "rate-ratte",
+    "drucken-druecken",
+    "fuhren-fuehren",
+    "wurde-wuerde",
+    "musste-muesste",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "bruder-brueder",
+    "apfel-aepfel",
+    "vogel-voegel",
+    "garten-gaerten",
+    "mantel-maentel",
+    "tier-tuer",
+    "vier-fuer",
+    "spielen-spuelen",
+    "liegen-luegen",
+    "ziege-zuege",
+    "biene-buehne",
+    "gericht-geruecht",
+    "lesen-loesen",
+    "hefe-hoefe",
+    "besen-boesen",
+    "kirche-kirsche",
+    "wachen-waschen",
+    "liebe-lieber",
+    "diese-dieser",
+    "wunde-wunder"
+   ]
+  },
+  "Shelley-eloquence": {
+   "passed": 39,
+   "right": 17,
+   "failed": [
+    "wen-wenn",
+    "beet-bett",
+    "fuehlen-fuellen",
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "drucken-druecken",
+    "fuhren-fuehren",
+    "fuhr-fuer",
+    "fordern-foerdern",
+    "bruder-brueder",
+    "apfel-aepfel",
+    "garten-gaerten",
+    "mantel-maentel",
+    "tier-tuer",
+    "spielen-spuelen",
+    "ziege-zuege",
+    "biene-buehne",
+    "hefe-hoefe",
+    "besen-boesen",
+    "kirche-kirsche",
+    "liebe-lieber",
+    "messe-messer",
+    "diese-dieser"
+   ]
+  }
+ }
+}
