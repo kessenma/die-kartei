@@ -8,7 +8,8 @@
 //  every line and one line's note canned in, two of its words in its deck and one lookup.
 //  `collect` opens it in Collect mode with words picked, `line` with a line's sheet up, `save`
 //  the save sheet for the picks, `import` the add sheet with an Apple Music link in it (that one goes
-//  to the network). DEBUG only (docs/SONGS.md).
+//  to the network). `-songs.debugTitle <name>` seeds under that name instead (docs screenshots).
+//  DEBUG only (docs/SONGS.md).
 //
 
 #if DEBUG
@@ -27,7 +28,8 @@ enum SongDebugOpen: String, Identifiable, CaseIterable {
 
 @MainActor
 enum SongDebugSeeder {
-    static let title = "[debug] Haltestelle"
+    /// `-songs.debugTitle <name>` seeds it under a clean name for docs screenshots.
+    static var title: String { UserDefaults.standard.string(forKey: "songs.debugTitle") ?? "[debug] Haltestelle" }
     static let pickedWords = ["Haltestelle", "Mut", "Regen"]
     /// A real song's Apple Music link, for the add sheet (it looks the song up and searches LRCLIB).
     static let importLink = "https://music.apple.com/de/album/pocahontas/1440842637?i=1440842640"

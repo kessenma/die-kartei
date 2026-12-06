@@ -137,7 +137,7 @@ on the German, the rest last-writer-wins. Android doesn't store songs (no record
 for it, with spoken forms; every line's English and one note canned; two words in its deck; one
 lookup; refused while iCloud Sync runs) and opens: the list, the reader, the reader in Collect
 mode with three words picked, the reader with a line's sheet up, the save sheet for the picks, or
-the add sheet with an Apple Music link that it resolves and searches (network).
+the add sheet with an Apple Music link that it resolves and searches (network). Add `-songs.debugTitle Haltestelle` to seed it without the „[debug]“ prefix (docs screenshots).
 
 ## Later
 
