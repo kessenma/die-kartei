@@ -56,6 +56,120 @@ E4B 99.1% (IDEAS.md ▸ 1).
 Docs when it ships: `docs/PHRASES.md` (gap face), `docs/WRITING_RECALL.md` (`WrittenAnswerCheck`),
 docs site `features/karten/schreiben.mdx` and `features/karten/index.mdx` (tag: tutor).
 
+### Build notes (branch `ai-scorer`, 2026-12-06)
+
+Built: the core call, Passt auch on the Schreiben face, vetted phrase-gap choices, the switch on the
+deck's start screen and in Settings, the Mac content check, and the Swift probe. Open questions:
+`docs/on-device-ai/questions-scorer.md`.
+
+**Measured on the Mac (Mac mini, Gemma 4 E2B, same 331 gaps, with the English).** The Swift scorer
+(`-scorer.debugProbe`) picks the same option as the Python probe on all 331 items: 323/331 right
+(97.6%), the same 8 misses; with a lead of 3 nats or more it answers 305 with 2 wrong (Python: 304,
+2 wrong; one item sits at 3.06 vs 2.69). Scores differ from Python's by 0.12 nats on average
+(max 1.2). Speed: 107 ms a gap, 31 ms a candidate (the candidates of a call go in one batched
+forward pass; one pass per candidate was 227 ms a gap), chat template 1 ms a call, load 5–17 s;
+measured while three other builds ran (load average 15–150), so the Python 67 ms isn't a fair
+comparison. Phone speed: not measured (Settings ▸ Developer ▸ Scorer probe on the iPhone). Rows:
+`~/ws/kartei-ai-audit/probes/results/e2b-en-swift.json` (beside the Python `e2b-en.json`) and
+`gap-key-check-e2b.json`.
+
+**Invariants.**
+- The scorer only ever makes the app kinder: Passt auch replaces only „Not the card's word“ in a
+  scored gap sentence (and then pre-selects nothing); a vetted deal only removes choices that may be
+  right. No tutor, a busy tutor, a slow one (4 s Passt auch, 6 s a vetting call) or an error →
+  exactly today's behaviour.
+- German tutors only (Gemma, Granite): Apple Intelligence gives no probabilities
+  (`TutorScoringError.unsupported`).
+- Through the real chat template, thinking off (`applyChatTemplate(..., additionalContext:
+  ["enable_thinking": false])`), the candidate as the model's own turn after
+  „Übersetze ins Deutsche: <English>“ (neutral request without English), as the probe.
+- One heavy resident: the load at Start goes through `loadModel` (budget, pictures, a second
+  model all refused as before); a scoring call counts as a generation (eviction and loads wait) and
+  refuses while another generation runs or memory is critical. The simulator never loads.
+- A gap card's choices never change once it is on screen; vetting runs ahead in play order. The
+  deal stays deterministic per seed: `PhraseGapPlanner.Deal` keeps the seeded pool and generator,
+  `questions()` (no tutor) is byte for byte the old deal.
+- A card whose pool can't give three clearly wrong choices (12 tried) becomes a flip card, like a
+  deck with too few words.
+- Nothing new is stored or synced.
+
+**Rules and numbers** (`TutorScorer`, core): `leadThreshold` 3 nats (probe); `alsoFitsMargin` 1 nat
+(UNMEASURED: open vocabulary; the learner's word must also be in the bundled Wiktionary). Passt
+auch asks only when the face's verdict is `differentWord`, the prompt is a scored `.sentence` gap
+with English, and the typed answer is one word of letters.
+
+**Settings.**
+
+| Key | Default | Where |
+|---|---|---|
+| `cards.scorer` (`TutorScorerPrefs.key`) | on | deck start screen „Passt auch prüfen · Tutor checks“ (both layouts; shown only with a German tutor on the device and Schreiben on or phrase cards with gaps), Settings ▸ Flashcards (always, caption says when a tutor is needed) |
+| `scorer.showScores` (`TutorScorerPrefs.showScoresKey`) | off | Settings ▸ Developer ▸ „Scorer: show the numbers“ (DEBUG + TestFlight): the raw scores under the verdict and the gap |
+
+Which tutor loads (`TutorScorerPrefs.tutor`): a German tutor already in memory, else the chat tutor
+if it's a downloaded German tutor, else E2B → E4B → Granite 2B → Granite 3B. It stays in memory
+after the deck.
+
+**Files.** Core: `Services/Tutor/TutorScoring.swift` (protocol, errors), `TutorScorer.swift`
+(rules, vetting, `ScriptedTutorScorer`, `TutorScorerPrefs`), `ScorerProbe.swift` (items, rows,
+summary); `PhraseGapPlanner.deals` / `Deal`; `WriteFaceOutcome.alsoFits`, `WriteFaceRules.alsoFits`,
+`verdictLine(alsoFits:)`, `WriteVerdictLine.Cause.alsoFits`. App: `MLXGenerationService.scoreCandidates`
+(end of `MLXGenerationService.swift`, it reads the private container; `ScorerTiming`),
+`Features/Cards/CardDeck/CardDeckView+Scorer.swift` (`DeckScorerState`, load at Start, Passt auch,
+vetting, `withTimeout`, `TutorScoreReadout`), `WriteAnswerFace` (`alsoFits`, „Prüfe … ·
+Checking“), `FlashcardPreviewOptionsView` (`scorer`, `scorerCaption`; Android passes nil),
+`CardSettingsView`, `DeveloperSettingsView`, `Features/Settings/ScorerProbeView.swift`
+(`ScorerProbeRunner`), `Features/Cards/ScorerDebug.swift`. Content check:
+`training/scripts/gap_key_check.py`. Tests: core `TutorScorerTests` (18), app
+`TutorScorerAppTests` (8).
+
+**Debug launch arguments (DEBUG only).** Canned scores stand in for the tutor (MLX doesn't run in
+the simulator).
+
+| Argument | Does |
+|---|---|
+| `-scorer.debugOpen passtAuch` | Seeds „[debug] Bewerbung“ (a document deck) and opens the Schreiben face on „Der Kurs soll um neun Uhr _____.“ (card *beginnen*), types „anfangen“, reveals: Passt auch, nothing chosen. |
+| `-scorer.debugOpen passtAuchNo` | The same with „Tisch“: the tutor disagrees, today's „Not the card's word“, Didn't know chosen. |
+| `-scorer.debugOpen passtAuchChecking` | „anfangen“ revealed with a slow canned tutor (45 s): „Prüfe … · Checking“. |
+| `-scorer.debugOpen gap` | The phrase gap face on „Erfahrung ___ Git“ with its choices vetted (*bei* scores close to *mit* and is swapped for *seit*). |
+| `-scorer.debugOpen options` | The deck's start screen with the switch. |
+| `-scorer.showScores 1` | With any of them: the numbers readout. |
+| `-scorer.debugCanned 1` | The canned scorer alone, on any deck. |
+| `-scorer.debugReal 1` | With a `-scorer.debugOpen` case (Mac, device): no canned scores; the deck loads the real tutor at Start. `-scorer.debugRevealDelay 25` makes the typed answer wait for the load. Prints `[scorer] loading … / ready` and each decision. |
+| `-scorer.debugProbe <out.json>` | (Mac) Loads the tutor from the Hugging Face cache, scores the 331 gaps, writes the rows (the Python probe's fields + `ms`), prints the summary and the timing. `-scorer.debugProbeModel e2b\|e4b\|granite2b\|granite3b`, `-scorer.debugProbeLimit N`, `-scorer.debugProbeQuit 1`. |
+
+Running the probe on the Mac: the signed Debug build is sandboxed, so it looks for models in its
+container (`~/Library/Containers/kyle-essenmacher.german-ai-flashcards/…/huggingface/hub`, which a
+shell can't read); an unsigned build crashes on CloudKit at launch. Build signed with the sandbox
+off so `HubCacheLocation` reads `~/.cache/huggingface/hub` (E2B and both Granites are there):
+`xcodebuild build … -destination 'platform=macOS' ENABLE_APP_SANDBOX=NO`, then
+`script -q log "…/Die Kartei.app/Contents/MacOS/Die Kartei" -scorer.debugProbe out.json
+-scorer.debugProbeQuit 1` (`script` keeps the output line-buffered).
+
+**Content check** (`training/scripts/gap_key_check.py`, needs mlx-lm; nothing changed): E2B, 331
+gaps, 34 s. The key loses on 8 and leads by less than 3 nats on 21 more; the list and my read are
+in `questions-scorer.md` (praep-wechsel-011 as expected; also praep-wechsel-006 „in dem Kino“, the
+*kämmen* items' English, and two cloze gaps where a second option is German too).
+
+**Checked on the simulator** (iPhone 17, iOS 27.2, canned scores) with the debug opens above:
+Passt auch (nothing chosen, no Nochmal schreiben), the tutor disagreeing (Didn't know chosen as
+today), „Prüfe … · Checking“, the vetted gap (*bei* swapped for *seit*, readout on and off), the
+start-screen switch. The „Prüfe die Auswahl …“ hold on a gap card lasts a moment and wasn't shot.
+Tests: core `swift test` 399 passed; iOS `TutorScorerAppTests`, `PhraseGapPlannerTests`,
+`PhraseGapCardRenderTests`, `WriteFaceFeedbackAppTests`, `WritingRecallTests`,
+`WriteRecallSessionTests`, `WriteAnswerFaceRenderTests`, `CardKindTests`: 51 passed. The last
+commit's DEBUG-only changes (`-scorer.debugReal`) were compiled for iOS and the Mac but not re-run
+in the simulator: the iPhone 17 simulator was deleted by the same cleanup.
+
+**Not exercised end to end with a real tutor.** The real scoring call ran on the Mac through the
+probe (above); Passt auch and the vetted deal inside the player were seen only with canned scores.
+The run on the Mac with `-scorer.debugReal 1` was blocked: the Hugging Face cache
+(`~/.cache/huggingface/hub`) was emptied by a disk cleanup during the session (not by this branch),
+and the tutors weren't downloaded again.
+
+**Still needs Kyle's iPhone/iPad (TestFlight).** The load at Start on a phone (time, memory, the
+iPad's slim headroom), Passt auch and vetting with the real tutor, the Developer scorer probe on
+the phone for ms a gap, and whether 1 nat feels right on real typed alternatives.
+
 ## 3. Verstanden? Read it aloud
 
 After a Diktat sentence is revealed: "Jetzt du", read it aloud, see which words the recognizer

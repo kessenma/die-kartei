@@ -55,6 +55,12 @@ struct CardDeckView: View {
     @State var writeItWord: WriteItWord?
     /// The gap each phrase card shows, by card index (`PhraseGapPlanner`), dealt once a session.
     @State var gapQuestions: [Int: PhraseGapQuestion] = [:]
+    /// The tutor as a scorer: "Passt auch prüfen" (docs/ON_DEVICE_AI.md ▸ 1), on by default.
+    @AppStorage(TutorScorerPrefs.key) var scorerOn = TutorScorerPrefs.defaultOn
+    /// Settings ▸ Developer: the scorer's raw numbers under the verdict and the gap.
+    @AppStorage(TutorScorerPrefs.showScoresKey) var showScorerNumbers = false
+    /// Deals, vetting and the tutor load for this session (`CardDeckView+Scorer`).
+    @State var scorerState = DeckScorerState()
     /// Schreiben · Write the answer: every card asks to be written before it turns (off by default).
     @AppStorage(CardStudyPrefs.writeFaceKey) var writeFace = false
     /// What the Schreiben face asks on each card, by card index (`WriteRecallPlanner`).
@@ -335,7 +341,11 @@ struct CardDeckView: View {
                         if gapQuestions.isEmpty { prepareGapQuestions() }
                         if writePrompts.isEmpty { prepareWritePrompts() }
                         runWriteFaceDebug()
+                        startScorerIfWanted()
                     }
+                    // A tutor came into memory (the load at Start, or another screen's): vet the
+                    // phrase gaps still ahead.
+                    .onChange(of: mlxService.loadedModel) { vetGapsIfReady() }
                     .onChange(of: phraseGaps) { prepareGapQuestions() }
                     .onChange(of: writeFace) { prepareWritePrompts() }
                     .onDisappear { sentenceInspector?.tearDown() }

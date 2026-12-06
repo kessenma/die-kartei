@@ -770,6 +770,26 @@ struct ContentView: View {
                     print("[cards] open \(raw): no such screen (or sync is running)")
                 }
             }
+            // `-scorer.debugOpen passtAuch|passtAuchNo|passtAuchChecking|gap|options`: the tutor as
+            // a scorer with canned scores on "[debug] Bewerbung" (docs/ON_DEVICE_AI.md ▸ 1).
+            // `-scorer.debugCanned 1`: the canned scorer alone. `-scorer.debugProbe <out.json>`
+            // (Mac): the 331 bundled gaps through the real tutor, rows written, summary printed.
+            ScorerDebug.applyLaunchArguments()
+            if let raw = UserDefaults.standard.string(forKey: "scorer.debugOpen") {
+                if let open = ScorerDebugOpen(argument: raw), let deck = ScorerDebugSeeder.seed(open, in: modelContext) {
+                    open.apply(.standard)
+                    WriteAnswerFace.debugScript = open.script
+                    var session = deckStore.session(for: deck, style: .anki)
+                    session.autoStart = !open.showsSetup
+                    router.launch(.cardDeck(session))
+                    print("[scorer] open \(raw): ok")
+                } else {
+                    print("[scorer] open \(raw): no such screen (or sync is running)")
+                }
+            }
+            if UserDefaults.standard.string(forKey: "scorer.debugProbe") != nil {
+                Task { @MainActor in await ScorerProbeRunner.runFromLaunchArguments(mlxService: coordinator.mlxService) }
+            }
             // `-stories.debugSeed 1` / `-stories.debugOpen 1` / `-stories.debugRemove 1`: an
             // illustrated story without running diffusion, so the reader's three picture layouts
             // can be checked on a simulator that can neither tap nor generate.

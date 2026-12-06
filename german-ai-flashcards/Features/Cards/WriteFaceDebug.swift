@@ -25,6 +25,8 @@ struct WriteFaceDebugScript {
     var ink: String? = nil
     /// After the reveal, Nochmal schreiben with this typed and checked.
     var rewrite: String? = nil
+    /// Seconds before the typed answer is revealed (the scorer's real-tutor run waits for the load).
+    var revealDelay: Double = 1.5
 }
 
 enum WriteFaceDebugOpen: String, CaseIterable {

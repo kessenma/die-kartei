@@ -59,11 +59,17 @@ extension CardDeckView {
                                 answered: currentWriteAnswer,
                                 onAnswer: { noteWriteAnswer($0) },
                                 lookFirst: currentWriteLooksFirst,
-                                onCovered: { noteWriteCovered() }) { outcome in
+                                onCovered: { noteWriteCovered() },
+                                alsoFits: alsoFitsCheck) { outcome in
                     answerWrite(outcome)
                 }
                 // A card the session brings back (rated Again) asks afresh.
                 .id("write-\(writeFaceToken)")
+            } else if scorerState.holding == currentIndex, currentGapQuestion != nil {
+                // The tutor is checking this card's choices (a fraction of a second).
+                ProgressView("Prüfe die Auswahl … · Checking the choices")
+                    .font(.caption)
+                    .frame(maxWidth: .infinity, minHeight: 200)
             } else if let gap = currentGapQuestion {
                 PhraseGapCardView(
                     question: gap,
@@ -74,6 +80,13 @@ extension CardDeckView {
                 }
                 // A card the session brings back (rated Again) asks afresh.
                 .id("gap-\(currentIndex)-\(requeueCounts[currentIndex] ?? 0)")
+                // On screen: the scorer leaves its choices alone from now on.
+                .onAppear { noteGapShown(currentIndex) }
+                if showScorerNumbers, let readout = scorerState.gapReadouts[currentIndex] {
+                    TutorScoreReadout(text: readout)
+                        .padding(.horizontal)
+                        .padding(.top, 6)
+                }
             } else {
             FlashCardView(
                 isFlipped: $isFlipped,
@@ -296,10 +309,11 @@ extension CardDeckView {
     /// Deals every phrase card's gap for this session (`PhraseGapPlanner`). Seeded by the deck's
     /// topic, so a card asks the same question each time it comes round in a session.
     func prepareGapQuestions() {
-        guard phraseGaps else { gapQuestions = [:]; return }
+        guard phraseGaps else { gapQuestions = [:]; scorerState.reset(); return }
         let words = cards.map { PhraseGapPlanner.DeckWord(german: $0.germanWord, wordType: $0.wordType) }
         guard words.contains(where: { $0.wordType == CardKind.phrase || CardKind.isPhrase($0.german) }) else {
             gapQuestions = [:]
+            scorerState.reset()
             return
         }
         let validator = WiktionaryValidator.shared
@@ -308,12 +322,18 @@ extension CardDeckView {
         })
         var seed: UInt64 = 1_469_598_103_934_665_603
         for byte in topic.utf8 { seed = (seed ^ UInt64(byte)) &* 1_099_511_628_211 }
-        gapQuestions = PhraseGapPlanner.questions(
+        // The deals keep every candidate, so the scorer can swap a choice that may be right too
+        // (`vetGapsIfReady`); without a tutor each card gets the first three, as always.
+        let deals = PhraseGapPlanner.deals(
             for: words,
             isVerb: { validator.partsOfSpeech(of: $0)?.contains("verb") == true },
             verbPrepositions: pairs,
             seed: seed
         )
+        scorerState.reset()
+        scorerState.deals = deals
+        gapQuestions = deals.compactMapValues { $0.question() }
+        vetGapsIfReady()
     }
 
     /// A gap answered: the card counts as flipped (so the rating row shows) and the answer becomes

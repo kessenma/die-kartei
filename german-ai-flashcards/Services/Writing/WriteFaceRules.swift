@@ -23,6 +23,9 @@ nonisolated struct WriteFaceOutcome: Equatable, Sendable {
     /// suggestion is `.yourCall`, so a mode with two buttons (Leitner, the quiz) and Android's
     /// player, which don't read this, choose nothing.
     var hard: Bool = false
+    /// Passt auch: the tutor scored the learner's other word about as well as the card's in the
+    /// gap sentence (`TutorScorer.alsoFits`). Nothing is pre-selected (`WriteFaceRules.alsoFits`).
+    var alsoFits: Bool = false
 
     /// Assisted in the rating's sense (invariant 3): a hint, nothing written, or shown first.
     var countsAssisted: Bool { assisted || shownFirst }
@@ -32,6 +35,8 @@ nonisolated struct WriteFaceOutcome: Equatable, Sendable {
 nonisolated struct WriteVerdictLine: Equatable, Sendable {
     enum Cause: Equatable, Sendable {
         case hint, shownBeforeWriting, ink, unchecked
+        /// Passt auch: another word the tutor says fits the sentence too.
+        case alsoFits
         case verdict(WrittenVerdict)
     }
 
@@ -81,11 +86,26 @@ nonisolated enum WriteFaceRules {
 
     enum Preselect: Equatable, Sendable { case knew, hard, didntKnow }
 
+    /// Passt auch (docs/ON_DEVICE_AI.md ▸ 1): the tutor scored the learner's other word about as
+    /// well as the card's in a trusted gap sentence. Nothing is pre-selected and the verdict says
+    /// so; the learner rates it. Only ever applied to "not the card's word", so nothing that is
+    /// right today becomes wrong.
+    static func alsoFits(_ outcome: WriteFaceOutcome) -> WriteFaceOutcome {
+        guard outcome.verdict == .differentWord, !outcome.countsAssisted else { return outcome }
+        var out = outcome
+        out.suggestion = .yourCall
+        out.hard = false
+        out.alsoFits = true
+        return out
+    }
+
     /// After a miss, the face offers "Nochmal schreiben" (Q5, Kyle 2026-12-04): write it again with
     /// the answer in view, not scored. A typed answer that wasn't right (a capital-only slip counts as
     /// right), or ink (self-checked, so the learner decides whether it was a miss).
     static func offersRewrite(_ outcome: WriteFaceOutcome, ink: Bool) -> Bool {
         if ink { return true }
+        // Passt auch: the tutor thinks the word fits, so it isn't offered as a miss to rewrite.
+        if outcome.alsoFits { return false }
         if outcome.countsAssisted { return true }
         guard let verdict = outcome.verdict else { return false }
         return verdict != .right && verdict != .capitalOnly
@@ -193,7 +213,8 @@ nonisolated enum WriteFaceRules {
     /// an ungeprüft sentence never says wrong (invariant 5).
     static func verdictLine(prompt: WriteRecallPrompt, result: WrittenAnswerResult?, usedHint: Bool,
                             assisted: Bool, shownFirst: Bool = false,
-                            slip: WriteSlipRule = WriteSlipRule.stored()) -> WriteVerdictLine {
+                            slip: WriteSlipRule = WriteSlipRule.stored(),
+                            alsoFits: Bool = false) -> WriteVerdictLine {
         if shownFirst {
             // The checker's words stay (right is still right); the rating is the first look's.
             var line = verdictLine(prompt: prompt, result: result, usedHint: usedHint, assisted: assisted, slip: slip)
@@ -217,6 +238,11 @@ nonisolated enum WriteFaceRules {
             return WriteVerdictLine(title: "The card's word is \(prompt.expected.forms.first ?? "")",
                                     detail: "This sentence is unchecked (ungeprüft), so another word may fit too. Rate it yourself.",
                                     cause: .unchecked, good: false)
+        }
+        if alsoFits, result.verdict == .differentWord {
+            return WriteVerdictLine(title: "Passt auch · Also fits",
+                                    detail: "The tutor thinks „\(result.typed)“ fits this sentence too. The card wanted \(prompt.expected.forms.first ?? ""). Rate it yourself.",
+                                    cause: .alsoFits, good: true)
         }
         let article = prompt.expected.article ?? ""
         var line: WriteVerdictLine

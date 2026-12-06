@@ -54,6 +54,41 @@ nonisolated enum PhraseGapPlanner {
         verbPrepositions: Set<String> = [],
         seed: UInt64 = 0
     ) -> [Int: PhraseGapQuestion] {
+        deals(for: cards, isVerb: isVerb, verbPrepositions: verbPrepositions, seed: seed)
+            .compactMapValues { $0.question() }
+    }
+
+    /// One phrase card's deal before the choices are fixed: the gap, every candidate for a wrong
+    /// choice in the order the seed put them (cleaned, deduplicated, the answer left out), and the
+    /// seeded generator as it stood after that, so the options shuffle the same way whichever
+    /// candidates end up dealt. Today's deal is the first three (`question()`); the tutor as a
+    /// scorer may vet them and deal others (`question(distractors:)`, `TutorScorer.vet`).
+    struct Deal: Sendable {
+        var gap: Gap
+        var pool: [String]
+        fileprivate var rng: SeededGenerator
+
+        /// The first three candidates as the wrong choices; nil when the pool has fewer.
+        func question() -> PhraseGapQuestion? {
+            guard pool.count >= 3 else { return nil }
+            return question(distractors: Array(pool.prefix(3)))
+        }
+
+        /// The question with these wrong choices, shuffled with the deal's own seed.
+        func question(distractors: [String]) -> PhraseGapQuestion {
+            var rng = rng
+            return PhraseGapQuestion(tokens: gap.tokens, hiddenIndex: gap.index, answer: gap.answer,
+                                     options: ([gap.answer] + distractors).shuffled(using: &rng), kind: gap.kind)
+        }
+    }
+
+    /// Every phrase card's deal, by card index (`questions` takes the first three of each pool).
+    static func deals(
+        for cards: [DeckWord],
+        isVerb: (String) -> Bool,
+        verbPrepositions: Set<String> = [],
+        seed: UInt64 = 0
+    ) -> [Int: Deal] {
         // First find every gap, so the verbs other phrases hide can stand in for each other.
         var gaps: [Int: Gap] = [:]
         for (index, card) in cards.enumerated() where card.wordType == CardKind.phrase || CardKind.isPhrase(card.german) {
@@ -66,7 +101,7 @@ nonisolated enum PhraseGapPlanner {
             !$0.german.contains(" ") && !["noun", "verb", CardKind.phrase].contains($0.wordType?.lowercased() ?? "")
         }.map(\.german)
 
-        var out: [Int: PhraseGapQuestion] = [:]
+        var out: [Int: Deal] = [:]
         for (index, gap) in gaps.sorted(by: { $0.key < $1.key }) {
             var rng = SeededGenerator(seed: seed &+ UInt64(index) &* 2_654_435_761 &+ 1)
             let pool: [String]
@@ -83,15 +118,14 @@ nonisolated enum PhraseGapPlanner {
                     .shuffled(using: &rng)
             }
             var seen: Set<String> = [gap.answer.lowercased()]
-            var distractors: [String] = []
-            for word in pool where distractors.count < 3 {
+            var candidates: [String] = []
+            for word in pool {
                 let clean = core(word)
                 guard clean.count >= 2, seen.insert(clean.lowercased()).inserted else { continue }
-                distractors.append(clean)
+                candidates.append(clean)
             }
-            guard distractors.count == 3 else { continue }
-            out[index] = PhraseGapQuestion(tokens: gap.tokens, hiddenIndex: gap.index, answer: gap.answer,
-                                           options: ([gap.answer] + distractors).shuffled(using: &rng), kind: gap.kind)
+            guard candidates.count >= 3 else { continue }
+            out[index] = Deal(gap: gap, pool: candidates, rng: rng)
         }
         return out
     }

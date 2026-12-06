@@ -58,6 +58,10 @@ struct WriteAnswerFace: View {
     var lookFirst: Bool = false
     /// The word was covered here, so the other view of the card doesn't show it again.
     var onCovered: () -> Void = {}
+    /// Passt auch (docs/ON_DEVICE_AI.md ▸ 1): when a tutor is ready to score, asks it whether the
+    /// learner's other word fits the gap sentence too (`TutorScorer.alsoFitsWord` decides when to
+    /// ask). Nil: no scorer, today's verdict.
+    var alsoFits: ((WrittenAnswerResult) async -> TutorScorer.AlsoFits?)? = nil
     /// Called once, when the learner reveals the answer.
     let onReveal: (WriteFaceOutcome) -> Void
 
@@ -98,6 +102,11 @@ struct WriteAnswerFace: View {
     @State private var resizingRect: PadRect?
     /// Ink a debug script drew on the pad (the simulator has no Pencil).
     @State private var debugInk: Data?
+    /// The tutor is scoring the learner's word (a moment between Aufdecken and the verdict).
+    @State private var checkingFit = false
+    /// What the scorer said, for the numbers readout (Settings ▸ Developer).
+    @State private var fitReadout: String?
+    @AppStorage(TutorScorerPrefs.showScoresKey) private var showScores = false
 
     #if DEBUG
     /// `-cards.debugOpen writeRevealed|…`: what the first face on screen types and whether it
@@ -334,6 +343,9 @@ struct WriteAnswerFace: View {
             }
             .multilineTextAlignment(.center)
             .padding(.top, 4)
+            if showScores, let fitReadout {
+                TutorScoreReadout(text: fitReadout)
+            }
             if isReading || reading != nil { readingLine }
             Button {
                 SpeechService.shared.speak(WriteFaceRules.spokenAnswer(for: prompt))
@@ -352,6 +364,7 @@ struct WriteAnswerFace: View {
         case .shownBeforeWriting: "eye"
         case .ink: "pencil.and.scribble"
         case .unchecked: "questionmark.circle"
+        case .alsoFits: "checkmark.circle"
         case .verdict(let verdict):
             switch verdict {
             case .right: "checkmark.circle.fill"
@@ -372,7 +385,7 @@ struct WriteAnswerFace: View {
     private var verdictLine: WriteVerdictLine {
         WriteFaceRules.verdictLine(prompt: prompt, result: result, usedHint: usedHint,
                                    assisted: outcome?.assisted == true, shownFirst: outcome?.shownFirst == true,
-                                   slip: slip)
+                                   slip: slip, alsoFits: outcome?.alsoFits == true)
     }
 
     /// "You wrote: …" with the letters that differ from the card marked (Q3): wrong letters
@@ -703,6 +716,7 @@ struct WriteAnswerFace: View {
                 .submitLabel(.done)
                 .focused($fieldFocused)
                 .onSubmit(reveal)
+                .disabled(checkingFit)
                 .padding(12)
                 .background {
                     let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -721,7 +735,7 @@ struct WriteAnswerFace: View {
 
     private var actions: some View {
         HStack(spacing: 12) {
-            if !usedHint, !lookedFirst, !prompt.hint.isEmpty {
+            if !usedHint, !lookedFirst, !checkingFit, !prompt.hint.isEmpty {
                 Button {
                     usedHint = true
                 } label: {
@@ -730,11 +744,20 @@ struct WriteAnswerFace: View {
                 .buttonStyle(.bordered)
                 .accessibilityHint("Shows the first letter. A hinted answer counts as Didn't know.")
             }
-            Button(action: reveal) {
-                Label("Aufdecken · Show", systemImage: "eye")
-                    .font(.headline)
+            if checkingFit {
+                // The tutor scores the word (a fraction of a second on a Mac; bounded by the player).
+                ProgressView()
+                    .controlSize(.small)
+                Text("Prüfe … · Checking")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                Button(action: reveal) {
+                    Label("Aufdecken · Show", systemImage: "eye")
+                        .font(.headline)
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
         }
         .tint(accent)
     }
@@ -752,7 +775,7 @@ struct WriteAnswerFace: View {
     // MARK: - Revealing
 
     private func reveal() {
-        guard !revealed else { return }
+        guard !revealed, !checkingFit else { return }
         fieldFocused = false
         // Shared with Android (`WriteFaceRules`), so both grade the same.
         var outcome: WriteFaceOutcome
@@ -764,9 +787,27 @@ struct WriteAnswerFace: View {
             let revealed = WriteFaceRules.revealTyped(typed, prompt: prompt, usedHint: usedHint, slip: slip)
             outcome = revealed.outcome
             result = revealed.result
+            // Passt auch: another word in a scored gap sentence goes to the tutor first. Only
+            // "not the card's word" is ever asked, so nothing right today can turn wrong.
+            if let alsoFits, let checked = revealed.result, !lookedFirst, !outcome.countsAssisted,
+               TutorScorer.alsoFitsWord(prompt: prompt, result: checked) != nil {
+                checkingFit = true
+                let asked = outcome
+                Task { @MainActor in
+                    let fit = await alsoFits(checked)
+                    fitReadout = fit?.readout
+                    checkingFit = false
+                    finishReveal(fit?.fits == true ? WriteFaceRules.alsoFits(asked) : asked)
+                }
+                return
+            }
         }
         // Look–cover–write: shown first, so assisted whatever was written (Didn't know chosen).
         if lookedFirst { outcome = WriteFaceRules.afterLook(outcome) }
+        finishReveal(outcome)
+    }
+
+    private func finishReveal(_ outcome: WriteFaceOutcome) {
         self.outcome = outcome
         withAnimation(.easeOut(duration: 0.2)) { revealed = true }
         onAnswer(WriteFaceAnswer(typed: typed, usedHint: usedHint, result: result, outcome: outcome, ink: usesPencil))
@@ -834,7 +875,7 @@ struct WriteAnswerFace: View {
             return
         }
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.5))
+            try? await Task.sleep(for: .seconds(script.revealDelay))
             reveal()
             // Nochmal schreiben: open it and write the answer right, then check.
             guard let again = script.rewrite else { return }

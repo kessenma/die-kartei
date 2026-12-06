@@ -17,6 +17,7 @@ struct DeveloperSettingsView: View {
     @Environment(\.modelContext) private var modelContext
     /// „KI-Geschichten im Kasus-Pfad“: on by default in DEBUG, off in Release.
     @AppStorage(KasusStoryGenerator.enabledKey) private var kasusAIStories = KasusStoryGenerator.defaultEnabled
+    @AppStorage(TutorScorerPrefs.showScoresKey) private var showScorerNumbers = false
 
     @State private var confirmingFill = false
     @State private var confirmingRestore = false
@@ -124,6 +125,25 @@ struct DeveloperSettingsView: View {
                 }
                 .themedListRow()
             }
+
+            Section {
+                Toggle(isOn: $showScorerNumbers) {
+                    Label("Scorer: show the numbers", systemImage: "number")
+                }
+                if let mlxService {
+                    NavigationLink {
+                        ScorerProbeView(mlxService: mlxService)
+                    } label: {
+                        Label("Scorer probe · 331 gaps", systemImage: "gauge.with.dots.needle.33percent")
+                    }
+                }
+            } header: {
+                Text("Tutor als Prüfer · Scorer").themedSectionHeader()
+            } footer: {
+                Text("The numbers behind „Passt auch“ and the vetted gap choices, under the verdict and the gap. The probe runs the bundled keyed gaps through the tutor and times it on this device.")
+                    .font(.caption2)
+            }
+            .themedListRow()
 
             Section {
                 Toggle(isOn: $kasusAIStories) {
