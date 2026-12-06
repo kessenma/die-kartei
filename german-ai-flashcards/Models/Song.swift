@@ -62,40 +62,11 @@ final class Song {
         self.sourceKindRaw = sourceKind.rawValue
     }
 
-    enum SourceKind: String, CaseIterable {
-        case spotify, youtube, appleMusic, search, paste
-
-        var label: String {
-            switch self {
-            case .spotify:    "Spotify"
-            case .youtube:    "YouTube"
-            case .appleMusic: "Apple Music"
-            case .search:     "Search"
-            case .paste:      "Pasted lyrics"
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .spotify, .appleMusic: "music.note"
-            case .youtube:              "play.rectangle"
-            case .search:               "magnifyingglass"
-            case .paste:                "doc.on.clipboard"
-            }
-        }
-
-        init(link: SongLinkKind) {
-            switch link {
-            case .spotify:    self = .spotify
-            case .youtube:    self = .youtube
-            case .appleMusic: self = .appleMusic
-            }
-        }
-    }
+    /// Where the song came from (SongFacts.swift, shared with Android).
+    typealias SourceKind = SongSourceKind
 
     // MARK: Derived
 
-    var sourceKind: SourceKind { SourceKind(rawValue: sourceKindRaw) ?? .paste }
     var model: MLXModel? { modelRaw.flatMap { MLXModel(rawValue: $0) } }
     var translationModel: MLXModel? { translationModelRaw.flatMap { MLXModel(rawValue: $0) } }
 
@@ -103,19 +74,6 @@ final class Song {
         get { deckIDRaw.flatMap { UUID(uuidString: $0) } }
         set { deckIDRaw = newValue?.uuidString }
     }
-
-    var pageURL: URL? {
-        guard let sourceURL, !sourceURL.isEmpty else { return nil }
-        return URL(string: sourceURL)
-    }
-
-    /// „Title · Artist“, or the title alone.
-    var displayName: String {
-        artist.isEmpty ? title : "\(title) · \(artist)"
-    }
-
-    var stanzas: [[String]] { SongText.stanzas(of: lyrics) }
-    var distinctLines: [String] { SongText.distinctLines(of: lyrics) }
 
     var lookups: [GlossaryEntry] {
         guard let lookupsData else { return [] }
@@ -141,10 +99,6 @@ final class Song {
     var lineTranslations: [SongLineGloss] { Self.decode(lineTranslationsData) }
     var lineNotes: [SongLineGloss] { Self.decode(lineNotesData) }
 
-    /// The English of every line translated so far, by `SongText.lineKey`.
-    var translationIndex: [String: String] { SongLineGloss.index(lineTranslations) }
-    var noteIndex: [String: String] { SongLineGloss.index(lineNotes) }
-
     func setTranslations(_ glosses: [SongLineGloss]) {
         lineTranslationsData = try? JSONEncoder().encode(glosses)
         updatedAt = .now
@@ -160,48 +114,12 @@ final class Song {
         updatedAt = .now
     }
 
-    /// Lines of the current lyrics that have no English yet. A line whose „English“ is its own
-    /// German handed back (`SongPrompts.isEcho`) counts as untranslated, so it can be asked again.
-    var untranslatedLines: [String] {
-        let index = translationIndex
-        return distinctLines.filter { line in
-            guard let english = index[SongText.lineKey(line)] else { return true }
-            return SongPrompts.isEcho(german: line, english: english)
-        }
-    }
-
-    /// The English to show under a line: nil when there is none or it's the German echoed.
-    func english(for line: String) -> String? {
-        guard let english = translationIndex[SongText.lineKey(line)],
-              !SongPrompts.isEcho(german: line, english: english) else { return nil }
-        return english
-    }
-
-    var isTranslated: Bool { !distinctLines.isEmpty && untranslatedLines.isEmpty }
-
     private static func decode(_ data: Data?) -> [SongLineGloss] {
         guard let data else { return [] }
         return (try? JSONDecoder().decode([SongLineGloss].self, from: data)) ?? []
     }
 }
 
-/// One line's English (or the tutor's note on it), keyed by the German line.
-nonisolated struct SongLineGloss: Codable, Hashable, Sendable {
-    var german: String
-    var english: String
-
-    static func index(_ glosses: [SongLineGloss]) -> [String: String] {
-        var out: [String: String] = [:]
-        for gloss in glosses where out[SongText.lineKey(gloss.german)] == nil {
-            out[SongText.lineKey(gloss.german)] = gloss.english
-        }
-        return out
-    }
-
-    static func upsert(_ glosses: [SongLineGloss], german: String, english: String) -> [SongLineGloss] {
-        let key = SongText.lineKey(german)
-        var out = glosses.filter { SongText.lineKey($0.german) != key }
-        out.append(SongLineGloss(german: german.trimmingCharacters(in: .whitespaces), english: english))
-        return out
-    }
-}
+// The derived members (source kind, stanzas, each line's English, the untranslated lines) are
+// `SongFacts`'s (SongFacts.swift), shared with Android's `SongRecord`; so is `SongLineGloss`.
+extension Song: SongFacts {}

@@ -41,7 +41,7 @@ import Testing
                                                      MatchingPairStat.self, MatchingRound.self, HoerenRound.self,
                                                      StudyStory.self, StoryReadingSession.self, StoryQuizAttempt.self,
                                                      JournalEntry.self, ClassCourse.self, ClassEntry.self,
-                                                     ClassMaterial.self, JobPosting.self]
+                                                     ClassMaterial.self, JobPosting.self, Song.self]
 
     static func t(_ seconds: Double) -> Date { Date(timeIntervalSinceReferenceDate: seconds) }
 
@@ -553,6 +553,34 @@ import Testing
         posting.updatedAt = t(817_500_200)
         context.insert(posting)
 
+        // Songs: one from a Spotify link with lyrics from LRCLIB, a lookup, two lines' English, a
+        // note, a linked deck and reading time. The same values are built in DieKarteiCore's
+        // SyncRecordTests (`songsMatchIOS`).
+        let song = Song(title: "Haltestelle", artist: "Die Kartei",
+                        lyrics: "Ich hab' dich gestern noch geseh'n\nAn der Haltestelle\n\nIs' schon okay",
+                        sourceKind: .spotify, createdAt: t(817_600_000))
+        song.id = UUID(uuidString: "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A")!
+        song.album = "Lieder"
+        song.durationSeconds = 185
+        song.sourceURL = "https://open.spotify.com/track/6aIHRl2E7HJ148v0zSE5xq"
+        song.syncedLyrics = "[00:01.00]Ich hab' dich gestern noch geseh'n"
+        song.lyricsProviderRaw = "lrclib"
+        song.lyricsProviderID = "4242"
+        song.recordLookup(german: "Haltestelle", english: "stop")
+        song.setTranslation("I saw you just yesterday", for: "Ich hab' dich gestern noch geseh'n")
+        song.setTranslation("At the stop", for: "An der Haltestelle")
+        song.setNote("„geseh'n“ is „gesehen“ with the e left off.", for: "Ich hab' dich gestern noch geseh'n")
+        song.translationModelRaw = MLXModel.gemma4_E2B_german.rawValue
+        song.modelRaw = MLXModel.gemma4_E2B_german.rawValue
+        song.deckIDRaw = "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D"
+        song.readingSeconds = 120
+        song.lastOpenedAt = t(817_600_300)
+        song.updatedAt = t(817_600_200)
+        context.insert(song)
+        let pastedSong = Song(title: "Ohne Link", lyrics: "Nur ein Satz", createdAt: t(817_600_400))
+        pastedSong.id = UUID(uuidString: "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B")!
+        context.insert(pastedSong)
+
         return [
             Sample(kind: "SavedDeck", label: "full", name: SavedDeckCodec.recordName(for: full), payload: SavedDeckCodec.known(full)),
             Sample(kind: "SavedDeck", label: "bare", name: SavedDeckCodec.recordName(for: bare), payload: SavedDeckCodec.known(bare)),
@@ -600,6 +628,8 @@ import Testing
             Sample(kind: "ClassEntry", label: "full", name: ClassEntryCodec.recordName(for: classEntry), payload: ClassEntryCodec.known(classEntry)),
             Sample(kind: "ClassMaterial", label: "paste", name: ClassMaterialCodec.recordName(for: handout), payload: ClassMaterialCodec.known(handout)),
             Sample(kind: "JobPosting", label: "paste", name: JobPostingCodec.recordName(for: posting), payload: JobPostingCodec.known(posting)),
+            Sample(kind: "Song", label: "full", name: SongCodec.recordName(for: song), payload: SongCodec.known(song)),
+            Sample(kind: "Song", label: "paste", name: SongCodec.recordName(for: pastedSong), payload: SongCodec.known(pastedSong)),
             Sample(kind: "ArchivedMemoryItem", label: "no-payload", name: ArchivedMemoryItemCodec.recordName(for: archivedBroken), payload: ArchivedMemoryItemCodec.known(archivedBroken)),
         ]
     }

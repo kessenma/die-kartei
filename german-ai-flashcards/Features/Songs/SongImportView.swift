@@ -258,11 +258,7 @@ struct SongImportView: View {
     }
 
     private func existing(_ match: LyricsMatch) -> Song? {
-        songs.first { $0.lyricsProviderRaw == "lrclib" && $0.lyricsProviderID == String(match.id) }
-            ?? songs.first {
-                LRCLIBClient.fold($0.title) == LRCLIBClient.fold(match.trackName)
-                    && LRCLIBClient.fold($0.artist) == LRCLIBClient.fold(match.artistName)
-            }
+        SongMatch.existing(match, in: songs)
     }
 
     private func save(_ match: LyricsMatch) {

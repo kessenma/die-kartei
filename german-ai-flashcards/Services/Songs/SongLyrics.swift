@@ -8,6 +8,9 @@
 //
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking  // URLSession off Apple platforms (Android)
+#endif
 
 // MARK: - Lines and stanzas
 

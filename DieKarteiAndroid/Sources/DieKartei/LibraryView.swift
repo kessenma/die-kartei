@@ -57,7 +57,7 @@ struct LibrarySegmentPicker: View {
 
 // MARK: - Reading
 
-/// Library ▸ Reading, as iOS's: what there is to read. Short Stories only on Android so far.
+/// Library ▸ Reading, as iOS's: what there is to read. Short Stories and Songs on Android so far.
 struct LibraryReadingList: View {
     @Binding var segment: LibraryView.Segment
 
@@ -70,8 +70,13 @@ struct LibraryReadingList: View {
                 } label: {
                     Label("Short Stories", decorativeSystemImage: "book.pages")
                 }
+                NavigationLink {
+                    SongListView()
+                } label: {
+                    Label("Songs", decorativeSystemImage: "music.note.list")
+                }
             } footer: {
-                Text("AI-written stories at your level. Open one to read it, hear it, and answer its questions.")
+                Text("AI-written stories at your level, and the songs you read along with. Open one to read it, study its words, and more.")
             }
             .themedListRow()
         }

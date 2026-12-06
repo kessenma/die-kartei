@@ -155,30 +155,12 @@ final class JobPrepLibrary {
             deck.includeExamples = true
             deck.includeGender = true
         }
-        var existing = cards(of: deck.id)
-        var keys = Set(existing.map { CardKind.matchKey($0.germanWord) })
-        var made: [CardRecord] = []
-        var added: [(german: String, english: String)] = []
-        for row in rows where row.include && row.makesCard {
-            let german = row.german.trimmingCharacters(in: .whitespacesAndNewlines)
-            let english = row.english.trimmingCharacters(in: .whitespacesAndNewlines)
-            let key = CardKind.matchKey(german)
-            guard !key.isEmpty, !keys.contains(key) else { continue }
-            let example = row.example.flatMap { $0.caseInsensitiveCompare(german) == .orderedSame ? nil : $0 }
-            let split = CardKind.split(german)
-            var card = CardRecord(deck: deck.id, germanWord: split.word, englishTranslation: english,
-                                  sortOrder: (existing.map(\.sortOrder).max() ?? -1) + 1)
-            card.wordType = split.wordType
-            card.article = split.article
-            card.exampleSentence = example
-            existing.append(card)
-            keys.insert(key)
-            made.append(card)
-            added.append((split.word, english))
-        }
+        let existing = cards(of: deck.id)
+        let made = Self.newCards(rows, deck: deck.id, existing: existing)
+        let added = made.map { (german: $0.germanWord, english: $0.englishTranslation) }
         guard !made.isEmpty else { return (0, deck.topic) }
         if rows.contains(where: { $0.include && $0.example != nil }) { deck.includeExamples = true }
-        deck.wordCount = existing.count
+        deck.wordCount = existing.count + made.count
         do {
             try records.transaction {
                 try records.put(deck)
@@ -195,6 +177,31 @@ final class JobPrepLibrary {
         reload()
         DeckLibrary.shared.reload()
         return (made.count, deck.topic)
+    }
+
+    /// The cards the rows make in a deck (iOS `JobVocabSaver.save` + `DeckCardAdder`): rows left
+    /// out or without a card's worth of English are skipped, and so is a word the deck already has.
+    /// Shared with the songs' library.
+    static func newCards(_ rows: [JobVocabRow], deck: UUID, existing: [CardRecord]) -> [CardRecord] {
+        var keys = Set(existing.map { CardKind.matchKey($0.germanWord) })
+        var sortOrder = existing.map(\.sortOrder).max() ?? -1
+        var made: [CardRecord] = []
+        for row in rows where row.include && row.makesCard {
+            let german = row.german.trimmingCharacters(in: .whitespacesAndNewlines)
+            let english = row.english.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = CardKind.matchKey(german)
+            guard !key.isEmpty, !keys.contains(key) else { continue }
+            let example = row.example.flatMap { $0.caseInsensitiveCompare(german) == .orderedSame ? nil : $0 }
+            let split = CardKind.split(german)
+            sortOrder += 1
+            var card = CardRecord(deck: deck, germanWord: split.word, englishTranslation: english, sortOrder: sortOrder)
+            card.wordType = split.wordType
+            card.article = split.article
+            card.exampleSentence = example
+            keys.insert(key)
+            made.append(card)
+        }
+        return made
     }
 
     // MARK: Known English (iOS `JobVocabKnown.index(postings:decks:)`)

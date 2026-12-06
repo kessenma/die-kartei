@@ -6,7 +6,7 @@ import SwiftData
 enum SongDeckStore {
     static let generatorRaw = "song"
 
-    static func deckTitle(for song: Song) -> String { "Lied: \(song.title)" }
+    static func deckTitle(for song: Song) -> String { song.deckTitle }
 
     static func deck(for song: Song, context: ModelContext) -> SavedDeck? {
         guard let deckID = song.deckID else { return nil }
@@ -102,12 +102,9 @@ enum SongWordInspector {
     }
 
     /// Earlier lookups first, then the spoken forms („hab“ → habe).
+    /// (`SongFacts.knownTranslations`, shared with Android.)
     @MainActor
     static func knownTranslations(for song: Song) -> [String: KnownTranslation] {
-        var known: [String: KnownTranslation] = [:]
-        for entry in song.lookups where known[entry.german.lowercased()] == nil {
-            known[entry.german.lowercased()] = KnownTranslation(german: entry.german, english: entry.english, source: .earlierLookup)
-        }
-        return known.merging(SongSpeech.knownTranslations(in: song.lyrics)) { lookup, _ in lookup }
+        song.knownTranslations
     }
 }

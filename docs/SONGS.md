@@ -30,10 +30,12 @@ still say which song it is, without a sign-in, and that is all this needs.
 | Spoken forms („hab'“ → habe) | `Services/Songs/SongSpeech.swift` |
 | Coverage and the missing words | `Services/Songs/SongVocab.swift` |
 | Tutor prompts and parsing (pure) | `Services/Songs/SongPrompts.swift` |
-| Line translations and explanations | `Services/Songs/SongTranslationService.swift` |
+| Line translations and explanations (shared loop) | `Services/Songs/SongLineTranslator.swift` |
+| … on iOS (MLX, SwiftData) | `Services/Songs/SongTranslationService.swift` |
+| What the fields mean (shared with Android) | `Models/SongFacts.swift`, `Services/SongRecord+Facts.swift` |
 | The song's deck, its inspector | `Services/Songs/SongDeckStore.swift` |
 | List, add sheet, reader, line sheet, edit sheet | `Features/Songs/` |
-| Sync | `Services/Sync/Codecs/SongCodecs.swift`, `SyncKinds.song` |
+| Sync | `Services/Sync/Codecs/SongCodecs.swift`, `SyncKinds.song`, `Core/Records/SongRecords.swift` |
 | Debug | `Features/Songs/SongDebug.swift` |
 | Tests | `german-ai-flashcardsTests/SongTests.swift` |
 
@@ -128,8 +130,43 @@ footer, „In the song:“, song decks first, a new deck is a song deck, the coa
 
 `Song` is in `SyncRegistry` (`SongCodec`, `SyncKinds.song`): `readingSeconds` a counter,
 `updatedAt`/`lastOpenedAt` max, `lookups` / `lineTranslations` / `lineNotes` merged entry by entry
-on the German, the rest last-writer-wins. Android doesn't store songs (no record in
-`Core/Records/`, nothing in `sync_golden.json`).
+on the German, the rest last-writer-wins. Android's `SongRecord` (`Core/Records/SongRecords.swift`)
+writes the same payload: golden rows `Song full` / `Song paste` in `sync_golden.json`, checked by
+iOS `SyncGoldenTests` and core `SyncRecordTests.songsMatchIOS`. Not yet in `android_golden.json`
+(`AndroidGoldenTests.notYetInGolden`).
+
+## Android
+
+Hören ▸ Lieder · Songs and Library ▸ Reading ▸ Songs, the same screens and labels as iOS.
+
+**Shared (DieKarteiCore, one copy for both apps):** `SongLyrics`, `SongLinkResolver` (URLSession
+through FoundationNetworking; Android finds a link inside shared text with a regex, Foundation
+there has no `NSDataDetector`), `SongSpeech`, `SongVocab` (its SwiftData `knownWords` is iOS's
+`SongVocab+Platform.swift`), `SongPrompts`, `Models/SongFacts.swift` (`SongSourceKind`,
+`SongLineGloss`, the derived members `Song` and `SongRecord` both get: stanzas, untranslated
+lines with the echo check, `english(for:)`, `knownTranslations`; `SongMatch.existing`), and
+**`SongLineTranslator`**: the line-by-line loop (batches of 8, numbered parse, echo check,
+one-line retry, Translate again, Explain) on `TutorGenerating`. iOS's `SongTranslationService` is
+now a thin wrapper that runs it on MLX with a SwiftData host (`SongModelHost`); Android runs it on
+llama.cpp (`TutorStore`) with `SongRecordHost`. Tests on a scripted tutor:
+`DieKarteiCore/Tests/.../SongLineTranslatorTests.swift`.
+
+**Android files:** `DieKarteiAndroid/Sources/DieKartei/SongLibrary.swift` (records, the song's
+deck with iOS's linked id, saves, known words, `SongWordInspector`, `SongRecordHost`) and
+`SongViews.swift` (list, add sheet, preview, paste form, reader, line sheet, edit sheet). The save
+sheet is the job ads' (`JobVocabSaveSheet(picks:songID:)`).
+
+**Differs from iOS:**
+- The iOS view files read SwiftData and MLX, so Android has its own copies of the screens.
+- The reader is word by word (`TappableGermanText`): no phrase selection, no Pencil, no „save
+  phrase“ sheet; Collect taps single words, and the line sheet picks a whole line. Spoken forms
+  are underlined (no dotted underline in SkipUI).
+- Add sheet: a paste button reads the clipboard (no `PasteButton`); the keyboard closes with
+  its Search key, a scroll, or Done in the title bar while typing (Android keyboards have no
+  accessory bar).
+- No „How to read along“ help (its gestures are iOS's).
+- The tutor is the phone's chosen GGUF tutor (`TutorStore.available`); without one the sections
+  say to download it under Settings ▸ Model & Downloads. Nothing starts a download.
 
 ## Debug
 
@@ -150,4 +187,5 @@ the add sheet with an Apple Music link that it resolves and searches (network). 
   filled in while the song plays in another app.
 - Subtitles for shows and films (`.srt`/`.vtt`, ARD/ZDF Mediathek) through the same reader and
   coverage, with a deck to study before an episode.
-- Android.
+- Android: a share target (Share ▸ Die Kartei from Spotify), and the song golden in
+  `android_golden.json`.

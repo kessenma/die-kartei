@@ -6,11 +6,11 @@
 //  job-ad word count and coverage (`JobVocabAnalyzer`, `JobVocabCoverage`) run over the lyrics
 //  with the spoken forms written out („hab'“ counts as „habe“) and the sung fillers („oh“,
 //  „yeah“, „lalala“) left out. „Known“ is every card in the learner's decks plus every Goethe
-//  word they have already studied in the Wortschatz box.
+//  word they have already studied in the Wortschatz box (`knownWords`, per platform: iOS's in
+//  SongVocab+Platform.swift, Android's in its SongLibrary). Foundation only, shared with Android.
 //
 
 import Foundation
-import SwiftData
 
 nonisolated struct SongVocabReport: Equatable, Sendable {
     let coverage: JobVocabCoverage
@@ -87,21 +87,5 @@ extension SongVocab {
             names.insert(word.lowercased())
         }
         return names
-    }
-
-    /// What counts as known: every card of the learner's own decks, and each Goethe word studied
-    /// at least once in the Wortschatz box (not the ones still waiting in it).
-    @MainActor
-    static func knownWords(in context: ModelContext) -> JobVocabDeckWords {
-        let decks = (try? context.fetch(FetchDescriptor<SavedDeck>())) ?? []
-        var words: [String] = []
-        for deck in decks {
-            if deck.isBrowsableContent {
-                words.append(contentsOf: deck.cards.map(\.germanWord))
-            } else if deck.kind == .goetheSRS {
-                words.append(contentsOf: deck.cards.filter { $0.totalReviews > 0 }.map(\.germanWord))
-            }
-        }
-        return JobVocabDeckWords(germanWords: words)
     }
 }

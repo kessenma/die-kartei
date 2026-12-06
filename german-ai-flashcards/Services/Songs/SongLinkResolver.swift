@@ -13,6 +13,9 @@
 //
 
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking  // URLSession off Apple platforms (Android)
+#endif
 
 nonisolated enum SongLinkKind: String, Sendable, CaseIterable {
     case spotify, youtube, appleMusic
@@ -59,11 +62,17 @@ nonisolated enum SongLinkResolver {
     static func firstURL(in text: String) -> URL? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if let url = URL(string: trimmed), url.scheme?.hasPrefix("http") == true, url.host != nil { return url }
+        #if canImport(Darwin)
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
         let range = NSRange(trimmed.startIndex..., in: trimmed)
         return detector.matches(in: trimmed, range: range)
             .compactMap(\.url)
             .first { $0.scheme?.hasPrefix("http") == true }
+        #else
+        // Android's Foundation has no working NSDataDetector: the first http(s) run of non-spaces.
+        guard let range = trimmed.range(of: #"https?://[^\s]+"#, options: [.regularExpression, .caseInsensitive]) else { return nil }
+        return URL(string: String(trimmed[range]))
+        #endif
     }
 
     static func kind(of url: URL) -> SongLinkKind? {
@@ -251,7 +260,7 @@ nonisolated enum SongLinkResolver {
 
     // MARK: Fetching
 
-    static let browserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+    static let browserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"  // android-copy-ok: a user agent, never shown
 
     /// The song behind a link. Throws `SongLinkError` with a sentence the screen can show.
     static func resolve(_ url: URL) async throws -> (kind: SongLinkKind, reference: SongReference) {

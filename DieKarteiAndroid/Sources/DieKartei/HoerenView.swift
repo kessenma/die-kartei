@@ -4,7 +4,8 @@ import SwiftUI
 /// The Hören room, as iOS's `HoerenHubView`: the exercises with iOS's rows (shared
 /// `HoerenExerciseRow`), Zuletzt from the saved rounds, and Statistik. The setups, the drills, the
 /// stats list and the Hör-Check are iOS's own files (linked into SharedViews); the rounds are
-/// `HoerenHistory`'s records. Worum geht's? opens a story in Hören mode (`HoerenStoryPickerView`).
+/// `HoerenHistory`'s records. Worum geht's? opens a story in Hören mode (`HoerenStoryPickerView`);
+/// Lieder · Songs opens the song list (SongViews.swift).
 /// Left out: iOS's line about rounds reaching other devices (Android doesn't sync yet).
 struct HoerenView: View {
     @State var history = HoerenHistory.shared
@@ -32,6 +33,19 @@ struct HoerenView: View {
                 Text("Hören").themedSectionHeader()
             } footer: {
                 Text("Listening is its own skill: the ear has to keep up without the text. These follow how the US Defense Language Institute tests it.")
+            }
+            .themedListRow()
+
+            Section {
+                NavigationLink {
+                    SongListView()
+                } label: {
+                    SongsEntryRow()
+                }
+            } header: {
+                Text("Lieder · Songs").themedSectionHeader()
+            } footer: {
+                Text("The songs you listen to anyway: their lyrics, the words you don't know yet, and each line's English.")
             }
             .themedListRow()
 
