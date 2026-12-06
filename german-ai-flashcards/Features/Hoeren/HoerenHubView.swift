@@ -17,6 +17,8 @@ struct HoerenHubView: View {
     let mlxService: MLXGenerationService
 
     @Query(sort: \HoerenRound.date, order: .reverse) private var rounds: [HoerenRound]
+    /// Lautpaare's row can be hidden (its own screen, or ⋯ here); default shown.
+    @AppStorage(LautpaarePrefs.shownKey) private var lautpaareShown = LautpaarePrefs.shownDefault
 
     private var recent: [HoerenRound] { Array(rounds.prefix(5)) }
 
@@ -37,6 +39,16 @@ struct HoerenHubView: View {
                     HoerenStoryPickerView(modelManager: modelManager, mlxService: mlxService)
                 } label: {
                     HoerenExerciseRow(kind: .gist)
+                }
+                if lautpaareShown {
+                    NavigationLink {
+                        LautpaareView(modelManager: modelManager)
+                    } label: {
+                        HoerenExerciseRow(kind: .lautpaare)
+                    }
+                    .swipeActions {
+                        Button("Ausblenden · Hide") { lautpaareShown = false }
+                    }
                 }
             } header: {
                 Text("Hören").themedSectionHeader()
@@ -73,6 +85,15 @@ struct HoerenHubView: View {
         }
         .themedListScreen()
         .navigationTitle(HoerenTile.title)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Toggle("Lautpaare zeigen · Show Lautpaare", isOn: $lautpaareShown)
+                } label: {
+                    Label("Optionen · Options", systemImage: "ellipsis.circle")
+                }
+            }
+        }
     }
 }
 
