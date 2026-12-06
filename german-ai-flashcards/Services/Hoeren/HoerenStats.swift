@@ -38,6 +38,8 @@ struct HoerenStats {
     var diktatMisses: [DiktatClass: Int] = [:]
     var endingByFocus: [GrammarFocus: Int] = [:]
     var gistRounds = 0
+    /// Lautpaare: items heard and picked right (the per-contrast numbers are `LautpaareStats`).
+    var lautpaareAsked = 0, lautpaareRight = 0
     var predictionsMade = 0, predictionsHit = 0
     /// Per level: numbers right / asked, and Diktat words right / words (the listening profile).
     var numbersByLevel: [String: (right: Int, asked: Int)] = [:]
@@ -114,6 +116,9 @@ struct HoerenStats {
                     predictionsMade += item.predictions?.count ?? 0
                     predictionsHit += item.predictionHits?.count ?? 0
                 }
+            case .lautpaare:
+                lautpaareAsked += round.askedCount
+                lautpaareRight += round.correctCount
             case nil:
                 break
             }
@@ -132,7 +137,7 @@ struct HoerenStats {
             .prefix(8).map { $0 }
     }
 
-    var isEmpty: Bool { kinds.isEmpty && diktatWords == 0 && gistRounds == 0 }
+    var isEmpty: Bool { kinds.isEmpty && diktatWords == 0 && gistRounds == 0 && lautpaareAsked == 0 }
 
     /// A count kept in halves (teilweise = ½) as text: 5 → "2½".
     nonisolated static func halfString(_ halves: Int) -> String {

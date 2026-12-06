@@ -36,6 +36,7 @@ struct HoerenExerciseRow: View {
         case .zahlen: "Prices, times, dates and phone numbers, heard once. You type the digits."
         case .diktat: "Hear a sentence, write it, and see which endings you missed."
         case .gist:   "Guess the words first, listen to a story, then say what it was about."
+        case .lautpaare: "Hear one word, pick which of two it was. A new voice each time."
         }
     }
 }
@@ -226,6 +227,18 @@ struct HoerenStatsList: View {
                     }
                 } header: {
                     Text("Worum geht's?").themedSectionHeader()
+                }
+                .themedListRow()
+            }
+            if stats.lautpaareAsked > 0 {
+                Section {
+                    HStack {
+                        Text("Words told apart")
+                        Spacer()
+                        Text("\(percent(stats.lautpaareRight, stats.lautpaareAsked)) of \(stats.lautpaareAsked)").monospacedDigit()
+                    }
+                } header: {
+                    Text("Lautpaare").themedSectionHeader()
                 }
                 .themedListRow()
             }

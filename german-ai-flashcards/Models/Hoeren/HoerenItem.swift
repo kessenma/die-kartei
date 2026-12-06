@@ -13,6 +13,9 @@ nonisolated enum HoerenRoundKind: String, Codable, CaseIterable, Identifiable, H
     case zahlen
     case diktat
     case gist
+    /// Lautpaare · Sound pairs: hear one word, pick which of two. Builds before it read the kind
+    /// as unknown (a plain „Hören“ row, no stats), so the rounds sync without breaking them.
+    case lautpaare
 
     var id: String { rawValue }
 
@@ -21,6 +24,7 @@ nonisolated enum HoerenRoundKind: String, Codable, CaseIterable, Identifiable, H
         case .zahlen: "Zahlen-Diktat"
         case .diktat: "Diktat"
         case .gist:   "Worum geht's?"
+        case .lautpaare: "Lautpaare"
         }
     }
 
@@ -29,6 +33,7 @@ nonisolated enum HoerenRoundKind: String, Codable, CaseIterable, Identifiable, H
         case .zahlen: "Numbers, heard once"
         case .diktat: "Write what you hear"
         case .gist:   "The gist in your own words"
+        case .lautpaare: "Sound pairs"
         }
     }
 
@@ -37,6 +42,7 @@ nonisolated enum HoerenRoundKind: String, Codable, CaseIterable, Identifiable, H
         case .zahlen: "number.circle"
         case .diktat: "text.cursor"
         case .gist:   "text.bubble"
+        case .lautpaare: "ear"
         }
     }
 }
@@ -112,6 +118,12 @@ nonisolated struct HoerenItem: Codable, Hashable, Sendable, Identifiable {
     /// Per key point: 0 nein, 1 teilweise, 2 ja (self-checked).
     var selfTicks: [Int]? = nil
     var revealedEarly: Bool? = nil
+
+    // Lautpaare (`expected` is the word that played, `typed` the one picked, `voice` the voice)
+    /// The pair's id in `lautpaare.json`.
+    var soundPair: String? = nil
+    /// The pair's contrast („u-ue“, „lang-kurz“…), so the stats survive a pair being dropped.
+    var soundContrast: String? = nil
 
     var numberKind: HoerenNumberKind? { numberKindRaw.flatMap(HoerenNumberKind.init(rawValue:)) }
     var confusion: HoerenConfusion? { confusionRaw.flatMap(HoerenConfusion.init(rawValue:)) }
