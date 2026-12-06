@@ -310,6 +310,20 @@ nonisolated enum SyncKinds {
 
     static let hoerenRound = SyncKindSpec(kind: "HoerenRound")
 
+    /// A song read along with (docs/SONGS.md). Lookups, line translations and line notes merge
+    /// entry by entry; the lyrics themselves are last-writer-wins.
+    static let song = SyncKindSpec(
+        kind: "Song",
+        rules: [
+            "readingSeconds": .counter,
+            "updatedAt": .max,
+            "lastOpenedAt": .max,
+            "lookups": .set(idField: "german", lowercasedID: true),
+            "lineTranslations": .set(idField: "german"),
+            "lineNotes": .set(idField: "german"),
+        ]
+    )
+
     /// In `SyncRegistry` order: parents before children.
     static let all: [SyncKindSpec] = [
         savedDeck, savedCard, quizResult,
@@ -320,7 +334,7 @@ nonisolated enum SyncKinds {
         chatConversation, chatMessage, jobPosting, learnedPhrase,
         classCourse, classEntry, classMaterial,
         wordArtwork, wordDrawingStat, quickDrawSet,
-        journalEntry, hoerenRound,
+        journalEntry, hoerenRound, song,
     ]
 
     static let byKind: [String: SyncKindSpec] = Dictionary(uniqueKeysWithValues: all.map { ($0.kind, $0) })

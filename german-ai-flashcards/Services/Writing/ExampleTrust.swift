@@ -13,7 +13,8 @@
 //  - teacher: document, class and job-ad decks: sentences the learner's teacher or a real job ad
 //    printed.
 //  - ungeprüft: model-written or mixed sources: AI decks, story decks (AI stories), conversation
-//    decks (chats), the Phrasen deck (saved from chats and stories), paper decks, the older
+//    decks (chats), the Phrasen deck (saved from chats and stories), paper decks, song decks
+//    (lyrics: spoken forms, community-typed), the older
 //    hand-made past-tense examples. Shown as a self-check gap with an "ungeprüft" label, never
 //    scored as wrong.
 //
@@ -60,6 +61,10 @@ nonisolated enum ExampleTrust: String, Codable, Hashable, Sendable, CaseIterable
             // Only the Tatoeba sentences are checked; those are found through `bundled`.
             return .ungeprueft
         case .generated, .story, .conversation, .phrase, .paper, .grammar:
+            return .ungeprueft
+        case .song:
+            // Real German, but sung: „hab'“, dropped endings and word order bent to the rhyme, from
+            // lyrics a library's listeners typed. A gap to check yourself, never scored.
             return .ungeprueft
         }
     }

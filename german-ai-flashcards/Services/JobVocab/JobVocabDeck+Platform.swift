@@ -17,11 +17,12 @@ nonisolated enum JobVocabCardRule {
 }
 
 extension JobVocabKnown {
-    static func index(postings: [JobPosting], decks: [SavedDeck]) -> [String: Entry] {
+    /// `extraLookups`: another source's lookups (a song's, newest first), which win over the ads'.
+    static func index(postings: [JobPosting], decks: [SavedDeck], extraLookups: [GlossaryEntry] = []) -> [String: Entry] {
         let cards = decks.filter(\.isBrowsableContent).flatMap { deck in
             deck.cards.map { Card(word: $0.germanWord, article: $0.article, english: $0.englishTranslation) }
         }
-        return index(cards: cards, lookups: postings.flatMap { $0.lookups.reversed() })
+        return index(cards: cards, lookups: postings.flatMap { $0.lookups.reversed() } + extraLookups.reversed())
     }
 }
 
@@ -29,7 +30,8 @@ enum JobVocabSaver {
     /// The rows that make a card, into `deck`. Returns how many were added (a word already in the
     /// deck is not added twice).
     @discardableResult
-    static func save(_ rows: [JobVocabRow], into deck: SavedDeck, feedsCoach: Bool, context: ModelContext) -> Int {
+    static func save(_ rows: [JobVocabRow], into deck: SavedDeck, feedsCoach: Bool, source: String = "job",
+                     context: ModelContext) -> Int {
         var added: [(german: String, english: String)] = []
         for row in rows where row.include && row.makesCard {
             let german = row.german.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -43,18 +45,18 @@ enum JobVocabSaver {
         if rows.contains(where: { $0.include && $0.example != nil }) { deck.includeExamples = true }
         try? context.save()
         if feedsCoach {
-            LearnerMemoryService.noteVocabEncounters(added, source: "job", in: context)
+            LearnerMemoryService.noteVocabEncounters(added, source: source, in: context)
         }
         return added.count
     }
 
-    /// A new deck for words gathered across ads. A job deck, so it sits under Job prep ▸ Job
-    /// decks and wears the briefcase in the Library.
-    static func makeDeck(named name: String, context: ModelContext) -> SavedDeck {
+    /// A new deck for words gathered across ads. A job deck by default, so it sits under Job
+    /// prep ▸ Job decks and wears the briefcase in the Library; the song reader makes song decks.
+    static func makeDeck(named name: String, generatorRaw: String = JobDeckStore.generatorRaw, context: ModelContext) -> SavedDeck {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let deck = SavedDeck(topic: trimmed.isEmpty ? "Job-Wortschatz" : String(trimmed.prefix(90)),
                              wordCount: 0, includeExamples: true, includeGender: true)
-        deck.generatorRaw = JobDeckStore.generatorRaw
+        deck.generatorRaw = generatorRaw
         context.insert(deck)
         return deck
     }
