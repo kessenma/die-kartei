@@ -5,6 +5,8 @@ import SwiftUI
 /// counterpart to `ConversationSettingsView`.
 struct StorySettingsView: View {
     @Bindable var modelManager: MLXModelManager
+    /// Nacherzählen · Retell (the same key as the story setup screen's switch).
+    @AppStorage(StoryRetell.settingKey) private var retellOn = StoryRetell.settingDefault
 
     var body: some View {
         Section {
@@ -35,12 +37,24 @@ struct StorySettingsView: View {
         .themedListRow()
 
         Section {
+            Toggle("Nacherzählen · Retell", isOn: $retellOn)
+        } header: {
+            Text("Nach der Geschichte · After the story").themedSectionHeader()
+        } footer: {
+            Text(retellOn
+                 ? "The story screen offers to retell the story in a few German sentences, with its pictures as cues. The tutor checks the sentences like an Aufsatz; you tick the key points."
+                 : "Off: the story screen doesn't offer Nacherzählen.")
+                .font(.caption2)
+        }
+        .themedListRow()
+
+        Section {
             Toggle("Share story words with the coach", isOn: $modelManager.storyFeedsCoach)
         } header: {
             Text("Coaching").themedSectionHeader()
         } footer: {
             Text(modelManager.storyFeedsCoach
-                 ? "Words you save while reading, blanks you miss, and the fixes the model suggests on your written answers go into the coach's memory — so they come back in conversations and in Coach's Notes."
+                 ? "Words you save while reading, blanks you miss, and the fixes the model suggests on your written answers and retellings go into the coach's memory — so they come back in conversations and in Coach's Notes."
                  : "Off — story reading stays out of the coach's memory.")
                 .font(.caption2)
         }

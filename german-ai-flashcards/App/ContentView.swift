@@ -246,6 +246,8 @@ struct ContentView: View {
                 mlxService: coordinator.mlxService
             ) { _ in showConversationSetup = false }
         }
+        .modifier(StoryRetellDebugPresenter(modelManager: coordinator.modelManager,
+                                            mlxService: coordinator.mlxService))
         .sheet(item: $debugStory) { story in
             NavigationStack {
                 StoryDetailView(

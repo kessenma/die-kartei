@@ -329,32 +329,8 @@ struct GistCompareCard: View {
                         .font(.caption.weight(.semibold).monospacedDigit())
                 }
             }
-            ForEach(Array(story.keyPoints.enumerated()), id: \.offset) { index, point in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(index + 1). \(point)").font(.callout)
-                    Picker("Point \(index + 1)", selection: Binding(
-                        get: { session.ticks.indices.contains(index) ? (session.ticks[index] ?? -1) : -1 },
-                        set: { value in
-                            if session.ticks.count < story.keyPoints.count {
-                                session.ticks = Array(repeating: nil, count: story.keyPoints.count)
-                            }
-                            session.ticks[index] = value
-                        }
-                    )) {
-                        Text("Ja").tag(2)
-                        Text("Teilweise").tag(1)
-                        Text("Nein").tag(0)
-                    }
-                    .pickerStyle(.segmented)
-                    .disabled(session.phase == .done)
-                    #if DEBUG
-                    if session.judged.indices.contains(index) {
-                        Text("Tutor (debug): \(session.judged[index]?.label ?? "unsure")")
-                            .font(.caption2).foregroundStyle(.orange)
-                    }
-                    #endif
-                }
-            }
+            KeyPointTicks(points: story.keyPoints, ticks: $session.ticks,
+                          disabled: session.phase == .done, notes: judgedNotes)
             Text("You decide; the score is yours to check. A point you said differently still counts.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -365,6 +341,15 @@ struct GistCompareCard: View {
             }
             #endif
         }
+    }
+
+    /// The DEBUG judge's verdict under each point; none in Release.
+    private var judgedNotes: [String?] {
+        #if DEBUG
+        session.judged.map { "Tutor (debug): \($0?.label ?? "unsure")" }
+        #else
+        []
+        #endif
     }
 
     @ViewBuilder
@@ -385,6 +370,45 @@ struct GistCompareCard: View {
                 Text("Compare with the English translation instead:")
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Text(english).font(.callout)
+            }
+        }
+    }
+}
+
+// MARK: - Key points, ticked
+
+/// The story's key points, each with a Ja · Teilweise · Nein pick by the learner. `ticks` holds
+/// 0 nein, 1 teilweise, 2 ja, nil until ticked (the format a gist round stores as `selfTicks`).
+/// Worum geht's? and Nacherzählen both show it.
+struct KeyPointTicks: View {
+    let points: [String]
+    @Binding var ticks: [Int?]
+    var disabled = false
+    /// A small line under a point (the DEBUG judge's verdict), by index.
+    var notes: [String?] = []
+
+    var body: some View {
+        ForEach(Array(points.enumerated()), id: \.offset) { index, point in
+            VStack(alignment: .leading, spacing: 6) {
+                Text("\(index + 1). \(point)").font(.callout)
+                Picker("Point \(index + 1)", selection: Binding(
+                    get: { ticks.indices.contains(index) ? (ticks[index] ?? -1) : -1 },
+                    set: { value in
+                        if ticks.count < points.count {
+                            ticks = Array(repeating: nil, count: points.count)
+                        }
+                        ticks[index] = value
+                    }
+                )) {
+                    Text("Ja").tag(2)
+                    Text("Teilweise").tag(1)
+                    Text("Nein").tag(0)
+                }
+                .pickerStyle(.segmented)
+                .disabled(disabled)
+                if notes.indices.contains(index), let note = notes[index] {
+                    Text(note).font(.caption2).foregroundStyle(.orange)
+                }
             }
         }
     }

@@ -37,6 +37,9 @@ struct StoryDetailView: View {
     @State private var phraseDraft: PhraseDraft?
     @State private var showHelp = false
     @State private var showQuiz = false
+    /// Nacherzählen · Retell (docs/ON_DEVICE_AI.md ▸ 5), pushed like the quiz.
+    @State private var showRetell = false
+    @AppStorage(StoryRetell.settingKey) private var retellOn = StoryRetell.settingDefault
     @State private var mode: StudyMode = .read
     /// Listen mode's predict → listen → summary → compare flow (Hören ▸ Worum geht's?).
     @State private var gist = StoryGistSession()
@@ -105,6 +108,7 @@ struct StoryDetailView: View {
             // Below both modes: words can be looked up from the transcript too.
             lookupSection
             questionSection
+            if showsRetell { retellSection }
         }
         // Innermost so it wins over `.themedListScreen()`'s own tint: Klar keeps the story model's
         // brand accent (pixel-identical to the old `.tint(theme.accent)`); the identity themes take
@@ -165,6 +169,9 @@ struct StoryDetailView: View {
         }
         .fullScreenCover(isPresented: $showReadAloud) {
             StoryReadAloudView(story: story, modelManager: modelManager, mlxService: mlxService)
+        }
+        .navigationDestination(isPresented: $showRetell) {
+            StoryRetellView(story: story, modelManager: modelManager, mlxService: mlxService)
         }
         .navigationDestination(isPresented: $showQuiz) {
             if let service {
@@ -552,6 +559,16 @@ struct StoryDetailView: View {
         if gist.phase == .compare || gist.phase == .done {
             Section {
                 compareCard
+                if gist.phase == .done, showsRetell {
+                    Button {
+                        openRetell()
+                    } label: {
+                        Label("Weiter: Nacherzählen · Retell it", systemImage: "text.bubble")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
             } header: {
                 Text("Vergleichen · Compare").themedSectionHeader()
             }
@@ -709,6 +726,53 @@ struct StoryDetailView: View {
             try? modelContext.save()
             showQuiz = true
         }
+    }
+
+    // MARK: - Nacherzählen
+
+    /// The setting is on and there is a story to retell.
+    private var showsRetell: Bool {
+        retellOn && !story.storyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var retellSection: some View {
+        Section {
+            Button(action: openRetell) {
+                HStack(spacing: 12) {
+                    Image(systemName: "text.bubble")
+                        .font(.title3)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Nacherzählen · Retell")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text("Tell it again in 3–5 German sentences, with the pictures as cues.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } footer: {
+            Text("The text hides while you write. The tutor checks your German; you tick the key points.")
+        }
+        .themedListRow()
+    }
+
+    private func openRetell() {
+        if isPlaying {
+            manualStop = true
+            SpeechService.shared.stop()
+        }
+        showRetell = true
     }
 
     // MARK: - Setup & saved words
