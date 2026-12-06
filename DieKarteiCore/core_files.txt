@@ -256,6 +256,7 @@ Services/StoryProgressService+Read.swift
 Services/StoryQuizHost.swift
 Services/StoryReadingTimer.swift
 Services/StoryRetell.swift
+Services/StoryRetellHost.swift
 Services/StoryStarterService.swift
 Services/StoryStudyService+Prompt.swift
 Services/StoryStudyService+Steps.swift

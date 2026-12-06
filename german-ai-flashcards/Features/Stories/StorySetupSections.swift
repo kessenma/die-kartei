@@ -188,6 +188,37 @@ struct StoryTranslationSetupSection: View {
     }
 }
 
+/// Nach der Geschichte: the Nacherzählen switch (`StoryRetell.settingKey`). `settingsHasIt` is
+/// false where Settings has no Stories pane (Android); `pictures` false where stories have none.
+struct StoryRetellSetupSection: View {
+    @Binding var isOn: Bool
+    var pictures = true
+    var settingsHasIt = true
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $isOn) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Nacherzählen · Retell")
+                    Text(pictures
+                         ? "After the story: tell it again in a few German sentences, with its pictures as cues."
+                         : "After the story: tell it again in a few German sentences, with its words as cues.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Nach der Geschichte · After the story").themedSectionHeader()
+        } footer: {
+            Text(isOn
+                 ? "Your sentences are checked by the tutor like an Aufsatz; you tick the story's key points yourself."
+                 : settingsHasIt
+                    ? "Off: the story screen doesn't offer it. Settings ▸ Stories has the same switch."
+                    : "Off: the story screen doesn't offer it.")
+        }
+    }
+}
+
 /// Write My Story, with whatever the owner puts under it.
 struct StoryWriteSection<Footer: View>: View {
     var isDisabled: Bool

@@ -181,7 +181,7 @@ struct StoryDetailView: View {
             StoryReadAloudView(story: story, modelManager: modelManager, mlxService: mlxService)
         }
         .navigationDestination(isPresented: $showRetell) {
-            StoryRetellView(story: story, modelManager: modelManager, mlxService: mlxService)
+            StoryRetellScreen(story: story, modelManager: modelManager, mlxService: mlxService)
         }
         .navigationDestination(isPresented: $showQuiz) {
             if let service {
@@ -570,14 +570,7 @@ struct StoryDetailView: View {
             Section {
                 compareCard
                 if gist.phase == .done, showsRetell {
-                    Button {
-                        openRetell()
-                    } label: {
-                        Label("Weiter: Nacherzählen · Retell it", systemImage: "text.bubble")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
+                    StoryRetellContinueButton(action: openRetell)
                 }
             } header: {
                 Text("Vergleichen · Compare").themedSectionHeader()
@@ -746,35 +739,7 @@ struct StoryDetailView: View {
     }
 
     private var retellSection: some View {
-        Section {
-            Button(action: openRetell) {
-                HStack(spacing: 12) {
-                    Image(systemName: "text.bubble")
-                        .font(.title3)
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Nacherzählen · Retell")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text("Tell it again in 3–5 German sentences, with the pictures as cues.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-                .padding(.vertical, 4)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        } footer: {
-            Text("The text hides while you write. The tutor checks your German; you tick the key points.")
-        }
-        .themedListRow()
+        StoryRetellEntrySection(onOpen: openRetell)
     }
 
     private func openRetell() {

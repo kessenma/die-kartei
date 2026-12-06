@@ -1103,16 +1103,6 @@ private struct SonarRipples: View {
     }
 }
 
-/// A gentle press-down spring shared by the round controls, so taps feel tactile without any
-/// added chrome.
-private struct SpringPressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.93 : 1)
-            .animation(.spring(response: 0.28, dampingFraction: 0.65), value: configuration.isPressed)
-    }
-}
-
 /// A live, mirrored level history radiating out from behind the mic while recording — the newest
 /// sample lands beside the button and older ones drift toward the edges, Voice-Memos style.
 private struct MicWaveform: View {
@@ -1209,89 +1199,6 @@ private struct LoadModelButton: View {
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { pulse = true }
-        }
-    }
-}
-
-/// Controls shown while recording: insert end punctuation, or scrap the turn and retry.
-struct RecordingControls: View {
-    let onPeriod: () -> Void
-    let onQuestion: () -> Void
-    let onComma: () -> Void
-    let onRestart: () -> Void
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        HStack(spacing: 12) {
-            PunctuationButton(symbol: ",", action: onComma)
-                .staggeredIn(0)
-            PunctuationButton(symbol: ".", action: onPeriod)
-                .staggeredIn(1)
-            PunctuationButton(symbol: "?", action: onQuestion)
-                .staggeredIn(2)
-            Button(action: onRestart) {
-                Label("Restart", systemImage: "arrow.counterclockwise")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 16)
-                    .frame(height: 44)
-                    .background(Color(.secondarySystemBackground), in: appTheme.pillShape)
-            }
-            .buttonStyle(SpringPressStyle())
-            .staggeredIn(3)
-        }
-    }
-}
-
-/// Pops a control in with a small springy scale, delayed by its position — used so the recording
-/// controls ripple into place left-to-right instead of appearing as one block. Under Reduce
-/// Motion the content just shows immediately.
-private struct StaggeredIn: ViewModifier {
-    let index: Int
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(shown ? 1 : 0)
-            .scaleEffect(shown ? 1 : 0.7)
-            .onAppear {
-                guard !reduceMotion else { shown = true; return }
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.65).delay(Double(index) * 0.05)) {
-                    shown = true
-                }
-            }
-            .onDisappear { shown = false }
-    }
-}
-
-private extension View {
-    func staggeredIn(_ index: Int) -> some View { modifier(StaggeredIn(index: index)) }
-}
-
-struct PunctuationButton: View {
-    let symbol: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(symbol)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .background(Color(.secondarySystemBackground), in: Circle())
-        }
-        .buttonStyle(SpringPressStyle())
-        .accessibilityLabel(accessibilityName)
-    }
-
-    private var accessibilityName: String {
-        switch symbol {
-        case "?": "Add question mark"
-        case ",": "Add comma"
-        default:  "Add period"
         }
     }
 }

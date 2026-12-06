@@ -143,3 +143,60 @@ struct StoryQuestionsSection: View {
         }
     }
 }
+
+// MARK: - Nacherzählen · Retell (docs/ON_DEVICE_AI.md ▸ 5)
+
+/// The story screen's last row: opens Nacherzählen. `pictures` is false where stories have no
+/// pictures (Android): the cues are then the story's words.
+struct StoryRetellEntrySection: View {
+    var pictures = true
+    let onOpen: () -> Void
+
+    var body: some View {
+        Section {
+            Button(action: onOpen) {
+                HStack(spacing: 12) {
+                    Image(systemName: "text.bubble")
+                        .font(.title3)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Nacherzählen · Retell")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                        Text(pictures
+                             ? "Tell it again in 3–5 German sentences, with the pictures as cues."
+                             : "Tell it again in 3–5 German sentences, with words from the story as cues.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } footer: {
+            Text("The text hides while you write. The tutor checks your German; you tick the key points.")
+        }
+        .themedListRow()
+    }
+}
+
+/// Under Hören's compare card once Fertig is pressed: on to Nacherzählen.
+struct StoryRetellContinueButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label("Weiter: Nacherzählen · Retell it", decorativeSystemImage: "text.bubble")
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+    }
+}

@@ -14,31 +14,32 @@
 //  The rules are in StoryRetell.swift (core, tested); this screen only shows them. Nothing of
 //  the attempt is kept with the story; the draft is kept on this device until Fertig.
 //
+//  Shared with Android (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews): the story,
+//  the tutor, the microphone and Fertig come from a `StoryRetellHost` (iOS: `StoryRetellBox`,
+//  StoryRetellView+Platform.swift, which also holds the Pencil page and the peek gesture; Android:
+//  StoryRetell+Android.swift).
+//
 
-import SwiftData
 import SwiftUI
 
 struct StoryRetellView: View {
-    @Bindable var story: StudyStory
-    @Bindable var modelManager: MLXModelManager
-    var mlxService: MLXGenerationService
+    let host: any StoryRetellHost
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.horizontalSizeClass) var sizeClass
 
     @State var text = ""
     @State var step = StoryRetell.Step()
     @State var runner = WritingCheckRunner()
     @State var peeking = false
     @State var scrollTarget: String?
-    @State private var startedAt = Date()
-    @State private var restored = false
-    @FocusState private var editorFocused: Bool
+    @State var startedAt = Date()
+    @State var restored = false
+    @FocusState var editorFocused: Bool
 
     // Spoken: the recognizer's transcript waits in `heard` until the learner takes it.
-    @State var recognizer = SpeechRecognitionService()
+    @State var recognizer: any SpeechInput
     @State var heard: String?
     @State var speechError: String?
 
@@ -46,26 +47,19 @@ struct StoryRetellView: View {
     @State var showPencil = false
     @State var pencilInk: Data?
 
-    #if DEBUG
-    /// `-stories.debugRetell nopictures`: the word cues on the seeded (illustrated) story.
-    @State var debugHidesPictures = false
-    /// `-stories.debugRetell notutor`: the screen as on a device with no tutor.
-    @State var debugNoTutor = false
-    #endif
-
-    private var draft: StoryRetell.Draft { StoryRetell.draft(text) }
-    private var points: [String] { story.keyPoints }
-
-    private var theme: ModelTheme {
-        StoryStudyService.followUpModel(wrote: story.model, fallback: modelManager.selectedStoryModel).theme
+    init(host: any StoryRetellHost) {
+        self.host = host
+        _recognizer = State(initialValue: host.makeSpeechInput())
     }
 
-    private var cues: StoryRetell.Cues {
-        var images = story.images
-        #if DEBUG
-        if debugHidesPictures { images = [] }
-        #endif
-        return StoryRetell.cues(images: images, glossary: story.glossary, storyText: story.storyText)
+    var story: any StudyStoryFacts { host.retellStory }
+    var draft: StoryRetell.Draft { StoryRetell.draft(text) }
+    var points: [String] { story.keyPoints }
+
+    var theme: ModelTheme { host.themeModel.theme }
+
+    var cues: StoryRetell.Cues {
+        StoryRetell.cues(images: host.cueImages, glossary: story.glossary, storyText: story.storyText)
     }
 
     var body: some View {
@@ -107,23 +101,14 @@ struct StoryRetellView: View {
         }
         .overlay { if peeking { peekOverlay } }
         .animation(.easeOut(duration: 0.15), value: peeking)
-        .sheet(isPresented: $showPencil) {
-            StoryRetellPencilSheet(ink: $pencilInk, typedText: text, accent: theme.accent) { taken in
-                text = taken
-            } onCheck: {
-                runCheck()
-            }
-            .presentationSizing(.page)
-        }
+        .retellPencilSheet(self)
         .onAppear {
-            SyncInUse.begin(story.id)
+            host.retellAppeared()
             restoreDraft()
-            #if DEBUG
-            applyDebugState()
-            #endif
+            retellPlatformAppear()
         }
         .onDisappear {
-            SyncInUse.end(story.id)
+            host.retellDisappeared()
             recognizer.cancel()
             runner.cancel()
         }
@@ -132,7 +117,7 @@ struct StoryRetellView: View {
 
     // MARK: - Header and peek
 
-    private var headerSection: some View {
+    var headerSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 Text(story.title)
@@ -155,21 +140,21 @@ struct StoryRetellView: View {
     }
 
     /// Hold to see the text; it hides again on letting go.
-    private var peekButton: some View {
-        Label("kurz zeigen", systemImage: "eye")
+    var peekButton: some View {
+        Label("kurz zeigen", decorativeSystemImage: "eye")
             .font(.caption.weight(.semibold))
             .foregroundStyle(.tint)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(.tint.opacity(0.12), in: Capsule())
             .contentShape(Capsule())
-            .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 80, perform: {}, onPressingChanged: { pressing in
+            .retellPeekGesture { pressing in
                 if pressing, !peeking { step.peeks += 1 }
                 peeking = pressing
-            })
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Kurz zeigen: hold to see the story")
-            .accessibilityAction(named: "Show the story for a moment") {
+            .retellPeekAction {
                 step.peeks += 1
                 peeking = true
                 Task {
@@ -179,9 +164,9 @@ struct StoryRetellView: View {
             }
     }
 
-    private var peekOverlay: some View {
+    var peekOverlay: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Kurz gezeigt · Let go to hide it", systemImage: "eye")
+            Label("Kurz gezeigt · Let go to hide it", decorativeSystemImage: "eye")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Text(story.storyText)
@@ -190,8 +175,9 @@ struct StoryRetellView: View {
             Spacer(minLength: 0)
         }
         .padding(20)
-        .frame(maxWidth: 700, maxHeight: .infinity, alignment: .top)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .frame(maxHeight: .infinity, alignment: .top)
+        .readableWidth(700)
+        .background(ThemeSystemColor.background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .shadow(color: .black.opacity(0.18), radius: 18, y: 6)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -202,7 +188,7 @@ struct StoryRetellView: View {
     // MARK: - Cues
 
     @ViewBuilder
-    private var cueSection: some View {
+    var cueSection: some View {
         switch cues {
         case .pictures(let records):
             Section {
@@ -227,7 +213,7 @@ struct StoryRetellView: View {
 
     // MARK: - Writing
 
-    private var writingSection: some View {
+    var writingSection: some View {
         Section {
             TextField("Erzähl die Geschichte nach …", text: $text, axis: .vertical)
                 .lineLimit(sizeClass == .regular ? 6...14 : 4...14)
@@ -252,41 +238,29 @@ struct StoryRetellView: View {
         }
     }
 
-    private var inputButtons: some View {
+    var inputButtons: some View {
         HStack(spacing: 10) {
             Button(action: toggleSpeech) {
                 Label(recognizer.isRecording ? "Stopp" : "Sprechen",
-                      systemImage: recognizer.isRecording ? "stop.circle.fill" : "mic")
+                      decorativeSystemImage: recognizer.isRecording ? "stop.circle.fill" : "mic")
                     .font(.subheadline.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .foregroundStyle(recognizer.isRecording ? Color.red : Color.primary)
-                    .background(Color(.tertiarySystemFill), in: Capsule())
+                    .background(ThemeSystemColor.tertiaryFill, in: Capsule())
             }
             .buttonStyle(.plain)
             .disabled(runner.phase.isRunning)
             if ThisDevice.kind == .iPad {
-                Button {
-                    editorFocused = false
-                    showPencil = true
-                } label: {
-                    Label("Stift", systemImage: "pencil")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .foregroundStyle(Color.primary)
-                        .background(Color(.tertiarySystemFill), in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .disabled(runner.phase.isRunning || recognizer.isRecording)
+                pencilButton
             }
         }
         .padding(.vertical, 2)
     }
 
-    private var recordingCard: some View {
+    var recordingCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Hört zu · Listening", systemImage: "waveform")
+            Label("Hört zu · Listening", decorativeSystemImage: "waveform")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.red)
             Text(recognizer.transcript.isEmpty ? "Sprich jetzt …" : recognizer.transcript)
@@ -305,9 +279,9 @@ struct StoryRetellView: View {
 
     /// The transcript, to fix before it joins the text: the recognizer is never told the story,
     /// so it hears what was said, not what should have been.
-    private var heardCard: some View {
+    var heardCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Gehört · Heard. Fix it, then add it", systemImage: "text.bubble")
+            Label("Gehört · Heard. Fix it, then add it", decorativeSystemImage: "text.bubble")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.tint)
             TextField("", text: Binding(get: { heard ?? "" }, set: { heard = $0 }), axis: .vertical)
@@ -320,7 +294,7 @@ struct StoryRetellView: View {
                     text = StoryRetell.appending(heard ?? "", to: text)
                     heard = nil
                 } label: {
-                    Label("Übernehmen · Add it", systemImage: "text.append")
+                    Label("Übernehmen · Add it", decorativeSystemImage: "text.append")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -332,7 +306,7 @@ struct StoryRetellView: View {
         .padding(.vertical, 4)
     }
 
-    private var checkSection: some View {
+    var checkSection: some View {
         Section {
             if tutorAvailable {
                 VStack(alignment: .leading, spacing: 8) {
@@ -385,7 +359,7 @@ struct StoryRetellView: View {
 
     // MARK: - After the check
 
-    private var sentencesSection: some View {
+    var sentencesSection: some View {
         Section {
             if let check = step.check {
                 ForEach(check.sentences) { sentence in
@@ -416,7 +390,7 @@ struct StoryRetellView: View {
         }
     }
 
-    private var keyPointsSection: some View {
+    var keyPointsSection: some View {
         Section {
             if points.isEmpty {
                 Text("This story has no key points. Compare with the text instead.")
@@ -451,7 +425,7 @@ struct StoryRetellView: View {
         }
     }
 
-    private var storyTextSection: some View {
+    var storyTextSection: some View {
         Section {
             Text(story.storyText)
                 .font(.callout)
@@ -461,7 +435,7 @@ struct StoryRetellView: View {
         }
     }
 
-    private var finishSection: some View {
+    var finishSection: some View {
         Section {
             HStack(spacing: 12) {
                 Button {
@@ -471,7 +445,7 @@ struct StoryRetellView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(14), style: .continuous))
+                        .background(ThemeSystemColor.tertiaryFill, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(14), style: .continuous))
                 }
                 .buttonStyle(.plain)
                 Button(action: finish) {
@@ -492,9 +466,9 @@ struct StoryRetellView: View {
         }
     }
 
-    private var coachFooter: String {
+    var coachFooter: String {
         let fixes = StoryRetell.coachCorrections(step.check).count
-        guard modelManager.storyFeedsCoach, fixes > 0 else {
+        guard host.feedsCoach, fixes > 0 else {
             return "Fertig counts your sentences as writing for today."
         }
         return "Fertig counts your sentences as writing for today, and \(fixes == 1 ? "the one-word fix goes" : "the \(fixes) one-word fixes go") to the coach, as in Aufsatz."
@@ -502,48 +476,28 @@ struct StoryRetellView: View {
 
     // MARK: - Actions
 
-    private var tutorModel: MLXModel? {
-        StoryRetell.preferredTutor(story: story.model, allowed: WritingTutorPick.options,
-                                   fallback: WritingTutorPick.current(modelManager))
-    }
+    var tutorAvailable: Bool { host.tutorAvailable }
 
-    var tutorAvailable: Bool {
-        #if DEBUG
-        if debugNoTutor { return false }
-        if StoryRetellDebug.state != nil || WritingCannedTutor.isRequested { return true }
-        #endif
-        return tutorModel != nil
-    }
-
-    private func makeTutor() -> WritingTutor? {
-        #if DEBUG
-        if debugNoTutor { return nil }
-        if let canned = StoryRetellDebug.cannedTutor() { return canned }
-        if WritingCannedTutor.isRequested { return WritingCannedTutor() }
-        #endif
-        return tutorModel.map { WritingMLXTutor(service: mlxService, model: $0) }
-    }
-
-    private var canCheck: Bool {
+    var canCheck: Bool {
         draft.canCheck && tutorAvailable && !runner.phase.isRunning && !recognizer.isRecording && heard == nil
     }
 
     func runCheck() {
-        guard draft.canCheck, !runner.phase.isRunning, let tutor = makeTutor() else { return }
+        guard draft.canCheck, !runner.phase.isRunning, let tutor = host.makeTutor() else { return }
         editorFocused = false
         heard = nil
         let entry = StoryRetell.checkEntry(title: story.title, level: story.level, text: text)
         let pointCount = points.count
-        let context = modelContext
+        let host = self.host
         Task {
             await runner.run(entry: entry, tutor: tutor,
-                             memoryHint: { LearnerMemoryService.correctionHint(in: context) }) { check, checked in
+                             memoryHint: { host.correctionHint() }) { check, checked in
                 step.checked(check, text: checked, points: pointCount)
             }
         }
     }
 
-    private func toggleSpeech() {
+    func toggleSpeech() {
         if recognizer.isRecording {
             recognizer.stop()
             return
@@ -552,37 +506,33 @@ struct StoryRetellView: View {
         speechError = nil
         Task {
             guard await recognizer.requestAuthorization() else {
-                switch recognizer.availability {
-                case .denied(let why), .unavailable(let why): speechError = why
-                default: speechError = "Speech recognition isn't available."
-                }
+                speechError = recognizer.unavailableMessage ?? "Speech recognition isn't available."
                 return
             }
             recognizer.start { final in
                 heard = final.isEmpty ? nil : final
             }
-            if case .unavailable(let why) = recognizer.availability { speechError = why }
+            if !recognizer.isRecording, let why = recognizer.unavailableMessage { speechError = why }
         }
     }
 
     /// Credits the day and hands the one-word fixes to the coach, once, then leaves.
-    private func finish() {
+    func finish() {
         guard step.finish() else { return }
         recognizer.cancel()
-        StoryRetellRecorder.finish(check: step.check,
-                                   text: step.check == nil ? text : draft.checkedText,
-                                   seconds: Int(Date().timeIntervalSince(startedAt)),
-                                   feedsCoach: modelManager.storyFeedsCoach, in: modelContext)
+        host.finishRetell(check: step.check,
+                          text: step.check == nil ? text : draft.checkedText,
+                          seconds: Int(Date().timeIntervalSince(startedAt)))
         clearDraft()
         dismiss()
     }
 
     // MARK: - The draft (this device only)
 
-    private static let draftStoryKey = "stories.retellDraft.storyID"
-    private static let draftTextKey = "stories.retellDraft.text"
+    static let draftStoryKey = "stories.retellDraft.storyID"
+    static let draftTextKey = "stories.retellDraft.text"
 
-    private func restoreDraft() {
+    func restoreDraft() {
         guard !restored else { return }
         restored = true
         let defaults = UserDefaults.standard
@@ -592,7 +542,7 @@ struct StoryRetellView: View {
         }
     }
 
-    private func saveDraft(_ value: String) {
+    func saveDraft(_ value: String) {
         guard restored, step.phase != .done else { return }
         let defaults = UserDefaults.standard
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -603,7 +553,7 @@ struct StoryRetellView: View {
         defaults.set(value, forKey: Self.draftTextKey)
     }
 
-    private func clearDraft() {
+    func clearDraft() {
         UserDefaults.standard.removeObject(forKey: Self.draftStoryKey)
         UserDefaults.standard.removeObject(forKey: Self.draftTextKey)
     }

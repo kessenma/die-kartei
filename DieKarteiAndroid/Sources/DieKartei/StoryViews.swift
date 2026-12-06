@@ -136,7 +136,9 @@ struct StoryListView: View {
 /// hidden, say the gist, compare it with the key points (written by the tutor for a story that has
 /// none), the attempt saved as a Hören round. Both: the words looked up here, and iOS's quiz
 /// (`StoryQuizView`, linked) with written answers graded by the phone's tutor. Time with the story
-/// is logged as iOS logs it, under the mode it was spent in. A double-tap on a word in the German
+/// is logged as iOS logs it, under the mode it was spent in. Both: Nacherzählen as the last row,
+/// and „Weiter: Nacherzählen“ under Hören's compare card once it's done (iOS's `StoryRetellView`,
+/// linked; StoryRetell+Android.swift). A double-tap on a word in the German
 /// text opens iOS's word inspector (`TappableGermanText`, `WordInspectorSheet`): its English, and
 /// a save into the story's deck; lookups and saves count with the reading, as iOS. Dialogue and
 /// E-Mail stories read each speaker in their role's voice. Not here yet: pictures.
@@ -182,6 +184,10 @@ struct StoryDetailView: View {
     @State var savedWords: Set<String> = []
     @State var lookups = 0
     @State var wordsSaved = 0
+    /// Nacherzählen · Retell (iOS's `StoryRetellView`, linked), pushed like the quiz.
+    @State var retellStory: StudyStoryRecord?
+    @State var retellRun = UUID()
+    @AppStorage(StoryRetell.settingKey) var retellOn = StoryRetell.settingDefault
     @Environment(\.scenePhase) var scenePhase
     @Environment(\.appTheme) var appTheme
 
@@ -281,12 +287,22 @@ struct StoryDetailView: View {
                 quizRun = UUID()
                 quizStory = updated
             }
+            if showsRetell(story) {
+                StoryRetellEntrySection(pictures: false) { openRetell(story) }
+            }
         }
         .navigationDestination(isPresented: Binding(get: { quizStory != nil }, set: { if !$0 { quizStory = nil } })) {
             if let quizStory {
                 // Keyed per run: Skip keeps a pushed view's state between pushes.
                 StoryQuizView(host: AndroidStoryQuizHost(story: quizStory), isListening: mode == .listen)
                     .id(quizRun)
+            }
+        }
+        .navigationDestination(isPresented: Binding(get: { retellStory != nil }, set: { if !$0 { retellStory = nil } })) {
+            if let retellStory {
+                // Keyed per run: Skip keeps a pushed view's state between pushes.
+                StoryRetellView(host: AndroidStoryRetellHost(story: retellStory))
+                    .id(retellRun)
             }
         }
         .sheet(isPresented: Binding(
@@ -448,6 +464,9 @@ struct StoryDetailView: View {
         if gist.phase == .compare || gist.phase == .done {
             Section {
                 compareCard(story)
+                if gist.phase == .done, showsRetell(story) {
+                    StoryRetellContinueButton { openRetell(story) }
+                }
             } header: {
                 Text("Vergleichen · Compare").themedSectionHeader()
             }
@@ -561,6 +580,19 @@ struct StoryDetailView: View {
     func finishGist(_ story: StudyStoryRecord) {
         gist.save(story: library.story(story.id) ?? story, points: story.keyPoints)
         gist.phase = .done
+    }
+
+    // MARK: - Nacherzählen
+
+    /// The setting is on and there is a story to retell (iOS's `showsRetell`).
+    func showsRetell(_ story: StudyStoryRecord) -> Bool {
+        retellOn && !story.storyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func openRetell(_ story: StudyStoryRecord) {
+        listener?.stop()
+        retellRun = UUID()
+        retellStory = story
     }
 
     // MARK: - The tutor on demand

@@ -302,22 +302,7 @@ struct StorySetupView: View {
 
     /// The follow-ups a story offers besides its questions.
     private var retellSection: some View {
-        Section {
-            Toggle(isOn: $retellOn) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Nacherzählen · Retell")
-                    Text("After the story: tell it again in a few German sentences, with its pictures as cues.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        } header: {
-            Text("Nach der Geschichte · After the story").themedSectionHeader()
-        } footer: {
-            Text(retellOn
-                 ? "Your sentences are checked by the tutor like an Aufsatz; you tick the story's key points yourself."
-                 : "Off: the story screen doesn't offer it. Settings ▸ Stories has the same switch.")
-        }
+        StoryRetellSetupSection(isOn: $retellOn)
     }
 
     private var imageModelDownloadRow: some View {

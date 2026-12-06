@@ -4,7 +4,7 @@ import SwiftUI
 
 /// Home ▸ Reading ▸ Short Stories ▸ New Story, as iOS's `StorySetupView`: which tutor writes, then
 /// iOS's form (StorySetupSections.swift, linked: topic, style and level, questions, translation,
-/// Write My Story), the story written by the phone's tutor with iOS's steps (`StoryWriter`, shared)
+/// Nacherzählen, Write My Story), the story written by the phone's tutor with iOS's steps (`StoryWriter`, shared)
 /// under iOS's overlay (`GeneratingStoryView`, linked), and the finished story opened.
 ///
 /// Android has one tutor for everything (Settings ▸ Model & Downloads), so the tutor row links
@@ -30,6 +30,8 @@ struct StorySetupView: View {
     /// Briefly true after „Add to Batch Queue“, to flash the confirmation.
     @State var justQueued = false
     @FocusState var topicFocused: Bool
+    /// Nacherzählen · Retell after the story (iOS: also in Settings ▸ Stories, not on Android yet).
+    @AppStorage(StoryRetell.settingKey) var retellOn = StoryRetell.settingDefault
     @Environment(\.appTheme) var appTheme
 
     static let workID = "story"
@@ -57,6 +59,8 @@ struct StorySetupView: View {
                     set: { settings.storyTranslationEnabled = $0 }
                 ))
                 .themedListRow()
+                StoryRetellSetupSection(isOn: $retellOn, pictures: false, settingsHasIt: false)
+                    .themedListRow()
                 StoryWriteSection(isDisabled: trimmedTopic.isEmpty || writer?.isRunning == true, theme: theme,
                                   onWrite: generate) {
                     // Same settings, but queued for later (Short Stories ▸ Batch Queue), as iOS.

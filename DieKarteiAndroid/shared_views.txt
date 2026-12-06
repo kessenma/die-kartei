@@ -18,6 +18,7 @@ Features/Conversation/ConversationSetupSections.swift
 Features/Conversation/ConversationSummaryView.swift
 Features/Conversation/JobPostingSheet.swift
 Features/Conversation/ModelLoadingBanner.swift
+Features/Conversation/RecordingControls.swift
 Features/Conversation/RecruiterWarmupView.swift
 Features/Conversation/ReviewDeckView.swift
 Features/Conversation/ScenarioPickerView.swift
@@ -170,6 +171,8 @@ Features/Spiele/Setup/SourcePickerRow.swift
 Features/Stories/CEFRLevelChip.swift
 Features/Stories/GeneratingStoryAnimations.swift
 Features/Stories/GeneratingStoryView.swift
+Features/Stories/Retell/StoryRetellParts.swift
+Features/Stories/Retell/StoryRetellView.swift
 Features/Stories/StoryGenre+Style.swift
 Features/Stories/StoryListFilterBar.swift
 Features/Stories/StoryPhaseRail.swift

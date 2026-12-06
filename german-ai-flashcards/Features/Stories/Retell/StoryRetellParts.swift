@@ -2,44 +2,14 @@
 //  StoryRetellParts.swift
 //  german-ai-flashcards
 //
-//  Nacherzählen's pieces: the pictures as numbered cues, the word cues for a story without
-//  pictures, and one checked sentence (✓, the fix as a word diff with its short why, or
-//  "prüfen" when the tutor wasn't sure).
+//  Nacherzählen's pieces: the word cues for a story without pictures, and one checked sentence
+//  (✓, the fix as a word diff with its short why, or "prüfen" when the tutor wasn't sure). The
+//  pictures as numbered cues are `StoryRetellPictureStrip` (iOS: StoryRetellPictureStrip.swift).
+//
+//  Shared with Android (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews).
 //
 
 import SwiftUI
-
-/// The story's pictures in order, each numbered, as cues to retell from.
-struct StoryRetellPictureStrip: View {
-    let records: [StoryImageRecord]
-    let storyID: UUID
-    let accent: Color
-    /// Side of one square picture, in points.
-    let side: CGFloat
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Array(records.enumerated()), id: \.element.fileName) { index, record in
-                    StoryIllustrationView(record: record, storyID: storyID, accent: accent,
-                                          fit: .banner(height: side))
-                        .frame(width: side, height: side)
-                        .overlay(alignment: .topLeading) {
-                            Text("\(index + 1)")
-                                .font(.caption.weight(.bold).monospacedDigit())
-                                .frame(minWidth: 22, minHeight: 22)
-                                .background(.regularMaterial, in: Circle())
-                                .padding(6)
-                                .accessibilityHidden(true)
-                        }
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Picture \(index + 1) of \(records.count)")
-                }
-            }
-        }
-        .frame(height: side)
-    }
-}
 
 /// A story without pictures: the glossary's words in the order the story uses them.
 struct StoryRetellWordCues: View {
@@ -100,16 +70,16 @@ struct StoryRetellSentenceRow: View {
         switch sentence.outcome {
         case .ok:
             Image(systemName: "checkmark").foregroundStyle(.green).fontWeight(.bold)
-                .accessibilityLabel("Correct")
+                .spokenAs("Correct")
         case .fix:
             Image(systemName: "pencil").foregroundStyle(.red)
-                .accessibilityLabel("Corrected")
+                .spokenAs("Corrected")
         case .unsure:
             Image(systemName: "questionmark").foregroundStyle(.orange).fontWeight(.bold)
-                .accessibilityLabel("Unsure: check with your teacher")
+                .spokenAs("Unsure: check with your teacher")
         case .skipped:
             Image(systemName: "minus").foregroundStyle(.secondary)
-                .accessibilityLabel("Left alone")
+                .spokenAs("Left alone")
         }
     }
 }

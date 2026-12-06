@@ -126,11 +126,8 @@ extension StoryRetellView {
             text = StoryRetellDebug.spokenStart
             heard = StoryRetellDebug.spokenTranscript
             return
-        case .nopictures:
-            debugHidesPictures = true
-        case .notutor:
-            debugNoTutor = true
         default:
+            // nopictures and notutor are the host's (`StoryRetellBox` reads the state).
             break
         }
         text = StoryRetellDebug.retelling
@@ -148,8 +145,8 @@ extension StoryRetellView {
             Task {
                 try? await Task.sleep(for: .seconds(2))
                 let marks = [2, 2, 1, 0]
-                for (index, value) in marks.enumerated() where index < story.keyPoints.count {
-                    step.tick(index, value, points: story.keyPoints.count)
+                for (index, value) in marks.enumerated() where index < points.count {
+                    step.tick(index, value, points: points.count)
                 }
                 if state == .text { step.textShown = true } else { scrollTarget = "keypoints" }
             }
@@ -210,7 +207,7 @@ struct StoryRetellDebugPresenter: ViewModifier {
 
     private func screen(_ story: StudyStory, close: @escaping () -> Void) -> some View {
         NavigationStack {
-            StoryRetellView(story: story, modelManager: modelManager, mlxService: mlxService)
+            StoryRetellScreen(story: story, modelManager: modelManager, mlxService: mlxService)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Geschichte", action: close)
