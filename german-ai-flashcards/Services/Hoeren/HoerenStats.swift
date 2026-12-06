@@ -44,6 +44,8 @@ struct HoerenStats {
     var wordsByLevel: [String: (right: Int, total: Int)] = [:]
     /// Diktat ▸ Wörter: words from the learner's decks, right / dictated („Aus deinen Decks“).
     var deckWords = 0, deckRight = 0
+    /// Verstanden?: sentences read aloud after a Diktat, their words, and the words understood.
+    var readAloudSentences = 0, readAloudWords = 0, readAloudUnderstood = 0
     /// Hör-Checks, newest first: the day and each part's share right.
     var checks: [(date: Date, numbers: Double?, words: Double?)] = []
 
@@ -100,6 +102,11 @@ struct HoerenStats {
                     }
                 }
             case .diktat:
+                for read in round.items.compactMap(\.readAloud) {
+                    readAloudSentences += 1
+                    readAloudWords += read.words
+                    readAloudUnderstood += read.understood
+                }
                 for result in round.items.compactMap(\.diktat) {
                     diktatWords += result.referenceCount
                     diktatRight += result.rightCount

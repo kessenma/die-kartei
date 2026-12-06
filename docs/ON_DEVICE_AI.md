@@ -183,6 +183,94 @@ sentence is never given to the recognizer as a hint. Missed sounds can point to 
 Docs when it ships: `docs/HOEREN.md` (Diktat), docs site `features/hoeren.mdx` (Diktat section; tag:
 no AI), Settings ▸ Sources if a study is cited in the app (`FSI_DLI_ROADMAP.md` convention).
 
+### Build notes (branch `ai-verstanden`, iOS; not yet tried on a device)
+
+Open questions: `docs/on-device-ai/questions-verstanden.md`.
+
+**Flow.** With the switch on, a revealed sentence in a normal Diktat round gets „Jetzt du · Your
+turn“ under the result (and under the second try, if open) in place of the Weiter button: the red
+mic (or „Aufnehmen · Record“) starts, „Stopp“ stops (it also stops by itself after 30 s), and the
+recognizer's final result is awaited for up to 1.2 s. The result card: each word green (verstanden)
+or grey and struck (nicht verstanden), the two counts, „Heard: „…zu meiner **Grußmutter** nach
+**Wirzburg**““ (two words of context, unmatched words bold; „Nothing heard for „X““ for a word left
+out), Vergleichen · Compare with **Du** (the recording), **Stimme** (the item's Diktat voice and
+music rule), **Beide** (you, a 0.35 s pause, the voice), the note „A recognizer is not a teacher…“,
+then Nochmal (records again at once) / Weiter. Before a result: Überspringen / Aufnehmen. The
+drill scrolls the card into view when a recording starts or a result comes in.
+
+**Invariants.**
+- The expected sentence is never given to the recognizer (no `contextualStrings`, no custom
+  language model); `SpeechRecognitionService` says so in its header.
+- Never a score, a grade or „falsch“; a missed word is „nicht verstanden“.
+- Nothing reaches the SRS schedule, `LearnerProfile.grammar`, `noteSlips`/`DiktatCoachNotes`, the
+  Diktat score (`correct`, `diktat`) or the Hören deck. Only `HoerenItem.readAloud` (words,
+  understood, tries; the last reading of the sentence) is stored: a blob field, nil left out of the
+  JSON, so no codec, record or golden change, and older apps ignore it (tested).
+- The recording is one temp file (`tmp/verstanden-du.caf`), overwritten by the next; the recognized
+  text isn't stored.
+- Sentences only: not Diktat ▸ Wörter, not the iPad table, not the Hör-Check (`check:` rounds).
+- iOS only (`DiktatDevice.readAloudAvailable`): Android's `DiktatView+Platform.swift` has `false` and
+  an empty `readAloudStep`; the Mac returns false too (microphone path untried).
+
+**The comparison** (`ReadAloudCheck`, core, Foundation only). Words split as `DiktatScorer.words`;
+key = lowercase, ß → ss, hyphens and apostrophes dropped, € / % / & as words; umlauts not folded
+(„schon“ for „schön“ is a miss). Digits match number words both ways through `GermanNumberSpeller`
+(0–2100, years 1100–1999, ordinals 1–100 with endings, every form of „ein“; „1.000“ is a thousand).
+A word-level edit distance where a 1:1 match or a compound split/joined up to three ways costs 0;
+fillers (äh, ähm, hm…) are dropped; extra words never count. Missed words between two matches are
+paired with the unmatched heard words there (one heard word for several misses goes to the most
+alike). Not handled: clock times written as „8:30“.
+
+**Stats.** `DiktatRoundStats.readAloud/readAloudWords/readAloudUnderstood` → a „Laut gelesen“ tile
+on the finish (only after a round with readings); `HoerenStats.readAloudSentences/Words/Understood`
+→ a line in Hören ▸ Statistik ▸ Diktat. Never mixed into the Diktat numbers.
+
+**The probe** (Settings ▸ Developer ▸ Vorlese-Probe, DEBUG + TestFlight, iOS). `ReadAloudProbe`
+(core): the 30 bank sentences (Goethe A1/A2 examples; a test checks they are in the bank) and 10
+bank sentences with one authored slip each (4 endings, 3 articles, 3 verb forms), a slip after
+every three ordinary ones, the slipped word in orange. Each reading's recognized text is kept
+(`readAloudProbe.run`, earlier runs under `readAloudProbe.earlierRuns`). Results: correctly read
+words missed (the 30), slips repaired (heard as the correct form) / caught / other, per kind; a
+device header (app, model, OS, recognizer locale, on-device or not); Copy / Share in a pinned bar.
+
+**Files.**
+
+| What | Where |
+|---|---|
+| Comparison, stored record | `Services/Hoeren/ReadAloudCheck.swift` (core) |
+| Probe sentences, slips, summary, report | `Services/Hoeren/ReadAloudProbe.swift` (core) |
+| Jetzt du, result, playback | `Features/Hoeren/Diktat/ReadAloudStepView.swift` (iOS) |
+| Hook in the shared drill | `DiktatView.swift` (`readAloudOn`, `noteReadAloud`, scroll), `DiktatView+Platform.swift` (iOS `readAloudStep`; Android stub) |
+| Setting | `DiktatPrefs.readAloudKey`, `DiktatReadAloudSection` (setup + options sheet), Settings ▸ Voice ▸ „Hören ▸ Diktat“ |
+| Recording to a file, wait for the final result | `SpeechRecognitionService.start(recordingTo:onFinal:)`, `stop(waitForFinal:)` |
+| Probe screen | `Features/Settings/ReadAloudProbeView.swift`, row in `DeveloperSettingsView` |
+| Debug | `Features/Hoeren/Diktat/ReadAloudDebug.swift` |
+| Tests | core `ReadAloudCheckTests` (21), iOS `ReadAloudTests` (5) |
+
+**Settings keys.**
+
+| Key | Default | What |
+|---|---|---|
+| `hoeren.diktatReadAloud` | `false` | Verstanden? after each revealed sentence |
+| `readAloudProbe.run`, `readAloudProbe.earlierRuns` | – | the probe's current and earlier runs (this device) |
+
+**Debug launch arguments** (DEBUG; the simulator has no microphone).
+
+| Argument | Does |
+|---|---|
+| `-hoeren.debugOpen readAloud` | The wireframe's sentence answered with „meine“, revealed, „Jetzt du“ (forces the step on). |
+| `-hoeren.debugOpen readAloudRecording` | The same with a fake recording running (moving bars, the timer). |
+| `-hoeren.debugOpen readAloudResult` | The result from a canned transcript; `-hoeren.debugHeard "<text>"` sets it (default „Wir fahren am Wochenende zu meiner Grußmutter nach Wirzburg“). Du / Beide look enabled but there is no recording to play. |
+| `-hoeren.debugOpen readAloudDenied` | The microphone refused. |
+| `-hoeren.debugOpen readAloudFinish` | A three-sentence finish with two sentences read aloud (the „Laut gelesen“ tile). |
+| `-hoeren.debugOpen readAloudProbe` / `readAloudProbeResults` | The probe fresh / with a canned 40-sentence run. |
+| `-hoeren.diktatReadAloud 1` | The switch on for one launch (any Diktat screen). |
+
+**Needs Kyle's iPhone.** Everything with a microphone: permissions on first use, real recognition
+(on-device de-DE), the recording and its playback after the record → play audio-session switch,
+Beide, the 30 s stop, the final-result wait, music from another app while recording, and the probe
+run itself. Screens from the simulator (iPhone 17e): `~/.hermes/cache/scratch/ai-verstanden/shots/`.
+
 ## 4. Lautpaare
 
 A Hören row: hear one word, pick which of two, next voice. About 40 authored pairs from the Goethe

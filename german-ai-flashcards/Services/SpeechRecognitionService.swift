@@ -2,8 +2,10 @@ import Foundation
 import Speech
 import AVFoundation
 
-/// On-device German speech-to-text for the conversation feature.
+/// On-device German speech-to-text for the conversation feature, Say it, and Diktat's
+/// Verstanden? (which also keeps the audio, `start(recordingTo:)`, to play the learner back).
 /// Tap to start, tap to stop; the final transcript is delivered via `onFinal`.
+/// No contextual strings are ever set: the recognizer must not be told what to expect.
 @Observable
 @MainActor
 final class SpeechRecognitionService {
@@ -36,6 +38,10 @@ final class SpeechRecognitionService {
     // was swapped out by `restart()` / `appendPunctuation(_:)` carry a stale value and
     // are ignored, so their cancellation error can't tear down the live session.
     private var recognitionGeneration = 0
+    /// Verstanden?: the microphone's audio is also written here while recording (nil: not kept).
+    private var recordFile: AVAudioFile?
+    /// `stop(waitForFinal:)`: audio has ended, the recognizer's final result is awaited.
+    private(set) var finishing = false
 
     // On-device recognition resets `formattedString` after each pause/utterance, so the whole
     // spoken turn is accumulated in `SpeechTranscript` (shared with Android).
@@ -45,6 +51,12 @@ final class SpeechRecognitionService {
         if case .ready = availability { return true }
         return false
     }
+
+    /// Recognition runs on the device for this language (no audio leaves the phone).
+    var recognizesOnDevice: Bool { recognizer?.supportsOnDeviceRecognition ?? false }
+
+    /// The recognizer's language, for the probe's report.
+    var localeIdentifier: String { recognizer?.locale.identifier ?? "?" }
 
     // MARK: - Authorization
 
@@ -93,6 +105,12 @@ final class SpeechRecognitionService {
     // MARK: - Recording
 
     func start(onFinal: @escaping (String) -> Void) {
+        start(recordingTo: nil, onFinal: onFinal)
+    }
+
+    /// `recordingTo`: also write the microphone's audio to this file (a `.caf`), for Verstanden?'s
+    /// „Du“ playback. The file is complete once `onFinal` has run.
+    func start(recordingTo recordURL: URL?, onFinal: @escaping (String) -> Void) {
         guard !isRecording else { return }
         guard let recognizer, recognizer.isAvailable else {
             availability = .unavailable("Speech recognition is temporarily unavailable. Check your connection and try again.")
@@ -103,11 +121,18 @@ final class SpeechRecognitionService {
         self.hasDelivered = false
         self.transcript = ""
         self.words = SpeechTranscript()
+        self.finishing = false
 
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
             try session.setActive(true, options: .notifyOthersOnDeactivation)
+            if let recordURL {
+                let format = audioEngine.inputNode.outputFormat(forBus: 0)
+                try? FileManager.default.removeItem(at: recordURL)
+                recordFile = try AVAudioFile(forWriting: recordURL, settings: format.settings,
+                                             commonFormat: format.commonFormat, interleaved: format.isInterleaved)
+            }
 
             try startRecognitionTask(with: recognizer)
             isRecording = true
@@ -133,9 +158,11 @@ final class SpeechRecognitionService {
 
         let inputNode = audioEngine.inputNode
         let format = inputNode.outputFormat(forBus: 0)
+        let file = recordFile
         inputNode.removeTap(onBus: 0)
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
+            try? file?.write(from: buffer)
             let rms = Self.rms(of: buffer)
             Task { @MainActor in self?.level = rms }
         }
@@ -154,6 +181,8 @@ final class SpeechRecognitionService {
                 guard generation == self.recognitionGeneration else { return }
                 if let result {
                     self.ingest(result.bestTranscription.formattedString, isFinal: result.isFinal)
+                    // Stopping with `waitForFinal`: the final result is the one to deliver.
+                    if result.isFinal && self.finishing { self.deliverAndTeardown() }
                 }
                 if error != nil {
                     // Deliver whatever we have on error (often just "no speech").
@@ -176,6 +205,24 @@ final class SpeechRecognitionService {
     func stop() {
         guard isRecording else { return }
         deliverAndTeardown()
+    }
+
+    /// Stop the microphone, then wait up to `waitForFinal` seconds for the recognizer's final
+    /// result before delivering (the last word is often still a partial guess when the learner
+    /// taps stop). Verstanden? uses it; chat keeps the immediate `stop()`.
+    func stop(waitForFinal seconds: Double) {
+        guard isRecording, !finishing else { return }
+        finishing = true
+        level = 0
+        if audioEngine.isRunning { audioEngine.stop() }
+        audioEngine.inputNode.removeTap(onBus: 0)
+        recordFile = nil
+        request?.endAudio()
+        let generation = recognitionGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.finishing, generation == self.recognitionGeneration else { return }
+            self.deliverAndTeardown()
+        }
     }
 
     /// Discard everything spoken so far and keep listening from scratch — for when the
@@ -213,6 +260,7 @@ final class SpeechRecognitionService {
     func cancel() {
         onFinal = nil
         hasDelivered = true
+        finishing = false
         teardownAudio()
         task?.cancel()
         task = nil
@@ -226,6 +274,7 @@ final class SpeechRecognitionService {
     private func deliverAndTeardown() {
         guard !hasDelivered else { return }
         hasDelivered = true
+        finishing = false
 
         request?.endAudio()
         teardownAudio()
@@ -246,6 +295,8 @@ final class SpeechRecognitionService {
             audioEngine.stop()
         }
         audioEngine.inputNode.removeTap(onBus: 0)
+        // Closes the recording (the file is written out when the last reference goes).
+        recordFile = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

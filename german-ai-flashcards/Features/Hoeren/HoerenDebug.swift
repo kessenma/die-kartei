@@ -42,6 +42,11 @@ enum HoerenDebugOpen: String, Identifiable, CaseIterable {
     /// marked in part, the finish. `-hoeren.diktatInput keyboard` for typed rows,
     /// `-hoeren.diktatTableMode tap` for Ich tippe.
     case diktatTable, diktatTableAuto, diktatTableRevealed, diktatTableFinish
+    /// Verstanden? (docs/ON_DEVICE_AI.md ▸ 3): Jetzt du under a revealed sentence, a fake
+    /// recording, the result from a canned transcript (`-hoeren.debugHeard "…"`), the microphone
+    /// refused, the finish with read-aloud numbers; the Developer probe fresh and with a canned run.
+    case readAloud, readAloudRecording, readAloudResult, readAloudDenied, readAloudFinish
+    case readAloudProbe, readAloudProbeResults
 
     var id: String { rawValue }
 
@@ -305,6 +310,9 @@ struct HoerenDebugScreen: View {
                                debugSecond: "Ich warte am Bahnhof auf meinen Bruder.", debugStage: "finish")
                 }
             }
+        case .readAloud, .readAloudRecording, .readAloudResult, .readAloudDenied, .readAloudFinish,
+             .readAloudProbe, .readAloudProbeResults:
+            ReadAloudDebugScreen(open: open)
         case .diktatTable, .diktatTableAuto, .diktatTableRevealed, .diktatTableFinish:
             let words: [(String, String?, String, String)] = [
                 ("Bahnhof", "der", "noun", "station"), ("Straße", "die", "noun", "street"),

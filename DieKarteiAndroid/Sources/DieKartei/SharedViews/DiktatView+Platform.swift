@@ -16,6 +16,8 @@ import SwiftUI
 enum DiktatDevice {
     static var pencilAvailable: Bool { false }
     static var musicAvailable: Bool { false }
+    /// Verstanden? (read a sentence aloud) is iOS-only for now (docs/ON_DEVICE_AI.md ▸ 3).
+    static var readAloudAvailable: Bool { false }
     /// Where more voices come from.
     static let moreVoicesHint = "More German voices: Settings ▸ Voice in this app."
 
@@ -41,6 +43,8 @@ extension DiktatView {
     func lockFirstPad() {}
     func pencilInsets(in size: CGSize) -> (top: Double, bottom: Double) { (0, 0) }
     func pencilPanel(_ sentence: DiktatSentence, in size: CGSize) -> some View { EmptyView() }
+    /// Never shown (`readAloudAvailable` is false); the Weiter button stays.
+    func readAloudStep(_ sentence: DiktatSentence) -> some View { EmptyView() }
 
     func saveRound() {
         var round = HoerenRoundRecord(kind: .diktat)

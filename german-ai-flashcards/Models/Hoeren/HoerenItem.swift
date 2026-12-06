@@ -103,6 +103,10 @@ nonisolated struct HoerenItem: Codable, Hashable, Sendable, Identifiable {
     /// (`DiktatTableRound`): always for a row written in ink, and for a typed row only when they
     /// changed the app's mark. `correct` follows it. Nil: the app's mark stands.
     var selfMarked: Bool? = nil
+    /// Verstanden? (`ReadAloudCheck`): the sentence read aloud after the reveal, and how many of
+    /// its words the recognizer understood. Practice only: never the score, the schedule or the
+    /// coach. Nil: not read aloud (left out of the stored JSON, so no codec change).
+    var readAloud: ReadAloudRecord? = nil
 
     // Worum geht's?
     var predictions: [String]? = nil

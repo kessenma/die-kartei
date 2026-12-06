@@ -198,11 +198,37 @@ struct DiktatSpellingSection: View {
     }
 }
 
+/// Verstanden? · Read it aloud: after a sentence is revealed, an optional step to read it aloud
+/// and see which words the speech recognizer understood (`ReadAloudCheck`). Off by default. Shown
+/// where the device can record (`DiktatDevice.readAloudAvailable`), for sentence rounds only.
+struct DiktatReadAloudSection: View {
+    @AppStorage(DiktatPrefs.readAloudKey) var readAloud = false
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $readAloud) {
+                Text("Verstanden? · Read it aloud")
+            }
+            .tint(HoerenTile.tint)
+        } footer: {
+            Text(Self.footer(readAloud))
+        }
+        .themedListRow()
+    }
+
+    static func footer(_ on: Bool) -> String {
+        on ? "After each sentence: Jetzt du. Read it aloud, see which words the speech recognizer understood, and hear yourself next to the voice. Sentences only; no score."
+           : "Off. Turn it on to read each sentence aloud after it's revealed and see which words the speech recognizer understood."
+    }
+}
+
 /// The options during a round: the same sections in a sheet.
 struct DiktatOptionsSheet: View {
     let voices: [DiktatVoiceOption]
     let showsWriting: Bool
     let showsMusic: Bool
+    /// Verstanden? (a sentence round on a device that can record).
+    var showsReadAloud = false
 
     @Environment(\.dismiss) var dismiss
 
@@ -213,6 +239,7 @@ struct DiktatOptionsSheet: View {
                 if !voices.isEmpty { DiktatVoiceSection(voices: voices) }
                 if showsMusic { DiktatMusicSection() }
                 DiktatSpellingSection()
+                if showsReadAloud { DiktatReadAloudSection() }
             }
             .themedListScreen()
             .navigationTitle("Optionen")

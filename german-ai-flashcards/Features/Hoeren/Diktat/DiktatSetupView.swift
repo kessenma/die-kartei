@@ -180,6 +180,8 @@ struct DiktatSetupView: View {
             if !voices.isEmpty { DiktatVoiceSection(voices: voices) }
             if DiktatDevice.musicAvailable { DiktatMusicSection() }
             DiktatSpellingSection()
+            // Verstanden?: sentences only (not Wörter or the table).
+            if DiktatDevice.readAloudAvailable && deck == nil { DiktatReadAloudSection() }
         }
         .themedListScreen()
         .navigationTitle(HoerenRoundKind.diktat.germanLabel)
