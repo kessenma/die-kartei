@@ -1,52 +1,53 @@
 import SwiftUI
-import SwiftData
 
 /// The graded quiz over a story's comprehension questions. Handles all four kinds: option
 /// buttons (multiple choice / blank with choices), a typed blank checked locally, and a
 /// written free response the model grades. Mirrors `GrammarMultipleChoiceView`'s
 /// answer → grade → missed-review → summary flow.
+///
+/// Shared with the Android app (DieKarteiAndroid/shared_views.txt): the story, the grading and
+/// where a finished quiz goes come from a `StoryQuizHost` (iOS: `StoryQuizBox`).
 struct StoryQuizView: View {
-    let story: StudyStory
-    let service: StoryStudyService
-    @Bindable var modelManager: MLXModelManager
+    let host: any StoryQuizHost
     var isListening: Bool = false
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    private var story: any StudyStoryFacts { host.quizStory }
 
-    private struct MissedQuestion: Identifiable {
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
+
+    struct MissedQuestion: Identifiable {
         let question: StoryQuestion
         let learnerAnswer: String
         var id: String { question.id }
     }
 
-    @State private var questions: [StoryQuestion] = []
-    @State private var currentIndex = 0
-    @State private var answered = false
-    @State private var wasCorrect = false
-    @State private var selectedIndex: Int?
-    @State private var typedAnswer = ""
-    @State private var freeAnswer = ""
-    @State private var freeGrade: StoryStudyService.FreeResponseGrade?
-    @State private var isGrading = false
-    @State private var gradingFailed = false
-    @State private var correctCount = 0
-    @State private var missed: [MissedQuestion] = []
-    @State private var sessionComplete = false
-    @State private var showReference = false
-    @State private var isReplaying = false
+    @State var questions: [StoryQuestion] = []
+    @State var currentIndex = 0
+    @State var answered = false
+    @State var wasCorrect = false
+    @State var selectedIndex: Int?
+    @State var typedAnswer = ""
+    @State var freeAnswer = ""
+    @State var freeGrade: StoryStudyService.FreeResponseGrade?
+    @State var isGrading = false
+    @State var gradingFailed = false
+    @State var correctCount = 0
+    @State var missed: [MissedQuestion] = []
+    @State var sessionComplete = false
+    @State var showReference = false
+    @State var isReplaying = false
     /// When the run started, for the attempt's duration.
-    @State private var startedAt = Date()
+    @State var startedAt = Date()
     /// Free-response questions actually answered this run.
-    @State private var writtenCount = 0
+    @State var writtenCount = 0
     /// "You wrote → better" pairs from graded written answers, handed to the coach at the end
     /// (batched rather than per-answer so a run the learner abandons leaves no trace).
-    @State private var writtenCorrections: [(original: String, corrected: String)] = []
+    @State var writtenCorrections: [(original: String, corrected: String)] = []
 
     /// The colors follow the tutor doing the grading, which is the one the story was written with
     /// wherever it's still usable (`StoryDetailView` builds the service).
-    private var theme: ModelTheme { service.model.theme }
+    private var theme: ModelTheme { host.gradingModel.theme }
 
     private var current: StoryQuestion? {
         questions.indices.contains(currentIndex) ? questions[currentIndex] : nil
@@ -78,8 +79,8 @@ struct StoryQuizView: View {
                     showReference = true
                 } label: {
                     Image(systemName: isListening ? "speaker.wave.2" : "book")
+                        .spokenAs(isListening ? "Replay the story" : "Show the story")
                 }
-                .accessibilityLabel(isListening ? "Replay the story" : "Show the story")
             }
         }
         .sheet(isPresented: $showReference) { referenceSheet }
@@ -139,6 +140,7 @@ struct StoryQuizView: View {
                 Image(systemName: resultIcon)
                     .font(.title)
                     .foregroundStyle(resultColor)
+                    .accessibilityHidden(true)
             }
 
             Text(displayedQuestionText(question))
@@ -219,10 +221,10 @@ struct StoryQuizView: View {
     }
 
     private func optionBackground(_ index: Int, question: StoryQuestion) -> Color {
-        guard answered else { return Color(uiColor: .secondarySystemBackground) }
+        guard answered else { return ThemeSystemColor.secondaryBackground }
         if index == question.correctIndex { return .green.opacity(0.15) }
         if index == selectedIndex { return .red.opacity(0.15) }
-        return Color(uiColor: .secondarySystemBackground).opacity(0.5)
+        return ThemeSystemColor.secondaryBackground.opacity(0.5)
     }
 
     private func optionForeground(_ index: Int, question: StoryQuestion) -> Color {
@@ -233,10 +235,10 @@ struct StoryQuizView: View {
     }
 
     private func optionBorder(_ index: Int, question: StoryQuestion) -> Color {
-        guard answered else { return Color(uiColor: .separator) }
+        guard answered else { return ThemeSystemColor.separator }
         if index == question.correctIndex { return .green.opacity(0.6) }
         if index == selectedIndex { return .red.opacity(0.6) }
-        return Color(uiColor: .separator).opacity(0.3)
+        return ThemeSystemColor.separator.opacity(0.3)
     }
 
     // MARK: Typed blank
@@ -299,7 +301,7 @@ struct StoryQuizView: View {
             TextEditor(text: $freeAnswer)
                 .frame(minHeight: 90)
                 .padding(8)
-                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
+                .background(ThemeSystemColor.secondaryBackground, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
                 .disabled(answered || isGrading)
 
             if !answered {
@@ -324,7 +326,7 @@ struct StoryQuizView: View {
                 .disabled(freeAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isGrading)
 
                 if gradingFailed {
-                    Label("Grading didn’t work — try again in a moment.", systemImage: "exclamationmark.triangle")
+                    Label("Grading didn’t work — try again in a moment.", decorativeSystemImage: "exclamationmark.triangle")
                         .font(.caption)
                         .foregroundStyle(.red)
                 }
@@ -345,7 +347,7 @@ struct StoryQuizView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
+                .background(ThemeSystemColor.secondaryBackground, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
             }
         }
     }
@@ -355,7 +357,7 @@ struct StoryQuizView: View {
         gradingFailed = false
         let answerText = freeAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         Task {
-            let result = await service.gradeFreeResponse(question: question, learnerAnswer: answerText, story: story)
+            let result = await host.gradeFreeResponse(question: question, learnerAnswer: answerText)
             isGrading = false
             if let result {
                 freeGrade = result
@@ -383,10 +385,9 @@ struct StoryQuizView: View {
         } else {
             missed.append(MissedQuestion(question: question, learnerAnswer: learnerAnswer))
             // A missed blank word is vocabulary being built — fold it into the coach's profile.
-            if modelManager.storyFeedsCoach,
-               question.kind == .fillInBlank || question.kind == .fillInBlankChoices,
+            if question.kind == .fillInBlank || question.kind == .fillInBlankChoices,
                let word = question.answer {
-                LearnerMemoryService.noteVocabEncounters([(german: word, english: "")], in: modelContext)
+                host.noteMissedWord(word)
             }
         }
     }
@@ -437,24 +438,16 @@ struct StoryQuizView: View {
 
     private func finishSession() {
         sessionComplete = true
-        let pct = questions.isEmpty ? 0 : Int((Double(correctCount) / Double(questions.count) * 100).rounded())
-        story.bestScore = max(story.bestScore ?? 0, pct)
-        story.lastStudiedAsListening = isListening
         // Story questions are their own activity, not flashcard reviews: they keep the streak
         // alive, show in the calendar's day detail, and feed the reading-progress screen.
-        StoryProgressService.recordQuiz(
-            story: story,
+        host.finishQuiz(
             questionCount: questions.count,
             correctCount: correctCount,
             durationSeconds: max(0, Int(Date().timeIntervalSince(startedAt))),
             wasListening: isListening,
             writtenCount: writtenCount,
-            in: modelContext
+            writtenCorrections: writtenCorrections
         )
-        if modelManager.storyFeedsCoach {
-            LearnerMemoryService.noteWrittenCorrections(writtenCorrections, in: modelContext)
-        }
-        try? modelContext.save()
     }
 
     // MARK: - Reference sheet ("Zum Text" / replay)
@@ -468,6 +461,7 @@ struct StoryQuizView: View {
                         Image(systemName: "ear")
                             .font(.largeTitle)
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                         Text("Nochmal hören")
                             .font(.headline)
                         Button {
@@ -481,6 +475,7 @@ struct StoryQuizView: View {
                             Image(systemName: isReplaying ? "stop.fill" : "play.fill")
                                 .font(.title)
                                 .frame(width: 64, height: 64)
+                                .spokenAs(isReplaying ? "Stop" : "Play")
                         }
                         .buttonStyle(.borderedProminent)
                         .clipShape(Circle())
@@ -533,6 +528,7 @@ struct StoryQuizView: View {
             Image(systemName: pct >= 80 ? "star.fill" : pct >= 50 ? "hand.thumbsup.fill" : "arrow.counterclockwise")
                 .font(.system(size: 48))
                 .foregroundStyle(pct >= 80 ? .yellow : pct >= 50 ? theme.accent : .orange)
+                .accessibilityHidden(true)
 
             Text("\(correctCount) / \(questions.count)")
                 .font(.largeTitle.bold())
@@ -543,7 +539,7 @@ struct StoryQuizView: View {
                 .multilineTextAlignment(.center)
 
             if isListening {
-                Label("Hörverstehen", systemImage: "ear")
+                Label("Hörverstehen", decorativeSystemImage: "ear")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -578,7 +574,7 @@ struct StoryQuizView: View {
                     if !item.learnerAnswer.isEmpty {
                         Text("Deine Antwort: \(item.learnerAnswer)")
                             .font(.caption)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .padding(12)
@@ -601,7 +597,7 @@ struct StoryQuizView: View {
             Button {
                 reset()
             } label: {
-                Label("Try Again", systemImage: "arrow.counterclockwise")
+                Label("Try Again", decorativeSystemImage: "arrow.counterclockwise")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
@@ -618,7 +614,7 @@ struct StoryQuizView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(Color(uiColor: .secondarySystemBackground))
+                    .background(ThemeSystemColor.secondaryBackground)
                     .foregroundStyle(.primary)
                     .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(12)))
             }
@@ -636,40 +632,4 @@ struct StoryQuizView: View {
     }
 }
 
-#Preview("Story quiz · 4 themes") {
-    let container = try! ModelContainer(
-        for: StudyStory.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-    )
-    let story = StudyStory(topic: "Ein Tag im Park", level: .a2, genre: .alltag)
-    story.title = "Ein Tag im Park"
-    story.storyText = "Anna geht in den Park. Dort sieht sie einen kleinen Hund."
-    story.setQuestions([
-        StoryQuestion(
-            kind: .multipleChoice,
-            question: "Wohin geht Anna?",
-            options: ["In den Park", "Nach Hause", "Zur Schule"],
-            correctIndex: 0,
-            answer: "In den Park",
-            evidence: "Anna geht in den Park."
-        ),
-        StoryQuestion(
-            kind: .fillInBlankChoices,
-            question: "Dort sieht sie einen kleinen ______.",
-            options: ["Hund", "Katze", "Vogel"],
-            correctIndex: 0,
-            answer: "Hund",
-            evidence: "Dort sieht sie einen kleinen Hund."
-        )
-    ])
-    let service = StoryStudyService(
-        mlxService: MLXGenerationService(),
-        modelContext: ModelContext(container)
-    )
-    return ForEach(AppTheme.allCases) { theme in
-        NavigationStack {
-            StoryQuizView(story: story, service: service, modelManager: MLXModelManager())
-        }
-        .environment(\.appTheme, theme)
-    }
-}
+// The preview is in StoryQuizView+Platform.swift (it needs iOS's SwiftData story).

@@ -1,0 +1,16 @@
+---
+// Port of kessenma.github.io/kolibri-bakeoff (Jekyll layout kolibri_bakeoff).
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import KolibriBakeoff from '../../../components/kolibri/KolibriBakeoff.astro';
+import kb from '../../../data/kolibri_bakeoff.yml';
+---
+<ArticleLayout
+  fullTitle={`${kb.title} — ${kb.byline}`}
+  description={kb.meta_description}
+  image={kb.icon}
+  type="article"
+  published={kb.published}
+  modified={kb.updated}
+>
+  <KolibriBakeoff />
+</ArticleLayout>

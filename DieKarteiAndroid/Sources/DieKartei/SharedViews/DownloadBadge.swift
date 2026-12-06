@@ -1,0 +1,1 @@
+../../../../german-ai-flashcards/App/DownloadBadge.swift

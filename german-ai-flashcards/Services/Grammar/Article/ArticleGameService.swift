@@ -17,34 +17,11 @@ import SwiftData
 
 enum ArticleGameService {
 
-    // Tuning
-    /// A noun is "tricky" once it's been missed in this many rounds…
-    static let troubleMinMisses = 2
-    /// …and stays tricky until answered first-try this many rounds in a row.
-    static let graduationStreak = 3
-    /// At most this many trouble nouns flow into the learner profile per round.
-    static let coachFeedCap = 5
-    /// A round needs at least this many nouns to be worth playing.
-    static let minQuestions = 4
-
-    /// `nonisolated`: pure string work, and `SchreibblattPractice` joins on it off the actor.
-    nonisolated static func key(for noun: String) -> String {
-        noun.lowercased(with: Locale(identifier: "de_DE")).trimmingCharacters(in: .whitespaces)
-    }
+    // The tuning, `deckQuestions`, `bareNoun`, the per-noun fold and the round rules live in
+    // ArticleStatFacts.swift; `minQuestions`, `key(for:)`, `goetheQuestions(level:)` and the
+    // sampling itself in DrillRoundSampling.swift (all shared with the Android app).
 
     // MARK: - Question sources
-
-    /// All article-bearing nouns in a Goethe level, deduped.
-    static func goetheQuestions(level: GoetheLevel) -> [ArticleQuestion] {
-        var seen = Set<String>()
-        return GoetheVocabService.entries(for: level).compactMap { entry in
-            guard let article = GermanArticle(text: entry.article),
-                  let english = entry.translation, !english.isEmpty,
-                  seen.insert(key(for: entry.word)).inserted
-            else { return nil }
-            return ArticleQuestion(noun: entry.word, article: article, english: english)
-        }
-    }
 
     /// Random dictionary nouns from the bundled Wiktionary database.
     static func wiktionaryQuestions(count: Int) -> [ArticleQuestion] {
@@ -55,17 +32,7 @@ enum ArticleGameService {
 
     /// The article-bearing nouns of one saved deck.
     static func deckQuestions(from deck: SavedDeck) -> [ArticleQuestion] {
-        var seen = Set<String>()
-        return deck.vocabCards.compactMap { card in
-            // A phrase has no article to guess, even one an older save split off it.
-            guard !CardKind.isPhrase(card), let article = GermanArticle(text: card.article) else { return nil }
-            // Strip a baked-in article ("die Gabel" stored as the word on older cards).
-            let noun = bareNoun(card.germanWord)
-            guard !noun.isEmpty, !card.englishTranslation.isEmpty,
-                  seen.insert(key(for: noun)).inserted
-            else { return nil }
-            return ArticleQuestion(noun: noun, article: article, english: card.englishTranslation)
-        }
+        deckQuestions(from: deck.vocabCards)
     }
 
     /// Words the learner is building (from the coach's profile), resolved to nouns with an
@@ -87,21 +54,12 @@ enum ArticleGameService {
 
     /// Nouns currently worth re-drilling, most-missed (then most recently missed) first.
     static func trickyWords(in context: ModelContext) -> [ArticleWordStat] {
-        let all = (try? context.fetch(FetchDescriptor<ArticleWordStat>())) ?? []
-        return all
-            .filter(\.isTricky)
-            .sorted {
-                if $0.timesMissed != $1.timesMissed { return $0.timesMissed > $1.timesMissed }
-                return ($0.lastMissedAt ?? .distantPast) > ($1.lastMissedAt ?? .distantPast)
-            }
+        ArticleRoundRules.tricky((try? context.fetch(FetchDescriptor<ArticleWordStat>())) ?? [])
     }
 
     /// A pure tricky-word round, straight from the stats rows.
     static func trickyQuestions(in context: ModelContext) -> [ArticleQuestion] {
-        trickyWords(in: context).compactMap { stat in
-            guard let article = stat.article else { return nil }
-            return ArticleQuestion(noun: stat.noun, article: article, english: stat.english)
-        }
+        ArticleRoundRules.trickyQuestions((try? context.fetch(FetchDescriptor<ArticleWordStat>())) ?? [])
     }
 
     // MARK: - Round assembly
@@ -116,23 +74,8 @@ enum ArticleGameService {
         trickyFirst: Bool,
         in context: ModelContext
     ) -> ArticleGameSession? {
-        // Callers may concatenate sources (random + tricky) — dedupe by noun, first wins.
-        var seen = Set<String>()
-        let pool = rawPool.filter { seen.insert(key(for: $0.noun)).inserted }
-
-        guard pool.count >= minQuestions else { return nil }
-        guard trickyFirst else {
-            return ArticleGameSession(questions: Array(pool.shuffled().prefix(count)), topic: topic)
-        }
-        let trickyKeys = Set(trickyWords(in: context).map(\.key))
-        var tricky: [ArticleQuestion] = []
-        var rest: [ArticleQuestion] = []
-        for q in pool {
-            if trickyKeys.contains(key(for: q.noun)) { tricky.append(q) } else { rest.append(q) }
-        }
-        let trickyTake = Array(tricky.shuffled().prefix(count / 2))
-        let restTake = Array(rest.shuffled().prefix(count - trickyTake.count))
-        return ArticleGameSession(questions: (trickyTake + restTake).shuffled(), topic: topic)
+        session(topic: topic, pool: rawPool, count: count,
+                trickyKeys: trickyFirst ? Set(trickyWords(in: context).map(\.key)) : nil)
     }
 
     // MARK: - Write: fold one finished round in
@@ -158,11 +101,7 @@ enum ArticleGameService {
             let descriptor = FetchDescriptor<ArticleRound>(
                 predicate: #Predicate { $0.topic == topic && $0.questionCount == count }
             )
-            let priorBest = ((try? context.fetch(descriptor)) ?? [])
-                .filter(\.isPerfect)
-                .map(\.durationSeconds)
-                .min()
-            isPersonalBest = priorBest.map { result.durationSeconds < $0 } ?? true
+            isPersonalBest = ArticleRoundRules.isPersonalBest(result, prior: (try? context.fetch(descriptor)) ?? [])
         }
 
         context.insert(ArticleRound(
@@ -176,32 +115,10 @@ enum ArticleGameService {
         var misses: [ArticleRoundFeedback.RepeatMiss] = []
         var troubleStats: [ArticleWordStat] = []
         for outcome in result.outcomes {
-            let stat = fetchOrCreateStat(for: outcome, in: context)
-            stat.timesSeen += 1
-            stat.lastSeenAt = now
-
-            if outcome.firstTry {
-                stat.firstTryStreak += 1
-            } else {
-                stat.timesMissed += 1
-                stat.firstTryStreak = 0
-                stat.lastMissedAt = now
-                if let wrong = outcome.wrongPick {
-                    var picks = stat.wrongPicks
-                    picks[wrong.rawValue, default: 0] += 1
-                    stat.wrongPicks = picks
-                }
-                // Only a *repeating* wrong article is worth calling out by name.
-                let repeated = stat.topWrongPick.flatMap { top in
-                    (stat.wrongPicks[top.rawValue] ?? 0) >= 2 ? top : nil
-                }
-                misses.append(.init(
-                    noun: stat.noun,
-                    article: outcome.article,
-                    english: stat.english,
-                    timesMissed: stat.timesMissed,
-                    repeatedWrongArticle: repeated
-                ))
+            var stat = fetchOrCreateStat(for: outcome, in: context)
+            // Seen, streak, misses and the wrong-article tally (`ArticleWordStatFacts.fold`).
+            if let miss = stat.fold(outcome, now: now) {
+                misses.append(miss)
                 if stat.isTricky { troubleStats.append(stat) }
             }
         }
@@ -257,20 +174,5 @@ enum ArticleGameService {
     static func forgetWord(_ stat: ArticleWordStat, in context: ModelContext) {
         context.delete(stat)
         try? context.save()
-    }
-
-    // MARK: - Helpers
-
-    /// "die Gabel" → "Gabel"; leaves bare nouns untouched.
-    nonisolated static func bareNoun(_ word: String) -> String {
-        var trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
-        for article in GermanArticle.allCases {
-            let prefix = article.rawValue + " "
-            if trimmed.lowercased().hasPrefix(prefix) {
-                trimmed = String(trimmed.dropFirst(prefix.count))
-                break
-            }
-        }
-        return trimmed.trimmingCharacters(in: .whitespaces)
     }
 }

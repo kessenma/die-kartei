@@ -198,33 +198,8 @@ extension MLXModel {
 
     // MARK: - German tutor family
 
-    /// The in-house German tutors, best first. The UI keeps them together rather than letting a size
-    /// or parameter sort scatter them: the E2B tutor is ~2B and the Granite tutor 2B, so both would
-    /// otherwise land below every 4B–8B stock model in the list, underneath models they outscore on
-    /// this app's own grammar suite.
-    ///
-    /// Not all one family: the two Gemmas are the same fine-tune at two capacities, and the Granite
-    /// is a different base entirely, trained on the same German material to reach the 4 GB devices
-    /// neither Gemma fits. What they share is being tuned for this app's correction task, which is
-    /// what this list is for.
-    static let germanTutors: [MLXModel] = [.gemma4_E4B_german, .gemma4_E2B_german, .granite41_3B_german, .granite2B_german]
-
-    /// Whether this is one of the in-house German tutors.
-    var isGermanTutor: Bool { Self.germanTutors.contains(self) }
-
-    /// **The one function that answers "which model for this phone."**
-    ///
-    /// The best tutor a device with `ramGB` can run: E4B where there's room, E2B on a 6 GB
-    /// phone, the Granite 3B below that. Nil only on a device smaller than any tutor, which no
-    /// iPhone meeting the deployment target is — the callers keep their fallbacks anyway, since
-    /// "nil means no tutor fits" is cheaper to keep true than to re-derive.
-    ///
-    /// This replaced a four-bucket `recommendedOrder`/`recommendationRank` sort. With one family
-    /// at four sizes there is nothing to rank: the tutors are already in quality order, so the
-    /// question collapses to "which is the first one that fits".
-    static func leadTutor(ramGB: Int) -> MLXModel? {
-        germanTutors.first { $0.minimumRAMGB <= ramGB }
-    }
+    // `germanTutors`, `isGermanTutor` and `leadTutor(ramGB:)` live in TutorAdvice.swift, shared with
+    // Android.
 
     /// One line on why this tutor is worth picking, for the Settings tutor cards. The E4B line is
     /// the hero tagline the pickers and the intro wizard already share.

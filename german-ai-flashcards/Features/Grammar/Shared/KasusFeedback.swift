@@ -68,7 +68,7 @@ struct KasusFeedbackHeader: View {
     var detail: String? = nil
     var font: Font = .headline
 
-    @State private var bounce = false
+    @State var bounce = false
 
     var body: some View {
         // One line where it fits; at large text sizes the case moves under the verdict instead
@@ -98,6 +98,7 @@ struct KasusFeedbackHeader: View {
     private var verdictLabel: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: verdict.symbol)
+                .accessibilityHidden(true)
                 .foregroundStyle(verdict == .right ? AnyShapeStyle(kasus?.color ?? .accentColor) : AnyShapeStyle(.secondary))
                 .symbolEffect(.bounce, value: bounce)
             Text(verdict.title)
@@ -204,7 +205,9 @@ struct KasusOptionButton: View {
     var color: Color? = nil
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
+    /// Reduce Motion: no pop (the shake checks it itself); the fill and the haptic stay.
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     /// The case color, or the override.
     private var tint: Color { color ?? kasus.color }
@@ -218,6 +221,7 @@ struct KasusOptionButton: View {
                 HStack(spacing: 5) {
                     if let symbol {
                         Image(systemName: symbol)
+                            .accessibilityHidden(true)
                             .font(.subheadline.weight(.bold))
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -237,12 +241,17 @@ struct KasusOptionButton: View {
         .opacity(state == .passive ? 0.4 : 1)
         .modifier(KasusShake(shakes: state == .pickedWrong ? 1 : 0))
         .animation(.linear(duration: 0.45), value: state == .pickedWrong)
-        .keyframeAnimator(initialValue: 1.0, trigger: state == .pickedRight) { content, scale in
+        #if os(Android)
+        // No keyframes on Android: a stepped scale does the pop (`AnswerPop`).
+        .modifier(AnswerPop(popped: state == .pickedRight))
+        #else
+        .keyframeAnimator(initialValue: 1.0, trigger: state == .pickedRight && !reduceMotion) { content, scale in
             content.scaleEffect(scale)
         } keyframes: { _ in
             SpringKeyframe(1.08, duration: 0.14)
             SpringKeyframe(1.0, duration: 0.3)
         }
+        #endif
         .animation(.easeOut(duration: 0.2), value: state)
         .allowsHitTesting(state == .open || state == .selected)
         .accessibilityLabel(option)
@@ -352,17 +361,48 @@ private struct KasusCenteredRows: Layout {
 }
 
 /// A quick horizontal shake for a wrong pick, feedback without red. Animate `shakes` from 0 to 1.
-struct KasusShake: GeometryEffect {
+/// `ShakeEffect`, a little wider (on Android a six-leg offset; none with Reduce Motion).
+struct KasusShake: ViewModifier {
     var shakes: CGFloat
-    var animatableData: CGFloat {
-        get { shakes }
-        set { shakes = newValue }
-    }
 
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: sin(shakes * .pi * 6) * 7, y: 0))
+    func body(content: Content) -> some View {
+        content.modifier(ShakeEffect(shakes: shakes, amplitude: 7))
     }
 }
+
+#if os(Android)
+/// The right pick's pop on Android, where `keyframeAnimator` draws only its first value: up to
+/// 1.08 easing out, then a real spring back to 1 (SkipUI's other springs wind up first). The
+/// `.scaleEffect` reads this modifier's own state, so Fuse animates it. Off with Remove animations.
+struct AnswerPop: ViewModifier {
+    var popped: Bool
+
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @State var scale: CGFloat = 1
+    @State var run = 0
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(scale)
+            .onChange(of: popped) { old, new in
+                if new && !old { pop() }
+            }
+    }
+
+    /// Up at once (in the tap's frame), back after 140 ms; a later pop takes over.
+    func pop() {
+        guard !reduceMotion else { return }
+        run += 1
+        let mine = run
+        withAnimation(.easeOut(duration: 0.14)) { scale = 1.08 }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 140_000_000)
+            guard run == mine else { return }
+            withAnimation(.interpolatingSpring(mass: 1, stiffness: 300, damping: 18)) { scale = 1 }
+        }
+    }
+}
+#endif
 
 // MARK: - Progress strip
 
@@ -407,22 +447,30 @@ struct KasusProgressStrip: View {
                 } else {
                     HStack(spacing: marks.count > 16 ? 3 : 6) {
                         ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
+                            #if os(Android)
+                            // SkipUI gives a flexible shape no height in a row: 20 fixed dots
+                            // still fit a phone's width (more wrap, above).
+                            dot(mark)
+                                .frame(width: 11, height: 11)
+                            #else
                             dot(mark)
                                 .frame(maxWidth: 11, maxHeight: 11)
                                 .aspectRatio(1, contentMode: .fit)
+                            #endif
                         }
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .animation(.snappy(duration: 0.25), value: marks)
+            .animation(Motion.snappy(duration: 0.25), value: marks)
             if showsScore {
                 HStack(spacing: 3) {
                     Image(systemName: "checkmark")
+                        .accessibilityHidden(true)
                         .font(.caption.weight(.bold))
                     Text("\(rightCount)")
                         .contentTransition(.numericText())
-                        .animation(.snappy, value: rightCount)
+                        .animation(Motion.snappy, value: rightCount)
                 }
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.secondary)
@@ -490,6 +538,33 @@ struct KasusCappedScroll<Content: View>: View {
     var spacing: CGFloat = 8
     @ViewBuilder let content: () -> Content
 
+    #if os(Android)
+    /// SkipUI's ScrollView fills the height it's offered, so the cap is the content's own
+    /// height (measured), never more than `maxHeight`. The content shows unscrolled at its own
+    /// height first and only moves into a capped scroll once it's measured taller than the cap:
+    /// starting inside a 1-pt scroll drew a sliver for a few frames, which then grew, and a
+    /// card fading in (`transitionSlot`) overflowed the inputs under it while its slot grew.
+    @State var contentHeight: CGFloat = 0
+
+    var body: some View {
+        if contentHeight > maxHeight {
+            ScrollView {
+                column
+            }
+            .frame(height: maxHeight)
+        } else {
+            column
+        }
+    }
+
+    private var column: some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { contentHeight = $0 }
+    }
+    #else
     var body: some View {
         KasusHeightCap(maxHeight: maxHeight) {
             ScrollView {
@@ -502,6 +577,7 @@ struct KasusCappedScroll<Content: View>: View {
             .scrollIndicatorsFlash(onAppear: true)
         }
     }
+    #endif
 }
 
 /// Its one child at the child's own height, never taller than `maxHeight`: a scroll view asked
@@ -523,6 +599,7 @@ private struct KasusHeightCap: Layout {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Kasus feedback · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -552,3 +629,4 @@ private struct KasusHeightCap: Layout {
         }
     }
 }
+#endif

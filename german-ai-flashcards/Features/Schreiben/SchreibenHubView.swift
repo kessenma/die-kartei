@@ -89,7 +89,7 @@ struct SchreibenHubView: View {
             JournalEntryView(entry: entry, modelManager: modelManager, mlxService: mlxService)
         }
         .sheet(isPresented: $pickingPrompt) {
-            JournalPromptPickerView(modelManager: modelManager, mlxService: mlxService) { entry in
+            JournalPromptPickerView(modelManager: modelManager, mlxService: mlxService, context: modelContext) { entry in
                 opening = entry
             }
         }

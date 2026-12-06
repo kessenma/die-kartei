@@ -15,7 +15,8 @@ import SwiftUI
 // MARK: - Shared
 
 /// One step of a Verstehen round: the playable item and, for Rollen, the phrase asked.
-struct KasusConceptDrillItem: Identifiable {
+@MainActor
+struct KasusConceptDrillItem: @MainActor Identifiable {
     let playable: KasusConceptPlayable
     /// Rollen: the asked target's index. Nil for the other exercises.
     let target: Int?
@@ -70,7 +71,8 @@ enum KasusConceptDrill {
 
 // MARK: - Rollen
 
-struct RollenModule: KasusDrillModule {
+@MainActor
+struct RollenModule: @MainActor KasusDrillModule {
     typealias Item = KasusConceptDrillItem
     typealias Pick = KasusConceptPick
     typealias Partial = KasusConceptWalk
@@ -215,7 +217,7 @@ struct RollenModeMenu: View {
     let locked: Bool
     let onChange: (KasusRolesMode) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Menu {
@@ -237,6 +239,7 @@ struct RollenModeMenu: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "slider.horizontal.3")
+                    .accessibilityHidden(true)
                     .font(.caption.weight(.semibold))
                 Text(mode.germanLabel)
                     .lineLimit(1)
@@ -256,7 +259,8 @@ struct RollenModeMenu: View {
 
 // MARK: - Wer macht was?
 
-struct WerModule: KasusDrillModule {
+@MainActor
+struct WerModule: @MainActor KasusDrillModule {
     typealias Item = KasusConceptDrillItem
     typealias Pick = KasusConceptPick
     typealias Partial = Never
@@ -341,7 +345,8 @@ struct WerModule: KasusDrillModule {
 
 // MARK: - Die Probe
 
-struct ProbeModule: KasusDrillModule {
+@MainActor
+struct ProbeModule: @MainActor KasusDrillModule {
     typealias Item = KasusConceptDrillItem
     typealias Pick = KasusConceptPick
     typealias Partial = Never
@@ -407,6 +412,7 @@ struct ProbeModule: KasusDrillModule {
 // MARK: - Not built yet
 
 /// A kind in the registry whose module isn't written: the shell shows „Noch nichts zu üben“.
+@MainActor
 struct UnbuiltModule: KasusDrillModule {
     typealias Item = EndingsQuestion
     typealias Pick = String
@@ -426,6 +432,7 @@ struct UnbuiltModule: KasusDrillModule {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Rollen · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -458,3 +465,4 @@ struct UnbuiltModule: KasusDrillModule {
         }
     }
 }
+#endif

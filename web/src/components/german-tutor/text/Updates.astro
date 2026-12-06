@@ -1,0 +1,25 @@
+---
+// Dated list of revisions, from `updates` in src/data/german_tutor.yml (newest first).
+// The header's "Last updated" date links here (#updates).
+import german_tutor from '../../../data/german_tutor.yml';
+import { formatDate, isoDate } from '../../../lib/dates';
+const updates: { date: string; text: string }[] = german_tutor.updates ?? [];
+---
+<style is:inline>
+  .gta-article .gta-byline a { color: inherit; text-decoration: underline; text-decoration-color: rgba(142, 142, 147, 0.5); text-underline-offset: 2px; }
+  .gta-article .gta-updates { margin: 2.5rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.88rem; color: #8E8E93; }
+  .gta-article .gta-updates h2 { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8E8E93; margin: 0 0 0.6rem; padding: 0; border: 0; }
+  .gta-article .gta-updates ul { list-style: none; margin: 0; padding: 0; }
+  .gta-article .gta-updates ul > li { list-style: none; margin: 0.3rem 0; padding: 0; line-height: 1.5; }
+  .gta-article .gta-updates time { display: inline-block; min-width: 9.5em; color: #c3c2b7; font-variant-numeric: tabular-nums; }
+</style>
+{updates.length > 0 && (
+    <div class="gta-updates" id="updates">
+      <h2>Updates</h2>
+      <ul>
+        {updates.map((u) => (
+        <li><time datetime={isoDate(u.date)}>{formatDate(u.date)}</time> <Fragment set:html={u.text} /></li>
+        ))}
+      </ul>
+    </div>
+)}

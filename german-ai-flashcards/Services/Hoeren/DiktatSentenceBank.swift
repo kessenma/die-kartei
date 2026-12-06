@@ -8,14 +8,18 @@
 //  - The Goethe example sentences in a1/a2_vocabulary.json (b1 has none).
 //  - The Tatoeba Perfekt examples in past_tense_verbs.json (`exampleSource == "tatoeba"`).
 //  - The Kasus stories' sentences, which carry their targets' cases.
-//  - A course: its recent handouts and its deck's example sentences (`DiktatCourseSource`).
+//  - A course: its recent handouts and its deck's example sentences (`DiktatCourseSource`, iOS's
+//    DiktatCourseSource.swift: courses are SwiftData).
+//
+//  The bundled bank is Foundation only, shared with Android (DieKarteiCore).
 //
 
 import Foundation
-import SwiftData
 
 nonisolated enum DiktatSourceKind: String, Codable, Hashable, Sendable, CaseIterable {
     case vocab, perfekt, kasus, course
+    /// A word from one of the learner's decks (Diktat ▸ Wörter, `DiktatWordSource`).
+    case deck
 }
 
 nonisolated struct DiktatSentence: Codable, Hashable, Sendable, Identifiable {
@@ -30,6 +34,9 @@ nonisolated struct DiktatSentence: Codable, Hashable, Sendable, Identifiable {
     /// Lowercased word → `GrammarFocus` raw value: what a word carries in this sentence (a Kasus
     /// target's case, a Perfekt participle or auxiliary). Feeds the ending-miss tag.
     var focusByWord: [String: String] = [:]
+    /// The word set in bold once the sentence is revealed (`DiktatHighlight`): the Goethe headword
+    /// without its article, the Perfekt participle, the Kasus target. Nil: the headword is used.
+    var target: String? = nil
 
     var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a1 }
     var focuses: [String: GrammarFocus] { focusByWord.compactMapValues(GrammarFocus.init(rawValue:)) }
@@ -87,7 +94,7 @@ enum DiktatSentenceBank {
                 for sentence in DiktatSentenceFilter.sentences(in: example, level: .b1) {
                     let head = entry.article.map { "\($0) \(entry.word)" } ?? entry.word
                     add(DiktatSentence(text: sentence, english: nil, levelRaw: cefr.rawValue, source: .vocab,
-                                       headword: head, headwordEnglish: entry.translation))
+                                       headword: head, headwordEnglish: entry.translation, target: entry.word))
                 }
             }
         }
@@ -103,7 +110,7 @@ enum DiktatSentenceBank {
                 }
                 add(DiktatSentence(text: sentence, english: nil, levelRaw: entry.level, source: .perfekt,
                                    headword: entry.infinitive, headwordEnglish: entry.translation,
-                                   focusByWord: focus))
+                                   focusByWord: focus, target: entry.pastParticiple))
             }
         }
 
@@ -111,13 +118,16 @@ enum DiktatSentenceBank {
             for paragraph in story.paragraphs {
                 for sentence in DiktatSentenceFilter.sentences(in: paragraph.de, level: .b1) {
                     var focus: [String: String] = [:]
+                    var phrases: [String] = []
                     let lower = sentence.lowercased()
                     for target in story.targets where lower.contains(target.phrase.lowercased()) {
                         let tag = target.kasus.diktatFocus.rawValue
                         for word in DiktatScorer.words(target.phrase) { focus[word.core.lowercased()] = tag }
+                        phrases.append(target.phrase)
                     }
                     add(DiktatSentence(text: sentence, english: nil, levelRaw: story.level, source: .kasus,
-                                       headword: nil, headwordEnglish: nil, focusByWord: focus))
+                                       headword: nil, headwordEnglish: nil, focusByWord: focus,
+                                       target: phrases.isEmpty ? nil : phrases.joined(separator: " ")))
                 }
             }
         }
@@ -157,47 +167,6 @@ enum DiktatSentenceBank {
     static func wordCount(_ text: String) -> Int {
         text.split(whereSeparator: { $0.isWhitespace }).count
     }
-}
-
-/// A course as the source: the ear practises this week's class words.
-@MainActor
-enum DiktatCourseSource {
-
-    /// Handouts from the last 14 days' entries (else the last three entries), then the example
-    /// sentences on the course deck's cards. German sentences only.
-    static func sentences(for course: ClassCourse, level: CEFRLevel, context: ModelContext) -> [DiktatSentence] {
-        let cutoff = Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .distantPast
-        let entries = course.entries.sorted { $0.date > $1.date }
-        var recent = entries.filter { $0.date >= cutoff }
-        if recent.isEmpty { recent = Array(entries.prefix(3)) }
-
-        var seen = Set<String>()
-        var out: [DiktatSentence] = []
-        func add(_ text: String, headword: String? = nil, english: String? = nil) {
-            guard WritingSentences.guessLanguage(text) == .german,
-                  seen.insert(text.lowercased()).inserted else { return }
-            out.append(DiktatSentence(text: text, english: nil, levelRaw: level.rawValue, source: .course,
-                                      headword: headword, headwordEnglish: english))
-        }
-
-        for entry in recent {
-            for material in entry.materials {
-                for sentence in DiktatSentenceFilter.sentences(in: material.text, level: level) { add(sentence) }
-            }
-        }
-        if let deck = ClassDeckStore.deck(for: course, context: context) {
-            for card in deck.cards {
-                guard let example = card.exampleSentence else { continue }
-                for sentence in DiktatSentenceFilter.sentences(in: example, level: level) {
-                    add(sentence, headword: card.germanWord, english: card.englishTranslation)
-                }
-            }
-        }
-        return out
-    }
-
-    /// Below this a course cannot fill a round, and the picker says why.
-    static let minimum = 5
 }
 
 extension GrammarCase {

@@ -17,7 +17,6 @@
 //
 
 import SwiftUI
-import Combine
 
 struct PrepositionCaseGameView: View {
     let session: PrepositionCaseSession
@@ -30,9 +29,9 @@ struct PrepositionCaseGameView: View {
     var onComplete: (PrepositionRoundResult) -> PrepositionRoundFeedback
     var onDismiss: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
-    private enum Phase {
+    enum Phase {
         case answering
         /// A wrong tap revealed the answer; waiting for "Weiter".
         case revealed(wrongPick: PrepositionCase)
@@ -41,28 +40,23 @@ struct PrepositionCaseGameView: View {
     }
 
     // Play state.
-    @State private var questions: [PrepositionQuestion] = []
-    @State private var index = 0
-    @State private var phase: Phase = .answering
-    @State private var outcomes: [PrepositionAnswerOutcome] = []
-    @State private var combo = 0
-    @State private var bestCombo = 0
-    @State private var correctCount = 0      // drives the success haptic
-    @State private var wrongCount = 0        // drives the error haptic
-    @State private var wrongShakes = 0       // drives the shake animation
-    @State private var feedback: PrepositionRoundFeedback = .empty
+    @State var questions: [PrepositionQuestion] = []
+    @State var index = 0
+    @State var phase: Phase = .answering
+    @State var outcomes: [PrepositionAnswerOutcome] = []
+    @State var combo = 0
+    @State var bestCombo = 0
+    @State var correctCount = 0      // drives the success haptic
+    @State var wrongCount = 0        // drives the error haptic
+    @State var wrongShakes = 0       // drives the shake animation
+    @State var feedback: PrepositionRoundFeedback = .empty
 
     // Timing.
-    @State private var sessionStart: Date?
-    @State private var finishedAt: Date?
-    @State private var displaySeconds = 0
-    @State private var showSummary = false
-    @State private var showRules = false
-
-    /// `@State`, not `let`: as a stored property this is rebuilt whenever `ContentView` re-renders
-    /// the cover, and `onReceive` resubscribes to the new publisher and restarts its interval, so
-    /// the clock can sit at 0s all round. As state it is created once. Same fix as `MatchingGameView`.
-    @State private var ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State var sessionStart: Date?
+    @State var finishedAt: Date?
+    @State var displaySeconds = 0
+    @State var showSummary = false
+    @State var showRules = false
 
     /// Two across for a two- or four-case board, three across for a three-case one — never an
     /// orphan button on its own row.
@@ -97,13 +91,18 @@ struct PrepositionCaseGameView: View {
                 }
             }
 
-            if showSummary {
-                summaryOverlay
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            // Its own slot with an `.id`, so the summary fades in on Android too (`transitionSlot`).
+            Group {
+                if showSummary {
+                    summaryOverlay
+                        .id("summary")
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
             }
+            .transitionSlot()
         }
         .onAppear { if questions.isEmpty { startRound() } }
-        .onReceive(ticker) { _ in
+        .onEverySecond {
             guard let start = sessionStart, finishedAt == nil else { return }
             displaySeconds = Int(Date().timeIntervalSince(start))
         }
@@ -129,6 +128,7 @@ struct PrepositionCaseGameView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
                     .background(.thinMaterial, in: Circle())
+                    .spokenAs("Close")
             }
             Spacer()
             Text(session.topic)
@@ -143,6 +143,7 @@ struct PrepositionCaseGameView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
                     .background(.thinMaterial, in: Circle())
+                    .spokenAs("Rules")
             }
         }
         .padding(.horizontal)
@@ -154,7 +155,7 @@ struct PrepositionCaseGameView: View {
         VStack(spacing: 6) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color(uiColor: .systemGray5))
+                    Capsule().fill(ThemeSystemColor.gray5)
                     Capsule()
                         .fill(.tint)
                         .frame(width: geo.size.width * progressFraction)
@@ -163,7 +164,7 @@ struct PrepositionCaseGameView: View {
             .frame(height: 6)
 
             HStack {
-                Label(timeString(displaySeconds), systemImage: "timer")
+                Label(timeString(displaySeconds), decorativeSystemImage: "timer")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -171,7 +172,7 @@ struct PrepositionCaseGameView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Label("×\(combo)", systemImage: "flame.fill")
+                Label("×\(combo)", decorativeSystemImage: "flame.fill")
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(combo >= 3 ? .orange : .clear)
             }
@@ -207,10 +208,15 @@ struct PrepositionCaseGameView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            if !isAnswering {
-                reveal(question)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            // Its own slot with an `.id`, so the reveal slides in on Android too (`transitionSlot`).
+            Group {
+                if !isAnswering {
+                    reveal(question)
+                        .id("reveal")
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
             }
+            .transitionSlot()
         }
         .padding(.horizontal, 24)
     }
@@ -241,7 +247,7 @@ struct PrepositionCaseGameView: View {
     private func reveal(_ question: PrepositionQuestion) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                Label(question.governs.germanLabel.uppercased(), systemImage: question.governs.symbol)
+                Label(question.governs.germanLabel.uppercased(), decorativeSystemImage: question.governs.symbol)
                     .font(.caption.weight(.bold))
                     .tracking(1)
                     .foregroundStyle(.white)
@@ -256,7 +262,7 @@ struct PrepositionCaseGameView: View {
             PrepositionExampleRows(examples: question.examples, governs: question.governs)
 
             if let note = question.note {
-                Label(note, systemImage: "exclamationmark.circle")
+                Label(note, decorativeSystemImage: "exclamationmark.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -307,7 +313,7 @@ struct PrepositionCaseGameView: View {
             handleTap(group)
         } label: {
             VStack(spacing: 2) {
-                Label(group.germanLabel, systemImage: group.symbol)
+                Label(group.germanLabel, decorativeSystemImage: group.symbol)
                     .font(.headline.weight(.bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -334,7 +340,7 @@ struct PrepositionCaseGameView: View {
         .disabled(!isAnswering)
     }
 
-    private struct ButtonVisual {
+    struct ButtonVisual {
         var fill: Color
         var stroke: Color
         var strokeWidth: CGFloat
@@ -406,7 +412,7 @@ struct PrepositionCaseGameView: View {
                 firstTry: true, wrongPick: nil,
                 scaffolded: pictureMode.revealsCaseOnQuestion
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .correct
             }
             Task {
@@ -423,7 +429,7 @@ struct PrepositionCaseGameView: View {
                 firstTry: false, wrongPick: picked,
                 scaffolded: pictureMode.revealsCaseOnQuestion
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .revealed(wrongPick: picked)
             }
         }
@@ -431,7 +437,7 @@ struct PrepositionCaseGameView: View {
 
     private func advance() {
         if index + 1 < questions.count {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withAnimation(Motion.spring(response: 0.35, dampingFraction: 0.8)) {
                 index += 1
                 phase = .answering
             }
@@ -445,7 +451,7 @@ struct PrepositionCaseGameView: View {
         let duration = sessionStart.map { Int(finishedAt!.timeIntervalSince($0)) } ?? 0
         displaySeconds = duration
         feedback = onComplete(PrepositionRoundResult(outcomes: outcomes, durationSeconds: duration))
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
+        withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
     }
 
     // MARK: - Empty state
@@ -480,7 +486,7 @@ struct PrepositionCaseGameView: View {
                         .font(.title2.bold())
 
                     if feedback.isPersonalBest {
-                        Label("New personal best for this group!", systemImage: "trophy.fill")
+                        Label("New personal best for this group!", decorativeSystemImage: "trophy.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.orange)
                     }
@@ -516,7 +522,7 @@ struct PrepositionCaseGameView: View {
                 }
                 .padding(24)
                 .frame(maxWidth: 360)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(ThemeSystemColor.overlayCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(24)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -595,17 +601,17 @@ struct PrepositionCaseGameView: View {
             if feedback.misses.count > 4 {
                 Text("+ \(feedback.misses.count - 4) more")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(ThemeSystemColor.secondaryGroupedBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func summaryStat(_ title: String, _ value: String, _ icon: String) -> some View {
         HStack {
-            Label(title, systemImage: icon)
+            Label(title, decorativeSystemImage: icon)
                 .foregroundStyle(.secondary)
             Spacer()
             Text(value)
@@ -618,20 +624,7 @@ struct PrepositionCaseGameView: View {
     }
 }
 
-/// A quick horizontal shake for wrong answers — feedback without using red.
-/// (File-private twin of the article game's; the two drills stay independently tweakable.)
-private struct ShakeEffect: GeometryEffect {
-    var shakes: CGFloat
-    var animatableData: CGFloat {
-        get { shakes }
-        set { shakes = newValue }
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: sin(shakes * .pi * 6) * 6, y: 0))
-    }
-}
-
+#if !os(Android)
 #Preview("Kasus drill · 4 themes") {
     let session = PrepositionCaseSession(
         questions: [
@@ -650,3 +643,4 @@ private struct ShakeEffect: GeometryEffect {
         }
     }
 }
+#endif

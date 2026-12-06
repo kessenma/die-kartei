@@ -12,7 +12,6 @@
 //
 
 import Foundation
-import SwiftData
 
 struct SpieleWordOutcome: Identifiable {
     var word: GameWord
@@ -28,7 +27,7 @@ struct SpieleRoundResult {
     var kind: SpielKind
     /// Source label, stamped on the saved round.
     var topic: String
-    var deckID: PersistentIdentifier?
+    var deckID: GameDeckID?
     var outcomes: [SpieleWordOutcome]
     var durationSeconds: Int
     /// Set when the source was topped up, so the summary can say so.

@@ -308,7 +308,8 @@ struct PencilPrefs: Equatable {
             case .nextColour: "Farbe wechseln"
             case .nextWidth: "Stärke wechseln"
             case .penPicker: "Stiftauswahl"
-            case .nextTable: "Nächste Tabelle"
+            // Also the next word in Diktat's table (`DiktatTableView`), which offers its rows as pages.
+            case .nextTable: "Weiter"
             case .off: "Aus"
             }
         }
@@ -321,7 +322,7 @@ struct PencilPrefs: Equatable {
             case .nextColour: "Next colour"
             case .nextWidth: "Next thickness"
             case .penPicker: "Pen picker"
-            case .nextTable: "Next table"
+            case .nextTable: "Next table or word"
             case .off: "Off"
             }
         }
@@ -553,6 +554,35 @@ final class PencilBoard {
     /// What Zurück (-1) and Weiter (+1) do; the screen that offered the pages sets it.
     @ObservationIgnored private var pageTurn: ((Int) -> Void)?
 
+    /// One button a screen adds to the dock, after Zurück/Weiter (the Schreibblatt's Aufdecken on an
+    /// Abruf sheet). Nil: none.
+    struct ScreenAction: Equatable {
+        var symbol: String
+        /// What VoiceOver says: German with its English.
+        var label: String
+        /// Drawn lit, like the wrist guard when on.
+        var isOn: Bool
+    }
+
+    private(set) var screenAction: ScreenAction?
+    @ObservationIgnored private var screenActionPerform: (() -> Void)?
+
+    func offerAction(_ action: ScreenAction?, perform: (() -> Void)?) {
+        if screenAction != action { screenAction = action }
+        screenActionPerform = perform
+    }
+
+    /// The screen's dock button. Nothing on a finished page.
+    func performScreenAction() {
+        guard !isLocked else { return }
+        screenActionPerform?()
+    }
+
+    /// The pen's strokes, for a screen that reads them (the ink probe). Nil with no canvas.
+    #if canImport(UIKit)
+    var currentDrawing: PKDrawing? { canvas?.drawing }
+    #endif
+
     /// Bumped whenever a scroll or zoom comes to rest (or the sheet is fitted again), so a screen
     /// that reads `visibleSheetRect` knows when to look again. Scrolling itself is not observed.
     private(set) var viewSettles = 0
@@ -569,6 +599,37 @@ final class PencilBoard {
     }
 
     func viewSettled() { viewSettles &+= 1 }
+
+    /// Where the paper is on screen, every frame of a scroll or zoom: what a screen drawing its own
+    /// controls over the paper places them by (the Schreibblatt's Abruf table). A screen point is
+    /// `sheet point × zoom − offset`, in the canvas's own coordinates.
+    struct Viewport: Equatable {
+        var offset: CGPoint
+        var zoom: CGFloat
+        /// The canvas's size on screen.
+        var size: CGSize
+
+        /// `rect` (sheet space) on screen.
+        func onScreen(_ rect: CGRect) -> CGRect {
+            CGRect(x: rect.minX * zoom - offset.x, y: rect.minY * zoom - offset.y,
+                   width: rect.width * zoom, height: rect.height * zoom)
+        }
+
+        /// The part of the paper on screen, in sheet space.
+        var visibleSheetRect: CGRect {
+            guard zoom > 0 else { return .zero }
+            return CGRect(x: offset.x / zoom, y: offset.y / zoom, width: size.width / zoom, height: size.height / zoom)
+        }
+    }
+
+    /// Nil until a screen asks for it (`tracksViewport`): it changes every frame of a scroll, and
+    /// only a view that reads it redraws.
+    private(set) var viewport: Viewport?
+
+    /// Publish `viewport`. Off by default.
+    @ObservationIgnored var tracksViewport = false {
+        didSet { if tracksViewport { canvasMoved() } }
+    }
 
     init() {
         pen = PencilPen.stored
@@ -639,6 +700,7 @@ final class PencilBoard {
         push()
         canvas.refreshUndoState()
         strokeCount = canvas.drawing.strokes.count
+        canvasMoved()
     }
 
     /// Only the canvas that is attached: a new page's canvas can be made before the old one goes.
@@ -653,6 +715,13 @@ final class PencilBoard {
         strokeCount = 0
     }
 
+    /// The canvas scrolled or zoomed (the surface calls this): the viewport, when a screen tracks it.
+    func canvasMoved() {
+        guard tracksViewport, let canvas, canvas.zoomScale > 0 else { return }
+        let now = Viewport(offset: canvas.contentOffset, zoom: canvas.zoomScale, size: canvas.bounds.size)
+        if viewport != now { viewport = now }
+    }
+
     func undo() { canvas?.undo() }
     func redo() { canvas?.redo() }
     /// Everything off the page, as one step the learner can undo.
@@ -663,6 +732,13 @@ final class PencilBoard {
     /// (`viewSettles` says when to read it again).
     var visibleSheetRect: CGRect? {
         canvas.flatMap(PencilScroll.visibleSheetRect(of:))
+    }
+
+    /// Where the paper is on screen now, read when asked like `visibleSheetRect` (not observed,
+    /// and without `tracksViewport`): what places the Spickzettel by default.
+    var currentViewport: Viewport? {
+        guard let canvas, canvas.zoomScale > 0, canvas.bounds.width > 0 else { return nil }
+        return Viewport(offset: canvas.contentOffset, zoom: canvas.zoomScale, size: canvas.bounds.size)
     }
 
     /// Scrolls a sheet-space rect into view at the current zoom (`PencilScroll.offset`): its top
@@ -699,10 +775,12 @@ final class PencilBoard {
         canvas?.isLocked = isLocked
     }
     #else
+    func canvasMoved() {}
     func undo() {}
     func redo() {}
     func clear() {}
     var visibleSheetRect: CGRect? { nil }
+    var currentViewport: Viewport? { nil }
     func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, centred: Bool = false, animated: Bool = true) {}
     func inkBounds(in rect: CGRect) -> [CGRect] { [] }
     private func push() {}

@@ -105,7 +105,7 @@ struct PrepositionSceneGalleryView: View {
                 // Which choreography is playing — this screen exists to tune them.
                 Text(motionLabel(prep.word))
                     .font(.caption.monospaced())
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.top, 4)
 

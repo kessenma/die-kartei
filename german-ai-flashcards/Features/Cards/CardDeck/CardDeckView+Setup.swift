@@ -5,6 +5,190 @@ extension CardDeckView {
     @ViewBuilder
     var setupScreen: some View {
         ScrollView {
+            if setupLayout == .compact {
+                compactSetupContent
+            } else {
+                classicSetupContent
+            }
+        }
+        .defaultScrollAnchor(Self.debugSetupAnchor)
+        .navigationDestination(isPresented: $showWordTable) {
+            DeckWordTableView(
+                title: topic.isEmpty ? "Flashcards" : topic,
+                cards: localCards.isEmpty ? cards : localCards,
+                savedCards: savedCards
+            )
+        }
+        .sheet(isPresented: $showValidationInfo) {
+            ValidationInfoSheet()
+        }
+        .sheet(isPresented: $showCorrectionSheet) {
+            ValidationReviewView(
+                cards: $localCards,
+                validationResults: $localValidationResults,
+                onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) }
+            )
+        }
+    }
+
+    /// `-cards.debugSetupScroll bottom` (DEBUG): the start screen opens scrolled to its end, so the
+    /// options under the switches can be screenshotted on a simulator that can't scroll.
+    static var debugSetupAnchor: UnitPoint? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "cards.debugSetupScroll") == "bottom" ? .bottom : nil
+        #else
+        nil
+        #endif
+    }
+
+    // MARK: - Compact setup (PROTOTYPE, UI_POLISH.md Phase 8b option A)
+
+    /// The deck, Start, and an "Options" row over today's choices, which are remembered per deck
+    /// (`CardSetupMemory`). `-cards.setupLayout compact`.
+    @ViewBuilder
+    var compactSetupContent: some View {
+        VStack(spacing: 20) {
+            if onward != nil, finishedARound {
+                VStack(spacing: 8) {
+                    onwardButton
+                    Text("Or practice these cards again below.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            VStack(spacing: 6) {
+                if !topic.isEmpty {
+                    Text(topic)
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                Text("\(cards.count) cards ready")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+            }
+
+            pictureReportBanner
+
+            srsDueInfo
+
+            if let progress = savedProgress {
+                pausedSessionPrompt(progress)
+            } else {
+                startButton
+            }
+
+            FlashcardOptionsRow(
+                summary: CardSetupMemory.summary(style: localStyle, germanFirst: showGermanFirst,
+                                                 shuffle: shuffleCards, autoAdvance: localAutoAdvance),
+                isExpanded: $showsSetupOptions
+            )
+
+            if showsSetupOptions {
+                VStack(spacing: 24) {
+                    previewOptions
+                    cardSettingsButton
+                }
+            }
+
+            if !localValidationResults.isEmpty {
+                validationSummary
+            }
+
+            illustrateDeckRow
+
+            if let savedDeck { MacPictureHandoffRow(deck: savedDeck) }   // MAC-PICTURES
+
+            if let savedDeck { DeckSourceDocumentRow(deck: savedDeck) }
+        }
+        .padding(.top, 20)
+        .padding(.bottom, 120)
+        .padding(.horizontal)
+    }
+
+    /// Compact setup: the deck's last choices replace the app-wide study mode on open.
+    func applyRememberedSetup() {
+        // Only where the launcher left the mode to the app-wide setting (a due-cards review that
+        // asks for Anki keeps Anki).
+        guard setupLayout == .compact, flashcardStyle == AnkiSessionRules.flashcardStyle() else { return }
+        if let style = CardSetupMemory.style(deckUUID) { localStyle = style }
+        if let side = CardSetupMemory.examplesOnGerman(deckUUID) { showExamplesOnGermanSide = side }
+    }
+
+    @ViewBuilder
+    var pictureReportBanner: some View {
+        if let deckUUID,
+           DeckIllustrationService.shared.illustratingDeckUUID != deckUUID,
+           let report = PictureRunReports.shared.report(for: deckUUID) {
+            PictureRunReportBanner(
+                report: report,
+                retryHint: "Illustrate this deck",
+                onDismiss: { PictureRunReports.shared.clear(deckUUID) }
+            )
+            .padding(.horizontal)
+        }
+    }
+
+    var previewOptions: some View {
+        FlashcardPreviewOptionsView(
+            flashcardStyle: $localStyle,
+            showGermanFirst: $showGermanFirst,
+            showExamplesOnGermanSide: $showExamplesOnGermanSide,
+            autoAdvance: $localAutoAdvance,
+            shuffle: $shuffleCards,
+            phraseGaps: cards.contains { CardKind.isPhrase($0) } ? $phraseGaps : nil,
+            writeAfterMiss: CardStudyPrefs.writeAfterMissAvailable ? $writeAfterMiss : nil,
+            hasExamples: hasExamples,
+            cards: cards,
+            onShowWords: { showWordTable = true },
+            writeFace: $writeFace,
+            writeOptions: AnyView(writeOptionsSection)
+        )
+    }
+
+    @ViewBuilder
+    var cardSettingsButton: some View {
+        if modelManager != nil {
+            Button {
+                showCardSettings = true
+            } label: {
+                Label("Card settings…", systemImage: "slider.horizontal.3")
+                    .font(.subheadline)
+            }
+        }
+    }
+
+    @ViewBuilder
+    var srsDueInfo: some View {
+        if isAnkiMode {
+            let dueCount = savedCards.filter { card in
+                guard let next = card.nextReviewDate else { return true }
+                return next <= .now
+            }.count
+
+            VStack(spacing: 4) {
+                Text("\(dueCount) cards due for review")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+
+                if dueCount == 0 {
+                    Text("All caught up! Come back later.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+
+        if isLeitnerMode {
+            leitnerSetupInfo
+        }
+    }
+
+    // MARK: - Classic setup (today's screen)
+
+    @ViewBuilder
+    var classicSetupContent: some View {
             VStack(spacing: 24) {
                 // Back here from a finished round's Done: the launcher's way on comes first, and
                 // going again is everything below it.
@@ -63,7 +247,9 @@ extension CardDeckView {
                     writeAfterMiss: CardStudyPrefs.writeAfterMissAvailable ? $writeAfterMiss : nil,
                     hasExamples: hasExamples,
                     cards: cards,
-                    onShowWords: { showWordTable = true }
+                    onShowWords: { showWordTable = true },
+                    writeFace: $writeFace,
+                    writeOptions: AnyView(writeOptionsSection)
                 )
 
                 if modelManager != nil {
@@ -95,7 +281,7 @@ extension CardDeckView {
                         if dueCount == 0 {
                             Text("All caught up! Come back later.")
                                 .font(.caption)
-                                .foregroundStyle(.tertiary)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -113,24 +299,6 @@ extension CardDeckView {
             .padding(.top, 20)
             .padding(.bottom, 120)
             .padding(.horizontal)
-        }
-        .navigationDestination(isPresented: $showWordTable) {
-            DeckWordTableView(
-                title: topic.isEmpty ? "Flashcards" : topic,
-                cards: localCards.isEmpty ? cards : localCards,
-                savedCards: savedCards
-            )
-        }
-        .sheet(isPresented: $showValidationInfo) {
-            ValidationInfoSheet()
-        }
-        .sheet(isPresented: $showCorrectionSheet) {
-            ValidationReviewView(
-                cards: $localCards,
-                validationResults: $localValidationResults,
-                onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) }
-            )
-        }
     }
 
     // MARK: - Illustrate this deck
@@ -238,7 +406,7 @@ extension CardDeckView {
                     .foregroundStyle(.secondary)
                 Text("Card \(progress.cardIndex + 1) of \(cards.count) · \(formattedElapsed(progress.elapsedSeconds))")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
             Button {
@@ -279,11 +447,7 @@ extension CardDeckView {
                 currentIndex = ankiDueIndices[0]
             }
         } else if isLeitnerMode {
-            let isDue = leitnerIsDue
-            ankiDueIndices = savedCards.enumerated().compactMap { index, card in
-                isDue(card) ? index : nil
-            }
-            if shuffleCards { ankiDueIndices.shuffle() }
+            ankiDueIndices = AnkiSessionRules.leitnerOrder(savedCards.map(leitnerIsDue), shuffle: shuffleCards)
             ankiDuePosition = 0
             if !ankiDueIndices.isEmpty {
                 currentIndex = ankiDueIndices[0]
@@ -292,14 +456,20 @@ extension CardDeckView {
             ankiDueIndices = []
             ankiDuePosition = 0
         }
+        applyWriteCardFilter()
         resetSessionTally()
         prepareGapQuestions()
+        prepareWritePrompts()
         hasStarted = true
+        armWriteList()
     }
 
     @ViewBuilder
     private var startButton: some View {
         Button {
+            if setupLayout == .compact {
+                CardSetupMemory.remember(deckUUID, style: localStyle, examplesOnGerman: showExamplesOnGermanSide)
+            }
             beginSession()
         } label: {
             Label(isSRSMode ? "Start Review" : "Start", systemImage: "play.fill")
@@ -308,13 +478,18 @@ extension CardDeckView {
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
-        .disabled(isSRSMode && srsDueCount == 0)
+        .disabled(isSRSMode && srsDueCount == 0 || writeFilterLeavesNothing)
+        if writeFilterLeavesNothing {
+            Label(writeCardFilter.emptyMessage, systemImage: "exclamationmark.circle")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 320)
+        }
     }
 
     private func formattedElapsed(_ seconds: Int) -> String {
-        let m = seconds / 60
-        let s = seconds % 60
-        return String(format: "%d:%02d", m, s)
+        AnkiSessionRules.clock(seconds)
     }
 
     @ViewBuilder

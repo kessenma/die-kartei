@@ -175,12 +175,12 @@ struct CoachNotesView: View {
                                 }
                                 Text("you wrote this in your journal · \(note.notedAt.formatted(.dateTime.day().month(.abbreviated)))")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         if note.timesNoted > 1 {
-                            Text("×\(note.timesNoted)").font(.caption2).foregroundStyle(.tertiary)
+                            Text("×\(note.timesNoted)").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                     .swipeActions(edge: .leading) {
@@ -221,11 +221,11 @@ struct CoachNotesView: View {
                             if item.source == MemorySource.placement {
                                 Text("from your placement check")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else if item.source == MemorySource.diktat {
                                 Text("missed in a Diktat")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
@@ -282,20 +282,20 @@ struct CoachNotesView: View {
                             if slip.source == MemorySource.placement {
                                 Text("you picked this in your placement check")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else if slip.source == MemorySource.diktat {
                                 Text("you wrote this in a Diktat: the ending you heard")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             } else if slip.source == MemorySource.teacher {
                                 Text("corrected by your teacher")
                                     .font(.caption2)
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         if slip.timesSeen > 1 {
-                            Text("×\(slip.timesSeen)").font(.caption2).foregroundStyle(.tertiary)
+                            Text("×\(slip.timesSeen)").font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                     .swipeActions(edge: .leading) {
@@ -393,27 +393,23 @@ private struct GrammarConfidenceRow: View {
 
     @State private var showLesson = false
 
-    private var confidence: Double { max(0, min(1, 1 - skill.struggle)) }
+    private var confidence: Double { GrammarStanding.confidence(struggle: skill.struggle) }
 
     /// Shaky structures get a just-in-time mini-lesson: a 30-second explanation plus, when one
     /// exists, a one-tap exercise — turning a diagnostic bar into something actionable (FUTURE #4).
     private var isShaky: Bool { skill.struggle >= GrammarSkill.shakyThreshold }
 
+    private var standing: GrammarStanding { GrammarStanding(struggle: skill.struggle) }
+
     private var color: Color {
-        switch skill.struggle {
-        case ..<0.15: .green
-        case ..<0.4:  .yellow
-        default:      .orange
+        switch standing {
+        case .solid: .green
+        case .gettingThere: .yellow
+        case .needsWork: .orange
         }
     }
 
-    private var status: String {
-        switch skill.struggle {
-        case ..<0.15: "Solid"
-        case ..<0.4:  "Getting there"
-        default:      "Needs work"
-        }
-    }
+    private var status: String { standing.label }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -530,7 +526,7 @@ struct MemoryArchiveView: View {
                                     Text(item.subtitle).font(.caption2).foregroundStyle(.secondary)
                                 }
                                 Text("\(item.reason.label) · \(item.archivedAt.formatted(.relative(presentation: .named)))")
-                                    .font(.caption2).foregroundStyle(.tertiary)
+                                    .font(.caption2).foregroundStyle(.secondary)
                             }
                             Spacer()
                         }

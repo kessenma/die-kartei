@@ -12,6 +12,13 @@
 
 import Foundation
 
+/// One case's share of a round: how many were asked and how many were right first time.
+/// `KasusRound.CaseTally`; stored as JSON in `KasusRound.perCaseData`, keyed by case.
+nonisolated struct KasusCaseTally: Codable, Hashable {
+    var asked: Int = 0
+    var firstTry: Int = 0
+}
+
 /// How one answer went, as the round history names it. Stored by raw value; never rename one.
 nonisolated enum KasusItemOutcome: String, Codable, CaseIterable {
     case right

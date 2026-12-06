@@ -1,0 +1,73 @@
+# Single source of truth for the Apple Pencil lessons post's "chrome": the bits that
+# appear in more than one place. Edit here, not in the templates.
+#
+# Consumed by:
+#   src/pages/research/apple-pencil-lessons/index.astro                <title>, <meta description>, Open Graph tags
+#   src/components/apple-pencil-lessons/ApplePencilLessons.astro       article header, body links and footer links
+#   src/components/site/PostCard.astro                                 /research/ and landing page cards
+#
+# Values are emitted raw into HTML, so use HTML entities (&amp;) not bare "&".
+#
+# The slug stays apple-pencil-lessons: the post was first published as "Can my iPad read my
+# German handwriting?" and that URL is already shared.
+
+title: "Building German lessons with the Apple Pencil"
+
+tag: "Short read"
+byline: "Kyle Essenmacher"
+date: "December 2026"
+
+# Dates, quoted: "YYYY-MM-DD" (or "YYYY-MM"). When you revise the post, set `updated` to that day.
+published: "2026-12"
+updated: "2026-12-04"
+
+url: "/research/apple-pencil-lessons/"
+icon: "/assets/img/article/kartei-icon.png"
+icon_alt: "Die Kartei app icon"
+
+# Shown under the headline on both the article and the homepage card.
+standfirst: >-
+  Die Kartei has eight places where you write German with the Apple Pencil, from my teacher's
+  copying drill to recall sheets and a dictation table. Most of the newer ones lean on vocabulary
+  research. Here is what that research found, what I expect to see in my own app, how I'll check
+  it, and how well my iPad reads my handwriting. No learning results yet: I haven't measured any.
+
+# Kept separate from standfirst on purpose: search engines truncate around 160
+# characters, so this is the short version. Reword both together.
+meta_description: >-
+  Die Kartei's Apple Pencil exercises for German, the vocabulary research behind each one,
+  the hypotheses I'll test, and how well an iPad reads German handwriting.
+
+links:
+  app_store: "https://apps.apple.com/us/app/die-kartei/id6770390331"
+  github: "https://github.com/kessenma/die-kartei"
+  wwdc_pencilkit: "https://developer.apple.com/videos/play/wwdc2026/203/"
+  pencilkit_handwriting: "https://developer.apple.com/documentation/pencilkit/recognizing-handwriting-and-converting-to-text"
+  vision_text: "https://developer.apple.com/documentation/vision/vnrecognizetextrequest"
+
+# The research the post cites. Each DOI was checked against Crossref and the paper's abstract
+# (4 Dec 2026); the full citations are in the component's reference list.
+papers:
+  barcroft: "https://doi.org/10.1191/0267658306sr276oa"
+  candry: "https://doi.org/10.1016/j.system.2020.102206"
+  folse: "https://doi.org/10.2307/40264523"
+  ihara: "https://doi.org/10.3389/fnhum.2021.679191"
+  karpicke: "https://doi.org/10.1126/science.1152408"
+  kim_webb: "https://doi.org/10.1111/lang.12479"
+  mangen: "https://doi.org/10.17239/jowr-2015.07.02.1"
+  richardson: "https://doi.org/10.17239/jowr-2024.15.03.04"
+  umejima: "https://doi.org/10.3389/fnbeh.2021.634158"
+  wammes: "https://doi.org/10.1080/17470218.2015.1094494"
+  yu: "https://doi.org/10.1177/13621688221117242"
+
+# Paths inside the Die Kartei repo, joined to links.github as /blob/main/<path>.
+code:
+  writing_doc: "docs/WRITING_RECALL.md"
+  hoeren_doc: "docs/HOEREN.md"
+  schreibblatt_doc: "docs/SCHREIBBLATT.md"
+  schreiben_doc: "docs/SCHREIBEN.md"
+  worksheets_doc: "docs/WORKSHEETS.md"
+  zeichnen_doc: "docs/ZEICHNEN.md"
+  notes_doc: "docs/research/apple-pencil-lessons.md"
+  checker: "german-ai-flashcards/Services/Writing/WrittenAnswerCheck.swift"
+  probe: "german-ai-flashcards/Services/Writing/InkProbe.swift"

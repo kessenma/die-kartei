@@ -55,6 +55,12 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
     /// True while an active queue is paused mid-utterance.
     private(set) var isPaused = false
 
+    /// The current queue's rule for other apps' music (Diktat's „Musik beim Vorlesen“). Nil: the
+    /// usual session (playback, ducking others, left active), as cards and stories have it.
+    private var music: HoerenMusic?
+    /// Bumped by every speak, so a late deactivation never cuts into the next line.
+    private var sessionGeneration = 0
+
     // Now Playing.
     private var nowPlaying: NowPlayingInfo?
     private var remoteCommandsWired = false
@@ -83,13 +89,20 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
     /// soon as the queue is cancelled).
     func speak(segments: [Segment], startingAt startIndex: Int = 0, slow: Bool = false,
                nowPlaying: NowPlayingInfo? = nil,
+               music: HoerenMusic? = nil,
                onWord: ((NSRange) -> Void)? = nil,
                onSegmentChange: ((Int) -> Void)? = nil,
                onFinish: (() -> Void)? = nil) {
         synthesizer.stopSpeaking(at: .immediate)
-        // Recording uses a record category; switch back to playback for TTS.
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
+        sessionGeneration += 1
+        self.music = music
+        if let music {
+            Self.activate(for: music)
+        } else {
+            // Recording uses a record category; switch back to playback for TTS.
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.duckOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+        }
 
         queue = segments.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         queueIndex = queue.isEmpty ? 0 : min(max(startIndex, 0), queue.count - 1)
@@ -230,7 +243,40 @@ final class SpeechService: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
+    // MARK: - Other apps' music (Diktat)
+
+    /// Leiser ducks others; Pausieren takes the audio (a non-mixable session interrupts them);
+    /// Normal mixes at full volume.
+    private static func activate(for music: HoerenMusic) {
+        let session = AVAudioSession.sharedInstance()
+        switch music {
+        case .duck: try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
+        case .pause: try? session.setCategory(.playback, mode: .default, options: [])
+        case .mix: try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        }
+        try? session.setActive(true)
+    }
+
+    /// After a line under Leiser or Pausieren: give the audio back, telling the music app it may
+    /// get louder again or carry on. A beat later (the synthesizer's output is still winding
+    /// down), and only if nothing has started speaking since.
+    private func releaseAudioAfterLine() {
+        guard let music, music != .mix else { return }
+        let generation = sessionGeneration
+        for delay in [0.25, 0.8] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self, self.sessionGeneration == generation, !self.isSpeaking else { return }
+                // Fails while audio is still running; the second try catches that.
+                if (try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)) != nil {
+                    self.sessionGeneration += 1
+                }
+            }
+        }
+    }
+
     private func finish() {
+        releaseAudioAfterLine()
+        music = nil
         isSpeaking = false
         isPaused = false
         isCancelling = false

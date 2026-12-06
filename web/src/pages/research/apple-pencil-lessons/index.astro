@@ -1,0 +1,13 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import ApplePencilLessons from '../../../components/apple-pencil-lessons/ApplePencilLessons.astro';
+import ap from '../../../data/apple_pencil_lessons.yml';
+---
+<ArticleLayout
+  fullTitle={`${ap.title} — ${ap.byline}`}
+  description={ap.meta_description}
+  image={ap.icon}
+  type="article"
+>
+  <ApplePencilLessons />
+</ArticleLayout>

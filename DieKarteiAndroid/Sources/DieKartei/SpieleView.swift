@@ -1,26 +1,39 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// The word games, on the iOS app's own engines (HangmanState, WordSearchGenerator,
-/// GameWordFitter) with the Goethe list as the word source.
+/// The Spiele room, as iOS's (`ActivityCategoryView`, `.spiele`): Galgenmännchen through iOS's
+/// setup and play screens (linked), Card Matching and Der · Die · Das. Android keeps its
+/// Wortsuche too (iOS has the generator but no screen yet), with its own Goethe level.
 struct SpieleView: View {
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
 
     var body: some View {
         List {
             Section {
+                NavigationLink {
+                    HangmanSetupView(modelManager: LearnerSettings.shared)
+                } label: {
+                    ActivityRow("Galgenmännchen", "Guess the word letter by letter", "figure.stand")
+                }
+            }
+            // As iOS's Spiele room: Matching and Der · Die · Das keep their homes under Vocabulary
+            // and Grammar, and are linked here too so the room is the whole set.
+            Section {
+                NavigationLink { MatchingDeckPickerView() } label: {
+                    ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                }
+                NavigationLink { ArticleGameSetupView() } label: {
+                    ActivityRow("Der · Die · Das", "Every noun's gender, against the clock", "textformat.abc")
+                }
+            }
+            Section {
+                NavigationLink { WortsucheView() } label: {
+                    gameRow(.wordSearch)
+                }
                 Picker("Wörter aus", selection: $levelRaw) {
                     ForEach(GoetheLevel.allCases) { level in
                         Text("Goethe \(level.rawValue)").tag(level.rawValue)
                     }
-                }
-            }
-            Section {
-                NavigationLink { HangmanView() } label: {
-                    gameRow(.hangman)
-                }
-                NavigationLink { WortsucheView() } label: {
-                    gameRow(.wordSearch)
                 }
             }
         }
@@ -51,130 +64,6 @@ enum GameWords {
     }
 
     static func newSeed() -> UInt64 { UInt64.random(in: 1...UInt64.max) }
-}
-
-// MARK: - Galgenmännchen
-
-struct HangmanView: View {
-    @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
-    @State var words: [GameWord] = []
-    @State var index = 0
-    @State var state: HangmanState?
-    @State var won = 0
-    /// Logged at the end or on leaving (abandoned time counts), as iOS's SpieleScoringService.
-    @State var studyRound = StudyRound { .games($0) }
-    @Environment(\.colorScheme) var scheme
-
-    let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 8)
-
-    var body: some View {
-        VStack(spacing: 16) {
-            if let state {
-                Text("Wort \(index + 1) von \(words.count) · gelöst: \(won)")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                gallows(misses: state.missCount)
-                    .frame(height: 140)
-                Text(state.word.english)
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                blanks(state)
-                if state.isOver {
-                    VStack(spacing: 8) {
-                        // Giving up reveals every letter, so a reveal counts as won by the letters alone.
-                        Text(state.isWon && !state.isLost ? "Gelöst!" : "Das Wort war:")
-                            .font(.headline)
-                        Text(state.word.display).font(.title2)
-                        Button(index + 1 < words.count ? "Nächstes Wort" : "Neue Runde") { next() }
-                            .buttonStyle(.borderedProminent)
-                    }
-                } else {
-                    Text("Noch \(state.remaining) Fehler frei")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    keyboard(state)
-                    Button("Aufgeben") { self.state?.reveal() }
-                        .font(.footnote)
-                }
-            } else {
-                ProgressView()
-            }
-            Spacer(minLength: 0)
-        }
-        .padding()
-        .navigationTitle("Galgenmännchen")
-        .onAppear { if words.isEmpty { newRound() } }
-        .onDisappear { studyRound.finish() }
-    }
-
-    func blanks(_ state: HangmanState) -> some View {
-        HStack(spacing: 4) {
-            ForEach(Array(state.revealed.enumerated()), id: \.offset) { _, letter in
-                Text(letter.map { String($0) } ?? "_")
-                    .font(.title2)
-                    .frame(minWidth: 18)
-            }
-        }
-    }
-
-    func keyboard(_ state: HangmanState) -> some View {
-        LazyVGrid(columns: columns, spacing: 6) {
-            ForEach(GameLetters.hangmanKeys.map { String($0) }, id: \.self) { key in
-                let letter = Character(key)
-                let tried = state.guessed.contains(letter)
-                Button {
-                    let result = self.state?.guess(letter)
-                    if case .some(.hit) = result, self.state?.isWon == true { won += 1 }
-                } label: {
-                    Text(key)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                }
-                .buttonStyle(.bordered)
-                .tint(tried ? (state.word.letters.contains(letter) ? Color.green : Color.gray) : Color.accentColor)
-                .disabled(tried)
-            }
-        }
-    }
-
-    /// A simple figure that gains a part per miss (six, like the iOS motifs).
-    func gallows(misses: Int) -> some View {
-        let ink = scheme == .dark ? Color.white : Color.black
-        return ZStack(alignment: .top) {
-            VStack(spacing: 0) {
-                Circle().stroke(ink, lineWidth: 3).frame(width: 30, height: 30).opacity(misses >= 1 ? 1 : 0.1)
-                HStack(spacing: 0) {
-                    Rectangle().fill(ink).frame(width: 26, height: 3).opacity(misses >= 3 ? 1 : 0.1)
-                    Rectangle().fill(ink).frame(width: 3, height: 44).opacity(misses >= 2 ? 1 : 0.1)
-                    Rectangle().fill(ink).frame(width: 26, height: 3).opacity(misses >= 4 ? 1 : 0.1)
-                }
-                HStack(spacing: 18) {
-                    Rectangle().fill(ink).frame(width: 3, height: 40).rotationEffect(.degrees(20)).opacity(misses >= 5 ? 1 : 0.1)
-                    Rectangle().fill(ink).frame(width: 3, height: 40).rotationEffect(.degrees(-20)).opacity(misses >= 6 ? 1 : 0.1)
-                }
-            }
-        }
-    }
-
-    func newRound() {
-        studyRound.start()
-        words = GameWords.round(HangmanRound.self, levelRaw: levelRaw, seed: GameWords.newSeed())
-        index = 0
-        won = 0
-        state = words.first.map { HangmanState(word: $0) }
-    }
-
-    func next() {
-        // A finished word: solved counts. A word left mid-guess doesn't, as on iOS.
-        if let state, state.isOver, state.isWon, !state.isLost { studyRound.add() }
-        if index + 1 < words.count {
-            index += 1
-            state = HangmanState(word: words[index])
-        } else {
-            studyRound.finish()
-            newRound()
-        }
-    }
 }
 
 // MARK: - Wortsuche

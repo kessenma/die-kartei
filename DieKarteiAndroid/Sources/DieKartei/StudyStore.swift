@@ -25,6 +25,37 @@ final class StudyCard: SRSCardState {
     }
 }
 
+/// A chat can review it (`DueWordReview`, shared with iOS).
+extension StudyCard: ReviewableCard {
+    var germanWord: String { record.germanWord }
+    var article: String? { record.article }
+}
+
+/// Spaced re-encounter in a chat, as iOS's `ConversationEngine` sets it up: when the setting is on
+/// and its scope covers the chat, the due cards (a deck chat's own first, then the library's) go
+/// into the prompt, and a turn that uses one correctly rates it Good and saves it.
+@MainActor
+enum ChatReviews {
+    static func make(for config: ConversationConfig, now: Date = Date()) -> DueWordReview<StudyCard>? {
+        guard ChatPrefs.bool(ChatPrefs.spacedReviewKey, ChatPrefs.spacedReviewDefault),
+              let records = AppDatabase.records else { return nil }
+        let scope = SharedDefaults.store.string(forKey: ChatPrefs.spacedReviewScopeKey)
+            .flatMap(SpacedReviewScope.init(rawValue:)) ?? .everywhere
+        guard scope.applies(to: config.mode) else { return nil }
+        // One StudyCard per record, so a deck card and the same card in the library are one.
+        let all = records.records(CardRecord.self).map(StudyCard.init)
+        let deckIDs = Set(config.deckIDs)
+        let deckCards = deckIDs.isEmpty ? [] : all.filter { $0.record.deck.map(deckIDs.contains) ?? false }
+        let topUp = scope.allowsLibraryWide(for: config.mode)
+        let picked = DueWordReview<StudyCard>.pick(deckCards: deckCards, libraryCards: topUp ? all : [],
+                                                   topUp: topUp, now: now)
+        guard !picked.isEmpty else { return nil }
+        return DueWordReview(pending: picked) { advanced in
+            for card in advanced { StudyStore.shared.saveReviewed(card.record) }
+        }
+    }
+}
+
 /// The Wortschatz deck on Android, kept as iOS keeps it: one deck for A1–B1
 /// (`SyncSingletonDecks.wortschatzDeckID`), one `CardRecord` per exact Goethe word with the iOS
 /// card id, created the first time the word is rated. The level is only a filter over the word
@@ -61,6 +92,49 @@ final class StudyStore {
         }
     }
 
+    // MARK: The box, as the hub reads it (iOS `WortschatzHubView` / `DeckStore`)
+
+    /// Every Goethe word iOS gives a card (one with a translation), fresh, in introduction order.
+    private static let freshBox: [CardRecord] = GoetheVocabService.orderedWords.enumerated()
+        .compactMap { WortschatzRecords.card(for: $0.element, sortOrder: $0.offset) }
+
+    /// The box as iOS's Wortschatz deck holds it: one card per word, its saved record once rated.
+    var box: [CardRecord] { Self.freshBox.map { cards[$0.germanWord] ?? $0 } }
+
+    /// Leitner's session number: the results saved on the Wortschatz deck (iOS `quizResults.count`).
+    var leitnerSession: Int {
+        records?.records(QuizResultRecord.self, parent: SyncSingletonDecks.wortschatzDeckID).count ?? 0
+    }
+
+    /// A Wortschatz session as iOS's `DeckStore.wortschatzSession` builds it: the reviews due in
+    /// scope under the study style (shuffled), then never-seen words in list order within the
+    /// budget and the session cap (`WortschatzSessionPlan`). Nil when there is nothing to study.
+    func session(scope: WortschatzScope, style: FlashcardStyle, newBudget: Int, sessionCap: Int,
+                 now: Date = Date()) -> (cards: [CardRecord], due: Int, fresh: Int)? {
+        let style = style == .default ? .anki : style
+        let session = leitnerSession
+        let inScope = box.filter { WortschatzService.inScope($0, scope) }
+        let (due, fresh) = WortschatzSessionPlan.choose(
+            due: inScope.filter { WortschatzService.isDue($0, style: style, leitnerSession: session, now: now) },
+            fresh: inScope.filter { WortschatzService.isNew($0) }.sorted { $0.sortOrder < $1.sortOrder },
+            newBudget: newBudget, sessionCap: sessionCap)
+        guard !due.isEmpty || !fresh.isEmpty else { return nil }
+        return (due + fresh, due.count, fresh.count)
+    }
+
+    /// The cards of a paused session, from its saved word order (iOS `DeckStore.resumeSession`);
+    /// nil if a word has since gone.
+    func cards(forWords words: [String]) -> [CardRecord]? {
+        let found = words.compactMap(card(forWord:))
+        return found.count == words.count && !found.isEmpty ? found : nil
+    }
+
+    private func card(forWord word: String) -> CardRecord? {
+        cards[word] ?? WortschatzRecords.card(for: word)
+    }
+
+    // MARK: Per level (Settings ▸ Flashcards)
+
     /// The level's words that have a card on iOS (those with a translation), each once.
     private func words(for level: GoetheLevel) -> [A1Entry] {
         var seen: Set<String> = []
@@ -70,57 +144,43 @@ final class StudyStore {
         }
     }
 
-    /// A session as iOS builds one (`WortschatzSessionPlan`, shared): every due card, shuffled, up
-    /// to the session cap, then new words in list order within today's budget and the room left.
-    func plan(for level: GoetheLevel, now: Date = Date()) -> (due: [A1Entry], fresh: [A1Entry]) {
-        var due: [A1Entry] = []
-        var fresh: [A1Entry] = []
-        for entry in words(for: level) {
-            if let card = cards[entry.word] {
-                if let next = card.nextReviewDate, next <= now { due.append(entry) }
-            } else {
-                fresh.append(entry)
-            }
-        }
-        fresh.sort { (WortschatzRecords.sortOrder[$0.word] ?? 0) < (WortschatzRecords.sortOrder[$1.word] ?? 0) }
-        return WortschatzSessionPlan.choose(due: due, fresh: fresh, newBudget: StudyLog.shared.newWordsLeftToday,
-                                            sessionCap: WortschatzPrefs.sessionCap())
+    /// Schedule a Wortschatz card with the shared SM-2 code and save it.
+    func rate(_ record: CardRecord, _ rating: AnkiRating) -> CardRecord {
+        save(record) { SRSScheduling.apply(rating: rating, to: $0) }
     }
 
-    func session(for level: GoetheLevel, now: Date = Date()) -> [A1Entry] {
-        let plan = plan(for: level, now: now)
-        return plan.due + plan.fresh
+    /// A Leitner answer moves the card's box (iOS `LeitnerService.markCorrect` / `markWrong`).
+    func leitner(_ record: CardRecord, correct: Bool) -> CardRecord {
+        save(record) { correct ? SRSScheduling.leitnerCorrect($0) : SRSScheduling.leitnerWrong($0) }
     }
 
-    /// The word's card: its record once reviewed, else a fresh one with the iOS id and content.
-    private func card(for entry: A1Entry) -> CardRecord? {
-        cards[entry.word] ?? WortschatzRecords.card(for: entry.word)
-    }
-
-    /// The next intervals each rating would give, for the button captions ("1d", "6d", …).
-    func previews(for entry: A1Entry, level: GoetheLevel, index: Int) -> [AnkiRating: String] {
-        guard let record = card(for: entry) else { return [:] }
-        var out: [AnkiRating: String] = [:]
-        for preview in SRSScheduling.previewIntervals(for: StudyCard(record)) { out[preview.rating] = preview.label }
-        return out
-    }
-
-    func rate(_ entry: A1Entry, level: GoetheLevel, index: Int, rating: AnkiRating) {
-        guard let record = card(for: entry) else { return }
-        let firstRating = cards[entry.word] == nil
+    private func save(_ record: CardRecord, _ answer: (StudyCard) -> Void) -> CardRecord {
+        // As iOS: a first rating counts against today's new-word budget. (The review itself is
+        // logged with its session, CardPlayerView.)
+        let firstRating = record.totalReviews == 0
         let card = StudyCard(record)
-        SRSScheduling.apply(rating: rating, to: card)
-        cards[entry.word] = card.record
+        answer(card)
+        cards[record.germanWord] = card.record
         do {
             try records?.put(card.record)
         } catch {
-            logger.error("StudyStore: could not save \(entry.word): \(error)")
+            logger.error("StudyStore: could not save \(record.germanWord): \(error)")
         }
-        // As iOS: a first rating counts against today's new-word budget. (The review itself is
-        // logged with its session, KartenView's StudyRound.)
         if firstRating { StudyLog.shared.recordNewWords(1) }
+        return card.record
     }
 
+    /// A card a chat reviewed (`ChatReviews`): saved, and kept here if it's a Wortschatz card.
+    func saveReviewed(_ record: CardRecord) {
+        do {
+            try records?.put(record)
+        } catch {
+            logger.error("StudyStore: could not save the chat's review of \(record.germanWord): \(error)")
+        }
+        if record.deck == SyncSingletonDecks.wortschatzDeckID { cards[record.germanWord] = record }
+    }
+
+    /// Words of the level seen, due (Anki) and in all, for the level's Reset row.
     func stats(for level: GoetheLevel, now: Date = Date()) -> (seen: Int, due: Int, total: Int) {
         let words = words(for: level)
         let mine = words.compactMap { cards[$0.word] }

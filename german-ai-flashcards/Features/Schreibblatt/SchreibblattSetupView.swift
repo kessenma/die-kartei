@@ -13,8 +13,22 @@
 //  `schreibblatt.partSize` words at a time (balanced, `SchreibblattParts.sizes`), all made at once
 //  and listed in the hub as one set. A selection bigger than a page is always split, never cut.
 //
+//  Deutsch verdecken (Abruf, off by default): no Vorlage; each pass is a table of the English, room
+//  to write the German from memory, and the Lösung covered (folded back on paper), each pass in
+//  its own order; the learner checks himself (docs/SCHREIBBLATT.md ▸ Abruf). Frozen on the sheet
+//  like the other knobs. The English is always printed then, so its switch steps aside.
+//
+//  Bilder · Pictures (iOS only for now): the section and the knobs it freezes on a new sheet are
+//  `picturesSection` / `applyPictureKnobs` in `SchreibblattSetupView+Platform.swift`; Android's are
+//  empty (docs/SCHREIBBLATT.md ▸ Bilder).
+//
+//  Shared with Android: the store (saving the new sheets, a deck's name) is each app's own, in
+//  `SchreibblattSetupView+Platform.swift`.
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct SchreibblattSetupView: View {
@@ -23,17 +37,20 @@ struct SchreibblattSetupView: View {
     /// Each word's deck, so each part names only its own decks. Empty: every part gets all of them.
     var deckOfWord: [UUID: UUID] = [:]
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.dismiss) var dismiss
 
-    @AppStorage("schreibblatt.repetitions") private var repetitions = 5
-    @AppStorage("schreibblatt.prefillEnglish") private var prefillEnglish = true
-    @AppStorage("schreibblatt.orientation") private var orientation: SchreibblattOrientation = .portrait
-    @AppStorage("schreibblatt.arrangement") private var arrangement: SchreibblattArrangement = .pages
-    @AppStorage("schreibblatt.notebookLines") private var notebookLines = true
-    @AppStorage("schreibblatt.partSize") private var partSize = 10
+    @AppStorage("schreibblatt.repetitions") var repetitions = 5
+    @AppStorage("schreibblatt.prefillEnglish") var prefillEnglish = true
+    @AppStorage("schreibblatt.orientation") var orientation: SchreibblattOrientation = .portrait
+    @AppStorage("schreibblatt.arrangement") var arrangement: SchreibblattArrangement = .pages
+    @AppStorage("schreibblatt.notebookLines") var notebookLines = true
+    @AppStorage("schreibblatt.partSize") var partSize = 10
+    @AppStorage("schreibblatt.hideGerman") var hideGerman = false
 
-    @State private var sheet: SchreibblattSheet?
+    @State var sheet: SchreibblattSheet?
 
     private var format: Binding<SchreibblattFormat> {
         Binding {
@@ -74,8 +91,11 @@ struct SchreibblattSetupView: View {
     private var layout: SchreibblattLayout {
         SchreibblattLayout(
             words: sampleWords, repetitions: min(repetitions, maxRepetitions), prefillEnglish: prefillEnglish,
-            englishColumnWidth: SchreibblattRenderer.englishColumnWidth(for: sampleWords, prefillEnglish: prefillEnglish),
-            paper: format.wrappedValue.paper(wordCount: sampleWords.count, repetitions: min(repetitions, maxRepetitions)))
+            englishColumnWidth: SchreibblattRenderer.englishColumnWidth(for: sampleWords,
+                                                                        prefillEnglish: prefillEnglish || hideGerman),
+            paper: format.wrappedValue.paper(wordCount: sampleWords.count, repetitions: min(repetitions, maxRepetitions),
+                                             recall: hideGerman),
+            hideGerman: hideGerman, recallSeed: hideGerman ? 1 : 0)
     }
 
     private var maxRepetitions: Int {
@@ -94,12 +114,24 @@ struct SchreibblattSetupView: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Toggle(isOn: $prefillEnglish) {
+                // Abruf always prints the English: it is what the German is recalled from.
+                if !hideGerman {
+                    Toggle(isOn: $prefillEnglish) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Englisch vorgedruckt")
+                            Text(prefillEnglish
+                                 ? "The English is printed; you write the German"
+                                 : "Both columns are blank; you write both")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Toggle(isOn: $hideGerman) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("Englisch vorgedruckt")
-                        Text(prefillEnglish
-                             ? "The English is printed; you write the German"
-                             : "Both columns are blank; you write both")
+                        Text("Deutsch verdecken · Abruf")
+                        Text(hideGerman
+                             ? "No Vorlage: write each word from the English, then show the Lösung and check yourself"
+                             : "The Vorlage shows the German to copy")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -115,8 +147,12 @@ struct SchreibblattSetupView: View {
             } header: {
                 Text("Das Blatt").themedSectionHeader()
             } footer: {
-                Text("A Vorlage with both columns filled in sits at the top of every page, so the "
-                     + "word you are copying is always in front of you.")
+                Text(hideGerman
+                     ? "Abruf: each pass is one table, the English, room for the German from memory, and the "
+                       + "Lösung covered (folded back on paper), every pass in a new order. Show the Lösung when a "
+                       + "table is written and mark each row ✓ or ✗. A ✗ goes to Braucht Übung."
+                     : "A Vorlage with both columns filled in sits at the top of every page, so the "
+                       + "word you are copying is always in front of you.")
             }
             .themedListRow()
 
@@ -150,15 +186,17 @@ struct SchreibblattSetupView: View {
             } header: {
                 Text("Format").themedSectionHeader()
             } footer: {
-                Text("Long German phrases get the widest rows upright, or in an endless list.")
+                Text(SchreibblattFormatPicker.setupFooter)
             }
             .themedListRow()
+
+            picturesSection
 
             Section {
                 Button {
                     start()
                 } label: {
-                    Label(startTitle, systemImage: "hand.draw")
+                    Label(startTitle, decorativeSystemImage: "hand.draw")
                 }
                 .disabled(words.isEmpty)
             }
@@ -189,8 +227,7 @@ struct SchreibblattSetupView: View {
         guard groups.count > 1 else {
             let made = makeSheet(title: Self.defaultTitle(for: words), words: words,
                                  repetitions: reps, deckIDs: sourceDeckIDs)
-            modelContext.insert(made)
-            try? modelContext.save()
+            insert([made])
             sheet = made
             return
         }
@@ -210,14 +247,13 @@ struct SchreibblattSetupView: View {
             part.seriesTitle = base
             return part
         }
-        made.forEach(modelContext.insert)
-        try? modelContext.save()
+        insert(made)
         sheet = made.first
     }
 
     private func makeSheet(title: String, words: [SchreibblattWord], repetitions: Int, deckIDs: [UUID],
                            createdAt: Date = Date()) -> SchreibblattSheet {
-        SchreibblattSheet(
+        let sheet = SchreibblattSheet(
             title: title,
             words: words,
             repetitions: repetitions,
@@ -226,8 +262,11 @@ struct SchreibblattSetupView: View {
             arrangement: arrangement,
             notebookLines: notebookLines,
             sourceDeckIDs: deckIDs,
-            createdAt: createdAt
+            createdAt: createdAt,
+            hideGerman: hideGerman
         )
+        applyPictureKnobs(to: sheet)
+        return sheet
     }
 
     /// The decks one part's words came from.
@@ -240,17 +279,14 @@ struct SchreibblattSetupView: View {
     /// A set from one deck is named after it; from several, after its first word.
     private var seriesTitle: String {
         if sourceDeckIDs.count == 1, let id = sourceDeckIDs.first,
-           let deck = try? modelContext.fetch(FetchDescriptor<SavedDeck>(predicate: #Predicate { $0.id == id })).first,
-           !deck.topic.isEmpty {
-            return deck.topic
+           let topic = deckTitle(id), !topic.isEmpty {
+            return topic
         }
         return Self.defaultTitle(for: words)
     }
 
     /// The first word, so a list of sheets reads as something rather than a row of dates.
     static func defaultTitle(for words: [SchreibblattWord]) -> String {
-        guard let first = words.first else { return "Schreibblatt" }
-        let noun = ArticleGameService.bareNoun(first.german)
-        return words.count == 1 ? noun : "\(noun) +\(words.count - 1)"
+        SchreibblattSheetCodes.defaultTitle(for: words)
     }
 }

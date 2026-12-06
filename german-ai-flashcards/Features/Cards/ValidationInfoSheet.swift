@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ValidationInfoSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
@@ -90,7 +90,7 @@ struct ValidationInfoSheet: View {
 }
 
 /// Same layout as a badge row, but for the rules behind a correction rather than a badge.
-private struct ExplainerRow: View {
+struct ExplainerRow: View {
     let icon: String
     let label: String
     let explanation: String
@@ -100,7 +100,7 @@ private struct ExplainerRow: View {
     }
 }
 
-private struct BadgeExplainerRow: View {
+struct BadgeExplainerRow: View {
     let icon: String
     let iconColor: Color
     let label: String
@@ -109,6 +109,7 @@ private struct BadgeExplainerRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
+                .accessibilityHidden(true)
                 .foregroundStyle(iconColor)
                 .frame(width: 24)
 

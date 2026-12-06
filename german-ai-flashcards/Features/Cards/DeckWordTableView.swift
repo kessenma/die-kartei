@@ -535,7 +535,7 @@ struct DeckWordTableView: View {
                 if columns.wide {
                     Text("\(row.id)")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .frame(width: Columns.indexWidth, alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: 2) {

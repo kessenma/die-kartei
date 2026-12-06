@@ -54,7 +54,7 @@ struct WortschatzScopeChips: View {
     private func set(_ change: (inout WortschatzScope) -> Void) {
         var updated = scope
         change(&updated)
-        withAnimation(.snappy(duration: 0.25)) { scope = updated }
+        withAnimation(Motion.snappy(duration: 0.25)) { scope = updated }
     }
 }
 
@@ -66,11 +66,11 @@ struct WortschatzLevelChips: View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 FilterPill(label: "All", tint: .blue, isOn: level == nil, showsClearGlyph: false) {
-                    withAnimation(.snappy(duration: 0.25)) { level = nil }
+                    withAnimation(Motion.snappy(duration: 0.25)) { level = nil }
                 }
                 ForEach(GoetheLevel.allCases) { candidate in
                     FilterPill(label: candidate.rawValue, tint: .blue, isOn: level == candidate) {
-                        withAnimation(.snappy(duration: 0.25)) {
+                        withAnimation(Motion.snappy(duration: 0.25)) {
                             level = level == candidate ? nil : candidate
                         }
                     }
@@ -82,6 +82,7 @@ struct WortschatzLevelChips: View {
     }
 }
 
+#if !os(Android)
 #Preview("Scope chips · 4 themes") {
     @Previewable @State var scope = WortschatzScope.all
     @Previewable @State var level: GoetheLevel? = nil
@@ -100,3 +101,4 @@ struct WortschatzLevelChips: View {
         }
     }
 }
+#endif

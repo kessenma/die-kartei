@@ -17,6 +17,13 @@ struct CardSettingsView: View {
     @AppStorage(CardStudyPrefs.articleQuizKey) private var articleQuiz = true
     @AppStorage(CardStudyPrefs.repeatMissedKey) private var repeatMissed = true
     @AppStorage(CardStudyPrefs.writeAfterMissKey) private var writeAfterMiss = true
+    @AppStorage(CardStudyPrefs.writeFaceKey) private var writeFace = false
+    @AppStorage(CardStudyPrefs.writeFaceLookFirstKey) private var writeFaceLookFirst = false
+    @AppStorage(CardStudyPrefs.writeFaceSlipKey) private var writeFaceSlip = WriteSlipRule.standard.rawValue
+    @AppStorage(CardStudyPrefs.writeFaceCardsKey) private var writeFaceCards = WriteCardFilter.all.rawValue
+    @AppStorage(CardStudyPrefs.writeFaceShowReadingKey) private var writeFaceShowReading = true
+    @AppStorage(CardStudyPrefs.writeFacePadFrameKey) private var writeFacePadFrame = ""
+    @AppStorage(WriteFaceLayout.key) private var writeFaceLayout = WriteFaceLayout.oneCard.rawValue
     @AppStorage(WortschatzPrefs.styleKey) private var wortschatzStyleRaw = FlashcardStyle.anki.rawValue
     @AppStorage(WortschatzPrefs.newPerDayKey) private var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) private var sessionCap = WortschatzPrefs.sessionCapDefault
@@ -62,6 +69,57 @@ struct CardSettingsView: View {
                 Text("A card you mark Didn't know comes back a few cards later in the same session.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+
+                Toggle("Schreiben · Write the answer", isOn: $writeFace)
+                Text(CardStudyPrefs.writeFacePencilAvailable
+                     ? "Each card asks you to write the German before it turns: from the English, or into its example sentence. Typed answers are checked; with the Pencil you compare it yourself."
+                     : "Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                // The same keys as the deck start screen's "Schreiben options".
+                if writeFace {
+                    Toggle("Neue Wörter erst zeigen · Show new words first", isOn: $writeFaceLookFirst)
+                    Text("A card you have never reviewed shows its word first: look, cover it, then write it from memory. That answer counts as Didn't know, since you just saw it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Picker("Ein Buchstabe falsch · One letter off", selection: $writeFaceSlip) {
+                        ForEach(WriteSlipRule.allCases, id: \.self) { rule in
+                            Text(rule.label).tag(rule.rawValue)
+                        }
+                    }
+                    Text("A typed word with one small slip, like i for e. \((WriteSlipRule(rawValue: writeFaceSlip) ?? .standard).caption)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Picker("Welche Karten · Which cards", selection: $writeFaceCards) {
+                        ForEach(WriteCardFilter.allCases, id: \.self) { filter in
+                            Text(filter.label).tag(filter.rawValue)
+                        }
+                    }
+                    Text("With Schreiben on, a session can ask only phrase cards, or only cards you have never reviewed.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    if CardStudyPrefs.writeFacePencilAvailable {
+                        Picker("Ansicht · Layout", selection: $writeFaceLayout) {
+                            ForEach(WriteFaceLayout.allCases, id: \.self) { layout in
+                                Text(layout.label).tag(layout.rawValue)
+                            }
+                        }
+                        Text(WriteFaceLayout.caption)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Toggle("Zeigen, was der Stift gelesen hat · Show what the Pencil read", isOn: $writeFaceShowReading)
+                        Text("After Aufdecken, a line shows what the iPad read from your writing. For testing: it never grades or picks a rating.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if !writeFacePadFrame.isEmpty {
+                            Button("Schreibfeld zurücksetzen · Reset the writing pad") { writeFacePadFrame = "" }
+                        }
+                    }
+                }
 
                 // The Pencil is an iPad's: the iPhone and the Mac never see this switch.
                 if CardStudyPrefs.writeAfterMissAvailable {

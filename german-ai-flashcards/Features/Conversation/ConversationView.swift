@@ -1369,30 +1369,6 @@ private struct TypingIndicator: View {
     }
 }
 
-private struct ModelLoadingBanner: View {
-    var service: MLXGenerationService
-    let model: MLXModel
-
-    var body: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text(service.downloadInfo ?? "Loading \(model.rawValue)…")
-                    .font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                if let bytes = service.downloadBytesInfo {
-                    Text(bytes).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
-                }
-            }
-            if let progress = service.downloadProgress, progress > 0 {
-                ProgressView(value: progress)
-            }
-        }
-        .tint(model.theme.accent)
-        .padding(.horizontal, 24)
-    }
-}
-
 /// Bookmark button with a count badge, shown near the mic when words have been saved.
 private struct SavedWordsButton: View {
     let count: Int
@@ -1641,7 +1617,7 @@ private struct HintCard: View {
 
                         Text("\(pages.count - page)/\(pages.count)")
                             .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
 
                         Button { page = max(page - 1, 0) } label: {
                             Image(systemName: "chevron.right")

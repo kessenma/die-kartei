@@ -76,7 +76,7 @@ struct StoryModelPickerSection: View {
                          ? "~\(formattedSize(model.approximateSizeMB))"
                          : "~\(formattedSize(model.approximateSizeMB)) · needs a \(model.minimumRAMGB) GB device")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
 
                 Spacer()

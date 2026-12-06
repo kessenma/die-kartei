@@ -23,12 +23,14 @@ struct SettingsView: View {
         NavigationStack {
             List {
                 SettingsHeader(icon: "gearshape", title: "Settings")
+                    // A plain list (Grundform) would draw a rule under it; grouped draws none.
+                    .listRowSeparator(.hidden)
 
                 // The rows come from `SettingsPane`, which the Mac's Settings window lists too.
                 ForEach(SettingsPane.Group.allCases) { group in
                     let panes = SettingsPane.panes(in: group)
                     if !panes.isEmpty {
-                        Section(group.rawValue) {
+                        Section {
                             ForEach(panes) { pane in
                                 NavigationLink {
                                     pane.destination(modelManager: modelManager, mlxService: mlxService)
@@ -48,12 +50,15 @@ struct SettingsView: View {
                                     Label("Rate on the App Store", systemImage: "star")
                                 }
                             }
+                        } header: {
+                            Text(group.rawValue).themedSectionHeader()
                         }
                         .themedListRow()
                     }
                 }
             }
-            .themedListScreen()
+            // Plain on Grundform: square rows, not grouped pills (UI_POLISH Phase 7).
+            .themedListScreen(plain: true)
             .navigationBarTitleDisplayMode(.inline)
             // Keep last-loaded in sync regardless of which screen is showing.
             .onChange(of: mlxService.currentModel) { _, newModel in

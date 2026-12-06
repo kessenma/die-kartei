@@ -167,7 +167,7 @@ struct JobPrepHubView: View {
                     NavigationLink {
                         JobPostingDetailView(posting: posting, modelManager: modelManager, mlxService: mlxService)
                     } label: {
-                        JobPostingRow(posting: posting, deck: JobDeckStore.deck(for: posting, context: modelContext))
+                        JobPostingRow(posting: posting, deckCardCount: JobDeckStore.deck(for: posting, context: modelContext)?.cards.count)
                     }
                 }
                 .onDelete(perform: deletePostings)
@@ -310,96 +310,7 @@ struct JobPrepHubView: View {
     }
 }
 
-// MARK: - Hero row
-
-/// One of the two front doors: the `TodayHeroRow` look, without the Start pill (the row itself is
-/// the button).
-struct JobPrepHeroRow: View {
-    let title: String
-    let subtitle: String
-    let systemImage: String
-    let accent: Color
-    /// Off inside a `NavigationLink`, which draws its own.
-    var showsChevron = true
-
-    @Environment(\.appTheme) private var theme
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.title2)
-                .foregroundStyle(.white)
-                .frame(width: 46, height: 46)
-                .background(accent, in: RoundedRectangle(cornerRadius: theme.innerRadius(12), style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title)
-                    .themedLabel(.headline, size: 18)
-                    .foregroundStyle(.primary)
-                Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 8)
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .padding(.vertical, 8)
-        .contentShape(Rectangle())
-    }
-}
-
-// MARK: - Posting row
-
-/// One posting in a list: title, employer, where it came from, and how far the learner got.
-struct JobPostingRow: View {
-    let posting: JobPosting
-    var deck: SavedDeck? = nil
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: posting.sourceKind.systemImage)
-                .font(.title3)
-                .foregroundStyle(.tint)
-                .frame(width: 32, height: 32)
-                .background(Color.accentColor.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(8)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(posting.title)
-                    .font(.body)
-                    .lineLimit(1)
-                if !posting.detailLine.isEmpty {
-                    Text(posting.detailLine)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                HStack(spacing: 8) {
-                    Text(posting.createdAt.formatted(date: .abbreviated, time: .omitted))
-                    Text("\(posting.wordCount) Wörter")
-                    let lookups = posting.lookups.count
-                    if lookups > 0 {
-                        Label("\(lookups)", systemImage: "character.book.closed.fill")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    if let deck {
-                        Label("\(deck.cards.count)", systemImage: "rectangle.stack.fill")
-                            .labelStyle(.titleAndIcon)
-                    }
-                }
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 2)
-    }
-}
+// The hero and posting rows are in JobPrepRows.swift (shared with Android).
 
 // MARK: - Preview
 

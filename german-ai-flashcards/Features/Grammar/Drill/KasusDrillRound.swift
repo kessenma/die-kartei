@@ -10,7 +10,7 @@
 
 import Foundation
 
-struct KasusDrillRound<Module: KasusDrillModule> {
+struct KasusDrillRound<Module: KasusDrillGrading> {
     /// Becomes `KasusRoundResult.id` and so `KasusRound.roundKey`.
     let id = UUID()
     private(set) var items: [Module.Item]
@@ -43,6 +43,15 @@ struct KasusDrillRound<Module: KasusDrillModule> {
             break
         }
         return outcome
+    }
+
+    /// Whether the shell hands the round up now: right after the tap that graded its last step,
+    /// whatever shows next (the last verdict or the summary). A partial or ignored tap never
+    /// finishes a round. The summary appears on that last answer, so waiting for Weiter (which
+    /// the summary replaces) left Schnellrunde, Bau das Wort, Rollen … rounds unsaved.
+    func isReadyToRecord(after outcome: KasusDrillOutcome<Module.Partial>) -> Bool {
+        guard case .graded = outcome else { return false }
+        return isFinished
     }
 
     /// Marks the last answer's result as scaffolded (the table was pinned when it was given).

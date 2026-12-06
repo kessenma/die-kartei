@@ -4,4 +4,10 @@
 // leaves it alone. Only ever add namespaces here, never behaviour.
 
 enum PrepositionService {}
+enum ArticleGameService {}
 enum ClassTutorContext {}
+enum KasusService {}
+enum VerbPrepositionService {}
+enum StoryStudyService {}
+enum StoryProgressService {}
+enum MatchingStatsService {}

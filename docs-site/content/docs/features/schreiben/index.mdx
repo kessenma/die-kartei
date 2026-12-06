@@ -1,0 +1,78 @@
+---
+title: Schreiben & Zeichnen
+description: Three rooms for slower, hands-on practice. A journal and essays, the Schreibblatt drill, and drawing your words.
+---
+
+Three rooms for slower, hands-on practice. You can type in all of them. On iPad you can also
+write by hand; you can draw on iPad or iPhone.
+
+<Shots>
+  <Shot
+    id="schreib-01-schreiben"
+    where="sim"
+    was="schreiben"
+    alt="The Schreiben room: Weiterschreiben (today's page), Neuer Eintrag, Neuer Aufsatz and the Zuletzt list"
+    caption="Schreiben: a journal and essays."
+  >
+    Schreiben hub with Zuletzt · Recent filled in (a journal entry and an essay).
+    `-schreiben.debugSeed 1 -schreiben.debugOpen hub` seeds rows titled "[debug] …": terminate the
+    app, strip the prefix in ZJOURNALENTRY.ZTITLE of `default.store`, relaunch with only
+    `-schreiben.debugOpen hub`. With today's page seeded the first row reads Weiterschreiben.
+  </Shot>
+  <Shot
+    id="schreib-02-schreibblatt"
+    where="sim-ipad"
+    was="schreibblatt"
+    alt="The Schreibblatt room on iPad: Neues Blatt, the deck filter, and Deine Blätter with a sheet's deck chips and a begun sheet"
+    caption="Schreibblatt: write your words out by hand."
+  >
+    Schreibblatt hub with a begun sheet under Deine Blätter and a sheet with deck chips.
+    Full screen through real navigation, not `-schreibblatt.debugOpen hub` (that floats the hub in
+    a small form sheet over Home on iPad). Launch with `-screenshots.debugFill 1
+    -schreibblatt.debugSeed 1` (the begun Probeblatt), Home ▸ All Activities ▸ Schreibblatt ▸
+    Neues Blatt ▸ deck filter: Goethe A1 and A2 ▸ tick about 12 words ▸ Weiter ▸ Schreiben. Then
+    relaunch with no arguments and go Home ▸ All Activities ▸ Schreibblatt: each fill re-creates
+    the demo decks, which orphans the sheet's deck chips.
+  </Shot>
+  <Shot
+    id="schreib-03-zeichnen"
+    where="sim"
+    was="zeichnen"
+    alt="The Zeichnen room: Schnellskizze, Atelier, Malen nach Zahlen and the Bildermappe"
+    caption="Zeichnen: draw your words."
+  >
+    Zeichnen hub. The existing image is fine; retake only if the hub changes.
+    `-screenshots.debugFill 1 -zeichnen.debugOpen hub`
+  </Shot>
+</Shots>
+
+<Cards>
+  <Card title="Schreiben · Writing" href="/features/schreiben/schreiben/">A journal in German, English or both, essays to a prompt, and a sentence-by-sentence check.</Card>
+  <Card title="Schreibblatt · Writing sheet" href="/features/schreiben/schreibblatt/">Pick words and write each one out again and again, or from memory. The app grades nothing; you check yourself.</Card>
+  <Card title="Zeichnen · Draw" href="/features/schreiben/zeichnen/">Quick sketches against the clock, slow studies, paint by number.</Card>
+</Cards>
+
+## Der Stift · The Pencil dock
+
+<Tags of="no-ai schreiben pencil" />
+
+Every page you write on with the Apple Pencil has the same dock: the Schreibblatt, the journal,
+Zeichnen, the Diktat table, flashcards and the Deutschkurs slides. Its **?** lists all of this in
+the app.
+
+- **Tools**: pen, highlighter and eraser. Tap the one in your hand again for its picker: four pens
+  (Kugelschreiber, Füller, Bleistift, Fineliner) in black, blue or red and three widths, four
+  highlighter colours, four eraser sizes.
+- **Erasing**: rub over the ink, or draw a loop around a word and all of it goes.
+- **Undo** is a tap with two fingers; three fingers redo. Pinch to zoom in and write small.
+- **Handballen-Schutz · Wrist guard** (the hand button): on, only the Pencil writes, and a resting
+  hand can't write, scroll or tap.
+- **The gear**: what a squeeze does on Apple Pencil Pro (eraser, undo, redo, colour, width, the
+  pen picker, or Weiter), finger taps, one- or two-finger scrolling, and which edge the dock sits
+  on. You can also drag the dock there.
+
+Writing in other exercises: a flashcard can ask you to write its German ([Karten schreiben](/features/karten/schreiben/)),
+and Diktat has you write what you hear ([Hören](/features/hoeren/)). To write German in other apps,
+see [Tastatur & Schreibhilfe](/features/tastatur/).
+
+<Callout title="For builders">Design notes: [SCHREIBEN](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBEN.md), [WRITING_RECALL](https://github.com/kessenma/die-kartei/blob/main/docs/WRITING_RECALL.md), [SCHREIBBLATT](https://github.com/kessenma/die-kartei/blob/main/docs/SCHREIBBLATT.md), [ZEICHNEN](https://github.com/kessenma/die-kartei/blob/main/docs/ZEICHNEN.md).</Callout>

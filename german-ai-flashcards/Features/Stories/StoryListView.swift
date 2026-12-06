@@ -18,9 +18,7 @@ struct StoryListView: View {
     /// `storyID → seconds read`, so each row can show how much time it has actually taken.
     /// One query for the whole list beats a fetch per row.
     private var secondsByStory: [UUID: Int] {
-        readingSessions.reduce(into: [:]) { map, session in
-            map[session.storyID, default: 0] += session.seconds
-        }
+        StoryReadingTotals.secondsByStory(readingSessions)
     }
 
     /// Stories that finished generating; stopped/failed runs are deleted by the setup screen,
@@ -158,128 +156,7 @@ struct StoryListView: View {
     }
 }
 
-// MARK: - Row
-
-private struct StoryRow: View {
-    let story: StudyStory
-    /// Total time already spent reading or listening to this story, 0 if it's never been opened.
-    let secondsRead: Int
-    /// The courses it went to as a handout, if any.
-    var courses: String? = nil
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Only illustrated stories pay the extra row height.
-            if let cover = story.coverImage {
-                StoryIllustrationView(
-                    record: cover,
-                    storyID: story.id,
-                    accent: story.genre.styleAccent,
-                    maxHeight: 132
-                )
-                .accessibilityHidden(true)
-            }
-
-            HStack(alignment: .top, spacing: 11) {
-                StoryStyleTile(genre: story.genre)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
-                        Text(story.title)
-                            .font(.headline)
-                            .lineLimit(1)
-                        Spacer()
-                        CEFRLevelChip(level: story.level)
-                    }
-
-                    HStack(spacing: 10) {
-                        Label("\(story.wordCount) Wörter", systemImage: "text.alignleft")
-                        if story.lastStudiedAsListening {
-                            Label("Hören", systemImage: "ear")
-                                .labelStyle(.iconOnly)
-                                .accessibilityLabel("Listened")
-                        }
-                        if let best = story.bestScore {
-                            Label("\(best)%", systemImage: "checkmark.seal")
-                        }
-                        if secondsRead > 0 {
-                            Label(StoryProgressService.formatShort(secondsRead), systemImage: "timer")
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                    // The style name rides on the date line rather than the stats line: the tile
-                    // beside it is only an icon, and the stats line has no room left on an iPhone.
-                    HStack(spacing: 4) {
-                        Text(story.genre.label)
-                        Text("·")
-                        Text(story.createdAt, format: .dateTime.month(.abbreviated).day().year())
-                    }
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-
-                    if let courses {
-                        OnCourseLabel(courses: courses)
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-/// The story's style as the same icon-on-gradient art the style gallery uses, at row size. Hidden
-/// from VoiceOver because the row already names the style in words.
-private struct StoryStyleTile: View {
-    let genre: StoryGenre
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        Image(systemName: genre.systemImage)
-            .font(.system(size: 17, weight: .semibold))
-            .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(.white)
-            .frame(width: 38, height: 38)
-            .background(
-                genre.styleGradient,
-                in: RoundedRectangle(cornerRadius: appTheme.innerRadius(10), style: .continuous)
-            )
-            .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Level chip
-
-extension CEFRLevel {
-    /// The level's capsule color, shared by `CEFRLevelChip` and the list's level filter pills.
-    var chipColor: Color {
-        switch self {
-        case .a1: .green
-        case .a2: .teal
-        case .b1: .blue
-        case .b2: .indigo
-        case .c1: .orange
-        }
-    }
-}
-
-/// Small colored capsule showing a CEFR level, shared by the story rows and detail header.
-struct CEFRLevelChip: View {
-    let level: CEFRLevel
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        Text(level.rawValue)
-            .font(.caption.weight(.bold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(level.chipColor, in: appTheme.pillShape)
-    }
-}
+// The row is `StoryRow` (StoryRows.swift, shared with Android).
 
 // MARK: - Preview
 

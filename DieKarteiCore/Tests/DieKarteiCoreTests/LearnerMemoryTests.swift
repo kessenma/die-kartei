@@ -248,4 +248,16 @@ import Testing
         let blank = ArchivedMemoryRecord(MemoryArchive(kind: .selfReport, reason: .removedByUser, title: "?", subtitle: "", payload: nil))
         #expect(blank.key == "selfReport|" + blank.id.uuidString)
     }
+
+    @Test("Coach's Notes rates grammar in iOS's bands: solid, getting there, needs work")
+    func grammarStanding() {
+        #expect(GrammarStanding(struggle: 0) == .solid)
+        #expect(GrammarStanding(struggle: 0.149) == .solid)
+        #expect(GrammarStanding(struggle: 0.15) == .gettingThere)
+        #expect(GrammarStanding(struggle: 0.399) == .gettingThere)
+        #expect(GrammarStanding(struggle: 0.4) == .needsWork)
+        #expect(GrammarStanding.needsWork.label == "Needs work")
+        #expect(GrammarStanding.confidence(struggle: 0.25) == 0.75)
+        #expect(GrammarStanding.confidence(struggle: 1.4) == 0)
+    }
 }

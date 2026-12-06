@@ -3,55 +3,16 @@ import Foundation
 import UIKit
 #endif
 
-/// One bullet on the What's New screen.
-struct WhatsNewHighlight: Decodable, Identifiable {
-    let title: String
-    let detail: String?
-    let symbol: String?
+// `WhatsNewHighlight`, `WhatsNewRelease` and `WhatsNewFile` are in WhatsNewRelease.swift (shared
+// with the Android app).
 
-    /// Titles are unique within a release; `scripts/whats_new.py check` enforces it.
-    var id: String { title }
-
+extension WhatsNewHighlight {
     /// The SF Symbol to draw: the named one when this OS has it, `sparkles` otherwise, so a typo in
     /// the JSON costs an icon rather than a blank slot.
     var resolvedSymbol: String {
         if let symbol, UIImage(systemName: symbol) != nil { return symbol }
         return "sparkles"
     }
-}
-
-/// One shipped version (or the in-progress bucket) and its bullets.
-struct WhatsNewRelease: Decodable, Identifiable {
-    static let unreleasedVersion = "unreleased"
-
-    let version: String
-    /// `YYYY-MM-DD`, stamped by deploy. Absent on the `unreleased` entry.
-    let date: String?
-    let highlights: [WhatsNewHighlight]
-
-    var id: String { version }
-    var isUnreleased: Bool { version == Self.unreleasedVersion }
-
-    var displayTitle: String {
-        isUnreleased ? "In Arbeit · In progress" : "Version \(version)"
-    }
-
-    /// "5 Sep 2026" from the stamped date, or nil.
-    var displayDate: String? {
-        guard let date, let parsed = Self.parser.date(from: date) else { return nil }
-        return parsed.formatted(date: .abbreviated, time: .omitted)
-    }
-
-    private static let parser: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }()
-}
-
-private struct WhatsNewFile: Decodable {
-    let releases: [WhatsNewRelease]
 }
 
 /// THE STANDARD FOR RELEASE NOTES, any change, any time (the long form is in `/CLAUDE.md`):

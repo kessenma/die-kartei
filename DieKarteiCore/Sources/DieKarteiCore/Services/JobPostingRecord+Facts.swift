@@ -1,0 +1,1 @@
+../../../../german-ai-flashcards/Services/JobPostingRecord+Facts.swift

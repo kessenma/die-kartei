@@ -148,30 +148,4 @@ extension StudyDay: StudyDayCounts {
     }
 }
 
-// MARK: - Duration formatting
-
-/// The one place study durations turn into text, so the calendar, the day sheet, and the range
-/// summary always phrase the same number the same way. Rolls up to hours once there are any.
-enum StudyTimeFormat {
-    /// `"—"` / `"< 1 min"` / `"37 min"` / `"2 h 05 min"` / `"3 h"`.
-    static func long(_ seconds: Int) -> String {
-        guard seconds > 0 else { return "—" }
-        guard seconds >= 60 else { return "< 1 min" }
-        let minutes = seconds / 60
-        guard minutes >= 60 else { return "\(minutes) min" }
-        let hours = minutes / 60
-        let rest = minutes % 60
-        return rest == 0 ? "\(hours) h" : "\(hours) h \(String(format: "%02d", rest)) min"
-    }
-
-    /// The compact form for tight spots (a cell's accessibility value, a summary chip): `"45m"`,
-    /// `"2h 05m"`.
-    static func short(_ seconds: Int) -> String {
-        guard seconds >= 60 else { return seconds > 0 ? "<1m" : "0m" }
-        let minutes = seconds / 60
-        guard minutes >= 60 else { return "\(minutes)m" }
-        let hours = minutes / 60
-        let rest = minutes % 60
-        return rest == 0 ? "\(hours)h" : "\(hours)h \(String(format: "%02d", rest))m"
-    }
-}
+// Durations as text: `StudyTimeFormat` (StreakCalendar.swift, shared with Android).

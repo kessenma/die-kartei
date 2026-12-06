@@ -18,7 +18,9 @@ struct HangmanKeyboardView: View {
     let state: HangmanState
     let onGuess: (Character) -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    // Not private: this file is also built into the Android app, and Skip can\'t bridge private view state.
+
+    @Environment(\.appTheme) var appTheme
 
     /// Three rows of ten.
     private var rows: [[Character]] {

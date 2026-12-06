@@ -11,7 +11,7 @@ import SwiftUI
 struct KarteikastenChart: View {
     let buckets: [WortschatzService.Bucket]
 
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     private var maxCount: Int { max(1, buckets.map(\.count).max() ?? 1) }
 
@@ -47,11 +47,12 @@ struct KarteikastenChart: View {
     }
 }
 
+#if !os(Android)
 #Preview("Karteikasten · 4 themes") {
     let sample = [
         (0, "Neu", 1900), (1, "1 T.", 40), (2, "3 T.", 62), (3, "7 T.", 88),
         (4, "14 T.", 51), (5, "20 T.", 30), (6, "Bekannt", 210),
-    ].map { WortschatzService.Bucket(id: $0.0, label: $0.1, count: $0.2, color: WortschatzService.bucketColor($0.0)) }
+    ].map { WortschatzService.Bucket(id: $0.0, label: $0.1, count: $0.2) }
 
     return ScrollView {
         VStack(spacing: 24) {
@@ -64,3 +65,4 @@ struct KarteikastenChart: View {
         }
     }
 }
+#endif

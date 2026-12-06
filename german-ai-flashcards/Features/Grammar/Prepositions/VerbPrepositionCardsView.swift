@@ -18,17 +18,20 @@
 import SwiftUI
 
 struct VerbPrepositionCardsView: View {
-    @Environment(\.appTheme) private var appTheme
-    @AppStorage(PrepositionPictureMode.defaultsKey) private var pictureModeRaw = PrepositionPictureMode.on.rawValue
+    @Environment(\.appTheme) var appTheme
+    @AppStorage(PrepositionPictureMode.defaultsKey) var pictureModeRaw = PrepositionPictureMode.on.rawValue
 
     /// nil = every pair. A case or a preposition, never both: the chips are one row of choices.
-    @State private var caseFilter: PrepositionCase?
-    @State private var prepositionFilter: String?
-    @State private var index = 0
-    @State private var shuffleSeed = 0
+    @State var caseFilter: PrepositionCase?
+    @State var prepositionFilter: String?
+    @State var index = 0
+    @State var shuffleSeed = 0
     /// Hoisted out of the card so the canvas above can follow it without living inside the
     /// card's `rotation3DEffect`, the same arrangement as `PrepositionCardsView`.
-    @State private var isFlipped = false
+    @State var isFlipped = false
+    /// Bumped with every reset to the front that isn't a tap; the cards are keyed on it so they
+    /// come back front-up at once (same as `PrepositionCardsView.flipEpoch`).
+    @State var flipEpoch = 0
 
     private var cards: [VerbPreposition] {
         var pool = VerbPrepositionService.all()
@@ -51,6 +54,12 @@ struct VerbPrepositionCardsView: View {
         (PrepositionPictureMode(rawValue: pictureModeRaw) ?? .on).showsSceneOnQuestion
     }
 
+    /// Whether to hold a slot open for the scene, answered for the deck as `PrepositionCardsView`
+    /// does. Every pair has a scene here; the Android app has none yet, so it keeps no gap.
+    private var reservesSceneSlot: Bool {
+        showsPictures && cards.contains { PrepositionScene.exists(for: $0.sceneKey) }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             filterBar
@@ -63,13 +72,14 @@ struct VerbPrepositionCardsView: View {
                     TabView(selection: $index) {
                         ForEach(Array(cards.enumerated()), id: \.element.verb) { position, pair in
                             VerbPrepositionCard(pair: pair, height: layout.card, isFlipped: $isFlipped)
+                                .id("\(pair.verb)-\(flipEpoch)")
                                 .padding(.vertical, 12)
                                 .tag(position)
                         }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .id("\(caseFilter?.rawValue ?? "-")-\(prepositionFilter ?? "-")-\(shuffleSeed)")
-                    .onChange(of: index) { isFlipped = false }
+                    .onChange(of: index) { unflip() }
                 }
             }
 
@@ -86,7 +96,7 @@ struct VerbPrepositionCardsView: View {
                     shuffleSeed += 1
                     index = 0
                 } label: {
-                    Image(systemName: "shuffle")
+                    Image(systemName: "shuffle").spokenAs("Shuffle")
                 }
             }
         }
@@ -107,7 +117,7 @@ struct VerbPrepositionCardsView: View {
             .padding(.top, 4)
             .animation(.easeInOut(duration: 0.3), value: isFlipped)
         } else {
-            Color.clear.frame(height: showsPictures ? height : 0)
+            Color.clear.frame(height: reservesSceneSlot ? height : 0)
         }
     }
 
@@ -123,7 +133,7 @@ struct VerbPrepositionCardsView: View {
     private func deckLayout(in height: CGFloat) -> DeckLayout {
         guard height > 0 else { return DeckLayout(scene: 0, card: 0) }
         let usable = height - 24
-        guard showsPictures else { return DeckLayout(scene: 0, card: max(0, usable)) }
+        guard reservesSceneSlot else { return DeckLayout(scene: 0, card: max(0, usable)) }
         var scene = min(340, max(140, height * 0.44))
         var card = usable - scene
         if card < 280 {
@@ -156,8 +166,14 @@ struct VerbPrepositionCardsView: View {
             .padding(.horizontal)
         }
         .padding(.vertical, 8)
-        .onChange(of: caseFilter) { index = 0; isFlipped = false }
-        .onChange(of: prepositionFilter) { index = 0; isFlipped = false }
+        .onChange(of: caseFilter) { index = 0; unflip() }
+        .onChange(of: prepositionFilter) { index = 0; unflip() }
+    }
+
+    /// Front up again without a flip (see `flipEpoch`).
+    func unflip() {
+        isFlipped = false
+        flipEpoch += 1
     }
 
     private func chip(_ label: String, tint: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
@@ -201,7 +217,7 @@ struct VerbPrepositionCardsView: View {
             Button {
                 withAnimation { index = max(0, index - 1) }
             } label: {
-                Image(systemName: "chevron.left").font(.headline).frame(width: 44, height: 44)
+                Image(systemName: "chevron.left").font(.headline).frame(width: 44, height: 44).spokenAs("Previous card")
             }
             .disabled(index == 0)
             Spacer()
@@ -212,7 +228,7 @@ struct VerbPrepositionCardsView: View {
             Button {
                 withAnimation { index = min(cards.count - 1, index + 1) }
             } label: {
-                Image(systemName: "chevron.right").font(.headline).frame(width: 44, height: 44)
+                Image(systemName: "chevron.right").font(.headline).frame(width: 44, height: 44).spokenAs("Next card")
             }
             .disabled(index >= cards.count - 1)
         }
@@ -230,8 +246,8 @@ struct VerbPrepositionCard: View {
     let height: CGFloat
     @Binding var isFlipped: Bool
 
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.colorScheme) var colorScheme
+    @Environment(\.appTheme) var appTheme
 
     private var cardRadius: CGFloat { appTheme.innerRadius(16) }
 
@@ -245,26 +261,32 @@ struct VerbPrepositionCard: View {
     }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous).fill(cardColor)
-            RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
-                .stroke(appTheme.cardBorderWidth > 0 ? appTheme.cardBorderColor : pair.governs.color.opacity(0.35),
-                        lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1)
-
-            Group {
-                if isFlipped { back } else { front }
-            }
-            .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+        // Each side is a whole card turned once by `FlipCard` (no counter-rotated text).
+        FlipCard(isFlipped: $isFlipped) {
+            cardSide { front }
+        } back: {
+            cardSide { back }
         }
         .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
-        .shadow(color: pair.governs.color.opacity(0.22), radius: 10, x: 0, y: 4)
         .padding(.horizontal)
         .contentShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
         .onTapGesture {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { isFlipped.toggle() }
+            withAnimation(FlipMotion.animation) { isFlipped.toggle() }
         }
-        .rotation3DEffect(.degrees(isFlipped ? 180 : 0), axis: (x: 0, y: 1, z: 0))
+    }
+
+    /// One side of the card: paper and border under the side's content. The shadow sits on the
+    /// paper alone (SkipUI's `.shadow` draws its content twice).
+    func cardSide<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+        return ZStack {
+            shape.fill(cardColor)
+            shape.stroke(appTheme.cardBorderWidth > 0 ? appTheme.cardBorderColor : pair.governs.color.opacity(0.35),
+                         lineWidth: appTheme.cardBorderWidth > 0 ? appTheme.cardBorderWidth : 1)
+            content()
+        }
+        .clipShape(shape)
+        .background(shape.fill(cardColor).shadow(color: pair.governs.color.opacity(0.22), radius: 10, x: 0, y: 4))
     }
 
     private var front: some View {
@@ -282,7 +304,7 @@ struct VerbPrepositionCard: View {
                 Button {
                     SpeechService.shared.speak(pair.verb)
                 } label: {
-                    Image(systemName: "speaker.wave.2.fill").font(.title3)
+                    Image(systemName: "speaker.wave.2.fill").font(.title3).spokenAs("Anhören")
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
@@ -296,7 +318,7 @@ struct VerbPrepositionCard: View {
             Spacer()
             Text("Tap for the preposition and case")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 16)
         }
     }
@@ -340,7 +362,7 @@ struct VerbPrepositionCard: View {
             if let note = pair.note {
                 Text(note)
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18)
                     .padding(.top, 2)
@@ -349,7 +371,7 @@ struct VerbPrepositionCard: View {
             Spacer(minLength: 0)
             Text("Tap to flip back")
                 .font(.caption)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.bottom, 14)
         }
     }
@@ -365,8 +387,10 @@ struct VerbPrepositionCard: View {
     }
 }
 
+#if !os(Android)
 #Preview("Verb cards") {
     NavigationStack {
         VerbPrepositionCardsView()
     }
 }
+#endif

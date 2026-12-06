@@ -10,7 +10,8 @@
 import SwiftUI
 
 struct ArticleRulesSheet: View {
-    @Environment(\.dismiss) private var dismiss
+    // Not private: this file is also built into the Android app, and Skip can\'t bridge private view state.
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         NavigationStack {
@@ -41,7 +42,7 @@ struct ArticleRulesSheet: View {
                 Section {
                     Label(
                         "Across this app's dictionary: 39% of nouns are der, 34% die, 27% das — when truly guessing, der is the least-bad bet.",
-                        systemImage: "die.face.3"
+                        decorativeSystemImage: "die.face.3"
                     )
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -78,7 +79,7 @@ struct ArticleRulesSheet: View {
             if let exceptions = rule.exceptions {
                 Text("but: \(exceptions)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 3)
@@ -93,6 +94,9 @@ struct ArticleRulesSheet: View {
     }
 }
 
+// Android has no #Preview macro, and this file is also built into the Android app.
+#if !os(Android)
 #Preview {
     ArticleRulesSheet()
 }
+#endif

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The Mac menu bar: Go (⌘1–⌘0 to the sidebar's places), the navigation choices under View,
 /// Import Deck… in File (it takes New Window's place: the app is one window), Schreibhilfe… in
-/// Edit, and What's New, the Schreibhilfe guide and Send Feedback under Help.
+/// Edit, and the docs, What's New, the Schreibhilfe guide and Send Feedback under Help.
 struct MacCommands: Commands {
     var navigator: MacNavigator
 
@@ -11,6 +11,7 @@ struct MacCommands: Commands {
     @AppStorage("mac.sidebarCompact") private var compactSidebar = false
     @AppStorage(MacReadingTextSize.defaultsKey) private var readingSize = MacReadingTextSize.defaultStep
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openURL) private var openURL
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -65,6 +66,10 @@ struct MacCommands: Commands {
         }
 
         CommandGroup(replacing: .help) {
+            // The Mac's usual first Help item: the user guide, in the browser.
+            Button("Die Kartei Help") { openURL(AppLinks.docs) }
+            Button("Privacy Policy") { openURL(AppLinks.privacy) }
+            Divider()
             Button("What's New in Die Kartei") { open(.whatsNew) }
             Button("Using the Schreibhilfe") { open(.writingHelper) }
             Button("Send Feedback…") { open(.feedback) }

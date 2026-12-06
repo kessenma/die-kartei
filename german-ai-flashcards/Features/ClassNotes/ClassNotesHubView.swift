@@ -68,9 +68,7 @@ struct ClassNotesHubView: View {
     }
     /// Today and the six days before it, the same rolling window as the week in review.
     private var thisWeek: [ClassEntry] {
-        let calendar = Calendar.current
-        let start = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: .now)) ?? .now
-        return allEntries.filter { $0.date >= start }
+        ClassNotesLists.thisWeek(allEntries)
     }
     private var preferredCourse: ClassCourse? {
         courses.first { $0.id.uuidString == lastCourseID } ?? courses.first
@@ -544,7 +542,7 @@ enum ClassEntryStore {
         let entry = ClassEntry(date: today)
         // The same id on every device for (course, day): two devices filing today's first handout
         // offline create one entry, not two.
-        let derived = SyncNameUUID.make("class-entry", course.id.uuidString, SyncDayKey.key(for: today))
+        let derived = ClassNotesLists.dayEntryID(courseID: course.id, day: today)
         // Only if no row has it yet (an entry made today and later moved to another date keeps it).
         if (try? context.fetchCount(FetchDescriptor<ClassEntry>(predicate: #Predicate { $0.id == derived }))) == 0 {
             entry.id = derived
@@ -587,94 +585,7 @@ enum ClassEntryStore {
 
 // MARK: - Rows
 
-/// One course: its kind, who teaches it or what it is for, and how much it has produced.
-struct ClassCourseRow: View {
-    let course: ClassCourse
-    var deck: SavedDeck? = nil
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: course.kind.systemImage)
-                .font(.title3)
-                .foregroundStyle(ClassNotesTile.tint)
-                .frame(width: 32, height: 32)
-                .background(ClassNotesTile.tint.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(8)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(course.name)
-                    .font(.body)
-                    .lineLimit(1)
-                Text(course.subtitleLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                HStack(spacing: 8) {
-                    let entries = course.entries.count
-                    Text("\(entries) \(entries == 1 ? "entry" : "entries")")
-                    let open = course.openHomework.count
-                    if open > 0 {
-                        Label("\(open)", systemImage: "checklist")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    if let deck, !deck.cards.isEmpty {
-                        Label("\(deck.cards.count)", systemImage: "rectangle.stack.fill")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    if let week = course.currentWeekLabel {
-                        Text(week)
-                    }
-                }
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 2)
-    }
-}
-
-/// One entry in a list: the day, its title, and what it holds, as small pills.
-struct ClassEntryRow: View {
-    let entry: ClassEntry
-    var showsCourse = false
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(entry.displayTitle)
-                    .font(.body)
-                    .lineLimit(1)
-                Spacer()
-                Text(entry.dateLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            if showsCourse, let course = entry.course {
-                Text(course.name)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            let parts = entry.summaryParts
-            if !parts.isEmpty {
-                WrapLayout(spacing: 6) {
-                    ForEach(parts, id: \.self) { part in
-                        Text(part)
-                            .font(.caption2.weight(.medium))
-                            .foregroundStyle(part == "Hausaufgabe" ? ClassNotesTile.tint : .secondary)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color(.tertiarySystemFill), in: appTheme.pillShape)
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 2)
-    }
-}
+// `ClassCourseRow` and `ClassEntryRow` are in ClassNotesRows.swift (shared with Android).
 
 /// An open homework item: the assignment, when it's due, and the tick that closes it.
 struct ClassHomeworkRow: View {
@@ -752,26 +663,7 @@ struct ClassHomeworkRow: View {
     }
 
     private var details: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(entry.homework.trimmingCharacters(in: .whitespacesAndNewlines))
-                .font(.body)
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.leading)
-                .lineLimit(3)
-            HStack(spacing: 6) {
-                if showsCourse, let course = entry.course {
-                    Text(course.name)
-                }
-                if let due = entry.homeworkDue {
-                    Text("Due \(due.formatted(date: .abbreviated, time: .omitted))")
-                        .foregroundStyle(entry.homeworkIsOverdue ? .red : .secondary)
-                } else {
-                    Text("From \(entry.dateLine)")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
+        ClassHomeworkDetails(entry: entry, courseName: showsCourse ? entry.course?.name : nil)
     }
 
     private func setDone(_ done: Bool) {
@@ -801,57 +693,7 @@ struct ClassCheckboxToggleStyle: ToggleStyle {
     }
 }
 
-// MARK: - Help
-
-struct ClassNotesHelpSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("A companion to a class you take elsewhere: a university course, a private tutor, an evening class. The app keeps what the class produced, so the words and grammar you meet in class are the ones you practise here.")
-                        .font(.body)
-                    point("person.3.fill", "Kurse · Courses",
-                          "One per class you attend. A semester course with dates labels its entries by week; a tutor is a string of sessions with a goal.")
-                    point("square.and.pencil", "Einträge · Entries",
-                          "One per class: the grammar covered, the topics, the new words, your notes, and the homework. Homework stays on the front page until you tick it off.")
-                    point("doc.text.viewfinder", "Handouts",
-                          "A PDF, a photo of a page, or pasted text, filed under the day's entry. Read it word by word; double-tap what you don't know and save it.")
-                    point("rectangle.stack.fill", "Kursdeck · Class deck",
-                          "Each course builds one flashcard deck from the words you log and save. Study it here or under Library ▸ Decks.")
-                }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background {
-                if appTheme != .klar { ThemedBackground().ignoresSafeArea() }
-            }
-            .navigationTitle("How it works")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
-    }
-
-    private func point(_ symbol: String, _ title: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(ClassNotesTile.tint)
-                .frame(width: 28)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.subheadline.weight(.semibold))
-                Text(text).font(.subheadline).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}
+// `ClassNotesHelpSheet` is in ClassNotesRows.swift (shared with Android).
 
 // MARK: - Preview
 

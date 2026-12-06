@@ -30,6 +30,28 @@ struct RecordStoreTests {
 
     static func t(_ s: Double) -> Date { Date(timeIntervalSinceReferenceDate: s) }
 
+    @Test("A local-only record (a Schreibblatt sheet) is kept, never queued to send, and leaves no tombstone")
+    func localOnlyRecords() throws {
+        let store = try open(tempDir())
+        var sheet = SchreibblattSheetRecord(id: UUID(), createdAt: Self.t(1000))
+        sheet.title = "Gabel +2"
+        sheet.wordsData = try JSONEncoder().encode([SchreibblattWord(german: "die Gabel", english: "the fork")])
+        try store.put(sheet)
+        sheet.finishedAt = Self.t(2000)
+        try store.put(sheet)
+
+        let read = try #require(store.record(SchreibblattSheetRecord.self, id: sheet.id))
+        #expect(read.payload == sheet.payload)
+        #expect(read.words.map(\.german) == ["die Gabel"])
+        #expect(read.isFinished)
+        #expect(store.pendingUploads().isEmpty)
+        #expect(store.copies(of: sheet.name) == SyncRecordCopies())
+
+        try store.delete(sheet)
+        #expect(store.record(SchreibblattSheetRecord.self, id: sheet.id) == nil)
+        #expect(store.tombstones().isEmpty)
+    }
+
     @Test("iOS's golden records go in and come out byte for byte, and survive a reopen")
     func storesTheIOSShape() throws {
         let dir = tempDir()

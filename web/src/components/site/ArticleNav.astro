@@ -1,0 +1,72 @@
+---
+/*
+  Small dark site bar for the ported pages (articles, privacy). It sits above the
+  article's own markup and uses its own class names, so the article CSS is untouched.
+  Kept black to match the articles' #000 page background.
+*/
+import '@fontsource/geist-sans/latin-500.css';
+import site from '../../data/site.yml';
+---
+<nav class="kart-nav" aria-label="Site">
+  <div class="kart-nav-in">
+    <a class="kart-nav-brand" href="/">
+      <img src="/icon.png" alt="" width="22" height="22">
+      <span>{site.name}</span>
+    </a>
+    <div class="kart-nav-links">
+      <a href="/research/">Research</a>
+      <a href={site.links.docs}>Docs</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .kart-nav {
+    background: #000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    font-size: 14px;
+    line-height: 1;
+    position: relative;
+    z-index: 5;
+  }
+  /* lines up with the articles' 860px .gta-container and their 1.5rem / 1rem page padding */
+  .kart-nav-in {
+    box-sizing: border-box;
+    max-width: calc(860px + 3rem);
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kart-nav a {
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+  }
+  .kart-nav a:hover {
+    color: #fff;
+  }
+  .kart-nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 500;
+  }
+  .kart-nav-brand span {
+    color: #fff;
+  }
+  .kart-nav-brand img {
+    border-radius: 5px;
+  }
+  .kart-nav-links {
+    display: flex;
+    gap: 20px;
+  }
+  @media (max-width: 640px) {
+    .kart-nav-in {
+      padding: 0 1rem;
+    }
+  }
+</style>

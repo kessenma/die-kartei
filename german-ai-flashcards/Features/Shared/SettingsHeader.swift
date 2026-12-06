@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews).
+
 /// The morphing large-title header from the old segmented Settings screen, extracted so every
 /// settings screen — the grouped root and each pushed section — wears the same look, now driven by
 /// navigation instead of segments. The symbol swaps in with `.symbolEffect(.replace)` when the
@@ -12,7 +14,7 @@ struct SettingsHeader: View {
     let title: String
 
     /// Flips `true` on appear so the symbol morphs from a neutral placeholder into `icon`.
-    @State private var shown = false
+    @State var shown = false
 
     var body: some View {
         #if os(macOS)
@@ -28,13 +30,18 @@ struct SettingsHeader: View {
                 // width keeps the title from shifting, height keeps the row a constant size.
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentTransition(.symbolEffect(.replace))
+                // Decoration: the title says it.
+                .accessibilityHidden(true)
             Text(title)
         }
         .font(.largeTitle.weight(.bold))
         .frame(maxWidth: .infinity, alignment: .center)
+        #if !os(Android)
+        // Unavailable in SkipFuseUI: on Android the header keeps the list's inset.
         .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 8, trailing: 20))
+        #endif
         .listRowBackground(Color.clear)
-        .onAppear { withAnimation(.snappy(duration: 0.3)) { shown = true } }
+        .onAppear { withAnimation(Motion.snappy(duration: 0.3)) { shown = true } }
         #endif
     }
 }

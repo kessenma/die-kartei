@@ -40,6 +40,13 @@ nonisolated struct GGUFDownloader: Sendable {
     /// dropped connection loses little.
     var pieceBytes: Int64 = 32 << 20
     var attemptsPerPiece = 6
+    /// Seconds before a piece's first retry (doubling, at most 20 per wait).
+    var retryBaseSeconds: Double = 1
+    /// `downloadResuming`: how often the whole download starts again from its `.part` file after
+    /// the connection went away for longer than a piece's retries (about 25 minutes of trying).
+    var resumeAttempts = 30
+    /// Seconds before the first automatic resume (doubling, at most 60 per wait).
+    var resumeBaseSeconds: Double = 5
 
     static func partURL(for destination: URL) -> URL {
         destination.appendingPathExtension("part")
@@ -58,7 +65,8 @@ nonisolated struct GGUFDownloader: Sendable {
         _ release: GGUFRelease,
         from url: URL? = nil,
         to destination: URL,
-        onProgress: @escaping @MainActor @Sendable (Int64) -> Void
+        onProgress: @escaping @MainActor @Sendable (Int64) -> Void,
+        onWaiting: (@MainActor @Sendable (Double) -> Void)? = nil
     ) async throws {
         let fm = FileManager.default
         try fm.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -83,7 +91,7 @@ nonisolated struct GGUFDownloader: Sendable {
         while offset < release.bytes {
             try Task.checkCancellation()
             let end = min(offset + pieceBytes, release.bytes) - 1
-            let data = try await fetch(source, range: offset...end, total: release.bytes)
+            let data = try await fetch(source, range: offset...end, total: release.bytes, onWaiting: onWaiting)
             try handle.write(contentsOf: data)
             offset += Int64(data.count)
             await onProgress(offset)
@@ -103,11 +111,57 @@ nonisolated struct GGUFDownloader: Sendable {
         try fm.moveItem(at: part, to: destination)
     }
 
+    /// Whether a failure is the connection's or a passing server hiccup (worth waiting out), rather
+    /// than the file's or a definite answer from the server.
+    static func isResumable(_ error: Error) -> Bool {
+        !(error is Failure) && !(error is CancellationError)
+    }
+
+    /// Seconds to wait before the `n`-th automatic resume in a row (1-based).
+    func resumeDelay(afterFailures n: Int) -> Double {
+        min(resumeBaseSeconds * pow(2, Double(max(n, 1) - 1)), 60)
+    }
+
+    /// `download`, started again from the `.part` file whenever the connection drops (the screen
+    /// lock on a phone without a background hold, a tunnel, Wi-Fi switching), with growing waits.
+    /// A resume that got further resets the count. `onWaiting` says how long the next wait is.
+    /// Failures of the file itself (space, checksum, a 4xx) and cancellation end it at once.
+    @concurrent
+    func downloadResuming(
+        _ release: GGUFRelease,
+        from url: URL? = nil,
+        to destination: URL,
+        onProgress: @escaping @MainActor @Sendable (Int64) -> Void,
+        onWaiting: @escaping @MainActor @Sendable (Double) -> Void
+    ) async throws {
+        var failures = 0
+        var reached = Self.resumableBytes(for: destination)
+        while true {
+            do {
+                try await download(release, from: url, to: destination, onProgress: onProgress, onWaiting: onWaiting)
+                return
+            } catch {
+                guard Self.isResumable(error) else { throw error }
+                let now = Self.resumableBytes(for: destination)
+                if now > reached { failures = 0 }
+                reached = now
+                failures += 1
+                guard failures <= resumeAttempts else { throw error }
+                let delay = resumeDelay(afterFailures: failures)
+                await onWaiting(delay)
+                try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            }
+        }
+    }
+
     /// One piece, retried with backoff on network errors and server hiccups.
-    private func fetch(_ url: URL, range: ClosedRange<Int64>, total: Int64) async throws -> Data {
+    /// `onWaiting` hears each wait, so the screen can say "no connection" while a piece retries.
+    private func fetch(_ url: URL, range: ClosedRange<Int64>, total: Int64,
+                       onWaiting: (@MainActor @Sendable (Double) -> Void)?) async throws -> Data {
         var request = URLRequest(url: url)
         request.setValue("bytes=\(range.lowerBound)-\(range.upperBound)", forHTTPHeaderField: "Range")
-        request.timeoutInterval = 60
+        // Seconds without a byte before a request counts as lost (not the time for the whole piece).
+        request.timeoutInterval = 20
         var attempt = 0
         while true {
             try Task.checkCancellation()
@@ -129,7 +183,9 @@ nonisolated struct GGUFDownloader: Sendable {
             } catch {
                 attempt += 1
                 if attempt >= attemptsPerPiece { throw error }
-                try await Task.sleep(nanoseconds: UInt64(min(1 << attempt, 20)) * 1_000_000_000)
+                let wait = min(Double(1 << attempt), 20) * retryBaseSeconds
+                if let onWaiting { await onWaiting(wait) }
+                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             }
         }
     }

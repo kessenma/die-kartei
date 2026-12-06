@@ -1,38 +1,68 @@
 ---
 title: Die Kartei
-description: How the German tutor app is built, and where it's going next.
+description: A German tutor for iPhone, iPad and Mac. What's in it, and how it works.
+icon: House
 ---
 
-Die Kartei is a German tutor that runs on your own iPhone, iPad and Mac: flashcards with spaced
-repetition, grammar drills, stories, listening practice and conversations, with its own language
-model on device. No account, no server, no subscription.
+Die Kartei is a German tutor for iPhone, iPad and Mac. Most of it needs no AI model. The rest uses
+Apple Intelligence or the German tutor, both on your device, and the app needs no account.
 
-<KarteiIllustration />
+[Das Modell](/modelle/) says what needs what, and where the optional pictures are drawn. What's
+stored where is in the [privacy policy](https://diekartei.app/privacy/).
 
-These docs are for the people building it. They cover how the app is put together and the work in
-progress, starting with the Android port.
+<Shot
+  id="home-01-all-activities"
+  where="sim"
+  was="home"
+  alt="The Home screen with All Activities selected: a tile for each area of the app"
+  marks={[
+    { title: 'For You · All Activities', text: 'For You suggests what to do next. All Activities lists every room.', x: 376, y: 192 },
+    { title: 'Your teacher', text: 'Which model you have. It shows until the German tutor is downloaded, then it goes away.', x: 40, y: 244 },
+    { title: 'One tile per room', text: 'Vocabulary, Grammar, Reading, Speaking, Phrasen, Spiele and Batch, and below them Job prep, Deutschkurs, Schreibblatt, Zeichnen, Schreiben and Hören.', x: 54, y: 381 },
+    { title: 'Tabs', text: 'Home, Grammar, Library and Settings. On the Mac they are a sidebar.', x: 200, y: 795 },
+  ]}
+>
+  Home on All Activities with the demo data: the tutor card ("Du nutzt Apple Intelligence"), all tiles, the tab bar.
+</Shot>
+
+## Erste Schritte · Start
 
 <Cards>
-  <Card title="Roadmap" href="/roadmap/">
-    What's being worked on, in order.
-  </Card>
-  <Card title="The Android port" href="/android/">
-    Keeping the app in Swift on Android: what runs today and how.
-  </Card>
-  <Card title="Build and run on Android" href="/android/build/">
-    The toolchain on a Mac, and the emulator loop.
-  </Card>
-  <Card title="Sync on Android" href="/android/sync/">
-    Something like iCloud Sync, in three steps.
-  </Card>
+  <IconCard icon="Signpost" title="Erste Schritte · Getting started" href="/start/">The welcome, a three-minute placement check, and your level.</IconCard>
+  <IconCard icon="Cpu" title="Das Modell · The AI models" href="/modelle/">What works with no model, with Apple Intelligence, and with the German tutor.</IconCard>
 </Cards>
 
-## Where things live
+## Funktionen · Features
 
-| Path | What |
-| --- | --- |
-| `german-ai-flashcards/` | The iOS, iPadOS and macOS app (SwiftUI, SwiftData) |
-| `DieKarteiCore/` | The app's portable Swift files, shared with Android |
-| `DieKarteiAndroid/` | The Android app (Skip Fuse: Swift and SwiftUI on Android) |
-| `docs/` | Notes on each part of the iOS app (Kasus, Schreibblatt, iCloud Sync, …) |
-| `docs-site/` | This site |
+<Cards>
+  <IconCard icon="GalleryVerticalEnd" title="Karten · Flashcards" href="/features/karten/">The Goethe word lists, writing the answer, your own decks.</IconCard>
+  <IconCard icon="ListChecks" title="Grammatik · Grammar" href="/features/grammatik/">The four cases, prepositions, articles and verbs.</IconCard>
+  <IconCard icon="BookOpen" title="Lesen · Reading" href="/features/lesen/">Stories at your level, papers and links, photos of text.</IconCard>
+  <IconCard icon="MessagesSquare" title="Sprechen · Speaking" href="/features/sprechen/">Conversation practice, Stammtisch, phrases, Coach's Notes.</IconCard>
+  <IconCard icon="SquarePen" title="Schreiben & Zeichnen" href="/features/schreiben/">Journal and essays, the Schreibblatt, drawing your words.</IconCard>
+  <IconCard icon="Keyboard" title="Tastatur · Keyboard" href="/features/tastatur/">Write German in any app, and the Mac's Schreibhilfe.</IconCard>
+  <IconCard icon="Headphones" title="Hören · Listening" href="/features/hoeren/">Numbers, dictation, and the gist of a story.</IconCard>
+  <IconCard icon="Gamepad2" title="Spiele · Games" href="/features/spiele/">Galgenmännchen, Card Matching, Der · Die · Das.</IconCard>
+  <IconCard icon="Briefcase" title="Beruf · Job prep" href="/features/beruf/">Job ads, the words they share, interview practice.</IconCard>
+  <IconCard icon="GraduationCap" title="Deutschkurs · Your class" href="/features/deutschkurs/">Courses, handouts, and homework worksheets.</IconCard>
+  <IconCard icon="Pyramid" title="Fortschritt · Progress" href="/features/fortschritt/">Level, daily goal, the pyramid, your streak.</IconCard>
+</Cards>
+
+## Die App · The app
+
+<Cards>
+  <IconCard icon="Settings" title="Einstellungen & Sync" href="/einstellungen/">Settings, themes, reminders, and iCloud Sync.</IconCard>
+  <IconCard icon="Laptop" title="Mac" href="/mac/">The same app with a sidebar, plus a few things only the Mac does.</IconCard>
+</Cards>
+
+## Mehr · More
+
+<Cards>
+  <IconCard icon="Globe" title="diekartei.app · The website" href="https://diekartei.app">The App Store link, and write-ups on the lessons and the tutor.</IconCard>
+  <IconCard icon="Boxes" title="Die Modelle · On Hugging Face" href="https://huggingface.co/kessenma/models#repos">The German tutors trained for this app, free to download.</IconCard>
+</Cards>
+
+## Entwicklung · Building
+
+The app is moving to Android too, in Swift. See [The Android port](/android/) and the
+[Roadmap](/roadmap/).

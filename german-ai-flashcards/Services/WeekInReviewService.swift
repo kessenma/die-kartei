@@ -10,6 +10,9 @@ import Foundation
 /// (`ConversationSummary.spacedReviews`). The roadmap's other example — "self-corrections up 3×" —
 /// waits on the elicitation-feedback feature (#2), which doesn't yet track self-repairs; until then
 /// the growth headline draws only on figures the app genuinely records.
+///
+/// Foundation only and shared with Android (DieKarteiCore): the days come through `StudyDayCounts`
+/// and the chats through `WeekReviewChat`, which iOS's models and Android's records both adopt.
 struct WeekInReview {
     // The last 7 days (today and the six before it).
     var activeDays: Int
@@ -73,15 +76,29 @@ struct WeekInReview {
     }
 }
 
-/// Aggregates the per-day `StudyDay` log and finished conversations into a `WeekInReview`. Pure over
-/// already-fetched models (mirroring `StudyLogService`) so the Home section computes it straight from
-/// its `@Query`s and stays reactive.
+/// What the week in review reads from a conversation: when it started, and the due words the
+/// learner re-used correctly in it (its summary's `spacedReviews`). iOS's `ChatConversation`
+/// adopts it in WeekInReviewService+Platform.swift.
+protocol WeekReviewChat {
+    var createdAt: Date { get }
+    var spacedReviewWords: [String] { get }
+}
+
+extension ChatConversationRecord: WeekReviewChat {
+    var spacedReviewWords: [String] {
+        (try? summary?.decoded(as: ConversationSummary.self))?.spacedReviews ?? []
+    }
+}
+
+/// Aggregates the per-day study log and finished conversations into a `WeekInReview`. Pure over
+/// already-fetched rows (mirroring `StudyLogService`) so the Home section computes it straight from
+/// its queries and stays reactive.
 enum WeekInReviewService {
 
     /// The default window: today and the six days before it, against the seven before that.
     static func summary(
-        days: [StudyDay],
-        conversations: [ChatConversation],
+        days: [some StudyDayCounts],
+        conversations: [some WeekReviewChat],
         asOf now: Date = Date()
     ) -> WeekInReview {
         let cal = Calendar.current
@@ -98,9 +115,9 @@ enum WeekInReviewService {
     /// **same length** immediately before it — so a learner who picks "the last 30 days" gets the
     /// same growth framing a week does, measured against the 30 days before that. Backs the
     /// from–until picker on the Home review section.
-    static func summary(
-        days: [StudyDay],
-        conversations: [ChatConversation],
+    static func summary<D: StudyDayCounts, C: WeekReviewChat>(
+        days: [D],
+        conversations: [C],
         from start: Date,
         to endExclusive: Date,
         periodLabel: String = "in this range"
@@ -134,26 +151,53 @@ enum WeekInReviewService {
         )
     }
 
-    /// Folds one window of active `StudyDay`s into its component sums.
-    private static func totals(_ days: [StudyDay]) -> (activeDays: Int, cards: Int, grammar: Int, conversations: Int) {
+    /// Folds one window of active days into its component sums.
+    private static func totals(_ days: [some StudyDayCounts]) -> (activeDays: Int, cards: Int, grammar: Int, conversations: Int) {
         var cards = 0, grammar = 0, conversations = 0
         for day in days {
-            cards += day.cardsReviewed
-            grammar += day.grammarExercises
-            conversations += day.conversations
+            cards += day.count("cardsReviewed")
+            grammar += day.count("grammarExercises")
+            conversations += day.count("conversations")
         }
         return (days.count, cards, grammar, conversations)
     }
 
     /// Distinct (case-insensitive) SRS-due words the learner re-used correctly across the given
     /// conversations — pulled from each chat's persisted `ConversationSummary.spacedReviews`.
-    private static func retainedWordCount(_ conversations: [ChatConversation]) -> Int {
+    private static func retainedWordCount(_ conversations: [some WeekReviewChat]) -> Int {
         var words = Set<String>()
         for convo in conversations {
-            for word in convo.summary?.spacedReviews ?? [] {
+            for word in convo.spacedReviewWords {
                 words.insert(word.lowercased())
             }
         }
         return words.count
     }
+
+    // MARK: - The section's words
+
+    /// This week's shakiest grammar structures, worst-first, capped so the recap stays targeted.
+    /// Mirrors the Today plan's weakness sort so both agree on what's weak.
+    static func weakFocuses(_ grammar: [String: GrammarSkill]) -> [GrammarFocus] {
+        grammar
+            .compactMap { key, skill -> (GrammarFocus, Double)? in
+                guard skill.struggle >= GrammarSkill.shakyThreshold,
+                      let focus = GrammarFocus(rawValue: key) else { return nil }
+                return (focus, skill.struggle)
+            }
+            .sorted { $0.1 > $1.1 }
+            .prefix(3)
+            .map(\.0)
+    }
+
+    static func recapSubtitle(_ focuses: [GrammarFocus]) -> String {
+        if focuses.isEmpty {
+            return "A guided chat revisiting your recent words"
+        }
+        let names = focuses.map(\.germanLabel).joined(separator: " · ")
+        return "Interleave \(names) + your saved words in one chat"
+    }
+
+    /// The recap chat's name in the list (freestyle chats are „Freies Gespräch“).
+    static let recapTitle = "Wochenrückblick"
 }

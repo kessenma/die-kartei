@@ -102,8 +102,8 @@ struct PlacementFilterBar: View {
     let attempts: [PlacementAttempt]
     let showsRepeats: Bool
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.modelTheme) private var modelTheme
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.modelTheme) var modelTheme
 
     private var accent: Color { appTheme.accent(model: modelTheme) }
 
@@ -201,6 +201,6 @@ struct PlacementFilterBar: View {
     private func set(_ change: (inout PlacementReviewFilter) -> Void) {
         var updated = filter
         change(&updated)
-        withAnimation(.snappy(duration: 0.25)) { filter = updated }
+        withAnimation(Motion.snappy(duration: 0.25)) { filter = updated }
     }
 }

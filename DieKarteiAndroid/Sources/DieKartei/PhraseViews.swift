@@ -52,59 +52,93 @@ final class PhraseBook {
 }
 
 struct PhraseLibraryView: View {
+    /// Set when shown as the Library's Phrases segment (iOS's `embedded`): the list starts with
+    /// the Library's picker and keeps the Library's title.
+    var segment: Binding<LibraryView.Segment>? = nil
     @State var book = PhraseBook.shared
     @State var addingToDeck = false
 
     var body: some View {
         List {
-            Section {
-                Text("Phrases you hear out in the wild but don't understand — like a clerk asking „Sonst noch etwas?“. Save them here and the tutor works the active ones into matching scenario chats.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            if let segment {
+                LibrarySegmentPicker(segment: segment)
             }
             Section {
-                if book.phrases.isEmpty {
-                    Text("Tap + to save a phrase you heard in the wild.").foregroundStyle(.secondary)
+                Label {
+                    Text("Phrases you hear out in the wild but don't understand — like a clerk asking „Sonst noch etwas?“. Save them here and the tutor works the active ones into matching scenario chats.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } icon: {
+                    Image(systemName: "ear.badge.waveform")
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
                 }
-                ForEach(book.phrases, id: \.id) { phrase in
-                    HStack {
-                        NavigationLink { PhraseEditorView(phrase: phrase) } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(phrase.german)
-                                Text(phrase.english).font(.caption).foregroundStyle(.secondary)
-                                Text(Self.places(phrase)).font(.caption2).foregroundStyle(.secondary)
-                            }
-                        }
-                        Toggle("", isOn: Binding(get: { phrase.isActive }, set: { book.setActive(phrase, $0) }))
-                            .labelsHidden()
-                    }
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { book.delete(phrase.id) } label: {
-                            Label("Delete", systemImage: "trash")
-                        }
-                    }
+            }
+            .themedListRow()
+            if book.phrases.isEmpty {
+                // As iOS: the empty state in place of the list.
+                Section {
+                    ContentUnavailableView(
+                        "No phrases yet",
+                        systemImage: "text.bubble",
+                        description: Text("Tap + to save a phrase you heard in the wild.")
+                    )
                 }
-            } header: {
-                Text("Your phrases")
-            } footer: {
-                Text("Toggle a phrase off to take it out of rotation without deleting it. Swipe to delete.")
+                .themedListRow()
+            } else {
+                phraseSection
             }
         }
-        .navigationTitle("Phrase library")
+        .themedListScreen()
+        .navigationTitle(segment != nil ? "Library" : "Phrase library")
         .toolbar {
             if !book.phrases.isEmpty {
                 Button { addingToDeck = true } label: {
-                    Image(systemName: "rectangle.stack.badge.plus")
+                    Image(systemName: "rectangle.stack.badge.plus").spokenAs("Make flashcards")
                 }
             }
             NavigationLink { PhraseEditorView(phrase: nil) } label: {
-                Image(systemName: "plus")
+                Image(systemName: "plus").spokenAs("New phrase")
             }
         }
         .sheet(isPresented: $addingToDeck) {
             NavigationStack { PhraseDeckSheet(phrases: book.phrases) }
         }
         .onAppear { book.reload() }
+    }
+
+    var phraseSection: some View {
+        Section {
+            ForEach(book.phrases, id: \.id) { phrase in
+                // iOS's PhraseRow: the phrase, its English and places, the switch at the end.
+                HStack(alignment: .top, spacing: 12) {
+                    NavigationLink { PhraseEditorView(phrase: phrase) } label: {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(phrase.german)
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(Color.primary)
+                            Text(phrase.english).font(.caption).foregroundStyle(.secondary)
+                            Text(Self.places(phrase)).font(.caption2).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Spacer(minLength: 8)
+                    Toggle("", isOn: Binding(get: { phrase.isActive }, set: { book.setActive(phrase, $0) }))
+                        .labelsHidden()
+                }
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) { book.delete(phrase.id) } label: {
+                        Label("Delete", decorativeSystemImage: "trash")
+                    }
+                }
+            }
+        } header: {
+            Text("Your phrases").themedSectionHeader()
+        } footer: {
+            Text("Toggle a phrase off to take it out of rotation without deleting it. Swipe to delete.")
+                .font(.caption2)
+        }
+        .themedListRow()
     }
 
     static func places(_ phrase: LearnedPhraseRecord) -> String {
@@ -155,7 +189,7 @@ struct PhraseEditorView: View {
                 Text("Phrase")
             } footer: {
                 Text(tutor.available == nil
-                     ? "The check needs the tutor model: Settings ▸ Tutor Model."
+                     ? "The check needs the tutor model: Settings ▸ Model & Downloads."
                      : "These are phrases you hear out in the wild — usually things said to you. The tutor confirms the natural German before saving.")
             }
             if let result {
@@ -169,7 +203,7 @@ struct PhraseEditorView: View {
                 if aiCouldNotCategorize && scenarios.isEmpty {
                     Section {
                         Label("The AI wasn't sure where you'd hear this phrase. Pick a category below so it can be saved.",
-                              systemImage: "exclamationmark.triangle.fill")
+                              decorativeSystemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Color.orange)
                     }
                 }
@@ -179,9 +213,10 @@ struct PhraseEditorView: View {
                             HStack {
                                 Text(scenario.germanTitle).foregroundStyle(Color.primary)
                                 Spacer()
-                                if scenarios.contains(scenario) { Image(systemName: "checkmark") }
+                                if scenarios.contains(scenario) { Image(systemName: "checkmark").accessibilityHidden(true) }
                             }
                         }
+                        .accessibilityAddTraits(scenarios.contains(scenario) ? .isSelected : .isButton)
                     }
                 } header: {
                     Text("Where you might hear it")
@@ -194,9 +229,10 @@ struct PhraseEditorView: View {
                             HStack {
                                 Text(f.germanLabel).foregroundStyle(Color.primary)
                                 Spacer()
-                                if focus.contains(f) { Image(systemName: "checkmark") }
+                                if focus.contains(f) { Image(systemName: "checkmark").accessibilityHidden(true) }
                             }
                         }
+                        .accessibilityAddTraits(focus.contains(f) ? .isSelected : .isButton)
                     }
                 }
                 Section {
@@ -315,6 +351,7 @@ struct PhrasePreviewView: View {
                     } label: {
                         HStack {
                             Image(systemName: unchecked.contains(phrase.id) ? "circle" : "checkmark.circle.fill")
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(revealGerman ? phrase.german : phrase.english).foregroundStyle(Color.primary)
                                 if revealGerman {
@@ -323,6 +360,7 @@ struct PhrasePreviewView: View {
                             }
                         }
                     }
+                    .accessibilityAddTraits(unchecked.contains(phrase.id) ? .isButton : .isSelected)
                 }
             } header: {
                 HStack {

@@ -50,14 +50,19 @@ ink page plus Vision reading with confirmation.
 
 | File | What |
 |---|---|
-| `Models/JournalEntry.swift` | `JournalEntry` (@Model), `JournalKind`, `JournalPromptSource`; `WritingCheck`, `WritingSentenceCheck`, `WritingScore`, `JournalLookup` as Codable blobs. |
+| `Models/JournalEntry.swift` | `JournalEntry` (@Model). |
+| `Models/JournalTypes.swift` | `JournalKind`, `JournalPromptSource`; `WritingCheck`, `WritingSentenceCheck`, `WritingScore`, `JournalLookup` as Codable blobs (shared with Android). |
+| `Models/JournalEntryFacts.swift` | What an entry's fields mean (kind, display title, word count, staleness), for `JournalEntry` and Android's `JournalEntryRecord`; `JournalEntries` (day credit, today's page, timeline months, the Today plan's input). |
 | `Services/Schreiben/JournalEntryStore.swift` | Today's page, new entry / essay, delete with its ink, `saveInk`, the day credit. |
 | `Services/Schreiben/JournalInkStore.swift` | The ink files; root `Journal`. |
 | `Services/Schreiben/JournalInkReader.swift` | Vision over the page in bands → `JournalInkLine`s; `transcript(from:)`. |
 | `Services/Schreiben/WritingSentences.swift` | Sentence splitter, word count, language guess. |
 | `Services/Schreiben/WritingTutorCheck.swift` | Prompts, parsers and gates: the check, the comment, the self-report extraction, the prompt generation. |
 | `Services/Schreiben/WritingDiff.swift` | Word diff (`same`/`removed`/`inserted`), the rewrite ratio, `singleSwap`. |
-| `Services/Schreiben/WritingCheckRunner.swift` | Runs one check; `WritingTutor` seam (`WritingMLXTutor`, DEBUG `WritingCannedTutor`); `WritingTutorPick` (the downloaded German tutor the room asks, Apple Intelligence never offered). |
+| `Services/Schreiben/WritingTutor.swift` | The `WritingTutor` seam and `WritingCheckRunner`'s flow (shared with Android). |
+| `Services/Schreiben/WritingCheckRunner.swift` | iOS's half: `WritingMLXTutor`, `WritingTutorPick` (the downloaded German tutor the room asks, Apple Intelligence never offered), the writes onto the row. DEBUG `WritingCannedTutor` is in `WritingCannedTutor.swift`. |
+| `Services/Schreiben/SchreibenHosts.swift` | `JournalCheckHost` / `JournalPromptHost`: what the shared Prüfen and Neuer Aufsatz screens need from each app (iOS boxes in the views' `+Platform.swift`). |
+| `Services/Sync/Core/Records/JournalRecords.swift` | `JournalEntryRecord`, the codec's payload as a value (Android's store); `JournalEntryRecord+Facts.swift` reads it as Schreiben types. |
 | `Services/Schreiben/WritingPromptBank.swift` | `writing_prompts.json`, its gate and golden counts, `WritingPromptGate`, `CEFRLevel.essayWordRange`. |
 | `Services/Schreiben/JournalCoachExport.swift` | The hand-off plan and send. |
 | `Services/Schreiben/JournalDeckStore.swift` | The room's one deck of looked-up words (fixed id). |

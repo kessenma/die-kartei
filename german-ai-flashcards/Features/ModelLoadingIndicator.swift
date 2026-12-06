@@ -10,8 +10,9 @@ struct ModelLoadingIndicator: View {
     let progress: Double?
     var size: CGFloat = 30
 
-    @State private var spin = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // Not private: this file is also built into the Android app, and Skip can't bridge private view state.
+    @State var spin = false
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     var body: some View {
         ZStack {

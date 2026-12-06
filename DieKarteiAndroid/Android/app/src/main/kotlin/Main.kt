@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialTheme
 import androidx.core.app.ActivityCompat
@@ -168,11 +169,23 @@ internal fun SyncSystemBarsWithTheme() {
 @Composable
 internal fun PresentationRootView(context: ComposeContext) {
     val colorScheme = if (isSystemInDarkTheme()) ColorScheme.dark else ColorScheme.light
-    PresentationRoot(defaultColorScheme = colorScheme, context = context) { ctx ->
-        SyncSystemBarsWithTheme()
-        val contentContext = ctx.content()
-        Box(modifier = ctx.modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            AppRootView().Compose(context = contentContext)
+    Material3ColorScheme({ scheme, isDark -> readableSecondaryText(scheme, isDark) }) {
+        PresentationRoot(defaultColorScheme = colorScheme, context = context) { ctx ->
+            SyncSystemBarsWithTheme()
+            val contentContext = ctx.content()
+            Box(modifier = ctx.modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                AppRootView().Compose(context = contentContext)
+            }
         }
     }
+}
+
+/// Readable secondary text (UI polish phase 2). SkipUI draws `.secondary` — and the shim's
+/// `.tertiary`/`.quaternary`, `Color.secondary` — as Material's `onBackground` at 60 % alpha, which
+/// in light mode reached only 3.5–3.7:1 (dates, card counts, helper lines). Darkening `onBackground`
+/// most of the way to black takes every secondary line to ≥ 4.9:1 on the ground and on cards; primary
+/// text gets darker with it (≈ 19:1). Dark mode keeps Material's scheme untouched (5.6–6.0:1 already).
+internal fun readableSecondaryText(scheme: androidx.compose.material3.ColorScheme, isDark: Boolean): androidx.compose.material3.ColorScheme {
+    if (isDark) return scheme
+    return scheme.copy(onBackground = lerp(scheme.onBackground, androidx.compose.ui.graphics.Color.Black, 0.8f))
 }

@@ -112,8 +112,8 @@ struct BridgeHero: View {
     /// The whole chain is graded: every stage shows its answer.
     let graded: Bool
 
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @ScaledMetric(relativeTo: .title) private var heroSize: CGFloat = 26
+    @Environment(\.horizontalSizeClass) var sizeClass
+    @ScaledMetric(relativeTo: .title) var heroSize: CGFloat = 26
 
     private var current: Int { min(picks.count, 2) }
 
@@ -139,7 +139,7 @@ struct BridgeHero: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .animation(.snappy(duration: 0.3), value: current)
+        .animation(Motion.snappy(duration: 0.3), value: current)
     }
 
     /// A stage's sentence: a blank, or the answer in the case colour with a wrong pick struck
@@ -168,6 +168,7 @@ struct BridgeHero: View {
     }
 }
 
+#if !os(Android)
 #Preview("Pronomen-Brücke · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -177,5 +178,5 @@ struct BridgeHero: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
+#endif

@@ -9,6 +9,7 @@
 //
 //  Progress lives on one merged SRS deck (`DeckStore.fetchOrCreateWortschatzDeck`), one card per
 //  headword across the cumulative lists; the scope only decides which of those cards are in play.
+//  The sections are in WortschatzHubSections.swift, shared with Android's hub.
 //
 
 import SwiftUI
@@ -32,10 +33,7 @@ struct WortschatzHubView: View {
     @AppStorage(WortschatzPrefs.styleKey) private var styleRaw = FlashcardStyle.anki.rawValue
     @AppStorage(WortschatzPrefs.newPerDayKey) private var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) private var sessionCap = WortschatzPrefs.sessionCapDefault
-    @AppStorage(CardStudyPrefs.germanFirstKey) private var germanFirst = true
-    @AppStorage(CardStudyPrefs.articleQuizKey) private var articleQuiz = true
 
-    @State private var isOptionsExpanded = false
     @State private var showingInfo = false
     @State private var appliedInitialLevels = false
 
@@ -145,45 +143,15 @@ struct WortschatzHubView: View {
     private var heroSection: some View {
         let current = summary
         let offersMore: Bool = current.new == 0 && current.unseen > 0
-        let paused = pausedProgress
-        return Section {
-            if let paused {
-                pausedRow(paused)
-            }
-            WortschatzHeroRow(
-                summary: current,
-                scopeSummary: scope.summary,
-                onStart: { launchStart() },
-                onLearnMore: offersMore ? { learnMore() } : nil
-            )
-        } header: {
-            Text("Fällig heute · Due today").themedSectionHeader()
-        } footer: {
-            Text("Reviews come first, then up to \(newPerDay) new words a day. Every rating is saved as you go, so stopping early is fine.")
-                .font(.caption2)
-        }
-        .themedListRow()
-    }
-
-    private func pausedRow(_ progress: DeckSessionProgress) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "pause.circle.fill")
-                .font(.title2)
-                .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Paused session")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                Text("Card \(progress.cardIndex + 1) of \(progress.cardGermanWords?.count ?? 0)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button("Resume") { resumePaused() }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
-        }
-        .padding(.vertical, 4)
+        return WortschatzHeroSection(
+            summary: current,
+            scopeSummary: scope.summary,
+            newPerDay: newPerDay,
+            paused: pausedProgress,
+            onStart: { launchStart() },
+            onLearnMore: offersMore ? { learnMore() } : nil,
+            onResume: { resumePaused() }
+        )
     }
 
     /// What you went through today, word by word: right or missed, and when it comes back.
@@ -191,138 +159,35 @@ struct WortschatzHubView: View {
     private var todaySection: some View {
         let cards = todaysCards
         if !cards.isEmpty {
-            let today = WortschatzService.today(cards)
-            Section {
-                ForEach(cards.prefix(todayPreviewCount), id: \.persistentModelID) { card in
-                    if let word = GoetheVocabService.index[card.germanWord] {
-                        WortschatzTodayRow(word: word, card: card, style: style, leitnerSession: leitnerSession)
-                    }
-                }
-                if cards.count > todayPreviewCount {
-                    NavigationLink {
-                        WortschatzBrowseView(initialScope: scope, style: style, initialStatus: .today)
-                    } label: {
-                        Text("See all \(cards.count) from today")
-                            .font(.subheadline)
-                    }
-                }
-            } header: {
-                HStack {
-                    Text("Heute · Today").themedSectionHeader()
-                    Spacer()
-                    Text("\(today.right) right · \(today.missed) missed" + (today.met > 0 ? " · \(today.met) new" : ""))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } footer: {
-                Text("Every word you rated today, missed ones first. Missed words come back tomorrow; the rest when their bar says.")
-                    .font(.caption2)
-            }
-            .themedListRow()
+            WortschatzTodaySection(
+                cards: cards,
+                today: WortschatzService.today(cards),
+                scope: scope,
+                style: style,
+                leitnerSession: leitnerSession,
+                previewCount: todayPreviewCount
+            )
         }
     }
 
     private var scopeSection: some View {
-        Section {
-            WortschatzScopeChips(scope: scopeBinding)
-                .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 0))
-        } header: {
-            HStack {
-                Text("Scope").themedSectionHeader()
-                Spacer()
-                Text("\(summary.total) words")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        } footer: {
-            Text("Progress on a level you switch off is kept; its words simply wait.")
-                .font(.caption2)
-        }
-        .themedListRow()
+        WortschatzScopeSection(scope: scopeBinding, total: summary.total)
     }
 
     private var karteikastenSection: some View {
-        Section {
-            KarteikastenChart(buckets: WortschatzService.karteikasten(inScopeCards, style: style))
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
-        } header: {
-            Text("Der Karteikasten · Your word box").themedSectionHeader()
-        } footer: {
-            Text(style == .leitner
-                 ? "Each bar is a box. Right moves a word up a box, wrong sends it back to Box 1. Known: \(summary.known) of \(summary.total) in scope."
-                 : "Each bar is how many days until those words come up again. A word counts as known after three weeks of spacing or three correct reviews in a row. Known: \(summary.known) of \(summary.total) in scope.")
-                .font(.caption2)
-        }
-        .themedListRow()
-    }
-
-    private var optionsSummary: String {
-        "\(style.rawValue) · \(newPerDay) new a day · \(sessionCap) per session"
+        let current = summary
+        return WortschatzKarteikastenSection(
+            buckets: WortschatzService.karteikasten(inScopeCards, style: style),
+            style: style, known: current.known, total: current.total
+        )
     }
 
     private var optionsSection: some View {
-        Section {
-            DisclosureGroup(isExpanded: $isOptionsExpanded) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Study with")
-                    Picker("Study with", selection: $styleRaw) {
-                        Text(FlashcardStyle.anki.rawValue).tag(FlashcardStyle.anki.rawValue)
-                        Text(FlashcardStyle.leitner.rawValue).tag(FlashcardStyle.leitner.rawValue)
-                    }
-                    .pickerStyle(.segmented)
-                    Text(style.description)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("New words per day")
-                    Picker("New words per day", selection: $newPerDay) {
-                        ForEach(WortschatzPrefs.newPerDayOptions, id: \.self) { n in
-                            Text("\(n)").tag(n)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                .padding(.vertical, 4)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Cards per session")
-                    Picker("Cards per session", selection: $sessionCap) {
-                        ForEach(WortschatzPrefs.sessionCapOptions, id: \.self) { n in
-                            Text("\(n)").tag(n)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-                .padding(.vertical, 4)
-
-                Picker("Front side", selection: $germanFirst) {
-                    Text("German").tag(true)
-                    Text("English").tag(false)
-                }
-
-                Toggle("Ask der / die / das first", isOn: $articleQuiz)
-
-                if let settingsRouter {
-                    Button {
-                        settingsRouter.route = .cards
-                    } label: {
-                        Label("More in Settings ▸ Cards", systemImage: "slider.horizontal.3")
-                            .font(.subheadline)
-                    }
-                }
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Options")
-                    Text(optionsSummary)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        var openSettings: (() -> Void)? = nil
+        if let settingsRouter {
+            openSettings = { settingsRouter.route = .cards }
         }
-        .themedListRow()
+        return WortschatzOptionsSection(onMoreSettings: openSettings)
     }
 
     private var moreSection: some View {
@@ -406,124 +271,6 @@ struct WortschatzHubView: View {
 
     private func launchPastTense(_ cards: [VocabCard], _ topic: String, _ style: FlashcardStyle, _ label: String) {
         router.launch(.cardDeck(deckStore.pastTenseSession(cards: cards, topic: topic, style: style, label: label)))
-    }
-}
-
-// MARK: - Today row
-
-/// One word from today's session: the word, its meaning, how it went, and when it is back.
-private struct WortschatzTodayRow: View {
-    let word: GoetheWord
-    let card: SavedCard
-    let style: FlashcardStyle
-    let leitnerSession: Int
-
-    @Environment(\.appTheme) private var theme
-
-    private var wasRight: Bool { card.lastReviewWasCorrect ?? true }
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: wasRight ? "checkmark.circle.fill" : "xmark.circle.fill")
-                .foregroundStyle(wasRight ? .green : .red)
-                .font(.title3)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 4) {
-                    Text.gendered(word.word, article: word.article)
-                        .font(.subheadline.weight(.medium))
-                    if WortschatzService.metToday(card) {
-                        Text("new")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.blue)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 1)
-                            .background(Color.blue.opacity(0.12), in: theme.pillShape)
-                    }
-                }
-                if let translation = word.translation {
-                    Text(translation)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer()
-            Text(WortschatzService.badgeText(card, style: style, leitnerSession: leitnerSession))
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-        }
-        .padding(.vertical, 2)
-    }
-}
-
-// MARK: - Hero row
-
-/// The box's one number and one button: how much is waiting today, and Start. Same shape as the
-/// Today plan's hero pick, so the loudest button in both places is the same button.
-private struct WortschatzHeroRow: View {
-    let summary: WortschatzService.Summary
-    let scopeSummary: String
-    let onStart: () -> Void
-    /// Offered when today's budget is spent but the box still has unseen words.
-    var onLearnMore: (() -> Void)? = nil
-
-    @Environment(\.appTheme) private var theme
-
-    private var allDone: Bool { summary.todo == 0 }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text("\(summary.todo)")
-                    .themedNumber(44)
-                    .font(.system(size: 44, weight: .heavy, design: .rounded).monospacedDigit())
-                    .foregroundStyle(allDone ? .secondary : .primary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(allDone ? "All done for today" : "\(summary.due) reviews + \(summary.new) new")
-                        .themedLabel(.headline, size: 17)
-                        .foregroundStyle(.primary)
-                    Text(scopeSummary)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-
-            if allDone {
-                if let onLearnMore {
-                    Button(action: onLearnMore) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "plus")
-                            Text("Learn \(WortschatzPrefs.bonusStep) more new words")
-                        }
-                        .themedLabel(.subheadline.weight(.semibold), size: 15)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .overlay(theme.pillShape.stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])).foregroundStyle(.secondary))
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    Text("Nothing is due and every word in scope has been seen. Come back tomorrow, or widen the scope.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                Button(action: onStart) {
-                    HStack(spacing: 6) {
-                        Text("Start")
-                        Image(systemName: "arrow.right")
-                    }
-                    .themedLabel(.subheadline.weight(.semibold), size: 16)
-                    .textCase(theme.uppercaseSectionHeaders ? .uppercase : nil)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(Color.blue, in: theme.pillShape)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.vertical, 8)
     }
 }
 

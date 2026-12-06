@@ -99,7 +99,7 @@ struct MacPictureHandoffRow: View {
                     if let result = deck.macPictureResult, result.drawn > 0 {
                         Text("Your Mac drew \(result.drawn) picture\(result.drawn == 1 ? "" : "s") \(result.finishedAt.formatted(.relative(presentation: .named))).")
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }

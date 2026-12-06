@@ -141,12 +141,12 @@ struct KasusMarkStepView: View {
     /// „Weiter: Endungen“, after the last case.
     let onFinished: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @AppStorage(KasusFeedbackMode.markStorageKey) private var storedModeRaw = ""
-    @State private var correctCount = 0
-    @State private var wrongCount = 0
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @AppStorage(KasusFeedbackMode.markStorageKey) var storedModeRaw = ""
+    @State var correctCount = 0
+    @State var wrongCount = 0
     /// Prüfen with nothing marked asks first: it's how to give up and see the answers.
-    @State private var confirmEmptyCheck = false
+    @State var confirmEmptyCheck = false
 
     private var story: KasusStory { playable.story }
 
@@ -213,7 +213,7 @@ struct KasusMarkStepView: View {
             } footer: {
                 trayFooter(round)
             }
-                .animation(.snappy(duration: 0.25), value: round.isChecked)
+                .animation(Motion.snappy(duration: 0.25), value: round.isChecked)
         }
     }
 
@@ -245,6 +245,7 @@ struct KasusMarkStepView: View {
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                     }
                     caseStep(kasus, index: index)
                 }
@@ -263,6 +264,7 @@ struct KasusMarkStepView: View {
             if index < play.caseIndex {
                 Image(systemName: "checkmark")
                     .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
             }
             Text(kasus.short)
                 .font(.caption.weight(.semibold))
@@ -292,7 +294,7 @@ struct KasusMarkStepView: View {
         .animation(.easeOut(duration: 0.2), value: verdict)
         .accessibilityLabel(word.text)
         .accessibilityValue(accessibilityValue(word, round, verdict))
-        .accessibilityAddTraits(round.marked.contains(word.id) ? .isSelected : [])
+        .accessibilityAddTraits(round.marked.contains(word.id) ? .isSelected : .noTraits)
     }
 
     private func chipStyle(_ word: KasusWord, _ round: KasusMarkRound, _ verdict: KasusMarkVerdict?) -> KasusChipStyle {
@@ -515,9 +517,9 @@ struct KasusMarkStepView: View {
         let score = round.score
         return HStack(spacing: 6) {
             if round.mode == .sofort {
-                Label("\(score.right)", systemImage: "checkmark")
+                Label("\(score.right)", decorativeSystemImage: "checkmark")
                     .foregroundStyle(round.kasus.color)
-                Label("\(score.wrong)", systemImage: "xmark")
+                Label("\(score.wrong)", decorativeSystemImage: "xmark")
                     .foregroundStyle(.secondary)
             } else {
                 Text("\(round.marked.count) marked")
@@ -582,6 +584,7 @@ struct KasusMarkStepView: View {
             if score.points == score.caseWords {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(round.kasus.color)
+                    .accessibilityHidden(true)
             }
             Text(score.scoreLabel)
                 .monospacedDigit()
@@ -613,7 +616,7 @@ struct KasusMarkStepView: View {
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 4)
                     Toggle(isOn: $play.showAllCases) {
-                        Label("Alle Fälle", systemImage: "square.3.layers.3d")
+                        Label("Alle Fälle", decorativeSystemImage: "square.3.layers.3d")
                             .font(.caption.weight(.medium))
                             .lineLimit(1)
                     }
@@ -675,13 +678,13 @@ struct KasusMarkStepView: View {
     private func verdictTag(_ verdict: KasusMarkVerdict?, word: KasusWord?, round: KasusMarkRound) -> some View {
         switch verdict {
         case .right?:
-            Label("Richtig", systemImage: "checkmark")
+            Label("Richtig", decorativeSystemImage: "checkmark")
                 .foregroundStyle(round.kasus.color)
         case .wrong?:
-            Label("Falsch markiert", systemImage: "xmark")
+            Label("Falsch markiert", decorativeSystemImage: "xmark")
                 .foregroundStyle(.secondary)
         case .missed?, .shown?:
-            Label("Übersehen", systemImage: "circle.dashed")
+            Label("Übersehen", decorativeSystemImage: "circle.dashed")
                 .foregroundStyle(round.kasus.color)
         case .notCounted?:
             Text("Nicht gezählt · Not counted")

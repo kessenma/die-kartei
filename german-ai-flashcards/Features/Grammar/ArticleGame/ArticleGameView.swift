@@ -17,7 +17,6 @@
 //
 
 import SwiftUI
-import Combine
 
 struct ArticleGameView: View {
     let session: ArticleGameSession
@@ -27,9 +26,9 @@ struct ArticleGameView: View {
     var onComplete: (ArticleRoundResult) -> ArticleRoundFeedback
     var onDismiss: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
-    private enum Phase {
+    enum Phase {
         case answering
         /// A wrong tap revealed the answer; waiting for "Weiter".
         case revealed(wrongPick: GermanArticle)
@@ -38,27 +37,23 @@ struct ArticleGameView: View {
     }
 
     // Play state.
-    @State private var questions: [ArticleQuestion] = []
-    @State private var index = 0
-    @State private var phase: Phase = .answering
-    @State private var outcomes: [ArticleAnswerOutcome] = []
-    @State private var combo = 0
-    @State private var bestCombo = 0
-    @State private var correctCount = 0      // drives the success haptic
-    @State private var wrongCount = 0        // drives the error haptic
-    @State private var wrongShakes = 0       // drives the shake animation
-    @State private var feedback: ArticleRoundFeedback = .empty
+    @State var questions: [ArticleQuestion] = []
+    @State var index = 0
+    @State var phase: Phase = .answering
+    @State var outcomes: [ArticleAnswerOutcome] = []
+    @State var combo = 0
+    @State var bestCombo = 0
+    @State var correctCount = 0      // drives the success haptic
+    @State var wrongCount = 0        // drives the error haptic
+    @State var wrongShakes = 0       // drives the shake animation
+    @State var feedback: ArticleRoundFeedback = .empty
 
     // Timing.
-    @State private var sessionStart: Date?
-    @State private var finishedAt: Date?
-    @State private var displaySeconds = 0
-    @State private var showSummary = false
-    @State private var showRules = false
-
-    // State, not a stored constant: a constant publisher is rebuilt on every re-render of the
-    // view, which restarts its interval and can starve the tick.
-    @State private var ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State var sessionStart: Date?
+    @State var finishedAt: Date?
+    @State var displaySeconds = 0
+    @State var showSummary = false
+    @State var showRules = false
 
     var body: some View {
         ZStack {
@@ -81,13 +76,18 @@ struct ArticleGameView: View {
                 }
             }
 
-            if showSummary {
-                summaryOverlay
-                    .transition(.opacity.combined(with: .scale(scale: 0.92)))
+            // Its own slot with an `.id`, so the summary fades in on Android too (`transitionSlot`).
+            Group {
+                if showSummary {
+                    summaryOverlay
+                        .id("summary")
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
             }
+            .transitionSlot()
         }
         .onAppear { if questions.isEmpty { startRound() } }
-        .onReceive(ticker) { _ in
+        .onEverySecond {
             guard let start = sessionStart, finishedAt == nil else { return }
             displaySeconds = Int(Date().timeIntervalSince(start))
         }
@@ -115,6 +115,7 @@ struct ArticleGameView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
                     .background(.thinMaterial, in: Circle())
+                    .spokenAs("Close")
             }
             Spacer()
             Text(session.topic)
@@ -129,6 +130,7 @@ struct ArticleGameView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
                     .background(.thinMaterial, in: Circle())
+                    .spokenAs("Rules")
             }
         }
         .padding(.horizontal)
@@ -140,7 +142,7 @@ struct ArticleGameView: View {
         VStack(spacing: 6) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color(uiColor: .systemGray5))
+                    Capsule().fill(ThemeSystemColor.gray5)
                     Capsule()
                         .fill(.tint)   // follows the themed tint (accentColor on Klar)
                         .frame(width: geo.size.width * progressFraction)
@@ -149,7 +151,7 @@ struct ArticleGameView: View {
             .frame(height: 6)
 
             HStack {
-                Label(timeString(displaySeconds), systemImage: "timer")
+                Label(timeString(displaySeconds), decorativeSystemImage: "timer")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -157,7 +159,7 @@ struct ArticleGameView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Label("×\(combo)", systemImage: "flame.fill")
+                Label("×\(combo)", decorativeSystemImage: "flame.fill")
                     .font(.caption.weight(.semibold).monospacedDigit())
                     .foregroundStyle(combo >= 3 ? .orange : .clear)
             }
@@ -191,7 +193,9 @@ struct ArticleGameView: View {
                 .font(.title3)
                 .foregroundStyle(.secondary)
 
+            // Its own slot, so the hint slides in on Android too (`transitionSlot`).
             hintText(question)
+                .transitionSlot()
                 .padding(.top, 6)
         }
         .padding(.horizontal, 24)
@@ -218,14 +222,15 @@ struct ArticleGameView: View {
         if case .revealed = phase {
             Group {
                 if let rule = ArticleRules.hint(for: question.noun, article: question.article) {
-                    Label(rule.hintLine(for: question.noun), systemImage: "lightbulb.fill")
+                    Label(rule.hintLine(for: question.noun), decorativeSystemImage: "lightbulb.fill")
                 } else {
-                    Label(ArticleRules.noRuleHint(for: question.noun, article: question.article), systemImage: "brain")
+                    Label(ArticleRules.noRuleHint(for: question.noun, article: question.article), decorativeSystemImage: "brain")
                 }
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
+            .id("hint")
             .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
@@ -295,7 +300,7 @@ struct ArticleGameView: View {
         return false
     }
 
-    private struct ButtonVisual {
+    struct ButtonVisual {
         var fill: Color
         var stroke: Color
         var strokeWidth: CGFloat
@@ -365,7 +370,7 @@ struct ArticleGameView: View {
                 noun: question.noun, article: question.article, english: question.english,
                 firstTry: true, wrongPick: nil
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .correct
             }
             Task {
@@ -381,7 +386,7 @@ struct ArticleGameView: View {
                 noun: question.noun, article: question.article, english: question.english,
                 firstTry: false, wrongPick: picked
             ))
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(Motion.spring(response: 0.3, dampingFraction: 0.7)) {
                 phase = .revealed(wrongPick: picked)
             }
         }
@@ -389,7 +394,7 @@ struct ArticleGameView: View {
 
     private func advance() {
         if index + 1 < questions.count {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withAnimation(Motion.spring(response: 0.35, dampingFraction: 0.8)) {
                 index += 1
                 phase = .answering
             }
@@ -403,7 +408,7 @@ struct ArticleGameView: View {
         let duration = sessionStart.map { Int(finishedAt!.timeIntervalSince($0)) } ?? 0
         displaySeconds = duration
         feedback = onComplete(ArticleRoundResult(outcomes: outcomes, durationSeconds: duration))
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
+        withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.8)) { showSummary = true }
     }
 
     // MARK: - Empty state
@@ -438,7 +443,7 @@ struct ArticleGameView: View {
                         .font(.title2.bold())
 
                     if feedback.isPersonalBest {
-                        Label("New personal best for this source!", systemImage: "trophy.fill")
+                        Label("New personal best for this source!", decorativeSystemImage: "trophy.fill")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.orange)
                     }
@@ -474,7 +479,7 @@ struct ArticleGameView: View {
                 }
                 .padding(24)
                 .frame(maxWidth: 360)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .background(ThemeSystemColor.overlayCard, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .padding(24)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -550,17 +555,17 @@ struct ArticleGameView: View {
             if feedback.misses.count > 4 {
                 Text("+ \(feedback.misses.count - 4) more")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(ThemeSystemColor.secondaryGroupedBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func summaryStat(_ title: String, _ value: String, _ icon: String) -> some View {
         HStack {
-            Label(title, systemImage: icon)
+            Label(title, decorativeSystemImage: icon)
                 .foregroundStyle(.secondary)
             Spacer()
             Text(value)
@@ -573,19 +578,7 @@ struct ArticleGameView: View {
     }
 }
 
-/// A quick horizontal shake for wrong answers — feedback without using red.
-private struct ShakeEffect: GeometryEffect {
-    var shakes: CGFloat
-    var animatableData: CGFloat {
-        get { shakes }
-        set { shakes = newValue }
-    }
-
-    func effectValue(size: CGSize) -> ProjectionTransform {
-        ProjectionTransform(CGAffineTransform(translationX: sin(shakes * .pi * 6) * 6, y: 0))
-    }
-}
-
+#if !os(Android)
 #Preview("Article game · 4 themes") {
     // Swipe the tabs to compare the four grounds/faces; der/die/das keep their GenderPalette colors.
     let session = ArticleGameSession(
@@ -604,3 +597,4 @@ private struct ShakeEffect: GeometryEffect {
         }
     }
 }
+#endif

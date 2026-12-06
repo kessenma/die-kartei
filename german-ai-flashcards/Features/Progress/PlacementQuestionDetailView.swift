@@ -19,7 +19,7 @@ struct PlacementQuestionDetailView: View {
     /// The whole history, so the "every time you were asked this" section can find the others.
     let attempts: [PlacementAttempt]
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     /// This same question across every attempt, newest first.
     private var occurrences: [(attempt: PlacementAttempt, record: PlacementRecord)] {
@@ -79,7 +79,7 @@ struct PlacementQuestionDetailView: View {
                         .foregroundStyle(.secondary)
                 }
                 HStack(spacing: 6) {
-                    Label(record.block.label, systemImage: record.block.systemImage)
+                    Label(record.block.label, decorativeSystemImage: record.block.systemImage)
                     if let level = record.cefrLevel {
                         Text("·")
                         Text("\(level.rawValue) · \(level.englishLabel)")
@@ -90,7 +90,7 @@ struct PlacementQuestionDetailView: View {
                     }
                 }
                 .font(.caption2)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
             }
             .padding(.vertical, 2)
         } header: {
@@ -106,6 +106,8 @@ struct PlacementQuestionDetailView: View {
                     Image(systemName: icon(for: index))
                         .foregroundStyle(color(for: index))
                         .frame(width: 20)
+                        .spokenAs(index == record.correctIndex ? "Right answer"
+                                  : (index == record.chosenIndex ? "Your answer" : "Option"))
                     Text(choice)
                         .font(.callout)
                         .fontWeight(index == record.correctIndex ? .semibold : .regular)
@@ -176,6 +178,7 @@ struct PlacementQuestionDetailView: View {
                                              ? Color.secondary
                                              : (entry.record.isCorrect ? .green : .orange))
                             .frame(width: 18)
+                            .spokenAs(entry.record.wasSkipped ? "Skipped" : (entry.record.isCorrect ? "Right" : "Wrong"))
                         Text(entry.attempt.takenAt.formatted(date: .abbreviated, time: .shortened))
                             .font(.callout)
                         Spacer()
@@ -205,6 +208,6 @@ struct PlacementQuestionDetailView: View {
     private func color(for index: Int) -> Color {
         if index == record.correctIndex { return .green }
         if index == record.chosenIndex { return .orange }
-        return Color(.tertiaryLabel)
+        return ThemeSystemColor.tertiaryLabel
     }
 }

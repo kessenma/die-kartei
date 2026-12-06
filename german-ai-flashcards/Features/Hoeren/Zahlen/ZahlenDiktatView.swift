@@ -9,27 +9,34 @@
 //  An answer that cannot be read as the kind asked for is not graded: the field shows how to type
 //  it and the attempt is kept. A format slip is not a listening slip.
 //
+//  Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews). How
+//  a finished round is saved is each app's `ZahlenDiktatView+Platform.swift`.
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct ZahlenDiktatView: View {
     let config: ZahlenConfig
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.dismiss) var dismiss
 
-    @State private var items: [HoerenNumberItem]
-    @State private var player = HoerenPlayer()
-    @State private var index = 0
-    @State private var typed = ""
-    @State private var formatHint: String?
-    @State private var answered: HoerenItem?
-    @State private var results: [HoerenItem] = []
-    @State private var startedAt = Date()
-    @State private var saved = false
-    @State private var slow = false
-    @FocusState private var fieldFocused: Bool
+    @State var items: [HoerenNumberItem]
+    @State var player = HoerenPlayer()
+    @State var index = 0
+    @State var typed = ""
+    @State var formatHint: String?
+    @State var answered: HoerenItem?
+    @State var results: [HoerenItem] = []
+    @State var startedAt = Date()
+    @State var saved = false
+    @State var slow = false
+    @FocusState var fieldFocused: Bool
 
     init(config: ZahlenConfig) {
         self.config = config
@@ -84,7 +91,7 @@ struct ZahlenDiktatView: View {
                 }
             }
             .padding(20)
-            .frame(maxWidth: 560)
+            .readableWidth(560)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -110,9 +117,9 @@ struct ZahlenDiktatView: View {
                     .foregroundStyle(.white)
                     .frame(width: 96, height: 96)
                     .background(HoerenTile.tint, in: Circle())
+                    .spokenAs(player.isPlaying ? "Stop" : (player.plays == 0 ? "Play" : "Play again"))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(player.isPlaying ? "Stop" : (player.plays == 0 ? "Play" : "Play again"))
 
             Text(playCaption)
                 .font(.caption)
@@ -138,6 +145,7 @@ struct ZahlenDiktatView: View {
     private func answerField(_ item: HoerenNumberItem) -> some View {
         VStack(spacing: 10) {
             TextField(Self.example(for: item.kind).components(separatedBy: " or ").first ?? "", text: $typed)
+                .textFieldStyle(.plain)
                 .font(.system(size: 30, weight: .semibold, design: .rounded).monospacedDigit())
                 .multilineTextAlignment(.center)
                 .keyboardType(.numbersAndPunctuation)
@@ -151,7 +159,7 @@ struct ZahlenDiktatView: View {
                 .themedCard()
 
             if let formatHint {
-                Label(formatHint, systemImage: "info.circle")
+                Label(formatHint, decorativeSystemImage: "info.circle")
                     .font(.caption)
                     .foregroundStyle(.orange)
             } else {
@@ -174,7 +182,7 @@ struct ZahlenDiktatView: View {
     private func feedback(_ answered: HoerenItem, item: HoerenNumberItem) -> some View {
         VStack(spacing: 14) {
             Label(answered.correct ? "Richtig" : "Nicht ganz",
-                  systemImage: answered.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
+                  decorativeSystemImage: answered.correct ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(answered.correct ? .green : .red)
 
@@ -203,7 +211,7 @@ struct ZahlenDiktatView: View {
             .themedCard()
 
             if let confusion = answered.confusion, confusion != .other {
-                Label(confusion.label, systemImage: "lightbulb")
+                Label(confusion.label, decorativeSystemImage: "lightbulb")
                     .font(.callout)
                     .foregroundStyle(HoerenTile.tint)
                     .multilineTextAlignment(.leading)
@@ -288,18 +296,7 @@ struct ZahlenDiktatView: View {
     private func saveIfNeeded() {
         guard !saved, !results.isEmpty else { return }
         saved = true
-        let round = HoerenRound(kind: .zahlen)
-        round.modeRaw = config.mode.rawValue
-        round.playbackRaw = config.playback.rawValue
-        round.levelRaw = config.level.rawValue
-        round.sourceRaw = (config.tag.map { "\($0):" } ?? "") + config.kinds.map(\.rawValue).joined(separator: ",")
-        round.askedCount = results.count
-        round.correctCount = results.filter(\.correct).count
-        round.firstPassCount = results.filter(\.firstPass).count
-        round.replayCount = results.reduce(0) { $0 + $1.replays }
-        round.durationSeconds = max(1, Int(Date().timeIntervalSince(startedAt)))
-        round.items = results
-        HoerenScoringService.save(round, in: modelContext)
+        saveRound()
     }
 
     static func example(for kind: HoerenNumberKind) -> String {
@@ -367,6 +364,7 @@ struct ZahlenSummaryView: View {
                     HStack {
                         Image(systemName: item.correct ? "checkmark.circle.fill" : "xmark.circle")
                             .foregroundStyle(item.correct ? .green : .red)
+                            .spokenAs(item.correct ? "Right" : "Wrong")
                         Text(item.expected).monospacedDigit()
                         if !item.correct {
                             Text(item.typed).strikethrough().foregroundStyle(.secondary).monospacedDigit()
@@ -386,7 +384,7 @@ struct ZahlenSummaryView: View {
                 Button {
                     onAgain()
                 } label: {
-                    Label("Noch eine Runde · Another round", systemImage: "arrow.clockwise")
+                    Label("Noch eine Runde · Another round", decorativeSystemImage: "arrow.clockwise")
                         .frame(maxWidth: .infinity)
                 }
                 Button("Fertig · Done", action: onDone)

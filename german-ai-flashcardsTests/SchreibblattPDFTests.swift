@@ -115,6 +115,89 @@ import Testing
         }
     }
 
+    /// Abruf (Deutsch verdecken): the Lösung table prints the German only in its Lösung column,
+    /// behind the fold line, once per pass; the English on every row; each pass in its own order;
+    /// the fold line's label and the tick boxes' heading on every page.
+    @Test func anAbrufSheetPrintsTheLoesungBehindTheFold() throws {
+        let words = Self.words
+        let layout = SchreibblattLayout(words: words, repetitions: 3, prefillEnglish: true,
+                                        paper: SchreibblattFormat().paper(wordCount: 5, repetitions: 3, recall: true),
+                                        hideGerman: true, recallSeed: 7)
+        let pdf = try document(layout, title: "Abrufblatt")
+        #expect(pdf.pageCount == 1, "three passes of five fit one page")
+        let page = try #require(pdf.page(at: 0))
+        let text = try #require(page.string)
+        for word in words {
+            #expect(text.components(separatedBy: word.english).count - 1 == 3, "\(word.english): once per pass")
+            #expect(text.components(separatedBy: word.german).count - 1 == 3, "\(word.german): once per pass, in the Lösung")
+        }
+        #expect(text.contains("hier knicken"))
+        #expect(text.contains("LÖSUNG") && text.contains("DEUTSCH · AUS DEM KOPF"))
+        #expect(text.contains("neue Reihenfolge"))
+        #expect(!text.contains("Vorlage"))
+
+        // Every Lösung word sits right of the fold line, inside its row; no German sits left of it.
+        for table in layout.tables {
+            let fold = try #require(table.solutionDividerX)
+            for row in table.rows {
+                let selection = try #require(page.selection(for: pdfRange(of: row.german, in: text, near: row, page: page)))
+                let box = selection.bounds(for: page)
+                #expect(box.minX >= fold, "\(row.german) printed left of the fold")
+            }
+        }
+
+        // Each pass in its own order: the English extracts in the pass's row order.
+        let orders = SchreibblattRecall.passOrders(wordCount: 5, passes: 3, seed: 7)
+        #expect(orders[1] != orders[0] && orders[2] != orders[1])
+        var cursor = text.startIndex
+        for table in layout.tables {
+            for row in table.rows {
+                let found = try #require(text.range(of: row.english, range: cursor..<text.endIndex),
+                                         "\(row.english) out of order in pass \(table.repetition ?? 0)")
+                cursor = found.upperBound
+            }
+        }
+    }
+
+    /// The selection of `string` nearest `row` (PDF space is y-up: flip the row into it).
+    private func pdfRange(of string: String, in text: String, near row: SchreibblattLayout.Row,
+                          page: PDFPage) -> NSRange {
+        let height = page.bounds(for: .mediaBox).height
+        let rowMidY = height - row.frame.midY
+        let ns = text as NSString
+        var best = NSRange(location: NSNotFound, length: 0)
+        var bestDistance = CGFloat.greatestFiniteMagnitude
+        var search = NSRange(location: 0, length: ns.length)
+        while true {
+            let found = ns.range(of: string, options: [], range: search)
+            guard found.location != NSNotFound else { break }
+            if let selection = page.selection(for: found) {
+                let distance = abs(selection.bounds(for: page).midY - rowMidY)
+                if distance < bestDistance { bestDistance = distance; best = found }
+            }
+            let next = found.location + found.length
+            search = NSRange(location: next, length: ns.length - next)
+        }
+        return best
+    }
+
+    /// An Abruf sheet from before the Lösung table (seed 0) prints as it always did: no German at
+    /// all, the Vorlage's English on every page, the copying sheet's pages.
+    @Test func anOlderAbrufSheetStillPrintsNoGerman() throws {
+        let words = Self.words
+        let layout = SchreibblattLayout(words: words, repetitions: 3, prefillEnglish: true, hideGerman: true)
+        let pdf = try document(layout)
+        #expect(pdf.pageCount == sheet(repetitions: 3).pageCount)
+        for index in 0..<pdf.pageCount {
+            let text = try #require(pdf.page(at: index)?.string)
+            for word in words {
+                #expect(!text.contains(word.german), "\"\(word.german)\" printed on page \(index) of an Abruf sheet")
+                #expect(text.contains(word.english))
+            }
+            #expect(!text.contains("hier knicken"))
+        }
+    }
+
     @Test func turningOffPrefillLeavesOnlyTheVorlagesEnglish() throws {
         let layout = sheet(repetitions: 3, prefillEnglish: false)
         let pdf = try document(layout)

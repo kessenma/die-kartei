@@ -20,7 +20,7 @@ enum ModelProvider: String, CaseIterable, Codable {
 enum MLXModel: String, CaseIterable, Codable, Identifiable {
     /// Apple's built-in on-device model (Apple Intelligence). No download; runtime-gated by device
     /// eligibility. Listed first so it leads any unsorted picker.
-    case appleIntelligence = "Apple Intelligence"
+    case appleIntelligence = "Apple Intelligence"  // android-copy-ok: iOS-only model, never listed on Android
     /// Our Gemma 4 E4B fine-tuned for German grammar across 15 phenomena (v4 corpus: verbs with
     /// prepositions, separable/reflexive verbs, da-/wo-compounds, haben/sein, relative pronouns,
     /// Konjunktiv II, and more) and correction reliability. v4 supersedes v1: same grammar accuracy

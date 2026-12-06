@@ -200,18 +200,14 @@ final class ChatConversation {
     }
 
     /// Formatted "m:ss" duration for the list/summary UI.
-    var durationLabel: String {
-        let m = durationSeconds / 60
-        let s = durationSeconds % 60
-        return String(format: "%d:%02d", m, s)
-    }
+    var durationLabel: String { ConversationRowFacts.durationLabel(durationSeconds) }
 
     /// SF Symbol shown for this conversation in the list.
-    var symbolName: String {
-        if let scenario { return scenario.systemImage }
-        return mode.systemImage
-    }
+    var symbolName: String { ConversationRowFacts.symbolName(mode: mode, scenario: scenario) }
 }
+
+/// The Library's chat filter reads its mode and employer (ConversationListFilter.swift).
+extension ChatConversation: FilterableChat {}
 
 // MARK: - Message
 

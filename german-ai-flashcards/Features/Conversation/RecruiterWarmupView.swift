@@ -3,7 +3,8 @@ import SwiftUI
 /// Full-screen overlay while an interview chat gets its recruiter on the line: the tutor loads
 /// into memory, then writes its opening. Same treatment as the story and flashcard overlays
 /// (near-opaque themed ground, brand glow, phase rail), with a "call connecting" motif that
-/// takes its icon from the interview format.
+/// takes its icon from the interview format. Shared with the Android app (linked into
+/// DieKarteiAndroid/Sources/DieKartei/SharedViews).
 struct RecruiterWarmupView: View {
     var config: ConversationConfig
     /// True while the model loads; false while the recruiter writes the opening line.
@@ -12,7 +13,7 @@ struct RecruiterWarmupView: View {
     var loadInfo: String?
     var onCancel: (() -> Void)?
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     private var accent: Color { config.model.theme.accent }
 
@@ -20,7 +21,7 @@ struct RecruiterWarmupView: View {
         ZStack {
             Group {
                 if appTheme == .klar {
-                    Color(.systemBackground)
+                    ThemeSystemColor.background
                 } else {
                     ThemedBackground()
                 }
@@ -46,7 +47,7 @@ struct RecruiterWarmupView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 280)
-                        .contentTransition(.opacity)
+                        .crossFadeText(subtitle)
                 }
                 .animation(.easeInOut(duration: 0.25), value: subtitle)
 
@@ -61,7 +62,7 @@ struct RecruiterWarmupView: View {
 
                 if isLoadingModel, let onCancel {
                     Button(role: .destructive, action: onCancel) {
-                        Label("Cancel", systemImage: "stop.fill")
+                        Label("Cancel", decorativeSystemImage: "stop.fill")
                             .font(.subheadline)
                     }
                     .buttonStyle(.bordered)
@@ -113,7 +114,7 @@ struct RecruiterWarmupView: View {
     }
 
     private func chip(_ text: String, systemImage: String) -> some View {
-        Label(text, systemImage: systemImage)
+        Label(text, decorativeSystemImage: systemImage)
             .font(.caption.weight(.semibold))
             .foregroundStyle(accent)
             .padding(.horizontal, 10)
@@ -132,16 +133,16 @@ struct RecruiterWarmupView: View {
 /// The format's icon in a badge, with rings spreading outward like a ringing call, and a
 /// typing indicator beneath once the model is in memory and composing. Driven by a timeline
 /// rather than timers, so it pauses cleanly under Reduce Motion.
-private struct RecruiterCallAnimation: View {
+struct RecruiterCallAnimation: View {
     let format: InterviewFormat?
     let accent: Color
     let typing: Bool
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     private var badgeFill: Color {
-        appTheme == .klar ? Color(.secondarySystemBackground) : appTheme.surface
+        appTheme == .klar ? ThemeSystemColor.secondaryBackground : appTheme.surface
     }
 
     var body: some View {
@@ -174,6 +175,7 @@ private struct RecruiterCallAnimation: View {
                     .font(.system(size: 36, weight: .semibold))
                     .foregroundStyle(accent)
                     .symbolEffect(.pulse, options: .repeating, isActive: !reduceMotion && !typing)
+                    .accessibilityHidden(true)
 
                 if typing {
                     HStack(spacing: 6) {
@@ -192,11 +194,12 @@ private struct RecruiterCallAnimation: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
-            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: typing)
+            .animation(Motion.spring(response: 0.4, dampingFraction: 0.8), value: typing)
         }
     }
 }
 
+#if !os(Android)
 #Preview("Loading · phone") {
     var config = ConversationConfig(model: .hero)
     config.mode = .interview
@@ -214,3 +217,4 @@ private struct RecruiterCallAnimation: View {
     config.interviewFormat = .video
     return RecruiterWarmupView(config: config, isLoadingModel: false, loadProgress: nil, loadInfo: nil, onCancel: nil)
 }
+#endif

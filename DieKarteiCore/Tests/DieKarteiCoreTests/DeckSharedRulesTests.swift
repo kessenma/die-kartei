@@ -10,6 +10,26 @@ import Testing
         round.rate(rating, repeatMissed: repeatMissed)
     }
 
+    @Test("The der/die/das quiz withholds the article until the first flip, on nouns only")
+    func articleQuiz() {
+        func hides(quiz: Bool = true, german: Bool = true, flipped: Bool = false, revealed: Bool = false,
+                   gender: Bool = true) -> Bool {
+            ArticleQuiz.withholds(quizOn: quiz, germanSideUp: german, flipped: flipped, revealed: revealed,
+                                  hasGender: gender)
+        }
+        #expect(hides())
+        #expect(!hides(quiz: false))
+        #expect(!hides(german: false), "English first: the German side is the answer")
+        #expect(!hides(flipped: true))
+        #expect(!hides(revealed: true), "turning back shows the article just checked")
+        #expect(!hides(gender: false), "no article to withhold")
+        #expect(ArticleQuiz.bareNoun("Berg") == "Berg")
+        #expect(ArticleQuiz.bareNoun(" der Absender ") == "Absender")
+        #expect(ArticleQuiz.bareNoun("Das Haus") == "Haus")
+        #expect(ArticleQuiz.bareNoun("Dieb") == "Dieb", "only a whole article word is dropped")
+        #expect(CardStudyPrefs.articleQuizKey == "cards.articleQuiz")
+    }
+
     @Test("A missed card comes back three cards later, at most twice")
     func requeue() {
         var round = AnkiRound(order: Array(0..<6))

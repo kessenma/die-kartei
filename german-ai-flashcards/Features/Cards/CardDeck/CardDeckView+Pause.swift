@@ -6,6 +6,8 @@ extension CardDeckView {
     // MARK: - Pause / Resume
 
     func pauseSession() {
+        // The Schreiben list: a pause is a move-on, so tapped ratings count first.
+        commitWriteListChosen()
         isPaused = true
         sessionStartTime = nil
         savePauseProgress()
@@ -34,6 +36,7 @@ extension CardDeckView {
         sessionStartTime = nil
         elapsedSeconds = 0
         savedProgress = nil
+        writeList = nil
         clearPauseProgress()
     }
 
@@ -103,11 +106,23 @@ extension CardDeckView {
         if let order = progress.cardOrder, order.count == cards.count, Set(order) == Set(cards.indices) {
             cardOrder = order
         }
-        cardPosition = progress.cardPosition ?? playOrder.firstIndex(of: progress.cardIndex) ?? 0
+        // A classic session filtered for the Schreiben face resumes over the filter's cards.
+        writeCardSubset = false
+        if !isSRSMode, writeFace, writeCardFilter != .all {
+            let kept = writeFiltered(Array(cards.indices))
+            if !kept.isEmpty {
+                cardOrder = kept
+                writeSubsetOrder = kept
+                writeCardSubset = true
+            }
+        }
+        cardPosition = writeCardSubset ? (playOrder.firstIndex(of: progress.cardIndex) ?? 0)
+            : progress.cardPosition ?? playOrder.firstIndex(of: progress.cardIndex) ?? 0
         sessionStartTime = Date.now - TimeInterval(elapsedSeconds)
         savedProgress = nil
         clearPauseProgress()
         hasStarted = true
+        armWriteList()
     }
 
     /// Registered-object lookup by identifier — not a fetch. This used to fetch *every* deck in

@@ -1,9 +1,12 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
 export const appName = 'Die Kartei Docs';
-// Where the site will live once it's deployed (not set up yet).
-export const siteUrl = 'https://kessenma.github.io/die-kartei';
+// Where the site lives (Coolify on the PocketDev Hetzner box).
+export const siteUrl = 'https://docs.diekartei.app';
 export const appUrl = 'https://github.com/kessenma/die-kartei';
+// The website (Astro, web/ in this repo) and the trained tutor models.
+export const websiteUrl = 'https://diekartei.app';
+export const huggingFaceUrl = 'https://huggingface.co/kessenma/models#repos';
 
 export const docsRoute = '/';
 export const docsImageRoute = '/og/pages';

@@ -1,0 +1,128 @@
+---
+/*
+    German tutor article shell. Title, standfirst, byline and Hugging Face
+    URLs all live in src/data/german_tutor.yml — edit them there, not in the includes.
+
+    Modular structure (text kept separate from animations/diagrams):
+      _includes/german_tutor/styles.html   — all CSS for the article
+      _includes/german_tutor/text/         — prose sections, in reading order
+      _includes/german_tutor/figures/      — SVG diagrams & animated figures
+      _includes/german_tutor/gallery/      — the app feature tour, self-contained:
+                                             index.html is the carousel shell, one
+                                             file per slide holds all of that
+                                             slide's words, figures/ holds the
+                                             phone mockups they pull in
+      _includes/german_tutor/scripts.html  — JS driving the animated figures
+
+    Reading arc: the app → v1 (problem → eval → data → training → results) →
+    the bake-off survey → down-market (round two → the scoring reveal → learner
+    feedback → v2 → round three at the 4 GB floor) → whose German → pixels →
+    close.
+    Sections that span a figure are split into <name>.html / <name>-detail.html
+    around the figure include. ux-research.html pulls in its own line-art figure.
+*/
+import BakeOff from './text/BakeOff.astro';
+import BakeOffPersonalities from './text/BakeOffPersonalities.astro';
+import BakeOffResults from './text/BakeOffResults.astro';
+import BudgetAnatomy from './figures/BudgetAnatomy.astro';
+import ControlExperiment from './figures/ControlExperiment.astro';
+import DataPipeline from './figures/DataPipeline.astro';
+import Dataset from './text/Dataset.astro';
+import DatasetComposition from './figures/DatasetComposition.astro';
+import DatasetDetail from './text/DatasetDetail.astro';
+import DatasetOutcome from './text/DatasetOutcome.astro';
+import EvalWasLying from './text/EvalWasLying.astro';
+import FailureScatter from './figures/FailureScatter.astro';
+import Footer from './text/Footer.astro';
+import Gallery from './gallery/Gallery.astro';
+import Glossary from './text/Glossary.astro';
+import GpuTraining from './figures/GpuTraining.astro';
+import Header from './text/Header.astro';
+import Intro from './text/Intro.astro';
+import MeasureFirst from './text/MeasureFirst.astro';
+import Memory from './text/Memory.astro';
+import MemoryLoop from './figures/MemoryLoop.astro';
+import ModelFunnel from './figures/ModelFunnel.astro';
+import Pixels from './text/Pixels.astro';
+import Problem from './text/Problem.astro';
+import Results from './text/Results.astro';
+import RoundThree from './text/RoundThree.astro';
+import RoundThreeDetail from './text/RoundThreeDetail.astro';
+import RoundTwo from './text/RoundTwo.astro';
+import Scripts from './Scripts.astro';
+import Styles from './Styles.astro';
+import Takeaways from './text/Takeaways.astro';
+import TodayPlan from './figures/TodayPlan.astro';
+import Training from './text/Training.astro';
+import TrainingDetail from './text/TrainingDetail.astro';
+import UxResearch from './text/UxResearch.astro';
+import Updates from './text/Updates.astro';
+import V2 from './text/V2.astro';
+import WhereItStands from './text/WhereItStands.astro';
+import WhoseGerman from './text/WhoseGerman.astro';
+import WhyOnDevice from './text/WhyOnDevice.astro';
+---
+
+<Styles />
+
+<div class="gta-article">
+  <div class="gta-wash" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="gta-container">
+
+    <Header />
+    <Intro />
+
+    <!-- What the model does in the app: swipeable feature tour + learner memory -->
+    <Gallery />
+    <Memory />
+    <MemoryLoop />
+    <TodayPlan />
+
+    <WhyOnDevice />
+    <Problem />
+    <MeasureFirst />
+
+    <!-- Building the dataset -->
+    <Dataset />
+    <DataPipeline />
+    <DatasetDetail />
+    <DatasetComposition />
+    <DatasetOutcome />
+
+    <!-- Training -->
+    <Training />
+    <GpuTraining />
+    <TrainingDetail />
+
+    <Results />
+    <ControlExperiment />
+
+    <!-- The survey: funnel → results table → scatter → personalities -->
+    <BakeOff />
+    <ModelFunnel />
+    <BakeOffResults />
+    <FailureScatter />
+    <BakeOffPersonalities />
+
+    <!-- Down-market: round two, the scoring reveal, learner feedback, v2, the 4 GB floor -->
+    <RoundTwo />
+    <EvalWasLying />
+    <UxResearch />
+    <V2 />
+    <RoundThree />
+    <BudgetAnatomy />
+    <RoundThreeDetail />
+
+    <WhoseGerman />
+
+    <Pixels />
+    <Takeaways />
+    <WhereItStands />
+    <Updates />
+    <Glossary />
+    <Footer />
+
+  </div>
+</div>
+
+<Scripts />

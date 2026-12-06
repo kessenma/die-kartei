@@ -72,16 +72,16 @@ final class QuizResult {
     }
 
     var scorePercentage: Int {
-        guard totalCards > 0 else { return 0 }
-        return Int(Double(correctCount) / Double(totalCards) * 100)
+        DeckResultFacts.scorePercentage(correct: correctCount, total: totalCards)
     }
 
     var formattedDuration: String {
-        let minutes = durationSeconds / 60
-        let seconds = durationSeconds % 60
-        if minutes > 0 {
-            return "\(minutes)m \(seconds)s"
-        }
-        return "\(seconds)s"
+        DeckResultFacts.formattedDuration(durationSeconds)
+    }
+
+    /// What the Library's rows and stats sheet show of it (shared with Android).
+    var facts: DeckResultFacts {
+        DeckResultFacts(id: id, date: date, correctCount: correctCount, totalCards: totalCards,
+                        durationSeconds: durationSeconds, mode: studyMode)
     }
 }

@@ -161,6 +161,49 @@ nonisolated enum SchreibblattParts {
                          deckLabel: titles.count == 1 ? titles[0] : "\(titles.count) Decks")
     }
 
+    // MARK: - What the checkpoint and the finish say
+
+    /// One part as the summaries count it: the words on its page, and whether it is done.
+    struct PartWords: Equatable, Sendable {
+        var words: Int
+        var isFinished: Bool
+    }
+
+    struct Summary: Equatable, Sendable {
+        var title: String
+        var subtitle: String
+        /// Parts done out of all of them; nil for a sheet on its own.
+        var progress: Double?
+    }
+
+    /// The checkpoint's heading after Fertig (or back from the cards, `practised`). `parts` is
+    /// every part of the set in order; `sheetWords` the words on this sheet.
+    static func checkpointSummary(isPart: Bool, partLabel: String, sheetWords: Int,
+                                  parts: [PartWords], practised: Bool) -> Summary {
+        guard isPart else {
+            return Summary(title: practised ? "Karten geübt" : "Fertig",
+                           subtitle: "\(words(sheetWords)) written", progress: nil)
+        }
+        let done = parts.filter(\.isFinished)
+        let wordsDone = done.reduce(0) { $0 + $1.words }
+        let wordsAll = parts.reduce(0) { $0 + $1.words }
+        let title = practised
+            ? "Karten geübt"
+            : (done.count == parts.count ? "Alle Teile geschafft" : "\(partLabel) geschafft")
+        return Summary(
+            title: title,
+            subtitle: "\(wordsDone) of \(wordsAll) words written · \(done.count) of \(parts.count) parts",
+            progress: parts.isEmpty ? nil : Double(done.count) / Double(parts.count))
+    }
+
+    /// The finish screen's heading: the set (or the sheet) done.
+    static func finishSummary(isPart: Bool, words count: Int, parts: Int, repetitions: Int) -> (title: String, subtitle: String) {
+        let passes = repetitions == 1 ? "once" : "\(repetitions) times"
+        return (isPart ? "Alle Teile geschafft!" : "Blatt geschafft!",
+                isPart ? "\(words(count)) in \(parts) parts, each written \(passes)"
+                       : "\(words(count)), each written \(passes)")
+    }
+
     // MARK: - Labels
 
     static func words(_ count: Int) -> String { count == 1 ? "1 word" : "\(count) words" }

@@ -9,6 +9,7 @@ import SwiftUI
 // MARK: - Shared chrome
 
 /// Paper/ink colors shared by every phase animation so they feel like one set.
+@MainActor
 struct StoryAnimationPalette {
     var colorScheme: ColorScheme
     var accent: Color
@@ -52,7 +53,7 @@ extension View {
 }
 
 /// Two tilted pages behind the active one, giving every phase the same sense of depth.
-private struct PageBacking: View {
+struct PageBacking: View {
     var palette: StoryAnimationPalette
     var size: CGSize
 
@@ -85,7 +86,7 @@ struct StoryPhaseAnimation: View {
     var imagePreviewID: Int = 0
     var imageThumbs: [CGImage?] = []
 
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorScheme) var colorScheme
 
     private var palette: StoryAnimationPalette {
         StoryAnimationPalette(colorScheme: colorScheme, accent: accent)
@@ -151,12 +152,50 @@ struct StoryPhaseAnimation: View {
 
 /// A closed book with a light sweeping across the cover and rings rippling outward: the tutor
 /// waking up before it writes anything.
-private struct WarmingTutorAnimation: View {
+struct WarmingTutorAnimation: View {
     var palette: StoryAnimationPalette
 
-    @State private var ripple = false
-    @State private var sweep = false
-    @State private var dotPhase = false
+    @State var ripple = false
+    @State var sweep = false
+    @State var dotPhase = false
+    /// Android: which ripple rings and dots have started. Fuse puts a `.delay` inside every
+    /// `.repeatForever` cycle, so a staggered loop drifts; there each loop starts late instead
+    /// (UI_POLISH.md M4). iOS keeps the delayed loops.
+    @State var rippleOn: [Bool] = [false, false, false]
+    @State var dotOn: [Bool] = [false, false, false]
+
+    func rippling(_ i: Int) -> Bool {
+        #if os(Android)
+        rippleOn[i]
+        #else
+        ripple
+        #endif
+    }
+
+    func dotLit(_ i: Int) -> Bool {
+        #if os(Android)
+        dotOn[i]
+        #else
+        dotPhase
+        #endif
+    }
+
+    func loop(_ base: Animation, stagger: Double) -> Animation {
+        #if os(Android)
+        base
+        #else
+        base.delay(stagger)
+        #endif
+    }
+
+    /// Android: flips each loop's state on after `i × step` seconds.
+    func stagger(_ step: Double, _ set: (Int) -> Void) async {
+        for i in 0..<3 {
+            if i > 0 { try? await Task.sleep(nanoseconds: UInt64(step * 1_000_000_000)) }
+            if Task.isCancelled { return }
+            set(i)
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -164,13 +203,12 @@ private struct WarmingTutorAnimation: View {
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .stroke(palette.accent.opacity(0.4), lineWidth: 1.5)
                     .frame(width: 150, height: 182)
-                    .scaleEffect(ripple ? 1.35 : 0.94)
-                    .opacity(ripple ? 0 : 0.55)
+                    .scaleEffect(rippling(i) ? 1.35 : 0.94)
+                    .opacity(rippling(i) ? 0 : 0.55)
                     .animation(
-                        .easeOut(duration: 2.4)
-                            .repeatForever(autoreverses: false)
-                            .delay(Double(i) * 0.8),
-                        value: ripple
+                        loop(.easeOut(duration: 2.4).repeatForever(autoreverses: false),
+                             stagger: Double(i) * 0.8),
+                        value: rippling(i)
                     )
             }
 
@@ -183,6 +221,10 @@ private struct WarmingTutorAnimation: View {
             sweep = true
             dotPhase = true
         }
+        #if os(Android)
+        .task { await stagger(0.8) { rippleOn[$0] = true } }
+        .task { await stagger(0.18) { dotOn[$0] = true } }
+        #endif
     }
 
     private var cover: some View {
@@ -210,13 +252,11 @@ private struct WarmingTutorAnimation: View {
                         Circle()
                             .fill(palette.accent)
                             .frame(width: 7, height: 7)
-                            .opacity(dotPhase ? 1 : 0.25)
-                            .scaleEffect(dotPhase ? 1 : 0.7)
+                            .opacity(dotLit(i) ? 1 : 0.25)
+                            .scaleEffect(dotLit(i) ? 1 : 0.7)
                             .animation(
-                                .easeInOut(duration: 0.6)
-                                    .repeatForever()
-                                    .delay(Double(i) * 0.18),
-                                value: dotPhase
+                                loop(.easeInOut(duration: 0.6).repeatForever(), stagger: Double(i) * 0.18),
+                                value: dotLit(i)
                             )
                     }
                 }
@@ -246,12 +286,12 @@ private struct WarmingTutorAnimation: View {
 // MARK: - 2. Writing the story
 
 /// A page that writes its ruled lines in behind a blinking caret, then turns to a fresh page.
-private struct WritingAnimation: View {
+struct WritingAnimation: View {
     var palette: StoryAnimationPalette
 
-    @State private var pageIndex = 0
-    @State private var writeAmount: CGFloat = 0
-    @State private var caretOn = true
+    @State var pageIndex = 0
+    @State var writeAmount: CGFloat = 0
+    @State var caretOn = true
 
     /// Width fractions of each ruled "text" line: an uneven ragged-right paragraph shape.
     private let lineWidths: [CGFloat] = [0.92, 0.74, 0.86, 0.62, 0.8, 0.5]
@@ -278,7 +318,7 @@ private struct WritingAnimation: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2.7))
                 guard !Task.isCancelled else { break }
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                withAnimation(Motion.spring(response: 0.5, dampingFraction: 0.85)) {
                     pageIndex += 1
                 }
                 writeAmount = 0
@@ -345,10 +385,10 @@ private struct WritingAnimation: View {
 // MARK: - 3. Writing the questions
 
 /// Question rows slide onto the page one at a time, each ticking an answer as it lands.
-private struct QuestionsAnimation: View {
+struct QuestionsAnimation: View {
     var palette: StoryAnimationPalette
 
-    @State private var shown = 0
+    @State var shown = 0
     private let rowCount = 3
 
     var body: some View {
@@ -394,10 +434,11 @@ private struct QuestionsAnimation: View {
                     // The answer key ticking in behind each question.
                     Image(systemName: "checkmark")
                         .font(.system(size: 7, weight: .bold))
+                        .accessibilityHidden(true)
                         .foregroundStyle(palette.accent)
                         .scaleEffect(index < shown ? 1 : 0.2)
                         .animation(
-                            .spring(response: 0.35, dampingFraction: 0.6).delay(0.25),
+                            Motion.spring(response: 0.35, dampingFraction: 0.6, delay: 0.25),
                             value: shown
                         )
                     Capsule()
@@ -409,7 +450,7 @@ private struct QuestionsAnimation: View {
     }
 
     private func advance() {
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.75)) {
+        withAnimation(Motion.spring(response: 0.45, dampingFraction: 0.75)) {
             shown = shown >= rowCount ? 0 : shown + 1
         }
     }
@@ -418,10 +459,10 @@ private struct QuestionsAnimation: View {
 // MARK: - 4. Building the glossary
 
 /// German and English chips fly in from opposite sides and pair up, row after row.
-private struct GlossaryAnimation: View {
+struct GlossaryAnimation: View {
     var palette: StoryAnimationPalette
 
-    @State private var shown = 0
+    @State var shown = 0
     private let rows: [(CGFloat, CGFloat)] = [(46, 38), (34, 50), (52, 32), (40, 44), (36, 46)]
 
     var body: some View {
@@ -453,6 +494,7 @@ private struct GlossaryAnimation: View {
 
             Image(systemName: "arrow.right")
                 .font(.system(size: 7, weight: .semibold))
+                .accessibilityHidden(true)
                 .foregroundStyle(palette.line)
 
             Capsule()
@@ -466,7 +508,7 @@ private struct GlossaryAnimation: View {
     }
 
     private func advance() {
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+        withAnimation(Motion.spring(response: 0.5, dampingFraction: 0.7)) {
             shown = shown >= rows.count ? 0 : shown + 1
         }
     }
@@ -476,7 +518,7 @@ private struct GlossaryAnimation: View {
 
 /// A framed canvas where a scene resolves out of noise as the diffusion steps land, plus a
 /// filmstrip of the run's picture slots so the wait has a visible end.
-private struct IllustratingAnimation: View {
+struct IllustratingAnimation: View {
     var palette: StoryAnimationPalette
     var slot: Int
     var total: Int
@@ -488,8 +530,8 @@ private struct IllustratingAnimation: View {
     var previewID: Int = 0
     var thumbs: [CGImage?] = []
 
-    @State private var noiseFlip = false
-    @State private var scan = false
+    @State var noiseFlip = false
+    @State var scan = false
 
     /// 0 while planning and loading, then the current image's diffusion progress.
     private var reveal: Double {
@@ -674,6 +716,7 @@ private struct IllustratingAnimation: View {
                     .overlay(
                         Image(systemName: "checkmark")
                             .font(.system(size: 9, weight: .bold))
+                            .accessibilityHidden(true)
                             .foregroundStyle(.white)
                     )
             }
@@ -716,7 +759,7 @@ private struct IllustratingAnimation: View {
 }
 
 /// An L-shaped viewfinder corner, drawn top-left and rotated into the other three corners.
-private struct CornerBracket: Shape {
+struct CornerBracket: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
@@ -728,6 +771,7 @@ private struct CornerBracket: Shape {
 
 // MARK: - Previews
 
+#if !os(Android)
 #if DEBUG
 /// Stands in for a decoded latent: a diffusion step at `sharpness` 0…1, blocky early and detailed
 /// late. The real ones need a device that can run the pipeline, which no preview or simulator can.
@@ -783,4 +827,5 @@ private func previewDecode(sharpness: Double) -> CGImage? {
         .padding(.vertical, 24)
     }
 }
+#endif
 #endif

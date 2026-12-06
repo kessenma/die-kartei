@@ -14,6 +14,10 @@
 //  practised again with the rest of their decks added, all of it or cards picked
 //  (`SchreibblattMoreCardsPicker`).
 //
+//  An Abruf sheet (`recall`) leads with its own check: every word's ✓/✗ per pass, the words going
+//  to Braucht Übung and where that is, and "Neues Abrufblatt: nur diese N" (a new Abruf sheet of
+//  just the misses) above the cards and Abschließen.
+//
 //  The sheet only says what was chosen (`Choice`) and closes; the screen acts once it is down
 //  (`onDismiss`), because the flashcard player is the shell's cover and a cover cannot open over a
 //  sheet still on its way down.
@@ -39,6 +43,8 @@ struct SchreibblattCheckpoint: Identifiable {
     var stats: SchreibblattStats?
     /// Back from the cards: the rest of the words' decks, to add to another round.
     var more: SchreibblattParts.MoreCards?
+    /// An Abruf sheet: the learner's marks per word and pass, and the misses.
+    var recall: SchreibblattRecall.Summary? = nil
 
     enum Choice {
         case practice(SchreibblattParts.PracticeOption)
@@ -47,6 +53,8 @@ struct SchreibblattCheckpoint: Identifiable {
         case next(SchreibblattSheet)
         /// Finish the set (or the sheet): the finish screen, then back out of the flow.
         case finish
+        /// Abruf: a new Abruf sheet of just these words (the misses).
+        case recallAgain([SchreibblattWord])
     }
 
     /// Nothing left to write: the way out is finishing.
@@ -60,7 +68,7 @@ struct SchreibblattCheckpointSheet: View {
     let checkpoint: SchreibblattCheckpoint
     let onChoose: (SchreibblattCheckpoint.Choice) -> Void
 
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
 
     /// The last round leads at the top, so it is not listed again below.
     private var leadingRound: SchreibblattParts.PracticeOption? {
@@ -74,14 +82,29 @@ struct SchreibblattCheckpointSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if let recall = checkpoint.recall {
+                    recallSections(recall)
+                }
                 Section {
-                    summary
-                    if let stats = checkpoint.stats, !stats.stats.isEmpty {
+                    if checkpoint.recall == nil {
+                        summary
+                    }
+                    if let stats = checkpoint.stats, !stats.stats.isEmpty, checkpoint.recall == nil {
                         SchreibblattStatCard(stats: stats)
                             .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
                     }
+                    if let recall = checkpoint.recall {
+                        recallNote(recall)
+                    }
                     // Up here, not under the offers: going on is the main way out, and a short
                     // sheet would hide it below the fold.
+                    if let recall = checkpoint.recall, !recall.missed.isEmpty, !checkpoint.practised {
+                        primary("Neues Abrufblatt: nur diese \(recall.missed.count) · Just these \(recall.missed.count)",
+                                symbol: "arrow.counterclockwise",
+                                hint: "Makes a new recall sheet of only the words you missed", leads: true) {
+                            choose(.recallAgain(recall.missed.map(\.word)))
+                        }
+                    }
                     wayOn
                 } footer: {
                     if checkpoint.next != nil {
@@ -148,11 +171,16 @@ struct SchreibblattCheckpointSheet: View {
         .tint(SchreibblattTile.tint)
         // An iPad's form sheet at medium height clips the offers; a phone's half sheet is fine.
         .presentationDetents(ThisDevice.kind == .iPad ? [.large] : [.medium, .large])
+        #if os(iOS)
+        // An Abruf check (the grid, Braucht Übung, three ways on) is taller than an iPad's form
+        // sheet: a page sheet keeps the ways on in view.
+        .checkpointSizing(page: checkpoint.recall != nil)
+        #endif
     }
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(checkpoint.title, systemImage: checkpoint.practised ? "rectangle.on.rectangle.angled" : "checkmark.seal.fill")
+            Label(checkpoint.title, decorativeSystemImage: checkpoint.practised ? "rectangle.on.rectangle.angled" : "checkmark.seal.fill")
                 .font(.headline)
                 .foregroundStyle(.green)
             Text(checkpoint.subtitle)
@@ -181,7 +209,7 @@ struct SchreibblattCheckpointSheet: View {
             Button {
                 choose(.finish)
             } label: {
-                Label("Abschließen · Finish", systemImage: "flag.checkered")
+                Label("Abschließen · Finish", decorativeSystemImage: "flag.checkered")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -239,15 +267,105 @@ struct SchreibblattCheckpointSheet: View {
         .themedListRow()
     }
 
-    private func primary(_ title: String, symbol: String, hint: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol)
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity)
+    /// The main way on: prominent. Under an Abruf sheet's "nur diese N" it steps down to bordered,
+    /// so there is one main button.
+    @ViewBuilder
+    private func primary(_ title: String, symbol: String, hint: String, leads: Bool = false,
+                         action: @escaping () -> Void) -> some View {
+        let label = Label(title, decorativeSystemImage: symbol)
+            .font(.body.weight(.semibold))
+            .frame(maxWidth: .infinity)
+        if leadsWithRecall && !leads {
+            Button(action: action) { label }
+                .buttonStyle(.bordered)
+                .accessibilityHint(hint)
+        } else {
+            // White icon too: the decorative label's icon would take the tint, on a tinted button.
+            Button(action: action) { label.foregroundStyle(.white) }
+                .buttonStyle(.borderedProminent)
+                .tint(SchreibblattTile.tint)
+                .accessibilityHint(hint)
         }
-        .buttonStyle(.borderedProminent)
-        .tint(SchreibblattTile.tint)
-        .accessibilityHint(hint)
+    }
+
+    /// "Neues Abrufblatt: nur diese N" is the main button.
+    private var leadsWithRecall: Bool {
+        guard let recall = checkpoint.recall else { return false }
+        return !recall.missed.isEmpty && !checkpoint.practised
+    }
+
+    // MARK: Abruf
+
+    /// The check: every word's marks per pass, and what goes to Braucht Übung.
+    @ViewBuilder
+    private func recallSections(_ recall: SchreibblattRecall.Summary) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: 2) {
+                summary
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    ForEach(recall.columns, id: \.self) { column in
+                        Text(SchreibblattRecall.Summary.title(column: column))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: column == SchreibblattRecallMarks.paperTable ? 52 : 34)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            // Tight rows, so the grid and the way on fit an iPad's sheet.
+            ForEach(recall.words) { word in
+                recallRow(word, columns: recall.columns)
+                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+            }
+        }
+        .themedListRow()
+    }
+
+    /// What goes to Braucht Übung, and where that is; above the buttons.
+    private func recallNote(_ recall: SchreibblattRecall.Summary) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(recall.brauchtUebung)
+                .font(.subheadline.weight(.semibold))
+            if !recall.missed.isEmpty {
+                Text(recall.whereToFind)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            if recall.unmarked > 0 {
+                Text(recall.unmarked == 1
+                     ? "1 row isn't marked. Wieder öffnen to mark it; it doesn't count until then."
+                     : "\(recall.unmarked) rows aren't marked. Wieder öffnen to mark them; they don't count until then.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func recallRow(_ word: SchreibblattRecall.Summary.Word, columns: [Int]) -> some View {
+        HStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(word.word.german)
+                    .font(.body)
+                Text(word.word.english)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Spacer(minLength: 8)
+            ForEach(Array(word.marks.enumerated()), id: \.offset) { index, mark in
+                Image(systemName: mark == true ? "checkmark.circle.fill" : mark == false ? "xmark.circle.fill" : "circle.dashed")
+                    .font(.title3)
+                    .foregroundStyle(mark == true ? Color.green : mark == false ? Color.red : Color.secondary)
+                    .frame(width: columns[index] == SchreibblattRecallMarks.paperTable ? 52 : 34)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("\(word.word.german): "
+            + word.marks.map { $0 == true ? "right" : $0 == false ? "missed" : "not marked" }.joined(separator: ", ")))
     }
 
     private func choose(_ choice: SchreibblattCheckpoint.Choice) {
@@ -263,8 +381,8 @@ struct SchreibblattMoreCardsPicker: View {
     let more: SchreibblattParts.MoreCards
     let onPractice: ([UUID]) -> Void
 
-    @State private var picked: Set<UUID> = []
-    @State private var search = ""
+    @State var picked: Set<UUID> = []
+    @State var search = ""
 
     private var shown: [SchreibblattParts.MoreCards.Card] {
         let query = search.trimmingCharacters(in: .whitespaces)
@@ -317,7 +435,7 @@ struct SchreibblattMoreCardsPicker: View {
                 onPractice(more.others.map(\.id).filter(picked.contains))
             } label: {
                 Label("Üben · \(SchreibblattParts.words(more.base.count)) + \(picked.count)",
-                      systemImage: "rectangle.on.rectangle.angled")
+                      decorativeSystemImage: "rectangle.on.rectangle.angled")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -347,6 +465,7 @@ struct SchreibblattMoreCardsPicker: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
+                    .accessibilityHidden(true)
                     .foregroundStyle(isPicked ? SchreibblattTile.tint : Color.secondary)
                     .font(.title3)
                 VStack(alignment: .leading, spacing: 2) {
@@ -358,6 +477,20 @@ struct SchreibblattMoreCardsPicker: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isPicked ? .isSelected : [])
+        .accessibilityAddTraits(isPicked ? .isSelected : .noTraits)
     }
 }
+
+#if os(iOS)
+extension View {
+    /// A page sheet for the Abruf checkpoint on the iPad; the form sheet otherwise.
+    @ViewBuilder
+    func checkpointSizing(page: Bool) -> some View {
+        if page {
+            presentationSizing(.page)
+        } else {
+            self
+        }
+    }
+}
+#endif

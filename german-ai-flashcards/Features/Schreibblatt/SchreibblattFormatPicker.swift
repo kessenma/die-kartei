@@ -6,6 +6,8 @@
 //  endless sheet how the tables sit (a list, two to four across, or one long row), and for
 //  Einzeln (one table at a time) whether the Vorlage sits above the table or beside it. The setup
 //  screen uses it for a new sheet; a sheet's Format screen uses it to turn or rearrange one.
+//  Shared with Android, which offers the two paper formats only (`offersScreenOnly`, per platform
+//  in `SchreibblattFormatPicker+Platform.swift`): a phone has no sheet to write an endless one on.
 //
 //  The pictures are drawn from a real `SchreibblattLayout` of the same word count and passes, so
 //  what is shown is what will be built, never a sketch that drifts from it.
@@ -19,7 +21,7 @@ struct SchreibblattFormatPicker: View {
     let repetitions: Int
     var accent: Color = SchreibblattTile.tint
 
-    private enum Kind: Hashable {
+    enum Kind: Hashable {
         case portrait, landscape, endless, single
     }
 
@@ -43,10 +45,13 @@ struct SchreibblattFormatPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Picker("Format", selection: kind) {
-                Label("Hochformat", systemImage: "rectangle.portrait").tag(Kind.portrait)
-                Label("Querformat", systemImage: "rectangle").tag(Kind.landscape)
-                Label("Endlos", systemImage: "infinity").tag(Kind.endless)
-                Label("Einzeln", systemImage: "square.stack").tag(Kind.single)
+                Label("Hochformat", decorativeSystemImage: "rectangle.portrait").tag(Kind.portrait)
+                Label("Querformat", decorativeSystemImage: "rectangle").tag(Kind.landscape)
+                // Sheets written on the screen only: none where nothing writes on one (Android).
+                if Self.offersScreenOnly {
+                    Label("Endlos", decorativeSystemImage: "infinity").tag(Kind.endless)
+                    Label("Einzeln", decorativeSystemImage: "square.stack").tag(Kind.single)
+                }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -99,7 +104,7 @@ struct SchreibblattFormatPicker: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(arrangement.title)
-        .accessibilityAddTraits(chosen ? .isSelected : [])
+        .accessibilityAddTraits(chosen ? .isSelected : .noTraits)
     }
 
     private func layout(for format: SchreibblattFormat) -> SchreibblattLayout {
@@ -114,13 +119,13 @@ struct SchreibblattFormatPicker: View {
         let tables = sheet.tables.count
         if format.arrangement.isEndless {
             return "One endless sheet, \(tables) tables \(format.arrangement == .row ? "in a row" : "in a grid"). "
-                + "Written on the iPad only: endless sheets are not printed or shared."
+                + "Written on the iPad only: endless sheets are not printed or shared."  // android-copy-ok: not offered on Android
         }
         if format.arrangement.isSingle {
             let passes = sheet.writingTables.count
             return "One table at a time, \(passes == 1 ? "1 table" : "\(passes) tables"), the Vorlage "
                 + (format.arrangement == .singleBeside ? "beside it" : "above it")
-                + ". Weiter brings the next. Written on the iPad only: not printed or shared."
+                + ". Weiter brings the next. Written on the iPad only: not printed or shared."  // android-copy-ok: not offered on Android
         }
         let pages = sheet.pageCount == 1 ? "1 page" : "\(sheet.pageCount) pages"
         return format.orientation == .portrait
@@ -138,22 +143,28 @@ struct SchreibblattFormatPreview: View {
 
     var body: some View {
         Canvas { context, size in
-            let page = layout.pageCount > 0 ? layout.pageRect(0) : CGRect(origin: .zero, size: layout.paper.size)
-            guard page.width > 0, page.height > 0 else { return }
+            // The sheet as plain numbers (`SchreibblattLayout.preview`): Android's SwiftUI has
+            // CG types of its own beside Foundation's.
+            let sheet = layout.preview
+            guard sheet.width > 0, sheet.height > 0 else { return }
+            let pageWidth = CGFloat(sheet.width), pageHeight = CGFloat(sheet.height)
             let inset: CGFloat = compact ? 2 : 8
-            let scale = min((size.width - inset * 2) / page.width, (size.height - inset * 2) / page.height)
-            let origin = CGPoint(x: (size.width - page.width * scale) / 2, y: (size.height - page.height * scale) / 2)
-            func place(_ rect: CGRect) -> CGRect {
-                CGRect(x: origin.x + (rect.minX - page.minX) * scale, y: origin.y + (rect.minY - page.minY) * scale,
-                       width: rect.width * scale, height: rect.height * scale)
+            let scale = min((size.width - inset * 2) / pageWidth, (size.height - inset * 2) / pageHeight)
+            let originX = (size.width - pageWidth * scale) / 2
+            let originY = (size.height - pageHeight * scale) / 2
+            func place(_ box: SchreibblattLayout.PreviewBox) -> CGRect {
+                CGRect(x: originX + CGFloat(box.x) * scale, y: originY + CGFloat(box.y) * scale,
+                       width: CGFloat(box.width) * scale, height: CGFloat(box.height) * scale)
             }
 
-            let paper = Path(roundedRect: place(page), cornerRadius: compact ? 2 : 4)
+            let paper = Path(roundedRect: CGRect(x: originX, y: originY, width: pageWidth * scale,
+                                                 height: pageHeight * scale),
+                             cornerRadius: compact ? 2 : 4)
             context.fill(paper, with: .color(.white))
             context.stroke(paper, with: .color(.black.opacity(0.18)), lineWidth: 1)
 
-            for table in layout.tables(onPage: 0) {
-                let frame = place(table.frame)
+            for table in sheet.tables {
+                let frame = place(table)
                 let box = Path(roundedRect: frame, cornerRadius: 1)
                 if table.isVorlage {
                     context.fill(box, with: .color(accent.opacity(0.28)))
@@ -161,7 +172,7 @@ struct SchreibblattFormatPreview: View {
                 context.stroke(box, with: .color(accent.opacity(0.75)), lineWidth: compact ? 0.75 : 1)
                 if !compact {
                     var divider = Path()
-                    let x = origin.x + (table.columnDividerX - page.minX) * scale
+                    let x = originX + CGFloat(table.dividerX) * scale
                     divider.move(to: CGPoint(x: x, y: frame.minY))
                     divider.addLine(to: CGPoint(x: x, y: frame.maxY))
                     context.stroke(divider, with: .color(accent.opacity(0.4)), lineWidth: 0.75)
@@ -169,5 +180,63 @@ struct SchreibblattFormatPreview: View {
             }
         }
         .shadow(color: .black.opacity(compact ? 0.05 : 0.1), radius: compact ? 1 : 4, y: 1)
+    }
+}
+
+// MARK: - A sheet's format
+
+/// A sheet's format, chosen with a picture of it. A blank sheet changes in place; a written one is
+/// told it gets a blank copy instead (the screen asks once more before making it).
+struct SchreibblattFormatSheet: View {
+    let current: SchreibblattFormat
+    let wordCount: Int
+    let repetitions: Int
+    let isBlank: Bool
+    let onApply: (SchreibblattFormat) -> Void
+
+    @Environment(\.dismiss) var dismiss
+    @State var format: SchreibblattFormat
+
+    init(current: SchreibblattFormat, wordCount: Int, repetitions: Int, isBlank: Bool,
+         onApply: @escaping (SchreibblattFormat) -> Void) {
+        self.current = current
+        self.wordCount = wordCount
+        self.repetitions = repetitions
+        self.isBlank = isBlank
+        self.onApply = onApply
+        _format = State(initialValue: current)
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    SchreibblattFormatPicker(format: $format, wordCount: wordCount, repetitions: repetitions)
+                        .padding(.vertical, 4)
+                } footer: {
+                    Text(isBlank
+                         ? "Nothing is written yet, so the sheet changes in place."
+                         : "Your writing stays on this sheet. A new format starts a blank copy with the same words.")
+                }
+                .themedListRow()
+            }
+            .themedListScreen()
+            .navigationTitle("Format")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Übernehmen") {
+                        dismiss()
+                        // After the sheet is down, so a confirmation can show over the screen.
+                        DispatchQueue.main.async { onApply(format) }
+                    }
+                    .disabled(format == current)
+                }
+            }
+        }
+        .presentationDetents([.large])
     }
 }

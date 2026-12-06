@@ -50,8 +50,6 @@ final class PrepositionStat {
         self.lastMissedAt = nil
     }
 
-    var governs: PrepositionCase? { PrepositionCase(rawValue: caseRaw) }
-
     var wrongPicks: [String: Int] {
         get {
             guard let wrongPicksData else { return [:] }
@@ -60,18 +58,10 @@ final class PrepositionStat {
         set { wrongPicksData = try? JSONEncoder().encode(newValue) }
     }
 
-    /// The wrong case this preposition keeps attracting (deterministic tie-break).
-    var topWrongPick: PrepositionCase? {
-        let top = wrongPicks.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
-        return top.flatMap(PrepositionCase.init(rawValue:))
-    }
-
-    /// Missed repeatedly and not yet re-proven — worth re-drilling.
-    var isTricky: Bool {
-        timesMissed >= PrepositionService.troubleMinMisses
-            && firstTryStreak < PrepositionService.graduationStreak
-    }
+    // `governs`, `topWrongPick` and `isTricky` are `PrepositionStatFacts`'s (shared with Android).
 }
+
+extension PrepositionStat: PrepositionStatFacts {}
 
 // MARK: - Per-round history
 
@@ -94,3 +84,5 @@ final class PrepositionRound {
 
     var isPerfect: Bool { firstTryCount == questionCount && questionCount > 0 }
 }
+
+extension PrepositionRound: GrammarRoundTotals {}

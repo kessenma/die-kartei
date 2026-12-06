@@ -154,7 +154,7 @@ struct KasusChip<Label: View>: View {
     var action: (() -> Void)? = nil
     @ViewBuilder let label: () -> Label
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         if let action {
@@ -204,8 +204,8 @@ struct KasusChip<Label: View>: View {
     private func badgeView(_ badge: KasusChipBadge) -> some View {
         let (symbol, fill): (String, Color) = switch badge {
         case .check(let color): ("checkmark", color)
-        case .cross:            ("xmark", Color(.systemGray))
-        case .slip:             ("circle.lefthalf.filled", Color(.systemGray))
+        case .cross:            ("xmark", ThemeSystemColor.gray)
+        case .slip:             ("circle.lefthalf.filled", ThemeSystemColor.gray)
         }
         Image(systemName: symbol)
             .font(.system(size: 8, weight: .heavy))

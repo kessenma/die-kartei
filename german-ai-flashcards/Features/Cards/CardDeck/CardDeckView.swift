@@ -55,6 +55,37 @@ struct CardDeckView: View {
     @State var writeItWord: WriteItWord?
     /// The gap each phrase card shows, by card index (`PhraseGapPlanner`), dealt once a session.
     @State var gapQuestions: [Int: PhraseGapQuestion] = [:]
+    /// Schreiben · Write the answer: every card asks to be written before it turns (off by default).
+    @AppStorage(CardStudyPrefs.writeFaceKey) var writeFace = false
+    /// What the Schreiben face asks on each card, by card index (`WriteRecallPlanner`).
+    @State var writePrompts: [Int: WriteRecallPrompt] = [:]
+    /// The Schreiben face's text field has the keyboard: the rating row and arrows step aside.
+    @State var writeFieldFocused = false
+    /// The current card's revealed Schreiben answer and the face it belongs to (`writeFaceToken`),
+    /// so the full screen and the player behind it show the same answer.
+    @State var writeAnswer: WriteFaceAnswer?
+    @State var writeAnswerToken: String?
+    /// Look–cover–write (off by default): a never-reviewed card shows its word first.
+    @AppStorage(CardStudyPrefs.writeFaceLookFirstKey) var writeFaceLookFirst = false
+    /// The face whose word was covered already (`writeFaceToken`), in either view of it.
+    @State var writeCoveredToken: String?
+    /// Which cards a session asks with the face on (`WriteCardFilter`; the start screen's
+    /// Schreiben options and Settings ▸ Flashcards).
+    @AppStorage(CardStudyPrefs.writeFaceCardsKey) var writeCardsRaw = WriteCardFilter.all.rawValue
+    /// This classic session plays only the filter's cards (`cardOrder` is shorter than the deck on
+    /// purpose, like a review of the missed cards); `writeSubsetOrder` keeps them for Try Again.
+    @State var writeCardSubset = false
+    @State var writeSubsetOrder: [Int] = []
+    /// iPad: the Schreiben face as one card or as a list (`WriteFaceLayout`, default one card).
+    @AppStorage(WriteFaceLayout.key) var writeLayoutRaw = WriteFaceLayout.oneCard.rawValue
+    /// The Schreiben list running this session (`WriteListRound`), set when the session starts or
+    /// resumes with the list layout; nil for the one-card player.
+    @State var writeList: WriteListRound?
+    /// SRS queue entries done before the list took over (a resumed session), kept ahead of the
+    /// list's own when the queue is saved for a pause.
+    @State var writeListPrefix: [Int] = []
+    /// A folded row's chip caption ("3d", "→ Box 2"), taken before its rating was applied.
+    @State var writeListCaptions: [Int: String] = [:]
     /// "Make this sentence a card": the inspector translating an example sentence for this deck.
     @State var sentenceInspector: WordInspectorModel?
     @State var hasStarted = false
@@ -126,6 +157,10 @@ struct CardDeckView: View {
     @State var openDeckUUIDs: [UUID] = []
     /// The setup screen's "See all words" push to the Wortliste table.
     @State var showWordTable = false
+    /// PROTOTYPE (UI_POLISH.md Phase 8b): which setup screen, `-cards.setupLayout compact`.
+    @AppStorage(CardSetupLayout.key) var setupLayout: CardSetupLayout = .classic
+    /// The compact setup's Options row is open.
+    @State var showsSetupOptions = false
 
     var isQuizMode: Bool { deckID != nil || isDeckMix }
     var isAnkiMode: Bool { localStyle == .anki && !savedCards.isEmpty }
@@ -151,6 +186,9 @@ struct CardDeckView: View {
     /// its right answer first.
     func askToWrite(_ index: Int, delay: Duration = .zero) {
         guard writeAfterMiss, CardStudyPrefs.writeAfterMissAvailable else { return }
+        // A card the Schreiben face asked was just written: no Schreib es on top (Q5, 2026-12-04).
+        // The face offers Nochmal schreiben itself.
+        guard !(writeFace && writePrompts[index] != nil) else { return }
         let source = localCards.indices.contains(index) ? localCards : cards
         guard source.indices.contains(index) else { return }
         let card = source[index]
@@ -239,14 +277,14 @@ struct CardDeckView: View {
     }
 
     var timerDisplay: String {
-        let m = elapsedSeconds / 60
-        let s = elapsedSeconds % 60
-        return String(format: "%d:%02d", m, s)
+        AnkiSessionRules.clock(elapsedSeconds)
     }
 
     /// Dismisses the activity cover, persisting an in-progress session first so the deck's
     /// setup screen (and Home ▸ Continue) can offer to resume it.
     private func closeActivity() {
+        // Leaving the Schreiben list is a move-on: tapped ratings count first.
+        if !isPaused { commitWriteListChosen() }
         if hasStarted, !showQuizSummary, !isPaused {
             savePauseProgress()
         }
@@ -278,6 +316,13 @@ struct CardDeckView: View {
                     emptyLibraryState
                 } else if !hasStarted {
                     setupScreen
+                } else if writeList != nil {
+                    // The Schreiben list (iPad): its summary sits at the end of the list.
+                    ZStack {
+                        writeListScreen
+                        if isPaused { pauseOverlay }
+                    }
+                    .onChange(of: writeFace) { _, on in if !on { leaveWriteList() } }
                 } else if showQuizSummary {
                     quizSummaryScreen
                 } else {
@@ -286,8 +331,13 @@ struct CardDeckView: View {
                         if isPaused { pauseOverlay }
                     }
                     // A resumed or auto-started session skips `beginSession`, where gaps are dealt.
-                    .onAppear { if gapQuestions.isEmpty { prepareGapQuestions() } }
+                    .onAppear {
+                        if gapQuestions.isEmpty { prepareGapQuestions() }
+                        if writePrompts.isEmpty { prepareWritePrompts() }
+                        runWriteFaceDebug()
+                    }
                     .onChange(of: phraseGaps) { prepareGapQuestions() }
+                    .onChange(of: writeFace) { prepareWritePrompts() }
                     .onDisappear { sentenceInspector?.tearDown() }
                     .sheet(isPresented: Binding(
                         get: { sentenceInspector?.inspectedWord != nil },
@@ -313,23 +363,31 @@ struct CardDeckView: View {
             .tint(brandAccent)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 16) {
+                    // Each icon gets a 44 pt tap area; no spacing, so the icons sit where the old
+                    // 16 pt gaps put them.
+                    HStack(spacing: 0) {
                         Button {
                             closeActivity()
                         } label: {
-                            Image(systemName: "xmark")
+                            Image(systemName: "xmark").minimumTapTarget()
                         }
-                        if hasStarted && !cards.isEmpty {
+                        .accessibilityLabel("Close")
+                        // The list is full width already, and full screen has no list.
+                        if hasStarted && !cards.isEmpty && writeList == nil {
                             Button {
                                 isFullscreen = true
                             } label: {
-                                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                Image(systemName: "arrow.up.left.and.arrow.down.right").minimumTapTarget()
                             }
+                            .accessibilityLabel("Full screen")
+                        }
+                        if hasStarted && !cards.isEmpty {
                             Button {
                                 isPaused ? resumeSession() : pauseSession()
                             } label: {
-                                Image(systemName: isPaused ? "play.fill" : "pause.fill")
+                                Image(systemName: isPaused ? "play.fill" : "pause.fill").minimumTapTarget()
                             }
+                            .accessibilityLabel(isPaused ? "Resume" : "Pause")
                         }
                     }
                 }
@@ -345,6 +403,8 @@ struct CardDeckView: View {
                             }
 
                             Toggle("Ask der / die / das first", systemImage: "questionmark.circle", isOn: $articleQuiz)
+
+                            Toggle("Schreiben · Write the answer", systemImage: "pencil.line", isOn: $writeFace)
 
                             if CardStudyPrefs.writeAfterMissAvailable {
                                 Toggle("Write it after a miss", systemImage: "pencil.and.scribble", isOn: $writeAfterMiss)
@@ -381,8 +441,9 @@ struct CardDeckView: View {
                                 }
                             }
                         } label: {
-                            Image(systemName: "textformat.size")
+                            Image(systemName: "textformat.size").minimumTapTarget()
                         }
+                        .accessibilityLabel("Card options")
                     }
                 }
             }
@@ -416,7 +477,18 @@ struct CardDeckView: View {
                     model: generatorModel,
                     savedCards: savedCards,
                     deckUUID: deckUUID,
-                    onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) }
+                    onApplyCorrection: { index, article in applyCorrection(at: index, newArticle: article) },
+                    // With the Schreiben face on, full screen asks too: the flip card there
+                    // would show the answer before Aufdecken (invariant 6).
+                    writePrompts: writeFace ? writePrompts : [:],
+                    writeFaceToken: writeFaceToken,
+                    writeAnswer: currentWriteAnswer,
+                    onWriteAnswer: { noteWriteAnswer($0) },
+                    writeLooksFirst: currentWriteLooksFirst,
+                    onWriteCovered: { noteWriteCovered() },
+                    onWriteReveal: { answerWrite($0) },
+                    accent: brandAccent,
+                    ratesInPlayer: isSRSMode
                 )
             }
             .fullScreenCover(isPresented: $showingPicture) {
@@ -451,6 +523,7 @@ struct CardDeckView: View {
             openDeckUUIDs.forEach { SyncInUse.begin($0) }
             localStyle = flashcardStyle
             localAutoAdvance = autoAdvance
+            if !autoStart { applyRememberedSetup() }
             if localCards.isEmpty { localCards = cards }
             if localValidationResults.isEmpty { localValidationResults = validationResults }
             loadSavedProgress()
@@ -479,6 +552,8 @@ struct CardDeckView: View {
             sessionLapses = []
             requeueCounts = [:]
             isReviewingMissed = false
+            writeCardSubset = false
+            writeList = nil
             hasStarted = false
             isPaused = false
             cardResults = [:]
@@ -502,6 +577,8 @@ struct CardDeckView: View {
         }
         .onChange(of: currentIndex) {
             revealedCurrent = false
+            writeFieldFocused = false
+            writeAnswer = nil
             cardShownAt = Date()
         }
         .onChange(of: hasStarted) { _, started in

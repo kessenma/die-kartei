@@ -5,9 +5,9 @@ struct KasusExplainerLibraryView: View {
 
     /// The reference rows' sheets. The Kasus-Check here is the same `KasusCheckSheet` the hub's
     /// toolbar shows — a twin, never a fork.
-    @State private var showKasusCheck = false
-    @State private var showArticleRules = false
-    @State private var showPrepositionRules = false
+    @State var showKasusCheck = false
+    @State var showArticleRules = false
+    @State var showPrepositionRules = false
 
     private var explainers: [KasusExplainer] { KasusExplainer.forUnit(unit) }
 
@@ -42,19 +42,19 @@ struct KasusExplainerLibraryView: View {
             }
             Section {
                 NavigationLink { CaseEndingsView() } label: {
-                    Label("Artikel & Endungen · The tables", systemImage: "tablecells")
+                    Label("Artikel & Endungen · The tables", decorativeSystemImage: "tablecells")
                 }
                 NavigationLink { KasusMnemonicsView() } label: {
-                    Label("Merkhilfen · Memory aids", systemImage: "lightbulb")
+                    Label("Merkhilfen · Memory aids", decorativeSystemImage: "lightbulb")
                 }
                 Button { showKasusCheck = true } label: {
-                    Label("Der Kasus-Check · The six steps", systemImage: "questionmark.circle")
+                    Label("Der Kasus-Check · The six steps", decorativeSystemImage: "questionmark.circle")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 NavigationLink { EndungsWerkstattView() } label: {
-                    Label("Endungs-Werkstatt · Ending workshop", systemImage: "cube.fill")
+                    Label("Endungs-Werkstatt · Ending workshop", decorativeSystemImage: "cube.fill")
                 }
             } header: {
                 Text("Nachschlagen · Reference").themedSectionHeader()
@@ -63,13 +63,13 @@ struct KasusExplainerLibraryView: View {
             // An index may list what lives elsewhere: order, not duplication.
             Section {
                 Button { showArticleRules = true } label: {
-                    Label("Die 18 Regeln · The gender patterns", systemImage: "textformat.abc")
+                    Label("Die 18 Regeln · The gender patterns", decorativeSystemImage: "textformat.abc")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 Button { showPrepositionRules = true } label: {
-                    Label("Präpositionen-Spickzettel · The cheat sheet", systemImage: "arrow.triangle.branch")
+                    Label("Präpositionen-Spickzettel · The cheat sheet", decorativeSystemImage: "arrow.triangle.branch")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -90,7 +90,7 @@ struct KasusExplainerLibraryView: View {
 
 struct KasusExplainerView: View {
     let explainer: KasusExplainer
-    @State private var revealed = false
+    @State var revealed = false
 
     var body: some View {
         ScrollView {
@@ -114,7 +114,7 @@ struct KasusExplainerView: View {
                     .themedCard()
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Darauf kommt es an · What to notice", systemImage: "lightbulb")
+                    Label("Darauf kommt es an · What to notice", decorativeSystemImage: "lightbulb")
                         .font(.headline)
                     Text(kasusRich: explainer.takeaway)
                 }
@@ -137,7 +137,7 @@ struct KasusExplainerView: View {
                         NavigationLink {
                             KasusUnitView(unit: unit)
                         } label: {
-                            Label("\(unit.germanTitle) · Verstehen & Übungen", systemImage: "arrow.right.circle")
+                            Label("\(unit.germanTitle) · Verstehen & Übungen", decorativeSystemImage: "arrow.right.circle")
                         }
                     }
                 }
@@ -148,7 +148,7 @@ struct KasusExplainerView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding()
-            .frame(maxWidth: 640)
+            .readableWidth(640)
             .frame(maxWidth: .infinity)
         }
         .background(ThemedBackground().ignoresSafeArea())
@@ -158,6 +158,8 @@ struct KasusExplainerView: View {
     }
 }
 
+#if !os(Android)
 #Preview {
     NavigationStack { KasusExplainerLibraryView() }
 }
+#endif

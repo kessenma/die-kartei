@@ -676,6 +676,71 @@
       }
     },
     {
+      "kind" : "KasusRound",
+      "label" : "drill",
+      "name" : "KasusRound:00A508A6-A7F3-56A1-B5DC-9A2ACB5BC3D0",
+      "payload" : {
+        "askedCount" : 3,
+        "date" : 816700300,
+        "durationSeconds" : 42,
+        "feedbackModeRaw" : "",
+        "firstTryCount" : 1,
+        "hintLevelRaw" : "",
+        "items" : [
+          {
+            "answer" : "dem",
+            "caseRaw" : "dativ",
+            "countsTowardSkill" : true,
+            "explanation" : "{dat:Dativ} nach mit.",
+            "genusRaw" : "der",
+            "outcomeRaw" : "right",
+            "phrase" : "dem Hund",
+            "phraseStart" : 0,
+            "pick" : "dem",
+            "sentence" : "Mit dem Hund."
+          },
+          {
+            "answer" : "der",
+            "caseRaw" : "dativ",
+            "countsTowardSkill" : false,
+            "explanation" : "{dat:Dativ} nach mit.",
+            "genusRaw" : "die",
+            "outcomeRaw" : "genderSlip",
+            "phrase" : "der Katze",
+            "phraseStart" : 0,
+            "pick" : "dem",
+            "sentence" : "Mit der Katze."
+          },
+          {
+            "answer" : "dem",
+            "caseRaw" : "dativ",
+            "countsTowardSkill" : true,
+            "explanation" : "{dat:Dativ} nach mit.",
+            "genusRaw" : "das",
+            "outcomeRaw" : "caseMiss",
+            "phrase" : "dem Kind",
+            "phraseStart" : 0,
+            "pick" : "das",
+            "sentence" : "Mit dem Kind."
+          }
+        ],
+        "key" : "0F0F0F0F-0F0F-4F0F-8F0F-0F0F0F0F0F0F",
+        "markCaseRaw" : "",
+        "perCase" : {
+          "dativ" : {
+            "asked" : 3,
+            "firstTry" : 1
+          }
+        },
+        "revealedAnswers" : false,
+        "roundKey" : "0F0F0F0F-0F0F-4F0F-8F0F-0F0F0F0F0F0F",
+        "stepRaw" : "quick",
+        "storyID" : "quick-dativ",
+        "unitRaw" : "dativ",
+        "wrongCount" : 0
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "vocab",
       "name" : "ArchivedMemoryItem:2F318732-65B6-5EE7-8917-020124D9A6F0",
@@ -716,6 +781,744 @@
         "reasonRaw" : "mastered",
         "subtitle" : "",
         "title" : "die → den"
+      }
+    },
+    {
+      "kind" : "PrepositionStat",
+      "label" : "full",
+      "name" : "PrepositionStat:B4310DE0-A3A6-5AAF-80E9-882900710EAC",
+      "payload" : {
+        "caseRaw" : "dativ",
+        "firstTryStreak" : 1,
+        "key" : "mit",
+        "lastMissedAt" : 816890000,
+        "lastSeenAt" : 816900000,
+        "meaning" : "with, by",
+        "timesMissed" : 3,
+        "timesSeen" : 7,
+        "word" : "mit",
+        "wrongPicks" : {
+          "akkusativ" : 2,
+          "genitiv" : 1
+        }
+      }
+    },
+    {
+      "kind" : "PrepositionStat",
+      "label" : "bare",
+      "name" : "PrepositionStat:6D0CB1AD-D82C-5C02-A2D8-82398C963E45",
+      "payload" : {
+        "caseRaw" : "akkusativ",
+        "firstTryStreak" : 0,
+        "key" : "verb:warten auf",
+        "lastMissedAt" : null,
+        "lastSeenAt" : 816900100,
+        "meaning" : "to wait for",
+        "timesMissed" : 0,
+        "timesSeen" : 0,
+        "word" : "warten auf",
+        "wrongPicks" : null
+      }
+    },
+    {
+      "kind" : "PrepositionRound",
+      "label" : "full",
+      "name" : "PrepositionRound:3F58DE56-436E-5ED3-995C-A5CA55D07763",
+      "payload" : {
+        "date" : 816900200,
+        "durationSeconds" : 75,
+        "firstTryCount" : 8,
+        "questionCount" : 10,
+        "topic" : "All Prepositions"
+      }
+    },
+    {
+      "kind" : "ArticleWordStat",
+      "label" : "full",
+      "name" : "ArticleWordStat:21738617-1A35-5F02-9556-CAE74A548A91",
+      "payload" : {
+        "articleRaw" : "die",
+        "english" : "fork",
+        "firstTryStreak" : 0,
+        "key" : "gabel",
+        "lastMissedAt" : 816950000,
+        "lastSeenAt" : 816950000,
+        "noun" : "Gabel",
+        "timesMissed" : 2,
+        "timesSeen" : 5,
+        "wrongPicks" : {
+          "der" : 2
+        }
+      }
+    },
+    {
+      "kind" : "ArticleWordStat",
+      "label" : "bare",
+      "name" : "ArticleWordStat:4733B3A4-A618-507C-BAF1-991A43554AC6",
+      "payload" : {
+        "articleRaw" : "der",
+        "english" : "table",
+        "firstTryStreak" : 0,
+        "key" : "tisch",
+        "lastMissedAt" : null,
+        "lastSeenAt" : 816950100,
+        "noun" : "Tisch",
+        "timesMissed" : 0,
+        "timesSeen" : 0,
+        "wrongPicks" : null
+      }
+    },
+    {
+      "kind" : "ArticleRound",
+      "label" : "full",
+      "name" : "ArticleRound:FC69848E-96C6-59D6-8230-C4B1E49494EB",
+      "payload" : {
+        "date" : 816950200,
+        "durationSeconds" : 48,
+        "firstTryCount" : 9,
+        "questionCount" : 10,
+        "topic" : "Goethe A1"
+      }
+    },
+    {
+      "kind" : "MatchingPairStat",
+      "label" : "full",
+      "name" : "MatchingPairStat:179512A1-DA5E-5251-8B5A-90282B2D0E10",
+      "payload" : {
+        "article" : "der",
+        "confusions" : {
+          "lake district" : 1,
+          "sea" : 2
+        },
+        "english" : "lake",
+        "firstTryStreak" : 1,
+        "german" : "See",
+        "key" : "see|lake",
+        "lastMissedAt" : 816950500,
+        "lastSeenAt" : 816960000,
+        "timesMissed" : 2,
+        "timesSeen" : 4
+      }
+    },
+    {
+      "kind" : "MatchingPairStat",
+      "label" : "bare",
+      "name" : "MatchingPairStat:476B892F-CE5E-55AD-B67F-86484636410F",
+      "payload" : {
+        "article" : null,
+        "confusions" : null,
+        "english" : "fast",
+        "firstTryStreak" : 0,
+        "german" : "schnell",
+        "key" : "schnell|fast",
+        "lastMissedAt" : null,
+        "lastSeenAt" : 816960100,
+        "timesMissed" : 0,
+        "timesSeen" : 0
+      }
+    },
+    {
+      "kind" : "MatchingRound",
+      "label" : "full",
+      "name" : "MatchingRound:267D9262-48C8-5CCA-8B04-679C890D4573",
+      "payload" : {
+        "date" : 816960200,
+        "durationSeconds" : 33,
+        "firstTryCount" : 7,
+        "pairCount" : 8,
+        "topic" : "A1 Vocabulary"
+      }
+    },
+    {
+      "kind" : "HoerenRound",
+      "label" : "zahlen",
+      "name" : "HoerenRound:6E474D5C-BDB8-5A8C-849B-7ED28BB3B0A3",
+      "payload" : {
+        "askedCount" : 2,
+        "correctCount" : 1,
+        "date" : 817000000.5,
+        "durationSeconds" : 41,
+        "firstPassCount" : 1,
+        "items" : [
+          {
+            "confusionRaw" : "tensUnitsSwap",
+            "correct" : false,
+            "expected" : "24",
+            "id" : 0,
+            "numberKindRaw" : "small",
+            "numberValue" : {
+              "integer" : {
+                "_0" : 24
+              }
+            },
+            "replays" : 1,
+            "slow" : false,
+            "spoken" : "Das kostet vierundzwanzig Euro.",
+            "typed" : "42",
+            "typedValue" : {
+              "integer" : {
+                "_0" : 42
+              }
+            }
+          },
+          {
+            "correct" : true,
+            "expected" : "7:30",
+            "id" : 1,
+            "numberKindRaw" : "time",
+            "numberValue" : {
+              "time" : {
+                "hour" : 7,
+                "minute" : 30
+              }
+            },
+            "replays" : 0,
+            "slow" : false,
+            "spoken" : "halb acht",
+            "typed" : "7:30",
+            "typedValue" : {
+              "time" : {
+                "hour" : 7,
+                "minute" : 30
+              }
+            }
+          }
+        ],
+        "kindRaw" : "zahlen",
+        "levelRaw" : "A2",
+        "modeRaw" : "carrier",
+        "playbackRaw" : "singlePass",
+        "replayCount" : 1,
+        "roundKey" : "1B1B1B1B-1B1B-4B1B-8B1B-1B1B1B1B1B1B",
+        "sourceRaw" : "check:small,time"
+      }
+    },
+    {
+      "kind" : "HoerenRound",
+      "label" : "diktat",
+      "name" : "HoerenRound:FAD3B18C-0B24-5839-8903-36CFC8CF0C5F",
+      "payload" : {
+        "askedCount" : 1,
+        "correctCount" : 0,
+        "date" : 817000100,
+        "durationSeconds" : 75,
+        "firstPassCount" : 0,
+        "items" : [
+          {
+            "correct" : false,
+            "diktat" : {
+              "tokens" : [
+                {
+                  "cls" : "right",
+                  "id" : 0,
+                  "leading" : "",
+                  "reference" : "Ich",
+                  "trailing" : "",
+                  "typed" : "Ich"
+                },
+                {
+                  "cls" : "right",
+                  "id" : 1,
+                  "leading" : "",
+                  "reference" : "fahre",
+                  "trailing" : "",
+                  "typed" : "fahre"
+                },
+                {
+                  "cls" : "right",
+                  "id" : 2,
+                  "leading" : "",
+                  "reference" : "mit",
+                  "trailing" : "",
+                  "typed" : "mit"
+                },
+                {
+                  "cls" : "ending",
+                  "focusRaw" : "dativ",
+                  "id" : 3,
+                  "leading" : "",
+                  "reference" : "dem",
+                  "trailing" : "",
+                  "typed" : "den"
+                },
+                {
+                  "cls" : "right",
+                  "id" : 4,
+                  "leading" : "",
+                  "reference" : "Bus",
+                  "trailing" : ".",
+                  "typed" : "Bus"
+                }
+              ]
+            },
+            "expected" : "Ich fahre mit dem Bus.",
+            "headword" : "der Bus",
+            "headwordEnglish" : "bus",
+            "id" : 0,
+            "replays" : 2,
+            "sentenceSourceRaw" : "kasus",
+            "slow" : true,
+            "spoken" : "Ich fahre mit dem Bus.",
+            "typed" : "Ich fahre mit den Bus."
+          }
+        ],
+        "kindRaw" : "diktat",
+        "levelRaw" : "A1",
+        "modeRaw" : "",
+        "playbackRaw" : "study",
+        "replayCount" : 2,
+        "roundKey" : "1A1A1A1A-1A1A-4A1A-8A1A-1A1A1A1A1A1A",
+        "sourceRaw" : "kasus,perfekt,vocab"
+      }
+    },
+    {
+      "kind" : "StudyStory",
+      "label" : "full",
+      "name" : "StudyStory:5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+      "payload" : {
+        "bestScore" : 75,
+        "createdAt" : 817200000,
+        "deckIDRaw" : "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B",
+        "easyReading" : true,
+        "englishText" : "Anna: Good morning! How much are the apples?\n\nTom: Two euros a kilo.",
+        "generationComplete" : true,
+        "genreRaw" : "Dialog",
+        "glossary" : [
+          {
+            "english" : "apple",
+            "german" : "der Apfel"
+          },
+          {
+            "english" : "to cost",
+            "german" : "kosten"
+          }
+        ],
+        "id" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "images" : [
+          {
+            "fileName" : "00.png",
+            "prompt" : "a market stall"
+          },
+          {
+            "fileName" : "01.png",
+            "paragraphAnchorIndex" : 1,
+            "prompt" : "apples"
+          }
+        ],
+        "keyPoints" : [
+          "Anna buys apples.",
+          "They cost two euros a kilo."
+        ],
+        "lastStudiedAsListening" : true,
+        "levelRaw" : "A2",
+        "lookups" : [
+          {
+            "english" : "morning",
+            "german" : "Morgen"
+          },
+          {
+            "english" : "kilo",
+            "german" : "Kilo"
+          }
+        ],
+        "macPictureRequest" : null,
+        "macPictureResult" : null,
+        "modelRaw" : "Gemma 4 E4B German Tutor",
+        "questions" : [
+          {
+            "answer" : "Äpfel",
+            "correctIndex" : 0,
+            "evidence" : "Was kosten die Äpfel?",
+            "kind" : "multipleChoice",
+            "options" : [
+              "Äpfel",
+              "Birnen",
+              "Brot"
+            ],
+            "question" : "Was kauft Anna?"
+          },
+          {
+            "answer" : "Kilo",
+            "evidence" : "Zwei Euro das Kilo.",
+            "kind" : "fillInBlank",
+            "options" : [
+
+            ],
+            "question" : "Zwei Euro das ______."
+          },
+          {
+            "answer" : "kosten",
+            "correctIndex" : 0,
+            "kind" : "fillInBlankChoices",
+            "options" : [
+              "kosten",
+              "sind",
+              "haben"
+            ],
+            "question" : "Was ______ die Äpfel?"
+          },
+          {
+            "answer" : "Zwei Euro.",
+            "evidence" : "Zwei Euro das Kilo.",
+            "kind" : "freeResponse",
+            "options" : [
+
+            ],
+            "question" : "Wie viel kostet ein Kilo?"
+          }
+        ],
+        "speakers" : [
+          {
+            "name" : "Anna",
+            "role" : "female"
+          },
+          {
+            "name" : "Tom",
+            "role" : "boy"
+          }
+        ],
+        "storyText" : "Anna: Guten Morgen! Was kosten die Äpfel?\n\nTom: Zwei Euro das Kilo.",
+        "title" : "Auf dem Markt",
+        "topic" : "Ein Tag am Markt"
+      }
+    },
+    {
+      "kind" : "StudyStory",
+      "label" : "bare",
+      "name" : "StudyStory:5C5C5C5C-5C5C-4C5C-8C5C-5C5C5C5C5C5C",
+      "payload" : {
+        "bestScore" : null,
+        "createdAt" : 817200100,
+        "deckIDRaw" : null,
+        "easyReading" : false,
+        "englishText" : null,
+        "generationComplete" : false,
+        "genreRaw" : "Alltag",
+        "glossary" : null,
+        "id" : "5C5C5C5C-5C5C-4C5C-8C5C-5C5C5C5C5C5C",
+        "images" : null,
+        "keyPoints" : null,
+        "lastStudiedAsListening" : false,
+        "levelRaw" : "B1",
+        "lookups" : null,
+        "macPictureRequest" : null,
+        "macPictureResult" : null,
+        "modelRaw" : null,
+        "questions" : null,
+        "speakers" : null,
+        "storyText" : "",
+        "title" : "Im Zoo",
+        "topic" : "Im Zoo"
+      }
+    },
+    {
+      "kind" : "StoryReadingSession",
+      "label" : "full",
+      "name" : "StoryReadingSession:5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D",
+      "payload" : {
+        "date" : 817200500,
+        "id" : "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D",
+        "levelRaw" : "A2",
+        "lookups" : 2,
+        "seconds" : 95,
+        "storyID" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "storyTitle" : "Auf dem Markt",
+        "wasListening" : false,
+        "wordsRead" : 12,
+        "wordsSaved" : 1
+      }
+    },
+    {
+      "kind" : "StoryQuizAttempt",
+      "label" : "full",
+      "name" : "StoryQuizAttempt:5E5E5E5E-5E5E-4E5E-8E5E-5E5E5E5E5E5E",
+      "payload" : {
+        "correctCount" : 3,
+        "date" : 817200700,
+        "durationSeconds" : 140,
+        "id" : "5E5E5E5E-5E5E-4E5E-8E5E-5E5E5E5E5E5E",
+        "levelRaw" : "A2",
+        "questionCount" : 4,
+        "storyID" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "storyTitle" : "Auf dem Markt",
+        "wasListening" : true,
+        "writtenCount" : 1
+      }
+    },
+    {
+      "kind" : "JournalEntry",
+      "label" : "essay",
+      "name" : "JournalEntry:6A6A6A6A-6A6A-4A6A-8A6A-6A6A6A6A6A6A",
+      "payload" : {
+        "check" : {
+          "checkedAt" : 817300200,
+          "comment" : "Clear and well ordered; watch the Dativ after mit.",
+          "commentIsFallback" : false,
+          "modelID" : "test/model",
+          "score" : {
+            "fix" : 1,
+            "ok" : 1,
+            "skipped" : 0,
+            "targetMax" : 180,
+            "targetMin" : 110,
+            "unsure" : 0,
+            "words" : 12
+          },
+          "sentences" : [
+            {
+              "applied" : false,
+              "index" : 0,
+              "original" : "Am Samstag bin ich früh aufgestanden.",
+              "outcome" : "ok"
+            },
+            {
+              "applied" : true,
+              "categoryRaw" : "dativ",
+              "corrected" : "Ich habe mit meinen Eltern telefoniert.",
+              "index" : 1,
+              "original" : "Ich habe mit meine Eltern telefoniert.",
+              "outcome" : "fix",
+              "reason" : "Dativ plural after mit"
+            }
+          ]
+        },
+        "checkedAt" : 817300200,
+        "checkedModelID" : "test/model",
+        "checkedTextHash" : "345fe5182adc2bd1",
+        "createdAt" : 817300000,
+        "creditedWords" : 12,
+        "day" : "2026-11-25",
+        "id" : "6A6A6A6A-6A6A-4A6A-8A6A-6A6A6A6A6A6A",
+        "inkHeight" : 1536,
+        "inkPaperRaw" : "sepia",
+        "inkStrokeCount" : 42,
+        "kindRaw" : "aufsatz",
+        "levelRaw" : "B1",
+        "lookups" : [
+          {
+            "at" : 817300050,
+            "english" : "to phone",
+            "german" : "telefonieren"
+          }
+        ],
+        "promptDE" : "Was hast du am Wochenende gemacht?",
+        "promptEN" : "What did you do at the weekend?",
+        "promptFocusRaw" : "perfekt",
+        "promptID" : "b1-aufsatz-wochenende",
+        "promptSourceRaw" : "bank",
+        "sharedWithCoachAt" : 817300300,
+        "targetMax" : 180,
+        "targetMin" : 110,
+        "text" : "Am Samstag bin ich früh aufgestanden. Ich habe mit meinen Eltern telefoniert.",
+        "title" : "Mein Wochenende",
+        "transcriptConfirmedAt" : 817300100,
+        "updatedAt" : 817300400
+      }
+    },
+    {
+      "kind" : "JournalEntry",
+      "label" : "bare",
+      "name" : "JournalEntry:6B6B6B6B-6B6B-4B6B-8B6B-6B6B6B6B6B6B",
+      "payload" : {
+        "check" : null,
+        "checkedAt" : null,
+        "checkedModelID" : null,
+        "checkedTextHash" : null,
+        "createdAt" : 817300500,
+        "creditedWords" : 0,
+        "day" : "2026-11-25",
+        "id" : "6B6B6B6B-6B6B-4B6B-8B6B-6B6B6B6B6B6B",
+        "inkHeight" : 0,
+        "inkPaperRaw" : "white",
+        "inkStrokeCount" : 0,
+        "kindRaw" : "tagebuch",
+        "levelRaw" : "A2",
+        "lookups" : null,
+        "promptDE" : null,
+        "promptEN" : null,
+        "promptFocusRaw" : null,
+        "promptID" : null,
+        "promptSourceRaw" : null,
+        "sharedWithCoachAt" : null,
+        "targetMax" : 0,
+        "targetMin" : 0,
+        "text" : "",
+        "title" : "",
+        "transcriptConfirmedAt" : null,
+        "updatedAt" : 817300500
+      }
+    },
+    {
+      "kind" : "ClassCourse",
+      "label" : "full",
+      "name" : "ClassCourse:7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A",
+      "payload" : {
+        "courseURL" : "moodle.uni.example/a2",
+        "createdAt" : 817400000,
+        "deckIDRaw" : "7D7D7D7D-7D7D-4D7D-8D7D-7D7D7D7D7D7D",
+        "endDay" : "2027-01-17",
+        "goal" : "B1 bis zum Sommer",
+        "id" : "7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A",
+        "isArchived" : false,
+        "kindRaw" : "course",
+        "levelRaw" : "A2",
+        "meetingMinutes" : 1080,
+        "meetingWeekdaysRaw" : "2,4",
+        "name" : "Deutsch A2 an der Uni",
+        "nextSessionAt" : 815634000,
+        "questions" : {
+          "q-1" : {
+            "at" : 817400150,
+            "context" : "Übung Dativ D1",
+            "createdAt" : 817400150,
+            "deleted" : false,
+            "id" : "q-1",
+            "text" : "Warum „auf den Tisch“?"
+          }
+        },
+        "sortOrder" : 2,
+        "startDay" : "2026-10-12",
+        "teacher" : "Frau Müller",
+        "teacherEmail" : "mueller@uni.example",
+        "updatedAt" : 817400500
+      }
+    },
+    {
+      "kind" : "ClassCourse",
+      "label" : "bare",
+      "name" : "ClassCourse:7B7B7B7B-7B7B-4B7B-8B7B-7B7B7B7B7B7B",
+      "payload" : {
+        "courseURL" : null,
+        "createdAt" : 817400100,
+        "deckIDRaw" : null,
+        "endDay" : null,
+        "goal" : null,
+        "id" : "7B7B7B7B-7B7B-4B7B-8B7B-7B7B7B7B7B7B",
+        "isArchived" : false,
+        "kindRaw" : "course",
+        "levelRaw" : null,
+        "meetingMinutes" : -1,
+        "meetingWeekdaysRaw" : "",
+        "name" : "Deutschkurs",
+        "nextSessionAt" : null,
+        "questions" : null,
+        "sortOrder" : 0,
+        "startDay" : null,
+        "teacher" : null,
+        "teacherEmail" : null,
+        "updatedAt" : 817400100
+      }
+    },
+    {
+      "kind" : "ClassEntry",
+      "label" : "full",
+      "name" : "ClassEntry:7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C",
+      "payload" : {
+        "course" : "7A7A7A7A-7A7A-4A7A-8A7A-7A7A7A7A7A7A",
+        "createdAt" : 817400200,
+        "day" : "2026-11-02",
+        "grammarFocusRaws" : [
+          "dativ",
+          "wechselpraepositionen"
+        ],
+        "homework" : "Arbeitsbuch S. 42, Übung 3",
+        "homeworkDone" : false,
+        "homeworkDueDay" : "2026-11-04",
+        "id" : "7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C",
+        "notes" : "Wo? + Dativ, wohin? + Akkusativ.",
+        "recall" : [
+          "Wechselpräpositionen",
+          "der Schrank"
+        ],
+        "teacherCorrections" : [
+          {
+            "at" : 817400250,
+            "better" : "Ich stelle die Lampe auf den Tisch.",
+            "id" : "corr-1",
+            "note" : "wohin? + Akkusativ",
+            "said" : "Ich stelle die Lampe auf dem Tisch."
+          }
+        ],
+        "title" : "Kapitel 4 · Wechselpräpositionen",
+        "topics" : [
+          "Wohnen",
+          "Im Zimmer"
+        ],
+        "updatedAt" : 817400300,
+        "words" : [
+          {
+            "addedToDeck" : true,
+            "english" : "wardrobe",
+            "german" : "der Schrank",
+            "id" : "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E01"
+          },
+          {
+            "addedToDeck" : false,
+            "english" : "",
+            "german" : "hängen",
+            "id" : "7E7E7E7E-7E7E-4E7E-8E7E-7E7E7E7E7E02"
+          }
+        ]
+      }
+    },
+    {
+      "kind" : "ClassMaterial",
+      "label" : "paste",
+      "name" : "ClassMaterial:7F7F7F7F-7F7F-4F7F-8F7F-7F7F7F7F7F7F",
+      "payload" : {
+        "createdAt" : 817400400,
+        "entry" : "7C7C7C7C-7C7C-4C7C-8C7C-7C7C7C7C7C7C",
+        "glossaryDeckIDRaw" : null,
+        "id" : "7F7F7F7F-7F7F-4F7F-8F7F-7F7F7F7F7F7F",
+        "lookups" : [
+          {
+            "english" : "rent",
+            "german" : "die Miete"
+          }
+        ],
+        "modelRaw" : null,
+        "originIDRaw" : null,
+        "redoDates" : null,
+        "snapshotFile" : null,
+        "sourceKindRaw" : "paste",
+        "text" : "Schöne 2-Zimmer-Wohnung, die Miete ist 800 Euro.",
+        "title" : "Wohnungsanzeige",
+        "translation" : null,
+        "translationModelRaw" : null,
+        "worksheet" : null,
+        "worksheetAnswers" : null
+      }
+    },
+    {
+      "kind" : "JobPosting",
+      "label" : "paste",
+      "name" : "JobPosting:8A8A8A8A-8A8A-4A8A-8A8A-8A8A8A8A8A8A",
+      "payload" : {
+        "adoptedFromChatIDRaw" : null,
+        "company" : "Kartei GmbH",
+        "createdAt" : 817500000,
+        "deckIDRaw" : "8D8D8D8D-8D8D-4D8D-8D8D-8D8D8D8D8D8D",
+        "id" : "8A8A8A8A-8A8A-4A8A-8A8A-8A8A8A8A8A8A",
+        "lastOpenedAt" : 817500300,
+        "location" : "Berlin",
+        "lookups" : [
+          {
+            "english" : "solid",
+            "german" : "fundiert"
+          },
+          {
+            "english" : "starting immediately",
+            "german" : "ab sofort"
+          }
+        ],
+        "modelRaw" : null,
+        "readingSeconds" : 95,
+        "snapshotFile" : null,
+        "sourceKindRaw" : "paste",
+        "sourceURL" : null,
+        "text" : "Wir suchen ab sofort eine:n Entwickler:in.\nFundierte Kenntnisse in Swift.",
+        "title" : "Softwareentwickler (m/w/d)",
+        "updatedAt" : 817500200
       }
     },
     {

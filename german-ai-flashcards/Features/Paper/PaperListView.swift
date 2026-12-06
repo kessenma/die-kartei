@@ -179,7 +179,7 @@ struct PaperListView: View {
                             .foregroundStyle(.orange)
                     }
                 }
-                .font(.caption2).foregroundStyle(.tertiary)
+                .font(.caption2).foregroundStyle(.secondary)
                 if let courses = ClassMaterialOrigins.courseNames(handouts)[paper.id] {
                     OnCourseLabel(courses: courses)
                 }
@@ -323,7 +323,7 @@ private struct PaperGeneratingView: View {
                     Text(service.statusText).foregroundStyle(.secondary)
                     if service.phase == .loadingModel {
                         Text("First-time use downloads \(service.model.rawValue).")
-                            .font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center)
+                            .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                 }
             }

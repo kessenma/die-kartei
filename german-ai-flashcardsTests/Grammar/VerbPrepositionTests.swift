@@ -103,6 +103,21 @@ struct VerbPrepositionTests {
         #expect(VerbPrepositionService.counts(deck.cards).new == 39)
     }
 
+    /// Android keeps the box as records (`VerbPrepositionService.deckRecord` / `cardRecord`): the
+    /// same deck and cards, field for field, as this store's box.
+    @Test func theReviewBoxAsRecordsMatchesTheStore() throws {
+        let (container, context) = try reviewStore()
+        _ = container
+        let deck = VerbPrepositionService.fetchOrCreateDeck(in: context)
+        #expect(SavedDeckCodec.known(deck)
+                == VerbPrepositionService.deckRecord(wordCount: deck.cards.count, createdAt: deck.createdAt).payload)
+        for (index, pair) in verbs.enumerated() {
+            let card = try #require(deck.cards.first { $0.germanWord == pair.verb }, "\(pair.verb)")
+            #expect(SavedCardCodec.known(card) == VerbPrepositionService.cardRecord(pair, sortOrder: index).payload,
+                    "\(pair.verb)")
+        }
+    }
+
     @Test func dueVerbPairsGetTheirOwnTodayStep() {
         var snapshot = TodaySnapshot(dueCardCount: 0, weaknesses: [], hasCoachContent: false, streak: 1,
                                      studiedToday: false, hasStartedLearning: true, dayIndex: 0)

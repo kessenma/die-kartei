@@ -1,3 +1,17 @@
 {
-  "pages": ["index", "roadmap", "---Android---", "...android"]
+  "pages": [
+    "index",
+    "finden",
+    "---Erste Schritte · Start---",
+    "start",
+    "modelle",
+    "---Funktionen · Features---",
+    "...features",
+    "---Die App · The app---",
+    "einstellungen",
+    "mac",
+    "---Entwicklung · Building---",
+    "roadmap",
+    "...android"
+  ]
 }

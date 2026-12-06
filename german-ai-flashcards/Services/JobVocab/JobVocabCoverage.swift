@@ -9,7 +9,6 @@
 //
 
 import Foundation
-import SwiftData
 
 /// The words in the learner's decks, by spelling and by stem.
 nonisolated struct JobVocabDeckWords: Sendable {
@@ -39,19 +38,6 @@ nonisolated struct JobVocabDeckWords: Sendable {
     func contains(_ term: JobVocabTerm) -> Bool {
         if !term.matchKeys.isDisjoint(with: keys) { return true }
         return !term.isPhrase && stemKeys.contains(term.key)
-    }
-}
-
-extension JobVocabDeckWords {
-    /// Every card of every deck a learner studies (not the Goethe or grammar bookkeeping decks).
-    @MainActor
-    static func from(_ decks: [SavedDeck]) -> JobVocabDeckWords {
-        JobVocabDeckWords(germanWords: decks.filter(\.isBrowsableContent).flatMap { $0.cards.map(\.germanWord) })
-    }
-
-    @MainActor
-    static func fetch(in context: ModelContext) -> JobVocabDeckWords {
-        from((try? context.fetch(FetchDescriptor<SavedDeck>())) ?? [])
     }
 }
 

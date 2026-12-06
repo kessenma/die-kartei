@@ -1,39 +1,18 @@
 import SwiftUI
 
-/// What the question-mark menu may pin: the article table for the case path, the reflexive
-/// pronoun table for the reflexive topic.
-enum KasusReferenceContent: Hashable {
-    case articles([GrammarCase])
-    case reflexivePronouns
-
-    var title: String {
-        switch self {
-        case .articles:          "Artikeltabelle · Article table"
-        case .reflexivePronouns: "Reflexivpronomen · Reflexive pronouns"
-        }
-    }
-
-    var pinLabel: String {
-        switch self {
-        case .articles:          "Artikeltabelle · Reference"
-        case .reflexivePronouns: "Pronomen · Reference"
-        }
-    }
-}
-
 /// Reference visibility belongs to this activity: survives questions, resets on leaving.
 /// This neutral table never highlights the current answer or changes the hint level.
-private struct KasusReferenceModifier: ViewModifier {
+struct KasusReferenceModifier: ViewModifier {
     var reference: KasusReferenceContent
     /// The activity's own pin state, when it wants to know (the drill shell marks answers given
     /// with the table pinned as scaffolded). Nil keeps the state here.
     var external: Binding<Bool>?
-    @State private var ownPinned = false
-    @State private var sheet: ReferenceSheet?
+    @State var ownPinned = false
+    @State var sheet: ReferenceSheet?
 
     private var pinned: Binding<Bool> { external ?? $ownPinned }
 
-    private enum ReferenceSheet: String, Identifiable {
+    enum ReferenceSheet: String, Identifiable {
         case table, check
         var id: String { rawValue }
     }
@@ -44,13 +23,14 @@ private struct KasusReferenceModifier: ViewModifier {
                 if pinned.wrappedValue {
                     VStack(spacing: 6) {
                         HStack {
-                            Label(reference.pinLabel, systemImage: "pin.fill")
+                            Label(reference.pinLabel, decorativeSystemImage: "pin.fill")
                                 .font(.caption.weight(.semibold))
                             Spacer()
                             Button {
                                 pinned.wrappedValue = false
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
+                                    .spokenAs("Hide article table")
                                     .padding(8)
                             }
                             .accessibilityLabel("Hide article table")
@@ -69,7 +49,7 @@ private struct KasusReferenceModifier: ViewModifier {
                     }
                     .padding(.horizontal)
                     .padding(.bottom, 8)
-                    .frame(maxWidth: 640)
+                    .readableWidth(640)
                     .frame(maxWidth: .infinity)
                     .background(.bar)
                     .overlay(alignment: .bottom) { Divider() }
@@ -81,18 +61,19 @@ private struct KasusReferenceModifier: ViewModifier {
                         Button {
                             sheet = .table
                         } label: {
-                            Label("Tabelle öffnen · Open table", systemImage: "tablecells")
+                            Label("Tabelle öffnen · Open table", decorativeSystemImage: "tablecells")
                         }
                         Toggle(isOn: pinned) {
-                            Label("Tabelle sichtbar lassen · Keep table visible", systemImage: "pin")
+                            Label("Tabelle sichtbar lassen · Keep table visible", decorativeSystemImage: "pin")
                         }
                         Button {
                             sheet = .check
                         } label: {
-                            Label("Der Kasus-Check · Choose the case", systemImage: "questionmark.circle")
+                            Label("Der Kasus-Check · Choose the case", decorativeSystemImage: "questionmark.circle")
                         }
                     } label: {
                         Image(systemName: pinned.wrappedValue ? "pin.circle.fill" : "questionmark.circle")
+                            .spokenAs("Case help and article table")
                     }
                     .accessibilityLabel("Case help and article table")
                     .accessibilityValue(pinned.wrappedValue ? "Table pinned" : "Table hidden")
@@ -125,7 +106,7 @@ private struct KasusReferenceModifier: ViewModifier {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                             .padding()
-                            .frame(maxWidth: 640)
+                            .readableWidth(640)
                             .frame(maxWidth: .infinity)
                         }
                         .background(ThemedBackground().ignoresSafeArea())

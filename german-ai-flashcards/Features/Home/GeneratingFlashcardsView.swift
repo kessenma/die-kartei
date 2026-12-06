@@ -141,7 +141,7 @@ struct GeneratingFlashcardsView: View {
                 } else if generatedWords.isEmpty {
                     Text(topic)
                         .font(.caption)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let onStop, !isValidating, !isDrawingImages {

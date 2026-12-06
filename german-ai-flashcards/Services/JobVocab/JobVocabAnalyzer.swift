@@ -19,7 +19,6 @@
 //
 
 import Foundation
-import NaturalLanguage
 
 /// One posting's text, as the analyzer sees it.
 nonisolated struct JobVocabSource: Hashable, Sendable {
@@ -227,13 +226,8 @@ nonisolated enum JobVocabAnalyzer {
                 .trimmingCharacters(in: CharacterSet(charactersIn: "•·-–*▪︎◦"))
                 .trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else { continue }
-            let tokenizer = NLTokenizer(unit: .sentence)
-            tokenizer.string = trimmed
-            tokenizer.enumerateTokens(in: trimmed.startIndex..<trimmed.endIndex) { range, _ in
-                let sentence = trimmed[range].trimmingCharacters(in: .whitespacesAndNewlines)
-                if !sentence.isEmpty { out.append(sentence) }
-                return true
-            }
+            // NLTokenizer on iOS (JobVocabAnalyzer+Platform.swift); a punctuation splitter on Android.
+            out += JobVocabSentences.split(trimmed)
         }
         return out
     }

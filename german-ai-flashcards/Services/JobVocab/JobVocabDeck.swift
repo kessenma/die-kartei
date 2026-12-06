@@ -16,7 +16,10 @@
 //
 
 import Foundation
-import SwiftData
+import Observation
+#if os(Android)
+import SkipFuse   // Android: @Observable through Skip's registrar, so Compose sees the changes
+#endif
 
 /// A word or phrase on its way to a card.
 struct JobVocabRow: Identifiable, Hashable {
@@ -56,7 +59,9 @@ struct JobVocabRow: Identifiable, Hashable {
 
     /// Would make a card now: German, and English of its own (the document decks' gate).
     var makesCard: Bool {
-        DocumentDeckService.makesCard(VocabListRow(german: german, english: english))
+        // The document decks' rule on iOS (JobVocabDeck+Platform.swift); Android's half has no
+        // language recognizer (DieKarteiCore/Platform/JobVocabCardRule+Android.swift).
+        JobVocabCardRule.makesCard(german: german, english: english)
     }
 }
 
@@ -70,10 +75,19 @@ enum JobVocabKnown {
         let origin: JobVocabRow.Origin
     }
 
+    /// A card's German as the index keeps it: the word (the key) and the word with its article.
+    struct Card: Hashable {
+        let word: String
+        let article: String?
+        let english: String
+    }
+
     /// Everything known, by `CardKind.matchKey`. Looked-up words win over deck cards, which win
     /// over the job-ad formulas (`JobAdGlossary`), which win over the Goethe lists: the nearer to
-    /// this learner and these ads, the better the answer.
-    static func index(postings: [JobPosting], decks: [SavedDeck], extraLookups: [GlossaryEntry] = []) -> [String: Entry] {
+    /// this learner and these ads, the better the answer. `cards` are the browsable decks' cards in
+    /// deck order; `lookups` every posting's lookups, each posting's oldest first. (iOS's
+    /// `index(postings:decks:)` in JobVocabDeck+Platform.swift gathers them from SwiftData.)
+    static func index(cards: [Card], lookups: [GlossaryEntry]) -> [String: Entry] {
         var known: [String: Entry] = [:]
         for word in GoetheVocabService.orderedWords {
             guard let english = word.translation?.trimmingCharacters(in: .whitespaces), !english.isEmpty else { continue }
@@ -83,16 +97,12 @@ enum JobVocabKnown {
         for formula in JobAdGlossary.all {
             known[CardKind.matchKey(formula.german)] = Entry(german: formula.german, english: formula.english, origin: .glossary)
         }
-        for deck in decks where deck.isBrowsableContent {
-            for card in deck.cards where !card.englishTranslation.trimmingCharacters(in: .whitespaces).isEmpty {
-                let german = [card.article, card.germanWord].compactMap { $0 }.joined(separator: " ")
-                known[CardKind.matchKey(card.germanWord)] = Entry(german: german, english: card.englishTranslation, origin: .deck)
-            }
+        for card in cards where !card.english.trimmingCharacters(in: .whitespaces).isEmpty {
+            let german = [card.article, card.word].compactMap { $0 }.joined(separator: " ")
+            known[CardKind.matchKey(card.word)] = Entry(german: german, english: card.english, origin: .deck)
         }
-        for entries in postings.map(\.lookups) + [extraLookups] {
-            for entry in entries.reversed() where !entry.english.isEmpty {
-                known[CardKind.matchKey(entry.german)] = Entry(german: entry.german, english: entry.english, origin: .lookup)
-            }
+        for entry in lookups where !entry.english.isEmpty {
+            known[CardKind.matchKey(entry.german)] = Entry(german: entry.german, english: entry.english, origin: .lookup)
         }
         return known
     }
@@ -160,9 +170,10 @@ final class JobVocabTranslator {
     private(set) var statusText = ""
     private(set) var failure: String?
 
-    private let mlxService: MLXGenerationService
+    /// The tutor (iOS's MLX service, Android's `TutorStore`).
+    private let mlxService: any TutorGenerating
 
-    init(mlxService: MLXGenerationService) {
+    init(mlxService: any TutorGenerating) {
         self.mlxService = mlxService
     }
 
@@ -185,13 +196,13 @@ final class JobVocabTranslator {
         failure = nil
         defer { isRunning = false }
 
-        if !mlxService.isModelLoaded || mlxService.currentModel != model {
+        if mlxService.readyModel != model {
             statusText = "Loading \(model.rawValue)…"
             progress = 0.05
-            await mlxService.loadModel(model)
+            await mlxService.loadTutor(model)
         }
-        guard mlxService.isModelLoaded, mlxService.currentModel == model else {
-            failure = mlxService.loadError ?? "Couldn't load \(model.rawValue)."
+        guard mlxService.readyModel == model else {
+            failure = mlxService.loadFailure ?? "Couldn't load \(model.rawValue)."
             return rows
         }
 
@@ -203,13 +214,13 @@ final class JobVocabTranslator {
         }
         for (number, batch) in batches.enumerated() {
             let asked = batch.map { out[$0].fromText.trimmingCharacters(in: .whitespaces) }
-            if let raw = try? await mlxService.generateText(
+            if let raw = try? await mlxService.complete(
                 system: Self.system,
                 user: asked.joined(separator: "\n"),
                 model: model,
                 maxTokens: 40 + batch.count * 26
             ) {
-                let answers = Self.assign(DocumentDeckService.parsePairs(raw), to: asked)
+                let answers = Self.assign(StoryStudyService.parsePairs(raw), to: asked)
                 for (position, index) in batch.enumerated() {
                     guard let answer = answers[position] else { continue }
                     out[index].english = answer.english
@@ -264,40 +275,4 @@ enum JobVocabDeckChoice: Hashable {
     case posting(UUID)
     case existing(UUID)
     case new
-}
-
-enum JobVocabSaver {
-    /// The rows that make a card, into `deck`. Returns how many were added (a word already in the
-    /// deck is not added twice).
-    @discardableResult
-    static func save(_ rows: [JobVocabRow], into deck: SavedDeck, feedsCoach: Bool, source: String = "job",
-                     context: ModelContext) -> Int {
-        var added: [(german: String, english: String)] = []
-        for row in rows where row.include && row.makesCard {
-            let german = row.german.trimmingCharacters(in: .whitespacesAndNewlines)
-            let english = row.english.trimmingCharacters(in: .whitespacesAndNewlines)
-            let example = row.example.flatMap { $0.caseInsensitiveCompare(german) == .orderedSame ? nil : $0 }
-            if DeckCardAdder.add(german: german, english: english, example: example, to: deck, context: context) {
-                added.append((CardKind.split(german).word, english))
-            }
-        }
-        if added.isEmpty { return 0 }
-        if rows.contains(where: { $0.include && $0.example != nil }) { deck.includeExamples = true }
-        try? context.save()
-        if feedsCoach {
-            LearnerMemoryService.noteVocabEncounters(added, source: source, in: context)
-        }
-        return added.count
-    }
-
-    /// A new deck for words gathered across ads. A job deck by default, so it sits under Job
-    /// prep ▸ Job decks and wears the briefcase in the Library; the song reader makes song decks.
-    static func makeDeck(named name: String, generatorRaw: String = JobDeckStore.generatorRaw, context: ModelContext) -> SavedDeck {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let deck = SavedDeck(topic: trimmed.isEmpty ? "Job-Wortschatz" : String(trimmed.prefix(90)),
-                             wordCount: 0, includeExamples: true, includeGender: true)
-        deck.generatorRaw = generatorRaw
-        context.insert(deck)
-        return deck
-    }
 }

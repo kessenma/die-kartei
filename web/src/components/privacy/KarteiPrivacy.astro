@@ -1,0 +1,194 @@
+<style is:inline>
+  .kartei-privacy {
+    background: #000;
+    min-height: 100vh;
+    padding: 4rem 1.5rem;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+    color: #fff;
+    position: relative;
+  }
+  #karte-ai-particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+  .kartei-privacy * {
+    display: revert;
+    text-align: revert;
+  }
+  .kartei-privacy .kp-container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: rgba(28, 28, 30, 0.3);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    border: 1px solid rgba(52, 199, 89, 0.2);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .kartei-privacy .kp-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid #38383A;
+  }
+  .kartei-privacy .kp-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #34C759;
+    margin: 0 0 0.25rem 0;
+    letter-spacing: -0.02em;
+  }
+  .kartei-privacy .kp-version {
+    font-size: 0.85rem;
+    color: #8E8E93;
+  }
+  .kartei-privacy .kp-intro {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #ccc;
+    margin-bottom: 2rem;
+  }
+  .kartei-privacy h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #5EDE7A;
+    margin: 2rem 0 0.5rem 0;
+  }
+  .kartei-privacy p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #ccc;
+    margin: 0 0 1rem 0;
+  }
+  .kartei-privacy ul {
+    padding-left: 1.25rem;
+    margin: 0 0 1rem 0;
+  }
+  .kartei-privacy li {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #ccc;
+    list-style: disc;
+    margin-bottom: 0.25rem;
+  }
+  .kartei-privacy a {
+    color: #34C759;
+    text-decoration: none;
+  }
+  .kartei-privacy a:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 600px) {
+    .kartei-privacy .kp-container {
+      padding: 2rem 1.25rem;
+    }
+  }
+</style>
+
+<div class="kartei-privacy">
+  <div id="karte-ai-particles"></div>
+  <div class="kp-container">
+    <div class="kp-header">
+      <h1>Die Kartei — Privacy Policy</h1>
+      <span class="kp-version">Version 1.1 &middot; Last updated December 4, 2026</span>
+    </div>
+
+    <p class="kp-intro">
+      Die Kartei needs no account, shows no ads, and has no server of its own. Its developer receives none of your data. Most of the app works on your device alone. A few features, most of them ones you choose to use, send something to Apple, to OpenRouter, or to a website you open. This page lists each one.
+    </p>
+
+    <h2>What the Developer Collects</h2>
+    <p>Nothing. Die Kartei has no server, no sign-up and no analytics, so the developer cannot see:</p>
+    <ul>
+      <li>Flashcard decks and study content you create</li>
+      <li>German vocabulary, phrases, and learning progress</li>
+      <li>AI-generated flashcard content, stories, chats and translations</li>
+      <li>Model selections and app preferences</li>
+      <li>Device usage and performance metrics</li>
+    </ul>
+
+    <h2>On-Device Processing</h2>
+    <p>The German tutor models and the picture models you download run on your iPhone, iPad or Mac. Apple Intelligence features use Apple's on-device model; the app does not use Apple's Private Cloud Compute. The Die Kartei keyboard does not ask for Full Access and has no network access. The app's memory and crash log stays on your device unless you copy or share it yourself.</p>
+
+    <h2>What Can Leave Your Device</h2>
+    <ul>
+      <li><strong>iCloud Sync.</strong> If you are signed in to iCloud, your decks, cards, progress, notes, chats, pictures and a few settings sync through Die Kartei's private database in your own iCloud account (Apple CloudKit), so they reach your other devices. Sync is on by default; turn it off in Settings &rsaquo; iCloud Sync, where Delete iCloud Data also removes the copy in iCloud. The developer cannot read this data. Apple's privacy policy applies.</li>
+      <li><strong>Draw on my Mac.</strong> If you send a deck or story to your Mac to be drawn, the request and the pictures travel through the same iCloud sync, between your own devices only.</li>
+      <li><strong>Cloud pictures (optional).</strong> Off until you choose Cloud under Image generation and accept a notice. Then, for each picture, the app sends to <a href="https://openrouter.ai">OpenRouter</a>: the English meaning of the card or word, or the scene description written for a story picture; for a story, its first picture, so the later ones match; an anonymous random tag for this install; and your OpenRouter key. OpenRouter passes the request to the picture model's maker: Meta for Muse Image, Google for Nano Banana. Your decks, chats, notes and progress are not sent. Pictures are billed to your own OpenRouter account by OpenRouter; Die Kartei never charges you and never sees your payment details. <a href="https://openrouter.ai/privacy">OpenRouter's privacy policy</a> and terms, and those of the model's maker, apply to what you send them.</li>
+      <li><strong>Your OpenRouter key.</strong> Kept in your Keychain. If iCloud Keychain is on, Apple carries it to your other devices. It is only ever sent to OpenRouter. Signing in with OpenRouter opens OpenRouter's own sign-in page; a static web page hands the result back to the app and stores nothing.</li>
+      <li><strong>Model downloads.</strong> When you choose to download a German tutor or a picture model, the files come from Hugging Face (huggingface.co). Like any download, this shows Hugging Face your IP address and which files you asked for. None of your learning data is sent.</li>
+      <li><strong>Speech recognition.</strong> When you speak an answer, the app uses Apple's speech recognition, on your device when it supports German there. On devices that don't, Apple processes the audio on its servers, under Apple's privacy policy. This needs your permission for the microphone and speech recognition.</li>
+      <li><strong>Web pages and job ads you open.</strong> When you study a page or job ad from a link, the app loads it from that website, as a browser would, and the website sees the request.</li>
+      <li><strong>Send Feedback.</strong> Opens a GitHub issue form in your browser, filled in with the app version, device model, system version, memory size and the loaded model. Nothing is sent until you post it, and you can edit or remove those details first. Issues on GitHub are public and need a GitHub account; GitHub's privacy policy applies.</li>
+    </ul>
+
+    <h2>Third-Party Services</h2>
+    <p>Die Kartei contains no analytics, advertising, crash-reporting or tracking services, and does not track you across apps or websites. The only outside services it talks to are the ones listed above, when you use those features.</p>
+
+    <h2>Data Storage</h2>
+    <p>Your data is stored on your device, and in your own iCloud if sync is on. Deleting the app removes its data from that device; the copy in iCloud stays until you remove it (Settings &rsaquo; iCloud Sync &rsaquo; Delete iCloud Data, or your device's iCloud storage settings). To remove the OpenRouter key, use Disconnect in the app and delete the key at openrouter.ai/keys.</p>
+
+    <h2>Children's Privacy</h2>
+    <p>The developer collects no data from anyone, including children under 13. Cloud pictures need an OpenRouter account, which has its own age rules (Muse Image asks you to confirm you are 18 or older).</p>
+
+    <h2>Changes to This Policy</h2>
+    <p>If this privacy policy is updated, the new version will be posted at this URL with a new date. Version 1.1 (December 4, 2026) adds iCloud Sync, cloud pictures through OpenRouter, Draw on my Mac, model downloads, speech recognition and Send Feedback, which version 1.0 (May 18, 2026) did not describe.</p>
+  </div>
+</div>
+
+<!-- particles.js 2.0.0, vendored from cdn.jsdelivr.net/particles.js/2.0.0 so the privacy page makes no third-party request -->
+<script is:inline src="/vendor/particles.min.js"></script>
+<script is:inline>
+  particlesJS('karte-ai-particles', {
+    particles: {
+      number: { value: 40, density: { enable: true, value_area: 900 } },
+      color: { value: ["#34C759", "#5EDE7A", "#248A3D"] },
+      shape: { type: "edge" },
+      opacity: {
+        value: 0.35,
+        random: true,
+        anim: { enable: true, speed: 0.3, opacity_min: 0.1, sync: false }
+      },
+      size: {
+        value: 8,
+        random: true,
+        anim: { enable: true, speed: 1, size_min: 2, sync: false }
+      },
+      line_linked: {
+        enable: true,
+        distance: 160,
+        color: "#34C759",
+        opacity: 0.12,
+        width: 1
+      },
+      move: {
+        enable: true,
+        speed: 0.8,
+        direction: "none",
+        random: true,
+        straight: false,
+        out_mode: "out",
+        bounce: false
+      }
+    },
+    interactivity: {
+      detect_on: "canvas",
+      events: {
+        onhover: { enable: true, mode: "grab" },
+        onclick: { enable: true, mode: "push" },
+        resize: true
+      },
+      modes: {
+        grab: { distance: 180, line_linked: { opacity: 0.3 } },
+        push: { particles_nb: 3 }
+      }
+    },
+    retina_detect: true
+  });
+</script>

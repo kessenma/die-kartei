@@ -39,21 +39,7 @@ struct ClassCourseDetailView: View {
 
     /// Entries grouped for the list: "Woche N" for a dated course, else the month.
     private var groups: [(label: String, entries: [ClassEntry])] {
-        let sorted = course.sortedEntries
-        guard !sorted.isEmpty else { return [] }
-        var labels: [String] = []
-        var buckets: [String: [ClassEntry]] = [:]
-        for entry in sorted {
-            let label: String
-            if let week = course.weekNumber(for: entry.date) {
-                label = "Woche \(week)"
-            } else {
-                label = entry.date.formatted(.dateTime.month(.wide).year())
-            }
-            if buckets[label] == nil { labels.append(label) }
-            buckets[label, default: []].append(entry)
-        }
-        return labels.map { ($0, buckets[$0] ?? []) }
+        ClassNotesLists.groups(course.sortedEntries, courseStart: course.startDate)
     }
 
     var body: some View {
@@ -166,7 +152,7 @@ struct ClassCourseDetailView: View {
                         }
                     }
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)
@@ -390,55 +376,7 @@ struct ClassCourseDetailView: View {
     }
 }
 
-/// One handout in a list: where it came from, what it's called, how long it is.
-struct ClassMaterialRow: View {
-    let material: ClassMaterial
-    var showsEntry = false
-    /// The vocab deck this handout is read with, shown as a line under the title.
-    var pairedDeckName: String? = nil
-
-    @Environment(\.appTheme) private var appTheme
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: material.sourceKind.systemImage)
-                .font(.title3)
-                .foregroundStyle(.tint)
-                .frame(width: 32, height: 32)
-                .background(Color.accentColor.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: appTheme.innerRadius(8)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(material.title)
-                    .font(.body)
-                    .lineLimit(1)
-                if let pairedDeckName {
-                    Label(pairedDeckName, systemImage: "rectangle.stack")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                HStack(spacing: 8) {
-                    if showsEntry, let entry = material.entry {
-                        if let course = entry.course { Text(course.name) }
-                        Text(entry.dateLine)
-                    } else {
-                        Text(material.createdAt.formatted(date: .abbreviated, time: .omitted))
-                    }
-                    Text("\(material.wordCount) Wörter")
-                    let lookups = material.lookups.count
-                    if lookups > 0 {
-                        Label("\(lookups)", systemImage: "character.book.closed.fill")
-                            .labelStyle(.titleAndIcon)
-                    }
-                }
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 2)
-    }
-}
+// `ClassMaterialRow` is in ClassNotesRows.swift (shared with Android).
 
 // MARK: - Preview
 

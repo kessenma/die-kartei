@@ -13,9 +13,9 @@
 //
 //  **The cards are snapshotted once on appear.** A filtered `@Query` whose cards are read in
 //  `body` re-renders forever once the screen is pushed, and with thousands of cards this is the
-//  likeliest screen in the app to hit it — the freeze looks like a crash. So the `@Query`s here
-//  are read exactly once, into value structs, and every lens, the search and the ranking run off
-//  that array.
+//  likeliest screen in the app to hit it — the freeze looks like a crash. So the store is read
+//  exactly once, into value structs, and every lens, the search and the ranking run off that
+//  array.
 //
 //  The deck filter (the Decks pill) narrows the rows the way the search does, never the selection:
 //  a word ticked under another deck stays ticked, and the bar says how many ticks are out of view.
@@ -28,52 +28,67 @@
 //
 //  See docs/SCHREIBBLATT.md.
 //
+//  Shared with Android: reading the cards, the games' stats and the finished sheets is each app's
+//  own (`readFacts()` in `SchreibblattWortwahlView+Platform.swift`); the lenses, the ranking and
+//  the selection are this file and `SchreibblattPractice`.
+//
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct SchreibblattWortwahlView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.appTheme) private var theme
+    #if !os(Android)
+    /// The store is read once on appear (`readFacts()`), so there is no live query whose results
+    /// get read in `body`.
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.appTheme) var theme
 
-    /// Unfiltered on purpose — the snapshot below reads these once, so there is no live filtered
-    /// query whose results get read in `body`.
-    @Query private var decks: [SavedDeck]
-    @Query private var articleStats: [ArticleWordStat]
-    @Query private var pairStats: [MatchingPairStat]
-
-    @State private var candidates: [SchreibblattPractice.Candidate] = []
-    @State private var selected: Set<UUID> = []
-    @State private var lens: SchreibblattPractice.Lens = .neu
-    @State private var searchText = ""
+    @State var candidates: [SchreibblattPractice.Candidate] = []
+    @State var selected: Set<UUID> = []
+    @State var lens: SchreibblattPractice.Lens = .neu
+    @State var searchText = ""
     /// Decks the rows are narrowed to; empty shows every deck.
-    @State private var deckFilter: Set<UUID> = []
+    @State var deckFilter: Set<UUID> = []
     /// Every deck with a word here, newest first, with its word count. Read once with the cards.
-    @State private var deckOptions: [DeckOption] = []
-    @State private var loaded = false
+    @State var deckOptions: [DeckOption] = []
+    @State var loaded = false
     /// The picker pushes the setup screen itself rather than handing the words back up. Two
     /// `navigationDestination` modifiers on one view is a fragile arrangement, and this keeps the
     /// hub to one.
-    @State private var pending: Pending?
+    @State var pending: Pending?
     /// Finished sheets each card's word was written on, by card id. Read once with the cards.
-    @State private var writtenCounts: [UUID: Int] = [:]
+    @State var writtenCounts: [UUID: Int] = [:]
 
-    private struct DeckOption: Identifiable, Hashable {
+    struct DeckOption: Identifiable, Hashable {
         let id: UUID
         let title: String
         let count: Int
     }
 
-    private struct Pending: Identifiable, Hashable {
+    struct Pending: Identifiable, Hashable {
         let id = UUID()
         let words: [SchreibblattWord]
         let deckIDs: [UUID]
         let deckOfWord: [UUID: UUID]
     }
 
+    /// What `load()` reads from the store, once (`readFacts()`, per platform).
+    struct Facts {
+        var cards: [SchreibblattPractice.CardFacts]
+        var articleStats: [SchreibblattPractice.StatFacts]
+        var pairStats: [SchreibblattPractice.StatFacts]
+        /// Finished sheets each card's word was written on (`writtenCounts(_:)`).
+        var writtenCounts: [UUID: Int]
+        /// Words marked ✗ on Abruf sheets (`SchreibblattRecall.missStats`).
+        var recallStats: [SchreibblattPractice.StatFacts] = []
+    }
+
     /// The last sheet's words, so a second sheet starts from the first. Mirrors
     /// `DeckMixPickerSheet`'s `deckMix.lastSelection`, with its own key.
-    @AppStorage("schreibblatt.lastSelection") private var lastSelection = ""
+    @AppStorage("schreibblatt.lastSelection") var lastSelection = ""
 
     var body: some View {
         List {
@@ -123,11 +138,12 @@ struct SchreibblattWortwahlView: View {
 
     private func row(_ candidate: SchreibblattPractice.Candidate) -> some View {
         Button {
-            withAnimation(.snappy(duration: 0.2)) { toggle(candidate.id) }
+            withAnimation(Motion.snappy(duration: 0.2)) { toggle(candidate.id) }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: selected.contains(candidate.id)
                       ? "checkmark.circle.fill" : "circle")
+                    .accessibilityHidden(true)
                     .font(.title3)
                     .foregroundStyle(selected.contains(candidate.id)
                                      ? SchreibblattTile.tint : Color.secondary)
@@ -143,7 +159,7 @@ struct SchreibblattWortwahlView: View {
                     if lens.showsReasons {
                         Text(candidate.detail)
                             .font(.caption2)
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                 }
@@ -159,11 +175,12 @@ struct SchreibblattWortwahlView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected.contains(candidate.id) ? .isSelected : .noTraits)
     }
 
     /// How many finished sheets a word was written on.
     private func writtenBadge(_ count: Int) -> some View {
-        Label("\(count)", systemImage: "pencil.line")
+        Label("\(count)", decorativeSystemImage: "pencil.line")
             .labelStyle(.titleAndIcon)
             .font(.caption.weight(.semibold).monospacedDigit())
             .foregroundStyle(SchreibblattTile.tint)
@@ -176,7 +193,7 @@ struct SchreibblattWortwahlView: View {
 
     /// Which deck a word is from, in the row's free space.
     private func deckChip(_ title: String) -> some View {
-        Label(title.isEmpty ? "Deck" : title, systemImage: "rectangle.stack")
+        Label(title.isEmpty ? "Deck" : title, decorativeSystemImage: "rectangle.stack")
             .labelStyle(.titleAndIcon)
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -199,7 +216,7 @@ struct SchreibblattWortwahlView: View {
             // What replaces a deck-level picker: the Deck lens selects words, and its header
             // takes the whole deck in one tap.
             Button(allOn ? "Keine" : "Alle") {
-                withAnimation(.snappy(duration: 0.2)) {
+                withAnimation(Motion.snappy(duration: 0.2)) {
                     if allOn { selected.subtract(ids) } else { selected.formUnion(ids) }
                 }
             }
@@ -209,13 +226,13 @@ struct SchreibblattWortwahlView: View {
         }
     }
 
-    private var lensChips: some View {
+    var lensChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(SchreibblattPractice.Lens.allCases) { candidate in
                     FilterPill(label: candidate.title, tint: SchreibblattTile.tint,
                                isOn: lens == candidate, showsClearGlyph: false) {
-                        withAnimation(.snappy(duration: 0.25)) { lens = candidate }
+                        withAnimation(Motion.snappy(duration: 0.25)) { lens = candidate }
                     }
                 }
                 if deckOptions.count > 1 {
@@ -234,16 +251,31 @@ struct SchreibblattWortwahlView: View {
         let isOn = !deckFilter.isEmpty
         let tint = SchreibblattTile.tint
         return Menu {
+            #if os(Android)
+            // In a SkipUI Menu a Toggle draws as a full switch: buttons with a tick instead.
+            Button(deckFilter.isEmpty ? "✓ Alle Decks · Every deck" : "Alle Decks · Every deck") {
+                withAnimation(Motion.snappy(duration: 0.2)) { deckFilter = [] }
+            }
+            ForEach(deckOptions) { deck in
+                let on = deckFilter.contains(deck.id)
+                let title = deck.title.isEmpty ? "Deck" : deck.title
+                Button("\(on ? "✓ " : "")\(title) · \(deck.count == 1 ? "1 Wort" : "\(deck.count) Wörter")") {
+                    withAnimation(Motion.snappy(duration: 0.2)) {
+                        if on { deckFilter.remove(deck.id) } else { deckFilter.insert(deck.id) }
+                    }
+                }
+            }
+            #else
             Toggle("Alle Decks · Every deck", isOn: Binding(
                 get: { deckFilter.isEmpty },
-                set: { on in if on { withAnimation(.snappy(duration: 0.2)) { deckFilter = [] } } }
+                set: { on in if on { withAnimation(Motion.snappy(duration: 0.2)) { deckFilter = [] } } }
             ))
             Divider()
             ForEach(deckOptions) { deck in
                 Toggle(isOn: Binding(
                     get: { deckFilter.contains(deck.id) },
                     set: { on in
-                        withAnimation(.snappy(duration: 0.2)) {
+                        withAnimation(Motion.snappy(duration: 0.2)) {
                             if on { deckFilter.insert(deck.id) } else { deckFilter.remove(deck.id) }
                         }
                     }
@@ -252,11 +284,14 @@ struct SchreibblattWortwahlView: View {
                     Text(deck.count == 1 ? "1 Wort" : "\(deck.count) Wörter")
                 }
             }
+            #endif
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "line.3.horizontal.decrease")
+                    .accessibilityHidden(true)
                 Text(deckFilterTitle)
                 Image(systemName: "chevron.down")
+                    .accessibilityHidden(true)
                     .font(.caption2.weight(.bold))
             }
             .font(.caption.weight(.semibold))
@@ -302,9 +337,9 @@ struct SchreibblattWortwahlView: View {
                 Spacer()
                 if count > 0 {
                     Button {
-                        withAnimation(.snappy(duration: 0.2)) { selected = [] }
+                        withAnimation(Motion.snappy(duration: 0.2)) { selected = [] }
                     } label: {
-                        Label("Alle abwählen", systemImage: "xmark.circle")
+                        Label("Alle abwählen", decorativeSystemImage: "xmark.circle")
                     }
                     .buttonStyle(.bordered)
                     .tint(Color.secondary)
@@ -325,45 +360,15 @@ struct SchreibblattWortwahlView: View {
 
     /// Read the store once. Everything after this is value types, which is what keeps the screen
     /// off the `@Query` body loop.
-    private func load() {
+    func load() {
         guard !loaded else { return }
         loaded = true
 
-        let facts = decks.flatMap { deck -> [SchreibblattPractice.CardFacts] in
-            deck.cards.map { card in
-                SchreibblattPractice.CardFacts(
-                    id: card.id,
-                    german: card.germanWord.withArticle(card.article),
-                    english: card.englishTranslation,
-                    deckID: deck.id,
-                    deckTitle: deck.topic,
-                    deckCreatedAt: deck.createdAt,
-                    sortOrder: card.sortOrder,
-                    lapses: card.lapses,
-                    repetitions: card.repetitions,
-                    interval: card.interval,
-                    lastReviewWasCorrect: card.lastReviewWasCorrect,
-                    lastReviewedAt: card.lastReviewedAt,
-                    nextReviewDate: card.nextReviewDate
-                )
-            }
-        }
-
-        writtenCounts = Self.writtenCounts(
-            (try? modelContext.fetch(FetchDescriptor<SchreibblattSheet>(
-                predicate: #Predicate { $0.finishedAt != nil }))) ?? [])
-
+        let facts = readFacts()
+        writtenCounts = facts.writtenCounts
         candidates = SchreibblattPractice.candidates(
-            cards: facts,
-            articleStats: articleStats.map {
-                .init(key: SchreibblattPractice.joinKey($0.key), timesMissed: $0.timesMissed,
-                      lastMissedAt: $0.lastMissedAt, isTricky: $0.isTricky)
-            },
-            pairStats: pairStats.map {
-                .init(key: SchreibblattPractice.joinKey($0.german), timesMissed: $0.timesMissed,
-                      lastMissedAt: $0.lastMissedAt, isTricky: $0.isTricky)
-            }
-        )
+            cards: facts.cards, articleStats: facts.articleStats, pairStats: facts.pairStats,
+            recallStats: facts.recallStats)
 
         var counts: [UUID: (title: String, created: Date, count: Int)] = [:]
         for candidate in candidates {
@@ -416,11 +421,7 @@ struct SchreibblattWortwahlView: View {
     /// Finished sheets per word, counting only what was on the page (`writtenWords`) and a word
     /// once per sheet.
     static func writtenCounts(_ sheets: [SchreibblattSheet]) -> [UUID: Int] {
-        var counts: [UUID: Int] = [:]
-        for sheet in sheets where sheet.isFinished {
-            for id in Set(sheet.writtenWords.map(\.id)) { counts[id, default: 0] += 1 }
-        }
-        return counts
+        SchreibblattSheetCodes.writtenCounts(sheets)
     }
 
     private func toggle(_ id: UUID) {

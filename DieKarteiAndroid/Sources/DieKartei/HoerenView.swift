@@ -1,127 +1,122 @@
 @testable import DieKarteiCore
-import GermanVoice
 import SwiftUI
 
-/// Zahlen-Diktat from the Hören room: hear a number, type it. The round, the spelling and the
-/// answer check are the iOS engine's (HoerenNumberGenerator, HoerenNumberAnswer); the voice is
-/// Android's own German TextToSpeech.
+/// The Hören room, as iOS's `HoerenHubView`: the exercises with iOS's rows (shared
+/// `HoerenExerciseRow`), Zuletzt from the saved rounds, and Statistik. The setups, the drills, the
+/// stats list and the Hör-Check are iOS's own files (linked into SharedViews); the rounds are
+/// `HoerenHistory`'s records. Worum geht's? opens a story in Hören mode (`HoerenStoryPickerView`).
+/// Left out: iOS's line about rounds reaching other devices (Android doesn't sync yet).
 struct HoerenView: View {
-    @AppStorage("hoerenLevel") var levelRaw = CEFRLevel.a1.rawValue
-    @State var kind: HoerenNumberKind = .small
-
-    var level: CEFRLevel { CEFRLevel(rawValue: levelRaw) ?? .a1 }
+    @State var history = HoerenHistory.shared
 
     var body: some View {
+        let recent = HoerenRoundRow.keyed(history.facts.prefix(5), "recent")
         List {
             Section {
-                Picker("Niveau", selection: $levelRaw) {
-                    ForEach([CEFRLevel.a1, .a2, .b1]) { level in
-                        Text(level.rawValue).tag(level.rawValue)
+                NavigationLink {
+                    ZahlenSetupView(modelManager: LearnerSettings.shared)
+                } label: {
+                    HoerenExerciseRow(kind: .zahlen)
+                }
+                NavigationLink {
+                    DiktatSetupView(modelManager: LearnerSettings.shared)
+                } label: {
+                    HoerenExerciseRow(kind: .diktat)
+                }
+                NavigationLink {
+                    HoerenStoryPickerView()
+                } label: {
+                    HoerenExerciseRow(kind: .gist)
+                }
+            } header: {
+                Text("Hören").themedSectionHeader()
+            } footer: {
+                Text("Listening is its own skill: the ear has to keep up without the text. These follow how the US Defense Language Institute tests it.")
+            }
+            .themedListRow()
+
+            if !recent.isEmpty {
+                Section {
+                    ForEach(recent) { row in
+                        HoerenRoundRow(round: row.round)
+                    }
+                } header: {
+                    Text("Zuletzt · Recent").themedSectionHeader()
+                }
+                .themedListRow()
+            }
+
+            Section {
+                NavigationLink {
+                    HoerenStatsView()
+                } label: {
+                    Label {
+                        Text("Statistik · What you hear well")
+                    } icon: {
+                        Image(systemName: "chart.bar").foregroundStyle(HoerenTile.tint).accessibilityHidden(true)
                     }
                 }
-                .pickerStyle(.segmented)
             }
-            Section("Zahlen-Diktat") {
-                ForEach(HoerenNumberKind.kinds(for: level)) { kind in
-                    NavigationLink {
-                        ZahlenDiktatView(kind: kind, level: level)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(kind.germanLabel)
-                            Text(kind.englishLabel).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
+            .themedListRow()
         }
-        .navigationTitle("Hören")
+        .themedListScreen()
+        .navigationTitle(HoerenTile.title)
     }
 }
 
-struct ZahlenDiktatView: View {
-    let kind: HoerenNumberKind
-    let level: CEFRLevel
-    @State var items: [HoerenNumberItem] = []
-    @State var index = 0
-    @State var right = 0
-    @State var typed = ""
-    @State var verdict: Bool?
-    /// Logged at the end, or on leaving with an answer, as iOS saves a Hören round.
-    @State var studyRound = StudyRound(minimumItems: 1) { .hoeren(max(1, $0)) }
+/// What the ear does well and where it slips (iOS's `HoerenStatsView`): the shared list over this
+/// phone's rounds.
+struct HoerenStatsView: View {
+    @State var history = HoerenHistory.shared
 
     var body: some View {
-        VStack(spacing: 18) {
-            if index < items.count {
-                let item = items[index]
-                ScoreLine(done: index, right: right, total: items.count)
-                HStack(spacing: 12) {
-                    Button { GermanVoice.shared.speak(item.spoken, slow: false) } label: {
-                        // SkipUI tints symbols with foregroundStyle (else Color.primary), not with
-                        // the prominent button's content colour, so set it as iOS draws it.
-                        Label("Anhören", systemImage: "play.fill")
-                            .foregroundStyle(Color.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
+        HoerenStatsList(rounds: history.facts)
+    }
+}
+
+/// Worum geht's?, as iOS's `HoerenStoryPickerView`: pick a story to hear without its text. Opens
+/// the story in Hören mode, where the predict, listen, summarise and compare steps live.
+struct HoerenStoryPickerView: View {
+    @State var library = StoryLibrary.shared
+
+    var body: some View {
+        List {
+            if library.stories.isEmpty {
+                Section {
+                    VStack(spacing: 8) {
+                        Text("No stories yet").font(.headline)
+                        Text("Make a story in Stories first. A Dialog or a News report works best for listening.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-                    .buttonStyle(.borderedProminent)
-                    Button { GermanVoice.shared.speak(item.spoken, slow: true) } label: {
-                        Text("Langsam").frame(maxWidth: .infinity, minHeight: 44)
-                    }
-                    .buttonStyle(.bordered)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
                 }
-                TextField("Was hast du gehört?", text: $typed)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.title2)
-                    .disabled(verdict != nil)
-                if let verdict {
-                    VStack(spacing: 6) {
-                        Text(verdict ? "Richtig!" : "Gehört: \(item.written)")
-                            .font(.headline)
-                            .foregroundStyle(verdict ? Color.green : Color.red)
-                        Text(item.spelled).font(.footnote).multilineTextAlignment(.center)
-                        Button("Weiter") { next() }
-                            .buttonStyle(.borderedProminent)
-                    }
-                } else {
-                    Button("Prüfen") { check(item) }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
+                .themedListRow()
             } else {
-                Text("\(right) von \(items.count) richtig").font(.title2)
-                Button("Neue Runde") { newRound() }.buttonStyle(.borderedProminent)
+                Section {
+                    ForEach(library.stories, id: \.id) { story in
+                        NavigationLink {
+                            StoryDetailView(storyID: story.id, initialMode: .listen)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(story.title).font(.body.weight(.medium))
+                                Text([story.levelRaw, story.genre.label, story.hasKeyPoints ? "key points" : nil]
+                                        .compactMap { $0 }.joined(separator: " · "))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("You'll guess some words first, hear the story with the text hidden, write the gist in English, then compare it with the story's key points.")
+                }
+                .themedListRow()
             }
-            Spacer()
         }
-        .padding()
-        .navigationTitle(kind.germanLabel)
-        .onAppear { if items.isEmpty { newRound() } }
-        .onDisappear { studyRound.finish() }
-    }
-
-    func check(_ item: HoerenNumberItem) {
-        let ok = HoerenNumberAnswer.parse(typed, kind: kind)
-            .map { HoerenNumberAnswer.matches($0, expected: item.value, kind: kind) } ?? false
-        if ok { right += 1 }
-        verdict = ok
-    }
-
-    func next() {
-        // An item heard and answered counts, right or wrong (iOS: listening is the work).
-        if verdict != nil { studyRound.add() }
-        typed = ""
-        verdict = nil
-        index += 1
-        if index < items.count { GermanVoice.shared.speak(items[index].spoken, slow: false) } else { studyRound.finish() }
-    }
-
-    func newRound() {
-        studyRound.start()
-        var rng = SystemRandomNumberGenerator()
-        items = HoerenNumberGenerator.round(kinds: [kind], level: level, mode: .bare, count: 10, rng: &rng)
-        index = 0
-        right = 0
-        typed = ""
-        verdict = nil
-        if let first = items.first { GermanVoice.shared.speak(first.spoken, slow: false) }
+        .themedListScreen()
+        .navigationTitle(HoerenRoundKind.gist.germanLabel)
+        .onAppear { library.reload() }
     }
 }

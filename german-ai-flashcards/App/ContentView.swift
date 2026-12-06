@@ -83,6 +83,7 @@ struct ContentView: View {
     @State private var zeichnenDebug: ZeichnenDebugOpen?
     @State private var schreibenDebug: SchreibenDebugOpen?
     @State private var hoerenDebug: HoerenDebugOpen?
+    @State private var inkProbeDebug: InkProbeDebugOpen?
     @State private var spieleDebug: SpieleDebugOpen?
     /// `-jobPrep.debugOpen hub|count|phrases|formulas|posting|collect|pdf|save`: the job-ad word count and Collect mode.
     @State private var jobVocabDebug: JobVocabDebugOpen?
@@ -308,6 +309,16 @@ struct ContentView: View {
             .environment(router)
             .environment(settingsRouter)
         }
+        .sheet(item: $inkProbeDebug) { open in
+            NavigationStack {
+                InkProbeView(cannedResults: open == .results ? InkProbeDebugOpen.cannedResults : nil)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { inkProbeDebug = nil }
+                        }
+                    }
+            }
+        }
         .sheet(item: $hoerenDebug) { open in
             NavigationStack {
                 HoerenDebugScreen(open: open, modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
@@ -338,6 +349,9 @@ struct ContentView: View {
                     switch open {
                     case .hub: SchreibblattHubView()
                     case .wahl: SchreibblattWortwahlView()
+                    case .setup:
+                        SchreibblattSetupView(words: SchreibblattDebugPictures.seedCards(in: modelContext),
+                                              sourceDeckIDs: [])
                     case .blatt:
                         if let sheet = SchreibblattDebugSeeder.newest(in: modelContext) {
                             SchreibblattSheetView(sheet: sheet)
@@ -353,6 +367,10 @@ struct ContentView: View {
                             onDone: { schreibblattDebug = nil })
                     case .mehr:
                         SchreibblattCheckpointSheet(checkpoint: SchreibblattDebugSeeder.moreCheckpoint(in: modelContext)) {
+                            print("[schreibblatt] checkpoint chose \($0)")
+                        }
+                    case .abruf:
+                        SchreibblattCheckpointSheet(checkpoint: SchreibblattDebugSeeder.abrufCheckpoint(in: modelContext)) {
                             print("[schreibblatt] checkpoint chose \($0)")
                         }
                     }
@@ -628,6 +646,11 @@ struct ContentView: View {
             if UserDefaults.standard.bool(forKey: "sync.debugOpen") {
                 settingsRouter.route = .sync
             }
+            // `-help.debugOpen 1` opens Settings ▸ About ▸ Help & Docs (on the Mac: the Settings
+            // window on that pane).
+            if UserDefaults.standard.bool(forKey: "help.debugOpen") {
+                settingsRouter.route = .help
+            }
             // `-sync.debugSeedSchema 1` puts every KarteiItem field into the Development schema
             // before a Production deploy (docs/ICLOUD_SYNC.md ▸ Shipping). Needs a signed-in device.
             if UserDefaults.standard.bool(forKey: "sync.debugSeedSchema") {
@@ -647,6 +670,10 @@ struct ContentView: View {
             if UserDefaults.standard.bool(forKey: "schreibblatt.debugSeed") {
                 let seeded = SchreibblattDebugSeeder.seed(in: modelContext)
                 print("[schreibblatt] seeded \(seeded.title): \(seeded.strokeCount) strokes")
+            }
+            // `-schreibblatt.debugExportPDF 1`: the newest sheet's PDF into Documents.
+            if UserDefaults.standard.bool(forKey: "schreibblatt.debugExportPDF") {
+                print("[schreibblatt] pdf \(SchreibblattDebugSeeder.exportNewestPDF(in: modelContext))")
             }
 
             // `-schreibblatt.debugOpen hub|wahl|blatt`: the Schreibblatt hub sits under the third
@@ -691,6 +718,12 @@ struct ContentView: View {
                 hoerenDebug = HoerenDebugOpen(argument: raw)
                 print("[hoeren] open \(raw): \(hoerenDebug == nil ? "no such screen" : "ok")")
             }
+            // `-inkProbe.debugOpen probe|results`: Settings ▸ Developer ▸ Schrift-Probe (iPad);
+            // `results` is a canned run, since the simulator has no Pencil.
+            if let raw = UserDefaults.standard.string(forKey: "inkProbe.debugOpen") {
+                inkProbeDebug = InkProbeDebugOpen(rawValue: raw)
+                print("[inkProbe] open \(raw): \(inkProbeDebug == nil ? "no such screen" : "ok")")
+            }
             if UserDefaults.standard.bool(forKey: "hoeren.debugVerify") {
                 print(HoerenDebugSeeder.runVerification())
             }
@@ -730,6 +763,31 @@ struct ContentView: View {
                     newBudget: WortschatzPrefs.newPerDay(), sessionCap: WortschatzPrefs.sessionCap()
                ) {
                 router.launch(.cardDeck(session))
+            }
+            // `-cards.debugOpen writeFace|writeGap|writeUnchecked|writeRevealed|writeGapRevealed|writeRight|writeUncheckedRevealed|writeTyping|writeFullscreen|writeFullscreenRevealed|writeOptions|writeOptionsEmpty|writeLowercase|writeSpelling|writeRetry|writeInk|writeList…`:
+            // the Schreiben face on a seeded deck (docs/WRITING_RECALL.md ▸ Debug). Turns the face on.
+            if let raw = UserDefaults.standard.string(forKey: "cards.debugOpen") {
+                if let open = WriteFaceDebugOpen(argument: raw),
+                   let deck = open.isList ? WriteFaceDebugSeeder.seedList(in: modelContext)
+                                          : WriteFaceDebugSeeder.seed(open, in: modelContext) {
+                    UserDefaults.standard.set(true, forKey: CardStudyPrefs.writeFaceKey)
+                    open.applyDefaults(.standard)
+                    if open.opensFullscreen {
+                        WriteFaceDebugOpen.pendingFullscreen = open
+                    } else {
+                        WriteAnswerFace.debugScript = open.script
+                    }
+                    WriteListDebugScript.pending = open.listScript
+                    // `-cards.debugStyle leitner|default`: the list (or face) in another mode.
+                    let styleArg = (UserDefaults.standard.string(forKey: "cards.debugStyle") ?? "").lowercased()
+                    let style = FlashcardStyle.allCases.first { $0.rawValue.lowercased() == styleArg } ?? .anki
+                    var session = deckStore.session(for: deck, style: style)
+                    session.autoStart = !open.showsSetup
+                    router.launch(.cardDeck(session))
+                    print("[cards] open \(raw): ok")
+                } else {
+                    print("[cards] open \(raw): no such screen (or sync is running)")
+                }
             }
             // `-stories.debugSeed 1` / `-stories.debugOpen 1` / `-stories.debugRemove 1`: an
             // illustrated story without running diffusion, so the reader's three picture layouts
@@ -984,7 +1042,7 @@ struct ContentView: View {
                 visitedTabs.insert(newTab)
                 // Pressing Home always lands on the hub root, even when arriving from
                 // another tab with screens still pushed on Home's stack.
-                if newTab == .home { homeResetToken += 1 }
+                if newTab.popsToRootOnArrival { popToRoot(newTab) }
             }
             // The NavBar floats over the tabs, so the tabs stop at its top edge: every screen on
             // every tab, pushed or root, ends above the bar with no margin of its own. Padding,
@@ -1030,12 +1088,7 @@ struct ContentView: View {
                     onReselect: { tab in
                         // Re-tapping the active tab pops any pushed sub-screen back to
                         // that tab's root view.
-                        switch tab {
-                        case .home: homeResetToken += 1
-                        case .grammar: grammarResetToken += 1
-                        case .settings: settingsResetToken += 1
-                        case .library: break
-                        }
+                        if tab.popsToRootOnReselect { popToRoot(tab) }
                     }
                 )
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.shellSpace)).minY } action: {
@@ -1143,6 +1196,17 @@ struct ContentView: View {
     /// first for the same reason it does in `showSettingsRoute`: the tab is lazily gated, and
     /// `onChange(of: selectedTab)` only inserts after the body pass. The token bump lands on the
     /// hub root, the way pressing the tab itself does.
+    /// A fresh identity for the tab's stack (or its root's reset token), which pops it to the root.
+    /// The rule for when (`MenuTab.popsToRootOnReselect` / `…OnArrival`) is shared with Android.
+    private func popToRoot(_ tab: MenuTab) {
+        switch tab {
+        case .home: homeResetToken += 1
+        case .grammar: grammarResetToken += 1
+        case .settings: settingsResetToken += 1
+        case .library: break
+        }
+    }
+
     private func showGrammarTab() {
         visitedTabs.insert(.grammar)
         selectedTab = .grammar

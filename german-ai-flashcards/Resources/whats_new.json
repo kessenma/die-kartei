@@ -16,7 +16,7 @@
       "highlights": [
         {
           "title": "Wortgruppen · Phrases",
-          "detail": "Phrases like „eine Störung beheben“ become cards that hide the verb or preposition for you to pick, added from Save phrase, a card's example sentence or a lesson's answers.",
+          "detail": "Phrases like „eine Störung beheben“ become cards that hide the verb or preposition for you to pick.",
           "symbol": "text.word.spacing"
         },
         {
@@ -26,7 +26,7 @@
         },
         {
           "title": "Schreiben · Writing",
-          "detail": "Keep a German journal or write an essay to a prompt, by keyboard or Pencil, have the tutor check it sentence by sentence, and share what you find hard with your coach.",
+          "detail": "Keep a journal or write an essay to a prompt, by keyboard or Pencil, have the tutor check it sentence by sentence, and share what's hard with your coach.",
           "symbol": "square.and.pencil"
         },
         {
@@ -46,42 +46,42 @@
         },
         {
           "title": "Schreibblatt · Writing sheet",
-          "detail": "Write a big deck in parts with flashcard checkpoints, keep your words floating beside the sheet, and see handwriting on your day tracker. Missed cards can ask to be written out.",
+          "detail": "Write a big deck in parts with flashcard checkpoints, keep your words beside the sheet, and see handwriting on your day tracker. Missed cards can ask to be written out.",
           "symbol": "applepencil.and.scribble"
         },
         {
           "title": "Wortliste · Word list",
-          "detail": "See a deck as one table with the words you missed and how often you wrote each by hand, test yourself, and send it to a tutor as a PDF, spreadsheet or text.",
+          "detail": "See a deck as one table with your misses and handwriting counts, test yourself, and send it to a tutor as a PDF, spreadsheet or text.",
           "symbol": "tablecells"
         },
         {
           "title": "Hören · Listening room",
-          "detail": "A new room on Home: type numbers you hear once, write down sentences from dictation and see which endings you missed, and track what your ear catches.",
+          "detail": "A new room on Home: type numbers you hear, write sentences from dictation and see which endings you missed.",
           "symbol": "headphones"
         },
         {
           "title": "Worum geht's? · The gist of a story",
-          "detail": "In a story's Hören mode, guess the words first, listen with the text hidden, sum it up in English, then tick it against the story's key points.",
+          "detail": "In a story's Hören mode, guess the words, listen with the text hidden, sum it up in English, then check it against the key points.",
           "symbol": "text.bubble"
         },
         {
           "title": "Leicht · Easy practice",
-          "detail": "After a hard session, Today offers a quick round of cards you already know, and stories can be written in Leicht lesen: a level below yours, longer, with few new words.",
+          "detail": "After a hard session, Today offers a quick round of cards you know, and stories come in Leicht lesen: a level below yours, longer, with few new words.",
           "symbol": "leaf"
         },
         {
           "title": "Deutschkurs · Your class, everywhere",
-          "detail": "Conversations work in what your class covered, Today offers your class words and grammar, and a sent worksheet comes back a day and a week later, answers hidden.",
+          "detail": "Chats use what your class covered, Today offers your class words and grammar, and a sent worksheet comes back a day and a week later, answers hidden.",
           "symbol": "graduationcap"
         },
         {
           "title": "Rund um die Stunde · Around each class",
-          "detail": "Prepare the day before, recall three things after, save questions for your teacher, keep her corrections as cards, rehearse with the tutor, and send her a progress report.",
+          "detail": "Prepare the day before, recall three things after, save questions for your teacher, keep her corrections as cards, and send her a progress report.",
           "symbol": "calendar.badge.clock"
         },
         {
           "title": "Erste Schritte · Getting started",
-          "detail": "Deutschkurs starts with a short setup for your class, your tutor or learning on your own, then a checklist that ticks itself off as you go. Restart it from the ? button.",
+          "detail": "Deutschkurs starts with a short setup for your class, your tutor or learning alone, then a checklist that ticks itself off. Restart it from the ? button.",
           "symbol": "checklist"
         },
         {
@@ -91,7 +91,7 @@
         },
         {
           "title": "Stammtisch · Keep up with a real chat",
-          "detail": "A free conversation where the topic jumps every few turns, an optional timer has the tutor move on, background noise is optional, and Ach so! or Genau. is one tap.",
+          "detail": "A free chat where the topic jumps every few turns, with an optional timer and background noise, and Ach so! or Genau. in one tap.",
           "symbol": "person.3.fill"
         },
         {
@@ -101,7 +101,7 @@
         },
         {
           "title": "Wörter sammeln · Collect words from job ads",
-          "detail": "Tap, or circle with the Pencil (on the text or the PDF), the words you don't know in a job ad and add them all to a deck at once, or count the words across several ads to see which ones they share.",
+          "detail": "Tap or circle the words you don't know in a job ad and add them all to a deck at once, or see which words several ads share.",
           "symbol": "checklist"
         },
         {
@@ -111,8 +111,28 @@
         },
         {
           "title": "Schreibblatt · Table to table",
-          "detail": "Keep the wrist guard on: Zurück and Weiter on the dock move between tables, and a finished table offers the next. New Einzeln format shows one table at a time. Two-finger scrolling with the guard on works again, and after the cards you can add more from the deck.",
+          "detail": "With the wrist guard on, Zurück and Weiter move between tables, Einzeln shows one at a time, two fingers scroll again, and you can add words after the cards.",
           "symbol": "applepencil.and.scribble"
+        },
+        {
+          "title": "Bedienung · Easier to use",
+          "detail": "Screen readers name card buttons, small buttons are easier to tap, grey text is easier to read, cards flip without jumping, and big text fits.",
+          "symbol": "accessibility"
+        },
+        {
+          "title": "Schreiben · Write from memory",
+          "detail": "Cards, Diktat and Schreibblatt can ask for the German.",
+          "symbol": "pencil.line"
+        },
+        {
+          "title": "Hilfe · Help & Docs",
+          "detail": "Settings ▸ About ▸ Help & Docs links the new feature guide, the website and the privacy policy.",
+          "symbol": "questionmark.circle"
+        },
+        {
+          "title": "Schreibblatt · Bilder",
+          "detail": "Turn on Bilder to see each word's picture as you write.",
+          "symbol": "photo"
         }
       ]
     },

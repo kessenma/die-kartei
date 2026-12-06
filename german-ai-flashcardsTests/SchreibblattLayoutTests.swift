@@ -579,4 +579,64 @@ import Testing
         #expect(sheet.cell(at: CGPoint(x: 300, y: 100)) == nil, "the header")
         #expect(sheet.cell(at: CGPoint(x: 300, y: 900)) == nil, "the paper below the tables")
     }
+
+    // MARK: - Abruf's Lösung table (A4)
+
+    private func recall(_ words: [SchreibblattWord] = SchreibblattLayoutTests.words, repetitions: Int = 3,
+                        format: SchreibblattFormat = .init()) -> SchreibblattLayout {
+        SchreibblattLayout(words: words, repetitions: repetitions, prefillEnglish: true,
+                           paper: format.paper(wordCount: words.count, repetitions: repetitions, recall: true),
+                           hideGerman: true, recallSeed: 7)
+    }
+
+    @Test func a4AbrufPutsThreePassesOfFiveOnAPage() {
+        // No Vorlage to reprint: three Lösung tables of five to an upright page, as on paper.
+        #expect(recall(repetitions: 3).pageCount == 1)
+        #expect(recall(repetitions: 6).pageCount == 2)
+        #expect(SchreibblattLayout.writingTablesPerPage(rows: 5, paper: SchreibblattLayout.Paper.a4.recall) == 3)
+        // The help line sits between the header and the first table.
+        let sheet = recall()
+        #expect(sheet.hintFrame.minY == sheet.headerFrame.maxY)
+        #expect(sheet.tables[0].labelFrame.minY >= sheet.hintFrame.maxY)
+    }
+
+    @Test func abrufColumnsLeaveTheGermanTheMostRoom() {
+        let sheet = recall()
+        for table in sheet.tables {
+            let row = table.rows[0]
+            let solution = row.solutionCell!
+            #expect(row.germanCell.width > solution.width && solution.width > row.marksCell!.width)
+            #expect(row.englishCell.width >= table.frame.width * 0.2 - 0.5)
+            #expect(row.englishCell.width <= table.frame.width * 0.32 + 0.5)
+        }
+    }
+
+    @Test func abrufNotebookLinesFollowTheRowsUnderTheHeadings() {
+        let sheet = recall()
+        let lines = Set(sheet.notebookLineYs(page: 0))
+        for table in sheet.tables {
+            for row in table.rows {
+                #expect(lines.contains(row.frame.minY) && lines.contains(row.frame.maxY))
+            }
+        }
+    }
+
+    @Test func abrufWrittenRowsAreTheGermanCellsAndNeedNoEnglish() {
+        let sheet = recall()
+        let table = sheet.tables[1]
+        // A word in the German cell of two rows; a scribble in the Lösung counts for nothing.
+        let ink = [table.rows[0].germanCell.insetBy(dx: 20, dy: 6), table.rows[3].germanCell.insetBy(dx: 20, dy: 6),
+                   table.rows[1].solutionCell!.insetBy(dx: 30, dy: 6)]
+        #expect(sheet.writtenRows(of: table, ink: ink) == [0, 3])
+        #expect(!sheet.isWritten(table, ink: ink))
+        #expect(sheet.isWritten(table, ink: table.rows.map { $0.germanCell.insetBy(dx: 20, dy: 6) }))
+    }
+
+    @Test func anEinzelnAbrufSheetIsOneTableAPage() {
+        for arrangement in SchreibblattArrangement.singles {
+            let sheet = recall(repetitions: 3, format: .init(arrangement: arrangement))
+            #expect(sheet.pageCount == 3)
+            #expect((0..<3).allSatisfy { sheet.tables(onPage: $0).count == 1 })
+        }
+    }
 }

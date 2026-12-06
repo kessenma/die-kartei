@@ -57,6 +57,7 @@ struct GrammarHubView: View {
         List {
             Section {
                 modePicker
+                    .themedPlainInset()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
             }
@@ -70,7 +71,8 @@ struct GrammarHubView: View {
                 nachschlagenSection.themedListRow()
             }
         }
-        .themedListScreen()
+        // Plain on Grundform: square rows, not grouped pills (UI_POLISH Phase 7).
+        .themedListScreen(plain: true)
         .navigationTitle("Grammatik · Grammar")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -126,9 +128,6 @@ struct GrammarHubView: View {
 
     // MARK: - Weiter · Up next
 
-    /// A story's steps take about this long end to end, for the hero's subtitle.
-    private static let storyMinutes: [KasusStep: Int] = [.lesen: 8, .finden: 6, .einsetzen: 4]
-
     /// Where to pick up: a shaky case's story, an unplayed story, the first unfinished step from
     /// the learner's start unit, or the story played longest ago. Derived on every render.
     private var hero: KasusHero {
@@ -148,93 +147,13 @@ struct GrammarHubView: View {
                     lessonUnit = hero.unit
                 }
             } label: {
-                HStack(spacing: 12) {
-                    if let art = heroArt(hero) {
-                        GrammarTaskArtView(art: art, tint: hero.unit.color)
-                    } else {
-                        GrammarRowChip(symbol: heroSymbol(hero), tint: hero.unit.color, size: 44)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(heroTitle(hero))
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        Text(heroSubtitle(hero))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        if case .shaky(let focus) = hero.reason {
-                            Label("Coach: \(GrammarCase(focus: focus)?.name ?? hero.unit.germanTitle) braucht Übung",
-                                  systemImage: "flame.fill")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: { if case .lesson = hero.action { "book.pages" } else { "play.circle.fill" } }())
-                        .font(.title2)
-                        .foregroundStyle(.tint)
-                }
-                .padding(.vertical, 4)
-                .contentShape(Rectangle())
+                KasusHeroRow(hero: hero)
             }
             .buttonStyle(.plain)
         } header: {
             Text("Weiter · Up next")
                 .themedSectionHeader()
         }
-    }
-
-    /// The unit's symbol, or the lesson's and an exercise's own. Only a story still reaches this:
-    /// every other hero action has a task drawing (`heroArt`).
-    private func heroSymbol(_ hero: KasusHero) -> String {
-        switch hero.action {
-        case .lesson:                  KasusRoundStep.lesson.meta.symbol
-        case .concept(let exercise):   exercise.symbol
-        case .story, .quickRound:      hero.unit.symbol
-        }
-    }
-
-    /// The hero's task drawing, where the row is one task: the lesson, a Verstehen exercise, the
-    /// Schnellrunde. A story is three steps rather than one shape, so it keeps the unit's chip.
-    private func heroArt(_ hero: KasusHero) -> GrammarTaskArt? {
-        switch hero.action {
-        case .lesson:                 KasusRoundStep.lesson.meta.art
-        case .concept(let exercise):  exercise.art
-        case .quickRound:             KasusRoundStep.quick.meta.art
-        case .story:                  nil
-        }
-    }
-
-    /// Dativ · „Der verlorene Schlüssel“, Akkusativ · Schnellrunde, Dativ · Lektion, Dativ · Rollen.
-    private func heroTitle(_ hero: KasusHero) -> String {
-        if let title = hero.storyTitle {
-            return "\(hero.unit.germanTitle) · „\(title)“"
-        }
-        switch hero.action {
-        case .lesson:                 return "\(hero.unit.germanTitle) · Lektion"
-        case .concept(let exercise):  return "\(hero.unit.germanTitle) · \(exercise.germanTitle)"
-        case .story, .quickRound:     return "\(hero.unit.germanTitle) · Schnellrunde"
-        }
-    }
-
-    /// The steps still ahead in the story and roughly how long they take, or the Schnellrunde's
-    /// cases, or the Verstehen piece and its minutes.
-    private func heroSubtitle(_ hero: KasusHero) -> String {
-        switch hero.action {
-        case .lesson:
-            return "Verstehen · What this case is · about 2 min"
-        case .concept(let exercise):
-            return "Verstehen · \(exercise.englishTitle) · about \(exercise.minutes) min"
-        case .story, .quickRound:
-            break
-        }
-        guard let step = hero.step else {
-            return "10 Sätze · \(hero.unit.casesInPlay.map(\.short).joined(separator: " + "))"
-        }
-        let steps = [KasusStep.lesen, .finden, .einsetzen].drop { $0 != step }
-        let path = steps.map(\.germanLabel).joined(separator: " → ")
-        let minutes = Self.storyMinutes[step] ?? 8
-        let line = "\(path) · about \(minutes) min"
-        return hero.reason == .review ? "Wiederholen · \(line)" : line
     }
 
     /// Reference below study, history last: the endings table directly (the one time-critical
@@ -278,19 +197,13 @@ struct GrammarHubView: View {
                 .themedSectionHeader()
         } footer: {
             Text("Go top to bottom or jump in anywhere. The levels are a guide, not a gate.")
+                .themedSectionFooter()
         }
     }
 
-    /// ①–⑤: the path reads as a path, even entered mid-way through a deep link.
-    private func waypoint(_ unit: KasusUnit) -> String {
-        let marks = ["①", "②", "③", "④", "⑤"]
-        guard let index = KasusUnit.allCases.firstIndex(of: unit), index < marks.count else { return "" }
-        return marks[index]
-    }
-
     private func unitRow(_ unit: KasusUnit) -> some View {
-        GrammarShelfRow(title: "\(waypoint(unit)) \(unit.germanTitle) · \(unit.englishRole)",
-                        subtitle: unit.exampleForms,
+        GrammarShelfRow(title: GrammarShelfText.title(unit),
+                        subtitle: GrammarShelfText.subtitle(unit),
                         shaky: isShaky(unit.focus), level: unit.levelLabel) {
             GrammarRowChip(symbol: unit.symbol, tint: unit.color)
         } trailing: {
@@ -298,26 +211,9 @@ struct GrammarHubView: View {
         }
     }
 
-    /// One dot for Verstehen (the lesson read and every offered drill played), one per story
-    /// (filled once its Markieren and Endungen are both played) and one for the Schnellrunde.
-    /// Keyed on (storyID, unit, step), never on a title.
+    /// One dot for Verstehen, one per story and one for the Schnellrunde (KasusHubRows.swift).
     private func progressDots(_ unit: KasusUnit) -> some View {
-        let progress = KasusProgress(rounds: rounds)
-        let done = [progress.verstehenDone(unit, offered: KasusConceptBank.bundled.offered(for: unit))]
-            + KasusStoryBank.bundled.stories(for: unit).map { story in
-                progress.isDone(storyID: story.id, unit: unit, step: .find)
-                    && progress.isDone(storyID: story.id, unit: unit, step: .fill)
-            } + [progress.quickRoundDone(unit)]
-        return HStack(spacing: 3) {
-            ForEach(Array(done.enumerated()), id: \.offset) { _, filled in
-                Circle()
-                    .strokeBorder(unit.color, lineWidth: 1.2)
-                    .background(Circle().fill(filled ? unit.color : .clear))
-                    .frame(width: 7, height: 7)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(done.filter { $0 }.count) of \(done.count) done")
+        KasusUnitDots(unit: unit, progress: KasusProgress(rounds: rounds))
     }
 
     // MARK: - Verwechslungs-Paar
@@ -366,6 +262,7 @@ struct GrammarHubView: View {
                 .themedSectionHeader()
         } footer: {
             Text("Each area: learn, practice, look up.")
+                .themedSectionFooter()
         }
     }
 

@@ -1,0 +1,76 @@
+---
+// "What's in it": the screenshot grid plus a short list of the other rooms.
+import features from '../../data/features.yml';
+import site from '../../data/site.yml';
+import FeatureBlurb from './FeatureBlurb.astro';
+---
+<section class="section" id="features">
+  <div class="wrap">
+    <h2 class="section-title">What's in it</h2>
+    <div class="grid">
+      {features.grid.map((f) => <FeatureBlurb {...f} />)}
+    </div>
+    <h3 class="more-title">Also in the app</h3>
+    <ul class="more">
+      {features.more.map((m) => (
+        <li>
+          <a href={`${site.links.docs}${m.docs}`} lang="de">{m.title}</a>
+          <span>{m.text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 28px;
+    margin-top: 24px;
+  }
+  .more-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 48px 0 12px;
+  }
+  .more {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 28px;
+  }
+  .more li {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+  .more a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .more a:hover {
+    text-decoration: underline;
+  }
+  .more span {
+    color: var(--muted-fg);
+    font-size: 0.95rem;
+  }
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+    .more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

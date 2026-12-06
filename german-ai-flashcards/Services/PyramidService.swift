@@ -15,6 +15,10 @@
 //  Nothing is stored: the pyramid is rebuilt from live data every time it appears, so it can
 //  never drift from the truth.
 //
+//  Foundation only and shared with Android (DieKarteiCore): the inputs come through the facts
+//  protocols both apps' stats adopt. iOS's call with its SwiftData models is
+//  PyramidService+Platform.swift.
+//
 //  Two channels, one pyramid. Every layer reports what the learner has **proven here** (earned)
 //  separately from what the placement estimate says they **already knew** (provisional). Without
 //  that split the pyramid measures time-in-app rather than German: a B2 speaker who knows all 585
@@ -78,25 +82,24 @@ enum PyramidService {
     static let conversationGoal = 20
     /// The grammar structures the Kern layer is built from.
     static let coreGrammar: [GrammarFocus] = [.akkusativ, .dativ, .artikel, .praepositionen]
-    /// Anki's classic maturity bar — three weeks of spacing means a word survived real forgetting.
-    nonisolated static let matureIntervalDays = 21
-    /// The fast path to the same conclusion: consecutive correct reviews. `SavedCard.repetitions`
-    /// resets on a lapse, so this already means "right three times running, right now" — no extra
-    /// `lapses == 0` test, which would wrongly exclude a word forgotten once and then relearned.
-    nonisolated static let provenRepetitions = 3
+    // `matureIntervalDays` and `provenRepetitions` are in PyramidService+Maturity.swift (shared).
 
     // MARK: Gather
 
+    /// The pyramid's inputs as plain facts, so both apps feed it: iOS's SwiftData models and
+    /// Android's records adopt the same protocols. iOS's call with its models is in
+    /// PyramidService+Platform.swift. `conversationsLogged` is the study log's finished-chat count;
+    /// `conversationSummaries` holds one entry per conversation (nil where it has no summary).
     static func snapshot(
-        prepositionStats: [PrepositionStat],
-        cards: [SavedCard],
-        storyAttempts: [StoryQuizAttempt],
-        profile: LearnerProfile?,
-        studyDays: [StudyDay],
-        articleStats: [ArticleWordStat] = [],
-        matchingStats: [MatchingPairStat] = [],
-        placement: PlacementResult? = nil,
-        conversations: [ChatConversation] = []
+        prepositionStats: [some PrepositionStatFacts],
+        cards: [some WortschatzCard],
+        storyAttempts: [some StoryQuizFacts],
+        grammar: [String: GrammarSkill],
+        conversationsLogged: Int,
+        articleStats: [some ArticleWordStatFacts],
+        matchingStats: [some MatchingPairStatFacts],
+        placement: PlacementResult?,
+        conversationSummaries: [ConversationSummary?]
     ) -> PyramidSnapshot {
         var s = PyramidSnapshot()
 
@@ -126,7 +129,6 @@ enum PyramidService {
 
         // Grammatik-Kern — a structure counts once it exists in the profile and sits below the
         // shaky threshold (the same cutoff Coach's Notes uses).
-        let grammar = profile?.grammar ?? [:]
         s.coreGrammarCount = coreGrammar.count
         s.solidCoreGrammar = coreGrammar.filter { focus in
             guard let skill = grammar[focus.rawValue] else { return false }
@@ -136,9 +138,9 @@ enum PyramidService {
         // Spitze — production, and the one layer no quiz can shortcut. Counting finished chats
         // rewarded showing up: twenty abandoned two-turn sessions would crown the pyramid. When
         // there are summaries to read, the peak asks instead for conversations actually held well.
-        let judged = conversations.filter { ConversationQualityService.density($0) != nil }
+        let judged = conversationSummaries.filter { ConversationQualityService.density($0) != nil }
         if judged.isEmpty {
-            s.conversations = studyDays.reduce(0) { $0 + $1.conversations }
+            s.conversations = conversationsLogged
             s.conversationGoal = conversationGoal
             s.hasConversationQuality = false
         } else {
@@ -224,9 +226,9 @@ enum PyramidService {
     /// Words the app has watched the learner get wrong and not yet re-prove. These are subtracted
     /// from placement credit, so an estimate decays against evidence instead of standing forever.
     static func refutedWords(
-        cards: [SavedCard],
-        articleStats: [ArticleWordStat],
-        matchingStats: [MatchingPairStat],
+        cards: [some WortschatzCard],
+        articleStats: [some ArticleWordStatFacts],
+        matchingStats: [some MatchingPairStatFacts],
         learned: Set<String>
     ) -> Set<String> {
         var refuted = Set<String>()
@@ -253,9 +255,9 @@ enum PyramidService {
     ///   - or a game graduated it — the same `firstTryStreak` bar the article and matching games
     ///     already use to retire a word from their tricky lists.
     static func learnedWords(
-        cards: [SavedCard],
-        articleStats: [ArticleWordStat],
-        matchingStats: [MatchingPairStat]
+        cards: [some WortschatzCard],
+        articleStats: [some ArticleWordStatFacts],
+        matchingStats: [some MatchingPairStatFacts]
     ) -> Set<String> {
         var learned = Set<String>()
         for card in cards where card.interval >= matureIntervalDays || card.repetitions >= provenRepetitions {
@@ -270,7 +272,7 @@ enum PyramidService {
         return learned
     }
 
-    private static func passedStories(_ attempts: [StoryQuizAttempt], level: CEFRLevel) -> Int {
+    private static func passedStories(_ attempts: [some StoryQuizFacts], level: CEFRLevel) -> Int {
         var passed: Set<UUID> = []
         for attempt in attempts where attempt.level == level && attempt.scorePercentage >= storyPassScore {
             passed.insert(attempt.storyID)

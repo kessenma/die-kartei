@@ -31,10 +31,10 @@ struct KasusLessonView: View {
         self.init(topic: .kasus(unit), onRead: onRead, onPractice: onPractice)
     }
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
-    @State private var page = Self.startPage
+    @State var page = Self.startPage
 
     /// `-kasus.debugLessonPage <n>` opens the lesson on that card (from 0), for screenshots.
     private static var startPage: Int {
@@ -44,8 +44,8 @@ struct KasusLessonView: View {
         0
         #endif
     }
-    @State private var startedAt = Date()
-    @State private var reported = false
+    @State var startedAt = Date()
+    @State var reported = false
 
     private var cards: [KasusLessonCard] { topic.lessonCards }
 
@@ -54,16 +54,21 @@ struct KasusLessonView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollView {
-                    if cards.indices.contains(page) {
-                        card(cards[page], number: page + 1, of: cards.count)
-                            .padding(.horizontal)
-                            .padding(.vertical, 12)
-                            .frame(maxWidth: 640)
-                            .frame(maxWidth: .infinity)
-                            .id(page)
-                            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                                    removal: .opacity))
+                    // Its own slot: SkipUI runs no transition on a ScrollView's direct content, so
+                    // on Android the page sits in a stack of its own (`transitionSlot`).
+                    Group {
+                        if cards.indices.contains(page) {
+                            card(cards[page], number: page + 1, of: cards.count)
+                                .padding(.horizontal)
+                                .padding(.vertical, 12)
+                                .readableWidth(640)
+                                .frame(maxWidth: .infinity)
+                                .id(page)
+                                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
+                                                        removal: .opacity))
+                        }
                     }
+                    .transitionSlot()
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 footer(cards.count)
@@ -86,7 +91,7 @@ struct KasusLessonView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .animation(.snappy(duration: 0.3), value: page)
+            .animation(Motion.snappy(duration: 0.3), value: page)
             .onChange(of: page) { _, new in
                 if new == cards.count - 1 { reportRead() }
             }
@@ -217,7 +222,7 @@ struct KasusLessonView: View {
                 Button {
                     page = max(0, page - 1)
                 } label: {
-                    Label("Zurück", systemImage: "chevron.left")
+                    Label("Zurück", decorativeSystemImage: "chevron.left")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -245,7 +250,7 @@ struct KasusLessonView: View {
         .padding(.horizontal)
         .padding(.top, 10)
         .padding(.bottom, 8)
-        .frame(maxWidth: 640)
+        .readableWidth(640)
         .frame(maxWidth: .infinity)
         .background {
             if appTheme == .klar {
@@ -266,9 +271,9 @@ struct KasusLessonSceneView: View {
     let scene: KasusLessonScene
     var height: CGFloat = 170
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.appTheme) private var appTheme
-    @State private var playing = Self.startsPlaying
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.appTheme) var appTheme
+    @State var playing = Self.startsPlaying
 
     /// `-kasus.debugPlayScene 1` opens every lesson scene live, for a simulator that can't tap.
     private static var startsPlaying: Bool {
@@ -310,7 +315,7 @@ struct KasusLessonSceneView: View {
                 Button {
                     playing.toggle()
                 } label: {
-                    Label(playing ? "Stopp" : "Abspielen · Play", systemImage: playing ? "stop.fill" : "play.fill")
+                    Label(playing ? "Stopp" : "Abspielen · Play", decorativeSystemImage: playing ? "stop.fill" : "play.fill")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -339,7 +344,7 @@ struct KasusLessonSceneView: View {
 struct KasusMnemonicCard: View {
     let mnemonic: KasusMnemonic
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -351,6 +356,7 @@ struct KasusMnemonicCard: View {
                     .font(.subheadline.weight(.semibold))
             } icon: {
                 Image(systemName: mnemonic.symbol)
+                    .accessibilityHidden(true)
                     .foregroundStyle(.tint)
             }
             Text(kasusRich: mnemonic.line)
@@ -370,6 +376,7 @@ struct KasusMnemonicCard: View {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Lektion · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -383,3 +390,4 @@ struct KasusMnemonicCard: View {
 #Preview("Lektion · Nominativ") {
     KasusLessonView(unit: .nominativ)
 }
+#endif

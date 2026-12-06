@@ -119,8 +119,8 @@ struct GrammarBereichView: View {
     }
 
     private func topicRow(_ topic: GrammarTopic, focus: GrammarFocus) -> some View {
-        GrammarShelfRow(title: "\(topic.germanTitle) · \(topic.englishRole)",
-                        subtitle: topic.rowSubtitle,
+        GrammarShelfRow(title: topic.germanTitle,
+                        subtitle: GrammarShelfText.subtitle(role: topic.englishRole, detail: topic.rowSubtitle),
                         shaky: shaky.contains(focus), level: topic.levelLabel) {
             GrammarRowChip(symbol: topic.symbol, tint: topic.color)
         } trailing: {

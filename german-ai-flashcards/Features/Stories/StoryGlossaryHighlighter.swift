@@ -1,5 +1,4 @@
 import Foundation
-import NaturalLanguage
 
 /// The words and phrases of a text that a glossary explains, in the form `SelectableGermanText`
 /// needs them: surface forms as they actually appear, so marking them up is a word-by-word lookup.
@@ -30,6 +29,9 @@ struct GlossaryHighlight: Equatable {
 /// substring search: the word itself, its lemma (`NLTagger` knows German), and finally a short
 /// allow-list of inflection endings for the forms the lemmatizer misses. The endings are kept
 /// deliberately tight — an unrelated compound ("Haus" vs. "Hausaufgabe") must never match.
+///
+/// Shared with Android (DieKarteiCore): the words and their lemmas come from `StoryWordLemmas`
+/// (iOS: NLTagger, StoryGlossaryHighlighter+Platform.swift; Android: the words alone).
 enum StoryGlossaryHighlighter {
 
     static func highlight(for glossary: [GlossaryEntry], in text: String) -> GlossaryHighlight {
@@ -132,22 +134,13 @@ enum StoryGlossaryHighlighter {
     private static func surfaceForms(matching targets: [Target], in text: String) -> [String: GlossaryEntry] {
         guard !targets.isEmpty else { return [:] }
         var forms: [String: GlossaryEntry] = [:]
-        let tagger = NLTagger(tagSchemes: [.lemma])
-        tagger.string = text
-        tagger.setLanguage(.german, range: text.startIndex..<text.endIndex)
-        tagger.enumerateTags(
-            in: text.startIndex..<text.endIndex,
-            unit: .word,
-            scheme: .lemma,
-            options: [.omitPunctuation, .omitWhitespace, .omitOther]
-        ) { tag, range in
-            let word = String(text[range]).lowercased()
-            guard word.count >= 2, forms[word] == nil else { return true }
-            let lemma = tag?.rawValue.lowercased()
+        for token in StoryWordLemmas.words(in: text) {
+            let word = token.word.lowercased()
+            guard word.count >= 2, forms[word] == nil else { continue }
+            let lemma = token.lemma?.lowercased()
             if let target = targets.first(where: { $0.matches(word: word, lemma: lemma) }) {
                 forms[word] = target.entry
             }
-            return true
         }
         return forms
     }

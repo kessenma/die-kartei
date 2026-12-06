@@ -7,9 +7,11 @@
 
 import SwiftUI
 
+// Built into the Android app too: view state isn't `private`, which Skip can't bridge.
+
 struct WortschatzInfoSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         NavigationStack {
@@ -37,7 +39,7 @@ struct WortschatzInfoSheet: View {
                 VStack(spacing: 10) {
                     ForEach(GoetheLevel.allCases) { level in
                         Link(destination: level.pdfURL) {
-                            Label("\(level.rawValue) · \(level.examName)", systemImage: "arrow.up.right.square")
+                            Label("\(level.rawValue) · \(level.examName)", decorativeSystemImage: "arrow.up.right.square")
                                 .frame(maxWidth: 300)
                         }
                         .buttonStyle(.bordered)

@@ -39,17 +39,7 @@ extension GameWord {
                   imageFileName: nil)
     }
 
-    /// A bundled Goethe headword. Skipped when no list has a translation for it, the same rule
-    /// `GoetheVocabService.toVocabCards` applies.
-    init?(_ word: GoetheWord) {
-        guard let translation = word.translation, !translation.isEmpty else { return nil }
-        self.init(german: word.word,
-                  english: translation,
-                  article: word.article,
-                  forms: word.formsLine,
-                  wordType: word.rawWordType,
-                  imageFileName: nil)
-    }
+    // A bundled Goethe headword: `init?(_: GoetheWord)` is in GameSources.swift (shared with Android).
 
     /// A noun the tutor suggested, already checked against the on-device dictionary by
     /// `MLXGenerationService.generateArticleNouns`.

@@ -1,5 +1,8 @@
 import SwiftUI
 
+// Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews), which has
+// its own `DeviceInfo` and `DeviceCapability` for the diagnostics.
+
 // MARK: - Feedback
 
 /// Lets users file a bug report or feature request as a GitHub issue. v1
@@ -38,13 +41,13 @@ struct FeedbackSection: View {
     var body: some View {
         Section {
             Link(destination: issueURL(.bug)) {
-                Label("Report a bug", systemImage: "ladybug")
+                Label("Report a bug", decorativeSystemImage: "ladybug")
             }
             Link(destination: issueURL(.feature)) {
-                Label("Request a feature", systemImage: "lightbulb")
+                Label("Request a feature", decorativeSystemImage: "lightbulb")
             }
             Link(destination: URL(string: "\(repo)/issues")!) {
-                Label("Browse existing issues", systemImage: "list.bullet.rectangle")
+                Label("Browse existing issues", decorativeSystemImage: "list.bullet.rectangle")
             }
         } header: {
             Label {
@@ -57,6 +60,7 @@ struct FeedbackSection: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 16, height: 16)
+                    .accessibilityHidden(true)
             }
             .themedSectionHeader()
         } footer: {

@@ -228,6 +228,7 @@ struct FehlerHero: View {
     }
 }
 
+#if !os(Android)
 #Preview("Finde den Fehler · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -237,5 +238,5 @@ struct FehlerHero: View {
                 .tabItem { Text(theme.label) }
         }
     }
-    .inMemoryModelContainer(for: [LearnerProfile.self, StudyDay.self])
 }
+#endif

@@ -1,0 +1,67 @@
+---
+// The App Store support URL. Keep it short: where answers live and how to reach Kyle.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import site from '../../data/site.yml';
+const issues = `${site.links.github}/issues`;
+---
+<SiteLayout title="Support" description="Help with Die Kartei: the docs, bug reports and feature requests.">
+  <section class="intro">
+    <div class="wrap wrap-narrow">
+      <h1 class="display">Support</h1>
+      <p>Die Kartei is made by one person. These are the ways to get help.</p>
+    </div>
+  </section>
+  <div class="wrap wrap-narrow body">
+    <h2>Read the docs</h2>
+    <p>
+      Every feature has a page with screenshots, what it needs and how to use it:
+      <a href={site.links.docs}>docs.diekartei.app</a>.
+    </p>
+
+    <h2>Report a bug or ask for a feature</h2>
+    <p>Reports go to GitHub, where you can follow what happens to them. A free GitHub account is needed.</p>
+    <ul>
+      <li><a href={`${issues}/new?template=bug_report.yml`}>Report a bug</a></li>
+      <li><a href={`${issues}/new?template=feature_request.yml`}>Request a feature</a></li>
+      <li><a href={issues}>Browse existing issues</a></li>
+    </ul>
+    <p>
+      In the app, Settings ▸ Send Feedback opens the same forms and can add your device details for you.
+    </p>
+
+    <h2>Privacy</h2>
+    <p>What the app stores and where: <a href="/privacy/">privacy policy</a>.</p>
+  </div>
+</SiteLayout>
+
+<style>
+  .intro {
+    padding: 56px 0 20px;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    margin-bottom: 10px;
+  }
+  .intro p {
+    color: var(--muted-fg);
+    margin: 0;
+  }
+  .body {
+    padding-bottom: 72px;
+  }
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    margin: 32px 0 8px;
+  }
+  ul {
+    padding-left: 1.2em;
+  }
+  li {
+    margin: 4px 0;
+  }
+  a {
+    color: var(--primary);
+  }
+</style>

@@ -16,6 +16,9 @@
 
 import Foundation
 import Observation
+#if os(Android)
+import SkipFuse   // Android: @Observable through Skip's registrar, so Compose sees the changes
+#endif
 
 @Observable
 final class PlacementSession {

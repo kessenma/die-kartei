@@ -422,16 +422,7 @@ nonisolated enum WorksheetTutorCheck {
     /// Capitalised words of a correction (past its first word, which may just start the sentence)
     /// that no word of the context shares a stem with: "Eiern" when the item is about "Brot".
     static func strayNouns(in correction: String, context: [String]) -> [String] {
-        let words = WorksheetText.words(in: correction, base: 0).map(\.text)
-        let known = context.flatMap { WorksheetText.words(in: $0, base: 0).map { $0.text.lowercased() } }
-        return words.dropFirst().filter { word in
-            guard word.first?.isUppercase == true, word.count >= 3 else { return false }
-            let lower = word.lowercased()
-            return !known.contains { other in
-                let shared = zip(lower, other).prefix { $0 == $1 }.count
-                return shared >= min(4, min(lower.count, other.count))
-            }
-        }
+        WorksheetStrayNouns.find(in: correction, context: context)
     }
 
     /// The questions for one exercise page: every answered blank, choice and sentence the earlier

@@ -25,7 +25,8 @@ LIST = PKG / "core_files.txt"
 RESOURCES = ["a1_vocabulary", "a2_vocabulary", "b1_vocabulary", "flashcard_topics",
              "grammar_exercises", "grammar_topics", "past_tense_verbs", "story_starters",
              "prepositions", "verb_prepositions", "placement_grammar", "kasus_concepts",
-             "kasus_stories", "kasus_triggers", "gap_choice_items", "writing_prompts"]
+             "kasus_stories", "kasus_triggers", "gap_choice_items", "writing_prompts",
+             "prep3d-manifest", "verb3d-manifest", "kasus3d-manifest"]
 TRIPLE = os.environ.get("CORE_TRIPLE", "aarch64-unknown-linux-android28")
 SDK = os.environ.get("CORE_SWIFT_SDK", "swift-6.4.3-RELEASE_android")
 IMPORT = re.compile(r"^[ \t]*(?:@\w+(?:\(.*?\))?[ \t]+)*import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias)[ \t]+)?(\w+)", re.M)
@@ -37,6 +38,8 @@ def unportable(s):
     allowed = {"Foundation", "Observation", "SkipFuse"}
     if "canImport(CryptoKit)" in s:  # CryptoKit on Apple, swift-crypto elsewhere
         allowed |= {"CryptoKit", "Crypto"}
+    if "canImport(CoreGraphics)" in s:  # CGRect & co. come with Foundation off Apple
+        allowed |= {"CoreGraphics"}
     extra = set(IMPORT.findall(s)) - allowed
     if extra:
         return "imports " + ", ".join(sorted(extra))
@@ -46,8 +49,10 @@ def unportable(s):
 
 
 def candidates():
+    # `X+Platform.swift` is the iOS half of a per-platform pair: the other side has its own file
+    # (in the Android app, or a real file in the core), so it is never shared.
     return [p.relative_to(APP).as_posix() for p in sorted(APP.rglob("*.swift"))
-            if unportable(p.read_text(errors="ignore")) is None]
+            if not p.name.endswith("+Platform.swift") and unportable(p.read_text(errors="ignore")) is None]
 
 
 def check(files):

@@ -1,5 +1,7 @@
 # Android parity audit
 
+> Superseded in part by [v2](ANDROID_PARITY_AUDIT_V2.md) (2026-11-29): what changed since this one, bugs found on a real phone, and the next order of work.
+
 What the iOS app (main @ 42b1cc7) has that the Android port (android-port) doesn't, and an
 order to close the gap. Written 2026-11-27 from reading both codebases, plus two proofs run in
 scratch copies: the 3D scenes exported to GLB and played on the emulator, and the icon

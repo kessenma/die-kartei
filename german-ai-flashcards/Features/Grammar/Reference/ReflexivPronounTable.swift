@@ -13,7 +13,7 @@ struct ReflexivPronounTable: View {
     /// Smaller type and tighter rows, for the pinned strip.
     var compact = false
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     private struct Row: Identifiable {
         let person: String
@@ -77,6 +77,7 @@ struct ReflexivPronounTable: View {
     }
 }
 
+#if !os(Android)
 #Preview("Reflexive pronouns · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -90,3 +91,4 @@ struct ReflexivPronounTable: View {
         }
     }
 }
+#endif

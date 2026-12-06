@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "prep3d-aus-neutral-dim.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

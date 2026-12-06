@@ -5,8 +5,8 @@ import SwiftUI
 struct StoryStyleSheet: View {
     @Binding var selected: StoryGenre
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -40,23 +40,25 @@ struct StoryStyleSheet: View {
 }
 
 /// One tappable style card: icon + label + subtitle on the genre's gradient, with a selection ring.
-private struct StyleCard: View {
+struct StyleCard: View {
     let genre: StoryGenre
     let isSelected: Bool
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Image(systemName: genre.systemImage)
+                        .accessibilityHidden(true)
                         .font(.title2)
                         .symbolRenderingMode(.hierarchical)
                     Spacer()
                     if isSelected {
                         Image(systemName: "checkmark.circle.fill")
+                            .accessibilityHidden(true)
                             .font(.title3)
                     }
                 }
@@ -82,5 +84,6 @@ private struct StyleCard: View {
             .shadow(color: genre.styleAccent.opacity(0.35), radius: 6, y: 3)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : .isButton)
     }
 }

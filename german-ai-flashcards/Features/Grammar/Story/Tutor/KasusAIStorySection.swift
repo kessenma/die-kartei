@@ -240,7 +240,7 @@ struct KasusAIStorySection: View {
                     }
                     Text("\(KasusGenerationCopy.tutorName(row.modelID)) · \(row.date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "play.circle.fill")

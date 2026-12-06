@@ -8,8 +8,8 @@
 //    future rounds toward tricky pairs.
 //  - `MatchingRound` — one row per completed round, backing the progress strip and personal bests.
 //
-//  Plus the value types the game hands up on completion (`MatchingRoundResult`) and gets back
-//  for its summary (`MatchingRoundFeedback`).
+//  The value types the game hands up and gets back, and the rules over these rows, are in
+//  MatchingStatFacts.swift (shared with the Android app).
 //
 
 import Foundation
@@ -60,23 +60,11 @@ final class MatchingPairStat {
         set { confusionsData = try? JSONEncoder().encode(newValue) }
     }
 
-    /// The wrong meaning this word gets paired with most often (nil when it's only ever been
-    /// missed "anonymously", i.e. its English tile was taken by another word).
-    var topConfusion: String? {
-        confusions.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
-    }
-
-    /// Missed repeatedly and not yet re-proven — worth re-drilling and surfacing to the learner.
-    var isTricky: Bool {
-        timesMissed >= MatchingStatsService.troubleMinMisses
-            && firstTryStreak < MatchingStatsService.graduationStreak
-    }
-
-    /// "der See" for display, or just the word when there's no article.
-    var displayGerman: String {
-        german.withArticle(article)
-    }
+    // `topConfusion`, `isTricky`, `displayGerman` and the per-round fold are shared with Android
+    // (`MatchingPairStatFacts`, MatchingStatFacts.swift).
 }
+
+extension MatchingPairStat: MatchingPairStatFacts {}
 
 // MARK: - Per-round history
 
@@ -100,44 +88,7 @@ final class MatchingRound {
     var isPerfect: Bool { firstTryCount == pairCount && pairCount > 0 }
 }
 
-// MARK: - Round hand-off (game → persistence → summary)
+extension MatchingRound: MatchingRoundTotals {}
 
-/// What happened to one pair during a round, reported by `MatchingGameView` on completion.
-struct MatchingPairOutcome {
-    var german: String
-    var article: String?
-    var english: String
-    /// Matched without ever being part of a wrong attempt.
-    var firstTry: Bool
-    /// English meanings the learner wrongly paired this German word with, this round.
-    var wrongEnglishPicks: [String]
-}
-
-/// A finished round, handed up through `onComplete`.
-struct MatchingRoundResult {
-    var outcomes: [MatchingPairOutcome]
-    var durationSeconds: Int
-
-    var pairCount: Int { outcomes.count }
-    var firstTryCount: Int { outcomes.filter(\.firstTry).count }
-}
-
-/// What persistence hands back so the round summary can show history-aware callouts.
-struct MatchingRoundFeedback {
-    /// A pair missed this round, enriched with its lifetime history.
-    struct RepeatMiss: Identifiable {
-        var displayGerman: String
-        var english: String
-        /// Lifetime rounds missed, including this one. `>= 2` reads as "again".
-        var timesMissed: Int
-        /// The wrong meaning it's most often paired with, when that's a repeating pattern.
-        var repeatedConfusion: String?
-        var id: String { displayGerman + "|" + english }
-    }
-
-    /// Fastest perfect round yet for this deck at this board size.
-    var isPersonalBest: Bool
-    var misses: [RepeatMiss]
-
-    static let empty = MatchingRoundFeedback(isPersonalBest: false, misses: [])
-}
+// The round hand-off (`MatchingPairOutcome`, `MatchingRoundResult`, `MatchingRoundFeedback`) is in
+// MatchingStatFacts.swift, shared with the Android app.

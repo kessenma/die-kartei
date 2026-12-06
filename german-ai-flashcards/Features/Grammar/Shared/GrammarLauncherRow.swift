@@ -36,7 +36,7 @@ struct GrammarRowChip: View {
     var tint: Color? = nil
     var size: CGFloat = 34
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     private var style: AnyShapeStyle { tint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.tint) }
     private var ground: AnyShapeStyle {
@@ -45,6 +45,7 @@ struct GrammarRowChip: View {
 
     var body: some View {
         Image(systemName: symbol)
+            .accessibilityHidden(true)
             .font(size >= 40 ? .title2 : .title3)
             .foregroundStyle(style)
             .frame(width: size, height: size)
@@ -59,7 +60,7 @@ struct GrammarRowFlame: View {
         Image(systemName: "flame.fill")
             .font(.caption)
             .foregroundStyle(.orange)
-            .accessibilityLabel("Needs work")
+            .spokenAs("Needs work")
     }
 }
 
@@ -104,10 +105,10 @@ struct GrammarTaskRow: View {
     var shaky = false
     var level: String? = nil
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     /// The drawing grows with the text, and is dropped entirely at an accessibility size — the rule
     /// the endings table already follows: a row label drops its icon, then shrinks.
-    @ScaledMetric(relativeTo: .subheadline) private var artSize: CGFloat = 52
+    @ScaledMetric(relativeTo: .subheadline) var artSize: CGFloat = 52
 
     private var tailSymbol: String? {
         switch tail {
@@ -136,6 +137,7 @@ struct GrammarTaskRow: View {
                 HStack(spacing: 4) {
                     if let done {
                         Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                            .accessibilityHidden(true)
                     }
                     Text(subtitle)
                         .lineLimit(2)
@@ -148,6 +150,7 @@ struct GrammarTaskRow: View {
             if let level { GrammarRowLevel(label: level) }
             if let tailSymbol {
                 Image(systemName: tailSymbol)
+                    .accessibilityHidden(true)
                     .font(.title3)
                     .foregroundStyle(.tint)
             }
@@ -183,11 +186,14 @@ struct GrammarShelfRow<Icon: View, Trailing: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        // At big text the icon and the marks share the top line and the words get the full width
+        // (UI_POLISH.md Phase 5: "Akkusativ" wrapped a few letters a line beside them).
+        RowOrStack {
             icon()
                 .frame(width: 44, height: 44)
+        } content: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                WholeWordsText(title)
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .foregroundStyle(.primary)
@@ -197,7 +203,7 @@ struct GrammarShelfRow<Icon: View, Trailing: View>: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Spacer(minLength: 8)
+        } trailing: {
             trailing()
             if shaky { GrammarRowFlame() }
             if let level { GrammarRowLevel(label: level) }
@@ -217,6 +223,7 @@ extension GrammarShelfRow where Trailing == EmptyView {
 
 // MARK: - Previews
 
+#if !os(Android)
 #Preview("Launcher rows · 4 themes") {
     TabView {
         ForEach(AppTheme.allCases) { theme in
@@ -274,9 +281,11 @@ extension GrammarShelfRow where Trailing == EmptyView {
         }
     }
 }
+#endif
 
 /// The drawing drops out and the text stays: the ✓ and the tail glyph are what an accessibility
 /// reader relies on, so neither moves.
+#if !os(Android)
 #Preview("Launcher rows · accessibility size") {
     NavigationStack {
         List {
@@ -295,3 +304,4 @@ extension GrammarShelfRow where Trailing == EmptyView {
     }
     .environment(\.dynamicTypeSize, .accessibility3)
 }
+#endif

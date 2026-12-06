@@ -4,20 +4,26 @@
   "private": true,
   "description": "Die Kartei docs: how the app is built, and the Android port. Static Fumadocs + Next.js site.",
   "scripts": {
+    "brand": "node ../brand/sync.mjs docs-site",
+    "predev": "npm run brand",
     "dev": "next dev --port 3200",
+    "prebuild": "npm run brand",
     "build": "next build",
     "start": "serve out -l 3200",
-    "check-types": "next typegen && tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit",
+    "shots": "node scripts/shots.mjs",
+    "tags": "node scripts/tags.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",
     "fumadocs-core": "16.19.3",
     "fumadocs-mdx": "15.6.3",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.3",
-    "lucide-react": "^1.71.0",
+    "lucide-react": "^1.79.0",
     "next": "16.2.10",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "github-slugger": "^2.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.17",

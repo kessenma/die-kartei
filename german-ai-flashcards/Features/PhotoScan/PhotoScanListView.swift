@@ -206,7 +206,7 @@ struct PhotoScanListView: View {
                             .foregroundStyle(.orange)
                     }
                 }
-                .font(.caption2).foregroundStyle(.tertiary)
+                .font(.caption2).foregroundStyle(.secondary)
                 if let courses = ClassMaterialOrigins.courseNames(handouts)[paper.id] {
                     OnCourseLabel(courses: courses)
                 }
@@ -346,7 +346,7 @@ private struct PhotoScanGeneratingView: View {
                     Text(displayPhase).foregroundStyle(.secondary)
                     if ocrService.phase == .cleaning, let model = ocrService.model, !model.isDownloaded {
                         Text("First-time use downloads \(model.rawValue).")
-                            .font(.caption2).foregroundStyle(.tertiary).multilineTextAlignment(.center)
+                            .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     }
                 }
             }

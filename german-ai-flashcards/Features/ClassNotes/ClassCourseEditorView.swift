@@ -5,56 +5,61 @@
 //  Create or edit a course: what it is, who teaches it or what it is for, its level, and its
 //  dates when it has them (a start plus a length in weeks, or an end date; the two stay in step).
 //  An existing course can also be archived (finished, kept) or deleted (with its entries and
-//  handouts; the deck stays in the Library).
+//  handouts; the deck stays in the Library). Shared with Android: what Save writes is the core's
+//  `ClassCourseEdit`, and each app stores it in ClassCourseEditorView+Platform.swift (`ClassCourseRef`
+//  is iOS's `ClassCourse`, Android's course record).
 //
 
-import SwiftUI
+#if !os(Android)
 import SwiftData
+#endif
+import SwiftUI
 
 struct ClassCourseEditorView: View {
     /// Nil creates a new course.
-    var course: ClassCourse?
+    var course: ClassCourseRef?
     /// The learner's declared level, offered as the default for a new course.
     var defaultLevel: CEFRLevel = .a2
-    var onSaved: (ClassCourse) -> Void = { _ in }
+    var onSaved: (ClassCourseRef) -> Void = { _ in }
     /// Called after a delete, so the screen that showed the course can leave.
     var onDeleted: () -> Void = {}
     /// The kind a new course starts on.
-    var initialKind: ClassCourse.Kind = .course
+    var initialKind: ClassCourseKind = .course
     /// Set when the editor stands between the learner and something they asked for (adding a
     /// handout with no course yet): a "Skip for now" row then lets them go on without setting up.
     var onSkip: (() -> Void)? = nil
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.appTheme) private var appTheme
-    @Query(sort: \ClassCourse.sortOrder) private var courses: [ClassCourse]
+    @Environment(\.dismiss) var dismiss
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.appTheme) var appTheme
 
-    @State private var name = ""
-    @State private var kind: ClassCourse.Kind = .course
-    @State private var teacher = ""
-    @State private var teacherEmail = ""
-    @State private var courseURL = ""
-    @State private var goal = ""
-    @State private var levelRaw = ""
-    @State private var hasDates = false
-    @State private var startDate = Date()
-    @State private var endDate = Date()
-    @State private var weeks = 14
+    @State var name = ""
+    @State var kind: ClassCourseKind = .course
+    @State var teacher = ""
+    @State var teacherEmail = ""
+    @State var courseURL = ""
+    @State var goal = ""
+    @State var levelRaw = ""
+    @State var hasDates = false
+    @State var startDate = Date()
+    @State var endDate = Date()
+    @State var weeks = 14
     /// Once the learner flips the dates toggle themselves, changing the kind stops flipping it.
-    @State private var datesTouched = false
-    @State private var isArchived = false
+    @State var datesTouched = false
+    @State var isArchived = false
     /// When it meets (roadmap item 12).
-    @State private var weekdays: Set<Int> = []
-    @State private var hasTime = false
-    @State private var time = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: .now) ?? .now
-    @State private var hasNextSession = false
-    @State private var nextSession = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
-    @State private var showDeleteConfirm = false
-    @State private var loaded = false
-    @FocusState private var focused: Field?
+    @State var weekdays: Set<Int> = []
+    @State var hasTime = false
+    @State var time = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: .now) ?? .now
+    @State var hasNextSession = false
+    @State var nextSession = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+    @State var showDeleteConfirm = false
+    @State var loaded = false
+    @FocusState var focused: CourseEditorField?
 
-    private enum Field: Hashable { case name, teacher, email, link, goal }
+    enum CourseEditorField: Hashable { case name, teacher, email, link, goal }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -86,10 +91,13 @@ struct ClassCourseEditorView: View {
                         .fontWeight(.semibold)
                         .disabled(trimmedName.isEmpty)
                 }
+                // Android: a keyboard group lands in the top bar (its Spacer pushes Save onto Cancel).
+                #if !os(Android)
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { focused = nil }
                 }
+                #endif
             }
             .confirmationDialog(
                 "Delete this course?",
@@ -131,7 +139,7 @@ struct ClassCourseEditorView: View {
     private var kindSection: some View {
         Section {
             Picker("Kind", selection: $kind) {
-                ForEach(ClassCourse.Kind.allCases) { kind in
+                ForEach(ClassCourseKind.allCases) { kind in
                     Text(kind.label).tag(kind)
                 }
             }
@@ -218,7 +226,7 @@ struct ClassCourseEditorView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Calendar.current.weekdaySymbols[day - 1])
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityAddTraits(on ? .isSelected : .noTraits)
                 }
             }
             .padding(.vertical, 4)
@@ -233,7 +241,7 @@ struct ClassCourseEditorView: View {
         } header: {
             Text("Wann · When it meets").themedSectionHeader()
         } footer: {
-            Text("With a schedule, Today helps you prepare the day before, review the same day, and brings up the questions you saved for the teacher.")
+            Text(Self.scheduleFooter)
                 .font(.caption2)
         }
         .themedListRow()
@@ -288,21 +296,21 @@ struct ClassCourseEditorView: View {
     private var startBinding: Binding<Date> {
         Binding(get: { startDate }, set: { newStart in
             startDate = newStart
-            endDate = ClassCourse.endDate(start: newStart, weeks: weeks, calendar: .current)
+            endDate = ClassCourseDates.endDate(start: newStart, weeks: weeks, calendar: .current)
         })
     }
 
     private var weeksBinding: Binding<Int> {
         Binding(get: { weeks }, set: { newWeeks in
             weeks = newWeeks
-            endDate = ClassCourse.endDate(start: startDate, weeks: newWeeks, calendar: .current)
+            endDate = ClassCourseDates.endDate(start: startDate, weeks: newWeeks, calendar: .current)
         })
     }
 
     private var endBinding: Binding<Date> {
         Binding(get: { endDate }, set: { newEnd in
             endDate = newEnd
-            weeks = ClassCourse.weeks(start: startDate, end: newEnd, calendar: .current)
+            weeks = ClassCourseDates.weeks(start: startDate, end: newEnd, calendar: .current)
         })
     }
 
@@ -319,7 +327,7 @@ struct ClassCourseEditorView: View {
                 dismiss()
                 onSkip?()
             } label: {
-                Label("Skip for now", systemImage: "arrow.forward.circle")
+                Label("Skip for now", decorativeSystemImage: "arrow.forward.circle")
             }
         } footer: {
             Text("A plain \"Deutschkurs\" is set up for you; name it and pick its kind later from its page.")
@@ -334,7 +342,7 @@ struct ClassCourseEditorView: View {
             Button(role: .destructive) {
                 showDeleteConfirm = true
             } label: {
-                Label("Delete course", systemImage: "trash")
+                Label("Delete course", decorativeSystemImage: "trash")
             }
         } header: {
             Text("Status").themedSectionHeader()
@@ -351,7 +359,7 @@ struct ClassCourseEditorView: View {
         guard !loaded else { return }
         loaded = true
         if let course {
-            name = course.name
+            name = course.courseName
             kind = course.kind
             teacher = course.teacher ?? ""
             teacherEmail = course.teacherEmail ?? ""
@@ -363,9 +371,9 @@ struct ClassCourseEditorView: View {
             startDate = course.startDate ?? Date()
             if let end = course.endDate {
                 endDate = end
-                weeks = ClassCourse.weeks(start: startDate, end: end, calendar: .current)
+                weeks = ClassCourseDates.weeks(start: startDate, end: end, calendar: .current)
             } else {
-                endDate = ClassCourse.endDate(start: startDate, weeks: weeks, calendar: .current)
+                endDate = ClassCourseDates.endDate(start: startDate, weeks: weeks, calendar: .current)
             }
             isArchived = course.isArchived
             weekdays = course.meetingWeekdays
@@ -380,61 +388,38 @@ struct ClassCourseEditorView: View {
             levelRaw = defaultLevel.rawValue
             kind = initialKind
             hasDates = initialKind == .course
-            endDate = ClassCourse.endDate(start: startDate, weeks: weeks, calendar: .current)
+            endDate = ClassCourseDates.endDate(start: startDate, weeks: weeks, calendar: .current)
             focused = .name
         }
     }
 
     private func save() {
         focused = nil
-        let target: ClassCourse
-        if let course {
-            target = course
-        } else {
-            target = ClassCourse(name: trimmedName, kind: kind)
-            target.sortOrder = (courses.map(\.sortOrder).max() ?? -1) + 1
-            modelContext.insert(target)
-        }
-        target.name = trimmedName
-        target.kindRaw = kind.rawValue
-        target.teacher = optional(teacher)
-        target.teacherEmail = optional(teacherEmail)
-        target.courseURL = optional(courseURL, cap: 2_000)
-        target.goal = optional(goal)
-        target.levelRaw = levelRaw.isEmpty ? nil : levelRaw
-        target.startDate = hasDates ? Calendar.current.startOfDay(for: startDate) : nil
-        target.endDate = hasDates ? Calendar.current.startOfDay(for: endDate) : nil
-        target.isArchived = isArchived
-        target.meetingWeekdays = weekdays
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: time)
-        target.meetingMinutes = hasTime ? (parts.hour ?? 0) * 60 + (parts.minute ?? 0) : -1
-        target.nextSessionAt = hasNextSession ? Calendar.current.startOfDay(for: nextSession) : nil
-        target.updatedAt = .now
-        try? modelContext.save()
+        let edit = ClassCourseEdit(
+            name: name, kind: kind, teacher: teacher, teacherEmail: teacherEmail, courseURL: courseURL, goal: goal,
+            levelRaw: levelRaw, hasDates: hasDates, startDate: startDate, endDate: endDate, isArchived: isArchived,
+            weekdays: weekdays, hasTime: hasTime, time: time, hasNextSession: hasNextSession, nextSession: nextSession
+        )
+        let target = persist(edit)
         dismiss()
         onSaved(target)
     }
 
     private func deleteCourse() {
         guard let course else { return }
-        ClassEntryStore.delete(course, context: modelContext)
-        try? modelContext.save()
+        delete(course)
         dismiss()
         onDeleted()
-    }
-
-    private func optional(_ text: String, cap: Int = 120) -> String? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : String(trimmed.prefix(cap))
     }
 }
 
 // MARK: - Preview
 
+#if !os(Android)
 #Preview("Course editor · 4 themes") {
     ForEach(AppTheme.allCases) { theme in
         ClassCourseEditorView(course: nil, defaultLevel: .a2)
             .environment(\.appTheme, theme)
-            .inMemoryModelContainer(for: [ClassCourse.self, ClassEntry.self, ClassMaterial.self])
     }
 }
+#endif

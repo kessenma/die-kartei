@@ -17,10 +17,11 @@ nonisolated struct KasusRoundRecord: KarteiRecord {
     var askedCount = 0
     var firstTryCount = 0
     var durationSeconds = 0
-    /// `[GrammarCase: CaseTally]` JSON, passed through. A new iOS round writes `{}`.
-    var perCase: SyncJSON? = .object([:])
-    /// The round's items JSON, passed through.
-    var items: SyncJSON? = nil
+    /// `[GrammarCase raw value: KasusCaseTally]` JSON (payload key `perCase`). A new iOS round
+    /// writes `{}`. Read as `perCase` (`KasusRoundFacts`).
+    var perCaseJSON: SyncJSON? = .object([:])
+    /// The round's `[KasusRoundItem]` JSON (payload key `items`), nil for none. Read as `items`.
+    var itemsJSON: SyncJSON? = nil
     var feedbackModeRaw = ""
     var markCaseRaw = ""
     var wrongCount = 0
@@ -60,8 +61,8 @@ nonisolated struct KasusRoundRecord: KarteiRecord {
         if let v = p.int("askedCount") { askedCount = v }
         if let v = p.int("firstTryCount") { firstTryCount = v }
         if let v = p.int("durationSeconds") { durationSeconds = v }
-        perCase = p.json("perCase")
-        items = p.json("items")
+        perCaseJSON = p.json("perCase")
+        itemsJSON = p.json("items")
         if let v = p.string("feedbackModeRaw") { feedbackModeRaw = v }
         if let v = p.string("markCaseRaw") { markCaseRaw = v }
         if let v = p.int("wrongCount") { wrongCount = v }
@@ -87,8 +88,8 @@ nonisolated struct KasusRoundRecord: KarteiRecord {
         f.set("askedCount", askedCount)
         f.set("firstTryCount", firstTryCount)
         f.set("durationSeconds", durationSeconds)
-        f.set("perCase", json: perCase)
-        f.set("items", json: items)
+        f.set("perCase", json: perCaseJSON)
+        f.set("items", json: itemsJSON)
         f.set("feedbackModeRaw", feedbackModeRaw)
         f.set("markCaseRaw", markCaseRaw)
         f.set("wrongCount", wrongCount)
@@ -102,3 +103,4 @@ nonisolated struct KasusRoundRecord: KarteiRecord {
         RecordIndex(naturalKey: storyID, sort: date.timeIntervalSinceReferenceDate)
     }
 }
+

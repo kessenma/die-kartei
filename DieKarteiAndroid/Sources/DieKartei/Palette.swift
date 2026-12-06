@@ -46,3 +46,8 @@ struct GenderedWord: View {
         }
     }
 }
+
+// MARK: - Icons TalkBack skips
+
+// `Label(_, decorativeSystemImage:)` and `.spokenAs("…")` are shared with iOS:
+// SharedViews/DecorativeLabel.swift.

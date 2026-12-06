@@ -13,7 +13,7 @@ An entry placement quiz puts you somewhere from A1 to C1. After that, the app ke
 Vocab Matching races German against English using your own decks. Der/Die/Das is quick-fire article practice from an on-device dictionary. Prepositions drills with: Akkusativ, Dativ, Wechsel, and Genitiv, with Wo/Wohin examples that show you why.
 
 /// Let it Work While you're Away
-Line up stories, decks, and illustrations and let your device build them in the background with "Batch mode". Plan It for Me fills the queue after a few questions. Each job shows a time estimate, and you can close the app while they finish.
+Line up stories, decks, and illustrations and let your device build them in the background with "Batch mode". Plan It for Me fills the queue after a few questions. Each job shows a time estimate, and you can close the app while they finish. Pictures are optional: drawn on your device, on your Mac, or in the cloud on your own OpenRouter account (about a cent a picture, billed by OpenRouter; the app never charges you).
 
 /// On Every Screen you Use
 Die Kartei runs natively on MacOS, iOS, and iPadOS. Custom Apple Pencil exercises are built in and, the Die Kartei keyboard brings German corrections into other apps, and on Mac you can translate or correct selected text from the Services menu.

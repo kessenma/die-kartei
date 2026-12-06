@@ -12,27 +12,36 @@
 //  scheduling is the app's: `SpacedRepetitionService` on the synced review box, so due pairs
 //  also surface on Today.
 //
+//  The box is read and rated through `VerbReviewBox` (VerbPrepositionService+Rounds.swift):
+//  `makeBox()` in VerbPrepositionReviewView+Platform.swift gives each app's store, so this
+//  screen is compiled into the Android app too.
+//
 
 import SwiftUI
+#if !os(Android)
 import SwiftData
+#endif
 
 struct VerbPrepositionReviewView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(PrepositionPictureMode.defaultsKey) private var pictureModeRaw = PrepositionPictureMode.on.rawValue
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.dismiss) var dismiss
+    @AppStorage(PrepositionPictureMode.defaultsKey) var pictureModeRaw = PrepositionPictureMode.on.rawValue
 
     /// Verbs in play order. A pair rated „Didn't know“ comes back once at the end.
-    @State private var queue: [String] = []
-    @State private var cardsByVerb: [String: SavedCard] = [:]
-    @State private var position = 0
-    @State private var isFlipped = false
-    @State private var ratings = 0
-    @State private var missed: [String] = []
-    @State private var startedAt = Date()
-    @State private var phase: Phase = .loading
+    @State var queue: [String] = []
+    /// The review box this screen reads and rates (`makeBox()`), made on the first start.
+    @State var box: (any VerbReviewBox)?
+    @State var position = 0
+    @State var isFlipped = false
+    @State var ratings = 0
+    @State var missed: [String] = []
+    @State var startedAt = Date()
+    @State var phase: Phase = .loading
 
-    private enum Phase { case loading, reviewing, finished, empty }
+    enum Phase { case loading, reviewing, finished, empty }
 
     private static let pairs = Dictionary(
         VerbPrepositionService.all().map { ($0.verb, $0) }, uniquingKeysWith: { first, _ in first }
@@ -71,9 +80,9 @@ struct VerbPrepositionReviewView: View {
     // MARK: - Session
 
     private func start() {
-        let deck = VerbPrepositionService.fetchOrCreateDeck(in: modelContext)
-        cardsByVerb = Dictionary(deck.cards.map { ($0.germanWord, $0) }, uniquingKeysWith: { first, _ in first })
-        queue = VerbPrepositionService.reviewQueue(deck.cards).map(\.germanWord)
+        let box = self.box ?? makeBox()
+        self.box = box
+        queue = box.openSession()
         position = 0
         isFlipped = false
         ratings = 0
@@ -83,14 +92,14 @@ struct VerbPrepositionReviewView: View {
     }
 
     private func rate(_ rating: AnkiRating) {
-        guard queue.indices.contains(position), let card = cardsByVerb[queue[position]] else { return }
-        SpacedRepetitionService.apply(rating: rating, to: card)
-        try? modelContext.save()
+        guard queue.indices.contains(position), let box else { return }
+        let verb = queue[position]
+        box.rate(verb, rating)
         ratings += 1
         // One second look at a miss, the way the card player re-queues; not an endless loop.
-        if rating == .again, !missed.contains(card.germanWord) {
-            missed.append(card.germanWord)
-            queue.append(card.germanWord)
+        if rating == .again, !missed.contains(verb) {
+            missed.append(verb)
+            queue.append(verb)
         }
         isFlipped = false
         position += 1
@@ -98,9 +107,7 @@ struct VerbPrepositionReviewView: View {
     }
 
     private func finish() {
-        StudyLogService.record(
-            .cards(ratings), seconds: Int(Date().timeIntervalSince(startedAt)), in: modelContext
-        )
+        box?.logSession(ratings: ratings, seconds: Int(Date().timeIntervalSince(startedAt)))
         phase = .finished
     }
 
@@ -114,9 +121,11 @@ struct VerbPrepositionReviewView: View {
                 .padding(.top, 8)
 
             GeometryReader { geo in
-                let scene = showsPictures ? min(300, max(130, geo.size.height * 0.4)) : 0
+                // No scene, no slot (every pair has one here; the Android app has none yet).
+                let hasScene = showsPictures && PrepositionScene.exists(for: pair.sceneKey)
+                let scene = hasScene ? min(300, max(130, geo.size.height * 0.4)) : 0
                 VStack(spacing: 0) {
-                    if showsPictures, PrepositionScene.exists(for: pair.sceneKey) {
+                    if hasScene {
                         PrepositionSceneView(word: pair.sceneKey,
                                              mode: isFlipped ? .resolved(pair.governs) : .neutral)
                             .frame(height: scene)
@@ -137,8 +146,8 @@ struct VerbPrepositionReviewView: View {
 
     @ViewBuilder
     private var controls: some View {
-        if isFlipped, queue.indices.contains(position), let card = cardsByVerb[queue[position]] {
-            let previews = SpacedRepetitionService.previewIntervals(for: card)
+        if isFlipped, queue.indices.contains(position), let box {
+            let previews = box.previewIntervals(for: queue[position])
             VStack(spacing: 8) {
                 Text("Only Didn't know counts as a miss. Hard, Good and Easy all mean you knew it.")
                     .font(.caption2)
@@ -168,7 +177,7 @@ struct VerbPrepositionReviewView: View {
             .padding(.horizontal)
         } else {
             Button {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { isFlipped = true }
+                withAnimation(FlipMotion.animation) { isFlipped = true }
             } label: {
                 Text("Show answer")
                     .font(.headline)
@@ -192,17 +201,16 @@ struct VerbPrepositionReviewView: View {
 
     // MARK: - End states
 
-    private var nextDue: Date? {
-        cardsByVerb.values.compactMap(\.nextReviewDate).filter { $0 > .now }.min()
-    }
+    private var nextDue: Date? { box?.nextDue }
 
-    private var newLeft: Int { cardsByVerb.values.filter { VerbPrepositionService.isNew($0) }.count }
+    private var newLeft: Int { box?.newLeft ?? 0 }
 
     private var summary: some View {
         VStack(spacing: 16) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 48))
                 .foregroundStyle(.tint)
+                .accessibilityHidden(true)
             Text("Fertig")
                 .font(.title2.weight(.bold))
             Text("\(ratings) reviews" + (missed.isEmpty ? ", none missed." : "."))
@@ -251,6 +259,7 @@ struct VerbPrepositionReviewView: View {
             Image(systemName: "checkmark.circle")
                 .font(.system(size: 44))
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
             Text("Nothing due")
                 .font(.title3.weight(.semibold))
             Text(nextDue.map { "All 42 pairs are in. The next one comes back \($0.formatted(.relative(presentation: .named)))." }
@@ -266,9 +275,4 @@ struct VerbPrepositionReviewView: View {
     }
 }
 
-#Preview("Wiederholen") {
-    NavigationStack {
-        VerbPrepositionReviewView()
-    }
-    .inMemoryModelContainer(for: [SavedDeck.self, SavedCard.self, StudyDay.self])
-}
+// The preview is in VerbPrepositionReviewView+Platform.swift (it needs iOS's SwiftData store).

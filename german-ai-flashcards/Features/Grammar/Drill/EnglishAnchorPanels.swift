@@ -34,7 +34,7 @@ struct EnglishAnchorHero: View {
     /// „Satz 2 · Fall 1 von 3“, where the round asks a whole sentence.
     let counter: String?
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     private var stage: EnglishStage { item.stage }
     private var revealed: Bool { answer != nil }
@@ -79,7 +79,7 @@ struct EnglishAnchorHero: View {
         Text(text)
             .font(.caption2.weight(.bold))
             .textCase(.uppercase)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
     }
 
     /// The paragraph the asked span sits in, in English.
@@ -249,7 +249,7 @@ struct EnglishQuestionButton: View {
     var showsGloss = false
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: appTheme.innerRadius(12), style: .continuous)
@@ -267,6 +267,7 @@ struct EnglishQuestionButton: View {
                 HStack(spacing: 5) {
                     if let symbol {
                         Image(systemName: symbol)
+                            .accessibilityHidden(true)
                             .font(.caption.weight(.bold))
                     }
                     Text(question.germanLabel)

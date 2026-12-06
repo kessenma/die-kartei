@@ -95,13 +95,11 @@ protocol SpeechInput: AnyObject {
     func appendPunctuation(_ mark: String)
 }
 
-/// The speaker side: the tutor's voice.
+/// The speaker side: the tutor's voice. Speaking and stopping are the app's voice
+/// (`SpeechPlayer`: `speak` reports each word's range, if the platform does, and `onFinish` fires
+/// once at the end or on stop); a chat adds the pub noise.
 @MainActor
-protocol SpeechOutput: AnyObject {
-    /// Speak `text`; `onWord` gets each word's range as it's spoken (if the platform reports it),
-    /// `onFinish` fires once at the end or on stop.
-    func speak(_ text: String, slow: Bool, onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void)
-    func stop()
+protocol SpeechOutput: SpeechPlayer {
     /// Stammtisch's pub noise, under the tutor's voice only.
     func startBackgroundNoise()
     func stopBackgroundNoise()

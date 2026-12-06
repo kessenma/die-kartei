@@ -45,7 +45,7 @@ extension CardDeckView {
             if dueCards.isEmpty {
                 Text("All caught up! Come back later.")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 6) {
@@ -73,6 +73,9 @@ extension CardDeckView {
     var leitnerRatingButtons: some View {
         let isCorrectSelected = leitnerResults[currentIndex] == true
         let isWrongSelected = leitnerResults[currentIndex] == false
+        let correctNextBox = currentIndex < savedCards.count
+            ? LeitnerRules.nextBox(after: savedCards[currentIndex].leitnerBox)
+            : 1
 
         HStack(spacing: 20) {
             Button {
@@ -88,28 +91,21 @@ extension CardDeckView {
                         .fontWeight(isWrongSelected ? .bold : .medium)
                     Text("→ Box 1")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.red.opacity(isWrongSelected ? 0.25 : 0.08))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.red.opacity(isWrongSelected ? 0.6 : 0.2), lineWidth: isWrongSelected ? 2 : 1)
-                )
+                // The screen's tint, not red/green: those are die/das on the card above.
+                .ratingTile(brandAccent, chosen: isWrongSelected)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.red)
+            // Read as words: the symbol alone says "Close", and "→" as "right arrow".
+            .accessibilityLabel("Wrong, back to box 1")
+            .accessibilityChoice(selected: isWrongSelected)
 
             Button {
                 leitnerResults[currentIndex] = true
                 if localAutoAdvance { leitnerAdvance() }
             } label: {
                 let nextBox = currentIndex < savedCards.count
-                    ? min(savedCards[currentIndex].leitnerBox + 1, LeitnerService.maxBox)
+                    ? LeitnerRules.nextBox(after: savedCards[currentIndex].leitnerBox)
                     : 1
 
                 VStack(spacing: 4) {
@@ -120,53 +116,51 @@ extension CardDeckView {
                         .fontWeight(isCorrectSelected ? .bold : .medium)
                     Text("→ Box \(nextBox)")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.green.opacity(isCorrectSelected ? 0.25 : 0.08))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .stroke(Color.green.opacity(isCorrectSelected ? 0.6 : 0.2), lineWidth: isCorrectSelected ? 2 : 1)
-                )
+                // The screen's tint, not red/green: those are die/das on the card above.
+                .ratingTile(brandAccent, chosen: isCorrectSelected)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(.green)
+            .accessibilityLabel(Text("Correct, to box \(correctNextBox)"))
+            .accessibilityChoice(selected: isCorrectSelected)
         }
         .padding(.horizontal)
     }
 
     @ViewBuilder
     func leitnerBoxBadge(_ box: Int) -> some View {
+        // Neutral on the study screen: box 1 red and box 4 green would read as die/das next to the
+        // card. The setup screen's box distribution keeps its colours.
         Text(LeitnerService.boxLabel(box))
             .font(.caption2)
             .fontWeight(.medium)
-            .foregroundStyle(leitnerBoxSwiftUIColor(box))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 3)
-            .background(leitnerBoxSwiftUIColor(box).opacity(0.15), in: Capsule())
+            .neutralPill()
     }
 
     func leitnerBoxSwiftUIColor(_ box: Int) -> Color {
         LeitnerService.boxSwiftUIColor(box)
     }
 
+    /// The one write for a Leitner answer: the box moves, and a Wortschatz card's first answer
+    /// counts as a new word. Next (`leitnerAdvance`) and the Schreiben list's commits both come here.
+    func applyLeitnerResult(_ correct: Bool, toCard index: Int) {
+        guard savedCards.indices.contains(index) else { return }
+        let card = savedCards[index]
+        let firstRating = card.totalReviews == 0
+        if correct {
+            LeitnerService.markCorrect(card)
+        } else {
+            LeitnerService.markWrong(card)
+        }
+        try? modelContext.save()
+        if firstRating, isWortschatzSession {
+            StudyLogService.recordNewWords(1, in: modelContext)
+        }
+    }
+
     func leitnerAdvance() {
         if let correct = leitnerResults[currentIndex], currentIndex < savedCards.count {
-            let card = savedCards[currentIndex]
-            let firstRating = card.totalReviews == 0
-            if correct {
-                LeitnerService.markCorrect(card)
-            } else {
-                LeitnerService.markWrong(card)
-            }
-            try? modelContext.save()
-            if firstRating, isWortschatzSession {
-                StudyLogService.recordNewWords(1, in: modelContext)
-            }
+            applyLeitnerResult(correct, toCard: currentIndex)
             // A wrong answer comes back a few cards later; clear the stale result so the button
             // isn't pre-selected on its return (see `ankiAdvance`).
             if !correct, requeue(currentIndex) {

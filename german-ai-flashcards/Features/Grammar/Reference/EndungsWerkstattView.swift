@@ -15,13 +15,13 @@
 import SwiftUI
 
 struct EndungsWerkstattView: View {
-    @Environment(ActivityRouter.self) private var router
-    @Environment(\.appTheme) private var appTheme
+    @Environment(ActivityRouter.self) var router
+    @Environment(\.appTheme) var appTheme
 
-    @State private var choice: KasusStemChoice = .definite
-    @State private var kasus: GrammarCase = .nominativ
-    @State private var genus: Gender = .der
-    @State private var flipping: Task<Void, Never>?
+    @State var choice: KasusStemChoice = .definite
+    @State var kasus: GrammarCase = .nominativ
+    @State var genus: Gender = .der
+    @State var flipping: Task<Void, Never>?
 
     var body: some View {
         List {
@@ -94,7 +94,7 @@ struct EndungsWerkstattView: View {
                         stopFlipping()
                         kasus = option
                     } label: {
-                        Label(option.short, systemImage: option.symbol)
+                        Label(option.short, decorativeSystemImage: option.symbol)
                             .labelStyle(.titleAndIcon)
                     }
                 }
@@ -103,7 +103,7 @@ struct EndungsWerkstattView: View {
                 flipping == nil ? startFlipping() : stopFlipping()
             } label: {
                 Label(flipping == nil ? "Durchblättern · Flip through the cases" : "Anhalten · Stop",
-                      systemImage: flipping == nil ? "play.fill" : "pause.fill")
+                      decorativeSystemImage: flipping == nil ? "play.fill" : "pause.fill")
                     .font(.subheadline.weight(.medium))
             }
         } header: {
@@ -121,7 +121,7 @@ struct EndungsWerkstattView: View {
                     chip(selected: option == genus, color: option.color) {
                         genus = option
                     } label: {
-                        Label(option.columnLabel, systemImage: option.symbol)
+                        Label(option.columnLabel, decorativeSystemImage: option.symbol)
                             .labelStyle(.titleAndIcon)
                     }
                     .disabled(!allowed)
@@ -172,11 +172,13 @@ struct EndungsWerkstattView: View {
                         Image(systemName: unit.symbol)
                             .foregroundStyle(unit.color)
                             .frame(width: 28)
+                            .accessibilityHidden(true)
                         Text("\(unit.germanTitle) · \(unit.casesInPlay.map(\.short).joined(separator: " + "))")
                             .foregroundStyle(.primary)
                         Spacer()
                         Image(systemName: "play.circle.fill")
                             .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
                     }
                     .font(.subheadline)
                 }
@@ -203,7 +205,7 @@ struct EndungsWerkstattView: View {
                             in: RoundedRectangle(cornerRadius: appTheme.innerRadius(8), style: .continuous))
         }
         .buttonStyle(.borderless)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityAddTraits(selected ? .isSelected : .noTraits)
     }
 
     // MARK: Flip through

@@ -1,0 +1,13 @@
+{
+  "images" : [
+    {
+      "filename" : "kasus3d-helfen-dat-dim.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

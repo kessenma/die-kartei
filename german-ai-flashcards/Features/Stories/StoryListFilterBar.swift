@@ -34,7 +34,7 @@ struct StoryListFilter: Equatable {
 
     var isActive: Bool { quiz != nil || level != nil || genre != nil || picturesOnly }
 
-    func matches(_ story: StudyStory) -> Bool {
+    func matches(_ story: any StudyStoryFacts) -> Bool {
         if let quiz {
             let completed = story.bestScore != nil
             switch quiz {
@@ -66,8 +66,8 @@ struct StoryFilterBar: View {
     /// Whether any story has a picture at all — no pictures, no Pictures pill.
     let hasPictures: Bool
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.modelTheme) private var modelTheme
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.modelTheme) var modelTheme
 
     private var accent: Color { appTheme.accent(model: modelTheme) }
 
@@ -153,7 +153,7 @@ struct StoryFilterBar: View {
     private func set(_ change: (inout StoryListFilter) -> Void) {
         var updated = filter
         change(&updated)
-        withAnimation(.snappy(duration: 0.25)) { filter = updated }
+        withAnimation(Motion.snappy(duration: 0.25)) { filter = updated }
     }
 }
 
@@ -165,23 +165,25 @@ struct StoryFilterBar: View {
 
 /// A style pill in the style's own gradient, so the filter row reads as the same family of art as
 /// the style gallery. Once a style is picked the others sit back rather than disappear.
-private struct StyleFilterPill: View {
+struct StyleFilterPill: View {
     let genre: StoryGenre
     let isOn: Bool
     let isDimmed: Bool
     let action: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: genre.systemImage)
                     .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
                 Text(genre.label)
                 if isOn {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold))
+                        .accessibilityHidden(true)
                 }
             }
             .font(.caption.weight(.semibold))
@@ -197,12 +199,13 @@ private struct StyleFilterPill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(genre.label)
-        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(isOn ? .isButton.union(.isSelected) : .isButton)
     }
 }
 
 // MARK: - Preview
 
+#if !os(Android)
 #Preview("Story filters · 4 themes") {
     @Previewable @State var filter = StoryListFilter()
 
@@ -222,3 +225,4 @@ private struct StyleFilterPill: View {
         }
     }
 }
+#endif

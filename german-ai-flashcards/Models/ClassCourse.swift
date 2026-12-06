@@ -64,40 +64,10 @@ final class ClassCourse {
         self.kindRaw = kind.rawValue
     }
 
-    enum Kind: String, CaseIterable, Identifiable {
-        case course, tutor, selfStudy
+    /// What a course is (`ClassCourseKind`, in the shared core).
+    typealias Kind = ClassCourseKind
 
-        var id: String { rawValue }
-
-        var label: String {
-            switch self {
-            case .course:    "Course"
-            case .tutor:     "Private tutor"
-            case .selfStudy: "On my own"
-            }
-        }
-
-        var systemImage: String {
-            switch self {
-            case .course:    "person.3.fill"
-            case .tutor:     "person.fill"
-            case .selfStudy: "book.closed.fill"
-            }
-        }
-
-        /// One line under the picker in the course editor.
-        var blurb: String {
-            switch self {
-            case .course:    "A class with a term: a university semester or quarter, a Volkshochschule or Goethe-Institut course."
-            case .tutor:     "One-to-one sessions, usually built around a goal rather than a syllabus."
-            case .selfStudy: "A textbook or a plan you follow yourself."
-            }
-        }
-    }
-
-    // MARK: Derived
-
-    var kind: Kind { Kind(rawValue: kindRaw) ?? .course }
+    // MARK: Derived (the rest is `ClassCourseFacts`, ClassNotesFacts.swift)
 
     var level: CEFRLevel? {
         get { levelRaw.flatMap { CEFRLevel(rawValue: $0) } }
@@ -109,76 +79,19 @@ final class ClassCourse {
         set { deckIDRaw = newValue?.uuidString }
     }
 
-    /// "Private tutor · HR German for job applications", whichever parts are filled in.
-    var subtitleLine: String {
-        var parts = [kind.label]
-        if let teacher = trimmed(teacher) { parts.append(teacher) }
-        else if let goal = trimmed(goal) { parts.append(goal) }
-        return parts.joined(separator: " · ")
-    }
-
-    var isDated: Bool { startDate != nil }
-
-    /// The course page as a link, "https://" assumed when the learner typed none.
-    var pageURL: URL? {
-        guard let raw = trimmed(courseURL) else { return nil }
-        let withScheme = raw.contains("://") ? raw : "https://" + raw
-        return URL(string: withScheme)
-    }
-
-    /// "mailto:" for the teacher, when an email is on file.
-    var teacherMailURL: URL? {
-        guard let email = trimmed(teacherEmail), email.contains("@") else { return nil }
-        return URL(string: "mailto:" + email)
-    }
-
-    /// The 1-based week of the course a date falls in, counted from the start of the week that
-    /// holds `startDate`. Nil for an undated course, or for a date before it began.
-    func weekNumber(for date: Date) -> Int? {
-        guard let startDate else { return nil }
-        return Self.weekNumber(of: date, start: startDate, calendar: .current)
-    }
-
-    /// How many weeks the course runs, when both dates are set.
-    var totalWeeks: Int? {
-        guard let endDate, let start = startDate, endDate >= start else { return nil }
-        return weekNumber(for: endDate)
-    }
-
-    /// The week of a course starting on `start` that `date` falls in, counted from the start of the
-    /// calendar week that holds `start`. Nil before the course began.
+    /// `ClassCourseDates.weekNumber(of:start:calendar:)`.
     nonisolated static func weekNumber(of date: Date, start: Date, calendar: Calendar) -> Int? {
-        let firstWeek = calendar.dateInterval(of: .weekOfYear, for: start)?.start
-            ?? calendar.startOfDay(for: start)
-        let days = calendar.dateComponents([.day], from: firstWeek, to: calendar.startOfDay(for: date)).day ?? 0
-        guard days >= 0 else { return nil }
-        return days / 7 + 1
+        ClassCourseDates.weekNumber(of: date, start: start, calendar: calendar)
     }
 
-    /// The end date that makes a course starting on `start` run `weeks` weeks: the last day of its
-    /// `weeks`-th calendar week. The exact inverse of `weeks(start:end:calendar:)`; counting from
-    /// `start` itself instead would make a course that starts mid-week one week too long.
+    /// `ClassCourseDates.endDate(start:weeks:calendar:)`.
     nonisolated static func endDate(start: Date, weeks: Int, calendar: Calendar) -> Date {
-        let firstWeek = calendar.dateInterval(of: .weekOfYear, for: start)?.start
-            ?? calendar.startOfDay(for: start)
-        let lastDay = calendar.date(byAdding: .day, value: max(1, weeks) * 7 - 1, to: firstWeek) ?? start
-        return max(calendar.startOfDay(for: lastDay), calendar.startOfDay(for: start))
+        ClassCourseDates.endDate(start: start, weeks: weeks, calendar: calendar)
     }
 
-    /// How many weeks a course from `start` to `end` runs, by the same count as `totalWeeks`.
+    /// `ClassCourseDates.weeks(start:end:calendar:)`.
     nonisolated static func weeks(start: Date, end: Date, calendar: Calendar) -> Int {
-        max(1, weekNumber(of: max(end, start), start: start, calendar: calendar) ?? 1)
-    }
-
-    /// "Woche 7 von 20" for a dated course that is running, "Woche 7" without an end date,
-    /// nil otherwise.
-    var currentWeekLabel: String? {
-        guard let week = weekNumber(for: .now) else { return nil }
-        if let totalWeeks {
-            guard week <= totalWeeks else { return "Finished" }
-            return "Woche \(week) von \(totalWeeks)"
-        }
-        return "Woche \(week)"
+        ClassCourseDates.weeks(start: start, end: end, calendar: calendar)
     }
 
     var sortedEntries: [ClassEntry] {
@@ -190,22 +103,18 @@ final class ClassCourse {
         entries.filter(\.hasOpenHomework).sorted(by: ClassCourse.homeworkOrder)
     }
 
-    /// Soonest due first; undated homework after every dated one, newest class first.
+    /// Soonest due first; undated homework after every dated one, newest class first
+    /// (`ClassNotesLists.homeworkOrder`).
     static func homeworkOrder(_ lhs: ClassEntry, _ rhs: ClassEntry) -> Bool {
-        let far = Date.distantFuture
-        let left: Date = lhs.homeworkDue ?? far
-        let right: Date = rhs.homeworkDue ?? far
-        if left != right { return left < right }
-        return lhs.date > rhs.date
+        ClassNotesLists.homeworkOrder(lhs, rhs)
     }
 
     /// Every handout across the course's entries, newest first.
     var materials: [ClassMaterial] {
         entries.flatMap(\.materials).sorted { $0.createdAt > $1.createdAt }
     }
+}
 
-    private func trimmed(_ text: String?) -> String? {
-        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
-        return text
-    }
+extension ClassCourse: ClassCourseFacts {
+    var courseName: String { name }
 }

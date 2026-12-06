@@ -15,7 +15,7 @@ struct GoetheEntryRow: View {
     var badge: String? = nil
     var badgeColor: Color = .secondary
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -33,7 +33,7 @@ struct GoetheEntryRow: View {
                    !plural.hasPrefix("only") {
                     Text(", \(plural)")
                         .font(.subheadline)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if let badge {

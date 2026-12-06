@@ -1,0 +1,116 @@
+---
+title: Deutschkurs · Your German class
+description: Courses, class notes, handouts, and the loop around each lesson.
+---
+
+Deutschkurs is a companion to a class you take somewhere else: a university course, a private
+tutor, an evening class. The app keeps what the class produced, so the words and grammar you meet
+in class are the ones you practise here.
+
+<Shot
+  id="kurs-01-hub"
+  where="sim"
+  alt="The Deutschkurs hub: the Erste Schritte checklist half done and the first course"
+  marks={[
+    { title: 'Erste Schritte', text: 'A checklist that ticks itself off from what you have done.', x: 16, y: 136 },
+    { title: 'Kurse · Courses', text: 'One per class you attend.', x: 16, y: 663 },
+    { title: 'Nach dem Unterricht', text: 'Log a class, or add a handout.' },
+    { title: 'Hausaufgaben', text: 'Open homework across courses, until you tick it off.' },
+  ]}
+>
+  The top of the hub: the Erste Schritte checklist half done and the courses (After class and Homework are below it on an iPhone). `-classNotes.debugOpen guide` once to seed, then rename the courses in the sim's store (`ZCLASSCOURSE.ZNAME`, drop "[debug] ") and open Home ▸ Deutschkurs. Debug args re-seed "[debug]" courses when none are left.
+</Shot>
+
+## Erste Schritte · Getting started
+
+<Tags of="no-ai" />
+
+The first visit opens a short intro: what kind of class it is, its basics, and what it hands
+out. It sets up the real course. "I'm not taking a class" is an answer too. The ? menu has
+How it works and Take the tour.
+
+<Shot id="kurs-02-intro" where="sim" alt="The intro's first step: university, evening class, tutor, on my own, or not taking a class">
+  The intro on its "kind" step. Run `-classNotes.debugRemove 1` once, then `-classNotes.debugOpen intro -classNotes.debugIntroStep kind`.
+</Shot>
+
+## Kurse und Stunden · Courses and classes
+
+<Tags of="no-ai wortschatz grammatik own" />
+
+A course with dates labels its entries by week ("Woche 7"); a tutor is a string of sessions with
+a goal. Each class gets an entry: the grammar covered, topics, new words (or "Paste a list"),
+notes and homework.
+
+<Shots>
+  <Shot id="kurs-03-course" where="sim" alt="A course page: Rund um die Stunde, homework and the Woche 7 entries">
+    The renamed course (see kurs-01) from Home ▸ Deutschkurs, scrolled to Rund um die Stunde, Hausaufgaben and Woche 7.
+  </Shot>
+  <Shot id="kurs-04-entry" where="sim" alt="A class entry: Behandelt pills, Neue Wörter and the Hausaufgabe">
+    An entry with grammar pills, Neue Wörter and a Hausaufgabe: the renamed course ▸ Woche 7 ▸ Kapitel 5 · Perfekt, scrolled a little (`-classNotes.debugOpen entry` opens Kapitel 4).
+  </Shot>
+</Shots>
+
+- A course can hold several decks: its own word deck, decks made from vocab sheets and handouts,
+  and decks you link from the Library. Each has a Wortliste, a table of every word.
+- A grammar pill opens a short lesson on that topic.
+
+## Handouts
+
+<Tags of="no-ai lesen wortschatz own" />
+
+Add a handout as a PDF (scans work too), a photo, pasted text, or a text already in
+the app: a short story, a paper, or a vocab sheet you made cards from. Read it word by word, as
+with a [job ad](/features/beruf/).
+
+<Shot id="kurs-05-handout" where="sim" alt="A handout in the reader: the text, Unbekannte Wörter and the course deck below">
+  A handout in the reader with its text, Unbekannte Wörter and Flashcards: the seeded „Redemittel Vorstellungsgespräch“ photo handout (what `-classNotes.debugOpen handout` opens), reached via Home ▸ Deutschkurs ▸ HR-Deutsch mit Anna ▸ Handouts with the courses renamed.
+</Shot>
+
+- Words from the handout's vocab list are answered with no model. Double-tapping any other word
+  needs the German tutor.
+- **Vocab from** pairs a handout with its vocab deck: those words get a dotted underline, and
+  **English inline** can print the English right after each one (the first time, or every time).
+- **Translate the whole text** puts German and English sentence by sentence, side by side on an
+  iPad. Translating needs a German tutor (Apple Intelligence doesn't do
+  it); reading a saved translation doesn't.
+
+<Shot id="kurs-06-translation" where="phone-tutor" frame="ipad" alt="The translation reader on Beide: German beside English, sentence by sentence">
+  The translation reader on Beide, German beside English, on an iPad with a tutor downloaded:
+  open a handout ▸ Translate the whole text ▸ Translate N sentences, then Beide. Not from the sim:
+  `-classNotes.debugOpen translation` opens it in a narrow sheet (German over English, not beside),
+  and its seeded English is spread over the German by `HandoutTranslation.align`, so from the
+  second pair on each German sentence sits over the next one's English. Translating is MLX only.
+  Keep the vocab deck's name out of frame.
+</Shot>
+
+Homework from a lesson PDF has its own page: [Übungen](/features/deutschkurs/uebungen/).
+
+## Rund um die Stunde · Around a session
+
+<Tags of="no-ai sprechen wortschatz" />
+
+Set the days a course meets, and Today offers **Vor der Stunde** (the questions for your teacher,
+the lesson's words, its handouts) the day before, and **Nach der Stunde** (three things from
+memory, then the day's words) after.
+
+<Shots>
+  <Shot id="kurs-07-before" where="sim" alt="Vor der Stunde: a question for the teacher and a short round of the last lesson's words">
+    Vor der Stunde with an open question and the last lesson's words (the seed has no handout for the next session). `-classNotes.debugOpen before` (or `redo`) once sets the meeting days and the question; then rename the courses, edit the question's context „Debug“ in `ZCLASSCOURSE.ZQUESTIONSDATA`, and open it from the course page.
+  </Shot>
+  <Shot id="kurs-08-report" where="sim" alt="Bericht für die Lehrerin: a German report of what you practised since the last session">
+    The report text with practice time, words and grammar, and the Share buttons: HR-Deutsch mit Anna (renamed) ▸ Bericht für die Lehrerin. The demo fill gives every shaky grammar skill the same „auf der Bus“ sample: edit `ZLEARNERPROFILE.ZGRAMMARDATA` and relaunch without the fill.
+  </Shot>
+</Shots>
+
+- **Bericht für die Lehrerin**: a page in German of what you practised since the last session.
+  Edit it, then share it as a PDF or text. Nothing is sent for you.
+- **Ask my teacher** parks a question on the course, from a word, a correction or a worksheet.
+- **Korrekturen der Lehrerin**: what you said and what she said. Each becomes a card on the
+  course deck.
+- **Sprechen vorbereiten**: an outline, then a rehearsal chat with your chat model.
+
+Your conversation tutor also reads your last two weeks of class notes, so it uses their words and
+grammar (Settings ▸ Conversation ▸ Use my class notes). Today gives the course's due words their
+own step.
+
+<Callout title="For builders">Design notes: [CLASS_NOTES](https://github.com/kessenma/die-kartei/blob/main/docs/CLASS_NOTES.md), [DOCUMENT_DECKS](https://github.com/kessenma/die-kartei/blob/main/docs/DOCUMENT_DECKS.md).</Callout>

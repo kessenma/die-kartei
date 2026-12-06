@@ -7,8 +7,8 @@ struct StoryStarterBrowseSheet: View {
     /// Called with the chosen German title; the sheet dismisses itself afterward.
     var onSelect: (String) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         NavigationStack {
@@ -49,7 +49,7 @@ struct StoryStarterBrowseSheet: View {
                     Button {
                         if let pick = StoryStarters.random() { choose(pick.de) }
                     } label: {
-                        Label("Surprise me", systemImage: "die.face.5.fill")
+                        Label("Surprise me", decorativeSystemImage: "die.face.5.fill")
                     }
                 }
             }

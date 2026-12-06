@@ -8,19 +8,16 @@
 //  bank as fallback; Eigenes Thema is the learner's own. Whichever way, the prompt is frozen on
 //  the new entry.
 //
+//  Shared with Android: the level, the coach's shaky structures, the tutor and where the new essay
+//  goes come from a `JournalPromptHost` (iOS: `JournalPromptBox`, JournalPromptPickerView+Platform.swift).
+//
 
-import SwiftData
 import SwiftUI
 
 struct JournalPromptPickerView: View {
-    let modelManager: MLXModelManager
-    let mlxService: MLXGenerationService
-    /// The new essay, inserted and saved.
-    var onStart: (JournalEntry) -> Void
+    let host: any JournalPromptHost
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-    @Query private var profiles: [LearnerProfile]
+    @Environment(\.dismiss) var dismiss
 
     enum Tab: String, CaseIterable, Identifiable {
         case suggestion, bank, tutor, own
@@ -35,21 +32,21 @@ struct JournalPromptPickerView: View {
         }
     }
 
-    @State private var tab: Tab = .suggestion
-    @State private var level: CEFRLevel = .a2
-    @State private var suggestion: WritingPrompt?
-    @State private var suggestionIsCoachPick = false
-    @State private var shown: Set<String> = []
-    @State private var topic = ""
-    @State private var tutorPrompt: String?
-    @State private var tutorNote: String?
-    @State private var generating = false
-    @State private var ownPrompt = ""
-    @State private var ownTarget = true
+    @State var tab: Tab = .suggestion
+    @State var level: CEFRLevel = .a2
+    @State var suggestion: WritingPrompt?
+    @State var suggestionIsCoachPick = false
+    @State var shown: Set<String> = []
+    @State var topic = ""
+    @State var tutorPrompt: String?
+    @State var tutorNote: String?
+    @State var generating = false
+    @State var ownPrompt = ""
+    @State var ownTarget = true
 
-    private var shaky: [GrammarFocus] { LearnerMemoryService.shakyFocuses(profiles.first) }
+    private var shaky: [GrammarFocus] { host.shakyFocuses }
 
-    private var tutorAvailable: Bool { WritingTutorPick.isAvailable(modelManager) }
+    private var tutorAvailable: Bool { host.tutorAvailable }
 
     var body: some View {
         NavigationStack {
@@ -58,7 +55,7 @@ struct JournalPromptPickerView: View {
                     Picker("", selection: $tab) {
                         ForEach(Tab.allCases) { Text($0.label).tag($0) }
                     }
-                    .pickerStyle(.segmented)
+                    .promptTabPickerStyle()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
                     Picker("Niveau · Level", selection: $level) {
@@ -81,7 +78,7 @@ struct JournalPromptPickerView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
             .onAppear {
-                level = WritingPromptBank.bankLevel(for: modelManager.germanLevel)
+                level = WritingPromptBank.bankLevel(for: host.declaredLevel)
                 if suggestion == nil { suggest() }
             }
             .onChange(of: level) { _, _ in shown = []; suggest() }
@@ -98,12 +95,12 @@ struct JournalPromptPickerView: View {
                 Button {
                     start(prompt: suggestion, source: suggestionIsCoachPick ? .coach : .bank)
                 } label: {
-                    Label("Schreiben · Write this one", systemImage: "square.and.pencil")
+                    Label("Schreiben · Write this one", decorativeSystemImage: "square.and.pencil")
                 }
                 Button {
                     suggest()
                 } label: {
-                    Label("Anderer Vorschlag · Another", systemImage: "shuffle")
+                    Label("Anderer Vorschlag · Another", decorativeSystemImage: "shuffle")
                 }
             } else {
                 Text("No prompts at this level.").foregroundStyle(.secondary)
@@ -137,26 +134,62 @@ struct JournalPromptPickerView: View {
 
     @ViewBuilder private var bankSection: some View {
         let topics = WritingPromptBank.topics(level: level, kind: .aufsatz)
+        #if os(Android)
+        // SkipUI's List draws Sections made by a ForEach as plain header rows, so on Android the
+        // bank is one Section with each topic's name as a row above its prompts.
+        Section {
+            ForEach(BankRow.rows(topics: topics, prompts: WritingPromptBank.prompts(level: level, kind: .aufsatz))) { row in
+                if let prompt = row.prompt {
+                    bankButton(prompt)
+                } else {
+                    Text(row.topic.capitalized)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
+                        .padding(.top, 6)
+                }
+            }
+        }
+        .themedListRow()
+        #else
         ForEach(topics, id: \.self) { topicName in
             Section {
                 ForEach(WritingPromptBank.prompts(level: level, kind: .aufsatz).filter { $0.topics.first == topicName }) { prompt in
-                    Button {
-                        start(prompt: prompt, source: .bank)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(prompt.de).font(.callout).foregroundStyle(.primary)
-                            HStack(spacing: 6) {
-                                Text(prompt.en)
-                                if let focus = prompt.grammarFocus { Text("· \(focus.germanLabel)") }
-                            }
-                            .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
+                    bankButton(prompt)
                 }
             } header: {
                 Text(topicName.capitalized).themedSectionHeader()
             }
             .themedListRow()
+        }
+        #endif
+    }
+
+    private func bankButton(_ prompt: WritingPrompt) -> some View {
+        Button {
+            start(prompt: prompt, source: .bank)
+        } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(prompt.de).font(.callout).foregroundStyle(.primary)
+                HStack(spacing: 6) {
+                    Text(prompt.en)
+                    if let focus = prompt.grammarFocus { Text("· \(focus.germanLabel)") }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// A topic's name or one of its prompts, for the bank as one flat list (Android).
+    struct BankRow: Identifiable {
+        var topic: String
+        var prompt: WritingPrompt?
+        var id: String { prompt.map { "prompt:\($0.id)" } ?? "topic:\(topic)" }
+
+        static func rows(topics: [String], prompts: [WritingPrompt]) -> [BankRow] {
+            topics.flatMap { topic in
+                [BankRow(topic: topic)] + prompts.filter { $0.topics.first == topic }.map { BankRow(topic: topic, prompt: $0) }
+            }
         }
     }
 
@@ -169,7 +202,7 @@ struct JournalPromptPickerView: View {
                 Task { await generate() }
             } label: {
                 HStack {
-                    Label("Vorschlag holen · Ask the tutor", systemImage: "sparkles")
+                    Label("Vorschlag holen · Ask the tutor", decorativeSystemImage: "sparkles")
                     if generating { Spacer(); ProgressView() }
                 }
             }
@@ -179,7 +212,7 @@ struct JournalPromptPickerView: View {
                 Button {
                     start(de: tutorPrompt, en: nil, id: nil, source: .tutor, focus: nil, target: level.essayWordRange)
                 } label: {
-                    Label("Schreiben · Write this one", systemImage: "square.and.pencil")
+                    Label("Schreiben · Write this one", decorativeSystemImage: "square.and.pencil")
                 }
             }
             if let tutorNote {
@@ -200,7 +233,7 @@ struct JournalPromptPickerView: View {
         generating = true
         tutorNote = nil
         defer { generating = false }
-        guard let tutor = WritingTutorPick.tutor(modelManager, service: mlxService) else {
+        guard let tutor = host.makeTutor() else {
             tutorNote = "No tutor is downloaded."
             return
         }
@@ -232,7 +265,7 @@ struct JournalPromptPickerView: View {
                 start(de: ownPrompt.trimmingCharacters(in: .whitespacesAndNewlines), en: nil, id: nil, source: .own,
                       focus: nil, target: ownTarget ? level.essayWordRange : nil)
             } label: {
-                Label("Schreiben · Write", systemImage: "square.and.pencil")
+                Label("Schreiben · Write", decorativeSystemImage: "square.and.pencil")
             }
             .disabled(ownPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
         } header: {
@@ -251,13 +284,13 @@ struct JournalPromptPickerView: View {
             Text(de).font(.body.weight(.semibold))
             if let en { Text(en).font(.caption).foregroundStyle(.secondary) }
             HStack(spacing: 10) {
-                if let target { Label("\(target.min)–\(target.max) Wörter", systemImage: "text.alignleft") }
-                if let focus { Label(focus.germanLabel, systemImage: "tag") }
+                if let target { Label("\(target.min)–\(target.max) Wörter", decorativeSystemImage: "text.alignleft") }
+                if let focus { Label(focus.germanLabel, decorativeSystemImage: "tag") }
             }
             .font(.caption2).foregroundStyle(.secondary)
             if let scaffold, !scaffold.isEmpty {
                 Text(scaffold.joined(separator: "  ·  "))
-                    .font(.caption2.italic()).foregroundStyle(.tertiary)
+                    .font(.caption2.italic()).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
@@ -269,9 +302,7 @@ struct JournalPromptPickerView: View {
     }
 
     private func start(de: String, en: String?, id: String?, source: JournalPromptSource, focus: GrammarFocus?, target: ClosedRange<Int>?) {
-        let entry = JournalEntryStore.makeEssay(de: de, en: en, promptID: id, source: source, focus: focus,
-                                                target: target, level: level, in: modelContext)
-        onStart(entry)
+        host.startEssay(de: de, en: en, promptID: id, source: source, focus: focus, target: target, level: level)
         dismiss()
     }
 }

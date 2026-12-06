@@ -3,6 +3,8 @@ import SwiftData
 
 extension CardDeckView {
 
+    /// ✗ / ✓ in the screen's tint, outlined until chosen (`RatingPalette`): the gender colours
+    /// stay the card's own.
     @ViewBuilder
     var quizButtons: some View {
         HStack(spacing: 40) {
@@ -13,8 +15,12 @@ extension CardDeckView {
             } label: {
                 Image(systemName: cardResults[currentIndex] == false ? "xmark.circle.fill" : "xmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.tint)
             }
+            // Android's player says the same (CardPlayerView); the bare symbols read "Close" /
+            // "Selected".
+            .accessibilityLabel("Didn't know")
+            .accessibilityChoice(selected: cardResults[currentIndex] == false)
 
             Button {
                 cardResults[currentIndex] = true
@@ -22,8 +28,10 @@ extension CardDeckView {
             } label: {
                 Image(systemName: cardResults[currentIndex] == true ? "checkmark.circle.fill" : "checkmark.circle")
                     .font(.system(size: 40))
-                    .foregroundStyle(.green)
+                    .foregroundStyle(.tint)
             }
+            .accessibilityLabel("Knew it")
+            .accessibilityChoice(selected: cardResults[currentIndex] == true)
         }
     }
 
@@ -152,14 +160,7 @@ extension CardDeckView {
                     .buttonStyle(.bordered)
 
                     Button {
-                        finishedARound = true
-                        hasStarted = false
-                        isReviewingMissed = false
-                        showQuizSummary = false
-                        cardResults = [:]
-                        currentIndex = 0
-                        cardOrder = []
-                        cardPosition = 0
+                        doneWithRound()
                     } label: {
                         Label("Done", systemImage: "checkmark")
                             .frame(maxWidth: 260)
@@ -172,11 +173,25 @@ extension CardDeckView {
         }
     }
 
+    /// The summary's Done: back to the start screen, which then offers the launcher's way on.
+    func doneWithRound() {
+        finishedARound = true
+        hasStarted = false
+        isReviewingMissed = false
+        showQuizSummary = false
+        cardResults = [:]
+        currentIndex = 0
+        cardOrder = []
+        cardPosition = 0
+        writeList = nil
+    }
+
     /// The order the plain (non-SRS) deck is played in, falling back to deck order whenever the
     /// stored order is stale (deck swapped out from under us). A review of the missed cards plays
     /// only those, so its order is shorter than the deck on purpose.
     var playOrder: [Int] {
-        if isReviewingMissed { return cardOrder.filter(cards.indices.contains) }
+        // A Schreiben session filtered to some cards (`WriteCardFilter`) is shorter on purpose too.
+        if isReviewingMissed || writeCardSubset { return cardOrder.filter(cards.indices.contains) }
         return cardOrder.count == cards.count ? cardOrder : Array(cards.indices)
     }
 
@@ -227,8 +242,7 @@ extension CardDeckView {
         let missed = quizSummaryTally.missed.filter(cards.indices.contains)
         guard !missed.isEmpty else { return }
         if isSRSMode, !isReviewingMissed {
-            var seen: Set<Int> = []
-            fullSessionDueIndices = ankiDueIndices.filter { seen.insert($0).inserted }
+            fullSessionDueIndices = AnkiSessionRules.firstOccurrences(ankiDueIndices)
         }
         isReviewingMissed = true
         cardResults = [:]
@@ -249,6 +263,7 @@ extension CardDeckView {
         }
         currentIndex = order[0]
         showQuizSummary = false
+        armWriteList()
     }
 
     /// A review round counts toward today's streak and study time, the part of a finished session
@@ -279,16 +294,16 @@ extension CardDeckView {
             // rescheduled these cards, so a fresh "what's due" query would come back empty.
             // Drop the re-queued repeats first (keeping first occurrences) so each card is
             // played once, then reshuffle.
-            var seen: Set<Int> = []
-            ankiDueIndices = ankiDueIndices.filter { seen.insert($0).inserted }.shuffled()
+            ankiDueIndices = AnkiSessionRules.firstOccurrences(ankiDueIndices).shuffled()
             ankiDuePosition = 0
             currentIndex = ankiDueIndices.first ?? 0
             resetSessionTally()
         } else {
-            cardOrder = Array(cards.indices).shuffled()
+            cardOrder = (writeCardSubset ? writeSubsetOrder : Array(cards.indices)).shuffled()
             cardPosition = 0
             currentIndex = cardOrder.first ?? 0
         }
+        armWriteList()
     }
 }
 

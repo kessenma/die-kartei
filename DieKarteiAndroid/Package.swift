@@ -7,7 +7,8 @@
 //   (scripts/core_sync.py keeps the list). Plain Swift, no Skip plugin: SwiftPM plugins are
 //   sandboxed to this folder and couldn't read the linked files anyway. Settings mirror the iOS
 //   target (Swift 5 mode, MainActor by default) so the shared files mean the same thing.
-// - GermanVoice: a few lines of transpiled Swift around Android's TextToSpeech (Skip Lite).
+// - GermanVoice: transpiled Swift around Android APIs (Skip Lite): TextToSpeech, SpeechRecognizer,
+//   deck files, and BackgroundWork (notifications, user-initiated jobs, foreground services).
 // - CLlama: llama.cpp's C API (Android only), for the tutor models as GGUF. See TutorEngine.swift.
 // - KarteiStore: the app's SQLite database (SkipSQLPlus, its own SQLite build). Kept out of the
 //   core so the iOS-side core builds don't pull in skip-sql.
@@ -107,6 +108,12 @@ let package = Package(
                 .product(name: "SkipFuseUI", package: "skip-fuse-ui"),
             ],
             resources: [.process("Resources")],
+            // iOS view files linked into Sources/DieKartei/SharedViews have no import for the core
+            // (on iOS its types sit in the app target). Every file here gets it implicitly, and
+            // `@testable`, as this module's own files import it (the core's API is internal).
+            swiftSettings: [
+                .unsafeFlags(["-Xfrontend", "-testable-import-module", "-Xfrontend", "DieKarteiCore"]),
+            ],
             plugins: [.plugin(name: "skipstone", package: "skip")]
         ),
     ]

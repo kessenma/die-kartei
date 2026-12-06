@@ -23,7 +23,6 @@
 //
 
 import Foundation
-import SwiftData
 
 // MARK: - Document
 
@@ -106,11 +105,20 @@ enum ProgressSnapshotStore {
     private static let directoryName = "Progress"
     private static let fileName = "journey.json"
 
+    /// Application Support (through FileManager: Android's Foundation has no
+    /// `URL.applicationSupportDirectory`, as in `PlacementAttemptStore`); tests can point it elsewhere.
+    static var baseDirectory: URL = FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        ?? FileManager.default.temporaryDirectory
+
     private static var fileURL: URL {
-        URL.applicationSupportDirectory
+        baseDirectory
             .appendingPathComponent(directoryName)
             .appendingPathComponent(fileName)
     }
+
+    /// Forgets the cached document (tests, after moving `baseDirectory`).
+    static func resetCache() { cache = nil }
 
     private static var cache: JourneyDocument?
 
@@ -168,45 +176,36 @@ enum ProgressSnapshotStore {
 
 // MARK: - Recorder
 
+/// The weekly snapshot and its milestones, from either app's numbers. iOS's
+/// `ProgressSnapshotService.recordIfDue(in:)` (ProgressSnapshotStore+Platform.swift) fetches its
+/// models and calls this; Android calls it from Home with its stores' numbers.
 @MainActor
-enum ProgressSnapshotService {
+enum ProgressSnapshotLog {
 
     /// About weekly. The hook fires on every Home appear; this is what makes it cheap.
     static let cadenceDays = 7
 
-    /// Take a snapshot if one is due, detecting fresh milestones along the way. The very first
-    /// run seeds the detection state *silently* — a learner with three complete layers on install
-    /// day should not get three "vollendet!" rows all dated today (the badge seeder's precedent).
-    static func recordIfDue(in context: ModelContext, now: Date = Date()) {
+    /// Whether a snapshot is due — checked before anything is fetched.
+    static func isDue(now: Date = Date()) -> Bool {
+        guard let last = ProgressSnapshotStore.document().snapshots.last?.takenAt else { return true }
+        return now.timeIntervalSince(last) >= Double(cadenceDays) * 86_400
+    }
+
+    /// Take a snapshot, detecting fresh milestones along the way. The very first run seeds the
+    /// detection state *silently* — a learner with three complete layers on install day should
+    /// not get three "vollendet!" rows all dated today (the badge seeder's precedent).
+    static func record(
+        snapshot: PyramidSnapshot,
+        wellHeldConversations: Int,
+        streak: Int,
+        level: LearnerLevel,
+        grammar: [String: GrammarSkill]?,
+        cards: [some WortschatzCard],
+        now: Date = Date()
+    ) {
         var doc = ProgressSnapshotStore.document()
-        if let last = doc.snapshots.last?.takenAt,
-           now.timeIntervalSince(last) < Double(cadenceDays) * 86_400 {
-            return
-        }
         let seeding = doc.snapshots.isEmpty
-
-        let prepositionStats = (try? context.fetch(FetchDescriptor<PrepositionStat>())) ?? []
-        let cards = (try? context.fetch(FetchDescriptor<SavedCard>())) ?? []
-        let storyAttempts = (try? context.fetch(FetchDescriptor<StoryQuizAttempt>())) ?? []
-        let profile = (try? context.fetch(FetchDescriptor<LearnerProfile>()))?.first
-        let studyDays = (try? context.fetch(FetchDescriptor<StudyDay>())) ?? []
-        let articleStats = (try? context.fetch(FetchDescriptor<ArticleWordStat>())) ?? []
-        let matchingStats = (try? context.fetch(FetchDescriptor<MatchingPairStat>())) ?? []
-        let conversations = (try? context.fetch(FetchDescriptor<ChatConversation>())) ?? []
-
-        let snapshot = PyramidService.snapshot(
-            prepositionStats: prepositionStats,
-            cards: cards,
-            storyAttempts: storyAttempts,
-            profile: profile,
-            studyDays: studyDays,
-            articleStats: articleStats,
-            matchingStats: matchingStats,
-            placement: PlacementService.current,
-            conversations: conversations
-        )
         let layers = PyramidService.layers(from: snapshot)
-        let level = ExperienceService.level(for: studyDays)
 
         doc.snapshots.append(ProgressSnapshot(
             takenAt: now,
@@ -215,16 +214,13 @@ enum ProgressSnapshotService {
             learnedA1: snapshot.learnedA1Words,
             learnedA2: snapshot.learnedA2Words,
             solidCoreGrammar: snapshot.solidCoreGrammar,
-            wellHeldConversations: ConversationQualityService.wellHeldCount(
-                conversations.filter { ConversationQualityService.density($0) != nil }
-            ),
-            streak: StudyLogService.currentStreak(studyDays),
+            wellHeldConversations: wellHeldConversations,
+            streak: streak,
             level: level.level,
             totalXP: level.totalXP,
-            grammarStruggle: profile.map { $0.grammar.mapValues(\.struggle) }
+            grammarStruggle: grammar.map { $0.mapValues(\.struggle) }
         ))
 
-        // Newly complete layers → dated milestones (silently seeded on the first run).
         for layer in layers where layer.isComplete && !doc.seenCompletedLayers.contains(layer.id.rawValue) {
             doc.seenCompletedLayers.append(layer.id.rawValue)
             guard !seeding else { continue }
@@ -254,9 +250,6 @@ enum ProgressSnapshotService {
     }
 }
 
-/// Each grammar point's struggle score across the weekly snapshots, oldest first: the measurement
-/// behind the Förderplan's "stays weak" (roadmap item 9). Read by Settings ▸ Developer ▸ Messungen
-/// and by `FoerderplanService` when it suggests a weak spot.
 @MainActor
 enum WeakSpotHistory {
     struct Line: Identifiable {

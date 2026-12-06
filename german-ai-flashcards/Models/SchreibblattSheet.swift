@@ -45,10 +45,25 @@ final class SchreibblattSheet {
     var arrangementRaw: String = "pages"
     /// Notebook ruling on the paper around the tables. Looks only, so it can change at any time.
     var notebookLines: Bool = false
+    /// Abruf ("Deutsch verdecken"): the Vorlage's German is blank too, so every word is written
+    /// from the English, and checked by the learner (`recallMarksData`). Frozen like the rest.
+    var hideGerman: Bool = false
+    /// Abruf's Lösung table: the seed its passes' orders come from (`SchreibblattRecall.passOrders`).
+    /// Set when an Abruf sheet is made; 0 for every other sheet and for Abruf sheets made before
+    /// the Lösung table, which keep their blank Vorlage. Frozen like the rest.
+    var recallSeed: Int = 0
 
     /// The English column's width in points, measured from the words at creation and frozen with
     /// them. 0 for sheets made before it was measured, which keep the fixed split.
     var englishColumnWidth: Double = 0
+
+    /// Bilder · Bildspalte: the Vorlage has a picture cell per row, drawn on the iPad and in the
+    /// PDF. It widens the English column, so it is frozen like the rest. Off on every sheet made
+    /// before it, which therefore lays out as it always did.
+    var pictureColumn: Bool = false
+    /// Bilder · Abruf's prompt (`SchreibblattRecallCue`): "english", "pictureAndEnglish" or
+    /// "pictureOnly". Frozen; "english" on every sheet made before it.
+    var recallCueRaw: String = "english"
 
     /// `[SchreibblattWord]` as JSON. Frozen at creation — see the note above.
     var wordsData: Data? = nil
@@ -65,6 +80,9 @@ final class SchreibblattSheet {
     /// When the learner said Fertig. A finished sheet is locked (it scrolls and zooms, nothing
     /// writes) until it is opened again; nil while it is being worked on.
     var finishedAt: Date? = nil
+    /// `SchreibblattRecallMarks` as JSON: the learner's ✓/✗ per row of an Abruf sheet. Nil for
+    /// none (and for every other sheet). Local-only, like the ink.
+    var recallMarksData: Data? = nil
     /// When its words went into the day's study log (`StudyDay.sheetWordsWritten`): the first
     /// Fertig only, so reopening and finishing again never counts the sheet twice.
     var loggedAt: Date? = nil
@@ -90,7 +108,8 @@ final class SchreibblattSheet {
         arrangement: SchreibblattArrangement = .pages,
         notebookLines: Bool = false,
         sourceDeckIDs: [UUID] = [],
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        hideGerman: Bool = false
     ) {
         self.id = UUID()
         self.createdAt = createdAt
@@ -101,8 +120,11 @@ final class SchreibblattSheet {
         self.paperRaw = Self.paperRaw(for: orientation)
         self.arrangementRaw = arrangement.rawValue
         self.notebookLines = notebookLines
+        self.hideGerman = hideGerman
+        self.recallSeed = hideGerman ? SchreibblattRecall.newSeed() : 0
+        // An Abruf sheet always prints its English.
         self.englishColumnWidth = Double(SchreibblattRenderer.englishColumnWidth(
-            for: words, prefillEnglish: prefillEnglish))
+            for: words, prefillEnglish: prefillEnglish || hideGerman))
         self.wordsData = try? JSONEncoder().encode(words)
         self.sourceDeckIDsData = try? JSONEncoder().encode(sourceDeckIDs)
     }
@@ -110,39 +132,23 @@ final class SchreibblattSheet {
 
 // MARK: - Derived
 
+// What the fields mean (words, layout, parts, …) is `SchreibblattSheetFacts`, shared with Android.
+extension SchreibblattSheet: SchreibblattSheetFacts {}
+
 extension SchreibblattSheet {
-    /// The frozen words. Empty when the blob is missing or from a version that cannot be read,
-    /// which `layout` then turns into an empty sheet rather than a broken one.
-    var words: [SchreibblattWord] {
-        guard let wordsData,
-              let decoded = try? JSONDecoder().decode([SchreibblattWord].self, from: wordsData)
-        else { return [] }
-        return decoded
-    }
-
-    var sourceDeckIDs: [UUID] {
-        guard let sourceDeckIDsData,
-              let decoded = try? JSONDecoder().decode([UUID].self, from: sourceDeckIDsData)
-        else { return [] }
-        return decoded
-    }
-
     /// Turning the page re-lays out every table, so a sheet with ink on it is never turned in
     /// place; the screen offers a blank copy the other way up instead.
     var orientation: SchreibblattOrientation {
-        get { paperRaw == Self.paperRaw(for: .landscape) ? .landscape : .portrait }
+        get { SchreibblattSheetCodes.orientation(paperRaw: paperRaw) }
         set { paperRaw = Self.paperRaw(for: newValue) }
     }
 
     static func paperRaw(for orientation: SchreibblattOrientation) -> String {
-        switch orientation {
-        case .portrait: "a4"
-        case .landscape: "a4-landscape"
-        }
+        SchreibblattSheetCodes.paperRaw(for: orientation)
     }
 
     var arrangement: SchreibblattArrangement {
-        get { SchreibblattArrangement(rawValue: arrangementRaw) ?? .pages }
+        get { SchreibblattSheetCodes.arrangement(raw: arrangementRaw) }
         set { arrangementRaw = newValue.rawValue }
     }
 
@@ -155,35 +161,6 @@ extension SchreibblattSheet {
             arrangement = newValue.arrangement
         }
     }
-
-    var paper: SchreibblattLayout.Paper {
-        format.paper(wordCount: words.count, repetitions: repetitions)
-    }
-
-    /// Endless and Einzeln sheets are written on the iPad only: there is no paper to print them on.
-    var canExport: Bool { !arrangement.isScreenOnly }
-
-    /// The geometry for this sheet. Rebuilt rather than stored, and deterministic from the frozen
-    /// knobs — that is what lets the ink keep sitting where it was written.
-    var layout: SchreibblattLayout {
-        SchreibblattLayout(words: words, repetitions: repetitions, prefillEnglish: prefillEnglish,
-                           englishColumnWidth: englishColumnWidth > 0 ? CGFloat(englishColumnWidth) : nil,
-                           paper: paper)
-    }
-
-    var isFinished: Bool { finishedAt != nil }
-
-    /// The words actually on the sheet: a selection bigger than a page keeps only what fits
-    /// (`SchreibblattLayout` clamps the same way), so this is what was written, and what
-    /// "practise these words" means.
-    var writtenWords: [SchreibblattWord] {
-        Array(words.prefix(SchreibblattLayout.maxWordCount(paper: paper)))
-    }
-
-    var isPart: Bool { seriesID != nil }
-
-    /// "Teil 3 von 5".
-    var partLabel: String { "Teil \(partIndex + 1) von \(max(partCount, partIndex + 1))" }
 
     /// Every part of this sheet's set, in order; just this sheet when it is on its own.
     func parts(in context: ModelContext) -> [SchreibblattSheet] {
@@ -199,14 +176,6 @@ extension SchreibblattSheet {
 
     /// The ink bytes, or nil for a blank sheet.
     var ink: Data? { SchreibblattInkStore.read(inkFileName) }
-
-    /// How many times each word gets written, said the way the setup screen says it.
-    var summary: String {
-        let words = self.words.count
-        let wordLabel = words == 1 ? "1 Wort" : "\(words) Wörter"
-        let passLabel = repetitions == 1 ? "1×" : "\(repetitions)×"
-        return "\(wordLabel) · \(passLabel)"
-    }
 
     /// Store `data` as this sheet's ink, minting a file name on the first write and reusing it
     /// afterwards. False when the bytes did not land, in which case the sheet is left untouched
@@ -232,10 +201,25 @@ extension SchreibblattSheet {
                                      prefillEnglish: prefillEnglish,
                                      orientation: format.orientation, arrangement: format.arrangement,
                                      notebookLines: notebookLines,
-                                     sourceDeckIDs: sourceDeckIDs, createdAt: now)
+                                     sourceDeckIDs: sourceDeckIDs, createdAt: now, hideGerman: hideGerman)
+        copy.pictureColumn = pictureColumn
+        copy.recallCueRaw = recallCueRaw
         // Byte for byte, not re-encoded or re-measured: the copy lays out exactly as this one.
+        // An Abruf copy is the Lösung table with a seed of its own (its init's): the same words in
+        // new orders, and an older Abruf sheet's copy gets the new layout too.
         copy.wordsData = wordsData
         copy.englishColumnWidth = englishColumnWidth
+        return copy
+    }
+
+    /// A new Abruf sheet of some of this one's words (the checkpoint's "nur diese N"): the same
+    /// knobs and format, its own order, on its own (not a part of a set).
+    func recallCopy(of words: [SchreibblattWord], now: Date = Date()) -> SchreibblattSheet {
+        let copy = SchreibblattSheet(title: SchreibblattRecall.retryTitle(title), words: words, repetitions: repetitions,
+                                     prefillEnglish: prefillEnglish, orientation: orientation, arrangement: arrangement,
+                                     notebookLines: notebookLines, sourceDeckIDs: sourceDeckIDs, createdAt: now,
+                                     hideGerman: true)
+        copy.recallCueRaw = recallCueRaw
         return copy
     }
 

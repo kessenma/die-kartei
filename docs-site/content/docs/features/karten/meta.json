@@ -1,0 +1,5 @@
+{
+  "title": "Karten · Flashcards",
+  "icon": "GalleryVerticalEnd",
+  "pages": ["index", "schreiben", "decks"]
+}

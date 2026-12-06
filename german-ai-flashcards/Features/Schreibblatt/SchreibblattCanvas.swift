@@ -43,12 +43,16 @@ final class SchreibblattPaper: PencilPaper {
     let style: SchreibblattPaperStyle
     /// An Einzeln sheet: each page comes to the middle of the screen, the first and last too.
     let single: Bool
+    /// Bilder: the words' thumbnails for the Vorlage's picture column or an Abruf picture prompt.
+    let pictures: SchreibblattPictureSet?
 
-    init(layout: SchreibblattLayout, lines: Bool, style: SchreibblattPaperStyle, single: Bool = false) {
+    init(layout: SchreibblattLayout, lines: Bool, style: SchreibblattPaperStyle, single: Bool = false,
+         pictures: SchreibblattPictureSet? = nil) {
         self.layout = layout
         self.lines = lines
         self.style = style
         self.single = single
+        self.pictures = pictures
     }
 
     var sheetSize: CGSize { layout.canvasSize }
@@ -59,8 +63,27 @@ final class SchreibblattPaper: PencilPaper {
     var centresPages: Bool { single }
 
     func makeLayers() -> [PencilPaperLayer] {
-        [PencilPaperLayer(view: SchreibblattRulesView(layout: layout, lines: lines, palette: style.palette))]
+        var layers = [PencilPaperLayer(view: SchreibblattRulesView(layout: layout, lines: lines, palette: style.palette,
+                                                                   pictures: pictures))]
+        #if DEBUG
+        // `-schreibblatt.debugInkImage 1`: the opening ink again as a picture under the canvas. The
+        // iPad Pro 13 (M5) and iPad mini (A20 Pro) simulators on iOS 27.2 draw no PencilKit ink at
+        // all (the strokes are there: the nudge counts them), so screenshots there need this.
+        if let debugInk, let drawing = try? PKDrawing(data: debugInk), !drawing.bounds.isNull {
+            var image: UIImage?
+            UITraitCollection(userInterfaceStyle: .light).performAsCurrent {
+                image = drawing.image(from: CGRect(origin: .zero, size: sheetSize), scale: 2)
+            }
+            let view = UIImageView(image: image)
+            view.frame = CGRect(origin: .zero, size: sheetSize)
+            layers.append(PencilPaperLayer(view: view))
+        }
+        #endif
+        return layers
     }
+
+    /// DEBUG: the ink drawn as a picture (`-schreibblatt.debugInkImage`).
+    var debugInk: Data?
 }
 
 /// The sheet's pages, drawn by `SchreibblattRenderer` tile by tile. Immutable: replaced when the
@@ -69,17 +92,21 @@ final class SchreibblattRulesView: PencilTiledPaperView {
     let layout: SchreibblattLayout
     let lines: Bool
     let palette: SchreibblattRenderer.Palette
+    /// Thumbnails decoded once, off the main thread; a tile only draws them.
+    let pictures: SchreibblattPictureSet?
 
-    init(layout: SchreibblattLayout, lines: Bool, palette: SchreibblattRenderer.Palette = .paper) {
+    init(layout: SchreibblattLayout, lines: Bool, palette: SchreibblattRenderer.Palette = .paper,
+         pictures: SchreibblattPictureSet? = nil) {
         self.layout = layout
         self.lines = lines
         self.palette = palette
+        self.pictures = pictures
         super.init(size: layout.canvasSize)
     }
 
     nonisolated override func drawPaper(_ rect: CGRect, in ctx: CGContext) {
         for page in layout.pages(intersecting: rect) {
-            SchreibblattRenderer.draw(layout, page: page, in: ctx, lines: lines, palette: palette)
+            SchreibblattRenderer.draw(layout, page: page, in: ctx, lines: lines, palette: palette, pictures: pictures)
         }
     }
 }
@@ -102,6 +129,9 @@ struct SchreibblattCanvas: UIViewRepresentable {
     var snap = false
     /// An Einzeln sheet: one page in the middle of the screen, always; a scroll goes page to page.
     var single = false
+    /// Bilder: the words' pictures, for a sheet whose paper shows them (nil for any other, so a
+    /// late load never redraws paper that has no picture cells).
+    var pictures: SchreibblattPictureSet? = nil
 
     typealias Container = PencilSurface.Container
 
@@ -109,6 +139,7 @@ struct SchreibblattCanvas: UIViewRepresentable {
         let coordinator = Coordinator(layout: layout, fit: fit, lines: lines, paper: paper, onChange: onChange)
         coordinator.snap = snap
         coordinator.single = single
+        coordinator.pictures = pictures
         return coordinator
     }
 
@@ -124,8 +155,13 @@ struct SchreibblattCanvas: UIViewRepresentable {
     static func build(coordinator: Coordinator, ink: Data?, layout: SchreibblattLayout,
                       lines: Bool = false, paper: SchreibblattPaperStyle = .white) -> Container {
         let save = coordinator.onChange
+        let sheetPaper = SchreibblattPaper(layout: layout, lines: lines, style: paper, single: coordinator.single,
+                                           pictures: coordinator.pictures)
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "schreibblatt.debugInkImage") { sheetPaper.debugInk = ink }
+        #endif
         let surface = PencilSurface(
-            paper: SchreibblattPaper(layout: layout, lines: lines, style: paper, single: coordinator.single),
+            paper: sheetPaper,
             ink: ink.flatMap { try? PKDrawing(data: $0) },
             fit: coordinator.fit,
             onSave: { drawing in save(drawing.dataRepresentation(), drawing.strokes.count) }
@@ -135,6 +171,22 @@ struct SchreibblattCanvas: UIViewRepresentable {
             coordinator?.snapOrigin(now: now, proposed: proposed, velocity: velocity)
         }
         surface.focus = { [weak coordinator] visible in coordinator?.focus(visible) }
+        #if DEBUG
+        // `-schreibblatt.debugZoom <factor>`: zoom out (or in) from the fit, as a pinch would,
+        // once the sheet is laid out: the simulator can't pinch or turn, and Am Rand needs room.
+        let factor = UserDefaults.standard.double(forKey: "schreibblatt.debugZoom")
+        if factor > 0 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak surface] in
+                guard let surface else { return }
+                surface.zoomedByHand = true
+                let canvas = surface.canvas
+                canvas.setZoomScale(max(canvas.minimumZoomScale, canvas.zoomScale * factor), animated: false)
+                surface.zoomChanged()
+                surface.center()
+                surface.board?.viewSettled()
+            }
+        }
+        #endif
         return surface.container
     }
 
@@ -142,7 +194,8 @@ struct SchreibblattCanvas: UIViewRepresentable {
         // Idempotent: a SwiftUI pass must not round-trip the learner's ink through a copy.
         let coordinator = context.coordinator
         if coordinator.layout != layout { coordinator.relayout(layout) }
-        if coordinator.lines != lines || coordinator.paper != paper {
+        if coordinator.lines != lines || coordinator.paper != paper || coordinator.pictures != pictures {
+            coordinator.pictures = pictures
             coordinator.restyle(lines: lines, paper: paper)
         }
         if coordinator.fit != fit {
@@ -177,6 +230,7 @@ struct SchreibblattCanvas: UIViewRepresentable {
         var surface: PencilSurface?
         var snap = false
         var single = false
+        var pictures: SchreibblattPictureSet?
 
         init(layout: SchreibblattLayout, fit: SchreibblattFit, lines: Bool = false,
              paper: SchreibblattPaperStyle = .white, onChange: @escaping (Data, Int) -> Void) {
@@ -208,7 +262,8 @@ struct SchreibblattCanvas: UIViewRepresentable {
         /// A blank sheet turned or rearranged: new paper under the (empty) ink, fitted from the top.
         func relayout(_ layout: SchreibblattLayout) {
             self.layout = layout
-            surface?.replace(with: SchreibblattPaper(layout: layout, lines: lines, style: paper, single: single),
+            surface?.replace(with: SchreibblattPaper(layout: layout, lines: lines, style: paper, single: single,
+                                                     pictures: pictures),
                              scrollToTop: true)
         }
 
@@ -216,7 +271,8 @@ struct SchreibblattCanvas: UIViewRepresentable {
         func restyle(lines: Bool, paper: SchreibblattPaperStyle) {
             self.lines = lines
             self.paper = paper
-            surface?.restyle(SchreibblattPaper(layout: layout, lines: lines, style: paper, single: single))
+            surface?.restyle(SchreibblattPaper(layout: layout, lines: lines, style: paper, single: single,
+                                               pictures: pictures))
         }
     }
 }
@@ -238,6 +294,7 @@ struct SchreibblattCanvas: View {
     let onChange: (Data, Int) -> Void
     var snap = false
     var single = false
+    var pictures: SchreibblattPictureSet? = nil
 
     var body: some View {
         ContentUnavailableView(

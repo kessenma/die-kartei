@@ -353,6 +353,39 @@ pairing German topics with German ("Wetter & Small Talk | Essen & Küche"). A fi
 German test cost the Schneewittchen list "hernach | old expression: danach (after that)" and the
 Verben list "to doubt (ich zweifle an der Wahrheit …)", hence the opener and bracket rules.
 
+## Verified against a borderless numbered table (Dec 2026)
+
+`IT-Arbeit-Wortschatz-Teil-2.pdf`, a four-page sheet a chatbot made: `# | DEUTSCH | ENGLISH | PLURAL`
+(or `PERFEKT`) with no borders, 50 words plus 22 bonus rows. Before: pages 3–4 switched on, 31–33
+rows, the row numbers on the German ("24 die Verfügbarkeit"), the plural column's "—" on the
+English, the running head "IT-Arbeit – Wortschatz" as a card on every page, and whole sections
+glued into one guessed row. After: **all four pages on, 72 cards, 0 guessed, the plurals and
+Perfekt forms as captions.** Four changes:
+
+- **Gutter split** (`PDFTextExtractor.cellPieces`). PDFKit hands a borderless row over as *one*
+  line with a single space at every gutter, so the rebuild saw one column. The space character
+  still spans the gutter, so a line is cut at every space wider than
+  `columnGapLineHeights` (1.2) line heights; a word space is ~0.3, the narrowest gutter there 2.1.
+  Each space is measured as a one-character `PDFSelection`: `characterBounds(at:)` drifts off the
+  text by a few characters at every umlaut on that file.
+- **Header roles** (`columnRoles`). A header of three or more cells naming one German and one
+  English column says what every row under it holds: `#` is dropped, `PLURAL` / `PERFEKT` become
+  the caption, `BEISPIEL` the example, anything else (`FLASHCARDS`, `WRITTEN` on Die Kartei's own
+  printed word list) is left off. Without a header a leading number cell is dropped and a third
+  cell that is the noun's plural, a dash or `hat …` is read as a form before it can be an example
+  (`formsCaption`).
+- **Row numbers.** A page with three numbered rows (or a number column) loses the numbers from
+  the German, in table mode and reading order alike; one "3 Uhr" keeps its figure.
+- **Dashes and running heads.** "die Berufserfahrung —" is the noun with "kein Plural", so it
+  merges with the same noun elsewhere (the IT workbook drops from 51 cards to 41: 40 words and
+  "die Kenntnisse (Pluralform)"). "Topic – Wortschatz" is a title, not a card.
+
+Regression run (`--rows`, diffed) over the 26 PDFs in iCloud Downloads: every class sheet and
+story reads as before; the IT workbook changes only as above; a restaurant menu that used to switch
+on two pages of junk now switches on none; a cell with " · " (a stats strip, "SMALL TALK A1 ·
+UNSERE WORTSCHATZBASIS" on the Präpositionen module's dashboard) and a file name are furniture.
+`NumberedTableTests` draws such a table into a PDF and reads it back through the extractor.
+
 ## A story read with its vocab list
 
 A class handout can be read with a deck as its glossary (`ClassMaterial.glossaryDeckIDRaw`,

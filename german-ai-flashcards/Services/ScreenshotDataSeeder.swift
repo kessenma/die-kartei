@@ -487,12 +487,18 @@ enum ScreenshotDataSeeder {
         _ rng: inout SeededGenerator, today: Date, calendar: Calendar, in context: ModelContext
     ) -> [SavedDeck] {
         var used = Set<String>()
+        // Shuffle first, then take words one by one: only the words actually picked count as
+        // used, so a later pick from the same level still finds fresh ones (marking the whole
+        // level while filtering left „Neu dazugelernt" empty).
         func pick(_ level: GoetheLevel, _ count: Int) -> [A1Entry] {
-            GoetheVocabService.entries(for: level)
-                .filter { ($0.translation?.isEmpty == false) && used.insert($0.word.lowercased()).inserted }
-                .shuffled(using: &rng)
-                .prefix(count)
-                .map { $0 }
+            var picked: [A1Entry] = []
+            for entry in GoetheVocabService.entries(for: level).shuffled(using: &rng) {
+                guard picked.count < count else { break }
+                guard entry.translation?.isEmpty == false,
+                      used.insert(entry.word.lowercased()).inserted else { continue }
+                picked.append(entry)
+            }
+            return picked
         }
 
         let a1 = pick(.a1, learnedA1Count)

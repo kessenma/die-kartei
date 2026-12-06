@@ -8,13 +8,15 @@ import Foundation
 /// German runs at roughly three characters per token, which is what these numbers assume.
 ///
 /// The setup screen, the clipper's meter, and the injected prompt all read the same function, so
-/// the number the learner sees is the number the model gets.
+/// the number the learner sees is the number the model gets. Shared with Android (DieKarteiCore);
+/// each app's `JobContextBudget+Platform.swift` adds `characters(for:)` and `reason(for:)` for its
+/// own runtime.
 @MainActor
 enum JobContextBudget {
-    /// Characters of posting text injected for `model` on this device, right now.
-    static func characters(for model: MLXModel) -> Int {
+    /// Characters of posting text injected for `model`, with or without Memory Saver governing it.
+    static func characters(for model: MLXModel, memorySaver: Bool) -> Int {
         let base = baseCharacters(for: model)
-        return MemorySaver.isActive(for: model) ? min(base, saverCharacters) : base
+        return memorySaver ? min(base, saverCharacters) : base
     }
 
     /// The cap while Memory Saver governs generation: about 500 tokens, leaving the rest of the
@@ -34,22 +36,5 @@ enum JobContextBudget {
     /// "2,340 / 5,000"
     static func label(used: Int, cap: Int) -> String {
         "\(used.formatted()) / \(cap.formatted())"
-    }
-
-    /// Why this tutor gets the cap it does on this device, for the info sheet.
-    static func reason(for model: MLXModel) -> String {
-        if MemorySaver.isActive(for: model) {
-            return "Memory Saver is on for \(model.rawValue) on this \(ThisDevice.name). It keeps the tutor's memory of the conversation to about a thousand words, so the posting is trimmed to leave room for the interview itself."
-        }
-        switch model {
-        case .appleIntelligence:
-            return "Apple Intelligence reads about 4,000 tokens in total, shared between the posting, the recruiter's instructions, and the conversation."
-        case .gemma4_E4B_german:
-            return "The largest tutor reads the most. A whole posting usually fits, so bring the sections you want the recruiter to ask about."
-        case .gemma4_E2B_german:
-            return "A mid-sized tutor. Room for the tasks and the profile in full; benefits and the application process are best left out."
-        case .granite41_3B_german, .granite2B_german:
-            return "The small tutors keep a shorter window so the interview stays quick on 4 GB phones. Bring the tasks and the profile and leave the rest."
-        }
     }
 }

@@ -66,28 +66,28 @@ struct KasusStoryView: View {
     var onAnswersShown: (UUID) -> Void = { _ in }
     var onDismiss: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @AppStorage(KasusHintLevel.storageKey) private var hintRaw = ""
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @AppStorage(KasusHintLevel.storageKey) var hintRaw = ""
 
     /// Validated once, on appear: the init runs on every re-render of the cover.
-    @State private var playable: KasusPlayableStory?
-    @State private var didSetUp = false
-    @State private var step: KasusStep = .lesen
+    @State var playable: KasusPlayableStory?
+    @State var didSetUp = false
+    @State var step: KasusStep = .lesen
 
     // Lesen
-    @State private var showEnglish: Set<Int> = []
+    @State var showEnglish: Set<Int> = []
     /// The question's options in the order shown, shuffled once so the answer isn't always first.
-    @State private var questionOrder: [Int] = []
-    @State private var questionPick: Int?
+    @State var questionOrder: [Int] = []
+    @State var questionPick: Int?
     /// A story without a question (a tutor-written one) counts Lesen as read once it's left.
-    @State private var leftLesen = false
+    @State var leftLesen = false
 
-    @State private var markPlay = KasusMarkPlay()
-    @State private var endingsPlay = KasusEndingsPlay()
+    @State var markPlay = KasusMarkPlay()
+    @State var endingsPlay = KasusEndingsPlay()
 
     /// The step's height, which caps how tall the tray's explanation may grow before it scrolls.
-    @State private var stepHeight: CGFloat = 0
+    @State var stepHeight: CGFloat = 0
 
     private var unit: KasusUnit { session.unit }
 
@@ -113,6 +113,7 @@ struct KasusStoryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: onDismiss) {
                         Image(systemName: "xmark")
+                            .spokenAs("Close")
                     }
                     .accessibilityLabel("Close")
                 }
@@ -141,6 +142,7 @@ struct KasusStoryView: View {
                         if isPlayed(item) {
                             Image(systemName: "checkmark")
                                 .font(.caption2.weight(.bold))
+                                .accessibilityHidden(true)
                         }
                         Text(item.germanLabel)
                             .font(.caption.weight(current ? .semibold : .regular))
@@ -153,7 +155,7 @@ struct KasusStoryView: View {
                                 in: appTheme.pillShape)
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(current ? .isSelected : [])
+                .accessibilityAddTraits(current ? .isSelected : .noTraits)
             }
         }
         .minimumScaleFactor(0.8)
@@ -295,7 +297,7 @@ struct KasusStoryView: View {
     }
 
     /// First-try counts per case, in table order: the Schnellrunde summary's shape.
-    private func caseRows(_ perCase: [GrammarCase: KasusRound.CaseTally]) -> some View {
+    private func caseRows(_ perCase: [GrammarCase: KasusCaseTally]) -> some View {
         VStack(spacing: 10) {
             ForEach(GrammarCase.allCases) { kasus in
                 if let tally = perCase[kasus], tally.asked > 0 {
@@ -405,6 +407,7 @@ struct KasusStoryView: View {
                 if answered && isAnswer {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
                 }
             }
             .font(.subheadline)
@@ -455,11 +458,11 @@ struct KasusStoryView: View {
                 caseRows(result.perCase)
 
                 HStack(spacing: 14) {
-                    Label(timeString(result.durationSeconds), systemImage: "timer")
-                    Label(round.hint.germanLabel, systemImage: "lightbulb")
-                    Label(round.mode.germanLabel, systemImage: round.mode == .sofort ? "bolt" : "checklist")
+                    Label(timeString(result.durationSeconds), decorativeSystemImage: "timer")
+                    Label(round.hint.germanLabel, decorativeSystemImage: "lightbulb")
+                    Label(round.mode.germanLabel, decorativeSystemImage: round.mode == .sofort ? "bolt" : "checklist")
                     if endingsPlay.mixed {
-                        Label("Gemischt", systemImage: "shuffle")
+                        Label("Gemischt", decorativeSystemImage: "shuffle")
                     }
                 }
                 .font(.caption)
@@ -468,7 +471,7 @@ struct KasusStoryView: View {
                 .minimumScaleFactor(0.8)
 
                 if round.answersShown {
-                    Label(KasusRound.answersShownLabel, systemImage: "eye")
+                    Label(KasusRoundCopy.answersShown, decorativeSystemImage: "eye")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -539,7 +542,7 @@ struct KasusStoryView: View {
                 .font(.body)
             }
             if pick == nil {
-                Text(round.revealed.contains(gap.id) ? KasusRound.answersShownLabel : "Leer · Left empty")
+                Text(round.revealed.contains(gap.id) ? KasusRoundCopy.answersShown : "Leer · Left empty")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
@@ -814,7 +817,7 @@ enum KasusDebugOpen: Identifiable, Hashable {
     /// The session a player screen launches. Its prefill is never nil, which is how the player
     /// knows to read the screen from the launch argument. `-kasus.debugStory <id>` picks another
     /// bundled story than the first.
-    static func session(for screen: KasusStoryScreen) -> KasusSession? {
+    @MainActor static func session(for screen: KasusStoryScreen) -> KasusSession? {
         let stories = KasusStoryBank.bundled.stories
         let wanted = UserDefaults.standard.string(forKey: "kasus.debugStory")
         let picked = wanted.flatMap { id in stories.first { $0.id == id } } ?? stories.first
@@ -826,7 +829,7 @@ enum KasusDebugOpen: Identifiable, Hashable {
     /// The drill `<kind>:<topic>` launches, with a prefill so the shell reads its state from the
     /// launch arguments. `-kasus.debugRolesMode schritt|direkt` picks Rollen's mode for that
     /// launch without storing it.
-    static func drillSession(_ kind: KasusDrillKind, in topic: GrammarTopic) -> GrammarDrillSession {
+    @MainActor static func drillSession(_ kind: KasusDrillKind, in topic: GrammarTopic) -> GrammarDrillSession {
         var session = GrammarDrillSession(kind: kind, topic: topic, prefill: KasusPrefill.fromLaunchArguments() ?? KasusPrefill())
         if kind == .roles,
            let forced = UserDefaults.standard.string(forKey: "kasus.debugRolesMode").flatMap({ KasusRolesMode(rawValue: $0.lowercased()) }) {
@@ -858,6 +861,7 @@ private func previewPlayer(_ screen: KasusStoryScreen, answers: KasusPrefill.Ans
     }
 }
 
+#if !os(Android)
 #Preview("Lesen · 4 themes") { previewPlayer(.read, answers: nil) }
 #Preview("Markieren · 4 themes") { previewPlayer(.mark) }
 #Preview("Markieren Sofort · 4 themes") { previewPlayer(.mark, feedback: .sofort) }
@@ -868,3 +872,4 @@ private func previewPlayer(_ screen: KasusStoryScreen, answers: KasusPrefill.Ans
 #Preview("Endungen Ohne Hilfe · 4 themes") { previewPlayer(.fill, hint: .ohne) }
 #Preview("Endungen geprüft · 4 themes") { previewPlayer(.fillChecked) }
 #Preview("Ergebnis · 4 themes") { previewPlayer(.result) }
+#endif

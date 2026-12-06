@@ -135,7 +135,7 @@ struct CardSelectionView: View {
                         Text(example)
                             .font(.caption)
                             .italic()
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                     }
 
                     if let result = validationByWord[card.germanWord],

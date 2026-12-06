@@ -324,6 +324,8 @@ import Testing
         #expect(deck.cards.first?.exampleSentence == "an der Haltestelle, wo wir immer steh'n")
         // Two devices making the deck offline make the same one.
         #expect(deck.id == SyncSingletonDecks.linkedDeckID(existing: nil, kind: "song", parentID: song.id))
+        // Sung lines are a self-check gap, never scored.
+        #expect(ExampleTrust.level(deckKind: deck.kind) == .ungeprueft)
     }
 
     @Test func theCodecRoundTripsASong() throws {

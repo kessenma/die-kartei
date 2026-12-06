@@ -1,0 +1,40 @@
+---
+/*
+  <head> contents shared by every Astro-built page: charset, viewport, title,
+  description, canonical URL, Open Graph / Twitter tags and the icon.
+  No analytics on this site.
+*/
+import site from '../../data/site.yml';
+
+interface Props {
+  title?: string;          // page title; the site name is appended
+  fullTitle?: string;      // use as-is instead (the articles keep their own title format)
+  description?: string;
+  image?: string;          // absolute path or URL; defaults to the app icon
+  type?: string;           // og:type
+  robots?: string;
+}
+const { title, fullTitle, description = site.description, image = '/icon.png', type = 'website', robots } = Astro.props;
+const pageTitle = fullTitle ?? (title ? `${title} · ${site.name}` : `${site.name} · A German tutor on your device`);
+const isErrorPage = Astro.url.pathname.startsWith('/404');
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL(image, Astro.site ?? site.url).href;
+const ogTitle = fullTitle ?? title ?? site.name;
+---
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{pageTitle}</title>
+<meta name="description" content={description}>
+{robots && <meta name="robots" content={robots}>}
+{!isErrorPage && <link rel="canonical" href={canonical}>}
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta property="og:type" content={type}>
+<meta property="og:site_name" content={site.name}>
+<meta property="og:title" content={ogTitle}>
+<meta property="og:description" content={description}>
+{!isErrorPage && <meta property="og:url" content={canonical}>}
+<meta property="og:image" content={ogImage}>
+<meta name="twitter:card" content="summary">
+<meta name="apple-itunes-app" content="app-id=6770390331">
+<slot />

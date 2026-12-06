@@ -18,15 +18,8 @@ import SwiftUI
 
 enum PrepositionService {
 
-    // Tuning — same thresholds as the article game, so "tricky" means the same thing app-wide.
-    /// A preposition is "tricky" once it's been missed in this many rounds…
-    static let troubleMinMisses = 2
-    /// …and stays tricky until answered first-try this many rounds in a row.
-    static let graduationStreak = 3
-    /// At most this many trouble prepositions flow into the learner profile per round.
-    static let coachFeedCap = 5
-    /// A round needs at least this many questions to be worth playing.
-    static let minQuestions = 4
+    // The tricky thresholds and the stat folding live in PrepositionStatFacts.swift, `minQuestions`
+    // and the sampling in DrillRoundSampling.swift (both shared with Android).
 
     // MARK: - Round assembly (Kasus drill)
 
@@ -44,38 +37,15 @@ enum PrepositionService {
         answerCases: Set<PrepositionCase> = Set(PrepositionCase.allCases),
         in context: ModelContext
     ) -> PrepositionCaseSession? {
-        var seen = Set<String>()
-        let pool = rawPool.filter { seen.insert(key(for: $0.word)).inserted }
-        guard pool.count >= minQuestions else { return nil }
-        let buttons = PrepositionCase.allCases.filter { answerCases.contains($0) }
-
-        guard trickyFirst else {
-            let picked = Array(pool.shuffled().prefix(count)).map(PrepositionQuestion.init)
-            return PrepositionCaseSession(questions: picked, topic: topic, answerCases: buttons)
-        }
-
-        let trickyKeys = Set(trickyStats(in: context).map(\.key))
-        var tricky: [Preposition] = []
-        var rest: [Preposition] = []
-        for prep in pool {
-            if trickyKeys.contains(key(for: prep.word)) { tricky.append(prep) } else { rest.append(prep) }
-        }
-        let trickyTake = Array(tricky.shuffled().prefix(count / 2))
-        let restTake = Array(rest.shuffled().prefix(count - trickyTake.count))
-        let questions = (trickyTake + restTake).shuffled().map(PrepositionQuestion.init)
-        return PrepositionCaseSession(questions: questions, topic: topic, answerCases: buttons)
+        session(topic: topic, pool: rawPool, count: count,
+                trickyKeys: trickyFirst ? Set(trickyStats(in: context).map(\.key)) : nil,
+                answerCases: answerCases)
     }
 
     /// Prepositions currently worth re-drilling, most-missed (then most recently missed) first.
     /// Includes verb pairs (`verb:` keys); the hub and `trickyPrepositions` filter by kind.
     static func trickyStats(in context: ModelContext) -> [PrepositionStat] {
-        let all = (try? context.fetch(FetchDescriptor<PrepositionStat>())) ?? []
-        return all
-            .filter(\.isTricky)
-            .sorted {
-                if $0.timesMissed != $1.timesMissed { return $0.timesMissed > $1.timesMissed }
-                return ($0.lastMissedAt ?? .distantPast) > ($1.lastMissedAt ?? .distantPast)
-            }
+        PrepositionRoundRules.tricky((try? context.fetch(FetchDescriptor<PrepositionStat>())) ?? [])
     }
 
     /// A pure tricky-preposition round, resolved back to bundled content.
@@ -83,72 +53,7 @@ enum PrepositionService {
         trickyStats(in: context).compactMap { preposition($0.word) }
     }
 
-    // MARK: - Matching round (preposition ↔ meaning)
-
-    /// Preposition pairs as `VocabCard`s, so the existing matching game can run a meaning-recall
-    /// round with no game code of its own. `article` stays nil: these aren't nouns, so the board
-    /// never implies a gender.
-    static func vocabCards(
-        groups: Set<PrepositionCase> = Set(PrepositionCase.allCases),
-        includeAdvanced: Bool,
-        limit: Int
-    ) -> [VocabCard] {
-        prepositions(groups: groups, includeAdvanced: includeAdvanced)
-            .shuffled()
-            .prefix(limit)
-            .map { prep in
-                VocabCard(
-                    germanWord: prep.word,
-                    englishTranslation: prep.meaningLine,
-                    wordType: "preposition",
-                    article: nil,
-                    exampleSentence: prep.examples.first?.german
-                )
-            }
-    }
-
-    /// A ready-to-launch meaning-matching round, with the German column tinted by case so the
-    /// color link built in the Kasus drill keeps paying off here. Returns nil below four pairs.
-    @MainActor
-    static func matchingSession(
-        topic: String,
-        groups: Set<PrepositionCase> = Set(PrepositionCase.allCases),
-        includeAdvanced: Bool,
-        limit: Int,
-        colorCoded: Bool
-    ) -> MatchingSession? {
-        let cards = vocabCards(groups: groups, includeAdvanced: includeAdvanced, limit: limit)
-        guard cards.count >= 4 else { return nil }
-
-        var tints: [String: Color] = [:]
-        var legend: [MatchingTintLegendItem] = []
-        if colorCoded {
-            let byWord = Dictionary(
-                prepositions(groups: groups, includeAdvanced: includeAdvanced)
-                    .map { (key(for: $0.word), $0.governs) },
-                uniquingKeysWith: { first, _ in first }
-            )
-            for card in cards {
-                if let group = byWord[key(for: card.germanWord)] {
-                    tints[card.germanWord.lowercased()] = group.color
-                }
-            }
-            // Only legend the groups actually on this board.
-            let present = Set(cards.compactMap { byWord[key(for: $0.germanWord)] })
-            legend = PrepositionCase.allCases
-                .filter { present.contains($0) }
-                .map { MatchingTintLegendItem(label: $0.germanLabel, color: $0.color) }
-        }
-
-        return MatchingSession(
-            cards: cards,
-            topic: topic,
-            deckID: nil,
-            subDeckLabel: "Matching · \(cards.count) pairs",
-            germanTileTints: tints,
-            tintLegend: legend
-        )
-    }
+    // The matching round (preposition ↔ meaning) is in PrepositionMatching.swift (shared with Android).
 
     // MARK: - Write: fold one finished round in
 
@@ -178,11 +83,7 @@ enum PrepositionService {
             let descriptor = FetchDescriptor<PrepositionRound>(
                 predicate: #Predicate { $0.topic == topic && $0.questionCount == count }
             )
-            let priorBest = ((try? context.fetch(descriptor)) ?? [])
-                .filter(\.isPerfect)
-                .map(\.durationSeconds)
-                .min()
-            isPersonalBest = priorBest.map { result.durationSeconds < $0 } ?? true
+            isPersonalBest = PrepositionRoundRules.isPersonalBest(result, prior: (try? context.fetch(descriptor)) ?? [])
         }
 
         context.insert(PrepositionRound(
@@ -196,32 +97,10 @@ enum PrepositionService {
         var misses: [PrepositionRoundFeedback.RepeatMiss] = []
         var troubleStats: [PrepositionStat] = []
         for outcome in result.outcomes {
-            let stat = fetchOrCreateStat(for: outcome, keyPrefix: keyPrefix, in: context)
-            stat.timesSeen += 1
-            stat.lastSeenAt = now
-
-            if outcome.firstTry {
-                stat.firstTryStreak += 1
-            } else {
-                stat.timesMissed += 1
-                stat.firstTryStreak = 0
-                stat.lastMissedAt = now
-                if let wrong = outcome.wrongPick {
-                    var picks = stat.wrongPicks
-                    picks[wrong.rawValue, default: 0] += 1
-                    stat.wrongPicks = picks
-                }
-                // Only a *repeating* wrong case is worth calling out by name.
-                let repeated = stat.topWrongPick.flatMap { top in
-                    (stat.wrongPicks[top.rawValue] ?? 0) >= 2 ? top : nil
-                }
-                misses.append(.init(
-                    word: stat.word,
-                    governs: outcome.governs,
-                    meaning: stat.meaning,
-                    timesMissed: stat.timesMissed,
-                    repeatedWrongCase: repeated
-                ))
+            var stat = fetchOrCreateStat(for: outcome, keyPrefix: keyPrefix, in: context)
+            // Seen, streak, misses and the wrong-case tally (`PrepositionStatFacts.fold`).
+            if let miss = stat.fold(outcome, now: now) {
+                misses.append(miss)
                 if stat.isTricky { troubleStats.append(stat) }
             }
         }

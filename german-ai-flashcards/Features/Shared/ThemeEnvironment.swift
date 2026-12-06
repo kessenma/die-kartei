@@ -1,5 +1,9 @@
 import SwiftUI
 
+// Built into the Android app too: views and their state aren't `private`, which Skip can't bridge.
+
+// Shared with the Android app (linked into DieKarteiAndroid/Sources/DieKartei/SharedViews).
+
 // MARK: - Environment keys
 
 private struct AppThemeKey: EnvironmentKey {
@@ -8,6 +12,10 @@ private struct AppThemeKey: EnvironmentKey {
 
 private struct ModelThemeKey: EnvironmentKey {
     static let defaultValue: ModelTheme? = nil
+}
+
+private struct ThemedListIsPlainKey: EnvironmentKey {
+    static let defaultValue = false
 }
 
 extension EnvironmentValues {
@@ -24,6 +32,13 @@ extension EnvironmentValues {
         get { self[ModelThemeKey.self] }
         set { self[ModelThemeKey.self] = newValue }
     }
+
+    /// True inside a list that `.themedListScreen(plain: true)` turned plain (Grundform on iOS):
+    /// its rows draw the theme's own corner and inset themselves from the screen edge.
+    var themedListIsPlain: Bool {
+        get { self[ThemedListIsPlainKey.self] }
+        set { self[ThemedListIsPlainKey.self] = newValue }
+    }
 }
 
 // MARK: - Themed background
@@ -31,7 +46,7 @@ extension EnvironmentValues {
 /// Paints the active theme's ground: a flat fill for most themes, plus Kritzel's ruled-paper lines.
 /// Used behind `.themedScreen()`; also usable standalone where a raw themed surface is wanted.
 struct ThemedBackground: View {
-    @Environment(\.appTheme) private var theme
+    @Environment(\.appTheme) var theme
 
     var body: some View {
         ZStack {
@@ -43,46 +58,14 @@ struct ThemedBackground: View {
     }
 }
 
-/// Faint blue rules with a red margin — the notebook motif. Purely decorative, never interactive.
-///
-/// The rules are phased to the **screen**, not to this view's own frame, so the app shell's ground
-/// and a screen's own ground land their lines on top of each other instead of doubling into a
-/// darker, denser ruling wherever the two overlap.
-private struct RuledPaperOverlay: View {
-    private let spacing: CGFloat = 32
-
-    var body: some View {
-        GeometryReader { geo in
-            let originY = geo.frame(in: .global).minY
-            Canvas { context, size in
-                let ruleColor = Color(hex: 0x9CC0E6).opacity(0.35)
-                // Where the screen-anchored ruling crosses this view's top edge.
-                var y = spacing - originY.truncatingRemainder(dividingBy: spacing)
-                if y >= spacing { y -= spacing }
-                while y < size.height {
-                    if y > 0 {
-                        var line = Path()
-                        line.move(to: CGPoint(x: 0, y: y))
-                        line.addLine(to: CGPoint(x: size.width, y: y))
-                        context.stroke(line, with: .color(ruleColor), lineWidth: 0.75)
-                    }
-                    y += spacing
-                }
-                var margin = Path()
-                margin.move(to: CGPoint(x: 44, y: 0))
-                margin.addLine(to: CGPoint(x: 44, y: size.height))
-                context.stroke(margin, with: .color(Color(hex: 0xE7A6A0).opacity(0.5)), lineWidth: 1)
-            }
-        }
-        .allowsHitTesting(false)
-    }
-}
+// `RuledPaperOverlay` (Kritzel's ruling, drawn with `Canvas`) is in its own file: Android has no
+// `Canvas`, so the Android app gives that name its own view.
 
 // MARK: - Screen
 
-private struct ThemedScreen: ViewModifier {
-    @Environment(\.appTheme) private var theme
-    @Environment(\.modelTheme) private var model
+struct ThemedScreen: ViewModifier {
+    @Environment(\.appTheme) var theme
+    @Environment(\.modelTheme) var model
 
     func body(content: Content) -> some View {
         content
@@ -101,8 +84,8 @@ private struct ThemedScreen: ViewModifier {
 /// under the whole window (`contentMargins` would keep the scroll bar at the edge too, but a Mac
 /// `List` ignores it). Every themed screen gets it here.
 private struct MacReadableColumn: ViewModifier {
-    @Environment(\.macReadableWidth) private var readableWidth
-    @State private var width: CGFloat = 0
+    @Environment(\.macReadableWidth) var readableWidth
+    @State var width: CGFloat = 0
 
     func body(content: Content) -> some View {
         content
@@ -122,11 +105,27 @@ extension EnvironmentValues {
 
 // MARK: - Card
 
-private struct ThemedCard: ViewModifier {
-    @Environment(\.appTheme) private var theme
+struct ThemedCard: ViewModifier {
+    @Environment(\.appTheme) var theme
 
     func body(content: Content) -> some View {
         let shadow = theme.cardShadow
+        #if os(Android)
+        // SkipUI draws a shadow as a second copy of the content (its Shadowed.kt), so a text field
+        // in a card was there twice: two focus targets on one `@FocusState` took focus from each
+        // other every frame (the Hören fields). The shadow goes on the card's shape instead.
+        return content
+            .background(
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .fill(theme.surface)
+                    .shadow(color: shadow.color, radius: shadow.radius, y: shadow.y)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .strokeBorder(theme.cardBorderColor, lineWidth: theme.cardBorderWidth)
+            )
+            .rotationEffect(theme.cardRotation)
+        #else
         return content
             .background(
                 RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
@@ -138,6 +137,7 @@ private struct ThemedCard: ViewModifier {
             )
             .shadow(color: shadow.color, radius: shadow.radius, y: shadow.y)
             .rotationEffect(theme.cardRotation)
+        #endif
     }
 }
 
@@ -150,12 +150,30 @@ private struct ThemedCard: ViewModifier {
 /// with the system separator hidden — a hairline drawn across the gap between two rounded surfaces
 /// (or on top of Kritzel's ink line) reads as a mistake. On Klar it does nothing at all, so grouped
 /// screens keep the exact system chrome — separators, insets, selection highlights — they have today.
-private struct ThemedListRow: ViewModifier {
-    @Environment(\.appTheme) private var theme
+struct ThemedListRow: ViewModifier {
+    @Environment(\.appTheme) var theme
+    @Environment(\.themedListIsPlain) var isPlain
 
     func body(content: Content) -> some View {
         if theme == .klar {
             content
+        } else if isPlain {
+            // A plain list has no section clip, so the card takes the theme's true corner. Rows run
+            // edge to edge there: the card insets itself by the grouped list's margin and the
+            // content follows it in, so text keeps its distance from the border.
+            content
+                .padding(.horizontal, ThemedPlainList.margin)
+                .listRowSeparator(.hidden)
+                .listRowBackground(
+                    RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                        .fill(theme.surface)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                                .strokeBorder(theme.cardBorderColor, lineWidth: theme.cardBorderWidth)
+                        )
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, ThemedPlainList.margin)
+                )
         } else {
             content
                 .listRowSeparator(.hidden)
@@ -179,11 +197,16 @@ private struct ThemedListRow: ViewModifier {
 
 /// A `List` that lets the themed ground behind it show through. Klar keeps the system grouped
 /// background, since its ground *is* that background and hiding it would lose the inset chrome.
-private struct ThemedListBackground: ViewModifier {
-    @Environment(\.appTheme) private var theme
+///
+/// `plain`: on a theme whose `usesPlainLists` is set (Grundform), the list leaves grouped chrome
+/// for `.plain` on iOS, so its rows are square cards rather than rows cut by the grouped section's
+/// rounded clip. Every other theme, the Mac and Android keep the list exactly as it was.
+struct ThemedListBackground: ViewModifier {
+    @Environment(\.appTheme) var theme
+    var plain = false
 
     func body(content: Content) -> some View {
-        content
+        styled(content)
             #if os(macOS)
             // The readable column's margins show the themed ground; a list's own background
             // would stop at the column and draw a second, slightly different panel.
@@ -194,6 +217,62 @@ private struct ThemedListBackground: ViewModifier {
             .themedScreen()
             .macSheetSize()
     }
+
+    @ViewBuilder
+    func styled(_ content: Content) -> some View {
+        #if os(iOS)
+        if plain && theme.usesPlainLists {
+            content
+                .listStyle(.plain)
+                .environment(\.themedListIsPlain, true)
+        } else {
+            // Set, not inherited: a grouped screen pushed from a plain one keeps its grouped rows.
+            content.environment(\.themedListIsPlain, false)
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+/// Spacing of the plain themed list (Grundform's tab roots).
+enum ThemedPlainList {
+    /// How far a row card sits in from the screen edge: the grouped list's own section margin.
+    static let margin: CGFloat = 16
+}
+
+/// For a row or header in a themed list that isn't a card (a picker row, the Library legend): in a
+/// plain list it lines up with the cards; anywhere else it does nothing.
+struct ThemedPlainInset: ViewModifier {
+    @Environment(\.themedListIsPlain) var isPlain
+
+    func body(content: Content) -> some View {
+        if isPlain {
+            content
+                .padding(.horizontal, ThemedPlainList.margin)
+                .listRowSeparator(.hidden)
+        } else {
+            content
+        }
+    }
+}
+
+/// A section footer in a themed list. A plain list sets footers in body type and hands them the
+/// section's row card (from `.themedListRow()` on the `Section`), so there it gets a grouped
+/// footer's small grey type on the bare ground; in a grouped list it does nothing.
+struct ThemedSectionFooter: ViewModifier {
+    @Environment(\.themedListIsPlain) var isPlain
+
+    func body(content: Content) -> some View {
+        if isPlain {
+            content
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .listRowBackground(Color.clear)
+        } else {
+            content
+        }
+    }
 }
 
 // MARK: - Section header
@@ -201,8 +280,8 @@ private struct ThemedListBackground: ViewModifier {
 /// Klar passes the header straight through — a grouped `List` uppercases its headers by default,
 /// and overriding `textCase` here would silently un-uppercase every screen that adopts this. The
 /// identity themes take their own face (where they have one) and their own casing.
-private struct ThemedSectionHeader: ViewModifier {
-    @Environment(\.appTheme) private var theme
+struct ThemedSectionHeader: ViewModifier {
+    @Environment(\.appTheme) var theme
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -219,14 +298,14 @@ private struct ThemedSectionHeader: ViewModifier {
 
 // MARK: - Text font helpers
 
-private struct ThemedTitle: ViewModifier {
-    @Environment(\.appTheme) private var theme
+struct ThemedTitle: ViewModifier {
+    @Environment(\.appTheme) var theme
     let size: CGFloat
     func body(content: Content) -> some View { content.font(theme.titleFont(size)) }
 }
 
-private struct ThemedNumber: ViewModifier {
-    @Environment(\.appTheme) private var theme
+struct ThemedNumber: ViewModifier {
+    @Environment(\.appTheme) var theme
     let size: CGFloat
     func body(content: Content) -> some View { content.font(theme.numberFont(size)) }
 }
@@ -235,8 +314,8 @@ private struct ThemedNumber: ViewModifier {
 /// stat figures. Only the themes with a display face of their own swap it out; Klar and Sanft keep
 /// `base` untouched, which is what lets an existing screen adopt the theme without changing on the
 /// baseline. Use `.themedTitle(_:)` instead when the caller wants a display face unconditionally.
-private struct ThemedLabel: ViewModifier {
-    @Environment(\.appTheme) private var theme
+struct ThemedLabel: ViewModifier {
+    @Environment(\.appTheme) var theme
     let base: Font
     let size: CGFloat
     func body(content: Content) -> some View {
@@ -266,6 +345,10 @@ extension View {
     /// grouped screens.
     func themedListScreen() -> some View { modifier(ThemedListBackground()) }
 
+    /// `.themedListScreen()` for a tab root that goes plain on Grundform (iOS): square row cards on
+    /// the ground instead of grouped sections. Pass `plain: true`; identical to the above elsewhere.
+    func themedListScreen(plain: Bool) -> some View { modifier(ThemedListBackground(plain: plain)) }
+
     /// The size a sheet or popover opens at on the Mac. A Mac sheet takes its content's ideal size,
     /// and a `List` has none (it measures 0×0), so a `List` sheet opened as a bare title bar with
     /// nothing under it. An ideal size is only read when nothing proposes one: in the main window,
@@ -278,6 +361,13 @@ extension View {
         self
         #endif
     }
+
+    /// Lines a non-card row or header up with the row cards of a plain themed list; a no-op in a
+    /// grouped one (so on Klar, the Mac and Android).
+    func themedPlainInset() -> some View { modifier(ThemedPlainInset()) }
+
+    /// Section-footer type in a plain themed list (grouped footers already look right).
+    func themedSectionFooter() -> some View { modifier(ThemedSectionFooter()) }
 
     /// Section-header type: the theme's title face, uppercased with tracking on Grundform.
     func themedSectionHeader() -> some View { modifier(ThemedSectionHeader()) }
@@ -301,6 +391,8 @@ extension View {
 /// Throwaway proof that `titleFont` renders per theme: SF on System, SF Rounded on Soft,
 /// Noteworthy on Notebook, Futura on Bauhaus — and that the ground/card tokens differ. Remove once
 /// real screens carry their own four-theme previews.
+// Android has no #Preview macro, and this file is also built into the Android app.
+#if !os(Android)
 #Preview("Theme foundation") {
     ScrollView {
         VStack(spacing: 0) {
@@ -332,3 +424,4 @@ extension View {
         }
     }
 }
+#endif

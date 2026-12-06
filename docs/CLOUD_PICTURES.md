@@ -35,6 +35,11 @@ shows the instructions until Muse has drawn once on this phone (`CloudImageModel
   `kartei-openrouter://callback`. The session catches that scheme itself: **no URL scheme is
   registered**, so it can never reach `.onOpenURL`, which treats every URL as a deck import. The
   code is exchanged at `POST /api/v1/auth/keys` for a user-owned key.
+  The button is OpenRouter's own design (`OpenRouterSignInButton`): the `brand-light`/`brand-dark`
+  variants of https://github.com/OpenRouterTeam/sign-in-with-openrouter, with the brand kit's
+  glyph (`openrouter-glyph` in Assets.xcassets, Grape light / Volt dark, unmodified SVG copies of
+  `brand/openrouter/glyph-*.svg`; keep them identical if the kit changes). iOS/Mac only: Android
+  has no cloud pictures yet.
 - **Credit:** Settings links to https://openrouter.ai/settings/credits to add credit. The app
   can't show the account balance: `/credits` needs a management key. It shows the key's own
   spend and limit from `GET /key`.

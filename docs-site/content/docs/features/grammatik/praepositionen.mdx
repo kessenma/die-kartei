@@ -1,0 +1,82 @@
+---
+title: Präpositionen · Prepositions
+description: Which case each preposition takes, and the verbs that come with their own.
+---
+
+Präpositionen is one of the rooms on the [Grammar tab](/features/grammatik/). It has two tracks:
+**Ort & Zeit**, where the preposition decides the case, and **Verb + Präposition**, where the verb
+decides it. The 3D scenes are built into the app.
+
+<Shot
+  id="praep-01-hub"
+  where="sim"
+  alt="The Präpositionen hub on Ort & Zeit: your progress, options, the Kasus Drill rows"
+  marks={[
+    { title: 'Two tracks', text: 'Ort & Zeit, or Verb + Präposition.', x: 28, y: 182 },
+    { title: 'Your Progress', text: 'Rounds played, first tries over the last ten, and the tricky ones you keep missing.', x: 30, y: 323 },
+    { title: 'Options', text: 'Round size, bring back tricky ones, the formal Genitiv prepositions, hints, and pictures.', x: 24, y: 462 },
+    { title: 'Kasus Drill', text: 'One preposition, the case buttons, one tap.', x: 24, y: 590 },
+  ]}
+>
+  Präpositionen hub on Ort & Zeit with progress stats showing (debugFill seeds rounds). No launch arg: idb taps, Grammar tab, swipe up (`--duration 0.4`), „Präpositionen“.
+</Shot>
+
+## Ort & Zeit · Place and time
+
+<Tags of="no-ai grammatik a1 a2" />
+
+In the **Kasus Drill** you see a preposition and pick its case. While you answer, the 3D scene stays
+neutral. Then it takes the case colour and shows a worked example, both sentences for a two-way
+preposition.
+
+<WechselIllustration />
+
+<Shots>
+  <Shot id="praep-02-drill" where="sim" alt="The Kasus Drill after an answer: the scene tinted in the case colour, a worked example below">
+    Hub, All Prepositions, tap a wrong case so the reveal shows the tinted scene and the example (the scene loops Wohin then Wo; shoot while the ball is tinted).
+  </Shot>
+  <Shot id="praep-03-regeln" where="sim" alt="The rules sheet: the two-way test, Wohin? Akkusativ, Wo? Dativ">
+    Hub, toolbar „?“: Prepositions & cases. The two-way test with its scene shows without scrolling.
+  </Shot>
+</Shots>
+
+- **Kasus Drill**: All Prepositions, Akkusativ or Dativ?, and Fixed or Two-Way? (the ten that
+  switch).
+- **Fill in the Blank**: Wohin or Wo, which preposition fits, and the short forms (ins, im, zum).
+- **Learn & Warm Up**: Preposition Cards to flip through, and Match the Meanings, all groups or
+  one at a time.
+- **Pictures**: Show pictures, Teaching mode (the answer is in the picture, so it doesn't move your
+  skill) or Text only.
+
+<Shot id="praep-04-karten" where="sim" alt="Preposition Cards: a 3D scene above a flipping card">
+  Hub, Learn & Warm Up, Preposition Cards, a card turned to its case side with the scene above.
+</Shot>
+
+## Verb + Präposition · Verbs with prepositions
+
+<Tags of="no-ai grammatik a2 b1" />
+
+Some verbs come with their own preposition and case: warten auf + Akkusativ, Angst haben vor +
+Dativ. There are 42 pairs, each with a 3D scene. The card front reads „warten ___“. Flip it for
+the preposition and the case, and the scene plays.
+
+<Shots>
+  <Shot id="praep-05-verb-track" where="sim" alt="The Verb + Präposition track: Lernen and Üben rows">
+    Hub, switch to Verb + Präposition: Lernen (Verb-Karten, Wiederholen, Paare finden) and Üben.
+  </Shot>
+  <Shot id="praep-06-verb-karten" where="sim" alt="A Verb-Karte flipped: warten auf + Akkusativ, the scene in the case colour">
+    Verb-Karten, „warten ___“ flipped to „auf + Akkusativ“, scene playing.
+  </Shot>
+</Shots>
+
+- **Wiederholen**: the pairs come back just before you'd forget them, a few new ones at a time. Due pairs show up on Home as „Verben · N due“.
+- **Akkusativ oder Dativ?**: the pair and its scene, one tap for the case.
+- **Lückentext**: fill in the preposition and the article, „wartet ___ Bus“.
+- **Die Falle**: the same preposition as a place or in a verb pair, „auf dem Tisch“ or „auf den
+  Bus“.
+- **Paare finden**: match each pair to its meaning.
+
+**Verb-Szenen**, a gallery of every scene, sits under *In Arbeit · In progress*. Those scenes are
+still being tuned.
+
+<Callout title="For builders">Design notes: [PREPOSITION_3D](https://github.com/kessenma/die-kartei/blob/main/docs/PREPOSITION_3D.md), [VERB_PREPOSITIONS](https://github.com/kessenma/die-kartei/blob/main/docs/VERB_PREPOSITIONS.md).</Callout>

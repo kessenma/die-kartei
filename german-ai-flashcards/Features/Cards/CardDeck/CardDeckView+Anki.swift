@@ -31,45 +31,37 @@ extension CardDeckView {
                             .fontWeight(isSelected ? .bold : .medium)
                         Text(preview?.label ?? "")
                             .font(.caption2)
-                            .foregroundStyle(.secondary)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(ankiButtonColor(rating).opacity(isSelected ? 0.25 : 0.08))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(ankiButtonColor(rating).opacity(isSelected ? 0.6 : 0.2), lineWidth: isSelected ? 2 : 1)
-                    )
+                    .ratingTile(ankiButtonColor(rating), chosen: isSelected)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(ankiButtonColor(rating))
+                .accessibilityChoice(selected: isSelected)
             }
         }
         .padding(.horizontal)
         }
     }
 
-    func ankiButtonColor(_ rating: AnkiRating) -> Color {
-        switch rating {
-        case .again: .red
-        case .hard: .orange
-        case .good: .green
-        case .easy: .blue
+    /// One hue at four strengths (`RatingPalette`), shared with Android's player.
+    func ankiButtonColor(_ rating: AnkiRating) -> Color { RatingPalette.color(rating) }
+
+    /// The one SRS write for an Anki rating: SM-2 on the saved card, and a Wortschatz card's first
+    /// rating counted as a new word. Next (`ankiAdvance`) and the Schreiben list's commits
+    /// (`applyWriteListCommits`) both come here.
+    func applyAnkiRating(_ rating: AnkiRating, toCard index: Int) {
+        guard savedCards.indices.contains(index) else { return }
+        let card = savedCards[index]
+        let firstRating = card.totalReviews == 0
+        SpacedRepetitionService.apply(rating: rating, to: card)
+        try? modelContext.save()
+        if firstRating, isWortschatzSession {
+            StudyLogService.recordNewWords(1, in: modelContext)
         }
     }
 
     func ankiAdvance() {
         if let rating = ankiRatings[currentIndex], currentIndex < savedCards.count {
-            let card = savedCards[currentIndex]
-            let firstRating = card.totalReviews == 0
-            SpacedRepetitionService.apply(rating: rating, to: card)
-            try? modelContext.save()
-            if firstRating, isWortschatzSession {
-                StudyLogService.recordNewWords(1, in: modelContext)
-            }
+            applyAnkiRating(rating, toCard: currentIndex)
             // A miss comes back a few cards later. Ratings are keyed by card index, so clear this
             // one or the stale Again would pre-select the button (and enable Next) on its return.
             // Applying SM-2 again when the card comes back is intended.

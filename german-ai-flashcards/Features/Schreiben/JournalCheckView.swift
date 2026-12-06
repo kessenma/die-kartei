@@ -7,21 +7,22 @@
 //  as a word diff, ? "prüfen" for anything the tutor was unsure of, – left alone because it was
 //  not German), its reason and its category, which opens the 30-second lesson.
 //
+//  Shared with Android: the entry, the tutors and where a check is kept come from a
+//  `JournalCheckHost` (iOS: `JournalCheckBox`, JournalCheckView+Platform.swift).
+//
 
-import SwiftData
 import SwiftUI
 
 struct JournalCheckView: View {
-    @Bindable var entry: JournalEntry
-    @Bindable var modelManager: MLXModelManager
-    let mlxService: MLXGenerationService
+    let host: any JournalCheckHost
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-    @State private var runner = WritingCheckRunner()
-    @State private var lesson: GrammarFocus?
+    @Environment(\.dismiss) var dismiss
+    @State var runner = WritingCheckRunner()
+    @State var lesson: GrammarFocus?
 
-    private var tutorAvailable: Bool { WritingTutorPick.isAvailable(modelManager) }
+    private var entry: any JournalEntryFacts { host.checkEntry }
+
+    private var tutorAvailable: Bool { host.tutorAvailable }
 
     private var canRun: Bool {
         tutorAvailable && !runner.phase.isRunning && !entry.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -56,11 +57,11 @@ struct JournalCheckView: View {
 
     private var controls: some View {
         Section {
-            let options = WritingTutorPick.options
+            let options = host.tutorOptions
             if !options.isEmpty {
                 Picker("Tutor", selection: Binding(
-                    get: { WritingTutorPick.current(modelManager) ?? options[0] },
-                    set: { modelManager.selectedPaperModel = $0 }
+                    get: { host.tutorChoice ?? options[0] },
+                    set: { host.tutorChoice = $0 }
                 )) {
                     ForEach(options) { model in Text(model.rawValue).tag(model) }
                 }
@@ -70,7 +71,7 @@ struct JournalCheckView: View {
             } label: {
                 HStack {
                     Label(entry.hasCheck ? "Noch einmal prüfen · Check again" : "Prüfen · Check my writing",
-                          systemImage: "checkmark.seal")
+                          decorativeSystemImage: "checkmark.seal")
                     if runner.phase.isRunning { Spacer(); ProgressView() }
                 }
             }
@@ -78,7 +79,7 @@ struct JournalCheckView: View {
             if let status = runner.statusText {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             } else if entry.checkIsStale {
-                Label("Edited since the last check.", systemImage: "exclamationmark.triangle")
+                Label("Edited since the last check.", decorativeSystemImage: "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(.secondary)
             } else if let at = entry.checkedAt, let model = entry.checkedModelID {
                 Text("Checked \(at.formatted(.relative(presentation: .named))) by \(model).")
@@ -86,7 +87,7 @@ struct JournalCheckView: View {
             }
         } footer: {
             if !tutorAvailable {
-                Text("No tutor is downloaded. Download one under Settings ▸ Model & Downloads; Apple Intelligence is not used here, because it corrects German it shouldn't.")
+                Text(Self.noTutorFooter)
                     .font(.caption2)
             } else {
                 Text("Sentence by sentence. When the tutor isn't sure it says \"prüfen\" rather than calling something wrong. \(entry.kind == .tagebuch ? "English sentences are left alone." : "")")
@@ -97,8 +98,7 @@ struct JournalCheckView: View {
     }
 
     private func run() async {
-        guard let tutor = WritingTutorPick.tutor(modelManager, service: mlxService) else { return }
-        await runner.run(entry: entry, tutor: tutor, in: modelContext)
+        await host.runCheck(runner)
     }
 
     // MARK: - Score and counts
@@ -183,7 +183,7 @@ struct JournalCheckView: View {
             HStack(spacing: 4) {
                 Text(WritingTutorCheck.categoryLabel(raw))
                 if let count { Text("×\(count)").monospacedDigit() }
-                if focus != nil { Image(systemName: "book").font(.caption2) }
+                if focus != nil { Image(systemName: "book").accessibilityHidden(true).font(.caption2) }
             }
             .font(.caption.weight(.medium))
             .padding(.horizontal, 9)
@@ -232,6 +232,7 @@ struct JournalCheckView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon(for: sentence.outcome))
                 .foregroundStyle(tint(for: sentence.outcome))
+                .spokenAs(spoken(for: sentence.outcome))
                 .frame(width: 20)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 4) {
@@ -253,10 +254,10 @@ struct JournalCheckView: View {
                     }
                     if sentence.outcome == .fix {
                         if sentence.applied {
-                            Label("Übernommen", systemImage: "checkmark").font(.caption).foregroundStyle(.secondary)
+                            Label("Übernommen", decorativeSystemImage: "checkmark").font(.caption).foregroundStyle(.secondary)
                         } else if !entry.checkIsStale {
                             Button("Übernehmen · Apply fix") {
-                                WritingCheckRunner.apply(sentence, to: entry, in: modelContext)
+                                host.applyFix(sentence)
                             }
                             .font(.caption.weight(.medium))
                             .buttonStyle(.bordered)
@@ -275,6 +276,15 @@ struct JournalCheckView: View {
         case .fix: "xmark.circle.fill"
         case .unsure: "questionmark.circle"
         case .skipped: "minus.circle"
+        }
+    }
+
+    private func spoken(for outcome: WritingSentenceCheck.Outcome) -> String {
+        switch outcome {
+        case .ok: "Correct"
+        case .fix: "Corrected"
+        case .unsure: "Unsure"
+        case .skipped: "Left alone"
         }
     }
 

@@ -25,9 +25,8 @@ extension CardDeckView {
     /// Cards finished this SRS session: the set-out count minus what is still ahead in the queue
     /// (a re-queued card counts once, however often it comes back).
     var srsDoneCount: Int {
-        guard ankiDueIndices.indices.contains(ankiDuePosition) else { return sessionDueCount }
-        let pending = Set(ankiDueIndices[ankiDuePosition...]).count
-        return max(0, sessionDueCount - pending)
+        // Shared with Android (`AnkiSessionRules`).
+        AnkiSessionRules.doneCount(order: ankiDueIndices, position: ankiDuePosition, dueCount: sessionDueCount)
     }
 
     @ViewBuilder
@@ -54,7 +53,18 @@ extension CardDeckView {
 
             Spacer()
 
-            if let gap = currentGapQuestion {
+            if let prompt = currentWritePrompt {
+                WriteAnswerFace(prompt: prompt, accent: brandAccent,
+                                onTyping: { writeFieldFocused = $0 },
+                                answered: currentWriteAnswer,
+                                onAnswer: { noteWriteAnswer($0) },
+                                lookFirst: currentWriteLooksFirst,
+                                onCovered: { noteWriteCovered() }) { outcome in
+                    answerWrite(outcome)
+                }
+                // A card the session brings back (rated Again) asks afresh.
+                .id("write-\(writeFaceToken)")
+            } else if let gap = currentGapQuestion {
                 PhraseGapCardView(
                     question: gap,
                     english: cards[currentIndex].englishTranslation,
@@ -92,17 +102,17 @@ extension CardDeckView {
             }
 
             HStack(spacing: 8) {
-                if let wordType = cards[currentIndex].wordType, !wordType.isEmpty {
+                // The Schreiben face names the word type in its own cue line.
+                if currentWritePrompt == nil, let wordType = cards[currentIndex].wordType, !wordType.isEmpty {
+                    // Neutral: green/blue here read as das/der next to the word (`neutralPill`).
                     Text(wordType.capitalized)
                         .font(.caption)
                         .fontWeight(.medium)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(wordTypeColor(wordType), in: Capsule())
+                        .neutralPill()
                 }
 
-                if let validation = currentValidation {
+                // "Should be die" names the article the cue asks for: after Aufdecken.
+                if let validation = currentValidation, writeAnswerMayShow {
                     ValidationBadgeView(result: validation, onTap: {
                         if validation.status.isCorrectable { showSingleCardCorrection = true }
                     })
@@ -110,12 +120,17 @@ extension CardDeckView {
             }
             .padding(.top, 8)
 
+            // Everything under the card keeps its slot on both sides (hidden, not absent), so the
+            // card doesn't move when it turns (UI_POLISH Phase 4; Android's player does the same).
+            // A Schreiben face with the sentence in it shows it there instead.
             if let sentence = cards[currentIndex].exampleSentence,
                cards[currentIndex].auxiliaryVerb == nil,
-               // A gap card shows it once answered: before, it would give the word away.
-               currentGapQuestion != nil
-                   ? isFlipped
-                   : isShowingGermanSide == showExamplesOnGermanSide && !exampleWouldLeakArticle {
+               currentWritePrompt.map({ $0.kind == .cue }) ?? true {
+                // A gap card or a Schreiben face shows it once answered: before, it would give the
+                // word away.
+                let shown = currentGapQuestion != nil || currentWritePrompt != nil
+                    ? isFlipped
+                    : isShowingGermanSide == showExamplesOnGermanSide && !exampleWouldLeakArticle
                 HStack(spacing: 6) {
                     highlightedSentence(sentence, vocabWord: cards[currentIndex].germanWord)
                         .font(.subheadline)
@@ -123,16 +138,18 @@ extension CardDeckView {
                         .italic()
                         .multilineTextAlignment(.center)
 
-                    if isShowingGermanSide {
-                        Button {
-                            SpeechService.shared.speak(sentence)
-                        } label: {
-                            Image(systemName: "speaker.wave.2.fill")
-                                .font(.caption)
-                                .foregroundStyle(brandAccent)
-                        }
-                        .buttonStyle(.plain)
+                    // Laid out on both sides: its 44 pt tap target sets the row's height.
+                    Button {
+                        SpeechService.shared.speak(sentence)
+                    } label: {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.caption)
+                            .foregroundStyle(brandAccent)
+                            .minimumTapTarget()
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Listen")
+                    .keepsPlace(shown: isShowingGermanSide)
 
                     if canMakeSentenceCards {
                         Button {
@@ -141,6 +158,7 @@ extension CardDeckView {
                             Image(systemName: "plus.rectangle.on.rectangle")
                                 .font(.caption)
                                 .foregroundStyle(brandAccent)
+                                .minimumTapTarget()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Make this sentence a card")
@@ -148,76 +166,91 @@ extension CardDeckView {
                 }
                 .padding(.horizontal)
                 .padding(.top, 8)
+                .keepsPlace(shown: shown)
             }
 
-            if hasConjugations {
+            if let conjugations = cards[currentIndex].conjugations, !conjugations.isEmpty {
                 ScrollView {
-                    conjugationSection(cards[currentIndex].conjugations!)
+                    conjugationSection(conjugations)
                         .padding(.top, 12)
                 }
                 .frame(maxHeight: 200)
+                .keepsPlace(shown: hasConjugations && (currentWritePrompt == nil || isFlipped))
             }
 
             Spacer()
 
-            if isLeitnerMode && isFlipped {
-                leitnerRatingButtons
-                    .padding(.bottom, 16)
-            } else if isAnkiMode && isFlipped {
-                ankiRatingButtons
-                    .padding(.bottom, 16)
-            } else if isQuizMode && isFlipped {
-                quizButtons
-                    .padding(.bottom, 16)
-            }
-
-            if isLeitnerMode, currentIndex < savedCards.count {
-                leitnerBoxBadge(savedCards[currentIndex].leitnerBox)
-                    .padding(.bottom, 4)
-            }
-
-            if isSRSMode {
-                HStack(spacing: 60) {
-                    Button(action: previousCard) {
-                        Image(systemName: "chevron.left.circle.fill")
-                            .font(.system(size: 44))
-                    }
-                    .disabled(ankiDuePosition == 0)
-
-                    if !localAutoAdvance {
-                        Button(action: isAnkiMode ? ankiAdvance : leitnerAdvance) {
-                            Image(systemName: ankiDuePosition >= ankiDueIndices.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
-                                .font(.system(size: 44))
-                        }
-                        .disabled(isAnkiMode ? ankiRatings[currentIndex] == nil : leitnerResults[currentIndex] == nil)
+            // While the Schreiben face's keyboard is up, the rating row and the arrows step aside
+            // (nothing there to tap before Aufdecken), so the card isn't squeezed under it.
+            if !(writeFieldFocused && currentWritePrompt != nil) {
+                // The rating row holds its place on the front too.
+                Group {
+                    if isLeitnerMode {
+                        leitnerRatingButtons
+                    } else if isAnkiMode {
+                        ankiRatingButtons
+                    } else if isQuizMode {
+                        quizButtons
                     }
                 }
-                .padding(.bottom, 90)
-            } else {
-                HStack(spacing: 60) {
-                    Button(action: previousCard) {
-                        Image(systemName: "chevron.left.circle.fill")
-                            .font(.system(size: 44))
-                    }
-                    .disabled(cardPosition == 0)
+                .padding(.bottom, 16)
+                .keepsPlace(shown: isFlipped)
 
-                    if isQuizMode {
+                if isLeitnerMode, currentIndex < savedCards.count {
+                    leitnerBoxBadge(savedCards[currentIndex].leitnerBox)
+                        .padding(.bottom, 4)
+                }
+
+                if isSRSMode {
+                    HStack(spacing: 60) {
+                        Button(action: previousCard) {
+                            Image(systemName: "chevron.left.circle.fill")
+                                .font(.system(size: 44))
+                        }
+                        .accessibilityLabel("Previous card")
+                        .disabled(ankiDuePosition == 0)
+
                         if !localAutoAdvance {
-                            Button(action: advanceOrFinish) {
-                                Image(systemName: cardPosition >= playOrder.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
+                            Button(action: isAnkiMode ? ankiAdvance : leitnerAdvance) {
+                                Image(systemName: ankiDuePosition >= ankiDueIndices.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                     .font(.system(size: 44))
                             }
-                            .disabled(cardResults[currentIndex] == nil)
+                            .accessibilityLabel(ankiDuePosition >= ankiDueIndices.count - 1 ? "Finish" : "Next card")
+                            .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
+                            .disabled(isAnkiMode ? ankiRatings[currentIndex] == nil : leitnerResults[currentIndex] == nil)
                         }
-                    } else {
-                        Button(action: nextCard) {
-                            Image(systemName: "chevron.right.circle.fill")
+                    }
+                    .padding(.bottom, 90)
+                } else {
+                    HStack(spacing: 60) {
+                        Button(action: previousCard) {
+                            Image(systemName: "chevron.left.circle.fill")
                                 .font(.system(size: 44))
                         }
-                        .disabled(cardPosition >= cards.count - 1)
+                        .accessibilityLabel("Previous card")
+                        .disabled(cardPosition == 0)
+
+                        if isQuizMode {
+                            if !localAutoAdvance {
+                                Button(action: advanceOrFinish) {
+                                    Image(systemName: cardPosition >= playOrder.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
+                                        .font(.system(size: 44))
+                                }
+                                .accessibilityLabel(cardPosition >= playOrder.count - 1 ? "Finish" : "Next card")
+                                .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
+                                .disabled(cardResults[currentIndex] == nil)
+                            }
+                        } else {
+                            Button(action: nextCard) {
+                                Image(systemName: "chevron.right.circle.fill")
+                                    .font(.system(size: 44))
+                            }
+                            .accessibilityLabel("Next card")
+                            .disabled(cardPosition >= playOrder.count - 1)
+                        }
                     }
+                    .padding(.bottom, 90)
                 }
-                .padding(.bottom, 90)
             }
         }
     }
@@ -319,8 +352,6 @@ extension CardDeckView {
         return Text("\(Text(before))\(Text(match).bold().italic(false).underline().foregroundColor(.primary))\(Text(after))")
     }
 
-    func wordTypeColor(_ type: String) -> Color { WordClassPalette.color(for: type) }
-
     @ViewBuilder
     func conjugationSection(_ conjugations: [Conjugation]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -370,6 +401,7 @@ extension CardDeckView {
                     .foregroundStyle(brandAccent)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Listen to \(form)")
         }
     }
 
@@ -414,7 +446,8 @@ extension CardDeckView {
     /// its own 512 pt copy; a second bitmap is about 1 MB and only lives while the viewer is up.
     /// A card without a picture closes the viewer rather than leaving a black screen.
     func loadExpandedPicture() async {
-        guard let fileName = imageFileName(at: currentIndex),
+        // A card the Schreiben face still asks shows no picture: its caption is the German.
+        guard writeAnswerMayShow, let fileName = imageFileName(at: currentIndex),
               let deckID = imageDeckID(at: currentIndex) else {
             expandedPicture = nil
             showingPicture = false
@@ -444,19 +477,23 @@ extension CardDeckView {
                     Image(systemName: "chevron.left.circle.fill")
                         .font(.system(size: 40))
                 }
+                .accessibilityLabel("Previous card")
                 .disabled(isSRSMode ? ankiDuePosition == 0 : cardPosition == 0)
 
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { isFlipped.toggle() }
-                } label: {
-                    Text(isFlipped ? "Question" : "Answer")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(.white.opacity(0.18), in: Capsule())
+                // A card the Schreiben face asks turns only through Aufdecken.
+                if WriteFaceRules.canTurnByHand(asked: currentWritePrompt != nil) {
+                    Button {
+                        withAnimation(FlashCardFlip.buttonAnimation) { isFlipped.toggle() }
+                    } label: {
+                        Text(isFlipped ? "Question" : "Answer")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(.white.opacity(0.18), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
 
                 if !localAutoAdvance {
                     if isSRSMode {
@@ -464,19 +501,24 @@ extension CardDeckView {
                             Image(systemName: ankiDuePosition >= ankiDueIndices.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                 .font(.system(size: 40))
                         }
+                        .accessibilityLabel(ankiDuePosition >= ankiDueIndices.count - 1 ? "Finish" : "Next card")
+                        .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
                         .disabled(isAnkiMode ? ankiRatings[currentIndex] == nil : leitnerResults[currentIndex] == nil)
                     } else if isQuizMode {
                         Button(action: advanceOrFinish) {
                             Image(systemName: cardPosition >= playOrder.count - 1 ? "checkmark.circle.fill" : "chevron.right.circle.fill")
                                 .font(.system(size: 40))
                         }
+                        .accessibilityLabel(cardPosition >= playOrder.count - 1 ? "Finish" : "Next card")
+                        .accessibilityRemoveTraits(.isSelected)  // the checkmark symbol adds it
                         .disabled(cardResults[currentIndex] == nil)
                     } else {
                         Button(action: nextCard) {
                             Image(systemName: "chevron.right.circle.fill")
                                 .font(.system(size: 40))
                         }
-                        .disabled(cardPosition >= cards.count - 1)
+                        .accessibilityLabel("Next card")
+                        .disabled(cardPosition >= playOrder.count - 1)
                     }
                 }
             }

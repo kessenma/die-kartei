@@ -147,7 +147,8 @@ struct CloudPicturesRows: View {
             .disabled(account.isWorking)
         }
 
-        Button {
+        // OpenRouter's own sign-in button (their design and logo, see OpenRouterSignInButton).
+        OpenRouterSignInButton {
             Task {
                 await account.signIn { url in
                     try await webAuthenticationSession.authenticate(
@@ -158,10 +159,11 @@ struct CloudPicturesRows: View {
                     )
                 }
             }
-        } label: {
-            Label("Sign in with OpenRouter", systemImage: "person.crop.circle.badge.checkmark")
         }
         .disabled(account.isWorking)
+        .padding(.vertical, 4)
+        // Run the separator under it from the button's edge, not from its centred label.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
 
         Button {
             showingPasteKey = true

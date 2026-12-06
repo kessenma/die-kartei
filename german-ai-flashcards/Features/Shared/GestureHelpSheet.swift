@@ -1,5 +1,7 @@
 import SwiftUI
 
+// Built into the Android app too: views and their state aren't `private`, which Skip can't bridge.
+
 /// A short, self-playing tutorial shown from the info button on screens with interactive German
 /// text (conversation, story reading). It teaches the two gestures with looping animations:
 ///  • **Double-tap a word** → translate it (and save it to the flashcard library).
@@ -9,9 +11,9 @@ struct GestureHelpSheet: View {
     /// Context line above the demos, e.g. "Two quick gestures help you learn while you chat."
     let intro: String
     var accent: Color = .accentColor
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -41,7 +43,7 @@ struct GestureHelpSheet: View {
 
                     Label(
                         "Saved words become flashcards you can study at the end of the session.",
-                        systemImage: "rectangle.stack.badge.plus"
+                        decorativeSystemImage: "rectangle.stack.badge.plus"
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -72,11 +74,11 @@ struct GestureDemoCard<Content: View>: View {
     let caption: String
     let accent: Color
     @ViewBuilder var content: Content
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label(title, systemImage: icon)
+            Label(title, decorativeSystemImage: icon)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(accent)
 
@@ -92,21 +94,21 @@ struct GestureDemoCard<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16), style: .continuous))
+        .background(ThemeSystemColor.secondaryBackground, in: RoundedRectangle(cornerRadius: appTheme.innerRadius(16), style: .continuous))
     }
 }
 
 // MARK: - Demo A: double-tap to translate
 
-private struct DoubleTapDemo: View {
+struct DoubleTapDemo: View {
     let accent: Color
     let reduceMotion: Bool
 
     private let words = ["Einen", "Kaffee", "bitte."]
     private let targetIndex = 1
 
-    @State private var showRipple = false
-    @State private var revealed = false
+    @State var showRipple = false
+    @State var revealed = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -152,7 +154,7 @@ private struct DoubleTapDemo: View {
             showRipple = true                              // double-tap pulses
             try? await Task.sleep(for: .seconds(1.0))
             showRipple = false
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { revealed = true }
+            withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.7)) { revealed = true }
             try? await Task.sleep(for: .seconds(2.0))
         }
     }
@@ -160,14 +162,14 @@ private struct DoubleTapDemo: View {
 
 // MARK: - Demo B: select a phrase to save it
 
-private struct SelectPhraseDemo: View {
+struct SelectPhraseDemo: View {
     let accent: Color
     let reduceMotion: Bool
 
     private let words = ["Sonst", "noch", "etwas?"]
 
-    @State private var selectedCount = 0
-    @State private var showPill = false
+    @State var selectedCount = 0
+    @State var showPill = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -207,7 +209,7 @@ private struct SelectPhraseDemo: View {
                 try? await Task.sleep(for: .seconds(0.22))
             }
             try? await Task.sleep(for: .seconds(0.3))
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { showPill = true }
+            withAnimation(Motion.spring(response: 0.4, dampingFraction: 0.7)) { showPill = true }
             try? await Task.sleep(for: .seconds(2.0))
         }
     }
@@ -216,8 +218,8 @@ private struct SelectPhraseDemo: View {
 // MARK: - Floating bits
 
 /// A pulsing ring that reads as a finger tapping the word beneath it.
-private struct TapRipple: View {
-    @State private var animate = false
+struct TapRipple: View {
+    @State var animate = false
 
     var body: some View {
         Circle()
@@ -235,7 +237,7 @@ private struct TapRipple: View {
     }
 }
 
-private struct TranslationBubble: View {
+struct TranslationBubble: View {
     let german: String
     let english: String
     let accent: Color
@@ -243,7 +245,7 @@ private struct TranslationBubble: View {
     var body: some View {
         HStack(spacing: 5) {
             Text(german).fontWeight(.semibold)
-            Image(systemName: "arrow.right").font(.caption2)
+            Image(systemName: "arrow.right").font(.caption2).accessibilityHidden(true)
             Text(english).foregroundStyle(.secondary)
         }
         .font(.caption)
@@ -256,11 +258,11 @@ private struct TranslationBubble: View {
     }
 }
 
-private struct SavePhrasePill: View {
+struct SavePhrasePill: View {
     let accent: Color
 
     var body: some View {
-        Label("Save phrase", systemImage: "ear.badge.waveform")
+        Label("Save phrase", decorativeSystemImage: "ear.badge.waveform")
             .font(.caption.weight(.semibold))
             .foregroundStyle(accent)
             .padding(.horizontal, 10)

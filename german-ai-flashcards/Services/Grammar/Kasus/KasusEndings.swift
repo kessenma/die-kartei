@@ -59,11 +59,6 @@ nonisolated enum KasusEndingFamily: String, CaseIterable, Hashable {
     }
 }
 
-/// A cell of the endings table (`CaseEndingsTable`): the case row and the gender column.
-nonisolated struct KasusTableCell: Hashable {
-    let kasus: GrammarCase
-    let genus: Gender
-}
 
 // MARK: - Gaps
 

@@ -24,39 +24,39 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
     var onComplete: (KasusRoundResult) -> Void
     var onDismiss: () -> Void
 
-    @Environment(\.appTheme) private var appTheme
+    @Environment(\.appTheme) var appTheme
 
-    @State private var session: GrammarDrillSession
-    @State private var module: Module
+    @State var session: GrammarDrillSession
+    @State var module: Module
     /// Built on appear, not in init: composing audits a whole item bank, and a cover's content
     /// is re-evaluated on every render of its presenter.
-    @State private var round: KasusDrillRound<Module>?
-    @State private var didSetUp = false
+    @State var round: KasusDrillRound<Module>?
+    @State var didSetUp = false
     /// The pick on the step being shown, until Weiter.
-    @State private var picked: Module.Pick?
+    @State var picked: Module.Pick?
     /// The graded step being shown, until Weiter.
-    @State private var answer: KasusGradedAnswer?
+    @State var answer: KasusGradedAnswer?
     /// A `.partial` outcome's line, until Weiter.
-    @State private var partialLine: PartialLine?
-    @State private var showEnglish = false
-    @State private var startedAt = Date()
+    @State var partialLine: PartialLine?
+    @State var showEnglish = false
+    @State var startedAt = Date()
     /// When the current step appeared: the answer-time clock (roadmap item 5). A multi-tap step
     /// keeps it running until its graded pick.
-    @State private var stepShownAt = Date()
+    @State var stepShownAt = Date()
     /// DEBUG prefill: the answers weren't the learner's, so the round is never recorded.
-    @State private var prefilled = false
-    @State private var recorded = false
-    @State private var rightCount = 0
-    @State private var slipCount = 0
-    @State private var wrongCount = 0
+    @State var prefilled = false
+    @State var recorded = false
+    @State var rightCount = 0
+    @State var slipCount = 0
+    @State var wrongCount = 0
     /// The question screen's height, which caps the feedback card and sizes a stage.
-    @State private var playHeight: CGFloat = 0
-    @State private var referencePinned = false
+    @State var playHeight: CGFloat = 0
+    @State var referencePinned = false
 
     /// Wide enough for a sentence in large type; iPad centres it.
     private let contentWidth: CGFloat = 640
 
-    private struct PartialLine: Hashable {
+    struct PartialLine: Hashable {
         let text: String
         let right: Bool
     }
@@ -75,13 +75,13 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let round, !round.isFinished, let ctx = context(round) {
+                if let round, isPlaying(round), let ctx = context(round) {
                     play(round, ctx)
                 } else if let round {
                     ScrollView {
                         summary(round)
                             .padding()
-                            .frame(maxWidth: contentWidth)
+                            .readableWidth(contentWidth)
                             .frame(maxWidth: .infinity)
                     }
                 } else if didSetUp {
@@ -99,6 +99,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: onDismiss) {
                         Image(systemName: "xmark")
+                            .spokenAs("Close")
                     }
                     .accessibilityLabel("Close")
                 }
@@ -117,7 +118,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             new > old && hapticMode.playsError
         }
         // A slip only gets a light tap: it was close, and the header says „Fast“, not wrong.
-        .sensoryFeedback(.impact(weight: .light), trigger: slipCount) { old, new in
+        .sensoryFeedback(.lightTap, trigger: slipCount) { old, new in
             new > old && hapticMode.playsError
         }
         // Presented from the root cover, outside any themed stack, so it sets its own tint.
@@ -125,6 +126,12 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
     }
 
     // MARK: - The step on screen
+
+    /// The play screen is up: until the last answer, which goes straight to the summary (the
+    /// round is recorded on that answer, `choose`).
+    private func isPlaying(_ round: KasusDrillRound<Module>) -> Bool {
+        !round.isFinished
+    }
 
     /// The step the screen is on: the one just answered until Weiter, else the round's current.
     private func shownIndex(_ round: KasusDrillRound<Module>) -> Int {
@@ -149,7 +156,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             KasusProgressStrip(marks: marks(round))
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
-                .frame(maxWidth: contentWidth)
+                .readableWidth(contentWidth)
 
             // Outside everything that changes identity per step, so a canvas lives for the round.
             module.stage(ctx)
@@ -159,7 +166,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
                     module.hero(ctx)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
-                        .frame(maxWidth: contentWidth)
+                        .readableWidth(contentWidth)
                         .frame(maxWidth: .infinity, minHeight: geo.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -168,27 +175,34 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             answerPanel(round, ctx)
                 .padding(.horizontal)
                 .padding(.bottom, 6)
-                .frame(maxWidth: contentWidth)
+                .readableWidth(contentWidth)
                 // Sized first, so at the largest text sizes the hero scrolls instead of Weiter
                 // being squeezed onto the inputs.
                 .layoutPriority(1)
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { playHeight = $0 }
-        .animation(.snappy(duration: 0.3), value: answer)
-        .animation(.snappy(duration: 0.3), value: partialLine)
+        // `Motion.snappy` eases out on Android: a spring there (EaseInOutBack) held the card invisible ~200 ms.
+        .animation(Motion.snappy(duration: 0.3), value: answer)
+        .animation(Motion.snappy(duration: 0.3), value: partialLine)
     }
 
     /// The verdict and its why (once answered), the inputs, then Weiter. The inputs never move:
     /// the slot under them holds a hint until Weiter takes its place.
     private func answerPanel(_ round: KasusDrillRound<Module>, _ ctx: KasusDrillContext<Module>) -> some View {
         VStack(spacing: 12) {
-            if let answer {
-                feedbackCard(verdict: verdict(answer), kasus: answer.kasus, why: answer.cardLine ?? answer.explanation)
-                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
-            } else if let partialLine {
-                feedbackCard(verdict: partialLine.right ? .right : .miss, kasus: nil, why: partialLine.text)
-                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+            // Its own slot with an `.id`, so the card fades in on Android too (`transitionSlot`).
+            Group {
+                if let answer {
+                    feedbackCard(verdict: verdict(answer), kasus: answer.kasus, why: answer.cardLine ?? answer.explanation)
+                        .id("answer")
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+                } else if let partialLine {
+                    feedbackCard(verdict: partialLine.right ? .right : .miss, kasus: nil, why: partialLine.text)
+                        .id("partial")
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
+                }
             }
+            .transitionSlot()
             module.panel(ctx)
             Group {
                 if answer != nil || partialLine != nil {
@@ -265,6 +279,8 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             self.round = round
             picked = pick
             answer = graded
+            // The summary replaces the play screen now, so its Weiter never comes: record here.
+            if round.isReadyToRecord(after: outcome) { record() }
             if haptics {
                 if graded.cardRight ?? graded.isRight { rightCount += 1 } else if graded.isSlip { slipCount += 1 } else { wrongCount += 1 }
             }

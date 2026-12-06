@@ -1,0 +1,32 @@
+---
+// Apple's official "Download on the App Store" badge (US English), unmodified, self-hosted.
+// The SVGs live in /brand/app-store/ and are copied to public/brand/ at build (web/README.md).
+// Apple's rules (https://developer.apple.com/app-store/marketing/guidelines/): only Apple's
+// artwork, never recoloured, cropped, angled or animated; at least 40 px tall onscreen; clear
+// space of a quarter of the badge height on every side (the parent layout's gap provides it:
+// keep it >= height / 4); one badge per layout; black by default, the white alternative where
+// black looks heavy (here: dark mode).
+import site from '../../data/site.yml';
+
+interface Props {
+  height?: number; // px; Apple's onscreen minimum is 40
+}
+const { height = 48 } = Astro.props;
+const width = Math.round(((height * 119.66407) / 40) * 100) / 100;
+---
+<a class="appstore" href={site.links.app_store}>
+  <picture>
+    <source srcset="/brand/app-store/download-on-the-app-store-white.svg" media="(prefers-color-scheme: dark)">
+    <img src="/brand/app-store/download-on-the-app-store-black.svg" alt="Download on the App Store" width={width} height={height}>
+  </picture>
+</a>
+
+<style>
+  .appstore {
+    display: inline-block;
+    line-height: 0;
+  }
+  .appstore img {
+    display: block;
+  }
+</style>

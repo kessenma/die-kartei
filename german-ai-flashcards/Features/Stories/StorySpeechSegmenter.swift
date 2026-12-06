@@ -33,25 +33,16 @@ enum StorySpeechSegmenter {
             }
         }
 
-        // Dialogue/e-mail: resolve a voice per speaker, roster first then role-ordered fallbacks.
-        var voiceByName: [String: String?] = [:]
-        for speaker in story.speakers {
-            voiceByName[speaker.name.lowercased()] = modelManager.voiceIdentifier(for: speaker.role)
-        }
-        let fallbacks: [String?] = [
-            modelManager.voiceMaleIdentifier, modelManager.voiceFemaleIdentifier,
-            modelManager.voiceBoyIdentifier, modelManager.voiceGirlIdentifier,
-        ].map { $0 ?? modelManager.selectedVoiceIdentifier }
-        var nextFallback = 0
-
-        func voice(for name: String) -> String? {
-            let key = name.lowercased()
-            if let known = voiceByName[key] { return known }
-            let assigned = fallbacks[nextFallback % fallbacks.count]
-            nextFallback += 1
-            voiceByName[key] = assigned
-            return assigned
-        }
+        // Dialogue/e-mail: resolve a voice per speaker, roster first then role-ordered fallbacks
+        // (`StorySpeakerVoices`, shared with Android).
+        var speakerVoices = StorySpeakerVoices(
+            speakers: story.speakers,
+            roleVoice: { modelManager.voiceIdentifier(for: $0) },
+            fallbacks: [
+                modelManager.voiceMaleIdentifier, modelManager.voiceFemaleIdentifier,
+                modelManager.voiceBoyIdentifier, modelManager.voiceGirlIdentifier,
+            ].map { $0 ?? modelManager.selectedVoiceIdentifier }
+        )
 
         var segments: [SpeechService.Segment] = []
         var offset = 0
@@ -59,7 +50,7 @@ enum StorySpeechSegmenter {
         for (index, line) in lines.enumerated() {
             let lineLength = (line as NSString).length
             if !line.trimmingCharacters(in: .whitespaces).isEmpty {
-                let voiceID = speakerName(in: line).map { voice(for: $0) } ?? nil
+                let voiceID = speakerVoices.voice(forLine: line)
                 switch granularity {
                 case .line:
                     segments.append(SpeechService.Segment(text: line, voiceIdentifier: voiceID, rangeOffset: offset))
@@ -99,13 +90,8 @@ enum StorySpeechSegmenter {
         return result
     }
 
-    /// The speaker label of a `Name: …` line, or nil for narration. Lenient (a short, letters-only
-    /// prefix before the first colon) since it only runs on dialogue/e-mail stories.
+    /// The speaker label of a `Name: …` line, or nil for narration.
     static func speakerName(in line: String) -> String? {
-        guard let colon = line.firstIndex(of: ":") else { return nil }
-        let prefix = line[line.startIndex..<colon].trimmingCharacters(in: .whitespaces)
-        guard (1...30).contains(prefix.count), prefix.first?.isLetter == true else { return nil }
-        let allowed = prefix.allSatisfy { $0.isLetter || $0.isWhitespace || $0 == "-" || $0 == "." || $0 == "'" }
-        return allowed ? prefix : nil
+        StorySpeakerVoices.speakerName(in: line)
     }
 }

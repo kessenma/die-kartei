@@ -5,9 +5,14 @@
 //  Where a game's words come from. Identified by `UUID` rather than `PersistentIdentifier` so the
 //  learner's last choice can sit in `@AppStorage` and survive a relaunch and a sync.
 //
+//  Shared with the Android app (DieKarteiCore). A deck that results are credited to is a
+//  `GameDeckID`: iOS's SwiftData id, Android's deck record UUID (as `MatchingDeckID`).
+//
 
 import Foundation
-import SwiftData
+
+/// The deck a game's result is credited to, per platform (see `MatchingDeckID`).
+typealias GameDeckID = MatchingDeckID
 
 nonisolated enum GameWordSource: Hashable, Codable, Identifiable, Sendable {
     /// One of the learner's own decks, by `SavedDeck.id`.
@@ -45,7 +50,7 @@ struct GameWordPool {
     var label: String
     var source: GameWordSource
     /// Set only for a single-deck source, so a result can be credited to that deck.
-    var deckID: PersistentIdentifier?
+    var deckID: GameDeckID?
     /// `MLXModel.rawValue`, "goethe", or "" — the brand tint, as everywhere else.
     var generatorRaw: String = ""
     /// Where any topped-up words came from, so the summary can say so.
@@ -85,7 +90,7 @@ struct GameSourceSummary: Identifiable {
     /// Words left after the game's limits are applied — what the row reports.
     var usableCount: Int
     var isEnough: Bool
-    var deckID: PersistentIdentifier?
+    var deckID: GameDeckID?
     var generatorRaw: String = ""
 
     var id: String { source.id }
