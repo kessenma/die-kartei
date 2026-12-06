@@ -293,3 +293,29 @@ FYI, not questions:
   of that file wasn't run on this branch.
 - Untested here (simulator): the real tutor check, the microphone, the Pencil and holding to peek by
   finger. The screens were checked with canned results (`-stories.debugRetell …`).
+
+### Android (questions from the port)
+
+N11. **Which tutor checks on Android.** iOS asks the story's own tutor when it's downloaded (N4).
+    Android keeps one tutor in memory and checks with the one chosen in Model & Downloads (else the
+    first downloaded), exactly as Android's Aufsatz Prüfen does, so opening a story written by E4B
+    never swaps your tutor. Recommend: keep. *Assumed: the chosen tutor.*
+N12. **„kurz zeigen“ with TalkBack.** Holding to peek works by finger on Android. iOS also gives
+    VoiceOver an action („Show the story for a moment“, 4 s); SkipUI has no custom accessibility
+    actions, so TalkBack can't peek, only compare with Text zeigen after the check. Recommend: keep
+    for now; if you want it, a small „4 s zeigen“ button on Android only. *Assumed: no TalkBack peek.*
+N13. **Where the switch lives on Android.** Android has no Settings ▸ Stories pane yet, so
+    „Nacherzählen · Retell“ is only on the New Story screen (its off footer doesn't point to
+    Settings). Recommend: add it to Settings when the Stories pane comes to Android.
+    *Assumed: New Story screen only.*
+N14. **The E2B check reads „richtig“ where it corrected.** On the emulator the E2B GGUF answered
+    `3: richtig | Sie nimmt ein Pfund Pflaumen. | (No change needed)` for „Sie nehmt ein Pfund
+    Pflaumen.“ (`|` instead of ` ; `, and „richtig“ with a changed sentence): the shared parser shows
+    ✓. Another run answered only line 1 (the rest „didn't answer“). Same prompt and parser as iOS,
+    so it's the model; it hurts Aufsatz and Tagebuch on Android the same way. Recommend: in the
+    shared parser, read a „richtig“ line whose sentence differs from the learner's as „prüfen“
+    (both apps; never ✓ when the tutor changed something). Not done here: it changes iOS's check.
+    *Assumed: unchanged.*
+
+FYI (Android): the Pixel has no stories, so the retell screen and its check time weren't seen on
+the phone (generating a story there would be study data); the emulator ran the whole flow.

@@ -668,3 +668,27 @@ On the Pixel with the E2B tutor downloaded; a deck with Schreiben on, or with ph
   the cards work meanwhile); `adb shell dumpsys meminfo com.kessenma.diekartei` about 3.2 GB PSS.
 - [ ] **Busy tutor.** Start a story or a chat reply, then open a Schreiben deck at once. *Expect:*
   the cards work as before (no Passt auch while the tutor writes), no stall.
+
+## Nacherzählen · Retell (on-device AI ▸ 5)
+
+On the Pixel with the E2B tutor; a story (the Pixel had none when this was built, so none of these
+ran there).
+- [ ] **A retell with the real tutor.** Open a story ▸ last row „Nacherzählen · Retell“. *Expect:*
+  the title, „Text verborgen“, up to 6 glossary words as cues; type 3–5 sentences, Prüfen: „Prüft …“
+  then each sentence ✓, ✎ (word diff) or „prüfen“, the counts line and a comment; note the seconds
+  from Prüfen to the result (the emulator took 8 s with the tutor loaded, 15–16 s with the load).
+- [ ] **Hold to peek.** Hold „kurz zeigen“. *Expect:* the story over the screen while the finger is
+  down, gone when it lifts; a quick tap flashes it.
+- [ ] **Spoken.** Sprechen, say two German sentences, Stopp. *Expect:* the microphone prompt the first
+  time, „Hört zu“ with the words appearing, then a „Gehört · Heard“ card to fix; Prüfen waits until
+  Übernehmen or Verwerfen; Übernehmen puts the words after the typed text, no hint words added.
+- [ ] **Key points and Fertig.** Tick Ja · Teilweise · Nein, Text zeigen, Fertig. *Expect:* the
+  story shows below and the list scrolls to it; Fertig goes back to the story; Home's writing for
+  today grows by the words written; with „Share story words with the coach“ on, a one-word fix shows
+  up in Coach's Notes.
+- [ ] **Back without Fertig.** Write, Prüfen, then Back. *Expect:* nothing credited; the text is
+  still there when you come back (the draft stays on the phone until Fertig).
+- [ ] **TalkBack.** *Expect:* the sentence marks read „Correct“, „Corrected“, „Unsure …“; „kurz
+  zeigen“ can't be used from TalkBack (N12).
+- [ ] **Gboard.** Type German into the retell field. *Expect (known):* Gboard may still correct
+  words („Markt“ → „Market“) although the field asks for no autocorrect; the emulator did.

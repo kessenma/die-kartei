@@ -29,7 +29,7 @@ core so Android behaves the same.
 | 1 | Scorer: "Passt auch" and vetted gap choices | Built on iOS and Android, not tried yet | `wf-1.jpg` | German tutor (not Apple Intelligence) |
 | 3 | Verstanden? Read a Diktat sentence aloud | Built, not tried yet | `wf-3.jpg` | No AI (system speech recognition) |
 | 4 | Lautpaare: ear training on sound pairs | Built, not tried yet | `wf-4.jpg` | No AI |
-| 5 | Nacherzählen: retell a story | Built, not tried yet | `wf-5.jpg` | German tutor (as the Aufsatz check) |
+| 5 | Nacherzählen: retell a story | Built on iOS and Android, not tried yet | `wf-5.jpg` | German tutor (as the Aufsatz check) |
 | 6 | Bild beschreiben (DTZ Sprechen Teil 2) | Later (no DTZ planned) | `wf-6.jpg` | Tutor for follow-ups; own photo needs a Gemma tutor's image input |
 | 2 | Echte Stimmen: import a voice message or clip | Thinking about | `wf-2.jpg` | `SpeechTranscriber` (iOS 26) |
 
@@ -560,6 +560,94 @@ Docs when it ships: `docs/SHORT_STORIES.md`, `docs/SCHREIBEN.md` (the check's ca
 - **Needs Kyle's device / the Mac app.** The tutor check itself (MLX doesn't run in the simulator),
   the spoken path (microphone, recognizer), the Pencil page and reading real handwriting, the
   press-and-hold peek by finger.
+
+### Android (branch `on-device-ai`, 2026-12-06)
+
+Built: the same screen on Android, from the story screen's last row (Lesen and Hören) and from
+„Weiter: Nacherzählen“ under Hören's compare card after Fertig; the switch on the New Story screen.
+Same key (`stories.retell`, default on), same rules (`StoryRetell`, core), same draft keys.
+
+**One screen, two hosts.** iOS's `StoryRetellView` is linked into the Android module instead of an
+Android copy. It now takes a `StoryRetellHost` (core, `Services/StoryRetellHost.swift`): the story
+(`StudyStoryFacts`), the theme's tutor, the picture cues, the tutor (`WritingTutor`), the coach's
+correction hint, a microphone (`SpeechInput`), appear/disappear, and Fertig. iOS's host
+`StoryRetellBox` (StoryRetellView+Platform.swift) does what the view did itself before (SwiftData,
+MLX, `SpeechRecognitionService`, `SyncInUse`, `StoryRetellRecorder`, the DEBUG states, which it reads
+from `StoryRetellDebug.state`); iOS opens it through `StoryRetellScreen` (story screen, DEBUG
+presenter). Android's host is `AndroidStoryRetellHost` (StoryRetell+Android.swift). Pieces only one
+platform has keep the same names on both sides: `pencilButton`, `retellPencilSheet`,
+`retellPeekGesture`, `retellPeekAction`, `retellPlatformAppear`, `StoryRetellPictureStrip`. Also
+shared now: `StoryRetellParts.swift` (word cues, sentence row; the picture strip moved to its own iOS
+file), `RecordingControls.swift` (moved out of ConversationView), and `StoryRetellEntrySection`,
+`StoryRetellContinueButton` (StoryReaderSections) and `StoryRetellSetupSection` (StorySetupSections),
+which iOS's story screen and setup screen now use too. iOS's look and behaviour are unchanged
+(`StoryRetellFlowTests` 4/4, `SyncGoldenTests`; core tests through check_android).
+
+**The check** runs exactly as Android's Aufsatz check: `WritingCheckRunner` on
+`StoryRetell.checkEntry` with `TutorStore` as the `WritingTutor` (llama.cpp, the 90-second
+watchdog), the coach's hint from `CoachMemory`. Fertig: `StudyLog.record(.writing(words), seconds:)`
+and `CoachMemory.noteWrittenCorrections` when „Share story words with the coach“ is on.
+
+**What differs from iOS, and why.**
+- *Which tutor checks:* the phone's chosen tutor, else the first downloaded one (as Android's Prüfen
+  picks). iOS prefers the story's own tutor; Android holds one tutor, so using the story's would
+  swap the learner's tutor. Question N11.
+- *Cues are words:* Android stories have no pictures (no picture engine, no sync), so the host gives
+  none and the screen shows the glossary words, as iOS does for a story without pictures. The entry
+  row and the switch say „with words from the story as cues“ there.
+- *No Pencil:* no stylus path on Android yet (docs/android-parity/stylus.md); `ThisDevice.kind` is
+  never `.iPad`, and Android's `pencilButton`/`retellPencilSheet` are empty.
+- *The peek:* SkipUI's long press reports the press but never the release, so Android holds the
+  peek with a drag that starts at the touch (`DragGesture(minimumDistance: 0)`): down shows, up
+  hides. SkipUI has no custom accessibility actions, so TalkBack has no „Show the story for a
+  moment“ (iOS VoiceOver does); after the check, Text zeigen. Question N12.
+- *The switch* is only on the New Story screen: Android has no Settings ▸ Stories pane yet. Its off
+  footer leaves out „Settings ▸ Stories has the same switch“. Question N13.
+- No `-stories.debugRetell` (Android has no launch arguments). `schreiben.debugCanned` in
+  defaults.xml gives the canned Schreiben tutor here too.
+
+**Fixed on the way.** Android's List keys all its rows together: the checked sentences (ids 0, 1, 2…)
+and the key points (offsets 0, 1, 2…) crashed it on scroll („Key "Optional(0)" was already used“);
+the sentences now have string keys (`retellRowKey`). `android_symbols.py --check` didn't read the
+linked views or `decorativeSystemImage:`; it does now, which found *mic*, *text.append*, *minus*
+(this screen) and three older gaps on Android (*crown.fill*, *radio.fill*: story styles;
+*square.stack*: Schreibblatt). The Schreiben check's raw reply is logged (`logger.info`).
+
+**Device checks.** Emulator (arm64 AVD, E2B Q4_K_M GGUF, real tutor), story „Samstag auf dem
+Markt“ (A2, 3 key points, no pictures): the entry row, word cues (die Birne, probieren, die
+Pflaume, das Pfund), four typed sentences, the press-and-hold peek (shown while held, hidden after),
+Sprechen (the microphone permission, the listening card with , . ? Restart, Stopp; the emulator has
+no audio, so no transcript), Prüfen, the result, key points ticked (2½ of 3), Text zeigen (scrolls
+to the story), Fertig: today's `wordsWritten` 0 → 27 and `writingSeconds` 0 → 137, the draft gone.
+The draft survived an app kill and a reinstall. Hören: Fertig · Save, then „Weiter: Nacherzählen“
+opened the screen. The switch off hid the row; on again. A second check, left with Back: nothing
+credited. No FATAL after the key fix. Shots in `on-device-ai/android-shots/nacherzaehlen/`.
+
+| Check (emulator, E2B) | Time from Prüfen |
+|---|---|
+| 4 sentences, tutor not loaded (load ~5 s) | 15–16 s |
+| 3 sentences, tutor loaded | 8 s |
+
+**The E2B check's answers** were weak, and that's the model, not the port: same prompt and parser
+as iOS, and Android's earlier Tagebuch check shows the same. Its raw reply on the emulator used `|`
+for the separators and said „richtig“ while writing a corrected sentence: `3: richtig | Sie nimmt
+ein Pfund Pflaumen. | (No change needed)` for „Sie nehmt …“, read as ✓. One run answered only the
+first line (the rest „didn't answer“); another gave ✓ ✓ ✎ ? with *ihre → ihr, Pflaumen → Pflaume*
+as the fix. The tutor's comment named things the learner didn't write („the imperative form“).
+Question N14.
+
+**Pixel 9a: not run.** The Pixel has no stories (checked read-only), and generating one there would
+be study data, so the retell screen, the check time and the result weren't looked at on the phone.
+The APK is installed (`install -r`, data kept) and the New Story screen's switch shows
+(`pixel-setup-switch.png`); no FATAL. Person checks in `android-parity/manual-tests.md`.
+
+**Files.** Core: `Services/StoryRetellHost.swift` (new). Shared views (linked): `Features/Stories/
+Retell/StoryRetellView.swift`, `StoryRetellParts.swift`, `Features/Conversation/RecordingControls.swift`;
+`StoryReaderSections.swift`, `StorySetupSections.swift` (sections added). iOS: `StoryRetellView+
+Platform.swift`, `StoryRetellPictureStrip.swift` (new), `StoryRetellDebug.swift`, `StoryDetailView`,
+`StorySetupView`, `ConversationView` (touched). Android: `StoryRetell+Android.swift` (new),
+`StoryViews.swift`, `StorySetup.swift`, `SchreibenViews.swift` (reply log), symbolsets; scripts:
+`android_symbols.py`, `docs/android-parity/icon-map.csv`.
 
 ## 6. Bild beschreiben
 
