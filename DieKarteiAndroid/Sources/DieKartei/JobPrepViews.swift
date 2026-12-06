@@ -841,8 +841,12 @@ struct JobVocabSaveSheet: View {
                 if let ownID, let postingDeckTitle {
                     Text(postingDeckTitle).tag(JobVocabDeckChoice.posting(ownID))
                 }
-                ForEach(targetDecks, id: \.id) { deck in
-                    Text(deck.topic).tag(JobVocabDeckChoice.existing(deck.id))
+                // An empty ForEach inside a Picker traps in SkipUI (index 0 of no decks): a phone
+                // with no decks of its own yet only has the source's deck and New deck.
+                if !targetDecks.isEmpty {
+                    ForEach(targetDecks, id: \.id) { deck in
+                        Text(deck.topic).tag(JobVocabDeckChoice.existing(deck.id))
+                    }
                 }
                 Text("New deck…").tag(JobVocabDeckChoice.new)
             }
