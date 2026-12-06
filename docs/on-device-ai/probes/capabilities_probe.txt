@@ -1,0 +1,9 @@
+2026-12-06 03:24:50.740 probe[42307:34566369] No Assistant asset for language de-DE
+wordEmbedding de: false 0 vocab 0
+sentenceEmbedding de: false 0
+contextualEmbedding de: true 512 assets: true 5C45D94E-BAB4-4927-94B6-8B5745C46289
+tagSchemes de word: ["Language", "Script", "TokenType"]
+SpeechTranscriber supported: 45 de: ["de-AT", "de-CH", "de-DE"]
+SpeechTranscriber installed de: []
+DictationTranscriber de: ["de-AT", "de-CH", "de-DE"]
+SFSpeechRecognizer de-DE: true onDevice: false

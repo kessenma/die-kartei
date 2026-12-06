@@ -309,6 +309,10 @@ becomes a personal "study your own mistakes" corpus. Deliberately deferred from 
 revisit as its own feature.
 
 ### 10. Pronunciation & listening modes  🔨 M–L
+> **Planned (2026-12-06):** read-aloud after a Diktat sentence (Verstanden?) and ear training on
+> sound pairs (Lautpaare). See `docs/ON_DEVICE_AI.md`, which also parks importing real voice
+> messages as "thinking about".
+
 You already have `SpeechService` (TTS) and `SpeechRecognitionService`. Two complementary modes:
 - **Pronunciation feedback:** compare what was recognized vs. intended and flag mispronunciations;
   track recurring ones in the profile as a new slip category. `SayItView` is the seed.

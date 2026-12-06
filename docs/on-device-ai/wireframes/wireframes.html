@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Die Kartei · on-device AI wireframes</title>
+<style>
+:root{--blue:#007AFF;--green:#34C759;--red:#FF3B30;--orange:#FF9500;--grey:#8E8E93;--grey2:#AEAEB2;--grey3:#C7C7CC;
+--sep:#E5E5EA;--bg2:#F2F2F7;--label2:#3C3C43;--gold:#9A6A0C;--goldbg:#FBF4E4;--ink:#1E2C78;--der:#2F6FBF;--die:#C9333B;--das:#2E8B57}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{width:900px;height:1030px;overflow:hidden;background:#E9E6DF;font-family:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.3;color:#000}
+.page{display:none;position:absolute;inset:0;padding:22px 30px}.page.on{display:block}
+.head h1{margin:0;font-size:24px;letter-spacing:-.3px}.head p{margin:4px 0 0;font-size:14px;color:#55524c;max-width:830px}
+.row{display:flex;gap:40px;margin-top:16px;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:20px}
+.lbl{font-size:13px;font-weight:600;color:#55524c;letter-spacing:.2px}
+.phone{width:390px;height:800px;background:#fff;border-radius:44px;position:relative;overflow:hidden;
+box-shadow:0 0 0 10px #1c1c1e,0 0 0 11px #3a3a3c,0 18px 40px rgba(0,0,0,.25)}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 4px;font-size:15px;font-weight:600}
+.isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:32px;border-radius:16px;background:#000}
+.nav{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:17px}
+.nav b{font-weight:600}.nav .x{color:var(--blue);min-width:60px}.nav .x.r{text-align:right}
+.body{padding:6px 18px}
+.strip{display:flex;gap:4px;margin:4px 0 14px}.strip i{flex:1;height:4px;border-radius:2px;background:var(--sep)}.strip i.d{background:var(--blue)}
+.card{border-radius:20px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.09),0 0 0 .5px rgba(0,0,0,.06);padding:20px}
+.cap{font-size:13px;color:var(--grey)}.small{font-size:12px;color:var(--grey)}
+.big{font-size:26px;font-weight:600;letter-spacing:-.3px}
+.sent{font-size:21px;line-height:1.45}
+.gap{display:inline-block;min-width:70px;border-bottom:2.5px solid var(--blue);text-align:center;color:var(--blue);font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opt{height:54px;border-radius:14px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:500}
+.opt.ok{background:rgba(52,199,89,.16);color:#1d7a35;box-shadow:inset 0 0 0 2px var(--green)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:25px;font-weight:600;font-size:17px}
+.btn.pro{background:var(--blue);color:#fff}.btn.tint{background:rgba(0,122,255,.13);color:var(--blue)}.btn.grey{background:var(--bg2);color:#000}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate div{height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:var(--bg2)}
+.rate div span{font-size:11px;font-weight:400;color:var(--grey)}
+.rate .sel{box-shadow:inset 0 0 0 2px var(--blue)}
+.note{border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.35}
+.note.gold{background:var(--goldbg);color:#5a4008}.note.green{background:rgba(52,199,89,.12);color:#155c28}.note.grey{background:var(--bg2);color:var(--label2)}
+.note.blue{background:rgba(0,122,255,.09);color:#0a3d7a}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px}
+.tag.gold{background:var(--goldbg);color:var(--gold)}.tag.grey{background:var(--bg2);color:var(--grey)}.tag.green{background:rgba(52,199,89,.15);color:#1d7a35}
+.ink{font-family:Noteworthy,"Bradley Hand",cursive;color:var(--ink);font-size:24px}
+.field{border-radius:12px;background:var(--bg2);padding:12px 14px;font-size:19px;min-height:50px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.f{fill:currentColor;stroke:none}
+.ann{position:absolute;background:#FFE14D;color:#000;font-size:12px;font-weight:600;padding:5px 8px;border-radius:8px;
+box-shadow:0 2px 6px rgba(0,0,0,.2);max-width:190px;line-height:1.25;z-index:9}
+.dot{position:absolute;width:22px;height:22px;border-radius:11px;background:#FFE14D;color:#000;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.25);z-index:9}
+.wave{display:flex;align-items:center;gap:2px;height:36px}.wave i{width:3px;border-radius:2px;background:var(--grey3)}.wave i.p{background:var(--blue)}
+.list .r{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:.5px solid var(--sep)}
+.unsure{text-decoration:underline dotted var(--orange) 2px;text-underline-offset:4px}
+.w-ok{color:#1d7a35}.w-miss{color:var(--grey2);text-decoration:line-through 1.5px}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:84px;border-top:.5px solid var(--sep);background:rgba(249,249,249,.95);display:flex;justify-content:space-around;padding-top:8px;font-size:10px;color:var(--grey)}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:3px}.tabbar .on{color:var(--blue)}
+.pic{border-radius:12px;background:linear-gradient(135deg,#dfe8f1,#c9d6e6);display:flex;align-items:center;justify-content:center;color:#5d7088;font-size:11px;text-align:center;padding:4px}
+.foot{position:absolute;bottom:12px;left:30px;right:30px;font-size:12.5px;color:#55524c}
+</style></head><body>
+
+<!-- 1 · SCORER -->
+<div class="page" id="p1">
+ <div class="head"><h1>1 · The tutor as a scorer</h1>
+ <p>No new screen. The tutor scores finished sentences quietly, and two existing faces get fairer. Only when a tutor is in memory (or the deck asks for it).</p></div>
+ <div class="row" style="margin-top:12px">
+  <div class="col"><div class="lbl">Schreiben face · a typed word that also fits</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>B1 · Alltag</b><span class="x r">7 / 20</span></div>
+   <div class="body"><div class="strip"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i></div>
+    <div class="card" style="padding:22px 20px">
+     <div class="cap">to begin, to start</div>
+     <div class="sent" style="margin-top:14px">Der Kurs <span class="gap">&nbsp;beginnt&nbsp;</span> um neun Uhr.</div>
+     <div class="small" style="margin-top:8px">The course starts at nine.</div>
+     <div style="height:1px;background:var(--sep);margin:18px 0"></div>
+     <div class="cap">Die Karte · The card</div>
+     <div class="big" style="margin-top:4px">anfangen</div>
+     <div class="small">Der Kurs <b>fängt</b> um neun Uhr <b>an</b>.</div>
+    </div>
+    <div class="note green" style="margin-top:14px;display:flex;gap:10px;align-items:flex-start">
+     <svg class="i" viewBox="0 0 24 24" style="color:#1d7a35;margin-top:1px"><path d="M5 12l5 5L20 7"/></svg>
+     <div><b>Passt auch.</b> „beginnt“ fits this sentence.<br><span style="font-size:13px">The card wanted <b>anfangen</b>. Rate it yourself.</span></div></div>
+    <div class="small" style="margin:16px 2px 8px">Wie gut wusstest du es? · How well did you know it?</div>
+    <div class="rate"><div>Nochmal<span>&lt;1 min</span></div><div>Schwer<span>6 min</span></div><div>Gut<span>1 T</span></div><div>Leicht<span>4 T</span></div></div>
+    <div class="small" style="margin-top:10px;text-align:center">Nothing pre-selected. Today: „different word“ + Didn't know.</div>
+   </div>
+   <div class="ann" style="left:150px;top:660px;max-width:220px">Scorer: „beginnt“ scores as well as „fängt … an“ in this gap</div>
+  </div></div>
+  <div class="col"><div class="lbl">Phrase gap face · one right answer, checked at deal time</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Lebenslauf</b><span class="x r">3 / 12</span></div>
+   <div class="body"><div class="strip"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="card"><div class="cap">experience with Git</div>
+     <div class="sent" style="margin-top:14px;font-size:24px">Erfahrung <span class="gap">&nbsp;?&nbsp;</span> Git</div>
+     <div class="opts"><div class="opt">mit</div><div class="opt">für</div><div class="opt">auf</div><div class="opt">unter</div></div>
+    </div>
+    <div style="margin-top:22px;border:1.5px dashed #b9b4a8;border-radius:16px;padding:14px;background:#fbfaf7">
+     <div style="font-size:12px;font-weight:700;color:#7a7466;letter-spacing:.4px">BEHIND THE SCENES · NOT SHOWN</div>
+     <div style="font-size:14px;margin-top:8px;line-height:1.5">
+      Dealt: <b>mit</b> · für · <s style="color:var(--red)">in</s> · auf<br>
+      „Erfahrung <b>in</b> Git“ scores close to the key → swapped for <b>unter</b>.<br>
+      <span class="small">Lead ≥ 3 → keep. Too close → swap. No tutor → deal as today.</span></div></div>
+    <div class="note grey" style="margin-top:16px;font-size:13.5px">Same on Kasus boards, Ergänzen and AI-deck examples: a sentence only gets a scored gap when the card's word clearly wins.</div>
+   </div>
+  </div></div>
+ </div>
+</div>
+
+<!-- 2 · REAL VOICES -->
+<div class="page" id="p2">
+ <div class="head"><h1>2 · Echte Stimmen · Real voices in</h1>
+ <p>Share a voice message, memo or podcast clip to Die Kartei. It stays on the phone, becomes a time-aligned text, and can be taken as a Diktat in the speaker's own voice.</p></div>
+ <div class="row" style="margin-top:12px">
+  <div class="col"><div class="lbl">The clip as a reader</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">‹ Hören</span><b>Sprachnachricht · Lena</b><span class="x r">•••</span></div>
+   <div class="body">
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><span class="tag gold">ungeprüft</span><span class="tag grey">machine transcript</span><span class="tag grey">0:48 · nur hier</span></div>
+    <div class="list" style="font-size:17px;line-height:1.45">
+     <div class="r" style="align-items:flex-start"><span class="small" style="width:34px;padding-top:3px">0:00</span><div>Hey, na, wie geht's dir?</div></div>
+     <div class="r" style="align-items:flex-start;background:rgba(0,122,255,.07);margin:0 -18px;padding:11px 18px"><span class="small" style="width:34px;padding-top:3px;color:var(--blue)">0:03</span><div>Ich wollt nur kurz sagen, dass wir uns morgen <span style="background:rgba(0,122,255,.18);border-radius:4px;padding:0 2px">erst um halb</span> sieben treffen.</div></div>
+     <div class="r" style="align-items:flex-start"><span class="small" style="width:34px;padding-top:3px">0:09</span><div>Der <span class="unsure">Jonas</span> hat noch 'n Termin beim <span class="unsure">Zahnarzt</span>.</div></div>
+     <div class="r" style="align-items:flex-start"><span class="small" style="width:34px;padding-top:3px">0:14</span><div>Kannst du vielleicht die Getränke mitbringen?</div></div>
+     <div class="r" style="align-items:flex-start"><span class="small" style="width:34px;padding-top:3px">0:19</span><div>Sonst schreib mir einfach, ja? Tschüss!</div></div>
+    </div>
+    <div class="small" style="margin-top:10px">Tap a sentence to replay it · tap a word to look it up · dotted = the recognizer wasn't sure</div>
+   </div>
+   <div style="position:absolute;bottom:0;left:0;right:0;padding:12px 18px 28px;border-top:.5px solid var(--sep);background:#fff">
+    <div class="wave">
+     <script>document.write(Array.from({length:62},(_,k)=>`<i class="${k<17?'p':''}" style="height:${8+Math.round(26*Math.abs(Math.sin(k*1.7)*Math.cos(k*.37)))}px"></i>`).join(''))</script></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+     <span class="small">0:05 / 0:48</span>
+     <div style="display:flex;gap:22px;align-items:center;color:var(--blue)">
+      <span style="font-size:13px;font-weight:600">0.75×</span>
+      <svg class="i" viewBox="0 0 24 24"><path d="M11 6L5 12l6 6M19 6l-6 6 6 6"/></svg>
+      <div style="width:46px;height:46px;border-radius:23px;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff"><svg class="i f" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></div>
+      <svg class="i" viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></svg>
+      <span style="font-size:13px;font-weight:600">Satz ↻</span></div></div>
+    <div class="btn tint" style="margin-top:12px">Als Diktat üben · Take it as a Diktat</div>
+   </div>
+   <div class="dot" style="left:6px;top:236px">1</div>
+  </div></div>
+  <div class="col"><div class="lbl">Diktat in Lena's voice · self-checked</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Diktat · Lena</b><span class="x r">2 / 5</span></div>
+   <div class="body"><div class="strip"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></div>
+    <div class="card" style="text-align:center;padding:22px">
+     <div style="width:64px;height:64px;border-radius:32px;background:var(--blue);margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff"><svg class="i f" viewBox="0 0 24 24" style="width:28px;height:28px"><path d="M8 5v14l11-7z"/></svg></div>
+     <div class="small" style="margin-top:10px">Echte Aufnahme · 0:03–0:08 · <span style="color:var(--blue)">langsamer</span></div></div>
+    <div class="field" style="margin-top:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--sep)"><span class="ink">Ich wollte nur kurz sagen, dass wir uns morgen erst um halb sieben treffen.</span></div>
+    <div class="cap" style="margin:18px 2px 6px">Gesagt · Transcript</div>
+    <div class="note grey" style="font-size:17px">Ich <b style="color:var(--orange)">wollt</b> nur kurz sagen, dass wir uns morgen erst um halb sieben treffen.</div>
+    <div class="note gold" style="margin-top:12px;font-size:14px"><b>Selbst prüfen.</b> The transcript is a machine's, so nothing here is marked wrong. Tick what you missed.</div>
+    <div style="display:flex;gap:10px;margin-top:14px"><div class="btn grey" style="flex:1">Alles richtig</div><div class="btn grey" style="flex:1">Fehler markieren</div></div>
+    <div class="note blue" style="margin-top:14px;font-size:13.5px">„wollt“ is how Lena said it (spoken German drops the -e). Worth a card?</div>
+   </div>
+  </div></div>
+ </div>
+ <div class="foot"><b>1</b> Sentence-level time ranges and per-word confidence come from <code>SpeechTranscriber</code> (iOS 26). On Android: later, or through the tutor's own audio input.</div>
+</div>
+
+<!-- 3 · VERSTANDEN -->
+<div class="page" id="p3">
+ <div class="head"><h1>3 · Verstanden? · Read it aloud</h1>
+ <p>After a Diktat sentence is revealed: say it. The app shows which words the recognizer caught, then plays you and the voice back to back. No score, no grade, never used for grammar.</p></div>
+ <div class="row" style="margin-top:12px">
+  <div class="col"><div class="lbl">End of a Diktat sentence · „Jetzt du“</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Diktat · B1</b><span class="x r">4 / 8</span></div>
+   <div class="body"><div class="strip"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i></div>
+    <div class="card"><div class="cap">Dein Diktat</div>
+     <div style="font-size:19px;margin-top:8px;line-height:1.5">Wir fahren am Wochenende zu <s style="color:var(--red)">meine</s> <span style="background:rgba(52,199,89,.15);color:#1d7a35;border-radius:4px;padding:0 3px">meiner</span> Großmutter nach Würzburg.</div>
+     <div class="small" style="margin-top:6px">1 Endung · zu → Dativ</div></div>
+    <div class="card" style="margin-top:16px;text-align:center;padding:26px 20px">
+     <div style="font-weight:600;font-size:19px">Jetzt du · Your turn</div>
+     <div class="small" style="margin-top:4px">Read the sentence aloud</div>
+     <div style="width:84px;height:84px;border-radius:42px;background:var(--red);margin:20px auto 10px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 0 10px rgba(255,59,48,.12)">
+      <svg class="i" viewBox="0 0 24 24" style="width:34px;height:34px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+     <div class="wave" style="justify-content:center"><script>document.write(Array.from({length:30},(_,k)=>`<i class="p" style="height:${6+Math.round(22*Math.abs(Math.sin(k*1.3)))}px;background:var(--red)"></i>`).join(''))</script></div>
+     <div class="small" style="margin-top:6px">0:03 · tap to stop</div></div>
+    <div style="display:flex;gap:10px;margin-top:16px"><div class="btn grey" style="flex:1">Überspringen</div><div class="btn pro" style="flex:1">Weiter</div></div>
+    <div class="small" style="text-align:center;margin-top:10px">Optional step · Diktat options ▸ „Nachsprechen“</div>
+   </div>
+  </div></div>
+  <div class="col"><div class="lbl">What it heard</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Diktat · B1</b><span class="x r">4 / 8</span></div>
+   <div class="body"><div class="strip"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i></div>
+    <div class="card"><div class="cap">Verstanden · Understood</div>
+     <div style="font-size:22px;margin-top:10px;line-height:1.55">
+      <span class="w-ok">Wir fahren am Wochenende zu meiner</span> <span class="w-miss">Großmutter</span> <span class="w-ok">nach</span> <span class="w-miss">Würzburg.</span></div>
+     <div style="display:flex;gap:14px;margin-top:12px;font-size:13px"><span style="color:#1d7a35">● 7 verstanden</span><span style="color:var(--grey)">● 2 nicht verstanden</span></div>
+     <div class="note grey" style="margin-top:12px;font-size:14px">Heard: „…zu meiner <b>Grußmutter</b> nach <b>Wirzburg</b>“ — the <b>ü</b> and the long <b>o</b>.</div></div>
+    <div class="cap" style="margin:18px 2px 8px">Vergleichen · Compare</div>
+    <div style="display:flex;gap:10px">
+     <div class="btn tint" style="flex:1"><svg class="i f" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Du</div>
+     <div class="btn tint" style="flex:1"><svg class="i f" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Stimme</div>
+     <div class="btn tint" style="flex:1.2">Beide ▸</div></div>
+    <div class="note gold" style="margin-top:16px;font-size:14px">A recognizer is not a teacher: it fixes some slips by itself and is hard on accents. „Nicht verstanden“ means the machine didn't catch it, not that you were wrong.</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><div class="btn grey" style="flex:1">Nochmal</div><div class="btn pro" style="flex:1">Weiter</div></div>
+    <div class="small" style="text-align:center;margin-top:10px">Kept in its own stats · never touches the schedule</div>
+   </div>
+   <div class="ann" style="left:150px;top:705px;max-width:220px">ü and long o missed → suggest Lautpaare ü / u (idea 4)</div>
+  </div></div>
+ </div>
+</div>
+
+<!-- 4 · LAUTPAARE -->
+<div class="page" id="p4">
+ <div class="head"><h1>4 · Lautpaare · Ear training</h1>
+ <p>A row in the Hören room. Hear one word, pick which of two it was, next voice. Authored pairs, several system voices, no tutor needed. Two minutes.</p></div>
+ <div class="row" style="margin-top:12px">
+  <div class="col"><div class="lbl">The drill</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Lautpaare</b><span class="x r">9 / 20</span></div>
+   <div class="body"><div class="strip"><script>document.write(Array.from({length:20},(_,k)=>`<i class="${k<9?'d':''}"></i>`).join(''))</script></div>
+    <div style="text-align:center;margin-top:6px"><span class="tag grey">ü / u</span></div>
+    <div style="text-align:center;margin-top:34px">
+     <div style="width:110px;height:110px;border-radius:55px;background:var(--blue);margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 24px rgba(0,122,255,.3)">
+      <svg class="i" viewBox="0 0 24 24" style="width:44px;height:44px"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></div>
+     <div class="small" style="margin-top:12px">Stimme 3 von 5 · Markus · tap to hear again</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:42px">
+     <div class="opt" style="height:110px;flex-direction:column;font-size:26px;font-weight:600">drucken<span class="small" style="font-weight:400;margin-top:4px">to print</span></div>
+     <div class="opt ok" style="height:110px;flex-direction:column;font-size:26px;font-weight:600">drücken<span class="small" style="font-weight:400;margin-top:4px;color:#1d7a35">to press</span></div></div>
+    <div class="note green" style="margin-top:18px;text-align:center">Richtig · <b>drücken</b>, with ü. Next: a new voice.</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><div class="btn tint" style="flex:1">▶ drucken</div><div class="btn tint" style="flex:1">▶ drücken</div></div>
+    <div class="small" style="text-align:center;margin-top:8px">Hear both side by side · in this voice</div>
+   </div>
+  </div></div>
+  <div class="col"><div class="lbl">Hören ▸ Lautpaare · progress per contrast</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">‹ Hören</span><b>Lautpaare</b><span class="x r"></span></div>
+   <div class="body">
+    <div class="cap" style="margin:4px 2px 8px">Kontraste · Contrasts</div>
+    <div class="card" style="padding:4px 16px">
+     <div class="list">
+      <script>
+      const rows=[["lang / kurz","Staat · Stadt, Miete · Mitte",.92,"14"],["ü / u","drucken · drücken",.61,"11"],["ö / o","schon · schön",.74,"9"],
+      ["Umlaut-Plural","Mutter · Mütter",.83,"8"],["ch / sch","Kirche · Kirsche",.97,"6"],["Betonung","úmfahren · umfáhren",.45,"4"]];
+      document.write(rows.map(([a,b,p,n])=>`<div class="r" style="flex-direction:column;align-items:stretch;gap:6px"><div style="display:flex;justify-content:space-between"><b style="font-weight:600">${a}</b><span class="small">${Math.round(p*100)}% · ${n} Runden</span></div><div class="small">${b}</div><div style="height:6px;border-radius:3px;background:var(--sep)"><div style="height:6px;border-radius:3px;width:${p*100}%;background:${p<.65?'var(--orange)':'var(--green)'}"></div></div></div>`).join(''))
+      </script></div></div>
+    <div class="note blue" style="margin-top:16px;font-size:14px"><b>Heute:</b> ü / u and Betonung come first; they're your weakest.</div>
+    <div class="btn pro" style="margin-top:16px">Runde starten · 20 Paare</div>
+    <div class="small" style="text-align:center;margin-top:10px">5 German voices installed · <span style="color:var(--blue)">add voices</span><br>More voices, better transfer to real speakers</div>
+   </div>
+   
+  </div></div>
+ </div>
+</div>
+
+<!-- 5 · NACHERZÄHLEN -->
+<div class="page" id="p5">
+ <div class="head"><h1>5 · Nacherzählen · Retell the story</h1>
+ <p>After a story, the text hides and its pictures stay as cues. Retell it in 3–5 German sentences, typed, by Pencil or spoken. Then each sentence is checked and the key points are there to tick.</p></div>
+ <div class="row" style="margin-top:12px">
+  <div class="col"><div class="lbl">Retell, with the pictures as cues</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">‹ Geschichte</span><b>Nacherzählen</b><span class="x r"></span></div>
+   <div class="body">
+    <div style="font-weight:600;font-size:18px">Der verlorene Schlüssel</div>
+    <div class="small">A2 · Text hidden · <span style="color:var(--blue)">kurz zeigen</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
+     <div class="pic" style="height:92px">1 · Jonas sucht,<br>Uhr 7:50</div><div class="pic" style="height:92px">2 · Tasche,<br>Sofa leer</div><div class="pic" style="height:92px">3 · Hund unter<br>dem Tisch</div></div>
+    <div class="cap" style="margin:16px 2px 6px">Deine Nacherzählung · 3–5 Sätze</div>
+    <div class="field" style="background:#fff;box-shadow:inset 0 0 0 1px var(--sep);min-height:240px;font-size:17px;line-height:1.55">
+     Jonas hat um acht Uhr einen Termin. Er findet sein Schlüssel nicht. Er sucht in der Tasche und auf dem Sofa. Dann zeigt seine Mutter unter den Tisch, und der Hund liegt dort mit dem Schlüssel.<span style="display:inline-block;width:2px;height:20px;background:var(--blue);vertical-align:middle;margin-left:1px"></span></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+     <div class="btn grey" style="flex:1"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Sprechen</div>
+     <div class="btn grey" style="flex:1"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>Stift</div></div>
+    <div class="btn pro" style="margin-top:12px">Prüfen · 4 Sätze</div>
+    <div class="small" style="text-align:center;margin-top:8px">Spoken: the transcript is shown to fix before the check</div>
+   </div>
+  </div></div>
+  <div class="col"><div class="lbl">The check · language by the tutor, content by you</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">‹</span><b>Nacherzählen</b><span class="x r">Fertig</span></div>
+   <div class="body">
+    <div class="cap" style="margin:2px 2px 6px">Deine Sätze · Your sentences</div>
+    <div class="card" style="padding:4px 14px"><div class="list" style="font-size:15px">
+     <div class="r"><span style="color:#1d7a35">✓</span><div>Jonas hat um acht Uhr einen Termin.</div></div>
+     <div class="r" style="align-items:flex-start"><span style="color:var(--red)">✎</span><div>Er findet <s style="color:var(--red)">sein</s> <b style="color:#1d7a35">seinen</b> Schlüssel nicht.<div class="small" style="margin-top:2px">Schlüssel is masculine, Akkusativ → seinen.</div></div></div>
+     <div class="r"><span style="color:#1d7a35">✓</span><div>Er sucht in der Tasche und auf dem Sofa.</div></div>
+     <div class="r" style="border:none"><span style="color:var(--orange)">?</span><div>Dann zeigt seine Mutter unter den Tisch, … <span class="tag gold">prüfen</span></div></div>
+    </div></div>
+    <div class="cap" style="margin:16px 2px 6px">Kernpunkte · Did you cover them? (you tick)</div>
+    <div class="card" style="padding:4px 14px"><div class="list" style="font-size:14px">
+     <script>
+     const kp=[["Jonas has an appointment at eight","Ja"],["He can't find his key","Ja"],["His mother laughs and points under the table","Teilweise"],["The dog has the key","Ja"]];
+     document.write(kp.map(([t,v],k)=>`<div class="r" ${k==3?'style="border:none"':''}><div style="flex:1">${t}</div><div style="display:flex;gap:4px">${["Ja","Teilw.","Nein"].map(o=>`<span class="tag ${o.startsWith(v.slice(0,4))?'green':'grey'}">${o}</span>`).join('')}</div></div>`).join(''))
+     </script></div></div>
+    <div style="display:flex;gap:10px;margin-top:16px"><div class="btn grey" style="flex:1">Text zeigen</div><div class="btn pro" style="flex:1">Fertig</div></div>
+    <div class="small" style="text-align:center;margin-top:8px">Corrections go to the coach like Aufsatz · seinen → a card?</div>
+   </div>
+  </div></div>
+ </div>
+</div>
+
+<!-- 6 · BILD BESCHREIBEN -->
+<div class="page" id="p6">
+ <div class="head"><h1>Extra · Bild beschreiben (DTZ Sprechen Teil 2)</h1>
+ <p>Only if your exam has it. Left: bundled pictures with authored content points (the safe build). Right: your own photo, if the tutor's image input holds up in the probe.</p></div>
+ <div class="row" style="margin-top:12px">
+  <div class="col"><div class="lbl">Exam practice · bundled picture</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Bild beschreiben</b><span class="x r">1:12</span></div>
+   <div class="body">
+    <div class="pic" style="height:220px;font-size:13px">[ bundled picture ]<br>Familie beim Frühstück · Küche · Kinder · Zeitung</div>
+    <div class="note grey" style="margin-top:12px;font-size:15px">Was sehen Sie auf dem Foto? Was für eine Situation zeigt dieses Bild?</div>
+    <div class="cap" style="margin:14px 2px 6px">Redemittel · tap to hear</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+     <span class="tag grey" style="font-size:13px">Auf dem Foto sehe ich …</span><span class="tag grey" style="font-size:13px">Im Vordergrund …</span><span class="tag grey" style="font-size:13px">Es sieht so aus, als ob …</span><span class="tag grey" style="font-size:13px">Bei uns in … ist das anders.</span></div>
+    <div class="card" style="margin-top:16px;padding:14px">
+     <div class="cap">Prüfer · Examiner (tutor)</div>
+     <div style="font-size:16px;margin-top:4px">Und wie frühstücken Sie normalerweise?</div></div>
+    <div style="text-align:center;margin-top:18px"><div style="width:72px;height:72px;border-radius:36px;background:var(--red);margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff"><svg class="i" viewBox="0 0 24 24" style="width:30px;height:30px"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+     <div class="small" style="margin-top:8px">No preparation time, as in the exam</div></div>
+   </div>
+  </div></div>
+  <div class="col"><div class="lbl">Later · your own photo (Gemma tutors only)</div>
+  <div class="phone"><div class="isl"></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+   <div class="nav"><span class="x">Fertig</span><b>Mein Foto</b><span class="x r"></span></div>
+   <div class="body">
+    <div class="pic" style="height:220px;background:linear-gradient(135deg,#e9dfcf,#d6c4a8);color:#6c5a3e;font-size:13px">[ your photo ]<br>Wochenmarkt, Samstag</div>
+    <div class="card" style="margin-top:12px;padding:14px">
+     <div class="cap">Der Tutor sieht · The tutor sees</div>
+     <div style="font-size:15px;margin-top:4px">Ein Marktstand mit Obst und Gemüse, eine Frau bezahlt, im Hintergrund eine Kirche.</div>
+     <div class="small" style="margin-top:6px">Shown after you speak · <span style="color:var(--blue)">falsch? korrigieren</span></div></div>
+    <div class="card" style="margin-top:12px;padding:14px">
+     <div class="cap">Du · You said</div>
+     <div style="font-size:15px;margin-top:4px">Auf dem Foto sehe ich einen Markt. Eine Frau kauft <s style="color:var(--red)">die</s> <b style="color:#1d7a35">den</b> Käse …</div></div>
+    <div class="note gold" style="margin-top:12px;font-size:13.5px">Needs the tutor's image encoder (in the Gemma files, unused today, ≈0.3 GB more memory). Granite and Apple Intelligence can't do this.</div>
+    <div class="btn pro" style="margin-top:14px">Foto wählen</div>
+   </div>
+  </div></div>
+ </div>
+</div>
+
+<script>const n=(location.hash||'#1').slice(1);document.getElementById('p'+n).classList.add('on')</script>
+</body></html>

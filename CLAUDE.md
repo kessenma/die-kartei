@@ -92,6 +92,9 @@ German for identity words and headings, plain English for explanation.
   has a source mark; a shipped item is ticked there and adds its clause and citation to
   Settings ▸ Sources.
 - `docs/FUTURE_FEATURES.md` — ideas not yet built.
+- `docs/ON_DEVICE_AI.md` — planned features that use the models as instruments (the tutor as a
+  scorer, read-aloud, Lautpaare, Nacherzählen, Bild beschreiben): status table, where each one's
+  docs go when it ships. Audit, wireframes and probes in `docs/on-device-ai/`.
 
 ## Android: one behaviour, two apps
 
@@ -151,6 +154,10 @@ bug.
 6. Check from `docs-site/`: `npm run tags && npm run shots && npm run build` (Node: prefix
    `~/.hermes/tools/node-*/bin` on this Mac). Regenerate the capture list with
    `npm run shots -- --md`.
+
+If the feature was planned in a plan doc (`docs/ON_DEVICE_AI.md`, `docs/FUTURE_FEATURES.md`,
+`docs/FSI_DLI_ROADMAP.md`), set its status there and take it off the docs site roadmap
+(`docs-site/content/docs/roadmap.mdx`) in the same change.
 
 Tell the user which pages changed and which screenshots still need taking, and where (simulator,
 Mac, or a device with the German tutor or Pencil).

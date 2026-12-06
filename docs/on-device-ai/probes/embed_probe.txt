@@ -1,0 +1,20 @@
+model: 5C45D94E-BAB4-4927-94B6-8B5745C46289 dim 512 languages 20 scripts ["Latn"]
+[de] gold seit emb rank 1 (top: seit 0.868, gold margin over 2nd shown below) lexical miss · Wann benutze ich seit und wann vor?
+[en] gold seit emb rank 1 (top: seit 0.801, gold margin over 2nd shown below) lexical miss · How do I say how long I have been living somewhere?
+[en] gold vor emb rank 1 (top: vor 0.837, gold margin over 2nd shown below) lexical miss · How do I say that something happened a year ago?
+[de] gold weil emb rank 2 (top: modal 0.932, gold margin over 2nd shown below) lexical hit · Wo steht das Verb in einem Satz mit weil?
+[en] gold weil emb rank 4 (top: modal 0.817, gold margin over 2nd shown below) lexical hit · Where does the verb go after weil?
+[en] gold denn emb rank 11 (top: modal 0.799, gold margin over 2nd shown below) lexical hit · What is the word order after denn?
+[de] gold wechsel emb rank 9 (top: kein 0.901, gold margin over 2nd shown below) lexical hit · Wann nehme ich Akkusativ und wann Dativ nach in, auf, an?
+[en] gold wechsel emb rank 3 (top: modal 0.788, gold margin over 2nd shown below) lexical miss · When do two-way prepositions take the accusative?
+[de] gold perfekt-sein emb rank 3 (top: dativ-verben 0.894, gold margin over 2nd shown below) lexical hit · Welche Verben brauchen sein im Perfekt?
+[en] gold perfekt-sein emb rank 5 (top: modal 0.809, gold margin over 2nd shown below) lexical miss · Which verbs use sein instead of haben in the past tense?
+[en] gold trennbar emb rank 9 (top: modal 0.838, gold margin over 2nd shown below) lexical miss · Where does the prefix of a separable verb go?
+[de] gold kein emb rank 2 (top: vor 0.864, gold margin over 2nd shown below) lexical miss · Wann sage ich kein und wann nicht?
+[en] gold kein emb rank 1 (top: kein 0.818, gold margin over 2nd shown below) lexical miss · How do I negate a noun that has no article?
+[en] gold dativ-verben emb rank 3 (top: modal 0.800, gold margin over 2nd shown below) lexical miss · Which verbs always take the dative?
+[en] gold komparativ emb rank 5 (top: nicht 0.778, gold margin over 2nd shown below) lexical miss · How do I compare two things?
+[en] gold modal emb rank 1 (top: modal 0.830, gold margin over 2nd shown below) lexical miss · Where does the second verb go with müssen or können?
+de questions: embedding top-1 1/5 · word-stem overlap top-1 3/5
+en questions: embedding top-1 4/11 · word-stem overlap top-1 2/11
+passage-to-passage cosine: min 0.892 mean 0.923 max 0.975 (how much room the space leaves)
