@@ -26,6 +26,9 @@ nonisolated enum DiktatPrefs {
     static let strictKey = "hoeren.diktatStrictSpelling"
     /// `DiktatPadFrame.raw`: the writing area on an iPad.
     static let padKey = "hoeren.diktatPad"
+    /// Verstanden?: after a sentence is revealed, read it aloud (`ReadAloudCheck`). Default off
+    /// (Kyle, 2026-12-06). Sentences only: not for Diktat ▸ Wörter, the table or the Hör-Check.
+    static let readAloudKey = "hoeren.diktatReadAloud"
 
     static func voices(from raw: String) -> [String] {
         raw.split(separator: "|").map(String.init).filter { !$0.isEmpty }
@@ -255,6 +258,10 @@ nonisolated struct DiktatRoundStats: Equatable, Sendable {
     var typos = 0
     var secondTries = 0
     var seconds = 0
+    /// Verstanden?: sentences read aloud, their words, and the words the recognizer understood.
+    var readAloud = 0
+    var readAloudWords = 0
+    var readAloudUnderstood = 0
 
     init(items list: [HoerenItem], seconds: Int) {
         items = list.count
@@ -272,6 +279,11 @@ nonisolated struct DiktatRoundStats: Equatable, Sendable {
             replays += item.replays
             if item.correct { rightFirstTry += 1 }
             if item.corrected != nil || item.secondInk == true { secondTries += 1 }
+            if let read = item.readAloud {
+                readAloud += 1
+                readAloudWords += read.words
+                readAloudUnderstood += read.understood
+            }
         }
     }
 
