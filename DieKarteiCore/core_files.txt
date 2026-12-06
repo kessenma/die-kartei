@@ -191,9 +191,9 @@ Services/Hoeren/HoerenNumberAnswer.swift
 Services/Hoeren/HoerenNumberGenerator.swift
 Services/Hoeren/HoerenRoundRecord+Facts.swift
 Services/Hoeren/HoerenStats.swift
+Services/Hoeren/Lautpaare.swift
 Services/Hoeren/ReadAloudCheck.swift
 Services/Hoeren/ReadAloudProbe.swift
-Services/Hoeren/Lautpaare.swift
 Services/JobPostingRecord+Facts.swift
 Services/JobPostingScripts.swift
 Services/JobReadingScripts.swift
