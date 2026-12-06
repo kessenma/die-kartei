@@ -12,8 +12,21 @@ import SwiftData
 import SwiftUI
 
 struct JournalHandwritingSheet: View {
-    @Bindable var entry: JournalEntry
-    /// Called with the confirmed text in the entry and whether the learner asked to check it.
+    /// Where the ink comes from and where the confirmed text goes: a journal page
+    /// (`init(entry:onConfirmed:)`) or another screen's own pad (Nacherzählen).
+    struct Source {
+        /// The ink and the page's height in points (the page is `JournalInkStore.pageWidth` wide).
+        var ink: () -> (data: Data, height: CGFloat)?
+        /// Text already written there, so taking the reading can replace it or add to it.
+        var typedText: () -> String
+        /// Writes the confirmed text.
+        var take: (_ text: String, _ context: ModelContext) -> Void
+        /// Cancel; nil dismisses the sheet.
+        var cancel: (() -> Void)? = nil
+    }
+
+    let source: Source
+    /// Called with the confirmed text taken and whether the learner asked to check it.
     var onConfirmed: (_ check: Bool) -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -29,7 +42,7 @@ struct JournalHandwritingSheet: View {
 
     private var unsureLeft: Int { lines.filter { !$0.isSure && !acknowledged.contains($0.id) }.count }
     private var transcript: String { JournalInkReader.transcript(from: lines, edits: edits) }
-    private var typedText: String { entry.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var typedText: String { source.typedText().trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         NavigationStack {
@@ -94,10 +107,12 @@ struct JournalHandwritingSheet: View {
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        if let cancel = source.cancel { cancel() } else { dismiss() }
+                    }
                 }
             }
-            .confirmationDialog("You typed text in this entry too.", isPresented: Binding(
+            .confirmationDialog("You typed text here too.", isPresented: Binding(
                 get: { pendingReplace != nil }, set: { if !$0 { pendingReplace = nil } }
             ), titleVisibility: .visible) {
                 Button("Replace it with the handwriting") { take(replace: true) }
@@ -180,9 +195,8 @@ struct JournalHandwritingSheet: View {
         edits = [:]
         acknowledged = []
         #if canImport(PencilKit) && canImport(Vision)
-        guard let ink = JournalInkStore.read(entry.id) else { lines = []; return }
+        guard let (ink, height) = source.ink() else { lines = []; return }
         let width = JournalInkStore.pageWidth
-        let height = CGFloat(max(entry.inkHeight, JournalInkStore.initialHeight))
         let correction = languageCorrection
         lines = await Task.detached(priority: .userInitiated) {
             JournalInkReader.read(ink: ink, pageWidth: width, pageHeight: height, languageCorrection: correction)
@@ -210,11 +224,27 @@ struct JournalHandwritingSheet: View {
     }
 
     private func write(_ text: String, check: Bool) {
-        entry.text = text
-        entry.transcriptConfirmedAt = .now
-        entry.touch()
-        try? modelContext.save()
+        source.take(text, modelContext)
         onConfirmed(check)
         dismiss()
+    }
+}
+
+extension JournalHandwritingSheet {
+    /// The journal page's ink, read into the entry's text.
+    init(entry: JournalEntry, onConfirmed: @escaping (_ check: Bool) -> Void) {
+        self.init(source: Source(
+            ink: {
+                guard let data = JournalInkStore.read(entry.id) else { return nil }
+                return (data, CGFloat(max(entry.inkHeight, JournalInkStore.initialHeight)))
+            },
+            typedText: { entry.text },
+            take: { text, context in
+                entry.text = text
+                entry.transcriptConfirmedAt = .now
+                entry.touch()
+                try? context.save()
+            }
+        ), onConfirmed: onConfirmed)
     }
 }

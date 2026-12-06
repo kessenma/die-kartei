@@ -410,6 +410,59 @@ the coach like Aufsatz.
 Docs when it ships: `docs/SHORT_STORIES.md`, `docs/SCHREIBEN.md` (the check's callers), docs site
 `features/lesen.mdx` (tag: tutor).
 
+**Build notes (branch `ai-nacherzaehlen`, iOS; open questions in
+`docs/on-device-ai/questions-nacherzaehlen.md`).**
+
+- **Where.** The story screen's last row, „Nacherzählen · Retell“ (both modes), and in Hören a
+  „Weiter: Nacherzählen“ button under the compare card once Fertig is pressed. Pushed like the quiz.
+- **Setting.** `stories.retell` (Bool, default `true`): the story setup screen's „Nach der
+  Geschichte · After the story“ section and Settings ▸ Stories, the same `@AppStorage` key. Off
+  hides both entries. The key and default live in the core (`StoryRetell.settingKey`).
+- **Screen.** Title, level, „Text verborgen“ with a press-and-hold „kurz zeigen“ (the text shows
+  while held, counted in `Step.peeks`). Cues: the story's pictures, header first then by paragraph
+  (`StoryImageRecord`, at most 6). A story without pictures shows its glossary words in the order
+  the story first uses them (at most 6; words the story never uses are left out). Not the key
+  points: those are English and are what the learner ticks afterwards. A text field (autocorrect
+  off, as in Schreiben); „Sprechen“ (`SpeechRecognitionService`, de-DE, no hints: the transcript
+  waits in a „Gehört · Heard“ card to fix, add or drop; Prüfen waits until it's decided); on an iPad
+  „Stift“: a ruled page (`PencilPad`, 768 × 704) read with `JournalInkReader` and confirmed line by
+  line in `JournalHandwritingSheet` (now built on a `Source`: ink, typed text, take, cancel). The ink
+  is never written to disk. iPadOS Scribble also works in the text field.
+- **Check.** `WritingCheckRunner` on `StoryRetell.checkEntry`: an essay-kind `JournalEntryRecord`
+  (the Aufsatz rules, score computed but not shown) at the story's level, no focus, no target. Its
+  prompt is the story's title only, so the stray-noun gate reads a correction that adds other story
+  nouns as „prüfen“ (adding content is not a language fix). The tutor never sees the story. At most
+  8 sentences go to the tutor (`maxCheckedSentences`); 3–5 is the target, shown as a hint, nothing
+  blocks. Tutor: the story's own tutor when the Schreiben rules allow it (downloaded, not Apple
+  Intelligence: `WritingTutorPick.options`), else the Schreiben pick (`preferredTutor`). With no
+  tutor, „Ohne Prüfung weiter · Key points only“.
+- **After the check.** Each sentence ✓, ✎ with the word diff (`DiffText`) and the short why, or ?
+  with a „prüfen“ pill; the counts line and the tutor's comment under them. „Ändern · Edit“ goes back
+  to the text and drops the check (ticks stay). Key points through `KeyPointTicks` (extracted from
+  Worum geht's?'s compare card; the same 0/1/2 format). „Text zeigen“ shows the story and scrolls to it.
+- **Fertig** (`StoryRetellRecorder.finish`, once per attempt): `StudyLogService.record(.writing(words),
+  seconds:)`, words of the checked text, time on the screen capped at 30 minutes; one-word fixes
+  (`StoryRetell.coachCorrections`, the Aufsatz hand-off's filter) to `noteWrittenCorrections` when
+  `storyFeedsCoach` is on, as the quiz's written answers do. Never `LearnerProfile.grammar`.
+- **Storage.** Nothing kept with the story (`StudyStory` is synced; no schema change). The draft is
+  kept on this device only (`stories.retellDraft.storyID` / `.text`, one at a time) until Fertig.
+- **Files.** Core: `Services/StoryRetell.swift` (in `core_files.txt`), tests
+  `DieKarteiCore/Tests/DieKarteiCoreTests/StoryRetellTests.swift` (18). iOS:
+  `Features/Stories/Retell/` (`StoryRetellView`, `StoryRetellParts`, `StoryRetellPencilSheet`,
+  `StoryRetellDebug`), `Services/StoryRetellRecorder.swift`, tests
+  `german-ai-flashcardsTests/StoryRetellTests.swift` (4). Touched: `StoryDetailView`,
+  `StorySetupView`, `StorySettingsView`, `StoryGistFlow` (`KeyPointTicks`, shared with Android:
+  not built for Android here), `JournalHandwritingSheet`, `ContentView` (the debug presenter).
+- **Debug (DEBUG only).** `-stories.debugRetell write|peek|spoken|checking|checked|ticked|text|nopictures|notutor|pencil`
+  seeds the debug story (adds key points) and opens the screen full screen; add
+  `-stories.debugRetellSheet 1` for a 393 × 820 sheet (the iPhone's compact layout on an iPad).
+  `-stories.debugOpen 1 -stories.debugRetell entry` scrolls the story screen to its row;
+  `-stories.debugRetell settings` opens Settings ▸ Stories. The canned tutor answers in the check's
+  line format, so its reply goes through the real parser and gates.
+- **Needs Kyle's device / the Mac app.** The tutor check itself (MLX doesn't run in the simulator),
+  the spoken path (microphone, recognizer), the Pencil page and reading real handwriting, the
+  press-and-hold peek by finger.
+
 ## 6. Bild beschreiben
 
 Only if the exam is the DTZ (telc B1 and Goethe B1 have no picture task). About 30 pictures drawn
