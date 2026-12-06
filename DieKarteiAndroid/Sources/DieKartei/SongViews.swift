@@ -212,7 +212,8 @@ struct SongImportView: View {
                     .keyboardType(.URL)
                     .submitLabel(.search)
                     .focused($focus, equals: .link)
-                    .onSubmit { findFromLink() }
+                    // SkipUI hands the keyboard's Search key over as the `.search` trigger.
+                    .onSubmit(of: SubmitTriggers.text.union(.search)) { findFromLink() }
                 if linkText.isEmpty {
                     Button {
                         guard let pasted = UIPasteboard.general.string, !pasted.isEmpty else { return }
@@ -251,7 +252,7 @@ struct SongImportView: View {
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .focused($focus, equals: .query)
-                .onSubmit { search() }
+                .onSubmit(of: SubmitTriggers.text.union(.search)) { search() }
             Button {
                 search()
             } label: {
@@ -821,9 +822,11 @@ struct SongDetailView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            ForEach(Array(song.stanzas.enumerated()), id: \.offset) { stanza in
+            // One List keys every row of every section together (Compose LazyColumn): offsets
+            // here and in the lookups would both be 0, so each section's rows carry their own keys.
+            ForEach(SongRowKey.keyed(song.stanzas, "stanza"), id: \.id) { stanza in
                 VStack(alignment: .leading, spacing: showEnglish ? 10 : 4) {
-                    ForEach(Array(stanza.element.enumerated()), id: \.offset) { item in
+                    ForEach(Array(stanza.value.enumerated()), id: \.offset) { item in
                         lineView(item.element, english: showEnglish ? song.english(for: item.element) : nil,
                                  hasNote: notes[SongText.lineKey(item.element)] != nil, lookedUp: lookedUp)
                     }
@@ -949,7 +952,8 @@ struct SongDetailView: View {
     var speechSection: some View {
         if !speechMatches.isEmpty {
             Section {
-                ForEach(speechMatches, id: \.form.spoken) { match in
+                ForEach(SongRowKey.keyed(speechMatches, "speech"), id: \.id) { row in
+                    let match = row.value
                     HStack(spacing: 6) {
                         Text(match.span).font(.subheadline.weight(.semibold))
                         Image(systemName: "arrow.right").font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true)
@@ -977,15 +981,15 @@ struct SongDetailView: View {
         let entries = song.lookups
         if !entries.isEmpty {
             Section {
-                ForEach(Array(entries.enumerated()), id: \.offset) { item in
+                ForEach(SongRowKey.keyed(entries, "lookup"), id: \.id) { item in
                     HStack(spacing: 10) {
-                        Text(item.element.german).fontWeight(.medium)
+                        Text(item.value.german).fontWeight(.medium)
                         Spacer()
-                        Text(item.element.english)
+                        Text(item.value.english)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                         Button {
-                            SpeechService.shared.speak(item.element.german)
+                            SpeechService.shared.speak(item.value.german)
                         } label: {
                             Image(systemName: "speaker.wave.2").spokenAs("Hear it")
                         }
@@ -1181,6 +1185,18 @@ struct SongDetailView: View {
         let seconds = readingTimer.take()
         guard seconds > 0 else { return }
         library.addReading(seconds, to: songID)
+    }
+}
+
+/// A row with a key of its own section (`"stanza-0"`, `"lookup-0"`): SkipUI keys a List's rows
+/// across all its sections, so two `id: \.offset` lists in one List crash Compose with a
+/// duplicate key.
+struct SongRowKey<Value>: Identifiable {
+    let id: String
+    let value: Value
+
+    static func keyed(_ values: [Value], _ section: String) -> [SongRowKey<Value>] {
+        values.enumerated().map { SongRowKey(id: "\(section)-\($0.offset)", value: $0.element) }
     }
 }
 
