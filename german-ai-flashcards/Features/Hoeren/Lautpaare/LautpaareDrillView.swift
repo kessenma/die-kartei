@@ -181,7 +181,9 @@ struct LautpaareDrillView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(round.isAnswered || player.plays == 0)
+                // Not `.disabled`: that greys the answered cards, which must stay readable.
+                .allowsHitTesting(!round.isAnswered && player.plays > 0)
+                .opacity(!round.isAnswered && player.plays == 0 ? 0.5 : 1)
                 .accessibilityLabel("\(word.text), \(word.english)")
                 .accessibilityAddTraits(state == .right ? .isSelected : [])
             }
@@ -284,7 +286,7 @@ struct LautpaareDrillView: View {
     }
 
     private func choose(_ side: Int) {
-        guard !round.isAnswered else { return }
+        guard !round.isAnswered, player.plays > 0 else { return }
         player.stop()
         round.answer(choice: side, replays: player.replays, content: content)
     }

@@ -46,24 +46,24 @@ struct LautpaareView: View {
                 .themedListRow()
 
                 Section {
-                    todayNote(focus: focus, stats: stats)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                    Button {
-                        start(stats: stats)
+                    NavigationLink {
+                        VoiceSettingsView(modelManager: modelManager)
                     } label: {
-                        Text("Runde starten · \(LautpaarePrefs.roundSize) Paare")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 4)
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Stimmen · Voices")
+                                Text("Add or download German voices").font(.caption).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "person.wave.2").foregroundStyle(HoerenTile.tint)
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(HoerenTile.tint)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                 } footer: {
-                    voicesFooter
+                    Text(voices.count < 2
+                         ? "With one voice every word sounds the same. More voices help your ear carry over to real speakers. " + DiktatDevice.moreVoicesHint
+                         : "A new voice for every word: more voices, better transfer to real speakers.")
                 }
+                .themedListRow()
             }
 
             Section {
@@ -80,6 +80,11 @@ struct LautpaareView: View {
             .themedListRow()
         }
         .themedListScreen()
+        .safeAreaInset(edge: .bottom) {
+            if !content.pairs.isEmpty {
+                startBar(focus: focus, stats: stats)
+            }
+        }
         .navigationTitle(HoerenRoundKind.lautpaare.germanLabel)
         .onAppear { voices = DiktatDevice.voices() }
         .fullScreenCover(item: $running) { setup in
@@ -116,11 +121,23 @@ struct LautpaareView: View {
             .background(HoerenTile.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
-    private var voicesFooter: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    /// Pinned under the list: today's note, Runde starten, the voices in one line.
+    private func startBar(focus: [LautpaareContrast], stats: [String: LautpaareContrastStat]) -> some View {
+        VStack(spacing: 8) {
+            todayNote(focus: focus, stats: stats)
+            Button {
+                start(stats: stats)
+            } label: {
+                Text("Runde starten · \(LautpaarePrefs.roundSize) Paare")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(HoerenTile.tint)
             HStack(spacing: 4) {
-                Text(voices.count == 1 ? "1 German voice installed" : "\(voices.count) German voices installed")
-                Text("·")
+                Text(voicesLine).foregroundStyle(.secondary)
+                Text("·").foregroundStyle(.secondary)
                 NavigationLink {
                     VoiceSettingsView(modelManager: modelManager)
                 } label: {
@@ -128,11 +145,22 @@ struct LautpaareView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Text(voices.count < 2
-                 ? "With one voice every word sounds the same. More voices help your ear carry over to real speakers. " + DiktatDevice.moreVoicesHint
-                 : "A new voice for every word. More voices, better transfer to real speakers.")
+            .font(.caption)
         }
-        .font(.caption)
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .readableWidth(560)
+        .frame(maxWidth: .infinity)
+        .background(.bar)
+    }
+
+    private var voicesLine: String {
+        switch voices.count {
+        case 0: "No German voice: the app's voice reads"
+        case 1: "Only 1 German voice installed"
+        default: "\(voices.count) German voices installed"
+        }
     }
 }
 

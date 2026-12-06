@@ -53,7 +53,7 @@ struct HoerenHubView: View {
             } header: {
                 Text("Hören").themedSectionHeader()
             } footer: {
-                Text("Listening is its own skill: the ear has to keep up without the text. These follow how the US Defense Language Institute tests it.")
+                Text("Listening is its own skill: the ear has to keep up without the text. The first three follow how the US Defense Language Institute tests it.")
             }
             .themedListRow()
 
