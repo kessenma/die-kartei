@@ -5,8 +5,17 @@ rather than as writers. The audit behind this plan, with its research and probe 
 `docs/on-device-ai/IDEAS.md`. Wireframes: `docs/on-device-ai/wireframes/` (`wf-N.jpg`, source
 `wireframes.html`). Probe scripts: `docs/on-device-ai/probes/`.
 
-Decided with Kyle (2026-12-06): build ideas 1, 3, 4, 5 and 6 when their turn comes. Idea 2
-(importing audio clips) is too much hassle for now and stays under "Thinking about".
+Decided with Kyle (2026-12-06):
+
+- Build 1, 3, 4 and 5 now, on one branch (`on-device-ai`), shipped as one TestFlight build. Idea 6
+  waits (no DTZ in sight). Idea 2 (importing audio clips) is too much hassle and stays under
+  "Thinking about".
+- Each feature is visible with an off switch; Verstanden? is off by default.
+- The scorer is an option on the deck's start screen that loads a tutor.
+- iOS first; Android once they work.
+- Build first, docs after: the docs site, its roadmap and What's New are updated only once Kyle
+  has tried the features. Until then, build notes (files, invariants, debug args) go in the
+  feature's section of this file. Open questions: `docs/on-device-ai/QUESTIONS.md`.
 
 Nothing here is built yet. Each feature keeps the repo's rules: the model never writes grammar
 content, the check never guesses (unsure shows as "prüfen"), the app computes scores, measure
@@ -17,11 +26,11 @@ core so Android behaves the same.
 
 | # | Feature | Status | Wireframe | Needs |
 |---|---|---|---|---|
-| 1 | Scorer: "Passt auch" and vetted gap choices | Planned | `wf-1.jpg` | German tutor (not Apple Intelligence) |
-| 3 | Verstanden? Read a Diktat sentence aloud | Planned | `wf-3.jpg` | No AI (system speech recognition) |
-| 4 | Lautpaare: ear training on sound pairs | Planned | `wf-4.jpg` | No AI |
-| 5 | Nacherzählen: retell a story | Planned | `wf-5.jpg` | German tutor (as the Aufsatz check) |
-| 6 | Bild beschreiben (DTZ Sprechen Teil 2) | Planned, if Kyle's exam is the DTZ | `wf-6.jpg` | Tutor for follow-ups; own photo needs a Gemma tutor's image input |
+| 1 | Scorer: "Passt auch" and vetted gap choices | Building | `wf-1.jpg` | German tutor (not Apple Intelligence) |
+| 3 | Verstanden? Read a Diktat sentence aloud | Building | `wf-3.jpg` | No AI (system speech recognition) |
+| 4 | Lautpaare: ear training on sound pairs | Building | `wf-4.jpg` | No AI |
+| 5 | Nacherzählen: retell a story | Building | `wf-5.jpg` | German tutor (as the Aufsatz check) |
+| 6 | Bild beschreiben (DTZ Sprechen Teil 2) | Later (no DTZ planned) | `wf-6.jpg` | Tutor for follow-ups; own photo needs a Gemma tutor's image input |
 | 2 | Echte Stimmen: import a voice message or clip | Thinking about | `wf-2.jpg` | `SpeechTranscriber` (iOS 26) |
 
 When a status changes, change it here in the same commit.
@@ -113,5 +122,5 @@ The usual rules in `CLAUDE.md` apply (docs site maintenance, What's New). On top
 2. Update the docs site page named above: section, `<Tags>`, `<Shot>` slot.
 3. Set the status in the table here, and move anything the build decided differently into the
    feature's doc (this file keeps the plan, not the details).
-4. Take it off the docs site roadmap (`docs-site/content/docs/roadmap.mdx`, "Later").
+4. If it was put on the docs site roadmap (`docs-site/content/docs/roadmap.mdx`), take it off.
 5. Add its line to `CLAUDE.md`'s list of instruction files if it got a new doc.
