@@ -23,6 +23,11 @@ struct FlashcardPreviewOptionsView: View {
     /// The face's own options, shown under its switch while it is on (iOS and the Mac:
     /// `WriteFaceOptionsSection`). Nil: none (Android).
     var writeOptions: AnyView? = nil
+    /// Passt auch prüfen: the tutor as a scorer (docs/ON_DEVICE_AI.md ▸ 1). Nil hides the switch
+    /// (no German tutor on the device, nothing in the deck to score, or Android).
+    var scorer: Binding<Bool>? = nil
+    /// The line under that switch (which tutor it loads).
+    var scorerCaption: String = ""
 
     var body: some View {
         VStack(spacing: 12) {
@@ -118,6 +123,18 @@ struct FlashcardPreviewOptionsView: View {
                 if writeFace.wrappedValue, let writeOptions {
                     writeOptions
                 }
+            }
+        }
+
+        if let scorer {
+            VStack(spacing: 8) {
+                Toggle("Passt auch prüfen · Tutor checks", isOn: scorer)
+                    .frame(maxWidth: 280)
+                Text(scorerCaption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 280)
             }
         }
 

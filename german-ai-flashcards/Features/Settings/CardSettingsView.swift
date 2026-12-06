@@ -24,6 +24,7 @@ struct CardSettingsView: View {
     @AppStorage(CardStudyPrefs.writeFaceShowReadingKey) private var writeFaceShowReading = true
     @AppStorage(CardStudyPrefs.writeFacePadFrameKey) private var writeFacePadFrame = ""
     @AppStorage(WriteFaceLayout.key) private var writeFaceLayout = WriteFaceLayout.oneCard.rawValue
+    @AppStorage(TutorScorerPrefs.key) private var scorerOn = TutorScorerPrefs.defaultOn
     @AppStorage(WortschatzPrefs.styleKey) private var wortschatzStyleRaw = FlashcardStyle.anki.rawValue
     @AppStorage(WortschatzPrefs.newPerDayKey) private var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) private var sessionCap = WortschatzPrefs.sessionCapDefault
@@ -120,6 +121,14 @@ struct CardSettingsView: View {
                         }
                     }
                 }
+
+                // The tutor as a scorer: the same key as the deck start screen's switch.
+                Toggle("Passt auch prüfen · Tutor checks", isOn: $scorerOn)
+                Text(TutorScorerPrefs.loadOrder.contains(where: { $0.isDownloaded })
+                     ? "Decks with Schreiben or phrase gaps load a German tutor when they start. It checks whether a word you write also fits the sentence, and that only one choice fits a gap."
+                     : "Needs a German tutor (Settings ▸ Model & Downloads). Decks with Schreiben or phrase gaps then load it when they start, to check other answers.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 // The Pencil is an iPad's: the iPhone and the Mac never see this switch.
                 if CardStudyPrefs.writeAfterMissAvailable {

@@ -1540,3 +1540,86 @@ extension MLXGenerationService {
         return nouns
     }
 }
+
+// MARK: - The tutor as a scorer
+
+/// Scores finished candidates instead of writing (docs/ON_DEVICE_AI.md ▸ 1, `TutorScoring`): each
+/// candidate is the model's own turn after one user turn, through the model's real chat template
+/// (thinking off), and its score is the sum of its tokens' log-probabilities. No sampling, no KV
+/// cache kept. Lives in this file because it reads the private
+/// container; the decision rules are `TutorScorer` (shared). One batched forward pass for all
+/// candidates of a call.
+extension MLXGenerationService: TutorScoring {
+    func scoreCandidates(user: String, candidates: [String], model: MLXModel) async throws -> [Double] {
+        guard !model.isAppleIntelligence else { throw TutorScoringError.unsupported }
+        guard let container = modelContainer, isModelLoaded, currentModel == model else {
+            throw TutorScoringError.notLoaded
+        }
+        // One thing on the model at a time: a chat reply or a story in flight comes first, and
+        // a scorer run counts as a generation so eviction and a second load wait for it.
+        guard activeGenerations == 0, !isLoading else { throw TutorScoringError.busy }
+        // Memory nearly gone: skip quietly (the caller falls back to what the app did before).
+        guard MemoryBudget.pressure != .critical else { throw TutorScoringError.busy }
+        guard !candidates.isEmpty else { return [] }
+        activeGenerations += 1
+        defer { activeGenerations -= 1 }
+
+        let message: [String: any Sendable] = ["role": "user", "content": user]
+        return try await container.perform { context in
+            // The template's own BOS and turn markers, the generation prompt opened, as the probe
+            // (`apply_chat_template(..., add_generation_prompt=True, enable_thinking=False)`).
+            let templateStart = Date()
+            let prefix = try context.tokenizer.applyChatTemplate(
+                messages: [message], tools: nil, additionalContext: ["enable_thinking": false])
+            let forwardStart = Date()
+            // All candidates in one batch: they share the prefix, and padding at the end can't
+            // reach the positions before it (causal attention), so each row reads only its own.
+            let tokenized = candidates.map { context.tokenizer.encode(text: $0, addSpecialTokens: false) }
+            let longest = tokenized.map(\.count).max() ?? 0
+            guard longest > 0, !prefix.isEmpty else { return candidates.map { _ in -Double.infinity } }
+            let width = prefix.count + longest
+            var flat: [Int32] = []
+            flat.reserveCapacity(width * tokenized.count)
+            for ids in tokenized {
+                let row = prefix + ids
+                flat += row.map { Int32($0) } + Array(repeating: Int32(0), count: width - row.count)
+            }
+            let input = MLXArray(flat, [tokenized.count, width])
+            let logits = context.model(LMInput.Text(tokens: input), cache: nil, state: nil).logits
+            var scores: [Double] = []
+            for (row, ids) in tokenized.enumerated() {
+                guard !ids.isEmpty else { scores.append(-.infinity); continue }
+                // The positions that predict the candidate's tokens: from the last prefix token on.
+                let rows = logits[row][(prefix.count - 1) ..< (prefix.count - 1 + ids.count)].asType(.float32)
+                let logProbs = rows - logSumExp(rows, axis: -1, keepDims: true)
+                let targets = MLXArray(ids.map { Int32($0) }).expandedDimensions(axis: -1)
+                let total = takeAlong(logProbs, targets, axis: -1).sum()
+                scores.append(Double(total.item(Float.self)))
+            }
+            ScorerTiming.note(template: forwardStart.timeIntervalSince(templateStart),
+                              forward: Date().timeIntervalSince(forwardStart), passes: candidates.count)
+            return scores
+        }
+    }
+}
+
+/// Where a scorer call's time goes (template vs forward passes), for the probe's summary line.
+enum ScorerTiming {
+    nonisolated(unsafe) private static var templateSeconds = 0.0
+    nonisolated(unsafe) private static var forwardSeconds = 0.0
+    nonisolated(unsafe) private static var passes = 0
+
+    nonisolated static func note(template: Double, forward: Double, passes count: Int) {
+        templateSeconds += template
+        forwardSeconds += forward
+        passes += count
+    }
+
+    nonisolated static func reset() { templateSeconds = 0; forwardSeconds = 0; passes = 0 }
+
+    nonisolated static var line: String {
+        guard passes > 0 else { return "no passes" }
+        return String(format: "chat template %.0f ms total, forward %.1f ms per candidate (%d candidates, one batch per call)",
+                      templateSeconds * 1000, forwardSeconds * 1000 / Double(passes), passes)
+    }
+}

@@ -143,7 +143,9 @@ extension CardDeckView {
             cards: cards,
             onShowWords: { showWordTable = true },
             writeFace: $writeFace,
-            writeOptions: AnyView(writeOptionsSection)
+            writeOptions: AnyView(writeOptionsSection),
+            scorer: scorerOptionShows ? $scorerOn : nil,
+            scorerCaption: scorerCaption
         )
     }
 
@@ -249,7 +251,9 @@ extension CardDeckView {
                     cards: cards,
                     onShowWords: { showWordTable = true },
                     writeFace: $writeFace,
-                    writeOptions: AnyView(writeOptionsSection)
+                    writeOptions: AnyView(writeOptionsSection),
+                    scorer: scorerOptionShows ? $scorerOn : nil,
+                    scorerCaption: scorerCaption
                 )
 
                 if modelManager != nil {
@@ -462,6 +466,8 @@ extension CardDeckView {
         prepareWritePrompts()
         hasStarted = true
         armWriteList()
+        scorerState.loadRequested = false
+        startScorerIfWanted()
     }
 
     @ViewBuilder

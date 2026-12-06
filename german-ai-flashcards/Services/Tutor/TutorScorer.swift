@@ -221,3 +221,31 @@ final class ScriptedTutorScorer: TutorScoring {
         return candidates.map { score(user, $0) }
     }
 }
+
+/// The scorer's settings (iOS keys; Android reads the same when it gets the scorer).
+nonisolated enum TutorScorerPrefs {
+    /// "Passt auch prüfen" on the deck's start screen and Settings ▸ Flashcards: a deck with the
+    /// Schreiben face or phrase gaps loads a German tutor at Start to score answers. On by default
+    /// (Kyle, 2026-12-06: every feature visible with an off switch); shown only with a German
+    /// tutor on the device.
+    static let key = "cards.scorer"
+    static let defaultOn = true
+    /// Settings ▸ Developer: show the scorer's raw numbers under the verdict and the gap choices.
+    static let showScoresKey = "scorer.showScores"
+    /// Settings ▸ Developer: the model the probe runs (an `MLXModel` raw value); empty = the loaded
+    /// German tutor, else Gemma 4 E2B.
+    static let probeModelKey = "scorer.probeModel"
+
+    /// The order to pick a tutor to load for scoring when none is in memory: E2B first (measured
+    /// 97.6%, the smallest Gemma), then E4B (99.1%, but 4 GB), then the Granites (96.1%, 90.0%).
+    static let loadOrder: [MLXModel] = [.gemma4_E2B_german, .gemma4_E4B_german, .granite2B_german, .granite41_3B_german]
+
+    /// Which tutor scores: one already in memory if it's a German tutor; else the learner's own
+    /// chat tutor when it's a downloaded German tutor; else the first downloaded in `loadOrder`.
+    /// Nil when no German tutor is on the device.
+    static func tutor(loaded: MLXModel?, preferred: MLXModel?, downloaded: (MLXModel) -> Bool) -> MLXModel? {
+        if let loaded, loadOrder.contains(loaded) { return loaded }
+        if let preferred, loadOrder.contains(preferred), downloaded(preferred) { return preferred }
+        return loadOrder.first(where: downloaded)
+    }
+}
