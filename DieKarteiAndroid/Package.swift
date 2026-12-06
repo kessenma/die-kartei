@@ -70,6 +70,9 @@ let package = Package(
         // packaged into the APK by app/build.gradle.kts.
         .target(
             name: "CLlama",
+            // The scorer's log-softmax (CLlama.c) runs over 262 144 logits a row, dozens of rows a
+            // gap: optimised even in the debug APK the phones run.
+            cSettings: [.unsafeFlags(["-O2"])],
             linkerSettings: [
                 .unsafeFlags(["-L\(llamaLibs)"], .when(platforms: [.android])),
             ]

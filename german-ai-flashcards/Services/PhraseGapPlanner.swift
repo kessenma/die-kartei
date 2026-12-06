@@ -212,3 +212,23 @@ nonisolated enum PhraseGapPlanner {
         phrases.flatMap { $0.dropFirst() }.map(core).filter { $0.count >= 3 && $0.first?.isUppercase == true }
     }
 }
+
+// MARK: - A deck session's deal (iOS `CardDeckView.prepareGapQuestions`, Android `CardPlayerView`)
+
+extension PhraseGapPlanner {
+    /// The seed a deck session deals with: from its topic (FNV-1a), so a card asks the same
+    /// question each time it comes round in a session.
+    static func seed(topic: String) -> UInt64 {
+        var seed: UInt64 = 1_469_598_103_934_665_603
+        for byte in topic.utf8 { seed = (seed ^ UInt64(byte)) &* 1_099_511_628_211 }
+        return seed
+    }
+
+    /// The verb + preposition pairs the app teaches, as "freuen auf" (a phrase's hidden
+    /// preposition stays with its verb).
+    @MainActor static func taughtVerbPrepositions() -> Set<String> {
+        Set(VerbPrepositionService.all().map { pair in
+            "\(pair.verb.split(separator: " ").last.map(String.init) ?? pair.verb) \(pair.preposition)".lowercased()
+        })
+    }
+}

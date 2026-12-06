@@ -20,9 +20,9 @@ struct PhraseGapCardView: View {
     var initialPick: String? = nil
     let onPick: (_ option: String, _ correct: Bool) -> Void
 
-    @State private var picked: String?
-    @Environment(\.appTheme) private var appTheme
-    @Environment(\.colorScheme) private var colorScheme
+    @State var picked: String?
+    @Environment(\.appTheme) var appTheme
+    @Environment(\.colorScheme) var colorScheme
 
     private var answered: Bool { picked != nil }
     private var phrase: String { question.tokens.joined(separator: " ") }
@@ -44,7 +44,8 @@ struct PhraseGapCardView: View {
                 onPick(option, option.caseInsensitiveCompare(question.answer) == .orderedSame)
             }
             .id(question)
-            .frame(maxWidth: 520)
+            // A phone-wide row on Android (a finite maxWidth draws at its full width there).
+            .readableWidth(520)
         }
         .padding(.horizontal)
     }
@@ -73,7 +74,7 @@ struct PhraseGapCardView: View {
                 Button {
                     SpeechService.shared.speak(phrase)
                 } label: {
-                    Label("Listen", systemImage: "speaker.wave.2.fill")
+                    Label("Listen", decorativeSystemImage: "speaker.wave.2.fill")
                         .font(.subheadline)
                 }
                 .buttonStyle(.plain)

@@ -17,6 +17,10 @@ struct WriteAnswerFace: View {
     var accent: Color = Color.accentColor
     /// The text field took or gave up the keyboard.
     var onTyping: (Bool) -> Void = { _ in }
+    /// Passt auch (docs/ON_DEVICE_AI.md ▸ 1): when a tutor is ready to score, asks it whether the
+    /// learner's other word fits the gap sentence too (`TutorScorer.alsoFitsWord` decides when to
+    /// ask). Nil: no scorer, today's verdict.
+    var alsoFits: ((WrittenAnswerResult) async -> TutorScorer.AlsoFits?)? = nil
     /// Called once, when the learner reveals the answer.
     let onReveal: (WriteFaceOutcome) -> Void
 
@@ -26,6 +30,11 @@ struct WriteAnswerFace: View {
     @State var usedHint = false
     @State var result: WrittenAnswerResult?
     @State var outcome: WriteFaceOutcome?
+    /// The tutor is scoring the learner's word (a moment between Aufdecken and the verdict).
+    @State var checkingFit = false
+    /// What the scorer said, for the numbers readout (Settings ▸ Developer).
+    @State var fitReadout: String?
+    @AppStorage(TutorScorerPrefs.showScoresKey) var showScores = false
     @FocusState var fieldFocused: Bool
 
     var body: some View {
@@ -162,12 +171,15 @@ struct WriteAnswerFace: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
+            if showScores, let fitReadout {
+                TutorScoreReadout(text: fitReadout)
+            }
         }
     }
 
     var verdictLine: WriteVerdictLine {
         WriteFaceRules.verdictLine(prompt: prompt, result: result, usedHint: usedHint,
-                                   assisted: outcome?.assisted == true)
+                                   assisted: outcome?.assisted == true, alsoFits: outcome?.alsoFits == true)
     }
 
     // MARK: - Writing
@@ -183,6 +195,7 @@ struct WriteAnswerFace: View {
                 .autocorrectionDisabled()
                 .focused($fieldFocused)
                 .onSubmit { reveal() }
+                .disabled(checkingFit)
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 12).fill(paper))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(accent.opacity(0.45), lineWidth: 1))
@@ -203,17 +216,25 @@ struct WriteAnswerFace: View {
 
     var actions: some View {
         HStack(spacing: 12) {
-            if !usedHint, !prompt.hint.isEmpty {
+            if !usedHint, !checkingFit, !prompt.hint.isEmpty {
                 Button { usedHint = true } label: {
                     Label("Tipp · Hint", decorativeSystemImage: "lightbulb")
                 }
                 .buttonStyle(.bordered)
             }
-            Button { reveal() } label: {
-                Label("Aufdecken · Show", decorativeSystemImage: "eye")
-                    .font(.headline)
+            if checkingFit {
+                // The tutor scores the word (bounded by `DeckScorer.alsoFitsTimeout`).
+                ProgressView()
+                Text("Prüfe … · Checking")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                Button { reveal() } label: {
+                    Label("Aufdecken · Show", decorativeSystemImage: "eye")
+                        .font(.headline)
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
         }
         .tint(accent)
     }
@@ -221,13 +242,31 @@ struct WriteAnswerFace: View {
     // MARK: - Revealing
 
     func reveal() {
-        guard !revealed else { return }
+        guard !revealed, !checkingFit else { return }
         fieldFocused = false
         // Shared with iOS (`WriteFaceRules`), so both grade the same.
         let answer = WriteFaceRules.revealTyped(typed, prompt: prompt, usedHint: usedHint)
         result = answer.result
-        outcome = answer.outcome
+        // Passt auch: another word in a scored gap sentence goes to the tutor first. Only „not the
+        // card's word“ is ever asked, so nothing right today can turn wrong (iOS's order).
+        if let alsoFits, let checked = answer.result, !answer.outcome.countsAssisted,
+           TutorScorer.alsoFitsWord(prompt: prompt, result: checked) != nil {
+            checkingFit = true
+            let asked = answer.outcome
+            Task { @MainActor in
+                let fit = await alsoFits(checked)
+                fitReadout = fit?.readout
+                checkingFit = false
+                finishReveal(fit?.fits == true ? WriteFaceRules.alsoFits(asked) : asked)
+            }
+            return
+        }
+        finishReveal(answer.outcome)
+    }
+
+    func finishReveal(_ outcome: WriteFaceOutcome) {
+        self.outcome = outcome
         withAnimation(.easeOut(duration: 0.2)) { revealed = true }
-        onReveal(answer.outcome)
+        onReveal(outcome)
     }
 }

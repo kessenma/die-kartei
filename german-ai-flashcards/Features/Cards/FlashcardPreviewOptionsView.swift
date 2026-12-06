@@ -24,7 +24,7 @@ struct FlashcardPreviewOptionsView: View {
     /// `WriteFaceOptionsSection`). Nil: none (Android).
     var writeOptions: AnyView? = nil
     /// Passt auch prüfen: the tutor as a scorer (docs/ON_DEVICE_AI.md ▸ 1). Nil hides the switch
-    /// (no German tutor on the device, nothing in the deck to score, or Android).
+    /// (no German tutor on the device, or nothing in the deck to score).
     var scorer: Binding<Bool>? = nil
     /// The line under that switch (which tutor it loads).
     var scorerCaption: String = ""

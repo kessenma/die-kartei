@@ -239,6 +239,195 @@ final class TutorEngine: @unchecked Sendable {
         }
     }
 
+    // MARK: - Scoring (the tutor as a scorer, docs/ON_DEVICE_AI.md ▸ 1)
+
+    /// Where a scoring call's time and tokens went (the probe's timing line).
+    struct ScoreStats: Sendable {
+        var candidates = 0
+        /// Tokens read once for every candidate: the chat prompt and the candidates' common start.
+        var sharedTokens = 0
+        /// Of those, already in the slot's cache from the call before.
+        var reusedTokens = 0
+        /// Tokens read per candidate after the common start.
+        var ownTokens = 0
+        var decodes = 0
+        /// Logits rows turned into log-probabilities.
+        var rows = 0
+        var seconds = 0.0
+    }
+
+    /// One number per candidate: the sum of the log-probabilities (nats) of its tokens as the
+    /// model's own reply to `messages`, as iOS's `MLXGenerationService.scoreCandidates` (same chat
+    /// template, thinking off, candidate tokenized on its own after the opened model turn).
+    ///
+    /// Runs in the check slot. What every candidate shares is read once: the chat prompt (kept in
+    /// the slot's cache from the call before when it's the same, as a vetting deal's second call),
+    /// then the candidates' common first tokens (a gap sentence's words before the gap); each
+    /// candidate then reads only its own rest from that point, and the slot is cut back to it
+    /// before the next (`llama_memory_seq_rm`). The context's two slots are separate KV streams
+    /// (`kv_unified = false`), so the candidates can't run side by side as extra sequences in one
+    /// `llama_decode` without a full-buffer copy per sequence; on the CPU a token costs about the
+    /// same in a batch of one candidate or of four.
+    func score(messages: [(role: String, content: String)], candidates: [String]) async throws -> (scores: [Double], stats: ScoreStats) {
+        try await withCheckedThrowingContinuation { continuation in
+            queue.async {
+                do {
+                    continuation.resume(returning: try self.runScore(messages: messages, candidates: candidates))
+                } catch {
+                    // Whatever got half read is dropped, so the slot's cache list stays true.
+                    llama_memory_seq_rm(llama_get_memory(self.context), Slot.check.rawValue, -1, -1)
+                    self.cached[.check] = []
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    private func runScore(messages: [(role: String, content: String)], candidates: [String]) throws -> (scores: [Double], stats: ScoreStats) {
+        let start = Date()
+        var stats = ScoreStats()
+        stats.candidates = candidates.count
+        let slot = Slot.check
+        let prefix = tokenize(prompt(for: messages))
+        let ids = candidates.map { tokenizePlain($0) }
+        let longest = ids.map(\.count).max() ?? 0
+        guard prefix.count > 0, longest > 0 else { return (candidates.map { _ in -Double.infinity }, stats) }
+
+        // The candidates' common first tokens are read once with the prompt.
+        let nonEmpty = ids.filter { !$0.isEmpty }
+        var common = nonEmpty[0].count
+        for other in nonEmpty.dropFirst() {
+            common = min(common, zip(nonEmpty[0], other).prefix { $0 == $1 }.count)
+        }
+        let shared = prefix + nonEmpty[0].prefix(common)
+        guard shared.count + longest <= slotContext else {
+            throw EngineError.promptTooLong(shared.count + longest, slotContext)
+        }
+
+        // Keep the prompt already in the slot, but read again from its last token: that token's
+        // logits predict the candidates' first one.
+        let memory = llama_get_memory(context)
+        var have = cached[slot] ?? []
+        var keep = zip(have, shared).prefix { $0 == $1 }.count
+        keep = min(keep, prefix.count - 1)
+        if keep < have.count {
+            if !llama_memory_seq_rm(memory, slot.rawValue, llama_pos(keep), -1) {
+                llama_memory_seq_rm(memory, slot.rawValue, -1, -1)
+                keep = 0
+            }
+            have = Array(have.prefix(keep))
+        }
+        cached[slot] = have
+        stats.sharedTokens = shared.count
+        stats.reusedTokens = keep
+
+        // The shared part. Position p's logits predict token p + 1: inside the common start that's
+        // the same token for every candidate; at its last position, each candidate's first own one.
+        var commonSum = 0.0
+        var firstOwn = [Double](repeating: 0, count: ids.count)
+        let firstTargets = ids.map { $0.count > common ? $0[common] : -1 }
+        try decodeForScoring(Array(shared[keep...]), slot: slot, startingAt: keep,
+                             wantsLogits: { $0 >= prefix.count - 1 }, stats: &stats) { position, row in
+            if position < shared.count - 1 {
+                commonSum += self.logProbs(row, [shared[position + 1]])[0]
+            } else {
+                let targets = firstTargets.filter { $0 >= 0 }
+                let values = self.logProbs(row, targets)
+                var next = 0
+                for (i, target) in firstTargets.enumerated() where target >= 0 {
+                    firstOwn[i] = values[next]
+                    next += 1
+                }
+            }
+        }
+        cached[slot] = shared
+
+        // Each candidate's own rest, from the end of the shared part; cut back after each.
+        var scores: [Double] = []
+        for tokens in ids {
+            guard !tokens.isEmpty else { scores.append(-.infinity); continue }
+            guard tokens.count > common else { scores.append(commonSum); continue }
+            var total = commonSum + firstOwn[scores.count]
+            // Tokens common..<count-1 are read; each one's logits predict the next.
+            let own = Array(tokens[common..<(tokens.count - 1)])
+            if !own.isEmpty {
+                try decodeForScoring(own, slot: slot, startingAt: shared.count,
+                                     wantsLogits: { _ in true }, stats: &stats) { position, row in
+                    total += self.logProbs(row, [tokens[common + 1 + (position - shared.count)]])[0]
+                }
+                stats.ownTokens += own.count
+                llama_memory_seq_rm(memory, slot.rawValue, llama_pos(shared.count), -1)
+            }
+            scores.append(total)
+        }
+        stats.seconds = Date().timeIntervalSince(start)
+        return (scores, stats)
+    }
+
+    /// Plain text to tokens, as the candidate follows the prompt: no BOS, special-token text not
+    /// parsed (iOS: `encode(text:, addSpecialTokens: false)`).
+    private func tokenizePlain(_ text: String) -> [llama_token] {
+        let utf8Count = Int32(text.utf8.count)
+        guard utf8Count > 0 else { return [] }
+        var tokens = [llama_token](repeating: 0, count: Int(utf8Count) + 8)
+        var n = llama_tokenize(vocab, text, utf8Count, &tokens, Int32(tokens.count), false, false)
+        if n < 0 {
+            tokens = [llama_token](repeating: 0, count: Int(-n))
+            n = llama_tokenize(vocab, text, utf8Count, &tokens, Int32(tokens.count), false, false)
+        }
+        return Array(tokens.prefix(Int(max(n, 0))))
+    }
+
+    /// log p(target) under the row's softmax, in double (CLlama's `kartei_log_probs`).
+    private func logProbs(_ row: UnsafePointer<Float>, _ targets: [llama_token]) -> [Double] {
+        var out = [Double](repeating: -.infinity, count: targets.count)
+        let vocabSize = llama_vocab_n_tokens(vocab)
+        targets.withUnsafeBufferPointer { t in
+            out.withUnsafeMutableBufferPointer { o in
+                kartei_log_probs(row, vocabSize, t.baseAddress, Int32(targets.count), o.baseAddress)
+            }
+        }
+        return out
+    }
+
+    /// Reads `tokens` into `slot` at positions `start...` in batches, with logits where
+    /// `wantsLogits(position)` says so; `onRow(position, logits)` gets each such row right after its
+    /// batch (a later batch overwrites them).
+    private func decodeForScoring(_ tokens: [llama_token], slot: Slot, startingAt start: Int,
+                                  wantsLogits: (Int) -> Bool, stats: inout ScoreStats,
+                                  onRow: (Int, UnsafePointer<Float>) -> Void) throws {
+        // Small batches: every row asked for is a vocabulary-wide float row in llama.cpp's output
+        // buffer (1 MB each for Gemma), and that buffer keeps its largest size.
+        let batchSize = 64
+        var batch = llama_batch_init(Int32(batchSize), 0, 1)
+        defer { llama_batch_free(batch) }
+        var offset = 0
+        while offset < tokens.count {
+            let chunk = tokens[offset..<min(offset + batchSize, tokens.count)]
+            batch.n_tokens = Int32(chunk.count)
+            var rows: [(index: Int32, position: Int)] = []
+            for (i, token) in chunk.enumerated() {
+                let position = start + offset + i
+                batch.token[i] = token
+                batch.pos[i] = llama_pos(position)
+                batch.n_seq_id[i] = 1
+                batch.seq_id[i]![0] = slot.rawValue
+                let wants = wantsLogits(position)
+                batch.logits[i] = wants ? 1 : 0
+                if wants { rows.append((Int32(i), position)) }
+            }
+            let result = llama_decode(context, batch)
+            guard result == 0 else { throw EngineError.decodeFailed(result) }
+            stats.decodes += 1
+            for row in rows {
+                guard let logits = llama_get_logits_ith(context, row.index) else { throw EngineError.decodeFailed(-1) }
+                onRow(row.position, UnsafePointer(logits))
+                stats.rows += 1
+            }
+            offset += chunk.count
+        }
+    }
+
     // MARK: - Prompt format
 
     /// The prompt, in the format the model was trained and evaluated with. Written out in Swift

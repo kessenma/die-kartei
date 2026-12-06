@@ -317,11 +317,8 @@ extension CardDeckView {
             return
         }
         let validator = WiktionaryValidator.shared
-        let pairs = Set(VerbPrepositionService.all().map { pair in
-            "\(pair.verb.split(separator: " ").last.map(String.init) ?? pair.verb) \(pair.preposition)".lowercased()
-        })
-        var seed: UInt64 = 1_469_598_103_934_665_603
-        for byte in topic.utf8 { seed = (seed ^ UInt64(byte)) &* 1_099_511_628_211 }
+        let pairs = PhraseGapPlanner.taughtVerbPrepositions()
+        let seed = PhraseGapPlanner.seed(topic: topic)
         // The deals keep every candidate, so the scorer can swap a choice that may be right too
         // (`vetGapsIfReady`); without a tutor each card gets the first three, as always.
         let deals = PhraseGapPlanner.deals(

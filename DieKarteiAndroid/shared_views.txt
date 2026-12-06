@@ -4,6 +4,8 @@
 App/DownloadBadge.swift
 Features/Cards/CardSetupLayout.swift
 Features/Cards/FlashcardPreviewOptionsView.swift
+Features/Cards/PhraseGapCardView.swift
+Features/Cards/TutorScoreReadout.swift
 Features/Cards/ValidationBadgeView.swift
 Features/Cards/ValidationInfoSheet.swift
 Features/ClassNotes/ClassCourseEditorView.swift

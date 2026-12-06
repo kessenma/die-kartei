@@ -330,4 +330,46 @@ extension DeckLibrary: ReviewDeckStore {
         reload()
         return (made.cards.count, made.deck.topic)
     }
+
+    // MARK: Debug seeding (Settings ▸ Developer; Android has no launch arguments)
+
+    /// „[debug] Bewerbung“, iOS's `-scorer.debugOpen` deck (`ScorerDebugSeeder`): a document deck,
+    /// so its sentences are the teacher's (scored), with „beginnen“ in a gap sentence and three
+    /// phrase cards for the gap face. Replaces an earlier copy. The emulator's; never Kyle's phone.
+    func seedScorerDebugDeck() {
+        let topic = "[debug] Bewerbung"
+        let rows: [(de: String, en: String, article: String?, type: String, example: String?)] = [
+            ("beginnen", "to begin, to start", nil, "verb", "Der Kurs soll um neun Uhr beginnen."),
+            // Android's additions: the other way round (the card wants anfangen, „beginnen“ is the
+            // likely other word), and a phrase whose other prepositions may fit (über).
+            ("anfangen", "to begin, to start", nil, "verb", "Der Film soll um acht Uhr anfangen."),
+            ("sich freuen auf", "to look forward to", nil, CardKind.phrase, nil),
+            ("Erfahrung mit Git", "experience with Git", nil, CardKind.phrase, nil),
+            ("eine Störung beheben", "to fix a fault", nil, CardKind.phrase, nil),
+            ("Lebenslauf", "CV, résumé", "der", "noun", nil),
+            ("sich bewerben um", "to apply for", nil, CardKind.phrase, nil),
+            ("Bewerbung", "application", "die", "noun", "Ich schicke die Bewerbung heute ab."),
+        ]
+        for old in decks where old.topic == topic { delete(old) }
+        let id = UUID()
+        var deck = DeckRecord(id: id, topic: topic, generatorRaw: "document", createdAt: Date())
+        deck.wordCount = rows.count
+        deck.includeExamples = true
+        let cards = rows.enumerated().map { index, row in
+            var card = CardRecord(id: UUID(), deck: id, germanWord: row.de, englishTranslation: row.en, sortOrder: index)
+            card.wordType = row.type
+            card.article = row.article
+            card.exampleSentence = row.example
+            return card
+        }
+        do {
+            try records?.transaction {
+                try records?.put(deck)
+                try records?.put(cards)
+            }
+        } catch {
+            logger.error("DeckLibrary: debug deck not saved: \(error)")
+        }
+        reload()
+    }
 }

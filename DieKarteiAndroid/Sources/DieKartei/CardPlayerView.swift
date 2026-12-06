@@ -95,6 +95,17 @@ struct CardPlayerView: View {
     @State var writePrompts: [Int: WriteRecallPrompt] = [:]
     /// The face's text field has the keyboard: the rating row and arrows step aside.
     @State var writeFieldFocused = false
+    /// Phrase cards show one word missing and four choices (iOS's key, on by default).
+    @AppStorage(CardStudyPrefs.phraseGapsKey) var phraseGaps = true
+    /// The gap each phrase card shows, by card index (`PhraseGapPlanner`), dealt once a session.
+    @State var gapQuestions: [Int: PhraseGapQuestion] = [:]
+    /// „Passt auch prüfen“: the tutor as a scorer (docs/ON_DEVICE_AI.md ▸ 1, iOS's key).
+    @AppStorage(TutorScorerPrefs.key) var scorerOn = TutorScorerPrefs.defaultOn
+    /// Settings ▸ Developer ▸ Scorer: show the numbers.
+    @AppStorage(TutorScorerPrefs.showScoresKey) var showScorerNumbers = false
+    /// The scorer's bookkeeping for this session (`DeckScorer`, shared with iOS).
+    @State var scorerState = DeckScorerState()
+    @State var tutors = TutorStore.shared
     /// PROTOTYPE (UI_POLISH.md Phase 8b): which setup screen (`cards.setupLayout` in defaults.xml).
     @AppStorage(CardSetupLayout.key) var setupLayout: CardSetupLayout = .classic
     /// The compact setup's Options row is open.
@@ -251,8 +262,11 @@ struct CardPlayerView: View {
             showExamplesOnGermanSide: $examplesOnGerman,
             autoAdvance: $autoAdvance,
             shuffle: $shuffle,
+            phraseGaps: hasPhraseCards ? $phraseGaps : nil,
             hasExamples: hasExamples,
-            writeFace: $writeFace
+            writeFace: $writeFace,
+            scorer: scorerOptionShows ? $scorerOn : nil,
+            scorerCaption: scorerCaption
         )
     }
 
@@ -330,8 +344,11 @@ struct CardPlayerView: View {
                     showExamplesOnGermanSide: $examplesOnGerman,
                     autoAdvance: $autoAdvance,
                     shuffle: $shuffle,
+                    phraseGaps: hasPhraseCards ? $phraseGaps : nil,
                     hasExamples: hasExamples,
-                    writeFace: $writeFace
+                    writeFace: $writeFace,
+                    scorer: scorerOptionShows ? $scorerOn : nil,
+                    scorerCaption: scorerCaption
                 )
 
                 if style == .anki {
@@ -459,11 +476,16 @@ struct CardPlayerView: View {
             if let writePrompt {
                 // Schreiben: the card asks to be written; Aufdecken turns it (`answerWrite`). No
                 // flip by hand: the flip card isn't drawn, so nothing names the answer before then.
-                WriteAnswerFace(prompt: writePrompt, onTyping: { writeFieldFocused = $0 }) { outcome in
+                WriteAnswerFace(prompt: writePrompt, onTyping: { writeFieldFocused = $0 },
+                                alsoFits: alsoFitsCheck(writePrompt)) { outcome in
                     answerWrite(outcome)
                 }
                 // A card the session brings back (rated Again) sits at a new position: asks afresh.
                 .id("write-\(session.position)-\(index)")
+            } else if let gap = gapQuestion(index) {
+                // A phrase card with one word missing (iOS `PhraseGapCardView`, linked): a pick
+                // turns it (`answerGap`).
+                gapFace(gap, index: index, session: session)
             } else {
             // Both faces of the card, turned once each (no instant swap, no counter-rotated text).
             // The front keeps its question while it turns away; it shows the checked article only
@@ -488,7 +510,7 @@ struct CardPlayerView: View {
             }
 
             // The Schreiben face names the word type in its own cue line.
-            if writePrompt == nil, let wordType = card.wordType, !wordType.isEmpty {
+            if writePrompt == nil, gapQuestion(index) == nil, let wordType = card.wordType, !wordType.isEmpty {
                 // Neutral: green/blue here read as das/der next to the word (`neutralPill`).
                 Text(wordType.capitalized)
                     .font(.caption)
@@ -500,7 +522,8 @@ struct CardPlayerView: View {
             // The example waits with the article: it usually contains it. It keeps its slot on
             // both sides (hidden, not absent), so the column doesn't jump when the card turns.
             // A Schreiben gap already holds the sentence; on a cue it waits for Aufdecken.
-            if let sentence = card.exampleSentence, !sentence.isEmpty, writePrompt.map({ $0.kind == .cue }) ?? true {
+            if gapQuestion(index) == nil, let sentence = card.exampleSentence, !sentence.isEmpty,
+               writePrompt.map({ $0.kind == .cue }) ?? true {
                 let shown = writePrompt != nil
                     ? WriteFaceRules.answerMayShow(asked: true, turned: flipped)
                     : isShowingGerman(flipped) == examplesOnGerman
@@ -576,8 +599,16 @@ struct CardPlayerView: View {
             .padding(.bottom, 24)
             }
         }
-        .onAppear { if writePrompts.isEmpty { prepareWritePrompts() } }
+        // A resumed or auto-started session skips `begin`, where gaps are dealt.
+        .onAppear {
+            if writePrompts.isEmpty { prepareWritePrompts() }
+            if gapQuestions.isEmpty { prepareGapQuestions() }
+            startScorerIfWanted()
+        }
         .onChange(of: writeFace) { _, _ in prepareWritePrompts() }
+        .onChange(of: phraseGaps) { _, _ in prepareGapQuestions() }
+        // A tutor came into memory (the load at Start, or another screen's): vet the gaps ahead.
+        .onChange(of: tutors.readyModel) { _, _ in vetGapsIfReady() }
     }
 
     // MARK: - Schreiben (iOS `CardDeckView+WriteFace`)
@@ -932,6 +963,9 @@ struct CardPlayerView: View {
         // Another deck's questions don't apply (Skip keeps state between presentations).
         writePrompts = [:]
         writeFieldFocused = false
+        gapQuestions = [:]
+        scorerState.reset()
+        scorerState.loadRequested = false
         leitnerSession = deck.leitnerSession
         style = initialStyle
         // Compact setup (PROTOTYPE, Phase 8b): this deck's last choices, where the launcher left
@@ -956,8 +990,11 @@ struct CardPlayerView: View {
         session = DeckSession.start(style: style, nextReviewDates: cards.map(\.nextReviewDate),
                                     leitnerBoxes: cards.map(\.leitnerBox), leitnerSession: leitnerSession,
                                     shuffle: shuffle)
+        prepareGapQuestions()
         prepareWritePrompts()
         startClock(from: 0)
+        scorerState.loadRequested = false
+        startScorerIfWanted()
     }
 
     func continueSession(_ progress: DeckSessionProgress) {

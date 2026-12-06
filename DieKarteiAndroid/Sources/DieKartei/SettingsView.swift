@@ -10,6 +10,8 @@ struct SettingsView: View {
     @AppStorage("appearance") var appearance = ""
     /// iOS's level anchor (`german.level`), which Your Level sets.
     @AppStorage(ChatPrefs.levelKey) var levelRaw = CEFRLevel.a2.rawValue
+    /// Settings ▸ Developer ▸ Scorer: show the numbers (iOS's key).
+    @AppStorage(TutorScorerPrefs.showScoresKey) var showScorerNumbers = false
     @State var tutors = TutorStore.shared
     /// Set by Home's tutor card: pushes Model & Downloads, as iOS's Settings route `.model` does.
     @Binding var showTutorModel: Bool
@@ -43,6 +45,27 @@ struct SettingsView: View {
                 } label: {
                     Label("Show onboarding again", decorativeSystemImage: "hammer")
                 }
+            }
+            .themedListRow()
+            // The tutor as a scorer (docs/ON_DEVICE_AI.md ▸ 1), as iOS's Developer section.
+            Section {
+                Toggle(isOn: $showScorerNumbers) {
+                    Label("Scorer: show the numbers", decorativeSystemImage: "number")
+                }
+                NavigationLink { ScorerProbeScreen() } label: {
+                    Label("Scorer probe · 331 gaps", decorativeSystemImage: "gauge.with.dots.needle.33percent")
+                }
+                // iOS's `-scorer.debugOpen` deck (Android has no launch arguments). Emulator only:
+                // it adds a deck to the Library.
+                Button {
+                    DeckLibrary.shared.seedScorerDebugDeck()
+                } label: {
+                    Label("Seed „[debug] Bewerbung“ deck", decorativeSystemImage: "hammer")
+                }
+            } header: {
+                Text("Tutor als Prüfer · Scorer")
+            } footer: {
+                Text("The numbers behind „Passt auch“ and the vetted gap choices, under the verdict and the gap. The probe runs the bundled keyed gaps through the tutor and times it on this phone.")
             }
             .themedListRow()
             #endif
@@ -211,6 +234,8 @@ struct FlashcardsSettingsView: View {
     @AppStorage(CardStudyPrefs.articleQuizKey) var articleQuiz = true
     @AppStorage(CardStudyPrefs.repeatMissedKey) var repeatMissed = true
     @AppStorage(CardStudyPrefs.writeFaceKey) var writeFace = false
+    @AppStorage(TutorScorerPrefs.key) var scorerOn = TutorScorerPrefs.defaultOn
+    @State var tutors = TutorStore.shared
     // The games (iOS's Settings ▸ Cards ▸ Card Matching and Der · Die · Das; `GamePrefs`).
     @AppStorage(GamePrefs.matchingPairCountKey) var matchingPairCount = 8
     @AppStorage(GamePrefs.matchingTrickyFirstKey) var matchingTrickyFirst = true
@@ -263,6 +288,15 @@ struct FlashcardsSettingsView: View {
 
                 Toggle("Schreiben · Write the answer", isOn: $writeFace)
                 Text("Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                // The tutor as a scorer: the same key as the deck start screen's switch (iOS's
+                // Settings ▸ Cards, docs/ON_DEVICE_AI.md ▸ 1).
+                Toggle("Passt auch prüfen · Tutor checks", isOn: $scorerOn)
+                Text(TutorScorerPrefs.loadOrder.contains(where: { tutors.isOnDevice($0) })
+                     ? "Decks with Schreiben or phrase gaps load a German tutor when they start. It checks whether a word you write also fits the sentence, and that only one choice fits a gap."
+                     : "Needs a German tutor (Settings ▸ Model & Downloads). Decks with Schreiben or phrase gaps then load it when they start, to check other answers.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -1,6 +1,7 @@
 module CLlama {
     header "llama.h"
     header "ggml-backend.h"
+    header "kartei_scoring.h"
     link "llama"
     link "ggml"
     link "ggml-base"

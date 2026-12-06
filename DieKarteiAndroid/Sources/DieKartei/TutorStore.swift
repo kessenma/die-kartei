@@ -38,6 +38,11 @@ final class TutorStore {
     private(set) var filesVersion = 0
     /// Tokens of the story being streamed (`writeStreamed`), for the New Story overlay.
     private(set) var streamingTokenCount = 0
+    /// Replies being written right now (chat, checks, stories) plus scoring calls: the scorer
+    /// refuses while anything else runs on the model (iOS: `activeGenerations`).
+    private(set) var activeGenerations = 0
+    /// The scorer's calls since the last `resetScoreTotals()` (the probe's timing line).
+    private(set) var scoreTotals = TutorEngine.ScoreStats()
 
     /// Downloads in progress, waiting out a lost connection, or failed, by model.
     enum Download: Equatable {
@@ -244,6 +249,9 @@ final class TutorStore {
                           temperature: Float, onText: (@MainActor (String) -> Void)?) async throws -> String {
         #if canImport(CLlama)
         guard await ensureLoaded(), let engine else { throw TutorUnavailable(reason: loadFailure) }
+        // Counted so the scorer stays out of the way while the tutor writes (`scoreCandidates`).
+        activeGenerations += 1
+        defer { activeGenerations -= 1 }
         var callback: (@Sendable (String) -> Void)? = nil
         if let onText {
             callback = { @Sendable (text: String) in
@@ -335,6 +343,49 @@ struct TutorUnavailable: LocalizedError {
     var errorDescription: String? { reason ?? "No tutor model is loaded. Pick one in Settings ▸ Model & Downloads." }
 }
 
+/// The tutor as a scorer (docs/ON_DEVICE_AI.md ▸ 1): llama.cpp's logits behind the shared
+/// `TutorScoring`, as iOS's MLX one. The rules that use the numbers are the core's `TutorScorer`.
+extension TutorStore: TutorScoring {
+    func scoreCandidates(user: String, candidates: [String], model: MLXModel) async throws -> [Double] {
+        #if canImport(CLlama)
+        guard let engine, readyModel == model else { throw TutorScoringError.notLoaded }
+        // One thing on the model at a time: a reply or a story in flight comes first (the engine
+        // would queue the call behind it; the scorer waits for no one).
+        guard activeGenerations == 0, state != .loading else { throw TutorScoringError.busy }
+        // Memory nearly gone: skip quietly (the caller falls back to what the app did before).
+        guard !DeviceFacts.shared.isLowOnMemory else { throw TutorScoringError.busy }
+        guard !candidates.isEmpty else { return [] }
+        activeGenerations += 1
+        defer { activeGenerations -= 1 }
+        let (scores, stats) = try await engine.score(messages: [(role: "user", content: user)], candidates: candidates)
+        scoreTotals.candidates += stats.candidates
+        scoreTotals.sharedTokens += stats.sharedTokens
+        scoreTotals.reusedTokens += stats.reusedTokens
+        scoreTotals.ownTokens += stats.ownTokens
+        scoreTotals.decodes += stats.decodes
+        scoreTotals.rows += stats.rows
+        scoreTotals.seconds += stats.seconds
+        return scores
+        #else
+        throw TutorScoringError.unsupported
+        #endif
+    }
+
+    func resetScoreTotals() { scoreTotals = TutorEngine.ScoreStats() }
+
+    /// The probe's timing line: tokens read per call (shared part, cached, each candidate's own),
+    /// decodes and logit rows per call, engine time per call and per candidate.
+    func scoreTimingLine(calls: Int) -> String {
+        let t = scoreTotals
+        guard calls > 0, t.candidates > 0 else { return "no scorer calls" }
+        let perCall = { (x: Int) in String(format: "%.1f", Double(x) / Double(calls)) }
+        return "engine: \(calls) calls, \(t.candidates) candidates · shared \(perCall(t.sharedTokens)) tokens a call "
+            + "(\(perCall(t.reusedTokens)) cached) · own \(String(format: "%.1f", Double(t.ownTokens) / Double(t.candidates))) a candidate · "
+            + "\(perCall(t.decodes)) decodes, \(perCall(t.rows)) logit rows a call · "
+            + String(format: "%.0f ms a call, %.0f ms a candidate", t.seconds * 1000 / Double(calls), t.seconds * 1000 / Double(t.candidates))
+    }
+}
+
 #if !canImport(CLlama)
 /// Stand-in so the store compiles where llama.cpp isn't linked (the Darwin build of this package).
 enum TutorEngine {
@@ -342,6 +393,10 @@ enum TutorEngine {
         var promptTokens = 0, reusedTokens = 0, generatedTokens = 0
         var prefillSeconds = 0.0, generateSeconds = 0.0
         var tokensPerSecond: Double { 0 }
+    }
+    struct ScoreStats: Sendable {
+        var candidates = 0, sharedTokens = 0, reusedTokens = 0, ownTokens = 0, decodes = 0, rows = 0
+        var seconds = 0.0
     }
 }
 #endif
