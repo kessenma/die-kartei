@@ -5,6 +5,7 @@ import gt from '../../data/german_tutor.yml';
 import kb from '../../data/kolibri_bakeoff.yml';
 import ap from '../../data/apple_pencil_lessons.yml';
 import PostCard from './PostCard.astro';
+import site from '../../data/site.yml';
 
 interface Props {
   grouped?: boolean;
@@ -14,7 +15,7 @@ const { grouped = false } = Astro.props;
 // Each topic's posts in reading order.
 const topics = [
   { title: 'The lessons', lead: 'How the exercises are designed, and what I still have to test.', posts: [ap] },
-  { title: 'The tutor model', lead: 'Training the German tutor that runs in the app, and choosing its teacher.', posts: [gt, kb] },
+  { title: 'The tutor model', lead: 'Training the German tutor that runs in the app, and choosing its teacher.', more: { text: 'The models on Hugging Face', href: site.links.huggingface }, posts: [gt, kb] },
 ];
 const newestFirst = [ap, kb, gt];
 ---
@@ -22,7 +23,7 @@ const newestFirst = [ap, kb, gt];
   topics.map((t) => (
     <section class="topic">
       <h2>{t.title}</h2>
-      <p class="lead">{t.lead}</p>
+      <p class="lead">{t.lead}{t.more && <> <a href={t.more.href}>{t.more.text} →</a></>}</p>
       <div class="posts">
         {t.posts.map((p) => <PostCard post={p} />)}
       </div>

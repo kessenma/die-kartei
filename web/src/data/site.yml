@@ -24,6 +24,6 @@ links:
   app_store: "https://apps.apple.com/us/app/die-kartei/id6770390331"
   docs: "https://docs.diekartei.app"
   github: "https://github.com/kessenma/die-kartei"
-  huggingface: "https://huggingface.co/kessenma"
+  huggingface: "https://huggingface.co/kessenma/models#repos"
 
 author: "Kyle Essenmacher"

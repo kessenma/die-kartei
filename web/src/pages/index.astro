@@ -6,6 +6,7 @@ import Hero from '../components/site/Hero.astro';
 import FeatureGrid from '../components/site/FeatureGrid.astro';
 import PrivacyNote from '../components/site/PrivacyNote.astro';
 import PostList from '../components/site/PostList.astro';
+import site from '../data/site.yml';
 ---
 <SiteLayout>
   <Hero />
@@ -14,7 +15,10 @@ import PostList from '../components/site/PostList.astro';
   <section class="section" id="research">
     <div class="wrap wrap-narrow">
       <h2 class="section-title">Research</h2>
-      <p class="section-lead">Write-ups on the lessons and on the German tutor model.</p>
+      <p class="section-lead">
+        Write-ups on the lessons and on the German tutor model. The tutors are on
+        <a href={site.links.huggingface}>Hugging Face</a>.
+      </p>
       <PostList />
     </div>
   </section>
