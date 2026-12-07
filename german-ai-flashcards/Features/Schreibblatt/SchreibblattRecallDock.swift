@@ -20,14 +20,15 @@ extension View {
     /// with Aufdecken on the dock. `save` writes the sheet after a mark.
     @ViewBuilder
     func schreibblattCrib(for sheet: SchreibblattSheet, layout: SchreibblattLayout, board: PencilBoard,
+                          follow: SchreibblattPenFollower,
                           pictures: SchreibblattSheetPictures? = nil,
                           save: @escaping () -> Void) -> some View {
         if layout.isRecallTable {
             modifier(SchreibblattRecallTable(sheet: sheet, layout: layout, board: board, save: save))
         } else if sheet.hideGerman {
-            modifier(SchreibblattRecallDock(sheet: sheet, layout: layout, board: board, save: save))
+            modifier(SchreibblattRecallDock(sheet: sheet, layout: layout, board: board, follow: follow, save: save))
         } else {
-            schreibblattCribSheet(layout: layout, board: board, pictures: pictures)
+            schreibblattCribSheet(layout: layout, board: board, follow: follow, pictures: pictures)
         }
     }
 }
@@ -36,6 +37,7 @@ struct SchreibblattRecallDock: ViewModifier {
     let sheet: SchreibblattSheet
     let layout: SchreibblattLayout
     let board: PencilBoard
+    let follow: SchreibblattPenFollower
     let save: () -> Void
 
     /// The writing table uncovered; nil while the German is covered.
@@ -43,7 +45,7 @@ struct SchreibblattRecallDock: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .schreibblattCribSheet(layout: layout, board: board,
+            .schreibblattCribSheet(layout: layout, board: board, follow: follow,
                                    recall: SchreibblattCribRecall(table: table, marks: sheet.recallMarks,
                                                                   onMark: mark, onCover: cover))
             .onAppear {

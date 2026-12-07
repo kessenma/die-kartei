@@ -5,10 +5,12 @@
 //  Spickzettel · Crib sheet: the sheet's words in a small table that floats over the page, so the
 //  German is never a scroll back to the Vorlage away. iPad only, like the canvas it floats on.
 //
-//   • It follows the pen: the row the newest pen stroke landed in (`PencilBoard.lastStroke` →
-//     `SchreibblattLayout.cell(at:)`) is marked, in whichever table it is, and the list scrolls to
-//     keep it in view. Dots (an umlaut, an i) are too small to move it, so a dot drifting into the
-//     row above does not.
+//   • It follows the pen: the row being written is marked, in whichever table it is, and the list
+//     scrolls (animated) to keep it in view. The row is the guardrail's (`SchreibblattPenFollower`,
+//     shared with the live pictures): a stroke counts for the row holding most of its upper half,
+//     so a descender hanging into the next row does not move it, and a new row takes over only
+//     once the pen has stayed there 0.7 s (another table at once). Dots (an umlaut, an i) never
+//     move it. The mark, the words and the picture crossfade (`SchreibblattMotion`).
 //   • Dragged by its title strip only, so a Pencil writing near it never moves it; it stays where
 //     it is let go, as a place in the free space (`schreibblatt.cribX`/`cribY`, 0 to 1), so it
 //     stays on screen through rotation and full screen.
@@ -43,9 +45,11 @@ extension View {
     /// The crib sheet over a Schreibblatt canvas. Apply it to the canvas, before `.pencilRail`, so
     /// it floats over the page and never over the dock's strip.
     func schreibblattCribSheet(layout: SchreibblattLayout, board: PencilBoard,
+                               follow: SchreibblattPenFollower,
                                recall: SchreibblattCribRecall? = nil,
                                pictures: SchreibblattSheetPictures? = nil) -> some View {
-        modifier(SchreibblattCribSheet(layout: layout, board: board, recall: recall, pictures: pictures))
+        modifier(SchreibblattCribSheet(layout: layout, board: board, follow: follow, recall: recall,
+                                       pictures: pictures))
     }
 }
 
@@ -67,12 +71,14 @@ enum SchreibblattCrib {
     static let yKey = "schreibblatt.cribY"
 
     /// A stroke smaller than this both ways is a dot, not a letter: it does not move the mark.
-    static let dotSize: CGFloat = 7
+    static let dotSize: CGFloat = SchreibblattPenRow.dotSize
 }
 
 private struct SchreibblattCribSheet: ViewModifier {
     let layout: SchreibblattLayout
     let board: PencilBoard
+    /// The row the pen is in, past the guardrail (shared with the live pictures).
+    let follow: SchreibblattPenFollower
     let recall: SchreibblattCribRecall?
     let pictures: SchreibblattSheetPictures?
 
@@ -92,8 +98,9 @@ private struct SchreibblattCribSheet: ViewModifier {
     /// While the title strip is dragged: the panel's top-left, following the finger.
     @State private var dragOrigin: CGPoint?
     @State private var dragStart: CGPoint = .zero
+
     /// The row the pen is on; nil until it writes in a table.
-    @State private var row: Int?
+    private var row: Int? { follow.current?.row }
 
     private static let margin: CGFloat = 12
 
@@ -114,7 +121,6 @@ private struct SchreibblattCribSheet: ViewModifier {
                 }
             }
             .animation(.easeOut(duration: 0.2), value: isShown)
-            .onChange(of: board.lastStroke) { _, stroke in follow(stroke) }
             .onChange(of: board.viewSettles) { place() }
             .onChange(of: area) { place() }
             .onChange(of: panelSize) { place() }
@@ -132,17 +138,6 @@ private struct SchreibblattCribSheet: ViewModifier {
     private var isShown: Bool {
         if let recall { return recall.table != nil }
         return shown
-    }
-
-    // MARK: Following the pen
-
-    private func follow(_ stroke: CGRect?) {
-        guard let stroke,
-              stroke.width >= SchreibblattCrib.dotSize || stroke.height >= SchreibblattCrib.dotSize,
-              let cell = layout.cell(at: CGPoint(x: stroke.midX, y: stroke.midY)),
-              cell.row != row
-        else { return }
-        withAnimation(.easeOut(duration: 0.15)) { row = cell.row }
     }
 
     // MARK: Placing it
@@ -255,6 +250,9 @@ private struct CribPanel: View {
     let onClose: () -> Void
 
     @State private var listHeight: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var crossfade: Animation { SchreibblattMotion.crossfade(reduceMotion: reduceMotion) }
 
     private var width: CGFloat { recall == nil ? 310 : 380 }
     private var accent: Color { SchreibblattTile.tint }
@@ -264,19 +262,25 @@ private struct CribPanel: View {
             titleStrip
             Divider()
             if let picture {
-                pictureBlock(picture)
-                    .id(picture.word.id)
-                    .transition(.opacity)
+                // One place for the picture: the next word's fades in over the last one's as it
+                // fades out (a ZStack, so both stay put; in a VStack the panel would grow).
+                ZStack(alignment: .topLeading) {
+                    pictureBlock(picture)
+                        .id(picture.word.id)
+                        .transition(.opacity)
+                }
                 if !folded { rule }
             }
             if folded, picture != nil {
                 // Folded with a picture: the picture and its word are the whole crib.
                 EmptyView()
             } else if folded {
+                // Two places that keep their identity while their words change, so moving on
+                // crossfades the words in place instead of sliding rows in and out.
                 VStack(spacing: 0) {
-                    ForEach(foldedRows, id: \.self) { index in
+                    ForEach(Array(foldedRows.enumerated()), id: \.offset) { place, index in
                         wordRow(index)
-                        if index != foldedRows.last { rule }
+                        if place < foldedRows.count - 1 { rule }
                     }
                 }
             } else {
@@ -284,7 +288,8 @@ private struct CribPanel: View {
             }
         }
         .frame(width: width)
-        .animation(.easeOut(duration: 0.2), value: picture)
+        .animation(crossfade, value: picture)
+        .animation(crossfade, value: row)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
@@ -393,9 +398,14 @@ private struct CribPanel: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: min(max(listHeight, 1), maxListHeight))
+            // Only ever a confirmed row (the guardrail), so a stray descender never scrolls it.
             .onChange(of: row) { _, row in
                 guard let row, listHeight > maxListHeight else { return }
-                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(row, anchor: .center) }
+                if reduceMotion {
+                    proxy.scrollTo(row, anchor: .center)
+                } else {
+                    withAnimation(.easeInOut(duration: SchreibblattPenRow.crossfade)) { proxy.scrollTo(row, anchor: .center) }
+                }
             }
         }
     }
@@ -420,11 +430,13 @@ private struct CribPanel: View {
                 .foregroundStyle(Self.secondaryInk)
                 .lineLimit(2)
                 .frame(width: 96, alignment: .leading)
+                .contentTransition(.opacity)
             Text(word.german)
                 .font(.callout.weight(isCurrent ? .semibold : .medium))
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .contentTransition(.opacity)
             if let recall, let table = recall.table {
                 let mark = recall.marks.mark(table: table, row: index)
                 HStack(spacing: 2) {
@@ -437,9 +449,8 @@ private struct CribPanel: View {
         .padding(.vertical, 5)
         .background(isCurrent ? accent.opacity(0.18) : .clear)
         .overlay(alignment: .leading) {
-            if isCurrent {
-                accent.frame(width: 3)
-            }
+            // Faded, not removed: the mark crossfades from row to row.
+            accent.frame(width: 3).opacity(isCurrent ? 1 : 0)
         }
         .accessibilityElement(children: recall == nil ? .combine : .contain)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])

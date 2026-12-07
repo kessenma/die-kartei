@@ -73,6 +73,8 @@ private struct SchreibblattSheetPage: View {
     @AppStorage(SchreibblattPictureKeys.enabled) private var picturesOn = false
     /// Bilder: the words' pictures, looked up and decoded once (docs/SCHREIBBLATT.md ▸ Bilder).
     @State private var pictures = SchreibblattSheetPictures()
+    /// The row the pen is in, past the guardrail: what the Spickzettel and the pictures follow.
+    @State private var follow = SchreibblattPenFollower()
 
     /// Full screen, and the hand-off that keeps two canvases off one sheet (`PencilFullScreen`).
     @State private var fullScreen = PencilHandOff()
@@ -250,9 +252,10 @@ private struct SchreibblattSheetPage: View {
                     .id(fullScreen.token)
                     .schreibblattNextTable(layout: layout, board: pencil, single: sheet.arrangement.isSingle,
                                            onFinish: finish)
-                    .schreibblattLivePictures(layout: layout, board: pencil, pictures: pictures,
+                    .schreibblattFollowPen(follow, layout: layout, board: pencil)
+                    .schreibblattLivePictures(layout: layout, board: pencil, pictures: pictures, follow: follow,
                                               active: picturesOn && !sheet.hideGerman)
-                    .schreibblattCrib(for: sheet, layout: layout, board: pencil, pictures: pictures,
+                    .schreibblattCrib(for: sheet, layout: layout, board: pencil, follow: follow, pictures: pictures,
                                       save: { try? modelContext.save() })
                     .pencilRail(pencil, accent: SchreibblattTile.tint,
                                 canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },
@@ -694,6 +697,7 @@ struct SchreibblattFullScreen: View {
     @State private var ink: Data?
     @State private var pencil = PencilBoard()
     @State private var pictures = SchreibblattSheetPictures()
+    @State private var follow = SchreibblattPenFollower()
 
     init(sheet: SchreibblattSheet) {
         self.sheet = sheet
@@ -726,9 +730,10 @@ struct SchreibblattFullScreen: View {
                                snap: snap, single: sheet.arrangement.isSingle,
                                pictures: pictures.paperSet(for: sheet.layout))
             .schreibblattNextTable(layout: sheet.layout, board: pencil, single: sheet.arrangement.isSingle)
-            .schreibblattLivePictures(layout: sheet.layout, board: pencil, pictures: pictures,
+            .schreibblattFollowPen(follow, layout: sheet.layout, board: pencil)
+            .schreibblattLivePictures(layout: sheet.layout, board: pencil, pictures: pictures, follow: follow,
                                       active: picturesOn && !sheet.hideGerman)
-            .schreibblattCrib(for: sheet, layout: sheet.layout, board: pencil, pictures: pictures,
+            .schreibblattCrib(for: sheet, layout: sheet.layout, board: pencil, follow: follow, pictures: pictures,
                               save: { try? modelContext.save() })
             .pencilRail(pencil, accent: SchreibblattTile.tint,
                         canvasSettings: { SchreibblattCanvasSettings(sheet: sheet) },

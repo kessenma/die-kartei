@@ -7,8 +7,10 @@
 //  row), as the learner's settings say. This file:
 //   • `SchreibblattSheetPictures`: one sheet's pictures, looked up and decoded off the main thread
 //     once (also what the paper draws for a Bildspalte or an Abruf picture prompt);
-//   • `.schreibblattLivePictures`: which row's picture shows (`SchreibblattPictureTiming`), where
-//     (`SchreibblattPictureSpot`, from the free margin at the current zoom), and the margin picture;
+//   • `.schreibblattLivePictures`: which row's picture shows (`SchreibblattPictureTiming`, on the
+//     row the guardrail confirmed: `SchreibblattPenFollower`), where (`SchreibblattPictureSpot`,
+//     from the free margin at the current zoom), and the margin picture, which crossfades from row
+//     to row (fades out at the old spot, in at the new one; never slides);
 //   • the controls: the Spickzettel's picture menu and the gear's rows, bound to the same keys as
 //     the setup screen (`SchreibblattPictureKeys`).
 //  The picture is an overlay over the canvas, never in it: it takes no touches and never covers a
@@ -66,8 +68,10 @@ extension View {
     /// Spickzettel shows (`pictures.cribWord`). Apply before the crib sheet and `.pencilRail`.
     /// `active`: the master switch is on and the sheet is not an Abruf sheet.
     func schreibblattLivePictures(layout: SchreibblattLayout, board: PencilBoard,
-                                  pictures: SchreibblattSheetPictures, active: Bool) -> some View {
-        modifier(SchreibblattLivePicture(layout: layout, board: board, pictures: pictures, active: active))
+                                  pictures: SchreibblattSheetPictures, follow: SchreibblattPenFollower,
+                                  active: Bool) -> some View {
+        modifier(SchreibblattLivePicture(layout: layout, board: board, pictures: pictures, follow: follow,
+                                         active: active))
     }
 }
 
@@ -75,8 +79,11 @@ private struct SchreibblattLivePicture: ViewModifier {
     let layout: SchreibblattLayout
     let board: PencilBoard
     let pictures: SchreibblattSheetPictures
+    /// The row the pen is in, past the guardrail (shared with the Spickzettel).
+    let follow: SchreibblattPenFollower
     let active: Bool
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SchreibblattPictureKeys.spot) private var spot: SchreibblattPictureSpot = .auto
     @AppStorage(SchreibblattPictureKeys.size) private var size: SchreibblattPictureSize = .medium
     @AppStorage(SchreibblattPictureKeys.timing) private var timing: SchreibblattPictureTiming = .beforeRow
@@ -87,8 +94,6 @@ private struct SchreibblattLivePicture: ViewModifier {
     @State private var marginFits = false
     /// The pen's strokes around that row: the margin picture never covers one.
     @State private var avoid: [CGRect] = []
-    /// The pen has rested `SchreibblattPictureTiming.pause` since its newest stroke.
-    @State private var paused = false
 
     struct Target: Hashable {
         var table: Int
@@ -107,7 +112,9 @@ private struct SchreibblattLivePicture: ViewModifier {
     func body(content: Content) -> some View {
         let shown: Target? = isOn && placement.margin ? target : nil
         let watched = watchSettings(watchBoard(content.overlay(alignment: .topLeading) { margin(shown) }))
-        return watched.animation(.easeOut(duration: 0.2), value: shown)
+        // A new row's picture crossfades: the old one fades out where it was while the new one
+        // fades in at its own row (each is its own view, `.id(shown)`), so it never slides.
+        return watched.animation(SchreibblattMotion.crossfade(reduceMotion: reduceMotion), value: shown)
     }
 
     /// The margin picture for `shown`, placed by the viewport every frame of a scroll.
@@ -137,11 +144,10 @@ private struct SchreibblattLivePicture: ViewModifier {
                 DispatchQueue.main.async { recompute() }
             }
             .onDisappear { pictures.cribWord = nil }
-            .onChange(of: board.lastStroke) {
-                paused = false
-                recompute()
-            }
-            .task(id: board.lastStroke) { await restAfterStroke() }
+            // A stroke moves `avoid`; the row itself changes only through the guardrail.
+            .onChange(of: board.lastStroke) { recompute() }
+            .onChange(of: follow.current) { recompute() }
+            .onChange(of: follow.rested) { recompute() }
             .onChange(of: board.pages) { recompute() }
             .onChange(of: board.viewSettles) { recompute() }
             .onChange(of: board.strokeCount) { recompute() }
@@ -159,15 +165,6 @@ private struct SchreibblattLivePicture: ViewModifier {
             .onChange(of: size) { recompute() }
             .onChange(of: timing) { recompute() }
             .onChange(of: pictures.set) { recompute() }
-    }
-
-    /// "Vor der Zeile": once the pen has rested after its newest stroke, the next row may come.
-    private func restAfterStroke() async {
-        guard board.lastStroke != nil, timing == .beforeRow else { return }
-        try? await Task.sleep(for: .seconds(SchreibblattPictureTiming.pause))
-        guard !Task.isCancelled else { return }
-        paused = true
-        recompute()
     }
 
     /// The picture at its slot on screen; nothing while the row is scrolled off or the slot is
@@ -218,7 +215,8 @@ private struct SchreibblattLivePicture: ViewModifier {
     }
 
     /// The current writing table (the one the dock counts, else the one under the pen's newest
-    /// stroke or showing most), and the row in it as the timing says.
+    /// stroke or showing most), and the row in it as the timing says. The pen's row is the one the
+    /// guardrail confirmed (`follow.current`), and "Vor der Zeile"'s rest is its `rested`.
     private func findTarget() -> Target? {
         let stroke = board.lastStroke
         let table: SchreibblattLayout.Table?
@@ -231,14 +229,14 @@ private struct SchreibblattLivePicture: ViewModifier {
         }
         guard let table, !table.rows.isEmpty else { return nil }
         var penRow: Int?
-        if let stroke, let cell = layout.cell(at: CGPoint(x: stroke.midX, y: stroke.midY)), cell.table == table.id {
+        if let cell = follow.current, cell.table == table.id {
             penRow = cell.row
         }
         let reach = max(layout.paper.columnGap, layout.paper.cellPadding)
         let written = layout.writtenRows(of: table, ink: board.inkBounds(in: table.frame.insetBy(dx: -reach, dy: 0)))
         guard let row = SchreibblattPictureTiming.row(timing, rowCount: table.rows.count, penRow: penRow,
                                                       penRowWritten: penRow.map(written.contains) ?? false,
-                                                      paused: paused, written: written)
+                                                      paused: follow.rested, written: written)
         else { return nil }
         return Target(table: table.id, row: row, word: table.rows[row].word)
     }
@@ -336,7 +334,7 @@ struct SchreibblattPictureGearRows: View {
             }
             PencilSettingsRow("Wann · When", caption: timing == .beforeRow
                               ? "The next word's picture comes once you finish a row and lift the pen."
-                              : "The picture comes with your first stroke in the row.") {
+                              : "The picture comes once you are writing in the row.") {
                 Picker("When", selection: $timing) {
                     ForEach(SchreibblattPictureTiming.allCases) { Text($0.title).tag($0) }
                 }

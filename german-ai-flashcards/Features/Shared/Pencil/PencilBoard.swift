@@ -763,6 +763,19 @@ final class PencilBoard {
         }
     }
 
+    #if DEBUG
+    /// DEBUG: strokes added to the drawing as if the pen had written them, one by one (the
+    /// Schreibblatt's `-schreibblatt.debugStrokes` replay; the simulator has no Pencil).
+    func debugWrite(_ stroke: PKStroke) {
+        guard let canvas else { return }
+        var drawing = canvas.drawing
+        drawing.strokes.append(stroke)
+        canvas.drawing = drawing
+        // The canvas's delegate reports it; if this canvas did not, land it here.
+        if lastStroke != stroke.renderBounds { strokeLanded(stroke.renderBounds) }
+    }
+    #endif
+
     private func push() {
         canvas?.darkPaper = darkPaper
         canvas?.prefs = prefs

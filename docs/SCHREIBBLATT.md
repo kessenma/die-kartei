@@ -276,7 +276,54 @@ yet written in shows its first unwritten row; while the pen is in a row, that ro
 rested 1.2 s after a stroke in a written row, the next row's picture comes, so it is there before
 the word is begun. *Beim Schreiben*: the row of the pen's newest stroke, nothing before the first
 stroke. The current table is the one the dock counts (`PencilBoard.pages.current`, so Weiter moves
-the picture too), else the one under the pen or showing most.
+the picture too), else the one under the pen or showing most. "The pen's row" in both is the row
+the guardrail below has confirmed, never a single stroke's.
+
+**Which row the pen is in** (`Services/SchreibblattPenRow.swift`, pure, core, tested in
+`SchreibblattPenRowTests`; on screen `SchreibblattPenFollower`, one per page, read by the Spickzettel's
+mark, its scroll, its picture and the picture beside the row, so they always move together). Kyle on
+build 12: writing a g, the row below's picture "flashed" in, in the Spickzettel (picture and text)
+too, even while still on the first word. Cause: every one of them took the row under the middle of
+one stroke's bounding box, so a single descender (g, j, y, p, a long z or f tail) or a loop below
+the line put it in the next row, and everything jumped at once, unanimated. Now two parts:
+
+1. *A stroke's row* (`SchreibblattLayout.penCell(for:)`): the row holding most of the stroke's
+   **upper half** (its top to its middle), the upper row on a tie; a flat stroke (a dash) goes by
+   its middle. A descender is the lower part of its stroke, so it never pulls the stroke down: a
+   letter's tail may be up to three times as long as the part above the line and still count for
+   its row. The trade-off: a capital reaching up into the row above by more than a quarter of its
+   height counts for the row above; the crossing rule below makes that harmless (it can delay a
+   switch by one stroke, never cause one). Strokes under 7 pt both ways (dots) count for no row,
+   as before.
+2. *The guardrail* (`SchreibblattPenRow`, a state machine; the clock is passed in, the screen wakes it
+   at `nextDeadline`): the row changes only when the pen has stayed in the new row for
+   **`dwell` = 0.7 s** from its first stroke there. Within that window a stroke back in the old row
+   cancels the switch, and so does a stroke that crosses from the new row into the old one (it
+   reaches more than `touch` = 3 pt into the current row). Two quick strokes in the new row, or one
+   and a rest, switch 0.7 s after the first. Another table (a stroke in it) switches at once;
+   Weiter/Zurück drop a switch still waiting in the old table. The very first stroke sets the row
+   at once (nothing to protect yet). Dots start or stop nothing, but they do keep the pen "busy"
+   for the rest below.
+
+*With Vor der Zeile:* the rest is part of the same state (`rested`): the pen has rested
+`SchreibblattPictureTiming.pause` = 1.2 s after its **newest stroke**, of any row. A stroke in the
+current row takes it back (the learner is still on that word, or fixing it: its picture returns);
+strokes in a row the pen is moving to keep it, so the next row's picture that came during the rest
+stays while the move is confirmed, and confirming starts a fresh rest. No double waits: both clocks
+run from strokes, never one after the other, and a waiting switch (0.7 s) always settles before a
+rest (1.2 s) can end. In practice: finish a word, lift the pen, and the next word's picture comes
+1.2 s later; start writing it and the Spickzettel's mark moves 0.7 s after the first stroke while the
+picture stays put. Beim Schreiben: the picture changes when the row is confirmed, 0.7 s into the word.
+
+**How pictures change** (`SchreibblattMotion`): a crossfade, the old picture fading out while the
+new one fades in, overlapping, 0.4 s ease-in-out (`SchreibblattPenRow.crossfade`). Beside the row,
+each row's picture is its own view (`.id` of the row), so it fades out at the old row and in at the
+new one, never sliding across the page. In the Spickzettel the picture block (picture, German,
+English) crossfades in one place (a ZStack, so the panel does not grow), the marked row's tint and
+accent bar fade from row to row, a folded crib's two rows keep their places and crossfade their
+words, and the list scrolls to the marked row, animated, only once the guardrail has confirmed it.
+Reduce Motion: a plain 0.15 s fade, and the scroll jumps. Nothing is decoded again (the 320 px
+thumbnails stay cached) and the tiled paper is never touched.
 
 **Which picture.** `SchreibblattPictureLookup` (main actor): the card's own picture
 (`SavedCard.imageFileName`, `CardImageStore`) first, else the newest Bildermappe picture of the word
@@ -336,6 +383,8 @@ Model). Wortschatz (goethe-srs) cards and words whose card is gone are counted b
    (6 pt to spare each side instead of 8). The Bildspalte and Abruf cells are a row's height (28 pt
    on paper, ~8 mm).
 7. The Bildspalte has a ruled line after the picture column but no box per picture.
+8. The row guardrail waits 0.7 s (`SchreibblattPenRow.dwell`) and crossfades take 0.4 s, after
+   Kyle's "a 0.5–1 s guardrail" and "more gradual" on build 12. A stroke's row is its upper half's.
 
 **Android** has none of this yet: the setup screen's Bilder section and the frozen knobs are empty
 there (`picturesSection`, `applyPictureKnobs` in its `SchreibblattSetupView+Platform.swift`), its
@@ -353,6 +402,10 @@ the core (`SchreibblattPictureRules.swift`) for when it does.
   (say, a double tap on its title strip)?
 - "Vor der Zeile": is 1.2 s of rest the right moment for the next picture, or should it wait for the
   pen to land in the next row (that is "Beim Schreiben")?
+- The guardrail's 0.7 s: does the Spickzettel's mark (and Beim Schreiben's picture) now come late
+  when you really move on, or does a descender still flip it? It is one constant
+  (`SchreibblattPenRow.dwell`); 0.5 s or 1 s are a one-line change. And is the 0.4 s crossfade
+  gentle enough, or too slow beside the pen?
 - Should Bilder off also hide a sheet's frozen Bildspalte on screen (it would still print)?
 - Bildspalte in the writing tables too, or only the Vorlage (as now)?
 - "Fehlende Bilder machen" draws card pictures in the learner's `CardImageStyle`; or should it draw
@@ -505,6 +558,9 @@ where a scroll snaps are pure (`Services/SchreibblattTableNav.swift`, `Schreibbl
 | `Services/SchreibblattPictureRules.swift` | Bilder, pure (core): the keys, `SchreibblattRecallCue`, the spot rule, the timing rule, the margin slot (and its shrink to fit), which file |
 | `Services/SchreibblattPictures.swift` | Bilder on Apple platforms: `SchreibblattPictureSet` (thumbnails, decoded off-main, cached), `SchreibblattPictureLookup` (card picture, else Bildermappe; the setup screen's count and what can be drawn) |
 | `Features/Schreibblatt/SchreibblattPictureOverlay.swift` | Bilder on the iPad: `SchreibblattSheetPictures`, `.schreibblattLivePictures` (which row, where, the margin picture), the Spickzettel's picture menu, the gear's rows |
+| `Services/SchreibblattPenRow.swift` | which row the pen is in, pure (core): a stroke's row (its upper half), the 0.7 s guardrail and Vor der Zeile's rest, the crossfade constants |
+| `Features/Schreibblatt/SchreibblattPenFollower.swift` | the guardrail on screen: one per page, fed by `.schreibblattFollowPen`, read by the Spickzettel and the live pictures; `SchreibblattMotion` (the crossfade, Reduce Motion) |
+| `Features/Schreibblatt/SchreibblattDebugStrokes.swift` | DEBUG: `-schreibblatt.debugStrokes 1`, a scripted run of strokes to watch the guardrail and the crossfades |
 | `Features/Schreibblatt/SchreibblattPictureOptions.swift` | Bilder on the setup screen: the switch, Wo/Größe/Wann, Bildspalte or Hinweis, the count, Fehlende Bilder machen (`SchreibblattPictureMaker`) |
 
 ## Platforms
@@ -586,8 +642,11 @@ sheets. A deck deleted since is left off.
   floats over the page, so the German is never a scroll back to the Vorlage away. On by default
   (`schreibblatt.crib`); the top bar's list button, the full-screen bar's "Spickzettel" and the
   gear show or hide it, and its × closes it. It **follows the pen**: the surface reports each new
-  pen stroke's bounds in sheet space (`PencilBoard.lastStroke`), `SchreibblattLayout.cell(at:)`
-  finds the table row under the stroke's middle, and that row is marked and scrolled into view.
+  pen stroke's bounds in sheet space (`PencilBoard.lastStroke`), and the row guardrail
+  (`SchreibblattPenFollower`, Bilder ▸ Which row the pen is in) decides the row: a stroke counts for
+  the row holding most of its upper half, so a descender never moves it, and a new row of the same
+  table takes over only after 0.7 s there (another table at once). That row is marked (the tint
+  and bar crossfade) and scrolled into view, animated, after the guardrail confirms it.
   Strokes under 7 pt both ways (an umlaut's dots, an i's) never move the mark; highlighter strokes
   and erasing don't either. **Only its title strip drags it**, in global space, so a Pencil near
   it never moves it and dragging never inks the page; where it is let go is kept as a place in
@@ -753,7 +812,11 @@ the layout (and its fallback to the English), the margin slot (room, ink, neighb
 row off screen, shrinking to fit an upright page down to the floor), small thumbnails, and the PDF read back as pixels (pictures where the words have
 one, plain paper where not, no English beside a Nur-Bild picture). `SchreibblattCribPlacementTests`
 covers the Spickzettel's own place (free room first, else the corner over the Vorlage or without
-ink; Querformat 2×2 never over table 1's ink). `SchreibblattPartsTests` covers the split,
+ink; Querformat 2×2 never over table 1's ink). `SchreibblattPenRowTests` covers which row the pen
+is in: a g/y/j tail stays in its row, dots and off-table strokes count for none, the 0.7 s switch
+(first stroke, two quick strokes, back in the old row, a crossing stroke, another table, Weiter),
+and Vor der Zeile through it (the next picture stays while the move is confirmed; the rest runs
+from the newest stroke). `SchreibblattPartsTests` covers the split,
 the checkpoint offers, the next part and the day counter. `SchreibblattTableNavTests` covers which
 table "Nächste Tabelle" brings up; `SchreibblattStatsTests` the writing numbers and their turn.
 
@@ -775,6 +838,7 @@ extracts perfectly well, so only the reading-order check catches a botched flip.
 | `-schreibblatt.debugVerifyPDF 1` | the PDF round trip — **run this on the Mac**, which the test target cannot reach |
 | `-schreibblatt.debugVerifyInk 1` | save → read → overwrite in place → orphan sweep → delete |
 | `-schreibblatt.debugPictures crib\|margin\|both\|auto\|column\|abruf\|abrufBoth` | with `debugSeed` (+ `debugOpen blatt`): the seeded sheet's words are the cards of a deck „[debug] Schreibblatt-Bilder" (das Haus, der Hund, die Stadt, das Buch, der Löffel), all but das Buch with a picture (an SF Symbol drawn to a 512 px PNG, DEBUG only). The live modes turn Bilder on with that Wo (they write the setting); `column` makes the sheet with the Bildspalte (Wo: Spickzettel); `abruf` an Abruf sheet with Hinweis „Nur Bild", `abrufBoth` „Bild + Englisch". Ink in the first two rows only, so „Vor der Zeile" shows row 3 (die Stadt) |
+| `-schreibblatt.debugStrokes 1` | with `debugSeed` + `debugOpen blatt` (+ `debugPictures both`, `debugInkRows 1`): after `-schreibblatt.debugStrokesDelay <s>` (default 4) it writes, stroke by stroke, „Hund" in row 1 and a g whose tail hangs ~23 pt into row 2 (its box's middle is in row 2), a stray dash in row 2 and straight back in row 1, rests (row 2's picture fades in), „Stadt" and a long y in row 2, rests (row 3, das Buch, has no picture: fades out), „Buch" and rests. Logs each stroke with the guardrail's state as `[penrow]` lines (`simctl launch --console-pty`) |
 | `-schreibblatt.debugInkRows n` | with `debugSeed`: ink in the first n rows of the first table only (also on an Abruf sheet) |
 | `-schreibblatt.debugFullScreen 1` | with `debugOpen blatt`: full screen after 2 s by itself (the debug sheet is a form sheet) |
 | `-schreibblatt.debugZoom <factor>` | the canvas zoomed by that factor from the fit after 3 s, as a pinch would (at least the surface's minimum, 0.8 of the fit): the simulator can't pinch or turn, and Am Rand needs room. `0.8` shows it beside the row on every iPad in portrait |
