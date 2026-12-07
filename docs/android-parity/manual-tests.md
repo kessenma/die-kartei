@@ -692,3 +692,27 @@ ran there).
   zeigen“ can't be used from TalkBack (N12).
 - [ ] **Gboard.** Type German into the retell field. *Expect (known):* Gboard may still correct
   words („Markt“ → „Market“) although the field asks for no autocorrect; the emulator did.
+
+## Verstanden? · Read it aloud (on-device AI ▸ 3)
+
+On the Pixel, a Diktat round with Verstanden? on (Diktat's setup ▸ „Verstanden? · Read it aloud“,
+or Settings ▸ Voice ▸ Hören ▸ Diktat). Checked without a person: the emulator (stand-in WAVs) and
+the Pixel's microphone with the Mac's speaker reading in the Developer probe.
+- [ ] **First reading.** Reveal a sentence, tap the red mic. *Expect:* the microphone prompt once;
+  the bars move while you read; Stopp; about a second later the words, green or struck grey, and
+  „Heard: …“ for the missed ones.
+- [ ] **Du, Stimme, Beide.** *Expect:* Du plays your own reading (a little louder than you spoke:
+  it's levelled), Stimme the Diktat voice, Beide you, a breath, then the voice; ⏹ stops each.
+- [ ] **Start late.** Tap the mic, wait three seconds, then read. *Expect:* still heard (the silence
+  before the voice is cut before recognising).
+- [ ] **A planted slip.** Read „Der Hund“ as „Die Hund“. *Expect:* often „Die“ shows as not
+  understood with „Heard: **die** Hund …“; sometimes the recognizer repairs it (the probe measures
+  how often).
+- [ ] **Airplane mode.** *Expect:* works the same (the Pixel recognises German on the device).
+- [ ] **The finish and Statistik.** *Expect:* „Laut gelesen · Read aloud · N% of words understood“
+  on the finish; Hören ▸ Statistik ▸ Diktat „Laut gelesen · Read aloud: N · X% understood“;
+  nothing else in the Diktat numbers changes.
+- [ ] **The probe for real (V12).** Settings ▸ Developer ▸ Vorlese-Probe, all 40 in your own voice,
+  then Share. *Expect:* a report like iOS's, with „Route: file · on device · segmented“.
+- [ ] **TalkBack.** *Expect:* the mic reads „Record yourself reading the sentence“ / „Stop
+  recording“; missed words read „…, not understood“.

@@ -193,6 +193,33 @@ V12. **The probe (Settings ▸ Developer ▸ Vorlese-Probe).** 30 bank sentences
     quiet room once, and once with your normal pace; send the shared text. The numbers decide
     whether the step stays „Verstanden?“ or should say less.
 
+### Android (questions from the port)
+
+V13. **Recorded, then recognised.** Android's recognizer owns the microphone while it listens live,
+    so Android records the reading to a WAV and hands that file to the on-device recognizer after
+    Stopp (Android 13+). The result comes ~1 s after Stopp (Pixel 9a: 0.8–1.6 s). The recording is
+    levelled before both (the loudest sample to 70 %, at most 16×: the raw microphone was too quiet
+    for the recognizer), so „Du“ plays louder than you spoke. Recommend: keep. *Assumed: keep.*
+V14. **No German on the phone's device recognizer.** Android then shows the system's „Download
+    Deutsch (Deutschland)“ dialog (57.76 MB on the emulator) and, meanwhile, uses the phone's
+    default recognizer, which may send the audio to Google (as iOS uses Apple's server where
+    on-device isn't supported). The switch's footer doesn't say so. Recommend: keep, and add „may
+    use Google's online recognizer until German is downloaded“ to the Android footer if you want
+    it said. *Assumed: no copy change.*
+V15. **„ein“ and „einen“ count as the same word.** The shared check (V11's number rule: every
+    form of „ein“) treated „möchtest du *einen* Ei“ and „ich suche *einen* günstiges Sofa“ (the
+    emulator's recognizer, for Anna's „ein Ei“, „ein günstiges Sofa“) as every word understood, so
+    a misheard ending on an ein-word never shows. Recommend: in the core, let ein-forms stand in for
+    each other only when one side is the digit „1“ (both apps). *Assumed: unchanged (iOS's rule).*
+V16. **Android 12 and older.** No file recognition there: the reading is recognised live and
+    nothing is recorded, so Du and Beide are off. Not tried (no such phone here). Recommend: keep.
+    *Assumed: keep.*
+
+FYI (Android): on the Pixel's microphone, with the Mac's speaker reading, 11 of 12 sentences were
+heard; „Hier ist der Pizza besonders gut.“ came back empty three times (its clean WAV is heard),
+so a learner will sometimes see „Nothing was heard“ and read again. Planted slips over the
+speaker: 4 caught, 2 repaired (*kleine → kleinen*, *wichtige → wichtigen*).
+
 ## 4. Lautpaare
 
 L1. **A native speaker's listen-through is still owed.** The pairs were checked on the Mac only:

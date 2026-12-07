@@ -27,7 +27,7 @@ core so Android behaves the same.
 | # | Feature | Status | Wireframe | Needs |
 |---|---|---|---|---|
 | 1 | Scorer: "Passt auch" and vetted gap choices | Built on iOS and Android, not tried yet | `wf-1.jpg` | German tutor (not Apple Intelligence) |
-| 3 | Verstanden? Read a Diktat sentence aloud | Built, not tried yet | `wf-3.jpg` | No AI (system speech recognition) |
+| 3 | Verstanden? Read a Diktat sentence aloud | Built on iOS and Android, not tried yet | `wf-3.jpg` | No AI (system speech recognition) |
 | 4 | Lautpaare: ear training on sound pairs | Built, not tried yet | `wf-4.jpg` | No AI |
 | 5 | Nacherzählen: retell a story | Built on iOS and Android, not tried yet | `wf-5.jpg` | German tutor (as the Aufsatz check) |
 | 6 | Bild beschreiben (DTZ Sprechen Teil 2) | Later (no DTZ planned) | `wf-6.jpg` | Tutor for follow-ups; own photo needs a Gemma tutor's image input |
@@ -304,11 +304,11 @@ drill scrolls the card into view when a recording starts or a result comes in.
   Diktat score (`correct`, `diktat`) or the Hören deck. Only `HoerenItem.readAloud` (words,
   understood, tries; the last reading of the sentence) is stored: a blob field, nil left out of the
   JSON, so no codec, record or golden change, and older apps ignore it (tested).
-- The recording is one temp file (`tmp/verstanden-du.caf`), overwritten by the next; the recognized
-  text isn't stored.
+- The recording is one file (`tmp/verstanden-du.caf`; Android `files/verstanden-du.wav`),
+  overwritten by the next; the recognized text isn't stored.
 - Sentences only: not Diktat ▸ Wörter, not the iPad table, not the Hör-Check (`check:` rounds).
-- iOS only (`DiktatDevice.readAloudAvailable`): Android's `DiktatView+Platform.swift` has `false` and
-  an empty `readAloudStep`; the Mac returns false too (microphone path untried).
+- iPhone, iPad and Android (`DiktatDevice.readAloudAvailable`; Android: where the phone has a
+  speech recognizer, see Android below); the Mac returns false (microphone path untried).
 
 **The comparison** (`ReadAloudCheck`, core, Foundation only). Words split as `DiktatScorer.words`;
 key = lowercase, ß → ss, hyphens and apostrophes dropped, € / % / & as words; umlauts not folded
@@ -368,6 +368,133 @@ device header (app, model, OS, recognizer locale, on-device or not); Copy / Shar
 (on-device de-DE), the recording and its playback after the record → play audio-session switch,
 Beide, the 30 s stop, the final-result wait, music from another app while recording, and the probe
 run itself. Screens from the simulator (iPhone 17e): `~/.hermes/cache/scratch/ai-verstanden/shots/`.
+
+### Android (branch `on-device-ai`, 2026-12-06)
+
+Built: the same step, result and probe on Android. iOS's `ReadAloudStepView` and
+`ReadAloudProbeView` are linked into the Android module (no Android copies); the switch shows in
+Diktat's setup and options sheet (both linked) and in Android's Settings ▸ Voice ▸ „Hören ▸
+Diktat“; the finish tile and the Statistik line come with the linked `DiktatView` and
+`HoerenStatsList`. Same key (`hoeren.diktatReadAloud`, off), same comparison and stored counts.
+
+**How Android hears the reading.** Android's `SpeechRecognizer` owns the microphone while it listens
+live, so the learner's own recording („Du“) and the recognition can't both come from one live
+session. Android records first, then recognises the file:
+- `GermanMic` (GermanVoice, transpiled): `AudioRecord` (`VOICE_RECOGNITION`) into a 16 kHz mono
+  16-bit WAV, the level for the meter ten times a second. When it stops, the loudest sample is
+  brought up to 70 % of full scale (at most 16×): that source has no automatic gain, and the
+  Pixel's microphone a metre from the Mac's speaker came in at −35 to −42 dBFS, which the on-device
+  recognizer heard as nothing; the same file ×6 was heard right.
+- `GermanEar.recognizeFile`: the WAV handed to the recognizer as its audio
+  (`EXTRA_AUDIO_SOURCE` + channel count / encoding / sample rate, Android 13+), de-DE, from where the
+  voice starts (`GermanMic.speechStart`: 0.3 s before the first 100 ms within 20 dB of the loudest).
+  The file session heard nothing at all when the file opened with 2–3 s of silence (as when Record
+  is tapped well before reading); the same files with the silence cut were heard. One segmented
+  session over the file (`EXTRA_SEGMENTED_SESSION` = audio source), so a pause doesn't end it.
+  `createOnDeviceSpeechRecognizer` first; no hint, no biasing strings.
+- `ReadAloudRecognizer` (Android's `ReadAloudStepView+Platform.swift`, under iOS's name; iOS's is a
+  typealias for `SpeechRecognitionService`): Record → `GermanMic`, Stopp → recognise →
+  `onFinal`, with a watchdog (12 s + twice the audio). If the on-device session ends with an error
+  it tries the phone's default recognizer (which may send the audio to Google), then both
+  unsegmented. A fresh recognizer per file; the service's error 11 (it was still unbinding the last
+  session; a reused recognizer failed every second time) is retried twice after 0.4 s. Error 12/13
+  (no German on the device) asks the system for the pack (a system „Download Deutsch (Deutschland)“
+  dialog, 57.76 MB on the emulator) and uses the default recognizer for the rest of the app run.
+  Every other reading starts on the device again.
+- `ReadAloudPlayback` (same file, iOS's API): „Du“ through `GermanMic`'s `MediaPlayer`, „Stimme“
+  through the Hören player, „Beide“ you → 0.35 s → voice, as iOS.
+- The recording is `files/verstanden-du.wav` (probe: `files/verstanden-probe.wav`), not the cache:
+  on the nearly full emulator, `installd` purged the cache copy a second after a reading
+  (`Purging …/cache/verstanden-du.wav`), so „Du“ found nothing.
+- Android 12 and older can't hand a file to the recognizer: there the reading is recognised live
+  (`AndroidSpeechInput`) and nothing is recorded, so Du and Beide stay off with iOS's line „Your
+  recording couldn't be kept this time.“ (not tried: no such device here).
+- The microphone permission is asked at the first Aufnehmen (iOS: same moment).
+
+**Testing without a person.** Settings ▸ Developer (debug builds) ▸ „Vorlese-Probe · Read-aloud
+probe“ is iOS's probe, linked (its device lines, Copy and Share in `ReadAloudProbeView+Platform`
+per app). „Vorlese-Probe aus Dateien · WAV probe“ (Android only, `ReadAloudWavProbeScreen`)
+recognises every WAV in `files/readaloud-wav/` the same way as a reading; `07-….wav` is scored as
+probe item 7 with the probe's own summary; lines go to logcat („ReadAloud WAV probe: …“). The
+40 probe sentences were rendered with `say -v Anna` (the 10 slipped ones as read, slip included),
+`afconvert -f WAVE -d LEI16@16000 -c 1`, pushed with `adb exec-in "run-as … cat > files/readaloud-wav/NN.wav"`.
+In debug builds a WAV at `files/readaloud-debug.wav` stands in for the microphone recording (the
+emulator runs `-no-audio`): it is what „Du“ plays and what is recognised.
+
+| WAV probe, 40 Anna files | Correct words missed | Slips repaired / caught / other | Time |
+|---|---|---|---|
+| Emulator (arm64 AVD, on-device pack after the download) | 3 of 191 | 3 / 6 / 1 | 0.1–0.5 s a file after hand-over |
+| Pixel 9a (Android 16, on device) | 1 of 191 („Tee“) | 3 / 7 / 0 | 0.4–0.6 s typical (91.8 s of audio in 27 s, retries included) |
+
+Repaired on both: *kleine → kleinen* Balkon, *wichtige → wichtigen* Termin; on the Pixel also
+*andere → anderen* Firma, on the emulator *gelest → gelesen* (and *warmer Pullover* →
+„wärmepullover“). Misses on the emulator: *Nehmen* („entnehmen“), *morgens*, *Tee*.
+
+**Pixel 9a, real microphone** (the Developer probe, the Mac mini's speaker beside the phone playing
+`say -v Anna`; nothing saved: Weiter never tapped). Final build, 12 sentences: 11 heard, the result
+0.8–1.6 s after Stopp.
+
+| Said (slip in *italics*) | Heard |
+|---|---|
+| Wollen wir heute Abend mal fernsehen? | wollen wir heute abend mal Fernsehen |
+| Wir haben leider keinen Garten. | wir haben leider keinen Garten |
+| Das Auto steht vor der Tür. | das Auto steht vor der Tür |
+| Ich trinke morgens immer Tee. | ich trinke nirgends MRT |
+| Zu dieser Hochzeit kommen mehr als fünfzig Gäste. | zu dieser Hochzeit kommen mehr als 50 Gäste |
+| Die Wohnung hat auch einen *kleine* Balkon. | … einen kleinen Balkon (repaired) |
+| *Die* Hund ist noch jung. | die Hund ist noch jung (caught) |
+| Meine Schwester *kommen* am Dienstag. | meine Schwester kommen am Dienstag (caught) |
+| Mein Kind *sind* noch ein Baby. | mein Kind sind noch ein Baby (caught) |
+| Ich habe dir auf *der* Mailbox gesprochen. | … auf der Mailbox gesprochen (caught) |
+| Morgen habe ich einen *wichtige* Termin. | … einen wichtigen Termin (repaired) |
+| Hier ist *der* Pizza besonders gut. | nothing (3 tries; the clean WAV of it is heard) |
+
+Earlier builds, same set-up: as recorded (no levelling), 0 of 2 heard; levelled but with the
+leading silence, 1 of 4.
+
+**Emulator, a Diktat round** (3 sentences, study data on the emulator only, stand-in WAVs): the
+switch in the setup (`emu-setup-switch-on.png`), the revealed sentence with „Jetzt du“
+(`emu-jetzt-du.png`), the microphone prompt at the first Aufnehmen (`emu-permission.png`), the
+recording state (`emu-recording.png`). „Er hat ein *reicher* Mädchen geheiratet.“ was heard
+„mich Michael hat ein reicher Mädchen geheiratet“: *Er* and *reiches* not understood, „Heard:
+„**mich Michael** hat ein **reicher** Mädchen …““ (`emu-result.png`); Nochmal read it again (tries
+2). „Bringen Sie mir bitte noch *ein* Kaffee!“ came back „…einen Kaffee“: every word understood
+(the recognizer repaired it; `emu-result-2.png`). The third was skipped. Du played (⏹ while
+playing, `emu-du-playing.png`), Beide and Stimme ran (the emulator has no sound out). The finish:
+„Laut gelesen 2 · Read aloud · 85 % of words understood“ (`emu-finish.png`); Hören ▸ Statistik ▸
+Diktat „Laut gelesen · Read aloud 2 · 85% understood“, the same after an app restart
+(`emu-stats.png`); stored `readAloud` {words 6, understood 4, tries 2} and {7, 7, 1}. Settings ▸
+Voice's switch is the same key (`emu-settings-voice.png`). The probe screen (`emu-probe-heard.png`).
+No FATAL. Pixel: the probe (`pixel-probe-mic-heard.png`), the WAV probe (`pixel-wav-probe.png`),
+Settings ▸ Voice with the switch off (`pixel-settings-voice.png`); the microphone permission was
+granted for the test and revoked after, the test files deleted, no probe run saved.
+
+**What differs from iOS, and why.**
+- *Recorded, then recognised:* no words appear while reading (iOS doesn't show them either), and the
+  result comes about a second after Stopp (iOS: up to 1.2 s for the last word).
+- *„Du“ is levelled:* the learner hears the recording brought up to a fixed loudness (iOS plays it
+  as recorded).
+- *The fallback recognizer:* where the phone has no German on the device, the default recognizer
+  (Google's, may be online) hears it until the pack is there (iOS: Apple's server where on-device
+  isn't supported). Question V14.
+- *Android 12 and older:* live recognition, no recording (not tried).
+- *No launch arguments:* the WAV probe and the stand-in WAV instead.
+
+**Seen, not from this change.** The linked Diktat second-try card's letter row (ä ö ü ß Ä Ö Ü) is
+wider than the card on a phone, so the row and the field sit shifted left (`emu-jetzt-du.png`,
+top). Settings' footer on Android lists „iCloud Sync“ among the panes still to come (an Apple word
+the copy lint can't see: it's built from pane titles).
+
+**Files.** Android: `GermanVoice/GermanMic.swift` (new), `GermanVoice/GermanEar.swift`
+(`recognizeFile`, `releaseFile`), `SharedViews/ReadAloudStepView+Platform.swift`
+and `ReadAloudProbeView+Platform.swift` (new), `ReadAloudWavProbeScreen.swift` (new),
+`SharedViews/DiktatView+Platform.swift` (`readAloudAvailable`, `readAloudStep`),
+`VoiceSettingsView.swift`, `SettingsView.swift` (Developer rows), `IOSViewShims.swift`
+(`buttonBorderShape`), `shared_views.txt`, colorset `ld-1E7B34-5FD27A`. iOS (moves, behaviour
+unchanged): `ReadAloudStepView+Platform.swift` (new: `ReadAloudRecognizer` typealias,
+`readAloudURL`, `ReadAloudPlayback` moved out of the view file), `ReadAloudProbeView+Platform.swift`
+(new: device lines, Copy, Share moved out), `private` dropped on the two views' `@State`, TalkBack
+words on three icons (`.spokenAs`, `decorativeSystemImage:`).
 
 ## 4. Lautpaare
 
