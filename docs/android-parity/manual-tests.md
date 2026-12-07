@@ -716,3 +716,22 @@ the Pixel's microphone with the Mac's speaker reading in the Developer probe.
   then Share. *Expect:* a report like iOS's, with „Route: file · on device · segmented“.
 - [ ] **TalkBack.** *Expect:* the mic reads „Record yourself reading the sentence“ / „Stop
   recording“; missed words read „…, not understood“.
+
+## Lautpaare · Sound pairs (on-device AI ▸ 4)
+
+On the Pixel: Hören ▸ Lautpaare. Checked without a person: a full round on the emulator (no sound
+there), the first word of three drills on the Pixel (left before answering), and every word
+rendered in the Pixel's voices and scored by the tutor as a listener (VOICE_CHECK.md ▸ Android).
+- [ ] **A round by ear.** Play a whole round (20 words). *Expect:* each word clear and whole from its
+  first sound, also the short ones (in, den, Bett, Buch, für), on the speaker and on headphones
+  (L14); a new voice for each word, its name under the speaker; about two minutes.
+- [ ] **Each voice.** *Expect:* in Man 1, Man 2, Woman 1 and Woman 2 the two words of a pair sound
+  different; tell me any pair that sounds the same in a voice (L1, L12).
+- [ ] **Hear both.** After an answer, tap each word below. *Expect:* both in the item's voice.
+- [ ] **Saving.** Finish a round. *Expect:* the start screen shows percent and rounds per contrast and
+  „Heute: … come first“; Hören ▸ Zuletzt „Lautpaare · 17/20 right“; Statistik ▸ Lautpaare „Words
+  told apart“; today's Hören minutes on Home go up.
+- [ ] **Hide and show.** Swipe the row left, Ausblenden; then ⋯ ▸ Lautpaare zeigen. *Expect:* gone,
+  then back.
+- [ ] **TalkBack.** *Expect:* the speaker reads „Play the word“ / „Hear it again“, the choices the word and its English („Buch,
+  book“), the ⋯ button „Optionen · Options“; no symbol names.

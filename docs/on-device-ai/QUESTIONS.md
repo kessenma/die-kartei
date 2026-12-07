@@ -277,6 +277,37 @@ L10. **After a wrong pick** the drill shows the contrast's one-line tip („For 
     your lips.“) and both words as play buttons in the same voice. Misses don't go to the coach
     or any card schedule. Assumed: that. Recommended: keep.
 
+### Android (questions from the port)
+
+L11. **Which voices on Android.** The drill takes turns over the phone's installed German voices
+    that work offline (`DiktatDevice.voices()`, as Diktat's Zufällig): on your Pixel Google's Man 1,
+    Man 2, Woman 1, Woman 2. Their online twins (same speakers, Google's server) are left out, so a
+    round never stops on a lost connection; the eight `star…` voices your phone lists aren't
+    downloaded and aren't offered. In the Pixel check the online twins did about as well (57–61 of
+    65 pairs vs 55–63). Assumed: offline voices only. Recommended: keep; if you want more talkers,
+    download more German voices in Settings ▸ Voice (they join by themselves).
+
+L12. **Google's voices pass most of the pairs the Mac dropped.** On the Pixel, 19 of the 26 dropped
+    pairs pass in 3 or 4 of the 4 offline voices (all four: wen / wenn, fühlen / füllen, Hasen /
+    hassen, fuhren / führen, fuhr / für, fordern / fördern, Bruder / Brüder, Vogel / Vögel, vier /
+    für, Ziege / Züge, Hefe / Höfe, Besen / bösen, Kirche / Kirsche, Liebe / lieber; three: Hüte /
+    Hütte, Höhle / Hölle, Tochter / Töchter, Tier / Tür, Biene / Bühne). Still failing: Beet / Bett,
+    ihn / in, den / denn, kam / Kamm, Saat / satt, Apfel / Äpfel, Mantel / Mäntel. Every bundled
+    pair passes in at least 3 of the 4. But the list is shared with iOS, whose voices dropped those
+    26 on the Mac. Assumed: the 39 stay as they are on both. Recommended: after your listen-through
+    (L1), consider a per-platform list or a per-voice filter; the per-pair, per-voice results are in
+    `training/lautpaare/pixel/VOICE_CHECK.md`.
+
+L13. **The ⋯ menu on Android** has one item that says what it does („Lautpaare ausblenden · Hide
+    Lautpaare“ / „Lautpaare zeigen · Show Lautpaare“) instead of iOS's switch: the switch drawn in
+    Android's menu didn't switch. Assumed: that. Recommended: keep.
+
+L14. **Short words on the phone's speaker.** Each word is spoken alone with no lead-in. Rendered on
+    the Pixel, every word had 10–140 ms of silence before it and 270–760 ms of voice, none empty or
+    cut, but whether the speaker (or Bluetooth headphones) swallows the start of „in“ or „Bett“ only
+    an ear can tell. Assumed: no lead-in. Recommended: listen to a round (manual tests); if a word's
+    start is lost, I add ~150 ms of silence before each word on Android.
+
 ## 5. Nacherzählen
 
 N1. **Pictures or words as cues.** A story with pictures shows them in order (header first, then by

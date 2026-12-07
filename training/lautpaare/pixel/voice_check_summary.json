@@ -1,0 +1,3510 @@
+{
+ "model": "kessenma/gemma4-e2b-german-tutor-4bit",
+ "threshold": 0.28,
+ "null": "Null (same word, two voices; 1560 comparisons): median 0.00, 80th percentile 0.20, 90th 0.38, 95th 0.59.",
+ "voices": [
+  "Man1-deb-local",
+  "Man2-deg-local",
+  "Woman1-dea-local",
+  "Woman2-nfh-local"
+ ],
+ "pairs": [
+  {
+   "id": "staat-stadt",
+   "contrast": "lang-kurz",
+   "a": "Staat",
+   "b": "Stadt",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.02,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Start.",
+      "Stadt."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.13,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Staat.",
+      "Stadt."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.45,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stadt.",
+      "Stadt."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.85,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Stadt",
+      "Stadt."
+     ]
+    }
+   }
+  },
+  {
+   "id": "miete-mitte",
+   "contrast": "lang-kurz",
+   "a": "Miete",
+   "b": "Mitte",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.41,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.56,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.12,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.38,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Miete.",
+      "Mitte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "huete-huette",
+   "contrast": "lang-kurz",
+   "a": "Hüte",
+   "b": "Hütte",
+   "voices": 4,
+   "passed": 3,
+   "right": 0,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.84,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Hüte.",
+      "Hütte."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": -0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": true,
+     "free": [
+      "Hüte.",
+      "Hütte."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Hüte.",
+      "Hütte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Hüte.",
+      "Hütte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "ofen-offen",
+   "contrast": "lang-kurz",
+   "a": "Ofen",
+   "b": "offen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.35,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Offen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.54,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Ofen.",
+      "Offen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.31,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Affen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.66,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Offen.",
+      "Offen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wen-wenn",
+   "contrast": "lang-kurz",
+   "a": "wen",
+   "b": "wenn",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.72,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wind.",
+      "Vennifer."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.84,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wahn",
+      "Wenn."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Veneer.",
+      "Venn."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.06,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wind.",
+      "Wenn."
+     ]
+    }
+   }
+  },
+  {
+   "id": "beet-bett",
+   "contrast": "lang-kurz",
+   "a": "Beet",
+   "b": "Bett",
+   "voices": 4,
+   "passed": 2,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.09,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bet.",
+      "Bet."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bet.",
+      "Betrieb."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.35,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Piet.",
+      "Bet."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.31,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Biete.",
+      "Bet."
+     ]
+    }
+   }
+  },
+  {
+   "id": "bieten-bitten",
+   "contrast": "lang-kurz",
+   "a": "bieten",
+   "b": "bitten",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.31,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Peking.",
+      "Bitte"
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.94,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Bieten.",
+      "Bitten."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.94,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Peking.",
+      "Bitte"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Biedermeier",
+      "Bitte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fuehlen-fuellen",
+   "contrast": "lang-kurz",
+   "a": "fühlen",
+   "b": "füllen",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.42,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fühlen.",
+      "Füllen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.08,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fühlen.",
+      "Fühlen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.23,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fühlen.",
+      "Füllen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.37,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fühlen.",
+      "Füllen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "ihn-in",
+   "contrast": "lang-kurz",
+   "a": "ihn",
+   "b": "in",
+   "voices": 4,
+   "passed": 2,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.84,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Einkauf.",
+      "In."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": -0.25,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Einkauf.",
+      "Entschuldigung, ich habe das"
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": -0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Einkauf.",
+      "\"N\""
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.62,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ein.",
+      "In."
+     ]
+    }
+   }
+  },
+  {
+   "id": "den-denn",
+   "contrast": "lang-kurz",
+   "a": "den",
+   "b": "denn",
+   "voices": 4,
+   "passed": 2,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.23,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dein.",
+      "Dän."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Den.",
+      "Den."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.24,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Dünn.",
+      "Dänische"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.37,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Dünn.",
+      "Dänische"
+     ]
+    }
+   }
+  },
+  {
+   "id": "kam-kamm",
+   "contrast": "lang-kurz",
+   "a": "kam",
+   "b": "Kamm",
+   "voices": 4,
+   "passed": 1,
+   "right": 1,
+   "freeRight": 0,
+   "keep": false,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Karmel.",
+      "Kamm."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.45,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kame.",
+      "Kamm."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.19,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kähm.",
+      "Kamm."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.06,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Krampf.",
+      "Kamm."
+     ]
+    }
+   }
+  },
+  {
+   "id": "hoehle-hoelle",
+   "contrast": "lang-kurz",
+   "a": "Höhle",
+   "b": "Hölle",
+   "voices": 4,
+   "passed": 3,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.73,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hölle.",
+      "Halle"
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.96,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Höhle.",
+      "Halle."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.2,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Hölle.",
+      "Hallo"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.73,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hölle.",
+      "Hallo"
+     ]
+    }
+   }
+  },
+  {
+   "id": "saat-satt",
+   "contrast": "lang-kurz",
+   "a": "Saat",
+   "b": "satt",
+   "voices": 4,
+   "passed": 2,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.14,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sack.",
+      "Sack."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.51,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sack.",
+      "Sack."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.16,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Sack.",
+      "Sack."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.32,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sack.",
+      "Sack."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kahn-kann",
+   "contrast": "lang-kurz",
+   "a": "Kahn",
+   "b": "kann",
+   "voices": 4,
+   "passed": 3,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.8,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Käse"
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.26,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kahn."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kahn."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.72,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kahn.",
+      "Kannen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "hasen-hassen",
+   "contrast": "lang-kurz",
+   "a": "Hasen",
+   "b": "hassen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.82,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hase.",
+      "Hassen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.85,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hase.",
+      "Hassen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.48,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Hasen.",
+      "Hassen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.41,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Raspen",
+      "Hass."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rate-ratte",
+   "contrast": "lang-kurz",
+   "a": "Rate",
+   "b": "Ratte",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.95,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ratte.",
+      "Ratte."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.71,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ratte.",
+      "Ratte."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.63,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse",
+      "Ratte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.87,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ratte.",
+      "Ratte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "drucken-druecken",
+   "contrast": "u-ue",
+   "a": "drucken",
+   "b": "drücken",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.07,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Drucken.",
+      "Drücken."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.85,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Drucken.",
+      "Drücken."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.88,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Drucken.",
+      "Drücken."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.84,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Drucken.",
+      "Drücken."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kuchen-kuechen",
+   "contrast": "u-ue",
+   "a": "Kuchen",
+   "b": "Küchen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.65,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kuchen.",
+      "Küche."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.7,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kuchen.",
+      "Küche."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kuchen.",
+      "Küche."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.8,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kuchen.",
+      "Küche."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fuhren-fuehren",
+   "contrast": "u-ue",
+   "a": "fuhren",
+   "b": "führen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.54,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fahren.",
+      "Führen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.5,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fahren.",
+      "Führen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.74,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fahren.",
+      "Führen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fahren.",
+      "Führen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wurde-wuerde",
+   "contrast": "u-ue",
+   "a": "wurde",
+   "b": "würde",
+   "voices": 4,
+   "passed": 3,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.2,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Wilde.",
+      "Wilde."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.06,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wurde.",
+      "Wilde."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.96,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vogel.",
+      "Verdacht."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wurde",
+      "Wilde"
+     ]
+    }
+   }
+  },
+  {
+   "id": "musste-muesste",
+   "contrast": "u-ue",
+   "a": "musste",
+   "b": "müsste",
+   "voices": 4,
+   "passed": 4,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.11,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Müste."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.31,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Müste."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.74,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Müßte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.64,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Muster.",
+      "Müste."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fuhr-fuer",
+   "contrast": "u-ue",
+   "a": "fuhr",
+   "b": "für",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.22,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fussball.",
+      "Führer."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.37,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fuhrmann",
+      "Füß."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.65,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fußball.",
+      "Füß."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.25,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fuhrmann",
+      "Führer"
+     ]
+    }
+   }
+  },
+  {
+   "id": "schon-schoen",
+   "contrast": "o-oe",
+   "a": "schon",
+   "b": "schön",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.56,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Schon.",
+      "Schön."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.44,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schon.",
+      "Schenkel."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.34,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Schon.",
+      "Süß."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.72,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sonne.",
+      "Süß."
+     ]
+    }
+   }
+  },
+  {
+   "id": "konnte-koennte",
+   "contrast": "o-oe",
+   "a": "konnte",
+   "b": "könnte",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.71,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kante.",
+      "Könnte."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.77,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Konte.",
+      "Könnte."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.0,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kante.",
+      "Könnte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.89,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Könnte.",
+      "Könnte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "mochte-moechte",
+   "contrast": "o-oe",
+   "a": "mochte",
+   "b": "möchte",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.04,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Macht.",
+      "Möchte."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.22,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Machte",
+      "Mächtigkeit."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.22,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Machte",
+      "Möchte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.26,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Machte",
+      "Möchte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fordern-foerdern",
+   "contrast": "o-oe",
+   "a": "fordern",
+   "b": "fördern",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Faden.",
+      "Fördern."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.41,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Verlangen",
+      "Fördern."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.31,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Verlangen",
+      "Fördert."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.09,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Verlangen",
+      "Fördern."
+     ]
+    }
+   }
+  },
+  {
+   "id": "mutter-muetter",
+   "contrast": "umlaut-plural",
+   "a": "Mutter",
+   "b": "Mütter",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mutter."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.56,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Mutter.",
+      "Mütter."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.06,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mutter.",
+      "Mutter."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.53,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Mutter.",
+      "Mütter."
+     ]
+    }
+   }
+  },
+  {
+   "id": "bruder-brueder",
+   "contrast": "umlaut-plural",
+   "a": "Bruder",
+   "b": "Brüder",
+   "voices": 4,
+   "passed": 4,
+   "right": 2,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.26,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Bruder.",
+      "Brüder."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.1,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bruder.",
+      "Bürger."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.66,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bruder.",
+      "Pudda."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.75,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Bruder.",
+      "Brüder."
+     ]
+    }
+   }
+  },
+  {
+   "id": "vater-vaeter",
+   "contrast": "umlaut-plural",
+   "a": "Vater",
+   "b": "Väter",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.37,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Feta."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Fästa."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.53,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Fästa."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.4,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vater.",
+      "Feta."
+     ]
+    }
+   }
+  },
+  {
+   "id": "tochter-toechter",
+   "contrast": "umlaut-plural",
+   "a": "Tochter",
+   "b": "Töchter",
+   "voices": 4,
+   "passed": 3,
+   "right": 3,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.66,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Torte.",
+      "Töchter."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.01,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Töchterchen",
+      "Kästa."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.77,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Trocker",
+      "Töchter."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.7,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Töchter.",
+      "Töchter."
+     ]
+    }
+   }
+  },
+  {
+   "id": "apfel-aepfel",
+   "contrast": "umlaut-plural",
+   "a": "Apfel",
+   "b": "Äpfel",
+   "voices": 4,
+   "passed": 1,
+   "right": 4,
+   "freeRight": 2,
+   "keep": false,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.25,
+     "right": true,
+     "passed": false,
+     "freeRight": true,
+     "free": [
+      "Apfel.",
+      "Äpfel."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.28,
+     "right": true,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.28,
+     "right": true,
+     "passed": false,
+     "freeRight": true,
+     "free": [
+      "Apfel.",
+      "Äpfel."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.38,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Apfel.",
+      "Apfel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "vogel-voegel",
+   "contrast": "umlaut-plural",
+   "a": "Vogel",
+   "b": "Vögel",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.69,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Vogel.",
+      "Vögel."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.38,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Vogel.",
+      "Vögel."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.97,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Vogel.",
+      "Vögel."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.88,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Vogel.",
+      "Vögel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "garten-gaerten",
+   "contrast": "umlaut-plural",
+   "a": "Garten",
+   "b": "Gärten",
+   "voices": 4,
+   "passed": 3,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.09,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Gärtner."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.69,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Garten."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.03,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Karten.",
+      "Gärtner."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.22,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Garten.",
+      "Garten."
+     ]
+    }
+   }
+  },
+  {
+   "id": "mantel-maentel",
+   "contrast": "umlaut-plural",
+   "a": "Mantel",
+   "b": "Mäntel",
+   "voices": 4,
+   "passed": 2,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.35,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mante.",
+      "Mäntel."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": -0.0,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Mante.",
+      "Mäntel."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.28,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Manteau.",
+      "Mäntel."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Mante.",
+      "Mäntel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "laden-laeden",
+   "contrast": "umlaut-plural",
+   "a": "Laden",
+   "b": "Läden",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.54,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Leben."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.78,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Glädjen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.57,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Laden."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.29,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Laden.",
+      "Laden."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kiste-kueste",
+   "contrast": "i-ue",
+   "a": "Kiste",
+   "b": "Küste",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 4.34,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kiste.",
+      "Küste"
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kiste.",
+      "Kruste."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 4.72,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kiste.",
+      "Kruste."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.59,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kiste.",
+      "Kruste."
+     ]
+    }
+   }
+  },
+  {
+   "id": "tier-tuer",
+   "contrast": "i-ue",
+   "a": "Tier",
+   "b": "Tür",
+   "voices": 4,
+   "passed": 3,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Tier.",
+      "Tiere."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.28,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Tier.",
+      "Tee."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.22,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Tier.",
+      "Tee."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Tier.",
+      "Tee."
+     ]
+    }
+   }
+  },
+  {
+   "id": "vier-fuer",
+   "contrast": "i-ue",
+   "a": "vier",
+   "b": "für",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vier.",
+      "Führer."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.34,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vier.",
+      "Füß."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.25,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vier.",
+      "Füß."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.41,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Vier.",
+      "Führer"
+     ]
+    }
+   }
+  },
+  {
+   "id": "spielen-spuelen",
+   "contrast": "i-ue",
+   "a": "spielen",
+   "b": "spülen",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.75,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Spielen.",
+      "Spülen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.72,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Spielen.",
+      "Spülen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.03,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Spielen.",
+      "Spülen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.81,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Spielen.",
+      "Spülen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kissen-kuessen",
+   "contrast": "i-ue",
+   "a": "Kissen",
+   "b": "küssen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.51,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Küsschen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.53,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Küsschen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.84,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Küsschen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.39,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kissen.",
+      "Gessen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "liegen-luegen",
+   "contrast": "i-ue",
+   "a": "liegen",
+   "b": "lügen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.62,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liegen.",
+      "Lügen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.5,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Liegen.",
+      "Lieben."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.47,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liegen.",
+      "Lügen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.84,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lieben.",
+      "Lügen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "ziege-zuege",
+   "contrast": "i-ue",
+   "a": "Ziege",
+   "b": "Züge",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.16,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ziegen.",
+      "Zügel."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.73,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ziegenbock.",
+      "Zügel."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.42,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sieg.",
+      "Zügel."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.8,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Ziegen.",
+      "Zügel."
+     ]
+    }
+   }
+  },
+  {
+   "id": "biene-buehne",
+   "contrast": "i-ue",
+   "a": "Biene",
+   "b": "Bühne",
+   "voices": 4,
+   "passed": 3,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.21,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Bienen.",
+      "Bienen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.9,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bienen.",
+      "Bienen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.96,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bienen.",
+      "Bühne."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.91,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bienenstock",
+      "Bühne."
+     ]
+    }
+   }
+  },
+  {
+   "id": "gericht-geruecht",
+   "contrast": "i-ue",
+   "a": "Gericht",
+   "b": "Gerücht",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.47,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gerichtsbarkeit.",
+      "Gerücht."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.09,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Gericht.",
+      "Berüchtigt."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.47,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Gericht.",
+      "Gerücht."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.44,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Gericht.",
+      "Gerücht"
+     ]
+    }
+   }
+  },
+  {
+   "id": "kennen-koennen",
+   "contrast": "e-oe",
+   "a": "kennen",
+   "b": "können",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.31,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.63,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.38,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.85,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kennen.",
+      "Können."
+     ]
+    }
+   }
+  },
+  {
+   "id": "lesen-loesen",
+   "contrast": "e-oe",
+   "a": "lesen",
+   "b": "lösen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.97,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lesen.",
+      "Lösen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.22,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lesen.",
+      "Lösen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.56,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lesen.",
+      "Lösen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.06,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lesen.",
+      "Lösen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "hefe-hoefe",
+   "contrast": "e-oe",
+   "a": "Hefe",
+   "b": "Höfe",
+   "voices": 4,
+   "passed": 4,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.67,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hefe.",
+      "Höff."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.44,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hefe.",
+      "Höff."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.62,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hefe.",
+      "Hörfe"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.76,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Hefe.",
+      "Hüpfebär."
+     ]
+    }
+   }
+  },
+  {
+   "id": "meere-moehre",
+   "contrast": "e-oe",
+   "a": "Meere",
+   "b": "Möhre",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.7,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Müre."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.25,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Möhre."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.44,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Möhre."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.33,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Meer.",
+      "Mühe."
+     ]
+    }
+   }
+  },
+  {
+   "id": "besen-boesen",
+   "contrast": "e-oe",
+   "a": "Besen",
+   "b": "bösen",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.2,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pesen.",
+      "Bösen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.55,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Besen.",
+      "Bösen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.41,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Piesen.",
+      "Bösen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.37,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Besen.",
+      "Bösen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kennt-koennt",
+   "contrast": "e-oe",
+   "a": "kennt",
+   "b": "könnt",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.51,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kenne.",
+      "Könnte."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.42,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kenne.",
+      "Könnte."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kenne.",
+      "Könnte."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.59,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käfer.",
+      "Könnte."
+     ]
+    }
+   }
+  },
+  {
+   "id": "kirche-kirsche",
+   "contrast": "ch-sch",
+   "a": "Kirche",
+   "b": "Kirsche",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 1,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.16,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Kirche.",
+      "Kirsche"
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.91,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Kirche.",
+      "Käse"
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.12,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Kirsche."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.22,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Käse.",
+      "Käse"
+     ]
+    }
+   }
+  },
+  {
+   "id": "buch-busch",
+   "contrast": "ch-sch",
+   "a": "Buch",
+   "b": "Busch",
+   "voices": 4,
+   "passed": 4,
+   "right": 1,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.29,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Buh.",
+      "Pus."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.1,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Buch.",
+      "Borscht."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.75,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Pork.",
+      "Pus."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.97,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Puh.",
+      "Borscht."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rauchen-rauschen",
+   "contrast": "ch-sch",
+   "a": "rauchen",
+   "b": "rauschen",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.58,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauchen.",
+      "Rauschen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.33,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauchen.",
+      "Rauschen"
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.81,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauchen.",
+      "Rauschen"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.73,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauchen.",
+      "Rauschen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wachen-waschen",
+   "contrast": "ch-sch",
+   "a": "wachen",
+   "b": "waschen",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.42,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.5,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.3,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.71,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wachen.",
+      "Waschen."
+     ]
+    }
+   }
+  },
+  {
+   "id": "rauch-rausch",
+   "contrast": "ch-sch",
+   "a": "Rauch",
+   "b": "Rausch",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.97,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauch.",
+      "Rausch."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.12,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauch.",
+      "Rausch."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.81,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauch.",
+      "Rausch."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.56,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Rauch.",
+      "Rausch."
+     ]
+    }
+   }
+  },
+  {
+   "id": "bitte-bitter",
+   "contrast": "e-er",
+   "a": "bitte",
+   "b": "bitter",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.59,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bitte.",
+      "Petter."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.62,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bitte",
+      "Betta."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 3.86,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Päsche.",
+      "Betterab."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.69,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Bitte",
+      "Pferde."
+     ]
+    }
+   }
+  },
+  {
+   "id": "liebe-lieber",
+   "contrast": "e-er",
+   "a": "Liebe",
+   "b": "lieber",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 4,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.27,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liebe",
+      "Lieber."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.84,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liebe",
+      "Lieber."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.79,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liebe.",
+      "Lieber."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.07,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Liebe",
+      "Lieber."
+     ]
+    }
+   }
+  },
+  {
+   "id": "lehre-lehrer",
+   "contrast": "e-er",
+   "a": "Lehre",
+   "b": "Lehrer",
+   "voices": 4,
+   "passed": 4,
+   "right": 2,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 1.47,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lehre.",
+      "Lehrer."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.41,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lehre.",
+      "Lehrer."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.38,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lehre.",
+      "Lehrer."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.28,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lehre.",
+      "Lera."
+     ]
+    }
+   }
+  },
+  {
+   "id": "messe-messer",
+   "contrast": "e-er",
+   "a": "Messe",
+   "b": "Messer",
+   "voices": 4,
+   "passed": 4,
+   "right": 0,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.88,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Masse.",
+      "Mesa."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.38,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Masse.",
+      "Lesser."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.84,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Masse.",
+      "Mesa."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Masse.",
+      "Messer."
+     ]
+    }
+   }
+  },
+  {
+   "id": "wette-wetter",
+   "contrast": "e-er",
+   "a": "Wette",
+   "b": "Wetter",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.59,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wette.",
+      "Wetter."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.53,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wette.",
+      "Wetter."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.47,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Wette.",
+      "Wetter."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.19,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wetter.",
+      "Wetter."
+     ]
+    }
+   }
+  },
+  {
+   "id": "lage-lager",
+   "contrast": "e-er",
+   "a": "Lage",
+   "b": "Lager",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 2,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.12,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.5,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Lage.",
+      "Lager."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.0,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lage.",
+      "Lagerfeuer"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 1.19,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Lage.",
+      "Lava."
+     ]
+    }
+   }
+  },
+  {
+   "id": "diese-dieser",
+   "contrast": "e-er",
+   "a": "diese",
+   "b": "dieser",
+   "voices": 4,
+   "passed": 3,
+   "right": 2,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.57,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Säugetier.",
+      "Pinguin"
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.5,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Süßigkeit.",
+      "D이사."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.58,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Sonne.",
+      "Säugetier"
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.17,
+     "right": false,
+     "passed": false,
+     "freeRight": false,
+     "free": [
+      "Piese.",
+      "Dinosaurier"
+     ]
+    }
+   }
+  },
+  {
+   "id": "wunde-wunder",
+   "contrast": "e-er",
+   "a": "Wunde",
+   "b": "Wunder",
+   "voices": 4,
+   "passed": 4,
+   "right": 4,
+   "freeRight": 0,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 2.56,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wunderbar."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 2.31,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wunderbar."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 2.81,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wunderbar."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 2.06,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Wunde.",
+      "Wunderbar."
+     ]
+    }
+   }
+  },
+  {
+   "id": "fische-fischer",
+   "contrast": "e-er",
+   "a": "Fische",
+   "b": "Fischer",
+   "voices": 4,
+   "passed": 4,
+   "right": 3,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.69,
+     "right": true,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Fische.",
+      "Fische."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 1.31,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fische.",
+      "Fischer."
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 1.97,
+     "right": true,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fische.",
+      "Fischer."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.97,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Fische.",
+      "Fischer."
+     ]
+    }
+   }
+  },
+  {
+   "id": "eine-einer",
+   "contrast": "e-er",
+   "a": "eine",
+   "b": "einer",
+   "voices": 4,
+   "passed": 3,
+   "right": 0,
+   "freeRight": 3,
+   "keep": true,
+   "cells": {
+    "Man1-deb-local": {
+     "shift": 0.42,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Eine.",
+      "Einer."
+     ]
+    },
+    "Man2-deg-local": {
+     "shift": 0.35,
+     "right": false,
+     "passed": true,
+     "freeRight": false,
+     "free": [
+      "Eine.",
+      "Eisbär"
+     ]
+    },
+    "Woman1-dea-local": {
+     "shift": 0.27,
+     "right": false,
+     "passed": false,
+     "freeRight": true,
+     "free": [
+      "Eine.",
+      "Einer."
+     ]
+    },
+    "Woman2-nfh-local": {
+     "shift": 0.35,
+     "right": false,
+     "passed": true,
+     "freeRight": true,
+     "free": [
+      "Eine.",
+      "Einer."
+     ]
+    }
+   }
+  }
+ ],
+ "perVoice": {
+  "Man1-deb-local": {
+   "passed": 58,
+   "right": 42,
+   "failed": [
+    "beet-bett",
+    "den-denn",
+    "kam-kamm",
+    "saat-satt",
+    "wurde-wuerde",
+    "apfel-aepfel",
+    "biene-buehne"
+   ]
+  },
+  "Man2-deg-local": {
+   "passed": 58,
+   "right": 40,
+   "failed": [
+    "huete-huette",
+    "beet-bett",
+    "ihn-in",
+    "kahn-kann",
+    "tochter-toechter",
+    "apfel-aepfel",
+    "mantel-maentel"
+   ]
+  },
+  "Woman1-dea-local": {
+   "passed": 55,
+   "right": 36,
+   "failed": [
+    "ihn-in",
+    "den-denn",
+    "kam-kamm",
+    "hoehle-hoelle",
+    "saat-satt",
+    "apfel-aepfel",
+    "garten-gaerten",
+    "mantel-maentel",
+    "tier-tuer",
+    "eine-einer"
+   ]
+  },
+  "Woman2-nfh-local": {
+   "passed": 63,
+   "right": 35,
+   "failed": [
+    "kam-kamm",
+    "diese-dieser"
+   ]
+  }
+ }
+}

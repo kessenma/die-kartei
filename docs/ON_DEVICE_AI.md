@@ -28,7 +28,7 @@ core so Android behaves the same.
 |---|---|---|---|---|
 | 1 | Scorer: "Passt auch" and vetted gap choices | Built on iOS and Android, not tried yet | `wf-1.jpg` | German tutor (not Apple Intelligence) |
 | 3 | Verstanden? Read a Diktat sentence aloud | Built on iOS and Android, not tried yet | `wf-3.jpg` | No AI (system speech recognition) |
-| 4 | Lautpaare: ear training on sound pairs | Built, not tried yet | `wf-4.jpg` | No AI |
+| 4 | Lautpaare: ear training on sound pairs | Built on iOS and Android, not tried yet | `wf-4.jpg` | No AI |
 | 5 | Nacherzählen: retell a story | Built on iOS and Android, not tried yet | `wf-5.jpg` | German tutor (as the Aufsatz check) |
 | 6 | Bild beschreiben (DTZ Sprechen Teil 2) | Later (no DTZ planned) | `wf-6.jpg` | Tutor for follow-ups; own photo needs a Gemma tutor's image input |
 | 2 | Echte Stimmen: import a voice message or clip | Thinking about | `wf-2.jpg` | `SpeechTranscriber` (iOS 26) |
@@ -624,6 +624,96 @@ should be left out); the sound of a single isolated word in Premium/Enhanced voi
 between words; the feel of 20 items (about two minutes?).
 
 Screens (iPhone 18 Pro Max simulator): `~/.hermes/cache/scratch/ai-lautpaare/shots/`.
+
+### Android (branch `on-device-ai`, 2026-12-06)
+
+Built: the same Hören row, start screen, drill and finish on Android. iOS's `LautpaareView.swift`
+and `LautpaareDrillView.swift` are linked into the Android module (no Android copies); same key
+(`hoeren.lautpaareShown`, on), same pairs (`lautpaare.json`), same planner, voice plan, round and
+stats (core `Lautpaare.swift`), same Statistik line and Zuletzt rows (linked `HoerenStatsList`).
+
+**How it's split.** The start screen is now `LautpaareStartView` (shared): it takes the saved
+rounds and the Voice screen. `LautpaareView` is per platform in `LautpaareView+Platform.swift`:
+iOS's holds the `@Query` and `VoiceSettingsView(modelManager:)` (as before), Android's reads
+`HoerenHistory.lautpaare` and Android's Settings ▸ Voice. The drill's saving and „Noch eine Runde“'s
+history are `saveRound()` / `lautpaareHistory()` in the same files: iOS a `HoerenRound` through
+`HoerenScoringService.save`, Android a `HoerenRoundRecord` of kind lautpaare with iOS's fields
+through `HoerenHistory.save` (the day's Hören items and seconds: `StudyDay.hoerenItems` += items).
+iOS's look and behaviour are unchanged (`LautpaareContentTests` 5/5, `SyncGoldenTests`); for Skip
+the views lost `private` on their state, the speaker's shadow sits on its circle, `[]` became
+`.noTraits`, and two icons got TalkBack words. A round saves when it ends or when the drill is left
+with at least one answer (as iOS): leaving before the first answer saves nothing.
+
+**Voices.** `DiktatDevice.voices()`, as Diktat's Zufällig: the speech engine's German voices that
+are installed and work offline. On the Pixel 9a and the emulator that is Google's Man 1, Man 2,
+Woman 1, Woman 2 (`de-de-x-deb/deg/dea/nfh-local`, shown „(Enhanced)“: quality 400); their online
+twins are left out (question L11), and the eight `star…` voices the Pixel lists aren't downloaded.
+Each item plays in the planner's voice, shuffled turns, never the same twice running (emulator
+round: 20 items, the four voices in turn, no repeat). The caption under the speaker names it
+(„Stimme 3 von 4 · Woman 1 (Enhanced)“); with fewer than two voices the footer and „add voices“
+lead to Android's Settings ▸ Voice. The start screen waits for the engine to list its voices (as
+Diktat's setup does). One word per item, spoken alone, no lead-in: rendered on the Pixel, every
+word was voiced 270–760 ms after 10–140 ms of silence, none empty or cut (question L14 for the
+speaker itself). No music rule on Android (`DiktatDevice.musicAvailable` is false).
+
+**Device checks.** Emulator (study data there only): the row (`emu-hoeren.png`), the start screen
+(`emu-start.png`: „Erste Runde“, „4 German voices installed · add voices“), a full round (`emu-drill`,
+`emu-answered`, `emu-finish`): 4/20, every contrast listed, the mix-ups with their voice; Fertig ·
+Done showed the percentages per contrast at once and „Heute: ü / u and Umlaut-Plural come first“; a
+round left after 3 answers saved „2/3 right“; Zuletzt and Statistik „Lautpaare · Words told apart 26%
+of 23“ (`emu-stats.png`), the same after an app restart; stored items carry `soundPair`,
+`soundContrast`, `voice` (`de-de-x-deb-local`); the day's `hoerenItems` was 27 after them (23 Lautpaare
+items plus the day's Diktat and gist). Noch eine Runde saved the round (13/20) and started a fresh
+one at 1 / 20 (`emu-start-history.png`). Hide from
+the screen, the row's swipe (`emu-row-swipe.png`) and the ⋯ menu (`emu-menu.png`) hide and show the
+row. No FATAL. Pixel 9a (`install -r`, Kyle's data kept): the Hören room and the start screen
+(`pixel-hoeren.png`, `pixel-start.png`, dark), three drills opened and their first word played and
+replayed in Woman 1, Woman 1 and Man 2 (`pixel-drill.png`), each left with Fertig before answering:
+nothing saved (the contrasts still „neu“, no Zuletzt). The answered and finished states on the Pixel
+came from Developer ▸ Lautpaare screens, which never save (`pixel-answered.png`,
+`pixel-finish.png`). No FATAL.
+
+**The Pixel's voice check** (Developer ▸ Lautpaare-Stimmencheck: `GermanVoice.synthesize`, i.e.
+`TextToSpeech.synthesizeToFile` at the drill's rate, into `files/lautpaare-voicecheck/<voice>/
+<word>.wav`; `words.txt` there adds words; 1032 files in 284 s on the Pixel, the offline voices in
+~59 s; pulled with `adb exec-out run-as … tar`, then `lautpaare_voice_check.py android|listen|summary`
+with `LAUTPAARE_CLIPS` / `LAUTPAARE_OUT`; the renders were deleted from the phone after).
+All 65 authored pairs, threshold 0.28 (the Mac's), the same E2B listener:
+
+| Pixel voice | Pairs passed (of 65) | Right word for both clips | Bundled 39 passed |
+|---|---|---|---|
+| Man 1 (offline) | 58 | 42 | 38 |
+| Man 2 (offline) | 58 | 40 | 38 |
+| Woman 1 (offline) | 55 | 36 | 37 |
+| Woman 2 (offline) | 63 | 35 | 38 |
+| the four online twins | 57–61 | 38 | 37–39 |
+
+Every bundled pair passes in at least 3 of the 4 offline voices; 19 of the 26 pairs the Mac dropped
+pass in 3 or 4 of them (Beet / Bett, ihn / in, den / denn, kam / Kamm, Saat / satt, Apfel / Äpfel,
+Mantel / Mäntel still fail). The list is unchanged (question L12). Per pair and voice:
+`training/lautpaare/VOICE_CHECK.md` ▸ Android, `training/lautpaare/pixel/`, `pixel-online/`.
+
+**What differs from iOS, and why.**
+- *The ⋯ menu* has a button that says what it does („Lautpaare ausblenden / zeigen“), not a Toggle:
+  SkipUI's menu drew the Toggle but it didn't switch (question L13).
+- *The row's swipe* works because the row sits in a one-item `ForEach`: SkipUI's List only swipes a
+  ForEach's rows.
+- *Bold inside a line* („**Heute:**“, „**Richtig**“, „**Nicht ganz**“) is drawn plain: SkipUI drops
+  the bold of a `Text` interpolated into a `Text`.
+- *Voices:* Google's offline voices, no music rule; iOS: every installed AVSpeech voice.
+- *No launch arguments:* Developer ▸ Lautpaare screens opens the drill answered, right, midway or
+  finished (iOS's `lautpaareAnswered|Right|Midway|Finish`, never saved). A drill opened there right
+  after the app starts can come up in the app voice (the engine hasn't listed its voices yet).
+
+**Files.** Shared (linked): `Features/Hoeren/Lautpaare/LautpaareView.swift` (`LautpaareStartView`),
+`LautpaareDrillView.swift`. iOS: `LautpaareView+Platform.swift` (new). Android:
+`SharedViews/LautpaareView+Platform.swift` (new), `HoerenView.swift` (row, swipe, ⋯),
+`HoerenHistory.swift` (`lautpaare`), `LautpaareVoiceCheckScreen.swift` (new: the voice check and
+`LautpaareDebugStagesScreen`), `SettingsView.swift` (Developer rows), `GermanVoice.swift`
+(`synthesize`), `shared_views.txt`, symbolsets `person.wave.2`, `speaker.wave.3.fill`. Scripts:
+`core_sync.py` (copies `lautpaare.json` to Android's resources), `lautpaare_voice_check.py`
+(`android`, `listen --pairs kept`, `LAUTPAARE_OUT`, `--title`; a summary keeps VOICE_CHECK.md's
+hand-written tail), `docs/android-parity/icon-map.csv`.
 
 ## 5. Nacherzählen
 

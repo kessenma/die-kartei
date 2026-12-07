@@ -92,3 +92,41 @@ Voices: Anna-compact, Anna-super-compact, Eddy-eloquence, Flo-eloquence, Grandma
 | Shelley-eloquence | 39/65 | 17/65 | wen-wenn, beet-bett, fuehlen-fuellen, ihn-in, den-denn, kam-kamm, hoehle-hoelle, saat-satt, drucken-druecken, fuhren-fuehren, fuhr-fuer, fordern-foerdern, bruder-brueder, apfel-aepfel, garten-gaerten, mantel-maentel, tier-tuer, spielen-spuelen, ziege-zuege, biene-buehne, hefe-hoefe, besen-boesen, kirche-kirsche, liebe-lieber, messe-messer, diese-dieser |
 
 Kept 39 of 65 pairs.
+
+<!-- not generated -->
+
+## Android: the Pixel 9a's voices (2026-12-06)
+
+The same check on Kyle's Pixel 9a (Android 16, Speech Services by Google). Each word of all 65
+authored pairs was rendered on the phone with `TextToSpeech.synthesizeToFile` at the drill's rate
+(Settings ▸ Developer ▸ Lautpaare-Stimmencheck, debug builds), pulled with adb, converted to 16 kHz
+mono and played to the same listener (`lautpaare_voice_check.py android` / `listen` / `summary`,
+threshold 0.28 = the Mac's null, stricter than the Pixel's own 80th percentile of 0.20). Full
+tables: `pixel/VOICE_CHECK.md` (the four installed offline voices, the ones the drill uses) and
+`pixel-online/VOICE_CHECK.md` (their four online twins, not used by the drill). The phone lists
+eight more German voices (`star…`) that aren't downloaded; they weren't rendered.
+
+| Voice (Pixel) | Pairs passed (of 65) | Right word for both clips | The 39 bundled pairs passed |
+|---|---|---|---|
+| Man 1 (`de-de-x-deb-local`) | 58 | 42 | 38 (not wurde / würde) |
+| Man 2 (`de-de-x-deg-local`) | 58 | 40 | 38 (not Kahn / kann) |
+| Woman 1 (`de-de-x-dea-local`) | 55 | 36 | 37 (not Garten / Gärten, eine / einer) |
+| Woman 2 (`de-de-x-nfh-local`) | 63 | 35 | 38 (not diese / dieser) |
+| Man 1 online | 60 | 38 | 38 |
+| Man 2 online | 57 | 38 | 37 |
+| Woman 1 online | 59 | 38 | 39 |
+| Woman 2 online | 61 | 38 | 39 |
+
+Every bundled pair passes in at least 3 of the 4 offline voices (34 of 39 in all four). Google's
+voices carry the contrasts far better than the macOS ones did (55–63 of 65 vs 27–55): of the 26
+pairs the Mac check dropped, 19 pass in at least 3 of the 4 offline voices (14 in all four: wen /
+wenn, fühlen / füllen, Hasen / hassen, fuhren / führen, fuhr / für, fordern / fördern, Bruder /
+Brüder, Vogel / Vögel, vier / für, Ziege / Züge, Hefe / Höfe, Besen / bösen, Kirche / Kirsche,
+Liebe / lieber; in 3: Hüte / Hütte, Höhle / Hölle, Tochter / Töchter, Tier / Tür, Biene / Bühne).
+Still failing in two or more: Beet / Bett, ihn / in, den / denn, kam / Kamm, Saat / satt, Apfel /
+Äpfel, Mantel / Mäntel. The bundled list is unchanged (question L12). The same caveats hold: the
+listener is a 2B model, not a native speaker, and with four voices „passes in half“ is a weak
+bar (an indistinguishable pair clears 2 of 4 ~18% of the time, 3 of 4 ~3%).
+
+Every rendered word was voiced 270–760 ms (median 460–600 per voice) after 10–140 ms of leading
+silence; none came back empty or cut (the shortest were Bett, in, für, Buch).
