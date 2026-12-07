@@ -18,7 +18,7 @@ final class SongTranslationService {
     private let modelContext: ModelContext
 
     init(mlxService: MLXGenerationService, modelContext: ModelContext) {
-        self.engine = SongLineTranslator(tutor: mlxService)
+        self.engine = SongLineTranslator(tutor: SongTutor(mlxService))
         self.modelContext = modelContext
     }
 
@@ -30,6 +30,11 @@ final class SongTranslationService {
     /// The line being translated again right now.
     var retranslatingLine: String? { engine.retranslatingLine }
     var isRunning: Bool { engine.isRunning }
+    var isTranslatingSong: Bool { engine.isTranslatingSong }
+    /// The lines being explained together right now.
+    var explainingPassage: [String]? { engine.explainingPassage }
+    /// The question being answered right now.
+    var askingQuestion: String? { engine.askingQuestion }
 
     func cancel() { engine.cancel() }
 
@@ -48,6 +53,18 @@ final class SongTranslationService {
     @discardableResult
     func explain(_ line: String, in song: Song, model: MLXModel) async -> String? {
         await engine.explain(line, in: SongModelHost(model: song, context: modelContext), model: model)
+    }
+
+    /// A few lines explained together, kept with the song.
+    @discardableResult
+    func explain(lines: [String], in song: Song, model: MLXModel) async -> String? {
+        await engine.explain(lines: lines, in: SongModelHost(model: song, context: modelContext), model: model)
+    }
+
+    /// The learner's question about the song, answered and kept with it.
+    @discardableResult
+    func ask(_ question: String, in song: Song, model: MLXModel) async -> String? {
+        await engine.ask(question, in: SongModelHost(model: song, context: modelContext), model: model)
     }
 }
 

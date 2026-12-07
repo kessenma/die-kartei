@@ -8,7 +8,8 @@
 //  times costs one line), eight at a time and numbered; a batch whose numbering doesn't come back,
 //  or a line that comes back as its own German (`SongPrompts.isEcho`), is asked again one line at
 //  a time. The song is saved after every batch, so a stopped run picks up where it left off. One
-//  line can also be translated again or explained on its own.
+//  line can also be translated again or explained on its own, a few lines explained together,
+//  and the learner can ask about the song (SongFacts.swift ▸ SongNoteKey: where those are kept).
 //
 //  Where the song lives is the caller's (`SongLineHost`): a SwiftData `Song` on iOS, a
 //  `SongRecord` in the record store on Android.
@@ -46,6 +47,10 @@ final class SongLineTranslator {
     private(set) var explainingLine: String?
     /// The line being translated again right now.
     private(set) var retranslatingLine: String?
+    /// The lines being explained together right now.
+    private(set) var explainingPassage: [String]?
+    /// The question being answered right now.
+    private(set) var askingQuestion: String?
     private var cancelRequested = false
 
     var isRunning: Bool {
@@ -53,6 +58,11 @@ final class SongLineTranslator {
         case .loadingModel, .translating, .explaining: true
         default: false
         }
+    }
+
+    /// Translating the whole song (or loading the tutor for it), not one line, passage or question.
+    var isTranslatingSong: Bool {
+        isRunning && explainingLine == nil && retranslatingLine == nil && explainingPassage == nil && askingQuestion == nil
     }
 
     /// The tutor (iOS's MLX service, Android's `TutorStore`).
@@ -210,5 +220,74 @@ final class SongLineTranslator {
         phase = .done
         statusText = ""
         return note
+    }
+
+    /// A few lines explained together, kept with the song. Returns the explanation, or nil.
+    @discardableResult
+    func explain(lines: [String], in host: some SongLineHost, model: MLXModel) async -> String? {
+        let lines = Array(lines.prefix(SongPrompts.passageLimit))
+        guard !lines.isEmpty else { return nil }
+        if lines.count == 1 { return await explain(lines[0], in: host, model: model) }
+        cancelRequested = false
+        explainingPassage = lines
+        defer { explainingPassage = nil }
+        guard await ensureLoaded(model) else { return nil }
+        phase = .explaining
+        statusText = "Reading the lines…"
+        let song = host.song
+        let all = song.stanzas.joined().map { $0 }
+        let first = all.firstIndex { SongText.lineKey($0) == SongText.lineKey(lines[0]) }
+        let last = all.lastIndex { SongText.lineKey($0) == SongText.lineKey(lines[lines.count - 1]) }
+        let before = first.flatMap { $0 > 0 ? all[$0 - 1] : nil }
+        let after = last.flatMap { $0 + 1 < all.count ? all[$0 + 1] : nil }
+        let user = SongPrompts.explainPassageUser(
+            lines: lines, english: lines.map { song.english(for: $0) }, before: before, after: after,
+            title: song.title, artist: song.artist
+        )
+        guard let note = await answer(system: SongPrompts.explainSystem, user: user, model: model,
+                                      maxTokens: SongPrompts.explainPassageTokens) else { return nil }
+        host.saveNote(note, for: SongNoteKey.passage(lines))
+        phase = .done
+        statusText = ""
+        return note
+    }
+
+    /// The learner's question about the song, answered from its lyrics and kept with it.
+    @discardableResult
+    func ask(_ question: String, in host: some SongLineHost, model: MLXModel) async -> String? {
+        let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty else { return nil }
+        cancelRequested = false
+        askingQuestion = question
+        defer { askingQuestion = nil }
+        guard await ensureLoaded(model) else { return nil }
+        phase = .explaining
+        statusText = "Reading the song…"
+        let song = host.song
+        let earlier = song.questions.reversed()
+            .filter { $0.question.caseInsensitiveCompare(question) != .orderedSame }
+            .map { (question: $0.question, answer: $0.answer) }
+        let user = SongPrompts.askUser(question: question, lines: song.distinctLines, title: song.title,
+                                       artist: song.artist, earlier: Array(earlier))
+        guard let reply = await answer(system: SongPrompts.askSystem, user: user, model: model,
+                                       maxTokens: SongPrompts.askTokens) else { return nil }
+        host.saveNote(reply, for: SongNoteKey.question(question))
+        phase = .done
+        statusText = ""
+        return reply
+    }
+
+    /// One tutor answer, tidied; on failure the phase says so.
+    private func answer(system: String, user: String, model: MLXModel, maxTokens: Int) async -> String? {
+        guard let raw = try? await tutor.complete(system: system, user: user, model: model, maxTokens: maxTokens) else {
+            phase = .failed("The tutor didn't answer. Try again.")
+            return nil
+        }
+        let text = SongPrompts.cleanedExplanation(ConversationPrompts.stripThinkBlocks(raw))
+        guard !text.isEmpty else {
+            phase = .failed("The tutor didn't answer. Try again.")
+            return nil
+        }
+        return text
     }
 }

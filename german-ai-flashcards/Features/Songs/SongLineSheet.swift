@@ -27,7 +27,7 @@ struct SongLineSheet: View {
     /// The song's translation tutor (the reader's rule): the one chosen for it, else the one
     /// that answered its lookups, else the story tutor.
     private var tutor: MLXModel {
-        StoryStudyService.followUpModel(wrote: song.translationModel ?? song.model, fallback: modelManager.selectedStoryModel)
+        SongTutorRule.model(chosen: song.translationModel ?? song.model, fallback: modelManager.selectedStoryModel)
     }
 
     private var key: String { SongText.lineKey(line) }
@@ -185,13 +185,14 @@ struct SongLineSheet: View {
         // On the sheet's root, not a row: this sheet is itself a sheet (ModelPickerButton.present).
         .sheet(isPresented: $choosingTutor) {
             ModelPickerSheet(selection: SongTutorChoiceRow.binding(song: song, current: tutor, context: modelContext),
-                             modelManager: modelManager, mlxService: mlxService, only: StoryStudyService.isEligible)
+                             modelManager: modelManager, mlxService: mlxService, only: SongTutorRule.offers)
         }
     }
 }
 
 /// „with: Gemma 4 E2B German Tutor ▾“: which tutor translates this song. Opens the shared model
-/// picker limited to the German tutors (Apple Intelligence refused lyrics as unsafe content).
+/// picker limited to the German tutors and Apple Intelligence (asked with its permissive
+/// guardrails, SongTutor.swift).
 struct SongTutorChoiceRow: View {
     let tutor: MLXModel
     var choose: () -> Void

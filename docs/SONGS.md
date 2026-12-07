@@ -138,18 +138,54 @@ sorted by how often they are sung. Recounted off the main actor after every save
   wrong about songs.
 - „with: <tutor> ▾“ under „Put the English under every line“ and „Translate again“ picks the
   tutor that translates this song: the shared `ModelPickerSheet` with `only:` the German tutors
-  (`StoryStudyService.isEligible`; Apple Intelligence is left out, it refused lyrics as unsafe
-  content). Kept in `translationModelRaw`, so it syncs. On Android a menu of the tutors on the
+  and Apple Intelligence (`SongTutorRule.offers`). Kept in `translationModelRaw`, so it syncs. On Android a menu of the tutors on the
   phone (`SongTutorMenu`); translating with one also makes it the phone's tutor (one llama.cpp
   model at a time).
-- The tutor is the one chosen for (or already used on) this song, else the story tutor, else whatever is on disk
-  (`StoryStudyService.followUpModel`: the German tutors only, as for stories and job ads);
-  nothing starts a download. MLX tutors don't run in the simulator, so translating and explaining
-  are device / Mac checks. A probe of the prompts on Apple Intelligence (macOS, FoundationModels)
-  numbered every line („1. . Standing at…“, which the parser now takes) but tripped its content
-  guardrail on ordinary lyrics more than once, one more reason songs stay on the tutors.
+- The tutor (`SongTutorRule.model`, SongTutor.swift): Apple Intelligence when it was chosen for
+  this song and is on; else the song's or the story tutor if on disk
+  (`StoryStudyService.followUpModel`); else Apple Intelligence when it's on (the no-download
+  stand-in); else the tutor to download. Nothing starts a download. MLX tutors don't run in the
+  simulator; Apple Intelligence does, so every tutor screen can be tried there.
+
+### Apple Intelligence
+
+Its default guardrails refuse ordinary lyrics („May contain unsafe content“). `SongTutor` (the
+song features' `TutorGenerating`) asks it with `.permissiveContentTransformations`, Apple's
+setting for transforming text the user brought in (`AppleIntelligenceService.generateText(…,
+permissive: true)`); nothing else in the app changes. Probe (Dec 2026, macOS 27, 15 German songs
+from LRCLIB, the shipped prompts, 8 lines a batch, `~/.hermes/cache/scratch/lyrics/fm3`):
+
+| | default | permissive |
+|---|---|---|
+| Batches refused | 22 of 67 | 0 of 67 |
+| Songs with a refusal | 7 of 15 (Leider geil, Schrei nach Liebe: every batch) | 0 |
+| Lines translated | 321 of 489 | 481 of 489 (one batch lost its numbering) |
+| Explain 4 lines / „What is this song about?“ (6 songs) | 2 of 12 refused | 0 of 12 |
+
+Quality is the open question: its grammar notes can be wrong („Springerstiefel“ called a
+shortened „Springerstöcken“, „verstrahlt“ translated „shining“). The footer's „tutors can be
+wrong“ covers it; the German tutors stay first whenever one is on disk.
 - English under the lines is on by default and toggled in the Songtext header
   (`songs.showEnglish`).
+
+## Erklärungen · Several lines, and questions
+
+- **Pick lines** (Songtext header, or ⋯ ▸ Explain several lines): each line becomes a tick row;
+  a chorus sung twice is two places, picked by position (`SongFacts.lines(at:)`,
+  `stanzaStarts`). The bar at the bottom shows the count and Explain (up to
+  `SongPrompts.passageLimit` = 8). `SongPassageSheet` shows the lines with their English and
+  asks `explainPassageUser` (the lines, their English, the line before and after; at most five
+  sentences) on appear when they haven't been explained before; Explain again replaces it.
+  Explained passages are listed under the lyrics („Erklärungen · Lines explained“).
+- **Frag zum Lied** (a section under the lyrics, or ⋯ ▸ Ask about the song): `SongAskSheet`, a
+  question field, four suggested questions, and every question asked, newest first.
+  `askUser` sends each distinct line once (≤ 2,400 characters) and the last two questions and
+  answers; the answer comes from the lyrics, and the prompt forbids invented facts about the band.
+- Both are kept in `lineNotes` (`SongNoteKey`): a passage under its lines joined by a line break,
+  a question under „? “ + the question. No model, codec or sync change; older builds look notes up
+  by one line and never see them. Asking a question again replaces its answer (`upsert`).
+- `SongLineTranslator.isTranslatingSong` keeps the top translate section's progress bar to whole-
+  song runs, not a passage or a question.
 
 ## The deck
 
@@ -205,11 +241,13 @@ sheet is the job ads' (`JobVocabSaveSheet(picks:songID:)`).
 
 ## Debug
 
-`-songs.debugOpen list|song|collect|line|save|import` seeds „[debug] Haltestelle“ (lyrics written
+`-songs.debugOpen list|song|collect|line|save|import|select|passage|ask` seeds „[debug] Haltestelle“ (lyrics written
 for it, with spoken forms; every line's English and one note canned; two words in its deck; one
 lookup; refused while iCloud Sync runs) and opens: the list, the reader, the reader in Collect
 mode with three words picked, the reader with a line's sheet up, the save sheet for the picks, or
-the add sheet with an Apple Music link that it resolves and searches (network). Add `-songs.debugTitle Haltestelle` to seed it without the „[debug]“ prefix (docs screenshots).
+the add sheet with an Apple Music link that it resolves and searches (network), the reader with
+three lines picked, the canned passage's sheet, or the question sheet (one passage and two
+questions canned). Add `-songs.debugTitle Haltestelle` to seed it without the „[debug]“ prefix (docs screenshots).
 
 ## Later
 

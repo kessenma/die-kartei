@@ -3,8 +3,8 @@
 //  german-ai-flashcards
 //
 //  What the tutor is asked about a song (docs/SONGS.md ▸ Zeile für Zeile): its lines in English,
-//  numbered so each answer lands on its line, and one line explained. Pure, so the prompts and
-//  the parsing are tested.
+//  numbered so each answer lands on its line, one line or a few lines explained, and the
+//  learner's own question about the song. Pure, so the prompts and the parsing are tested.
 //
 
 import Foundation
@@ -138,4 +138,78 @@ nonisolated enum SongPrompts {
         text = text.replacingOccurrences(of: "**", with: "")
         return text
     }
+
+    // MARK: A few lines explained together
+
+    /// The most lines explained in one go: a small tutor stays on topic for about a verse.
+    static let passageLimit = 8
+
+    static func explainPassageUser(lines: [String], english: [String?], before: String?, after: String?,
+                                   title: String, artist: String) -> String {
+        let song = artist.isEmpty ? "„\(title)“" : "„\(title)“ by \(artist)"
+        var text = ""
+        if let before, !before.isEmpty { text += "Line before: \(before)\n" }
+        text += "THE LINES:\n"
+        for (index, line) in lines.enumerated() {
+            text += "\(line)\n"
+            if index < english.count, let gloss = english[index], !gloss.isEmpty { text += "   (English: \(gloss))\n" }
+        }
+        if let after, !after.isEmpty { text += "Line after: \(after)\n" }
+        return """
+        From the German song \(song):
+        \(text)
+        Explain THE LINES together in at most five short sentences: what they say together, any \
+        shortened or spoken forms and their written German, and one word or grammar point worth \
+        noticing. Plain English, no lists, no heading.
+        """
+    }
+
+    static let explainPassageTokens = 360
+
+    // MARK: A question about the song
+
+    static let askSystem = """
+    You are a friendly German teacher. A learner is reading the lyrics of a German song and asks \
+    you about it. You answer from the lyrics in plain English, briefly and concretely. When you \
+    mean a line, quote its German. If the lyrics don't tell, say so: you never invent facts about \
+    the song, the singer or the band.
+    """
+
+    /// Questions a learner can tap instead of typing.
+    static let suggestedQuestions = [
+        "What is this song about?",
+        "Who is singing to whom?",
+        "Which words here are slang or spoken German?",
+        "What does the chorus mean?",
+    ]
+
+    /// The lyrics sent with a question: each line once (a chorus once), at most this many
+    /// characters, so the question fits the tutor's window with room for the answer.
+    static let askLyricsLimit = 2_400
+
+    static func askUser(question: String, lines: [String], title: String, artist: String,
+                        earlier: [(question: String, answer: String)] = []) -> String {
+        let song = artist.isEmpty ? "„\(title)“" : "„\(title)“ by \(artist)"
+        var lyrics = ""
+        for line in lines {
+            guard lyrics.count + line.count + 1 <= askLyricsLimit else {
+                lyrics += "…\n"
+                break
+            }
+            lyrics += line + "\n"
+        }
+        var before = ""
+        for pair in earlier.suffix(2) {
+            before += "Earlier question: \(pair.question)\nYour answer: \(pair.answer)\n\n"
+        }
+        return """
+        The lyrics of the German song \(song), each line once:
+        \(lyrics)
+        \(before)The learner asks: \(question.trimmingCharacters(in: .whitespacesAndNewlines))
+
+        Answer in at most five short sentences, in plain English. No lists, no heading.
+        """
+    }
+
+    static let askTokens = 360
 }

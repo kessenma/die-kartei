@@ -131,6 +131,42 @@ extension SongFacts {
 
     var isTranslated: Bool { !distinctLines.isEmpty && untranslatedLines.isEmpty }
 
+    /// Lines explained together, in the order they were asked.
+    var passageNotes: [SongPassageNote] {
+        lineNotes.compactMap { gloss in
+            guard !gloss.german.hasPrefix(SongNoteKey.questionPrefix), gloss.german.contains("\n") else { return nil }
+            return SongPassageNote(lines: gloss.german.components(separatedBy: "\n"), note: gloss.english)
+        }
+    }
+
+    /// The explanation of exactly these lines, if they were explained together before.
+    func passageNote(for lines: [String]) -> String? {
+        noteIndex[SongText.lineKey(SongNoteKey.passage(lines))]
+    }
+
+    /// The learner's questions about the song, newest first.
+    var questions: [SongQuestion] {
+        lineNotes.compactMap { gloss -> SongQuestion? in
+            guard gloss.german.hasPrefix(SongNoteKey.questionPrefix) else { return nil }
+            return SongQuestion(question: String(gloss.german.dropFirst(SongNoteKey.questionPrefix.count)), answer: gloss.english)
+        }.reversed()
+    }
+
+    /// The lines at these places in the song (0 = its first line, counted through every stanza),
+    /// in the order they are sung. A chorus sung twice is two places, picked one at a time.
+    func lines(at positions: Set<Int>) -> [String] {
+        stanzas.joined().enumerated().filter { positions.contains($0.offset) }.map(\.element)
+    }
+
+    /// Where each stanza's first line sits among all the lines, for `lines(at:)`.
+    var stanzaStarts: [Int] {
+        var start = 0
+        return stanzas.map { stanza in
+            defer { start += stanza.count }
+            return start
+        }
+    }
+
     /// What a double-tap answers without the tutor: earlier lookups first, then the spoken forms
     /// („hab“ → habe).
     var knownTranslations: [String: KnownTranslation] {
@@ -140,6 +176,37 @@ extension SongFacts {
         }
         return known.merging(SongSpeech.knownTranslations(in: lyrics)) { lookup, _ in lookup }
     }
+}
+
+/// What the song's notes hold besides one line's explanation (docs/SONGS.md ▸ Erklärungen).
+/// Every note is a `SongLineGloss` in `lineNotes`, told apart by its key, so the sync payload
+/// and older app versions need no change (they look notes up by one line and never see these):
+/// a few lines explained together are keyed by the lines joined with a line break, a question
+/// by „? “ and the question.
+nonisolated enum SongNoteKey {
+    static let questionPrefix = "? "
+
+    static func passage(_ lines: [String]) -> String {
+        lines.map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: "\n")
+    }
+
+    static func question(_ question: String) -> String {
+        questionPrefix + question.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+/// A few lines explained together.
+nonisolated struct SongPassageNote: Identifiable, Hashable {
+    let lines: [String]
+    let note: String
+    var id: String { SongNoteKey.passage(lines) }
+}
+
+/// A question the learner asked about the song, and the tutor's answer.
+nonisolated struct SongQuestion: Identifiable, Hashable {
+    let question: String
+    let answer: String
+    var id: String { question }
 }
 
 enum SongMatch {

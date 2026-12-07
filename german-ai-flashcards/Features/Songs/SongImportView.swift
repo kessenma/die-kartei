@@ -291,7 +291,7 @@ struct SongImportView: View {
     }
 
     /// A German tutor is on this device, so „Save & translate“ can start straight away.
-    private var canTranslate: Bool { StoryStudyService.readyModel != nil }
+    private var canTranslate: Bool { SongTutorRule.anyReady }
 
     private func save(_ match: LyricsMatch, translate: Bool) {
         if let existing = existing(match) {

@@ -7,7 +7,8 @@
 //  words washed in colour, looked-up words underlined, spoken forms („hab'“, „gibt's“) dotted and
 //  answered without the tutor. The tutor can put each line's English under it and explain one
 //  line. Above the lyrics: how much of the song the learner's cards already cover, and the words
-//  that are missing, the most sung first, to pick and turn into cards in one sheet.
+//  that are missing, the most sung first, to pick and turn into cards in one sheet. Lines can be
+//  picked and explained together, and the tutor asked about the song (SongTutorSheets.swift).
 //
 
 import SwiftUI
@@ -24,6 +25,11 @@ struct SongDetailView: View {
     var debugPicks: [String] = []
     /// `-songs.debugOpen line`: open the line sheet for this line.
     var debugLine: String? = nil
+    /// `-songs.debugOpen select|passage`: open with these lines picked (and their sheet up).
+    var debugLines: [String] = []
+    var debugOpenPassage = false
+    /// `-songs.debugOpen ask`: open the question sheet.
+    var debugAsk = false
     #endif
 
     @Environment(\.modelContext) private var modelContext
@@ -39,6 +45,11 @@ struct SongDetailView: View {
     @State private var choosingTutor = false
     @State private var openLine: SongLineRef?
     @State private var autoStarted = false
+    /// Picking lines to explain together: the picked places in the song (`SongFacts.lines(at:)`).
+    @State private var selectingLines = false
+    @State private var pickedLines: Set<Int> = []
+    @State private var openPassage: SongPassageRef?
+    @State private var showAsk = false
     @AppStorage("songs.showEnglish") private var showEnglish = true
 
     @State private var readingTimer = StoryReadingTimer()
@@ -60,10 +71,11 @@ struct SongDetailView: View {
     @State private var speech: GlossaryHighlight = .none
     @State private var speechMatches: [SongSpeechMatch] = []
 
-    /// The tutor for lookups and translations: the one already used for this song, else the
-    /// learner's story tutor, else whatever is on disk. Never starts a download.
+    /// The tutor for lookups and translations: the one chosen for this song, else the learner's
+    /// story tutor, else whatever is on disk, else Apple Intelligence (`SongTutorRule`). Never
+    /// starts a download.
     private var tutor: MLXModel {
-        StoryStudyService.followUpModel(wrote: song.translationModel ?? song.model, fallback: modelManager.selectedStoryModel)
+        SongTutorRule.model(chosen: song.translationModel ?? song.model, fallback: modelManager.selectedStoryModel)
     }
 
     private var theme: ModelTheme { tutor.theme }
@@ -76,6 +88,8 @@ struct SongDetailView: View {
             translateSection
             coverageSection
             lyricsSection
+            askSection
+            passagesSection
             speechSection
             lookupSection
             deckSection
@@ -83,7 +97,9 @@ struct SongDetailView: View {
         .themedListScreen()
         .tint(accent)
         .safeAreaInset(edge: .bottom) {
-            if collecting || !basket.isEmpty || collectNote != nil {
+            if selectingLines {
+                selectTray
+            } else if collecting || !basket.isEmpty || collectNote != nil {
                 collectTray
             }
         }
@@ -92,7 +108,10 @@ struct SongDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
-                    withAnimation(.snappy) { collecting.toggle() }
+                    withAnimation(.snappy) {
+                        collecting.toggle()
+                        if collecting { selectingLines = false }
+                    }
                 } label: {
                     Image(systemName: collecting ? "checklist.checked" : "checklist")
                 }
@@ -103,6 +122,17 @@ struct SongDetailView: View {
                             Label("Open in \(song.sourceKind.label)", systemImage: "arrow.up.right.square")
                         }
                     }
+                    Button {
+                        startSelecting()
+                    } label: {
+                        Label("Explain several lines", systemImage: "text.line.first.and.arrowtriangle.forward")
+                    }
+                    Button {
+                        showAsk = true
+                    } label: {
+                        Label("Ask about the song", systemImage: "questionmark.bubble")
+                    }
+                    Divider()
                     Button {
                         showEdit = true
                     } label: {
@@ -170,9 +200,17 @@ struct SongDetailView: View {
             )
             .tint(accent)
         }
+        .sheet(item: $openPassage) { ref in
+            SongPassageSheet(song: song, lines: ref.lines, tutor: tutor, translator: translatorService)
+                .tint(accent)
+        }
+        .sheet(isPresented: $showAsk) {
+            SongAskSheet(song: song, tutor: tutor, translator: translatorService)
+                .tint(accent)
+        }
         .sheet(isPresented: $choosingTutor) {
             ModelPickerSheet(selection: SongTutorChoiceRow.binding(song: song, current: tutor, context: modelContext),
-                             modelManager: modelManager, mlxService: mlxService, only: StoryStudyService.isEligible)
+                             modelManager: modelManager, mlxService: mlxService, only: SongTutorRule.offers)
         }
         .sheet(isPresented: $showEdit) {
             SongEditSheet(song: song) {
@@ -192,6 +230,23 @@ struct SongDetailView: View {
                 Task {
                     try? await Task.sleep(for: .seconds(1.5))
                     openLine = SongLineRef(line: debugLine)
+                }
+            }
+            if !debugLines.isEmpty, pickedLines.isEmpty {
+                selectingLines = true
+                let all = song.stanzas.joined().map { SongText.lineKey($0) }
+                pickedLines = Set(debugLines.compactMap { line in all.lastIndex(of: SongText.lineKey(line)) })
+                if debugOpenPassage {
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.5))
+                        openPassage = SongPassageRef(lines: debugLines)
+                    }
+                }
+            }
+            if debugAsk, !showAsk {
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    showAsk = true
                 }
             }
             #endif
@@ -371,16 +426,17 @@ struct SongDetailView: View {
         let index = song.translationIndex
         let notes = song.noteIndex
         let stanzas = song.stanzas
+        let starts = song.stanzaStarts
         Section {
             if stanzas.isEmpty {
                 Text("These lyrics are empty. Add them under ⋯ ▸ Edit the lyrics.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            ForEach(Array(stanzas.enumerated()), id: \.offset) { _, stanza in
+            ForEach(Array(stanzas.enumerated()), id: \.offset) { stanzaIndex, stanza in
                 VStack(alignment: .leading, spacing: showEnglish ? 10 : 2) {
-                    ForEach(Array(stanza.enumerated()), id: \.offset) { _, line in
-                        lineView(line, english: showEnglish ? song.english(for: line) : nil,
+                    ForEach(Array(stanza.enumerated()), id: \.offset) { lineIndex, line in
+                        lineView(line, at: starts[stanzaIndex] + lineIndex, english: showEnglish ? song.english(for: line) : nil,
                                  hasNote: notes[SongText.lineKey(line)] != nil)
                     }
                 }
@@ -390,6 +446,15 @@ struct SongDetailView: View {
             HStack {
                 Text("Songtext").themedSectionHeader()
                 Spacer()
+                Button {
+                    if selectingLines { stopSelecting() } else { startSelecting() }
+                } label: {
+                    Text(selectingLines ? "Done" : "Pick lines").font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
+                .textCase(nil)
+                .accessibilityHint("Pick a few lines for the tutor to explain together.")
                 if !index.isEmpty {
                     Toggle(isOn: $showEnglish) {
                         Text("English").font(.caption)
@@ -400,14 +465,51 @@ struct SongDetailView: View {
                 }
             }
         } footer: {
-            Text(collecting
+            Text(selectingLines
+                 ? "Tap the lines to explain together, up to \(SongPrompts.passageLimit), then Explain in the bar below."
+                 : collecting
                  ? "Collecting: tap the words you don't know, or select a phrase and choose Add to deck. Add them all from the bar below."
                  : "Double-tap a word to translate it; select a phrase to translate it, save it or add it to the deck. Dotted words are spoken German („hab'“ = habe). Tap the bubble beside a line for its English and the tutor's explanation.")
         }
         .themedListRow()
     }
 
-    private func lineView(_ line: String, english: String?, hasNote: Bool) -> some View {
+    @ViewBuilder
+    private func lineView(_ line: String, at position: Int, english: String?, hasNote: Bool) -> some View {
+        if selectingLines {
+            pickLineRow(line, at: position, english: english)
+        } else {
+            readLineView(line, english: english, hasNote: hasNote)
+        }
+    }
+
+    /// A line while picking lines: the whole row taps it in or out.
+    private func pickLineRow(_ line: String, at position: Int, english: String?) -> some View {
+        let picked = pickedLines.contains(position)
+        return Button {
+            togglePick(position)
+        } label: {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(picked ? accent : .secondary)
+                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(line).font(.body).foregroundStyle(.primary)
+                    if let english {
+                        Text(english).font(.subheadline).italic().foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 2)
+            .background(picked ? accent.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+    }
+
+    private func readLineView(_ line: String, english: String?, hasNote: Bool) -> some View {
         HStack(alignment: .top, spacing: 6) {
             VStack(alignment: .leading, spacing: 2) {
                 SelectableGermanText(
@@ -450,9 +552,9 @@ struct SongDetailView: View {
     private var translateSection: some View {
         let missing = song.untranslatedLines.count
         let total = song.distinctLines.count
-        if total > 0, missing > 0 || translatorService.isRunning {
+        if total > 0, missing > 0 || translatorService.isTranslatingSong {
             Section {
-                if translatorService.isRunning, translatorService.explainingLine == nil, translatorService.retranslatingLine == nil {
+                if translatorService.isTranslatingSong {
                     VStack(alignment: .leading, spacing: 6) {
                         ProgressView(value: translatorService.progress)
                         HStack {
@@ -492,6 +594,100 @@ struct SongDetailView: View {
             }
             .themedListRow()
         }
+    }
+
+    /// „Frag zum Lied“: the way into the questions, with the last one asked.
+    @ViewBuilder
+    private var askSection: some View {
+        let asked = song.questions
+        if tutor.isDownloaded || !asked.isEmpty {
+            Section {
+                Button {
+                    showAsk = true
+                } label: {
+                    Label(asked.isEmpty ? "Ask the tutor about this song" : "Ask another question", systemImage: "questionmark.bubble")
+                }
+                if let last = asked.first {
+                    Button {
+                        showAsk = true
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(last.question).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                            Text(last.answer).font(.subheadline).foregroundStyle(.secondary).lineLimit(3)
+                            if asked.count > 1 {
+                                Text("\(asked.count - 1) more").font(.caption).foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                Text("Frag zum Lied · Ask about the song").themedSectionHeader()
+            } footer: {
+                if asked.isEmpty {
+                    Text("What it's about, who sings to whom, why a line says it that way. The tutor answers from the lyrics.")
+                }
+            }
+            .themedListRow()
+        }
+    }
+
+    /// Lines explained together before, to open again.
+    @ViewBuilder
+    private var passagesSection: some View {
+        let passages = song.passageNotes
+        if !passages.isEmpty {
+            Section {
+                ForEach(passages) { passage in
+                    Button {
+                        openPassage = SongPassageRef(lines: passage.lines)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(SongPassageRef.title(passage.lines)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                            Text(passage.note).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                Text("Erklärungen · Lines explained").themedSectionHeader()
+            }
+            .themedListRow()
+        }
+    }
+
+    private var selectTray: some View {
+        let count = pickedLines.count
+        let tooMany = count > SongPrompts.passageLimit
+        return VStack(spacing: 4) {
+            HStack(spacing: 12) {
+                Button("Cancel") { stopSelecting() }
+                    .font(.subheadline)
+                Spacer()
+                Text(count == 0 ? "Tap the lines" : "\(count) \(count == 1 ? "line" : "lines")")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(count == 0 ? .secondary : .primary)
+                Button {
+                    openPassage = SongPassageRef(lines: song.lines(at: pickedLines))
+                } label: {
+                    Label("Explain", systemImage: "text.bubble")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .tint(accent)
+                .disabled(count == 0 || tooMany)
+            }
+            if tooMany {
+                Text("Up to \(SongPrompts.passageLimit) lines at a time.")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
     }
 
     @ViewBuilder
@@ -773,6 +969,24 @@ struct SongDetailView: View {
         }
     }
 
+    private func startSelecting() {
+        withAnimation(.snappy) {
+            collecting = false
+            selectingLines = true
+        }
+    }
+
+    private func stopSelecting() {
+        withAnimation(.snappy) {
+            selectingLines = false
+            pickedLines = []
+        }
+    }
+
+    private func togglePick(_ position: Int) {
+        if pickedLines.contains(position) { pickedLines.remove(position) } else { pickedLines.insert(position) }
+    }
+
     private func translateAll() {
         let service = translatorService
         let model = tutor
@@ -809,4 +1023,17 @@ struct SongDetailView: View {
 struct SongLineRef: Identifiable {
     let id = UUID()
     let line: String
+}
+
+/// Lines opened together in `SongPassageSheet`.
+struct SongPassageRef: Identifiable {
+    let id = UUID()
+    let lines: [String]
+
+    /// „first line … last line“, for the list of explanations.
+    static func title(_ lines: [String]) -> String {
+        guard let first = lines.first else { return "" }
+        guard lines.count > 1, let last = lines.last else { return first }
+        return "\(first) … \(last)"
+    }
 }

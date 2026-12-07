@@ -2,13 +2,15 @@
 //  SongDebug.swift
 //  german-ai-flashcards
 //
-//  `-songs.debugOpen list|song|collect|line|save|import`: the song reader on a simulator that
+//  `-songs.debugOpen list|song|collect|line|save|import|select|passage|ask`: the song reader on a simulator that
 //  can't tap its way in or run the tutor. Seeds one song the first time (title starts „[debug]“;
 //  refused while iCloud Sync runs): lyrics written for this, with its spoken forms, the English of
 //  every line and one line's note canned in, two of its words in its deck and one lookup.
 //  `collect` opens it in Collect mode with words picked, `line` with a line's sheet up, `save`
 //  the save sheet for the picks, `import` the add sheet with an Apple Music link in it (that one goes
-//  to the network). `-songs.debugTitle <name>` seeds under that name instead (docs screenshots).
+//  to the network), `select` with four lines picked, `passage` with their sheet up, `ask` the
+//  question sheet (one passage and two questions canned in). `-songs.debugTitle <name>` seeds
+//  under that name instead (docs screenshots).
 //  DEBUG only (docs/SONGS.md).
 //
 
@@ -17,7 +19,7 @@ import SwiftUI
 import SwiftData
 
 enum SongDebugOpen: String, Identifiable, CaseIterable {
-    case list, song, collect, line, save, `import`
+    case list, song, collect, line, save, `import`, select, passage, ask
 
     var id: String { rawValue }
 
@@ -72,12 +74,28 @@ enum SongDebugSeeder {
         "Oh, oh, lalala": "Oh, oh, lalala",
     ]
 
+    static let passage = [
+        "Is' schon okay, is' schon gut",
+        "mir fehlt grad nur ein bisschen Mut",
+        "Is' schon okay, is' schon gut",
+        "wir fahr'n nach Haus, wie man das tut",
+    ]
+    static let passageNote = "The singer tells themself it's fine while admitting they lack the courage to say more, so they just go home as usual. „Is'“ is spoken „ist“ and „fahr'n“ is „fahren“. „Wie man das tut“ uses „man“, the general „one“ or „you“: the way people do."
+    static let questions: [(String, String)] = [
+        ("Who is singing to whom?", "The singer speaks to someone they see at the bus stop: „Ich hab' dich gestern noch geseh'n“. The other person says there is nothing left to say, so it sounds like the end of a relationship."),
+        ("What is this song about?", "It's about meeting someone at a bus stop after a break-up and not finding the courage to talk. The chorus „Is' schon okay, is' schon gut“ repeats that it's fine, though the next line says courage is missing."),
+    ]
+
     static let note = "„Mir fehlt Mut“ means „I lack courage“: in German the thing that is missing is the subject and the person is in the dative (mir). „Grad“ is spoken German for „gerade“, here „right now“."
 
     @discardableResult
     static func seed(in context: ModelContext) -> Song? {
         let all = (try? context.fetch(FetchDescriptor<Song>())) ?? []
-        if let existing = all.first(where: { $0.title == title }) { return existing }
+        if let existing = all.first(where: { $0.title == title }) {
+            cannedNotes(on: existing)
+            try? context.save()
+            return existing
+        }
         guard !SyncManager.shared.isRunning else { return nil }
         let song = Song(title: title, artist: "Die Kartei", lyrics: lyrics, sourceKind: .paste)
         song.album = "Beispiele"
@@ -87,11 +105,24 @@ enum SongDebugSeeder {
         song.translationModelRaw = MLXModel.appleIntelligence.rawValue
         song.setNote(note, for: "mir fehlt grad nur ein bisschen Mut")
         song.recordLookup(german: "fehlen", english: "to be missing")
+        cannedNotes(on: song)
         context.insert(song)
         SongDeckStore.saveWord(german: "die Haltestelle", english: "stop (bus, tram)", song: song, feedsCoach: false, context: context)
         SongDeckStore.saveWord(german: "der Regen", english: "rain", song: song, feedsCoach: false, context: context)
         try? context.save()
         return song
+    }
+}
+
+extension SongDebugSeeder {
+    /// The passage note and the questions, added to a song seeded before they existed.
+    static func cannedNotes(on song: Song) {
+        if song.passageNote(for: passage) == nil {
+            song.setNote(passageNote, for: SongNoteKey.passage(passage))
+        }
+        if song.questions.isEmpty {
+            for (question, answer) in questions { song.setNote(answer, for: SongNoteKey.question(question)) }
+        }
     }
 }
 
@@ -120,6 +151,13 @@ struct SongDebugScreen: View {
                 case .line:
                     SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService,
                                    debugLine: "mir fehlt grad nur ein bisschen Mut")
+                case .select, .passage:
+                    SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService,
+                                   debugLines: open == .passage ? SongDebugSeeder.passage
+                                       : Array(SongDebugSeeder.passage.prefix(2)) + ["wir fahr'n nach Haus, wie man das tut"],
+                                   debugOpenPassage: open == .passage)
+                case .ask:
+                    SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService, debugAsk: true)
                 case .save:
                     JobVocabSaveSheet(
                         picks: SongDebugSeeder.pickedWords.map {
