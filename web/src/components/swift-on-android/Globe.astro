@@ -2,10 +2,10 @@
 /*
   The dotted globe in the Android port post: each land dot is coloured by its country's
   Android share of mobile page views (StatCounter, one month). Data: public/assets/data/
-  android-globe.json and scripts/android_globe_shares.json, both written by
+  android-globe.json and src/data/android_globe_shares.json, both written by
   scripts/android_globe.py. The canvas needs JS; the numbers beside it don't.
 */
-import data from '../../../scripts/android_globe_shares.json';
+import data from '../../data/android_globe_shares.json';
 
 const s = data.shares as Record<string, { android: number; ios: number }>;
 const pct = (c: string) => Math.round(s[c].android);

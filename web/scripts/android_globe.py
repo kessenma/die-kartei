@@ -9,8 +9,8 @@ its country's Android share of mobile page views (StatCounter Global Stats, one 
 
 Inputs:
   - Natural Earth 1:110m countries (public domain), downloaded to a scratch dir.
-  - StatCounter's CSV export, one request per country, saved next to this script as
-    android_globe_shares.json so the figure can be rebuilt without the network.
+  - StatCounter's CSV export, one request per country, saved as src/data/android_globe_shares.json
+    (the post reads its numbers from there) so the figure can be rebuilt without the network.
 
 Output: {"month", "n", "dots": [[index, share], ...]}. `index` is the dot's place on an
 n-point Fibonacci sphere (the page rebuilds lat/lon from it); `share` is Android's percent,
@@ -26,7 +26,7 @@ import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SHARES = os.path.join(HERE, "android_globe_shares.json")
+SHARES = os.path.join(HERE, "..", "src", "data", "android_globe_shares.json")
 OUT = os.path.join(HERE, "..", "public", "assets", "data", "android-globe.json")
 NE_URL = ("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
           "ne_110m_admin_0_countries.geojson")
