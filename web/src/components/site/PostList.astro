@@ -4,6 +4,7 @@
 import gt from '../../data/german_tutor.yml';
 import kb from '../../data/kolibri_bakeoff.yml';
 import ap from '../../data/apple_pencil_lessons.yml';
+import sa from '../../data/swift_on_android.yml';
 import PostCard from './PostCard.astro';
 import site from '../../data/site.yml';
 
@@ -15,9 +16,10 @@ const { grouped = false } = Astro.props;
 // Each topic's posts in reading order.
 const topics = [
   { title: 'The lessons', lead: 'How the exercises are designed, and what I still have to test.', posts: [ap] },
+  { title: 'The app', lead: 'How the app itself is built, on iPhone and now on Android.', posts: [sa] },
   { title: 'The tutor model', lead: 'Training the German tutor that runs in the app, and choosing its teacher.', more: { text: 'The models on Hugging Face', href: site.links.huggingface }, posts: [gt, kb] },
 ];
-const newestFirst = [ap, kb, gt];
+const newestFirst = [sa, ap, kb, gt];
 ---
 {grouped ? (
   topics.map((t) => (
