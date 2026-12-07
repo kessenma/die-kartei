@@ -228,6 +228,28 @@ sent. You can also paste lyrics yourself, and fix a wrong line.
 
 <Shots>
   <Shot
+    id="hoeren-18-song-add"
+    where="sim"
+    alt="Adding a song: a field for a Spotify, YouTube, Apple Music or SoundCloud link, a search by title, and Paste the lyrics yourself"
+    marks={[
+      { title: 'A link', text: 'Copy it from Share in the music app, then paste.', x: 22, y: 215 },
+      { title: 'Or search', text: 'Title and artist.', x: 22, y: 411 },
+      { title: 'lrclib.net', text: 'Where the lyrics come from, and what is sent.', x: 22, y: 602 },
+    ]}
+  >
+    The add sheet before a search. Hören ▸ Lieder ▸ + (or `-songs.debugOpen list` and tap +).
+  </Shot>
+  <Shot
+    id="hoeren-19-song-save"
+    where="phone-tutor"
+    alt="A search result's lyrics with Save and Save & translate at the bottom"
+    marks={[
+      { title: 'Save & translate', text: 'Opens the song with the English already coming in.', x: 290, y: 800 },
+    ]}
+  >
+    Search for a song, open a result, and shoot its lyrics with the two buttons at the bottom. Only shows Save & translate with a German tutor downloaded. Pick a song whose lyrics are fine to show, or scroll so few lines show.
+  </Shot>
+  <Shot
     id="hoeren-15-song-coverage"
     where="sim"
     alt="A song in the reader: your cards cover 53% of it, and the words not in a deck yet, the most sung first"
@@ -237,7 +259,40 @@ sent. You can also paste lyrics yourself, and fix a wrong line.
       { title: 'Pick all', text: 'Picks every missing word for one Add to deck.', x: 22, y: 805 },
     ]}
   >
-    The reader's top: the coverage bar and the first missing words. `-songs.debugOpen song -songs.debugTitle Haltestelle`.
+    The reader of a translated song: the coverage bar and the first missing words. `-songs.debugOpen song -songs.debugTitle Haltestelle`.
+  </Shot>
+</Shots>
+
+- **Save & translate** saves the song and starts the English straight away. It shows when a
+  German tutor is downloaded.
+- **Wie viel verstehst du? · What you know**: the share of the song's words your cards already
+  cover, counting the Wortschatz words you have studied. The words in no deck yet come first,
+  the most sung at the top. Small words, names and sung sounds like „oh“ are left out.
+- **Umgangssprache · Song German**: forms like „hab'“, „nix“, „gibt's“ and „fahr'n“ are dotted and
+  written out under the song. A double-tap gives the written form; „hab'“ counts as „habe“.
+- Turn on Collect and tap the words you don't know. They go into the song's own deck, each card
+  with the line it was sung in.
+- Spotify and Apple Music don't share their lyrics with other apps, so the app reads only which
+  song a link is.
+
+## Lieder übersetzen · Translate a song
+
+<Tags of="tutor hoeren lesen" />
+
+The tutor puts the English under every line. The button is at the top of a song until every
+line has its English; a chorus is translated once.
+
+<Shots>
+  <Shot
+    id="hoeren-20-song-translate"
+    where="phone-tutor"
+    alt="The top of a song: Put the English under every line, and the tutor it uses"
+    marks={[
+      { title: 'Translate', text: 'Every line, eight at a time. Stop keeps what came back.', x: 22, y: 330 },
+      { title: 'with:', text: 'Which downloaded tutor translates this song.', x: 22, y: 395 },
+    ]}
+  >
+    Open a song with no English yet (a new one, saved with Save). The top shows the translate button and the "with:" row.
   </Shot>
   <Shot
     id="hoeren-16-song-lyrics"
@@ -265,18 +320,13 @@ sent. You can also paste lyrics yourself, and fix a wrong line.
   </Shot>
 </Shots>
 
-- **Wie viel verstehst du? · What you know**: the share of the song's words your cards already
-  cover, counting the Wortschatz words you have studied. The words in no deck yet come first,
-  the most sung at the top. Small words, names and sung sounds like „oh“ are left out.
-- **Umgangssprache · Song German**: forms like „hab'“, „nix“, „gibt's“ and „fahr'n“ are dotted and
-  written out under the song. A double-tap gives the written form; „hab'“ counts as „habe“.
-- Double-tap a word for the tutor's translation, or turn on Collect and tap the words you don't know. They
-  go into the song's own deck, each card with the line it was sung in.
-- **Zeile für Zeile · Line by line**: the German tutor puts the English under every line (a chorus
-  once) and explains a line on request. The English of a line stays hidden until you ask, so you
-  can guess first.
-- Spotify and Apple Music don't share their lyrics with other apps, so the app reads only which
-  song a link is.
+- **with: …** picks which downloaded German tutor translates the song; the choice stays
+  with the song.
+- The bubble beside a line opens it up close: its English stays hidden until you ask, so you can
+  guess first. **Translate again** asks for a new English; **Explain this line** gives the
+  meaning, the spoken forms and one thing worth noticing.
+- Double-tap a word for the tutor's translation of that word.
+- English under the lines can be hidden with the English button above the Songtext.
 
 ## Statistik · What you hear well
 

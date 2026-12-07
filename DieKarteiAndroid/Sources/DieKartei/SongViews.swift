@@ -15,6 +15,8 @@ struct SongListView: View {
     @State var library = SongLibrary.shared
     @State var showImport = false
     @State var openedSong: UUID?
+    /// „Save & translate“: the song opens with its lines being translated.
+    @State var translateOnOpen = false
 
     var body: some View {
         List {
@@ -71,10 +73,13 @@ struct SongListView: View {
             }
         }
         .navigationDestination(isPresented: Binding(get: { openedSong != nil }, set: { if !$0 { openedSong = nil } })) {
-            if let openedSong { SongDetailView(songID: openedSong) }
+            if let openedSong { SongDetailView(songID: openedSong, startTranslating: translateOnOpen) }
         }
         .sheet(isPresented: $showImport) {
-            SongImportView { id in openedSong = id }
+            SongImportView { id, translate in
+                translateOnOpen = translate
+                openedSong = id
+            }
         }
         .onAppear { library.reload() }
     }
@@ -140,7 +145,8 @@ struct SongsEntryRow: View {
 // MARK: - Add sheet (iOS SongImportView)
 
 struct SongImportView: View {
-    var onOpen: (UUID) -> Void
+    /// The saved song, and whether to start translating its lines as it opens.
+    var onOpen: (UUID, _ translate: Bool) -> Void
 
     @Environment(\.dismiss) var dismiss
     @State var library = SongLibrary.shared
@@ -291,7 +297,7 @@ struct SongImportView: View {
             Section {
                 ForEach(matches, id: \.id) { match in
                     NavigationLink {
-                        SongLyricsPreview(match: match) { save(match) }
+                        SongLyricsPreview(match: match, canTranslate: canTranslate) { save(match, translate: $0) }
                     } label: {
                         SongMatchRow(match: match, alreadySaved: library.existing(match) != nil)
                     }
@@ -313,8 +319,9 @@ struct SongImportView: View {
     var pasteSection: some View {
         Section {
             NavigationLink {
-                SongPasteForm(initialTitle: reference?.title ?? "", initialArtist: reference?.artist ?? "") { title, artist, lyrics in
-                    savePasted(title: title, artist: artist, lyrics: lyrics)
+                SongPasteForm(initialTitle: reference?.title ?? "", initialArtist: reference?.artist ?? "",
+                              canTranslate: canTranslate) { title, artist, lyrics, translate in
+                    savePasted(title: title, artist: artist, lyrics: lyrics, translate: translate)
                 }
             } label: {
                 Label("Paste the lyrics yourself", decorativeSystemImage: "doc.on.clipboard")
@@ -380,27 +387,30 @@ struct SongImportView: View {
         phase = matches.isEmpty ? .failed(LyricsError.nothingFound.errorDescription ?? "") : .done
     }
 
-    func save(_ match: LyricsMatch) {
+    /// A tutor is on this phone, so „Save & translate“ can start straight away.
+    var canTranslate: Bool { TutorStore.shared.available != nil }
+
+    func save(_ match: LyricsMatch, translate: Bool) {
         if let existing = library.existing(match) {
-            open(existing.id)
+            open(existing.id, translate: translate)
             return
         }
         let song = SongRecord.from(match, link: linkKind, url: linkURL, reference: reference)
         guard library.save(song) else { return }
-        open(song.id)
+        open(song.id, translate: translate)
     }
 
-    func savePasted(title: String, artist: String, lyrics: String) {
+    func savePasted(title: String, artist: String, lyrics: String, translate: Bool) {
         let song = SongRecord.pasted(title: title, artist: artist, lyrics: lyrics, link: linkKind, url: linkURL, reference: reference)
         guard library.save(song) else { return }
-        open(song.id)
+        open(song.id, translate: translate)
     }
 
-    func open(_ id: UUID) {
+    func open(_ id: UUID, translate: Bool) {
         dismiss()
         Task {
             try? await Task.sleep(nanoseconds: 350_000_000)
-            onOpen(id)
+            onOpen(id, translate)
         }
     }
 }
@@ -444,10 +454,57 @@ struct SongMatchRow: View {
     }
 }
 
+/// „Save“ and „Save & translate“ under a song about to be saved (iOS `SongSaveBar`). Without a
+/// tutor on the phone only „Save“ is offered.
+struct SongSaveBar: View {
+    var canTranslate: Bool
+    var disabled = false
+    var onSave: (_ translate: Bool) -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                if canTranslate {
+                    Button {
+                        onSave(false)
+                    } label: {
+                        Text("Save").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    Button {
+                        onSave(true)
+                    } label: {
+                        Text("Save & translate").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                } else {
+                    // Alone, it is the screen's one action.
+                    Button {
+                        onSave(false)
+                    } label: {
+                        Text("Save").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            .disabled(disabled)
+            if !canTranslate {
+                Text("Download a tutor in Settings ▸ Model & Downloads to translate the lines.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(ThemeSystemColor.overlayCard)
+    }
+}
+
 /// The lyrics of one search result, to check before saving.
 struct SongLyricsPreview: View {
     let match: LyricsMatch
-    var onSave: () -> Void
+    var canTranslate = false
+    var onSave: (_ translate: Bool) -> Void
 
     var body: some View {
         List {
@@ -469,11 +526,8 @@ struct SongLyricsPreview: View {
         .themedListScreen()
         .navigationTitle(match.trackName)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Save") { onSave() }
-                    .fontWeight(.semibold)
-            }
+        .safeAreaInset(edge: .bottom) {
+            SongSaveBar(canTranslate: canTranslate, onSave: onSave)
         }
     }
 }
@@ -482,7 +536,8 @@ struct SongLyricsPreview: View {
 struct SongPasteForm: View {
     var initialTitle = ""
     var initialArtist = ""
-    var onSave: (_ title: String, _ artist: String, _ lyrics: String) -> Void
+    var canTranslate = false
+    var onSave: (_ title: String, _ artist: String, _ lyrics: String, _ translate: Bool) -> Void
 
     @State var title = ""
     @State var artist = ""
@@ -516,13 +571,9 @@ struct SongPasteForm: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("Paste the lyrics")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Save") {
-                    onSave(title.trimmingCharacters(in: .whitespaces), artist.trimmingCharacters(in: .whitespaces), lyrics)
-                }
-                .fontWeight(.semibold)
-                .disabled(!canSave)
+        .safeAreaInset(edge: .bottom) {
+            SongSaveBar(canTranslate: canTranslate, disabled: !canSave) { translate in
+                onSave(title.trimmingCharacters(in: .whitespaces), artist.trimmingCharacters(in: .whitespaces), lyrics, translate)
             }
         }
         .onAppear {
@@ -544,6 +595,9 @@ struct SongLineRef: Identifiable {
 
 struct SongDetailView: View {
     let songID: UUID
+    /// Opened from „Save & translate“: start putting the English under the lines on appear.
+    var startTranslating = false
+    @State var autoStarted = false
     @State var library = SongLibrary.shared
     @State var tutors = TutorStore.shared
     @State var translator = SongLineTranslator(tutor: TutorStore.shared)
@@ -582,9 +636,10 @@ struct SongDetailView: View {
         List {
             if let song {
                 headerSection(song).themedListRow()
+                // Translating is what most songs are opened for, so it comes first.
+                translateSection(song)
                 coverageSection
                 lyricsSection(song)
-                translateSection(song)
                 speechSection
                 lookupSection(song)
                 deckSection(song)
@@ -656,6 +711,10 @@ struct SongDetailView: View {
             setUp()
             readingTimer.start()
             library.addReading(0, to: songID, opened: Date())
+            if startTranslating, !autoStarted, let tutor, let song, !song.untranslatedLines.isEmpty {
+                autoStarted = true
+                Task { await translator.translate(SongRecordHost(id: songID), model: tutor) }
+            }
         }
         .onDisappear {
             flushReading()
@@ -684,7 +743,7 @@ struct SongDetailView: View {
                     Text(song.artist)
                         .font(.title3.weight(.semibold))
                 }
-                if let album = song.album, !album.isEmpty {
+                if let album = song.album, !album.isEmpty, album.caseInsensitiveCompare(song.artist) != .orderedSame {
                     Text(album)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -929,7 +988,10 @@ struct SongDetailView: View {
                     } label: {
                         Label(missing == total ? "Put the English under every line" : "Translate the other \(missing) lines",
                               decorativeSystemImage: "character.book.closed")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.borderedProminent)
                     SongTutorMenu(songID: songID, tutor: tutor)
                     if case .failed(let message) = translator.phase {
                         Text(message).font(.caption).foregroundStyle(.orange)

@@ -16,7 +16,8 @@ struct SongImportView: View {
     var mlxService: MLXGenerationService
     /// A link handed over from outside (a debug argument for now; a share extension later).
     var initialLink: String? = nil
-    var onOpen: (Song) -> Void
+    /// The saved song, and whether to start translating its lines as it opens.
+    var onOpen: (Song, _ translate: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -168,7 +169,7 @@ struct SongImportView: View {
             Section {
                 ForEach(matches) { match in
                     NavigationLink {
-                        SongLyricsPreview(match: match) { save(match) }
+                        SongLyricsPreview(match: match, canTranslate: canTranslate) { save(match, translate: $0) }
                     } label: {
                         SongMatchRow(match: match, alreadySaved: existing(match) != nil)
                     }
@@ -190,8 +191,9 @@ struct SongImportView: View {
     private var pasteSection: some View {
         Section {
             NavigationLink {
-                SongPasteForm(initialTitle: reference?.title ?? "", initialArtist: reference?.artist ?? "") { title, artist, lyrics in
-                    savePasted(title: title, artist: artist, lyrics: lyrics)
+                SongPasteForm(initialTitle: reference?.title ?? "", initialArtist: reference?.artist ?? "",
+                              canTranslate: canTranslate) { title, artist, lyrics, translate in
+                    savePasted(title: title, artist: artist, lyrics: lyrics, translate: translate)
                 }
             } label: {
                 Label("Paste the lyrics yourself", systemImage: "doc.on.clipboard")
@@ -261,9 +263,12 @@ struct SongImportView: View {
         SongMatch.existing(match, in: songs)
     }
 
-    private func save(_ match: LyricsMatch) {
+    /// A German tutor is on this device, so „Save & translate“ can start straight away.
+    private var canTranslate: Bool { StoryStudyService.readyModel != nil }
+
+    private func save(_ match: LyricsMatch, translate: Bool) {
         if let existing = existing(match) {
-            open(existing)
+            open(existing, translate: translate)
             return
         }
         let song = Song(
@@ -280,22 +285,22 @@ struct SongImportView: View {
         song.sourceURL = linkURL?.absoluteString
         modelContext.insert(song)
         try? modelContext.save()
-        open(song)
+        open(song, translate: translate)
     }
 
-    private func savePasted(title: String, artist: String, lyrics: String) {
+    private func savePasted(title: String, artist: String, lyrics: String, translate: Bool) {
         let song = Song(title: title, artist: artist, lyrics: SongText.cleaned(lyrics),
                         sourceKind: linkKind.map(Song.SourceKind.init(link:)) ?? .paste)
         song.sourceURL = linkURL?.absoluteString
         song.durationSeconds = reference?.durationSeconds
         modelContext.insert(song)
         try? modelContext.save()
-        open(song)
+        open(song, translate: translate)
     }
 
-    private func open(_ song: Song) {
+    private func open(_ song: Song, translate: Bool) {
         dismiss()
-        DispatchQueue.main.async { onOpen(song) }
+        DispatchQueue.main.async { onOpen(song, translate) }
     }
 }
 
@@ -338,10 +343,60 @@ struct SongMatchRow: View {
     }
 }
 
+/// „Save“ and „Save & translate“ under a song about to be saved. The second opens the song with
+/// the tutor already putting the English under its lines; without a tutor on the device only
+/// „Save“ is offered.
+struct SongSaveBar: View {
+    var canTranslate: Bool
+    var disabled = false
+    var onSave: (_ translate: Bool) -> Void
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                if canTranslate {
+                    Button {
+                        onSave(false)
+                    } label: {
+                        Text("Save").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    Button {
+                        onSave(true)
+                    } label: {
+                        Label("Save & translate", systemImage: "character.book.closed")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                } else {
+                    // Alone, it is the screen's one action.
+                    Button {
+                        onSave(false)
+                    } label: {
+                        Text("Save").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+            .controlSize(.large)
+            .disabled(disabled)
+            if !canTranslate {
+                Text("Download a German tutor in Settings ▸ Models to translate the lines.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(.bar)
+    }
+}
+
 /// The lyrics of one search result, to check before saving.
 struct SongLyricsPreview: View {
     let match: LyricsMatch
-    var onSave: () -> Void
+    var canTranslate = false
+    var onSave: (_ translate: Bool) -> Void
 
     var body: some View {
         List {
@@ -363,10 +418,8 @@ struct SongLyricsPreview: View {
         .themedListScreen()
         .navigationTitle(match.trackName)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { onSave() }
-            }
+        .safeAreaInset(edge: .bottom) {
+            SongSaveBar(canTranslate: canTranslate, onSave: onSave)
         }
     }
 }
@@ -375,7 +428,8 @@ struct SongLyricsPreview: View {
 struct SongPasteForm: View {
     var initialTitle = ""
     var initialArtist = ""
-    var onSave: (_ title: String, _ artist: String, _ lyrics: String) -> Void
+    var canTranslate = false
+    var onSave: (_ title: String, _ artist: String, _ lyrics: String, _ translate: Bool) -> Void
 
     @State private var title = ""
     @State private var artist = ""
@@ -404,12 +458,9 @@ struct SongPasteForm: View {
         }
         .navigationTitle("Paste the lyrics")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") {
-                    onSave(title.trimmingCharacters(in: .whitespaces), artist.trimmingCharacters(in: .whitespaces), lyrics)
-                }
-                .disabled(!canSave)
+        .safeAreaInset(edge: .bottom) {
+            SongSaveBar(canTranslate: canTranslate, disabled: !canSave) { translate in
+                onSave(title.trimmingCharacters(in: .whitespaces), artist.trimmingCharacters(in: .whitespaces), lyrics, translate)
             }
         }
         .onAppear {

@@ -17,6 +17,8 @@ struct SongDetailView: View {
     @Bindable var song: Song
     @Bindable var modelManager: MLXModelManager
     var mlxService: MLXGenerationService
+    /// Opened from „Save & translate“: start putting the English under the lines on appear.
+    var startTranslating = false
     #if DEBUG
     /// `-songs.debugOpen collect`: open in Collect mode with these words picked.
     var debugPicks: [String] = []
@@ -36,6 +38,7 @@ struct SongDetailView: View {
     @State private var showEdit = false
     @State private var choosingTutor = false
     @State private var openLine: SongLineRef?
+    @State private var autoStarted = false
     @AppStorage("songs.showEnglish") private var showEnglish = true
 
     @State private var readingTimer = StoryReadingTimer()
@@ -69,9 +72,10 @@ struct SongDetailView: View {
     var body: some View {
         List {
             headerSection.themedListRow()
+            // Translating is what most songs are opened for, so it comes first.
+            translateSection
             coverageSection
             lyricsSection
-            translateSection
             speechSection
             lookupSection
             deckSection
@@ -193,6 +197,10 @@ struct SongDetailView: View {
             #endif
             readingTimer.start()
             song.lastOpenedAt = .now
+            if startTranslating, !autoStarted, tutor.isDownloaded, !song.untranslatedLines.isEmpty {
+                autoStarted = true
+                translateAll()
+            }
         }
         .onDisappear {
             SyncInUse.end(song.id)
@@ -226,7 +234,7 @@ struct SongDetailView: View {
                     Text(song.artist)
                         .font(.title3.weight(.semibold))
                 }
-                if let album = song.album, !album.isEmpty {
+                if let album = song.album, !album.isEmpty, album.caseInsensitiveCompare(song.artist) != .orderedSame {
                     Text(album)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -460,7 +468,12 @@ struct SongDetailView: View {
                     } label: {
                         Label(missing == total ? "Put the English under every line" : "Translate the other \(missing) lines",
                               systemImage: "character.book.closed")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .foregroundStyle(.white)
                     }
+                    .listRowBackground(theme.linear)
                     SongTutorChoiceRow(tutor: tutor) { choosingTutor = true }
                     if case .failed(let message) = translatorService.phase {
                         Text(message).font(.caption).foregroundStyle(.orange)

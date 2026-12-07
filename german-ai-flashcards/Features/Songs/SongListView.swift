@@ -22,6 +22,8 @@ struct SongListView: View {
 
     @State private var showImport = false
     @State private var openedSong: Song?
+    /// „Save & translate“: the song opens with its lines being translated.
+    @State private var translateOnOpen = false
 
     var body: some View {
         List {
@@ -67,10 +69,12 @@ struct SongListView: View {
             }
         }
         .navigationDestination(item: $openedSong) { song in
-            SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService)
+            SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService,
+                           startTranslating: translateOnOpen)
         }
         .sheet(isPresented: $showImport) {
-            SongImportView(modelManager: modelManager, mlxService: mlxService, initialLink: importLink) { song in
+            SongImportView(modelManager: modelManager, mlxService: mlxService, initialLink: importLink) { song, translate in
+                translateOnOpen = translate
                 openedSong = song
             }
         }

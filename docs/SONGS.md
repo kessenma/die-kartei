@@ -64,6 +64,10 @@ still say which song it is, without a sign-in, and that is all this needs.
   live versions and remixes drop. The search sends only the title and artist, with a user agent
   naming the app (LRCLIB asks for one). Plain lyrics are read (they keep stanza breaks); timed
   ones are kept too (`syncedLyrics`) for a read-along later.
+- **Save or Save & translate** (`SongSaveBar`, under a result's lyrics and the paste form): the
+  second opens the reader with `startTranslating`, which starts the line translation on appear.
+  Shown only with a German tutor on the device (iOS `StoryStudyService.readyModel`, Android
+  `TutorStore.available`); without one, Save stands alone with a line on where to get a tutor.
 - **Pasted** lyrics are tidied (`SongText.cleaned`): labels like „[Refrain]“ on their own line go,
   blank-line runs collapse. A blank line starts a stanza.
 - The same LRCLIB record (or the same title and artist) opens the saved song instead of saving
@@ -105,6 +109,8 @@ sorted by how often they are sung. Recounted off the main actor after every save
 
 ## Zeile für Zeile · Lines
 
+- The section sits at the top of the reader, under the header: translating is what most songs
+  are opened for. It hides once every line has its English.
 - `SongTranslationService.translate`: distinct lines without English, eight at a time, numbered
   (`SongPrompts.translateUser`); a batch whose numbering doesn't all come back is asked again line
   by line. Saved after each batch; Stop keeps what came back. The line sheet translates its line
