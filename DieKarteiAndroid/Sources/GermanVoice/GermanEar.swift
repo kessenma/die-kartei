@@ -33,6 +33,10 @@ public final class GermanEar {
 
     #if SKIP
     private var recognizer: SpeechRecognizer? = nil
+    /// The file recognizer: a fresh one per file, let go when the file is done. (A reused one
+    /// fails every second session with error 11, and so does a new one bound while the last is
+    /// still unbinding: the app's `ReadAloudRecognizer` tries again a moment later.)
+    private var fileRecognizer: SpeechRecognizer? = nil
     #endif
 
     public init() {
@@ -111,17 +115,16 @@ public final class GermanEar {
         }
         cancel()
         let context = ProcessInfo.processInfo.androidContext
-        var made: SpeechRecognizer? = nil
+        releaseFile()
         do {
-            made = onDevice ? SpeechRecognizer.createOnDeviceSpeechRecognizer(context) : SpeechRecognizer.createSpeechRecognizer(context)
+            fileRecognizer = onDevice ? SpeechRecognizer.createOnDeviceSpeechRecognizer(context) : SpeechRecognizer.createSpeechRecognizer(context)
         } catch {
             android.util.Log.w("GermanEar", "no recognizer: \(error)")
         }
-        guard let recognizer = made else {
+        guard let recognizer = fileRecognizer else {
             onEnd(GermanEar.errorClient)
             return
         }
-        self.recognizer = recognizer
         var source: ParcelFileDescriptor? = nil
         do {
             let opened = ParcelFileDescriptor.open(java.io.File(path), ParcelFileDescriptor.MODE_READ_ONLY)
@@ -181,6 +184,15 @@ public final class GermanEar {
         }
         #else
         onResult("unknown")
+        #endif
+    }
+
+    /// Let go of the file recognizer (a file done, or left unfinished).
+    public func releaseFile() {
+        #if SKIP
+        fileRecognizer?.cancel()
+        fileRecognizer?.destroy()
+        fileRecognizer = nil
         #endif
     }
 

@@ -5,9 +5,10 @@
 // recording („Du“) and the recognition can't both come from the microphone at once. Instead the
 // reading is recorded first (`GermanMic`: `AudioRecord`, 16 kHz mono 16-bit WAV), and on Stopp that
 // file is handed to the recognizer as its audio (`GermanEar.recognizeFile`, Android 13+): the
-// on-device recognizer when the phone has one, one segmented session over the whole file so a
-// pause doesn't end it. If that fails it tries the next way (unsegmented, then the default
-// recognizer), and remembers the one that worked. Never given the sentence as a hint.
+// on-device recognizer when the phone has German for it, one segmented session over the whole file
+// so a pause doesn't end it. If that fails it tries the next way (the phone's default recognizer,
+// which may send the audio to Google, then both unsegmented), and remembers the one that worked
+// for this app run. Never given the sentence as a hint.
 // Android 12 and older can't recognise a file: there the reading is recognised live
 // (`AndroidSpeechInput`) and nothing is recorded, so „Du“ and „Beide“ stay off, as on an iPhone
 // that couldn't keep its recording.
@@ -47,6 +48,8 @@ final class ReadAloudRecognizer {
     @ObservationIgnored private var recordingPath: String?
     @ObservationIgnored private var recordStarted = Date()
     @ObservationIgnored private var recognizeStarted = Date()
+    /// Retries of the current attempt after the service dropped the connection.
+    @ObservationIgnored private var retries = 0
     /// Android 12 and older: live recognition, no recording.
     @ObservationIgnored private var live: AndroidSpeechInput?
 
@@ -57,8 +60,8 @@ final class ReadAloudRecognizer {
 
         var label: String { "file · " + (onDevice ? "on device" : "default recognizer") + (segmented ? " · segmented" : "") }
     }
-    static let attempts = [Attempt(onDevice: true, segmented: true), Attempt(onDevice: true, segmented: false),
-                           Attempt(onDevice: false, segmented: true), Attempt(onDevice: false, segmented: false)]
+    static let attempts = [Attempt(onDevice: true, segmented: true), Attempt(onDevice: false, segmented: true),
+                           Attempt(onDevice: true, segmented: false), Attempt(onDevice: false, segmented: false)]
     /// The attempt that worked last (this app run), tried first next time.
     static var working: Int = 0
 
@@ -169,6 +172,7 @@ final class ReadAloudRecognizer {
             deliver()
             return
         }
+        retries = 0
         recognize(path: path, info: info, attempt: Self.working, seconds: max(seconds, 12 + info.seconds * 2))
     }
 
@@ -188,6 +192,7 @@ final class ReadAloudRecognizer {
         self.onFinal = onFinal
         finishing = true
         lastAudioSeconds = info.seconds
+        retries = 0
         recognize(path: url.path, info: info, attempt: Self.working, seconds: 12 + info.seconds * 2)
     }
 
@@ -233,6 +238,19 @@ final class ReadAloudRecognizer {
             Self.working = index
             lastRoute = attempt.label
             deliver()
+        case let c where [GermanEar.errorServerDisconnected, GermanEar.errorBusy, GermanEar.errorClient].contains(c) && !heardSomething && retries < 2:
+            // The recognition service was still letting go of the last session (it unbinds after
+            // each one): a fresh recognizer a moment later works.
+            retries += 1
+            logger.info("ReadAloud: \(attempt.label) error \(code), trying again")
+            GermanEar.shared.releaseFile()
+            generation += 1
+            let mine = generation
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                guard let self, mine == self.generation, self.finishing else { return }
+                self.recognize(path: path, info: info, attempt: index, seconds: seconds)
+            }
         default:
             logger.warning("ReadAloud: \(attempt.label) ended with error \(code)")
             if code == GermanEar.errorLanguageNotSupported || code == GermanEar.errorLanguageUnavailable, attempt.onDevice {
@@ -259,7 +277,7 @@ final class ReadAloudRecognizer {
         onFinal = nil
         if GermanMic.shared.isRecording { GermanMic.shared.stop() }
         live?.cancel()
-        GermanEar.shared.cancel()
+        GermanEar.shared.releaseFile()
         isRecording = false
         finishing = false
         level = 0
@@ -267,7 +285,7 @@ final class ReadAloudRecognizer {
 
     private func deliver() {
         generation += 1
-        GermanEar.shared.cancel()
+        GermanEar.shared.releaseFile()
         isRecording = false
         finishing = false
         level = 0

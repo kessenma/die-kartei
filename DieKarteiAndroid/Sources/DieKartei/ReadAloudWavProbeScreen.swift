@@ -109,6 +109,14 @@ struct ReadAloudWavProbeScreen: View {
         copied = false
         for i in rows.indices { rows[i].heard = nil }
         running = Task { @MainActor in
+            // The recognizer service wants the microphone permission even for a file.
+            if !recognizer.isAvailable {
+                guard await recognizer.requestAuthorization() else {
+                    summary = recognizer.unavailableMessage ?? "The microphone permission is needed."
+                    running = nil
+                    return
+                }
+            }
             for i in rows.indices {
                 if Task.isCancelled { break }
                 let started = Date()
