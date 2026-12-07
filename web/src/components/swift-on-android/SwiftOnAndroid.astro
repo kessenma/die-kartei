@@ -22,6 +22,11 @@
 import post from '../../data/swift_on_android.yml';
 import Styles from '../german-tutor/Styles.astro';
 import Globe from './Globe.astro';
+import { logos, type LogoName } from './logos';
+import '@fontsource/dm-serif-text/latin-400.css';
+import '@fontsource/dm-serif-text/latin-400-italic.css';
+const mark = (n: LogoName, size = 22) =>
+  `<svg class="sa-logo" width="${size}" height="${size}" style="width:${size}px;height:${size}px" viewBox="0 0 24 24" aria-hidden="true"><path fill="${logos[n].color}" d="${logos[n].d}"/></svg>`;
 const sa = post;
 const L = sa.links;
 const blob = `${L.github}/blob/main/`;
@@ -204,6 +209,36 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
   .gta-article .sa-inf-flow { stroke-dasharray: 2 16; animation: sa-inf 1.6s linear infinite; }
   @keyframes sa-inf { to { stroke-dashoffset: -18; } }
 
+  /* Type: lead, pull quotes, highlight, closing line */
+  .gta-article .sa-lead { font-size: 1.15rem; line-height: 1.7; color: #ececee; }
+  .gta-article .sa-lead::first-letter { font-family: 'DM Serif Text', Georgia, serif; float: left; font-size: 3.6em; line-height: 0.82; padding: 0.08em 0.1em 0 0; color: #fff; }
+  .gta-article .sa-pull { margin: 2.2rem auto 2.4rem; max-width: 34rem; text-align: center; font-family: 'DM Serif Text', Georgia, serif; font-size: clamp(1.45rem, 4.2vw, 1.95rem); line-height: 1.3; color: #fff; padding: 1.1rem 0 0; position: relative; }
+  .gta-article .sa-pull::before { content: ''; position: absolute; top: 0; left: 50%; width: 72px; height: 3px; transform: translateX(-50%); border-radius: 2px; background: linear-gradient(90deg, #0A84FF 50%, #5fd068 50%); }
+  .gta-article .sa-pull-r { margin: 0.3rem 0 1.2rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 3px solid #5fd068; font-family: 'DM Serif Text', Georgia, serif; font-style: italic; font-size: 1.35rem; line-height: 1.35; color: #fff; }
+  @media (min-width: 760px) { .gta-article .sa-pull-r { float: right; width: 40%; margin: 0.2rem -1rem 1rem 1.6rem; } }
+  .gta-article .sa-list::after, .gta-article .sa-clear { content: ''; display: block; clear: both; }
+  .gta-article mark.sa-hl { color: #fff; background-image: linear-gradient(transparent 42%, rgba(10, 132, 255, 0.42) 42%, rgba(10, 132, 255, 0.42) 94%, transparent 94%); background-repeat: no-repeat; background-size: 100% 100%; background-color: transparent; padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s; }
+  .gta-article mark.sa-hl a { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.5); }
+  .gta-article.sa-js mark.sa-hl:not(.sa-in) { background-size: 0% 100%; }
+  .gta-article .sa-wavy { text-decoration: underline wavy #FF453A; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .gta-article .sa-close { font-family: 'DM Serif Text', Georgia, serif; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.25; color: #5fd068; margin: 1.6rem 0 0.8rem; }
+  .gta-article .sa-close span { font-style: italic; color: #fff; }
+  .gta-article .sa-cap-file { font-family: var(--mono); text-align: center; }
+
+  /* Logos */
+  .gta-article svg.sa-logo, .gta-article .sa-figure svg.sa-logo { display: inline-block; vertical-align: -0.2em; flex: none; overflow: visible; margin: 0; }
+  .gta-article .sa-lane h3 span { display: inline-flex; gap: 0.3rem; margin-right: 0.45rem; vertical-align: -0.15em; }
+  .gta-article .sa-roads { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  @media (max-width: 560px) { .gta-article .sa-roads { grid-template-columns: minmax(0, 1fr); } }
+  .gta-article .sa-road { position: relative; display: grid; justify-items: center; gap: 0.3rem; padding: 1rem 0.6rem 0.9rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); text-align: center; opacity: 0.55; }
+  .gta-article .sa-road-logos { display: flex; gap: 0.5rem; height: 32px; align-items: center; }
+  .gta-article .sa-road b { font-size: 0.9rem; color: #fff; font-weight: 600; }
+  .gta-article .sa-road span { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
+  .gta-article .sa-road-on { opacity: 1; border-color: transparent; }
+  .gta-article .sa-figure svg.sa-road-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .gta-article .sa-road-ring rect { fill: none; stroke: #F05138; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sa-draw 1.6s ease-out 0.4s forwards; }
+  .gta-article.sa-js .sa-anim:not(.sa-in) .sa-road-ring rect { animation-play-state: paused; }
+
   /* Screenshots */
   .gta-article .sa-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; max-width: 520px; margin: 0 auto; width: 100%; }
   .gta-article .sa-shot { margin: 0; display: grid; gap: 0.4rem; min-width: 0; }
@@ -240,6 +275,8 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
     .gta-article .sa-ring .sa-arc { stroke-dasharray: 75 100; }
     .gta-article .sa-ring.sa-tween .sa-arc { stroke-dasharray: 75 100; }
     .gta-article .sa-moving { display: none; }
+    .gta-article mark.sa-hl { transition: none; background-size: 100% 100% !important; }
+    .gta-article .sa-road-ring rect { animation: none !important; stroke-dashoffset: 0; }
     .gta-article .sa-v, .gta-article .sa-kt, .gta-article .sa-gap, .gta-article .sa-wire, .gta-article .sa-inf-flow { animation: none !important; }
     .gta-article .sa-v.v3, .gta-article .sa-gap { opacity: 1; }
     .gta-article .sa-kt { transform: translate(34px, 26px) rotate(7deg); opacity: 0.55; }
@@ -274,16 +311,39 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
       <div><b>Not</b> on the Play Store yet</div>
     </div>
 
-    <p>I build <a href={L.app_store}>Die Kartei</a>, an app for learning German with a small AI tutor that runs on the device. I wanted it on Android too, but not as a second app. A Kotlin rewrite means every exercise and every grading rule written twice, and I know I'd let one copy drift. So the question for this port was narrower: how much of the app I already have can run on Android as it is?</p>
+    <p class="sa-lead">Writing German by hand is, to me, a much richer way to learn it than tapping, and <a href={L.pencil_post}>the Apple Pencil</a> is a big part of why <a href={L.app_store}>Die Kartei</a> exists. But an iPad and a Pencil aren't things most people have. Neither is an iPhone.</p>
+    <p>So I wanted the app on Android too, just not as a second app. A rewrite means every exercise and every grading rule written twice, and I know I'd let one copy drift. The question for this port was narrower: how much of the app I already have can run on Android <em>as it is</em>?</p>
 
     <h2 id="why">Why Android</h2>
-    <p>Most of the world isn't on an iPhone. <a href={L.statcounter}>StatCounter</a> counts which system mobile page views come from, and in November 2026 Android had 72 % of them worldwide. The iPhone leads in only a handful of places: the US and Canada, the UK, Scandinavia, Japan, Australia and, next door to Germany, Switzerland.</p>
-    <p>For an app about learning German, that matters more than usual. In Germany itself Android is at 69 %. The five most common nationalities among Germany's foreign residents are, <a href={L.destatis_map}>according to Destatis</a>, Turkish, Ukrainian, Syrian, Romanian and Polish, and Android leads in all five countries, from 63 % in Ukraine to 95 % in Syria. An iPhone-only app misses most of the people who might need it.</p>
+    <p>Most of the world isn't on an iPhone. <a href={L.statcounter}>StatCounter</a> counts which system mobile page views come from, and in November 2026 Android had <strong>72 %</strong> of them worldwide. The iPhone leads in only a handful of places: the US and Canada, the UK, Scandinavia, Japan, Australia and, next door to Germany, Switzerland.</p>
+    <p>For an app about learning German, that matters more than usual. In Germany itself Android is at <strong>69 %</strong>. The five most common nationalities among Germany's foreign residents are, <a href={L.destatis_map}>according to Destatis</a>, Turkish, Ukrainian, Syrian, Romanian and Polish, and Android leads in all five countries, from 63 % in Ukraine to 95 % in Syria.</p>
 
     <Globe />
 
+    <blockquote class="sa-pull">An iPhone-only app misses most of the people who might need it.</blockquote>
+
+    <h2 id="why-swift">Why stay in Swift</h2>
+    <p>My background is JavaScript and React Native, not Swift. If <a href={L.nitro_ui}>NitroUI</a> had come out a year ago, I'd most likely have tried it.</p>
+    <p>I know about <a href={L.kmp}>Kotlin Multiplatform</a> too, and Compose Multiplatform has been <a href={L.cmp_ios_stable}>stable on iOS</a> since 2025. But I'm not as comfortable or confident with Kotlin as I am with native Swift, and by now the app is about 220,000 lines of it.</p>
+
+    <figure class="sa-figure sa-anim sa-roads" aria-label="Three ways to build one app for both phones: React Native or NitroUI in TypeScript, Kotlin Multiplatform in Kotlin, and Swift with Skip. Swift with Skip is the one I took.">
+      <div class="sa-road">
+        <div class="sa-road-logos" set:html={mark('react', 30)} />
+        <b>React Native · NitroUI</b><span>TypeScript</span>
+      </div>
+      <div class="sa-road">
+        <div class="sa-road-logos" set:html={mark('kotlin', 26)} />
+        <b>Kotlin Multiplatform</b><span>Kotlin</span>
+      </div>
+      <div class="sa-road sa-road-on">
+        <div class="sa-road-logos" set:html={mark('swift', 30) + mark('android', 30)} />
+        <b>Swift + Skip</b><span>Swift</span>
+        <svg class="sa-road-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="98" rx="8" ry="8" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+    </figure>
+
     <h2 id="tools">Swift on Android, this year</h2>
-    <p>A year ago this wasn't a reasonable plan for an app this size. Two things changed. In March, <a href={L.swift_63}>Swift 6.3</a> shipped the first official Swift SDK for Android, the work of the <a href={L.android_workgroup}>Android workgroup</a>: the compiler, standard library and Foundation, built for Android. In January, <a href={L.skip_free}>Skip</a>, which builds SwiftUI apps for Android, became free and open source.</p>
+    <p>Until this year that wasn't a reasonable plan for an app this size. Two things changed. <mark class="sa-hl sa-anim">In March, <a href={L.swift_63}>Swift 6.3</a> shipped the first official Swift SDK for Android</mark>, the work of the <a href={L.android_workgroup}>Android workgroup</a>: the compiler, standard library and Foundation, built for Android. In January, <a href={L.skip_free}>Skip</a>, which builds SwiftUI apps for Android, became free and open source.</p>
     <p>Skip works <a href={L.skip_modes}>two ways</a>, chosen per module. In <em>Lite</em> mode it translates your Swift into Kotlin. In <em>Fuse</em> mode your Swift is compiled natively with the Swift SDK into a shared library, and SkipFuseUI hands SwiftUI's views to Jetpack Compose. Die Kartei is a Fuse app. One small module is translated, because translated code can call Android's own APIs directly: <span class="sa-code">GermanVoice</span>, which wraps text to speech, speech recognition, background jobs and file sharing. The only Kotlin file is Skip's <span class="sa-code">Main.kt</span>, 191 lines, where I added a file picker.</p>
 
     <figure class="sa-figure" aria-label="How Die Kartei's Swift becomes an iPhone app and an Android app">
@@ -294,7 +354,7 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
       </div>
       <div class="sa-lanes">
         <div class="sa-lane" style="--c: var(--ios)">
-          <h3>iPhone</h3>
+          <h3><span set:html={mark('apple', 16) + mark('swift', 16)} />iPhone</h3>
           <div class="sa-step">Xcode's Swift compiler</div>
           <div class="sa-flow" aria-hidden="true"></div>
           <div class="sa-step">SwiftUI<small>Apple's frameworks</small></div>
@@ -302,7 +362,7 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <div class="sa-step sa-end">The iOS app</div>
         </div>
         <div class="sa-lane" style="--c: var(--droid)">
-          <h3>Android · Fuse</h3>
+          <h3><span set:html={mark('swift', 16) + mark('android', 16)} />Android · Fuse</h3>
           <div class="sa-step">Swift SDK for Android<small>native ARM64 code</small></div>
           <div class="sa-flow" aria-hidden="true"></div>
           <div class="sa-step">SkipFuseUI<small>SwiftUI's API, drawn by Jetpack Compose over JNI</small></div>
@@ -310,7 +370,7 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <div class="sa-step sa-end">The Android app</div>
         </div>
         <div class="sa-lane" style="--c: var(--lite)">
-          <h3>Android · Lite</h3>
+          <h3><span set:html={mark('swift', 16) + mark('kotlin', 14)} />Android · Lite</h3>
           <div class="sa-step">Skip's transpiler<small>Swift → Kotlin source</small></div>
           <div class="sa-flow" aria-hidden="true"></div>
           <div class="sa-step">Android's own APIs<small>TextToSpeech, SpeechRecognizer, jobs</small></div>
@@ -318,12 +378,11 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <div class="sa-step sa-end">Bridged into the app</div>
         </div>
       </div>
-      <figcaption>The same screen file goes down the first two lanes unchanged. The third lane is for the few things only Android's Java and Kotlin APIs can do.</figcaption>
     </figure>
 
     <h2 id="links">Links, not moves</h2>
     <p>The first attempt, in June, moved the portable files into a Swift package and added <span class="sa-code">import DieKarteiCore</span> to 41 files. Then the iOS app kept changing, and by November the branch couldn't be rebased onto it. I started over.</p>
-    <p>The second attempt leaves every file where it is. <span class="sa-code">DieKarteiCore</span> is a Swift package whose sources are <em>symlinks</em> into the iOS app's folders. The iOS app compiles those files in place, as it always did; the Android build compiles the same files as a module of their own. Nothing is copied, so nothing can drift.</p>
+    <p>The second attempt leaves every file where it is. <span class="sa-code">DieKarteiCore</span> is a Swift package whose sources are <em>symlinks</em> into the iOS app's folders. The iOS app compiles those files in place, as it always did; the Android build compiles the same files as a module of their own. Nothing is copied, so nothing can <span class="sa-wavy">drift</span>.</p>
 
     <figure class="sa-figure" aria-label="Two copies of a file drift apart; one linked file reaches both phones">
       <div class="sa-fig-title">Why links and not copies</div>
@@ -347,7 +406,6 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
             </g>
             <text class="sa-gap" x="90" y="136" font-size="12" fill="#FF453A" text-anchor="middle">out of sync</text>
           </svg>
-          <p>Every fix made twice, or made once and forgotten on the other side.</p>
         </div>
         <div class="sa-pane">
           <h3>One linked file</h3>
@@ -370,12 +428,10 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
               <g fill="#5fd068"><text x="230" y="148" class="sa-v v1">v1</text><text x="230" y="148" class="sa-v v2">v2</text><text x="230" y="148" class="sa-v v3">v3</text></g>
             </g>
           </svg>
-          <p>A fix is made once and is in both apps' next build.</p>
         </div>
       </div>
-      <figcaption>The worry behind the whole port. Copies of the grammar rules in two languages would drift as soon as I fixed one; a linked file can't.</figcaption>
     </figure>
-    <p>A <a href={`${blob}${sa.code.core_sync}`}>small script</a> decides which files go in, in a loop:</p>
+    <p>A <a href={`${blob}${sa.code.core_sync}`}>small script</a> decides which files go in. When a file fails only because of a type that lives next to SwiftUI code, that type moves into a file of its own on iOS, and the script tries again. The first were <span class="sa-code">Gender</span> and <span class="sa-code">GrammarCase</span>, which lived in a colour palette.</p>
 
     <figure class="sa-figure" aria-label="The loop that grows the shared core">
       <div class="sa-fig-title">How the shared core grows</div>
@@ -408,7 +464,6 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#sa-loop-path"/></animateMotion>
         </circle>
       </svg>
-      <figcaption>Step 4 is the only one that changes the iOS app, and it's always a move: a type that sits in a file next to SwiftUI or SwiftData code goes into a Foundation-only file of its own, and iOS behaves exactly as before. The first was <span class="sa-code">Gender</span> and <span class="sa-code">GrammarCase</span>, which lived in a colour palette.</figcaption>
     </figure>
 
     <h2 id="screens">Then the screens</h2>
@@ -427,7 +482,7 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <img src={`${img}setup-android.webp`} width="540" height="1200" loading="lazy" alt="The same flashcard setup on Android, drawn with Material components: Meine Schwachstellen deck, 65 cards ready, the same Study mode picker, side picker and two switches, and a Start Review button.">
         </div>
       </div>
-      <figcaption>The options block (study mode, first side, the two switches) is one file, <span class="sa-code">FlashcardPreviewOptionsView.swift</span>, drawn by SwiftUI on the left and by Compose on the right. Different decks on the two devices.</figcaption>
+      <figcaption class="sa-cap-file"><a href={`${blob}${sa.code.options_view}`}>FlashcardPreviewOptionsView.swift</a></figcaption>
     </figure>
 
     <figure class="sa-figure sa-anim" aria-label="Where the Android app's Swift comes from">
@@ -459,7 +514,7 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <text x={gx(13)} y={gy(504) - 9} text-anchor="end" fill="#fff" font-weight="600">504 files</text>
         </g>
       </svg>
-      <figcaption>Top: line counts on 7 December (<span class="sa-code">wc -l</span>). Bottom: iOS files the Android build links, per day; dark blue is the logic, light blue adds the screens. The iOS app itself is about {fmt(223013)} lines, so most of it still doesn't cross.</figcaption>
+      <figcaption>As of 7 December. The iOS app is about {fmt(223013)} lines.</figcaption>
     </figure>
 
     <h2 id="apple-only">What doesn't cross</h2>
@@ -521,20 +576,21 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
         <path d={springPath} fill="none" stroke="#0A84FF" stroke-width="2.5" pathLength="1" class="sa-draw"/>
         <path d={springPath} fill="none" stroke="#5fd068" stroke-width="1.2" stroke-dasharray="2 5"/>
       </svg>
-      <figcaption>Blue and green draw the same curve: the app's shared <a href={`${blob}${sa.code.motion}`}><span class="sa-code">Motion</span></a> helper turns each iOS spring into Compose's <span class="sa-code">interpolatingSpring</span> with the same stiffness and damping. Red is what SkipUI does with an unmodified spring.</figcaption>
+      <figcaption class="sa-cap-file">Fixed in <a href={`${blob}${sa.code.motion}`}>Motion.swift</a></figcaption>
     </figure>
 
     <p>Some bugs only showed on the phone. On the Pixel the keyboard's search key never submitted a search, while the emulator's Enter key did. After that, every change went onto my Pixel 9a as it was built, not just the emulator.</p>
 
     <h2 id="drift">Keeping two apps one app</h2>
     <p>The risk in a port like this isn't the first version. It's month three, when iOS changes and Android doesn't notice. <a href={`${blob}${sa.code.check_android}`}>One script</a> runs before every push, in a git hook, and checks that:</p>
+    <blockquote class="sa-pull-r">A copy in an Android view starts drifting the day it's written.</blockquote>
     <ul class="sa-list">
       <li>the shared core still builds for Android, and its 397 tests pass: the sync format, the study-day rules, and the tutor's conversation flow run against a scripted fake model;</li>
       <li>every linked file is still where the two lists say it is;</li>
       <li>every icon name has an Android drawing, and every icon has words for TalkBack;</li>
       <li>no text Android shows says “iPhone” or “iCloud”.</li>
     </ul>
-    <p>Beyond the checks there's one rule. When Android needs an iOS feature, the feature's flow moves into the shared core behind a protocol, and both apps call it. A copy in an Android view starts drifting the day it's written.</p>
+    <p>Beyond the checks there's one rule. When Android needs an iOS feature, the feature's flow moves into the shared core behind a protocol, and both apps call it.</p>
 
     <figure class="sa-figure" aria-label="An infinity loop: iOS on the left, Android on the right, shared Swift where they cross">
       <div class="sa-fig-title">No finish line</div>
@@ -569,7 +625,6 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
           <circle r="4" fill="#fff" opacity="0.7"><animateMotion dur="9s" begin="-4.5s" repeatCount="indefinite"><mpath href="#sa-inf-path"/></animateMotion></circle>
         </g>
       </svg>
-      <figcaption>Every change goes round both halves and crosses the middle twice. The middle is the shared Swift, and the pre-push check stands guard there. Neither app gets a lap of its own.</figcaption>
     </figure>
 
     <h2 id="cost">What it costs</h2>
@@ -581,7 +636,8 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
 
     <h2 id="now">Where it stands</h2>
     <p>47 of the 48 rows on my <a href={`${blob}${sa.code.tasks}`}>parity list</a> are done. The last row holds the hard platform work: ink, live 3D, sync through Google Drive, generated pictures. The Android app isn't on the Play Store; for now it lives on my phone.</p>
-    <p>Would I do it this way again? Yes. The shared parts haven't drifted, and when one breaks, it breaks on both phones at once, so I notice.</p>
+    <p class="sa-close"><span>Would I do it this way again?</span> Yes.</p>
+    <p>The shared parts haven't drifted, and when one breaks, it breaks on both phones at once, so I notice.</p>
 
     <h2 id="sources">Sources</h2>
     <ol class="sa-refs">
@@ -590,7 +646,8 @@ const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} $
       <li>Skip (2026). <a href={L.skip_free}>Skip Is Now Free and Open Source</a>, January 21, 2026.</li>
       <li>StatCounter Global Stats. <a href={L.statcounter}>Mobile Operating System Market Share Worldwide</a>, November 2026, and the same chart per country (CSV export, read 7 December 2026).</li>
       <li>Statistisches Bundesamt (2026). <a href={L.destatis}>Ausländerstatistik</a>: final results as of 31 December 2025; the most common nationalities from Destatis' <a href={L.destatis_map}>migration map</a>.</li>
-      <li>Globe outlines: <a href={L.natural_earth}>Natural Earth</a> 1:110m countries (public domain).</li>
+      <li>JetBrains (2025). <a href={L.cmp_ios_stable}>Compose Multiplatform 1.8.0 Released: Compose Multiplatform for iOS Is Stable</a>, May 2025.</li>
+      <li>Globe outlines: <a href={L.natural_earth}>Natural Earth</a> 1:110m countries (public domain). Logos: <a href="https://simpleicons.org">Simple Icons</a> (CC0); each is its owner's trademark.</li>
       <li>Skip. <a href={L.skip_modes}>Lite and Fuse Modes</a> (incl. the ~60 MB size note) and <a href={L.skip_architecture}>Internal Architecture</a>. Read 7 December 2026.</li>
     </ol>
     <p><strong>From the app's repo:</strong> <a href={`${blob}${sa.code.port_log}`}>the port's working log</a> · <a href={`${blob}${sa.code.android_readme}`}>the Android app's README</a> · <a href={`${blob}${sa.code.core_list}`}>the shared logic files</a> · <a href={`${blob}${sa.code.views_list}`}>the shared screen files</a> · <a href={`${blob}${sa.code.persistence}`}>the database design</a> · <a href={`${blob}${sa.code.gguf}`}>the tutor as GGUF</a> · <a href={`${blob}${sa.code.audit_v2}`}>the audit from day five</a></p>
