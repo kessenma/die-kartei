@@ -1,0 +1,702 @@
+{
+ "month": "2026-11",
+ "shares": {
+  "AE": {
+   "android": 81.95,
+   "ios": 18.03
+  },
+  "AF": {
+   "android": 86.5,
+   "ios": 13.48
+  },
+  "AL": {
+   "android": 53.08,
+   "ios": 46.91
+  },
+  "AM": {
+   "android": 66.16,
+   "ios": 33.81
+  },
+  "AO": {
+   "android": 82.25,
+   "ios": 17.64
+  },
+  "AQ": {
+   "android": 4.91,
+   "ios": 95.09
+  },
+  "AR": {
+   "android": 86.8,
+   "ios": 13.19
+  },
+  "AT": {
+   "android": 54.96,
+   "ios": 45.04
+  },
+  "AU": {
+   "android": 39.0,
+   "ios": 60.99
+  },
+  "AZ": {
+   "android": 74.0,
+   "ios": 25.98
+  },
+  "BA": {
+   "android": 75.53,
+   "ios": 24.47
+  },
+  "BD": {
+   "android": 92.27,
+   "ios": 7.67
+  },
+  "BE": {
+   "android": 52.81,
+   "ios": 47.19
+  },
+  "BF": {
+   "android": 91.72,
+   "ios": 8.22
+  },
+  "BG": {
+   "android": 76.75,
+   "ios": 23.24
+  },
+  "BI": {
+   "android": 93.64,
+   "ios": 6.33
+  },
+  "BJ": {
+   "android": 85.42,
+   "ios": 14.56
+  },
+  "BN": {
+   "android": 31.38,
+   "ios": 68.61
+  },
+  "BO": {
+   "android": 92.73,
+   "ios": 7.26
+  },
+  "BR": {
+   "android": 88.31,
+   "ios": 11.69
+  },
+  "BS": {
+   "android": 40.64,
+   "ios": 59.36
+  },
+  "BT": {
+   "android": 88.66,
+   "ios": 11.32
+  },
+  "BW": {
+   "android": 86.79,
+   "ios": 13.11
+  },
+  "BY": {
+   "android": 71.08,
+   "ios": 28.84
+  },
+  "BZ": {
+   "android": 6.8,
+   "ios": 93.2
+  },
+  "CA": {
+   "android": 35.3,
+   "ios": 64.69
+  },
+  "CD": {
+   "android": 87.65,
+   "ios": 12.33
+  },
+  "CF": {
+   "android": 94.34,
+   "ios": 5.63
+  },
+  "CG": {
+   "android": 81.81,
+   "ios": 18.16
+  },
+  "CH": {
+   "android": 44.35,
+   "ios": 55.65
+  },
+  "CI": {
+   "android": 75.6,
+   "ios": 24.38
+  },
+  "CL": {
+   "android": 72.66,
+   "ios": 27.34
+  },
+  "CM": {
+   "android": 84.11,
+   "ios": 15.79
+  },
+  "CN": {
+   "android": 70.04,
+   "ios": 29.89
+  },
+  "CO": {
+   "android": 75.2,
+   "ios": 24.8
+  },
+  "CR": {
+   "android": 65.84,
+   "ios": 34.16
+  },
+  "CU": {
+   "android": 95.9,
+   "ios": 4.09
+  },
+  "CY": {
+   "android": 64.21,
+   "ios": 35.75
+  },
+  "CZ": {
+   "android": 68.38,
+   "ios": 31.48
+  },
+  "DE": {
+   "android": 68.95,
+   "ios": 31.04
+  },
+  "DJ": {
+   "android": 91.87,
+   "ios": 8.13
+  },
+  "DK": {
+   "android": 35.64,
+   "ios": 64.34
+  },
+  "DO": {
+   "android": 57.32,
+   "ios": 42.68
+  },
+  "DZ": {
+   "android": 87.4,
+   "ios": 12.58
+  },
+  "EC": {
+   "android": 74.7,
+   "ios": 25.3
+  },
+  "EE": {
+   "android": 59.05,
+   "ios": 40.87
+  },
+  "EG": {
+   "android": 83.42,
+   "ios": 16.57
+  },
+  "ER": {
+   "android": 98.93,
+   "ios": 1.07
+  },
+  "ES": {
+   "android": 71.51,
+   "ios": 28.49
+  },
+  "ET": {
+   "android": 94.74,
+   "ios": 5.13
+  },
+  "FI": {
+   "android": 66.45,
+   "ios": 33.51
+  },
+  "FJ": {
+   "android": 86.14,
+   "ios": 13.84
+  },
+  "FK": {
+   "android": 72.28,
+   "ios": 27.72
+  },
+  "FR": {
+   "android": 65.31,
+   "ios": 34.67
+  },
+  "GA": {
+   "android": 86.86,
+   "ios": 13.08
+  },
+  "GB": {
+   "android": 48.43,
+   "ios": 51.56
+  },
+  "GE": {
+   "android": 70.41,
+   "ios": 29.58
+  },
+  "GH": {
+   "android": 71.09,
+   "ios": 28.86
+  },
+  "GL": {
+   "android": 51.01,
+   "ios": 48.98
+  },
+  "GM": {
+   "android": 77.89,
+   "ios": 22.1
+  },
+  "GN": {
+   "android": 86.22,
+   "ios": 13.77
+  },
+  "GQ": {
+   "android": 82.08,
+   "ios": 17.75
+  },
+  "GR": {
+   "android": 73.03,
+   "ios": 26.96
+  },
+  "GT": {
+   "android": 74.96,
+   "ios": 25.04
+  },
+  "GW": {
+   "android": 91.91,
+   "ios": 8.09
+  },
+  "GY": {
+   "android": 80.04,
+   "ios": 19.96
+  },
+  "HN": {
+   "android": 73.66,
+   "ios": 26.34
+  },
+  "HR": {
+   "android": 74.38,
+   "ios": 25.62
+  },
+  "HT": {
+   "android": 85.19,
+   "ios": 14.81
+  },
+  "HU": {
+   "android": 72.45,
+   "ios": 27.54
+  },
+  "ID": {
+   "android": 78.79,
+   "ios": 21.18
+  },
+  "IE": {
+   "android": 52.76,
+   "ios": 47.23
+  },
+  "IL": {
+   "android": 73.43,
+   "ios": 26.56
+  },
+  "IN": {
+   "android": 94.74,
+   "ios": 5.2
+  },
+  "IQ": {
+   "android": 87.49,
+   "ios": 12.48
+  },
+  "IR": {
+   "android": 95.09,
+   "ios": 4.9
+  },
+  "IS": {
+   "android": 43.71,
+   "ios": 56.29
+  },
+  "IT": {
+   "android": 63.48,
+   "ios": 36.5
+  },
+  "JM": {
+   "android": 66.28,
+   "ios": 33.71
+  },
+  "JO": {
+   "android": 77.38,
+   "ios": 22.61
+  },
+  "JP": {
+   "android": 39.57,
+   "ios": 60.41
+  },
+  "KE": {
+   "android": 94.65,
+   "ios": 4.94
+  },
+  "KG": {
+   "android": 75.14,
+   "ios": 24.86
+  },
+  "KH": {
+   "android": 64.66,
+   "ios": 35.28
+  },
+  "KP": {
+   "android": 60.0,
+   "ios": 40.0
+  },
+  "KR": {
+   "android": 55.44,
+   "ios": 44.55
+  },
+  "KW": {
+   "android": 60.83,
+   "ios": 39.16
+  },
+  "KZ": {
+   "android": 65.76,
+   "ios": 34.24
+  },
+  "LA": {
+   "android": 72.41,
+   "ios": 27.51
+  },
+  "LB": {
+   "android": 75.16,
+   "ios": 24.84
+  },
+  "LK": {
+   "android": 85.8,
+   "ios": 14.14
+  },
+  "LR": {
+   "android": 90.58,
+   "ios": 9.42
+  },
+  "LS": {
+   "android": 91.22,
+   "ios": 8.73
+  },
+  "LT": {
+   "android": 49.19,
+   "ios": 50.81
+  },
+  "LU": {
+   "android": 49.44,
+   "ios": 50.54
+  },
+  "LV": {
+   "android": 71.2,
+   "ios": 28.8
+  },
+  "LY": {
+   "android": 86.94,
+   "ios": 13.05
+  },
+  "MA": {
+   "android": 77.79,
+   "ios": 22.2
+  },
+  "MD": {
+   "android": 69.45,
+   "ios": 30.55
+  },
+  "ME": {
+   "android": 64.21,
+   "ios": 35.79
+  },
+  "MG": {
+   "android": 94.34,
+   "ios": 5.45
+  },
+  "MK": {
+   "android": 72.73,
+   "ios": 27.25
+  },
+  "ML": {
+   "android": 84.13,
+   "ios": 15.86
+  },
+  "MM": {
+   "android": 86.49,
+   "ios": 13.49
+  },
+  "MN": {
+   "android": 64.37,
+   "ios": 35.63
+  },
+  "MR": {
+   "android": 69.16,
+   "ios": 30.84
+  },
+  "MW": {
+   "android": 95.91,
+   "ios": 3.97
+  },
+  "MX": {
+   "android": 75.93,
+   "ios": 24.06
+  },
+  "MY": {
+   "android": 65.5,
+   "ios": 34.47
+  },
+  "MZ": {
+   "android": 98.47,
+   "ios": 1.52
+  },
+  "NA": {
+   "android": 78.24,
+   "ios": 21.74
+  },
+  "NC": {
+   "android": 70.86,
+   "ios": 29.14
+  },
+  "NE": {
+   "android": 94.36,
+   "ios": 5.54
+  },
+  "NG": {
+   "android": 85.95,
+   "ios": 13.95
+  },
+  "NI": {
+   "android": 81.97,
+   "ios": 18.02
+  },
+  "NL": {
+   "android": 69.67,
+   "ios": 30.32
+  },
+  "NO": {
+   "android": 43.93,
+   "ios": 56.06
+  },
+  "NP": {
+   "android": 79.6,
+   "ios": 20.38
+  },
+  "NZ": {
+   "android": 51.15,
+   "ios": 48.85
+  },
+  "OM": {
+   "android": 81.05,
+   "ios": 18.94
+  },
+  "PA": {
+   "android": 72.01,
+   "ios": 27.99
+  },
+  "PE": {
+   "android": 84.02,
+   "ios": 15.97
+  },
+  "PG": {
+   "android": 95.4,
+   "ios": 4.32
+  },
+  "PH": {
+   "android": 87.55,
+   "ios": 12.45
+  },
+  "PK": {
+   "android": 90.35,
+   "ios": 9.61
+  },
+  "PL": {
+   "android": 63.89,
+   "ios": 36.08
+  },
+  "PR": {
+   "android": 54.68,
+   "ios": 45.31
+  },
+  "PS": {
+   "android": 87.76,
+   "ios": 12.23
+  },
+  "PT": {
+   "android": 72.31,
+   "ios": 27.69
+  },
+  "PY": {
+   "android": 83.7,
+   "ios": 16.3
+  },
+  "QA": {
+   "android": 81.17,
+   "ios": 18.82
+  },
+  "RO": {
+   "android": 72.48,
+   "ios": 27.49
+  },
+  "RS": {
+   "android": 81.85,
+   "ios": 18.14
+  },
+  "RU": {
+   "android": 72.65,
+   "ios": 27.34
+  },
+  "RW": {
+   "android": 84.25,
+   "ios": 15.39
+  },
+  "SA": {
+   "android": 60.51,
+   "ios": 39.48
+  },
+  "SB": {
+   "android": 84.27,
+   "ios": 15.73
+  },
+  "SD": {
+   "android": 97.96,
+   "ios": 2.03
+  },
+  "SE": {
+   "android": 45.05,
+   "ios": 54.94
+  },
+  "SI": {
+   "android": 67.57,
+   "ios": 32.42
+  },
+  "SK": {
+   "android": 76.07,
+   "ios": 23.92
+  },
+  "SL": {
+   "android": 90.78,
+   "ios": 9.17
+  },
+  "SN": {
+   "android": 73.24,
+   "ios": 26.76
+  },
+  "SO": {
+   "android": 90.05,
+   "ios": 9.94
+  },
+  "SR": {
+   "android": 75.99,
+   "ios": 24.01
+  },
+  "SS": {
+   "android": 94.95,
+   "ios": 5.02
+  },
+  "SV": {
+   "android": 81.49,
+   "ios": 18.51
+  },
+  "SY": {
+   "android": 94.8,
+   "ios": 5.19
+  },
+  "SZ": {
+   "android": 90.26,
+   "ios": 9.71
+  },
+  "TD": {
+   "android": 94.55,
+   "ios": 5.45
+  },
+  "TG": {
+   "android": 86.26,
+   "ios": 13.73
+  },
+  "TH": {
+   "android": 77.21,
+   "ios": 22.75
+  },
+  "TJ": {
+   "android": 88.58,
+   "ios": 11.42
+  },
+  "TL": {
+   "android": 84.25,
+   "ios": 15.74
+  },
+  "TM": {
+   "android": 88.49,
+   "ios": 11.37
+  },
+  "TN": {
+   "android": 84.57,
+   "ios": 15.41
+  },
+  "TR": {
+   "android": 78.44,
+   "ios": 21.56
+  },
+  "TT": {
+   "android": 69.12,
+   "ios": 30.88
+  },
+  "TW": {
+   "android": 47.25,
+   "ios": 52.75
+  },
+  "TZ": {
+   "android": 92.44,
+   "ios": 7.41
+  },
+  "UA": {
+   "android": 63.25,
+   "ios": 36.73
+  },
+  "UG": {
+   "android": 91.91,
+   "ios": 8.05
+  },
+  "US": {
+   "android": 43.12,
+   "ios": 56.86
+  },
+  "UY": {
+   "android": 67.17,
+   "ios": 32.82
+  },
+  "UZ": {
+   "android": 83.55,
+   "ios": 16.45
+  },
+  "VE": {
+   "android": 92.18,
+   "ios": 7.82
+  },
+  "VN": {
+   "android": 61.34,
+   "ios": 38.65
+  },
+  "VU": {
+   "android": 84.95,
+   "ios": 15.03
+  },
+  "XK": {
+   "android": 45.78,
+   "ios": 54.22
+  },
+  "YE": {
+   "android": 96.73,
+   "ios": 3.15
+  },
+  "ZA": {
+   "android": 81.52,
+   "ios": 18.47
+  },
+  "ZM": {
+   "android": 91.71,
+   "ios": 8.25
+  },
+  "ZW": {
+   "android": 91.99,
+   "ios": 7.86
+  }
+ },
+ "source": "StatCounter Global Stats, mobile OS share of page views",
+ "world": {
+  "android": 71.99,
+  "ios": 27.98
+ }
+}

@@ -46,6 +46,10 @@ links:
   skip_modes: "https://skip.dev/docs/modes/"
   skip_architecture: "https://skip.dev/docs/architecture/"
   llama_cpp: "https://github.com/ggml-org/llama.cpp"
+  statcounter: "https://gs.statcounter.com/os-market-share/mobile/worldwide"
+  destatis: "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/auslaenderstatistik-stichtag.html"
+  destatis_map: "https://service.destatis.de/DE/karten/migration_integration_regionen.html"
+  natural_earth: "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/"
 
 # Repo paths the post links to (relative to the repo root, on main).
 code:
