@@ -33,13 +33,16 @@ struct HoerenView: View {
                     HoerenExerciseRow(kind: .gist)
                 }
                 if lautpaareShown {
-                    NavigationLink {
-                        LautpaareView()
-                    } label: {
-                        HoerenExerciseRow(kind: .lautpaare)
-                    }
-                    .swipeActions {
-                        Button("Ausblenden · Hide") { lautpaareShown = false }
+                    // In a ForEach: SkipUI's List swipes only a ForEach's rows (a lone row has no key).
+                    ForEach([HoerenRoundKind.lautpaare.rawValue], id: \.self) { _ in
+                        NavigationLink {
+                            LautpaareView()
+                        } label: {
+                            HoerenExerciseRow(kind: .lautpaare)
+                        }
+                        .swipeActions {
+                            Button("Ausblenden · Hide") { lautpaareShown = false }
+                        }
                     }
                 }
             } header: {
