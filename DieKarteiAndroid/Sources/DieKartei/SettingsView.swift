@@ -83,6 +83,21 @@ struct SettingsView: View {
                 Text("Read 40 sentences aloud, 10 with a planted mistake. Shows how often the speech recognizer misses a word read right, and how often it repairs a mistake into the right form. The WAV probe reads the same sentences from files in files/readaloud-wav/.")
             }
             .themedListRow()
+            // Lautpaare (docs/ON_DEVICE_AI.md ▸ 4): the voice check's renders, and the drill's
+            // set states (iOS's `-hoeren.debugOpen lautpaare…`); neither saves study data.
+            Section {
+                NavigationLink { LautpaareVoiceCheckScreen() } label: {
+                    Label("Lautpaare-Stimmencheck · Voice check", decorativeSystemImage: "waveform")
+                }
+                NavigationLink { LautpaareDebugStagesScreen() } label: {
+                    Label("Lautpaare screens", decorativeSystemImage: "ear")
+                }
+            } header: {
+                Text("Hören · Lautpaare")
+            } footer: {
+                Text("The voice check renders every pair word in each German voice to files/lautpaare-voicecheck/ for the listener on a computer. The screens show the drill answered, midway and finished without saving a round.")
+            }
+            .themedListRow()
             #endif
 
             Section {

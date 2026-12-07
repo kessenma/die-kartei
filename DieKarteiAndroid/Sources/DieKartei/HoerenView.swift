@@ -5,9 +5,13 @@ import SwiftUI
 /// `HoerenExerciseRow`), Zuletzt from the saved rounds, and Statistik. The setups, the drills, the
 /// stats list and the Hör-Check are iOS's own files (linked into SharedViews); the rounds are
 /// `HoerenHistory`'s records. Worum geht's? opens a story in Hören mode (`HoerenStoryPickerView`).
-/// Left out: iOS's line about rounds reaching other devices (Android doesn't sync yet).
+/// Lautpaare's row can be hidden (its swipe, its own screen) and shown again from the ⋯ menu, as
+/// on iOS (`hoeren.lautpaareShown`). Left out: iOS's line about rounds reaching other devices
+/// (Android doesn't sync yet).
 struct HoerenView: View {
     @State var history = HoerenHistory.shared
+    /// Lautpaare's row can be hidden (its own screen, or ⋯ here); default shown.
+    @AppStorage(LautpaarePrefs.shownKey) var lautpaareShown = LautpaarePrefs.shownDefault
 
     var body: some View {
         let recent = HoerenRoundRow.keyed(history.facts.prefix(5), "recent")
@@ -28,10 +32,20 @@ struct HoerenView: View {
                 } label: {
                     HoerenExerciseRow(kind: .gist)
                 }
+                if lautpaareShown {
+                    NavigationLink {
+                        LautpaareView()
+                    } label: {
+                        HoerenExerciseRow(kind: .lautpaare)
+                    }
+                    .swipeActions {
+                        Button("Ausblenden · Hide") { lautpaareShown = false }
+                    }
+                }
             } header: {
                 Text("Hören").themedSectionHeader()
             } footer: {
-                Text("Listening is its own skill: the ear has to keep up without the text. These follow how the US Defense Language Institute tests it.")
+                Text("Listening is its own skill: the ear has to keep up without the text. The first three follow how the US Defense Language Institute tests it.")
             }
             .themedListRow()
 
@@ -61,6 +75,19 @@ struct HoerenView: View {
         }
         .themedListScreen()
         .navigationTitle(HoerenTile.title)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                // iOS has a Toggle here; SkipUI's menu draws a Toggle that doesn't switch, so the
+                // item says what a tap does.
+                Menu {
+                    Button(lautpaareShown ? "Lautpaare ausblenden · Hide Lautpaare" : "Lautpaare zeigen · Show Lautpaare") {
+                        lautpaareShown.toggle()
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle").spokenAs("Optionen · Options")
+                }
+            }
+        }
     }
 }
 

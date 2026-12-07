@@ -7,31 +7,37 @@
 //  side in that voice, and the next item comes in another voice. A round is ~20 items; it ends on
 //  a short finish (score, per contrast, the misses). The items, voices and answers are
 //  `LautpaareRound` / `LautpaarePlanner` (Lautpaare.swift, pure); saving is a `HoerenRound` of kind
-//  lautpaare through `HoerenScoringService` (day credit like the other Hören drills).
+//  lautpaare through `HoerenScoringService` (day credit like the other Hören drills). Linked into
+//  the Android app (shared_views.txt); saving and the saved rounds are LautpaareView+Platform.swift,
+//  one per platform.
 //
 
+#if !os(Android)
 import SwiftData
+#endif
 import SwiftUI
 
 struct LautpaareDrillView: View {
     let setup: LautpaareSetup
 
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-    @AppStorage(DiktatPrefs.musicKey) private var musicRaw = HoerenMusic.duck.rawValue
+    #if !os(Android)
+    @Environment(\.modelContext) var modelContext
+    #endif
+    @Environment(\.dismiss) var dismiss
+    @AppStorage(DiktatPrefs.musicKey) var musicRaw = HoerenMusic.duck.rawValue
 
-    @State private var round: LautpaareRound
-    @State private var player = HoerenPlayer()
-    @State private var startedAt = Date()
-    @State private var saved = false
-    @State private var debugApplied = false
+    @State var round: LautpaareRound
+    @State var player = HoerenPlayer()
+    @State var startedAt = Date()
+    @State var saved = false
+    @State var debugApplied = false
 
     init(setup: LautpaareSetup) {
         self.setup = setup
         _round = State(initialValue: LautpaareRound(items: setup.items))
     }
 
-    private var content: LautpaareContent { setup.content }
+    var content: LautpaareContent { setup.content }
 
     var body: some View {
         Group {
@@ -119,8 +125,8 @@ struct LautpaareDrillView: View {
                     .font(.system(size: 40, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 112, height: 112)
-                    .background(HoerenTile.tint, in: Circle())
-                    .shadow(color: HoerenTile.tint.opacity(0.35), radius: 12, y: 4)
+                    // The shadow on the circle alone: SkipUI draws a shadowed view twice.
+                    .background(Circle().fill(HoerenTile.tint).shadow(color: HoerenTile.tint.opacity(0.35), radius: 12, y: 4))
                     .spokenAs(player.plays == 0 ? "Play the word" : "Hear it again")
             }
             .buttonStyle(.plain)
@@ -185,12 +191,12 @@ struct LautpaareDrillView: View {
                 .allowsHitTesting(!round.isAnswered && player.plays > 0)
                 .opacity(!round.isAnswered && player.plays == 0 ? 0.5 : 1)
                 .accessibilityLabel("\(word.text), \(word.english)")
-                .accessibilityAddTraits(state == .right ? .isSelected : [])
+                .accessibilityAddTraits(state == .right ? .isSelected : .noTraits)
             }
         }
     }
 
-    private enum ChoiceState { case plain, right, wrong }
+    enum ChoiceState { case plain, right, wrong }
 
     private func choiceState(_ side: Int, item: LautpaareItem) -> ChoiceState {
         guard let answer = round.currentAnswer, let pair = content.pair(item.pairID) else { return .plain }
@@ -241,7 +247,7 @@ struct LautpaareDrillView: View {
                         Button {
                             play(pair.word(side).text, voice: item.voice)
                         } label: {
-                            Label(pair.word(side).text, systemImage: "play.fill")
+                            Label(pair.word(side).text, decorativeSystemImage: "play.fill")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -304,8 +310,7 @@ struct LautpaareDrillView: View {
     private func again() {
         saveIfNeeded()
         var rng = SystemRandomNumberGenerator()
-        let history = (try? modelContext.fetch(FetchDescriptor<HoerenRound>(
-            predicate: #Predicate { $0.kindRaw == "lautpaare" })))?.map { (date: $0.date, items: $0.items) } ?? []
+        let history = lautpaareHistory()
         let fresh = LautpaareSetup.make(content: content, history: history, voices: setup.voices, rng: &rng)
         round = LautpaareRound(items: fresh.items)
         saved = false
@@ -317,15 +322,7 @@ struct LautpaareDrillView: View {
     private func saveIfNeeded() {
         guard !saved, !round.answers.isEmpty else { return }
         saved = true
-        let r = HoerenRound(kind: .lautpaare)
-        r.sourceRaw = "lautpaare:v\(content.version)"
-        r.askedCount = round.answers.count
-        r.correctCount = round.right
-        r.firstPassCount = round.firstPass
-        r.replayCount = round.replays
-        r.durationSeconds = max(1, Int(Date().timeIntervalSince(startedAt)))
-        r.items = round.answers
-        HoerenScoringService.save(r, in: modelContext)
+        saveRound()
     }
 
     /// DEBUG screenshots (`-hoeren.debugOpen lautpaareAnswered|lautpaareRight|lautpaareMidway|

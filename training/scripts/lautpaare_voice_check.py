@@ -32,6 +32,18 @@ engines and builds); a native speaker's listen-through is still owed.
     python3 training/scripts/lautpaare_voice_check.py summary [--threshold X]
 
 `listen` appends to the results file and skips clips already scored, so it can be resumed.
+
+Android voices (docs/ON_DEVICE_AI.md ▸ 4 ▸ Android): the app's Settings ▸ Developer ▸ Lautpaare
+voice check renders the words on the phone (`TextToSpeech.synthesizeToFile`) into
+files/lautpaare-voicecheck/<voice>/<word>.wav; pull that folder, then
+
+    LAUTPAARE_CLIPS=<clips> LAUTPAARE_OUT=training/lautpaare/pixel python3 … android <pulled folder>
+    LAUTPAARE_CLIPS=<clips> LAUTPAARE_OUT=training/lautpaare/pixel HF_HUB_OFFLINE=1 <venv>/bin/python … listen --pairs kept
+    LAUTPAARE_CLIPS=<clips> LAUTPAARE_OUT=training/lautpaare/pixel python3 … summary --threshold 0.28 --title "…"
+
+`android` converts the phone's WAVs to the 16 kHz mono clips the listener reads and writes
+voices.json; `--pairs kept` scores the bundled (kept) pairs first and only them. A summary written
+to the default VOICE_CHECK.md keeps everything below its `<!-- not generated -->` line.
 """
 from __future__ import annotations
 
@@ -46,9 +58,14 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 CANDIDATES = REPO / "training/lautpaare/lautpaare_candidates.json"
-RESULTS = REPO / "training/lautpaare/voice_check_results.jsonl"
-SUMMARY_JSON = REPO / "training/lautpaare/voice_check_summary.json"
-SUMMARY_MD = REPO / "training/lautpaare/VOICE_CHECK.md"
+BUNDLE = REPO / "german-ai-flashcards/Resources/lautpaare.json"
+OUT = Path(os.environ.get("LAUTPAARE_OUT", REPO / "training/lautpaare"))
+if not OUT.is_absolute():
+    OUT = REPO / OUT
+RESULTS = OUT / "voice_check_results.jsonl"
+SUMMARY_JSON = OUT / "voice_check_summary.json"
+SUMMARY_MD = OUT / "VOICE_CHECK.md"
+KEEP_MARK = "<!-- not generated -->"
 CLIPS = Path(os.environ.get("LAUTPAARE_CLIPS", Path.home() / ".hermes/cache/scratch/ai-lautpaare/vc/clips"))
 MODEL = "kessenma/gemma4-e2b-german-tutor-4bit"
 
@@ -67,6 +84,32 @@ def pairs():
         a, b = p["a"]["text"], p["b"]["text"]
         out.append({"id": pair_id(a, b), "contrast": p["contrast"], "a": a, "b": b})
     return out
+
+
+def kept_ids():
+    """The pairs the app bundles (the Mac check's kept ones)."""
+    data = json.loads(BUNDLE.read_text(encoding="utf-8"))
+    return {pair_id(p["a"]["text"], p["b"]["text"]) for p in data["pairs"]}
+
+
+def android(args):
+    """The phone's renders (<folder>/<voice>/<word>.wav + voices.json) as 16 kHz mono clips."""
+    src = Path(args.folder)
+    vs = json.loads((src / "voices.json").read_text())
+    words = sorted({w for p in pairs() for w in (p["a"], p["b"])})
+    missing = 0
+    for v in vs:
+        (CLIPS / v["tag"]).mkdir(parents=True, exist_ok=True)
+        for w in words:
+            got = src / v["id"] / f"{w}.wav"
+            wav = clip_path(v["tag"], w)
+            if not got.exists():
+                missing += 1
+                continue
+            if not wav.exists():
+                subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@16000", "-c", "1", str(got), str(wav)], check=True)
+    (CLIPS / "voices.json").write_text(json.dumps(vs, indent=1, ensure_ascii=False))
+    print(f"{len(vs)} voices × {len(words)} words into {CLIPS}; {missing} not rendered on the phone")
 
 
 def pair_id(a: str, b: str) -> str:
@@ -164,13 +207,19 @@ def listen(args):
         for line in RESULTS.read_text().splitlines():
             r = json.loads(line)
             done.add((r["pair"], r["voice"], r["target"]))
-    todo = [(p, v, t) for p in pairs() for v in vs for t in ("a", "b") if (p["id"], v["tag"], t) not in done]
+    chosen = pairs()
+    if args.pairs == "kept":
+        keep = kept_ids()
+        chosen = [p for p in chosen if p["id"] in keep]
+    todo = [(p, v, t) for p in chosen for v in vs for t in ("a", "b")
+            if (p["id"], v["tag"], t) not in done and clip_path(v["tag"], p[t]).exists()]
     if args.limit:
         todo = todo[: args.limit]
     print(f"{len(todo)} clips to score", flush=True)
     if not todo:
         return
     lis = Listener()
+    OUT.mkdir(parents=True, exist_ok=True)
     started = time.time()
     with RESULTS.open("a") as f:
         for n, (p, v, t) in enumerate(todo, 1):
@@ -239,6 +288,8 @@ def summary(args):
             if not passed:
                 per_voice[v]["failed"].append(p["id"])
         n = len(cells)
+        if n == 0:  # not scored in this set (listen --pairs kept)
+            continue
         passed = sum(c["passed"] for c in cells.values())
         right = sum(c["right"] for c in cells.values())
         free = sum(c["freeRight"] for c in cells.values())
@@ -249,7 +300,7 @@ def summary(args):
                "perVoice": per_voice}
     SUMMARY_JSON.write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
 
-    lines = ["# Lautpaare voice check (macOS voices, Gemma 4 E2B tutor as the listener)", "",
+    lines = [f"# {args.title}", "",
              f"Generated by `training/scripts/lautpaare_voice_check.py summary --threshold {args.threshold}`.",
              "Pass = the two clips pull apart in the right direction by at least the threshold (nats),",
              "which cancels the listener's word priors. Right = the right word came back for both clips",
@@ -267,7 +318,10 @@ def summary(args):
         lines.append(f"| {v} | {pv['passed']}/{len(out_pairs)} | {pv['right']}/{len(out_pairs)} | {', '.join(pv['failed']) or '–'} |")
     kept = sum(p["keep"] for p in out_pairs)
     lines += ["", f"Kept {kept} of {len(out_pairs)} pairs."]
-    SUMMARY_MD.write_text("\n".join(lines) + "\n")
+    tail = ""
+    if SUMMARY_MD.exists() and KEEP_MARK in SUMMARY_MD.read_text():
+        tail = "\n" + KEEP_MARK + SUMMARY_MD.read_text().split(KEEP_MARK, 1)[1]
+    SUMMARY_MD.write_text("\n".join(lines) + "\n" + tail)
     print("\n".join(lines))
 
 
@@ -275,13 +329,17 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("render")
+    an = sub.add_parser("android")
+    an.add_argument("folder", help="the pulled files/lautpaare-voicecheck folder")
     li = sub.add_parser("listen")
     li.add_argument("--limit", type=int, default=0)
     li.add_argument("--no-free", action="store_true")
+    li.add_argument("--pairs", choices=["all", "kept"], default="all")
     su = sub.add_parser("summary")
     su.add_argument("--threshold", type=float, default=None, help="default: the null's 80th percentile")
+    su.add_argument("--title", default="Lautpaare voice check (macOS voices, Gemma 4 E2B tutor as the listener)")
     args = ap.parse_args()
-    {"render": render, "listen": listen, "summary": summary}[args.cmd](args)
+    {"render": render, "android": android, "listen": listen, "summary": summary}[args.cmd](args)
 
 
 if __name__ == "__main__":

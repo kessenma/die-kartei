@@ -27,6 +27,11 @@ final class HoerenHistory {
 
     var facts: [any HoerenRoundFacts] { rounds }
 
+    /// The Lautpaare rounds (date and items), newest first, for its stats and round planner.
+    var lautpaare: [(date: Date, items: [HoerenItem])] {
+        rounds.filter { $0.kindRaw == HoerenRoundKind.lautpaare.rawValue }.map { (date: $0.date, items: $0.items) }
+    }
+
     /// Today's Up Next offers the Hör-Check (iOS `HoerenCheck.isDue(in:)`).
     func isCheckDue(now: Date = Date()) -> Bool {
         HoerenCheck.isDue(hasAnyRound: !rounds.isEmpty, lastCheck: HoerenCheck.lastCheck(among: facts), now: now)

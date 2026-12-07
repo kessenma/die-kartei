@@ -471,3 +471,5 @@ minus,1,Stories(1),,remove,Rounded,exact,,,
 crown.fill,1,Stories(1),,crown,Rounded FILL1,exact,,,
 radio.fill,1,Stories(1),,radio,Rounded FILL1,exact,,,
 square.stack,1,Schreibblatt(1),,filter_none,Rounded,close,,,
+person.wave.2,1,Hoeren(1),,record_voice_over,Rounded,exact,,,Lautpaare voices row
+speaker.wave.3.fill,1,Hoeren(1),,volume_up,Rounded FILL1,close,,,Lautpaare speaker while playing (Material has no third wave)

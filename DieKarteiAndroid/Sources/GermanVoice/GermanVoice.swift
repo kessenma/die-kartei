@@ -36,6 +36,8 @@ public final class GermanVoice {
     private var counter = 0
     private var onWord: ((Int, Int) -> Void)? = nil
     private var onFinish: (() -> Void)? = nil
+    /// `synthesize` calls waiting for the engine, by utterance id.
+    private var rendering: [String: (Bool) -> Void] = [:]
     #elseif canImport(AVFoundation)
     private let synthesizer = AVSpeechSynthesizer()
     #endif
@@ -225,6 +227,33 @@ public final class GermanVoice {
         #endif
     }
 
+    /// Renders `text` in voice `voiceName` to a WAV file at `path` (`TextToSpeech.synthesizeToFile`,
+    /// the drill's speaking rate); nothing plays. `onDone(true)` once the engine has written it,
+    /// on the main thread. False at once when the engine isn't up or the voice isn't installed (it
+    /// would render in the default voice). Developer ▸ Lautpaare voice check; touches no study data.
+    public func synthesize(_ text: String, voiceName: String, path: String, onDone: @escaping (Bool) -> Void) {
+        #if SKIP
+        guard ready, let engine = engine, let voice = engineVoice(voiceName),
+              voice.getFeatures()?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) != true else {
+            onDone(false)
+            return
+        }
+        applyVoice(voiceName)
+        engine.setSpeechRate(Float(0.95))
+        counter += 1
+        let id = "render-\(counter)"
+        rendering[id] = onDone
+        let file = java.io.File(path)
+        file.getParentFile()?.mkdirs()
+        if engine.synthesizeToFile(text, android.os.Bundle(), file, id) != TextToSpeech.SUCCESS {
+            rendering[id] = nil
+            onDone(false)
+        }
+        #else
+        onDone(false)
+        #endif
+    }
+
     /// Stops whatever is being spoken; its `onFinish` fires.
     public func stop() {
         #if SKIP
@@ -293,6 +322,14 @@ public final class GermanVoice {
         return nil
     }
 
+    /// Main thread only. Ends render `id` (`synthesize`); false when `id` isn't a render.
+    func rendered(_ id: String, ok: Bool) -> Bool {
+        guard let done = rendering[id] else { return false }
+        rendering[id] = nil
+        done(ok)
+        return true
+    }
+
     /// Main thread only. Ends utterance `id` if its callbacks are still the live ones.
     func finish(_ id: String) {
         guard id == currentID else { return }
@@ -350,17 +387,17 @@ private final class VoiceProgress: UtteranceProgressListener {
 
     override func onDone(utteranceId: String?) {
         guard let id = utteranceId else { return }
-        main.post { self.voice.finish(id) }
+        main.post { if !self.voice.rendered(id, ok: true) { self.voice.finish(id) } }
     }
 
     override func onError(utteranceId: String?) {
         guard let id = utteranceId else { return }
-        main.post { self.voice.finish(id) }
+        main.post { if !self.voice.rendered(id, ok: false) { self.voice.finish(id) } }
     }
 
     override func onError(utteranceId: String?, errorCode: Int) {
         guard let id = utteranceId else { return }
-        main.post { self.voice.finish(id) }
+        main.post { if !self.voice.rendered(id, ok: false) { self.voice.finish(id) } }
     }
 
     /// Flushed by a newer utterance or by `stop()`: `stop()` has already finished it, and a newer

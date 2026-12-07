@@ -85,6 +85,8 @@ Features/Hoeren/Gist/StoryGistFlow.swift
 Features/Hoeren/HoerenCheckView.swift
 Features/Hoeren/HoerenStatsList.swift
 Features/Hoeren/HoerenTile.swift
+Features/Hoeren/Lautpaare/LautpaareDrillView.swift
+Features/Hoeren/Lautpaare/LautpaareView.swift
 Features/Hoeren/Zahlen/ZahlenDiktatView.swift
 Features/Hoeren/Zahlen/ZahlenSetupView.swift
 Features/Home/ActivityCategoryTile.swift

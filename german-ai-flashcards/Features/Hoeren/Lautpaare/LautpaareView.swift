@@ -6,26 +6,25 @@
 //  contrast (percent right, rounds), which contrasts lead today's round (the weakest), Runde
 //  starten, and how many German voices this device has (a link to Settings ▸ Voice when it's
 //  few). The pure part (content, round planner, voice plan, stats) is `Lautpaare.swift`, shared
-//  with Android; this screen and the drill are iOS (and Mac) only for now.
+//  with Android. This file is linked into the Android app too (shared_views.txt): the rounds and
+//  the Voice screen come from `LautpaareView` in LautpaareView+Platform.swift, one per platform.
 //
 
-import SwiftData
 import SwiftUI
 
-struct LautpaareView: View {
-    let modelManager: MLXModelManager
+struct LautpaareStartView: View {
+    /// The saved Lautpaare rounds (date and items), newest first.
+    let history: [(date: Date, items: [HoerenItem])]
+    /// Settings ▸ Voice of this app.
+    let voiceSettings: AnyView
 
-    @Query(filter: #Predicate<HoerenRound> { $0.kindRaw == "lautpaare" }, sort: \HoerenRound.date, order: .reverse)
-    private var rounds: [HoerenRound]
-    @AppStorage(LautpaarePrefs.shownKey) private var shown = LautpaarePrefs.shownDefault
-    @Environment(\.dismiss) private var dismiss
+    @AppStorage(LautpaarePrefs.shownKey) var shown = LautpaarePrefs.shownDefault
+    @Environment(\.dismiss) var dismiss
 
-    @State private var running: LautpaareSetup?
-    @State private var voices: [DiktatVoiceOption] = []
+    @State var running: LautpaareSetup?
+    @State var voices: [DiktatVoiceOption] = []
 
     private let content = LautpaareContent.bundled
-
-    private var history: [(date: Date, items: [HoerenItem])] { rounds.map { ($0.date, $0.items) } }
 
     var body: some View {
         let stats = LautpaareStats.contrasts(history)
@@ -47,7 +46,7 @@ struct LautpaareView: View {
 
                 Section {
                     NavigationLink {
-                        VoiceSettingsView(modelManager: modelManager)
+                        voiceSettings
                     } label: {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
@@ -55,7 +54,7 @@ struct LautpaareView: View {
                                 Text("Add or download German voices").font(.caption).foregroundStyle(.secondary)
                             }
                         } icon: {
-                            Image(systemName: "person.wave.2").foregroundStyle(HoerenTile.tint)
+                            Image(systemName: "person.wave.2").foregroundStyle(HoerenTile.tint).accessibilityHidden(true)
                         }
                     }
                 } footer: {
@@ -87,6 +86,15 @@ struct LautpaareView: View {
         }
         .navigationTitle(HoerenRoundKind.lautpaare.germanLabel)
         .onAppear { voices = DiktatDevice.voices() }
+        .task {
+            // Android's speech engine lists its voices once it is up (iOS has them at once).
+            var tries = 0
+            while voices.isEmpty && tries < 8 {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                voices = DiktatDevice.voices()
+                tries += 1
+            }
+        }
         .fullScreenCover(item: $running) { setup in
             NavigationStack {
                 LautpaareDrillView(setup: setup).id(setup.id)
@@ -139,7 +147,7 @@ struct LautpaareView: View {
                 Text(voicesLine).foregroundStyle(.secondary)
                 Text("·").foregroundStyle(.secondary)
                 NavigationLink {
-                    VoiceSettingsView(modelManager: modelManager)
+                    voiceSettings
                 } label: {
                     Text("add voices").foregroundStyle(HoerenTile.tint)
                 }
