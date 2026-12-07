@@ -51,6 +51,14 @@ extension View {
 /// SwiftUI's `Image.Scale`, for `imageScale`, which SkipFuseUI doesn't have.
 enum ImageScaleShim { case small, medium, large }
 
+/// SwiftUI's `ButtonBorderShape`, for `buttonBorderShape`, which SkipFuseUI doesn't have: Material's
+/// bordered buttons are already rounded, so Verstanden?'s capsule buttons draw in Android's shape.
+enum ButtonBorderShapeShim { case automatic, capsule, roundedRectangle, circle }
+
+extension View {
+    func buttonBorderShape(_ shape: ButtonBorderShapeShim) -> some View { self }
+}
+
 extension View {
     /// SkipFuseUI has no `imageScale`: a symbol's size follows the font, so the scale picks one
     /// (the setup's tick circles are `.large`).

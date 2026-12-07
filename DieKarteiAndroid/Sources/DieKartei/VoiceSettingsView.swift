@@ -169,6 +169,8 @@ final class VoiceSettingsModel {
 struct VoiceSettingsView: View {
     @State var model = VoiceSettingsModel()
     @State var couldNotOpen = false
+    /// Verstanden? after each revealed Diktat sentence (off by default).
+    @AppStorage(DiktatPrefs.readAloudKey) var readAloud = false
 
     var body: some View {
         List {
@@ -201,6 +203,20 @@ struct VoiceSettingsView: View {
             .themedListRow()
 
             DialogueVoicesSection(voices: model.voices.filter(\.installed))
+
+            // The same switch as Diktat's options (`hoeren.diktatReadAloud`), as iOS's Settings ▸ Voice.
+            if DiktatDevice.readAloudAvailable {
+                Section {
+                    Toggle(isOn: $readAloud) {
+                        Text("Verstanden? · Read it aloud")
+                    }
+                } header: {
+                    Text("Hören ▸ Diktat").themedSectionHeader()
+                } footer: {
+                    Text(DiktatReadAloudSection.footer(readAloud))
+                }
+                .themedListRow()
+            }
 
             Section {
                 Button("More voice options") {

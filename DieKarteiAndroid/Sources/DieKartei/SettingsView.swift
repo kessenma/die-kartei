@@ -68,6 +68,21 @@ struct SettingsView: View {
                 Text("The numbers behind „Passt auch“ and the vetted gap choices, under the verdict and the gap. The probe runs the bundled keyed gaps through the tutor and times it on this phone.")
             }
             .themedListRow()
+            // Verstanden? (docs/ON_DEVICE_AI.md ▸ 3): iOS's probe screen (linked), and the same
+            // sentences from WAV files, for testing the phone's recognizer without a person.
+            Section {
+                NavigationLink { ReadAloudProbeView() } label: {
+                    Label("Vorlese-Probe · Read-aloud probe", decorativeSystemImage: "mic")
+                }
+                NavigationLink { ReadAloudWavProbeScreen() } label: {
+                    Label("Vorlese-Probe aus Dateien · WAV probe", decorativeSystemImage: "waveform")
+                }
+            } header: {
+                Text("Hören · Verstanden?")
+            } footer: {
+                Text("Read 40 sentences aloud, 10 with a planted mistake. Shows how often the speech recognizer misses a word read right, and how often it repairs a mistake into the right form. The WAV probe reads the same sentences from files in files/readaloud-wav/.")
+            }
+            .themedListRow()
             #endif
 
             Section {

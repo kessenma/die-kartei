@@ -80,6 +80,7 @@ Features/Grammar/Topics/TabelleSetupView.swift
 Features/Hoeren/Diktat/DiktatOptionsSections.swift
 Features/Hoeren/Diktat/DiktatSetupView.swift
 Features/Hoeren/Diktat/DiktatView.swift
+Features/Hoeren/Diktat/ReadAloudStepView.swift
 Features/Hoeren/Gist/StoryGistFlow.swift
 Features/Hoeren/HoerenCheckView.swift
 Features/Hoeren/HoerenStatsList.swift
@@ -136,6 +137,7 @@ Features/Settings/GamificationSettingsView.swift
 Features/Settings/HelpDocsScreen.swift
 Features/Settings/LevelSettingsView.swift
 Features/Settings/MemoryCheckSheet.swift
+Features/Settings/ReadAloudProbeView.swift
 Features/Settings/ReminderSettingsView.swift
 Features/Settings/SettingsPaneLabel.swift
 Features/Settings/StoryProgressContent.swift

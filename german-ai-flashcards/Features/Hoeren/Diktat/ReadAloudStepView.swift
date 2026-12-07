@@ -4,7 +4,7 @@
 //
 //  Verstanden? · Read it aloud (docs/ON_DEVICE_AI.md ▸ 3): under a revealed Diktat sentence,
 //  „Jetzt du“: tap the microphone, read the sentence, tap to stop. The system speech recognizer
-//  (`SpeechRecognitionService`, de-DE, on the device where supported) writes down what it heard,
+//  (`ReadAloudRecognizer`, de-DE, on the device where supported) writes down what it heard,
 //  and `ReadAloudCheck` shows each word as understood or not, what was heard for the missed ones,
 //  and the learner's own recording („Du“) beside the Diktat's voice („Stimme“).
 //
@@ -13,11 +13,12 @@
 //  else: not the schedule, not `LearnerProfile.grammar`, not the coach's slips. The recording is a
 //  temp file, overwritten by the next one and never stored or synced.
 //
-//  iOS only (the shared `DiktatView` asks for it through `readAloudStep`; Android draws nothing).
+//  Shared with Android (linked into its module). Each app's `ReadAloudStepView+Platform.swift`
+//  has the recognizer and the playback under the same names: iOS `SpeechRecognitionService` and
+//  `AVAudioPlayer`; Android records the microphone to a WAV file, then recognises that file.
 //  Debug stages (`-hoeren.debugOpen readAloud…`): idle, a fake recording, a canned result, denied.
 //
 
-import AVFoundation
 import SwiftUI
 
 struct ReadAloudStepView: View {
@@ -33,19 +34,19 @@ struct ReadAloudStepView: View {
     let onShow: () -> Void
     let onNext: () -> Void
 
-    @State private var recognizer = SpeechRecognitionService()
-    @State private var playback = ReadAloudPlayback()
-    @State private var result: ReadAloudResult?
-    @State private var tries = 0
-    @State private var startedAt: Date?
-    @State private var levels: [Double] = []
-    @State private var hasRecording = false
-    @State private var problem: String?
+    @State var recognizer = ReadAloudRecognizer()
+    @State var playback = ReadAloudPlayback()
+    @State var result: ReadAloudResult?
+    @State var tries = 0
+    @State var startedAt: Date?
+    @State var levels: [Double] = []
+    @State var hasRecording = false
+    @State var problem: String?
     /// Debug: the recording look without a microphone.
-    @State private var fakeRecording = false
+    @State var fakeRecording = false
 
-    /// The one recording, overwritten by the next.
-    static let recordingURL = FileManager.default.temporaryDirectory.appendingPathComponent("verstanden-du.caf")
+    /// The one recording, overwritten by the next (a .caf on iOS, a .wav on Android).
+    static let recordingURL = FileManager.default.temporaryDirectory.appendingPathComponent(ReadAloudRecognizer.readAloudFileName)
     /// A reading stops by itself after this long.
     static let maxSeconds: Double = 30
 
@@ -158,12 +159,12 @@ struct ReadAloudStepView: View {
                     Image(systemName: recording ? "stop.fill" : "mic.fill")
                         .font(.system(size: 32, weight: .semibold))
                         .foregroundStyle(.white)
+                        .spokenAs(recording ? "Stop recording" : "Record yourself reading the sentence")
                 }
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
             .disabled(recognizer.finishing)
-            .spokenAs(recording ? "Stop recording" : "Record yourself reading the sentence")
             .padding(.vertical, 4)
 
             if recording {
@@ -445,83 +446,5 @@ struct ReadAloudStepView: View {
             break
         }
         #endif
-    }
-}
-
-/// Plays the learner's recording („Du“), the sentence in the Diktat's voice („Stimme“), or both
-/// back to back („Beide“: you first, then the voice).
-@MainActor
-@Observable
-final class ReadAloudPlayback: NSObject, AVAudioPlayerDelegate {
-    enum Part { case du, stimme, beide }
-
-    private(set) var playing: Part?
-
-    @ObservationIgnored private var audio: AVAudioPlayer?
-    @ObservationIgnored private let voicePlayer = HoerenPlayer()
-    @ObservationIgnored private var afterDu: (() -> Void)?
-    @ObservationIgnored private var generation = 0
-
-    func play(_ part: Part, recording: URL, sentence: String, voice: String?, music: HoerenMusic?) {
-        stop()
-        generation += 1
-        let mine = generation
-        playing = part
-        let speakVoice = { [weak self] in
-            guard let self, self.generation == mine else { return }
-            self.voicePlayer.voice = voice
-            self.voicePlayer.music = music
-            self.voicePlayer.play(sentence) { [weak self] in
-                guard let self, self.generation == mine else { return }
-                self.playing = nil
-            }
-        }
-        switch part {
-        case .stimme:
-            speakVoice()
-        case .du:
-            playRecording(recording) { [weak self] in
-                guard let self, self.generation == mine else { return }
-                self.playing = nil
-            }
-        case .beide:
-            playRecording(recording) {
-                // A short breath between the two.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { speakVoice() }
-            }
-        }
-    }
-
-    private func playRecording(_ url: URL, then: @escaping () -> Void) {
-        #if os(iOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
-        #endif
-        guard let player = try? AVAudioPlayer(contentsOf: url) else {
-            playing = nil
-            return
-        }
-        player.delegate = self
-        audio = player
-        afterDu = then
-        player.play()
-    }
-
-    func stop() {
-        generation += 1
-        audio?.stop()
-        audio = nil
-        afterDu = nil
-        voicePlayer.stop()
-        playing = nil
-    }
-
-    nonisolated func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        Task { @MainActor in
-            let next = self.afterDu
-            self.afterDu = nil
-            self.audio = nil
-            next?()
-        }
     }
 }

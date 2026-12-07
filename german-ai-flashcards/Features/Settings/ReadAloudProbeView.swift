@@ -13,11 +13,12 @@
 //  files it under earlier runs. Copy and Share sit in a bar at the bottom (plain text plus a .txt
 //  file, anchored to the button). Grades nothing; DEBUG and TestFlight only.
 //
+//  Shared with Android (linked into its module, Settings ▸ Developer): the recognizer is each
+//  app's `ReadAloudRecognizer` (ReadAloudStepView+Platform.swift), and the device lines, Copy and
+//  Share come from each app's ReadAloudProbeView+Platform.swift.
+//
 
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 struct ReadAloudProbeView: View {
     /// `-hoeren.debugOpen readAloudProbeResults`: a canned run, for a screenshot without a microphone.
@@ -26,20 +27,17 @@ struct ReadAloudProbeView: View {
     static let runKey = "readAloudProbe.run"
     static let earlierRunsKey = "readAloudProbe.earlierRuns"
 
-    @State private var recognizer = SpeechRecognitionService()
-    @State private var run = ReadAloudProbeRun(started: Date())
-    @State private var earlier: [ReadAloudProbeRun] = []
+    @State var recognizer = ReadAloudRecognizer()
+    @State var run = ReadAloudProbeRun(started: Date())
+    @State var earlier: [ReadAloudProbeRun] = []
     /// The reading of the current sentence, before it's saved.
-    @State private var heard: String?
-    @State private var startedAt: Date?
-    @State private var seconds: Double = 0
-    @State private var problem: String?
-    @State private var showingResults = false
-    @State private var confirmReset = false
-    @State private var copied: UUID?
-    #if canImport(UIKit)
-    @State private var shareAnchor = InkProbeShareAnchor()
-    #endif
+    @State var heard: String?
+    @State var startedAt: Date?
+    @State var seconds: Double = 0
+    @State var problem: String?
+    @State var showingResults = false
+    @State var confirmReset = false
+    @State var copied: UUID?
 
     private var items: [ReadAloudProbeItem] { ReadAloudProbe.items }
     private var index: Int { run.results.count }
@@ -89,8 +87,8 @@ struct ReadAloudProbeView: View {
                         .disabled(run.results.isEmpty)
                 } label: {
                     Image(systemName: "ellipsis.circle")
+                        .spokenAs("Probe options")
                 }
-                .accessibilityLabel("Probe options")
             }
         }
         .confirmationDialog("Start a new run?", isPresented: $confirmReset, titleVisibility: .visible) {
@@ -342,6 +340,7 @@ struct ReadAloudProbeView: View {
                         }
                         Spacer()
                         Image(systemName: copied == old.id ? "checkmark" : "doc.on.doc")
+                            .accessibilityHidden(true)
                     }
                 }
             }
@@ -360,30 +359,13 @@ struct ReadAloudProbeView: View {
                 copy(run)
             } label: {
                 Label(copied == run.id ? "Kopiert · Copied" : "Kopieren · Copy",
-                      systemImage: copied == run.id ? "checkmark" : "doc.on.doc")
+                      decorativeSystemImage: copied == run.id ? "checkmark" : "doc.on.doc")
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            #if canImport(UIKit)
-            Button {
-                share()
-            } label: {
-                Label("Teilen · Share", systemImage: "square.and.arrow.up")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .background(InkProbeShareAnchorView(anchor: shareAnchor))
-            #else
-            ShareLink(item: ReadAloudProbe.report(run), subject: Text("Die Kartei read-aloud probe")) {
-                Label("Teilen · Share", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            #endif
+            shareButton
         }
         .controlSize(.large)
         .padding(.horizontal)
@@ -394,41 +376,19 @@ struct ReadAloudProbeView: View {
     // MARK: - Store
 
     private func environment() -> [String] {
-        #if canImport(UIKit)
-        var model = DeviceInfo.deviceModel
-        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] {
-            model = "\(simulated) (simulator)"
-        }
-        let device = "\(UIDevice.current.model) \(model)"
-        let os = "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"
-        #else
-        let device = "Mac \(DeviceInfo.deviceModel)"
-        let os = "macOS \(DeviceInfo.osVersionNumber)"
-        #endif
+        let (device, os) = probeDevice()
         return ["App: \(DeviceInfo.appVersion)", "Device: \(device)", "OS: \(os)",
                 "Recognizer: \(recognizer.localeIdentifier), on device: \(recognizer.recognizesOnDevice ? "yes" : "no"), no hints given",
-                "Languages: \(Locale.preferredLanguages.prefix(3).joined(separator: ", "))"]
+                "Languages: \(Locale.preferredLanguages.prefix(3).joined(separator: ", "))"] + probeRecognizerLines()
     }
 
     private func copy(_ which: ReadAloudProbeRun) {
-        #if canImport(UIKit)
-        UIPasteboard.general.string = ReadAloudProbe.report(which)
-        #elseif canImport(AppKit)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(ReadAloudProbe.report(which), forType: .string)
-        #endif
+        copyReport(ReadAloudProbe.report(which))
         copied = which.id
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             if copied == which.id { copied = nil }
         }
     }
-
-    #if canImport(UIKit)
-    private func share() {
-        let day = ISO8601DateFormatter.string(from: run.started, timeZone: .current, formatOptions: [.withFullDate])
-        shareAnchor.present(text: ReadAloudProbe.report(run), fileName: "Die Kartei read-aloud probe \(day).txt")
-    }
-    #endif
 
     private func startOver() {
         recognizer.cancel()

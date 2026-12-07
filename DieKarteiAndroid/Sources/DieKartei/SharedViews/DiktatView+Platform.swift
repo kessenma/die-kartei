@@ -7,8 +7,12 @@
 // What Android offers Diktat's options (`DiktatDevice`): the engine's installed German voices; no
 // Pencil and no music rule yet (the engine's own audio focus applies), so those options and the
 // iPad's writing panel (iOS `DiktatView+Pencil.swift`) have empty stand-ins here.
+//
+// Verstanden? (read a revealed sentence aloud) is iOS's `ReadAloudStepView`, linked; its recognizer
+// and playback are Android's (ReadAloudStepView+Platform.swift).
 
 @testable import DieKarteiCore
+import GermanVoice
 import SwiftUI
 
 /// What this device can offer Diktat.
@@ -16,8 +20,9 @@ import SwiftUI
 enum DiktatDevice {
     static var pencilAvailable: Bool { false }
     static var musicAvailable: Bool { false }
-    /// Verstanden? (read a sentence aloud) is iOS-only for now (docs/ON_DEVICE_AI.md ▸ 3).
-    static var readAloudAvailable: Bool { false }
+    /// Verstanden? (read a sentence aloud, docs/ON_DEVICE_AI.md ▸ 3): where the phone has a
+    /// speech recognizer.
+    static var readAloudAvailable: Bool { GermanEar.shared.isAvailable }
     /// Where more voices come from.
     static let moreVoicesHint = "More German voices: Settings ▸ Voice in this app."
 
@@ -43,8 +48,18 @@ extension DiktatView {
     func lockFirstPad() {}
     func pencilInsets(in size: CGSize) -> (top: Double, bottom: Double) { (0, 0) }
     func pencilPanel(_ sentence: DiktatSentence, in size: CGSize) -> some View { EmptyView() }
-    /// Never shown (`readAloudAvailable` is false); the Weiter button stays.
-    func readAloudStep(_ sentence: DiktatSentence) -> some View { EmptyView() }
+    /// Verstanden?: „Jetzt du“ under a revealed sentence (`ReadAloudStepView`), new per item, with
+    /// the item's voice for „Stimme“ (as iOS's; no music rule on Android).
+    func readAloudStep(_ sentence: DiktatSentence) -> some View {
+        ReadAloudStepView(sentence: sentence.text, voice: itemVoice,
+                          music: nil,
+                          isLast: index + 1 >= sentences.count,
+                          debugStage: debugStage,
+                          onRead: { noteReadAloud($0) },
+                          onShow: { readAloudScroll += 1 },
+                          onNext: { next() })
+            .id("\(index)|\(sentence.text)")
+    }
 
     func saveRound() {
         var round = HoerenRoundRecord(kind: .diktat)
