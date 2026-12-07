@@ -722,7 +722,7 @@ struct SongDetailView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Your cards cover \(report.coverage.percent)% of this song")
                         .font(.subheadline.weight(.semibold))
-                    ProgressView(value: report.coverage.share)
+                    CoverageBar(share: report.coverage.share)
                     Text(report.unknown.isEmpty
                          ? "Every word in it is in your decks."
                          : "\(report.unknown.count) of its \(report.coverage.distinct) words aren't in a deck yet. The ones sung most come first.")
@@ -825,7 +825,7 @@ struct SongDetailView: View {
             }
             // One List keys every row of every section together (Compose LazyColumn): offsets
             // here and in the lookups would both be 0, so each section's rows carry their own keys.
-            ForEach(SongRowKey.keyed(song.stanzas, "stanza"), id: \.id) { stanza in
+            ForEach(ListRowKey.keyed(song.stanzas, "stanza"), id: \.id) { stanza in
                 VStack(alignment: .leading, spacing: showEnglish ? 10 : 4) {
                     ForEach(Array(stanza.value.enumerated()), id: \.offset) { item in
                         lineView(item.element, english: showEnglish ? song.english(for: item.element) : nil,
@@ -954,7 +954,7 @@ struct SongDetailView: View {
     var speechSection: some View {
         if !speechMatches.isEmpty {
             Section {
-                ForEach(SongRowKey.keyed(speechMatches, "speech"), id: \.id) { row in
+                ForEach(ListRowKey.keyed(speechMatches, "speech"), id: \.id) { row in
                     let match = row.value
                     HStack(spacing: 6) {
                         Text(match.span).font(.subheadline.weight(.semibold))
@@ -983,7 +983,7 @@ struct SongDetailView: View {
         let entries = song.lookups
         if !entries.isEmpty {
             Section {
-                ForEach(SongRowKey.keyed(entries, "lookup"), id: \.id) { item in
+                ForEach(ListRowKey.keyed(entries, "lookup"), id: \.id) { item in
                     HStack(spacing: 10) {
                         Text(item.value.german).fontWeight(.medium)
                         Spacer()
@@ -1187,18 +1187,6 @@ struct SongDetailView: View {
         let seconds = readingTimer.take()
         guard seconds > 0 else { return }
         library.addReading(seconds, to: songID)
-    }
-}
-
-/// A row with a key of its own section (`"stanza-0"`, `"lookup-0"`): SkipUI keys a List's rows
-/// across all its sections, so two `id: \.offset` lists in one List crash Compose with a
-/// duplicate key.
-struct SongRowKey<Value>: Identifiable {
-    let id: String
-    let value: Value
-
-    static func keyed(_ values: [Value], _ section: String) -> [SongRowKey<Value>] {
-        values.enumerated().map { SongRowKey(id: "\(section)-\($0.offset)", value: $0.element) }
     }
 }
 

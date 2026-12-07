@@ -51,3 +51,43 @@ struct GenderedWord: View {
 
 // `Label(_, decorativeSystemImage:)` and `.spokenAs("…")` are shared with iOS:
 // SharedViews/DecorativeLabel.swift.
+
+// MARK: - Coverage bar
+
+/// A share of a text the learner's cards cover, drawn as a plain filled capsule. Material's
+/// `LinearProgressIndicator` (what `ProgressView(value:)` becomes) draws its empty track in a
+/// strong tint with a stop dot at the far end, so 0 % read as nearly full on a Pixel.
+struct CoverageBar: View {
+    /// 0…1.
+    let share: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            let fraction = CGFloat(min(max(share, 0), 1))
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.18))
+                if fraction > 0 {
+                    // At least the bar's own height, so 1 % still shows as a dot.
+                    Capsule().foregroundStyle(.tint).frame(width: max(geo.size.height, geo.size.width * fraction))
+                }
+            }
+        }
+        .frame(height: 6)
+        // The line above it says the percent.
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - List row keys
+
+/// A row with a key of its own section (`"stanza-0"`, `"lookup-0"`): SkipUI keys a List's rows
+/// across all its sections, so two `id: \.offset` lists in one List crash Compose with a
+/// duplicate key.
+struct ListRowKey<Value>: Identifiable {
+    let id: String
+    let value: Value
+
+    static func keyed(_ values: [Value], _ section: String) -> [ListRowKey<Value>] {
+        values.enumerated().map { ListRowKey(id: "\(section)-\($0.offset)", value: $0.element) }
+    }
+}
