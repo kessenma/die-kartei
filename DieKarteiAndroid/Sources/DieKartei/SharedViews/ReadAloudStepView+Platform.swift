@@ -6,9 +6,10 @@
 // reading is recorded first (`GermanMic`: `AudioRecord`, 16 kHz mono 16-bit WAV), and on Stopp that
 // file is handed to the recognizer as its audio (`GermanEar.recognizeFile`, Android 13+): the
 // on-device recognizer when the phone has German for it, one segmented session over the whole file
-// so a pause doesn't end it. If that fails it tries the next way (the phone's default recognizer,
-// which may send the audio to Google, then both unsegmented), and remembers the one that worked
-// for this app run. Never given the sentence as a hint.
+// so a pause doesn't end it. If that fails with an error it tries the next way (the phone's default
+// recognizer, which may send the audio to Google, then both unsegmented); every reading starts on
+// the device again, unless the phone said it has no German for it (then the default recognizer
+// for this app run, while the system fetches the pack). Never given the sentence as a hint.
 // Android 12 and older can't recognise a file: there the reading is recognised live
 // (`AndroidSpeechInput`) and nothing is recorded, so „Du“ and „Beide“ stay off, as on an iPhone
 // that couldn't keep its recording.
@@ -23,10 +24,13 @@ import GermanVoice
 @MainActor
 @Observable
 final class ReadAloudRecognizer {
-    /// The learner's recording, in the temp folder (iOS: a .caf).
-    static let readAloudFileName = "verstanden-du.wav"
+    /// The learner's recording (iOS: a .caf in the temp folder). In the app's files, not its cache:
+    /// Android empties an app's cache when the phone is short of space, and on the emulator it
+    /// did so a second after a reading, before „Du“ could play it.
+    static let readAloudURL = folder.appendingPathComponent("verstanden-du.wav")
     /// The Vorlese-Probe's readings (`start(onFinal:)`), apart from the learner's.
-    static let probeFileName = "verstanden-probe.wav"
+    static let probeURL = folder.appendingPathComponent("verstanden-probe.wav")
+    static var folder: URL { TutorStore.modelsDirectory.deletingLastPathComponent() }
 
     private(set) var isRecording = false
     /// Stopped; the recognizer is reading the recording.
@@ -62,8 +66,18 @@ final class ReadAloudRecognizer {
     }
     static let attempts = [Attempt(onDevice: true, segmented: true), Attempt(onDevice: false, segmented: true),
                            Attempt(onDevice: true, segmented: false), Attempt(onDevice: false, segmented: false)]
-    /// The attempt that worked last (this app run), tried first next time.
-    static var working: Int = 0
+    /// The on-device recognizer said it has no German (error 12/13) this app run: skip it.
+    static var onDeviceMissing = false
+
+    /// The first attempt from `index` on that this phone can use, nil when none is left.
+    static func usable(from index: Int) -> Int? {
+        var i = index
+        while i < attempts.count {
+            if !(attempts[i].onDevice && onDeviceMissing) { return i }
+            i += 1
+        }
+        return nil
+    }
 
     var isAvailable: Bool { granted && GermanEar.shared.isAvailable }
     var recognizesOnDevice: Bool {
@@ -94,7 +108,7 @@ final class ReadAloudRecognizer {
 
     /// The probe's reading: recorded to its own file, recognised the same way as Verstanden?.
     func start(onFinal: @escaping (String) -> Void) {
-        start(recordingTo: FileManager.default.temporaryDirectory.appendingPathComponent(Self.probeFileName), onFinal: onFinal)
+        start(recordingTo: Self.probeURL, onFinal: onFinal)
     }
 
     /// Record (to `recordingTo`, replacing it) until `stop(waitForFinal:)`, then recognise it.
@@ -110,7 +124,7 @@ final class ReadAloudRecognizer {
         words = SpeechTranscript()
         transcript = ""
         self.onFinal = onFinal
-        let path = (url ?? FileManager.default.temporaryDirectory.appendingPathComponent(Self.readAloudFileName)).path
+        let path = (url ?? Self.readAloudURL).path
         try? FileManager.default.removeItem(atPath: path)
 
         if let live {
@@ -173,7 +187,7 @@ final class ReadAloudRecognizer {
             return
         }
         retries = 0
-        recognize(path: path, info: info, attempt: Self.working, seconds: max(seconds, 12 + info.seconds * 2))
+        recognize(path: path, info: info, attempt: Self.usable(from: 0) ?? 0, seconds: max(seconds, 12 + info.seconds * 2))
     }
 
     /// The Developer path: recognise a WAV file (16-bit mono PCM, e.g. pushed with adb) the same
@@ -193,7 +207,7 @@ final class ReadAloudRecognizer {
         finishing = true
         lastAudioSeconds = info.seconds
         retries = 0
-        recognize(path: url.path, info: info, attempt: Self.working, seconds: 12 + info.seconds * 2)
+        recognize(path: url.path, info: info, attempt: Self.usable(from: 0) ?? 0, seconds: 12 + info.seconds * 2)
     }
 
     private func recognize(path: String, info: WavInfo, attempt index: Int, seconds: Double) {
@@ -203,8 +217,10 @@ final class ReadAloudRecognizer {
         recognizeStarted = Date()
         words = SpeechTranscript()
         transcript = ""
+        // From where the voice starts: a long silence before it makes the recognizer hear nothing.
+        let start = GermanMic.speechStart(path: path, dataOffset: info.dataOffset, sampleRate: info.sampleRate)
         GermanEar.shared.recognizeFile(
-            path: path, dataOffset: info.dataOffset, sampleRate: info.sampleRate,
+            path: path, dataOffset: start, sampleRate: info.sampleRate,
             onDevice: attempt.onDevice, segmented: attempt.segmented,
             onText: { [weak self] text, isFinal in
                 MainActor.assumeIsolated {
@@ -234,8 +250,7 @@ final class ReadAloudRecognizer {
         let heardSomething = !words.text.trimmingCharacters(in: .whitespaces).isEmpty
         switch code {
         case 0, GermanEar.errorNoMatch, GermanEar.errorSpeechTimeout:
-            // Done (or nothing in it was speech): this way works.
-            Self.working = index
+            // Done (or nothing in it was speech).
             lastRoute = attempt.label
             deliver()
         case let c where [GermanEar.errorServerDisconnected, GermanEar.errorBusy, GermanEar.errorClient].contains(c) && !heardSomething && retries < 2:
@@ -255,9 +270,11 @@ final class ReadAloudRecognizer {
             logger.warning("ReadAloud: \(attempt.label) ended with error \(code)")
             if code == GermanEar.errorLanguageNotSupported || code == GermanEar.errorLanguageUnavailable, attempt.onDevice {
                 // No German speech pack on the phone: ask for it; the default recognizer meanwhile.
+                Self.onDeviceMissing = true
                 _ = GermanEar.shared.downloadGerman()
             }
-            if heardSomething || index + 1 >= Self.attempts.count {
+            let next = Self.usable(from: index + 1)
+            if heardSomething || next == nil {
                 lastRoute = attempt.label + " · error \(code)"
                 if !heardSomething {
                     unavailableMessage = code == GermanEar.errorLanguageUnavailable || code == GermanEar.errorLanguageNotSupported
@@ -265,8 +282,8 @@ final class ReadAloudRecognizer {
                         : "The speech recognizer couldn't read the recording (error \(code))."
                 }
                 deliver()
-            } else {
-                recognize(path: path, info: info, attempt: index + 1, seconds: seconds)
+            } else if let next {
+                recognize(path: path, info: info, attempt: next, seconds: seconds)
             }
         }
     }

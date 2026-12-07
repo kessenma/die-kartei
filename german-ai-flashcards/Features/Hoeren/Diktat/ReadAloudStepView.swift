@@ -45,8 +45,9 @@ struct ReadAloudStepView: View {
     /// Debug: the recording look without a microphone.
     @State var fakeRecording = false
 
-    /// The one recording, overwritten by the next (a .caf on iOS, a .wav on Android).
-    static let recordingURL = FileManager.default.temporaryDirectory.appendingPathComponent(ReadAloudRecognizer.readAloudFileName)
+    /// The one recording, overwritten by the next (each app's `ReadAloudRecognizer.readAloudURL`:
+    /// a .caf in the temp folder on iOS, a .wav on Android).
+    static let recordingURL = ReadAloudRecognizer.readAloudURL
     /// A reading stops by itself after this long.
     static let maxSeconds: Double = 30
 

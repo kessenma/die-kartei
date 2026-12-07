@@ -82,6 +82,7 @@ public final class GermanMic {
             let samples = kotlin.ShortArray(chunk)
             let bytes = java.nio.ByteBuffer.allocate(chunk * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
             var total = 0
+            var peak = 0
             while flag.get() {
                 let n = recorder.read(samples, 0, chunk)
                 if n < 0 { break }
@@ -91,6 +92,8 @@ public final class GermanMic {
                 for i in 0..<n {
                     let s = samples[i]
                     bytes.putShort(s)
+                    let a = abs(Int(s))
+                    if a > peak { peak = a }
                     let v = Double(s) / 32768.0
                     sum += v * v
                 }
@@ -107,6 +110,14 @@ public final class GermanMic {
                 main.post { onLevel(level) }
             }
             do {
+                // The VOICE_RECOGNITION source has no automatic gain: a voice a metre away comes
+                // in around -35 dBFS, which the on-device recognizer hears as nothing. Bring the
+                // loudest sample up to 70 % of full scale (at most 16×, so a silent room stays
+                // quiet); the learner hears the same, louder recording.
+                if peak > 0 {
+                    let gain = min(16.0, 0.7 * 32767.0 / Double(peak))
+                    if gain > 1.2 { GermanMic.scale(writer, dataBytes: total, gain: gain) }
+                }
                 writer.seek(Int64(0))
                 writer.write(GermanMic.header(dataBytes: total))
                 writer.close()
@@ -240,7 +251,78 @@ public final class GermanMic {
         #endif
     }
 
+    /// Where the voice starts in a 16-bit mono WAV's samples, less a 0.3 s lead-in, as a byte
+    /// offset in the file (at least `dataOffset`). The on-device recognizer's file session hears
+    /// nothing at all when the file opens with two seconds or more of silence (measured on the
+    /// Pixel 9a: the same reading was heard once the silence was cut), and a learner often
+    /// taps Record well before reading. The voice starts at the first 100 ms that come within
+    /// 20 dB of the loudest 100 ms.
+    public static func speechStart(path: String, dataOffset: Int, sampleRate: Int) -> Int {
+        #if SKIP
+        do {
+            let input = java.io.RandomAccessFile(java.io.File(path), "r")
+            let length = Int(input.length()) - dataOffset
+            guard length > 0 else {
+                input.close()
+                return dataOffset
+            }
+            let data = kotlin.ByteArray(length)
+            input.seek(Int64(dataOffset))
+            input.readFully(data)
+            input.close()
+            let b = java.nio.ByteBuffer.wrap(data).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            let chunk = max(2, sampleRate / 10) * 2
+            var levels: [Double] = []
+            var loudest = -200.0
+            var at = 0
+            while at + chunk <= length {
+                var sum = 0.0
+                var i = at
+                while i < at + chunk {
+                    let v = Double(b.getShort(i)) / 32768.0
+                    sum += v * v
+                    i += 2
+                }
+                let db = 20.0 * Math.log10(max(Math.sqrt(sum / Double(chunk / 2)), 0.00001))
+                levels.append(db)
+                if db > loudest { loudest = db }
+                at += chunk
+            }
+            if levels.isEmpty { return dataOffset }
+            var first = 0
+            while first < levels.count && levels[first] < loudest - 20.0 { first += 1 }
+            return dataOffset + max(0, first - 3) * chunk
+        } catch {
+            return dataOffset
+        }
+        #else
+        return dataOffset
+        #endif
+    }
+
     #if SKIP
+    /// Multiplies the samples after the 44-byte header in place.
+    static func scale(_ file: java.io.RandomAccessFile, dataBytes: Int, gain: Double) {
+        let block = 32768
+        let buffer = kotlin.ByteArray(block)
+        var at = 0
+        while at < dataBytes {
+            let n = min(block, dataBytes - at)
+            file.seek(Int64(GermanMic.headerBytes + at))
+            file.readFully(buffer, 0, n)
+            let b = java.nio.ByteBuffer.wrap(buffer, 0, n).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            var i = 0
+            while i + 1 < n {
+                let v = Double(b.getShort(i)) * gain
+                b.putShort(i, Int16(Int(max(-32768.0, min(32767.0, v)))))
+                i += 2
+            }
+            file.seek(Int64(GermanMic.headerBytes + at))
+            file.write(buffer, 0, n)
+            at += n
+        }
+    }
+
     /// A 44-byte WAV header for 16 kHz mono 16-bit PCM.
     static func header(dataBytes: Int) -> kotlin.ByteArray {
         let rate = GermanMic.sampleRate

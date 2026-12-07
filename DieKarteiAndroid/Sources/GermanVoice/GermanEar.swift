@@ -159,34 +159,6 @@ public final class GermanEar {
         #endif
     }
 
-    /// What the device's recognizer says about German (Android 13+), for the probe's header:
-    /// "installed", "pending", "online" or "none" (on-device or the default recognizer).
-    public func germanSupport(onDevice: Bool, onResult: @escaping (String) -> Void) {
-        #if SKIP
-        guard android.os.Build.VERSION.SDK_INT >= 33 else {
-            onResult("unknown (Android 12 or older)")
-            return
-        }
-        let context = ProcessInfo.processInfo.androidContext
-        do {
-            let checker = onDevice ? SpeechRecognizer.createOnDeviceSpeechRecognizer(context) : SpeechRecognizer.createSpeechRecognizer(context)
-            let intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE")
-            let main = android.os.Handler(android.os.Looper.getMainLooper())
-            checker.checkRecognitionSupport(intent, java.util.concurrent.Executors.newSingleThreadExecutor(), SupportCallback(onDone: { text in
-                main.post {
-                    checker.destroy()
-                    onResult(text)
-                }
-            }))
-        } catch {
-            onResult("unknown (\(error))")
-        }
-        #else
-        onResult("unknown")
-        #endif
-    }
-
     /// Let go of the file recognizer (a file done, or left unfinished).
     public func releaseFile() {
         #if SKIP
@@ -286,34 +258,6 @@ private final class FileListener: RecognitionListener {
 
     override func onError(error: Int) {
         end(error)
-    }
-}
-
-/// `checkRecognitionSupport`'s answer for German, in a word.
-private final class SupportCallback: android.speech.RecognitionSupportCallback {
-    let onDone: (String) -> Void
-
-    init(onDone: @escaping (String) -> Void) {
-        self.onDone = onDone
-    }
-
-    override func onSupportResult(recognitionSupport: android.speech.RecognitionSupport) {
-        let tag = "de-DE"
-        if recognitionSupport.getInstalledOnDeviceLanguages().contains(tag) {
-            onDone("installed")
-        } else if recognitionSupport.getPendingOnDeviceLanguages().contains(tag) {
-            onDone("pending (downloading)")
-        } else if recognitionSupport.getSupportedOnDeviceLanguages().contains(tag) {
-            onDone("supported, not downloaded")
-        } else if recognitionSupport.getOnlineLanguages().contains(tag) {
-            onDone("online only")
-        } else {
-            onDone("none")
-        }
-    }
-
-    override func onError(error: Int) {
-        onDone("error \(error)")
     }
 }
 

@@ -16,7 +16,7 @@ typealias ReadAloudRecognizer = SpeechRecognitionService
 
 extension SpeechRecognitionService {
     /// The learner's recording, in the temp folder.
-    static let readAloudFileName = "verstanden-du.caf"
+    static let readAloudURL = FileManager.default.temporaryDirectory.appendingPathComponent("verstanden-du.caf")
 }
 
 /// Plays the learner's recording („Du“), the sentence in the Diktat's voice („Stimme“), or both
