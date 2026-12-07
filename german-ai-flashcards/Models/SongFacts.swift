@@ -69,6 +69,11 @@ protocol SongFacts {
     var id: UUID { get }
     var title: String { get }
     var artist: String { get }
+    var album: String? { get }
+    var createdAt: Date { get }
+    /// Last change: lyrics edited, lines translated, words looked up.
+    var updatedAt: Date { get }
+    var lastOpenedAt: Date? { get }
     var sourceURL: String? { get }
     var sourceKindRaw: String { get }
     /// The lyrics as read: stanzas split by blank lines.
@@ -146,5 +151,122 @@ enum SongMatch {
                 LRCLIBClient.fold($0.title) == LRCLIBClient.fold(match.trackName)
                     && LRCLIBClient.fold($0.artist) == LRCLIBClient.fold(match.artistName)
             }
+    }
+
+    /// The song saved from the same track link: same Spotify, YouTube or Apple Music track id, or
+    /// the same SoundCloud track page, whatever the share added (`?si=`, `utm_source`). Checked
+    /// before anything is fetched, so a song pasted twice costs no lookup at all. Nil for a short
+    /// link not followed yet (spotify.link, on.soundcloud.com).
+    static func existing<S: SongFacts>(link url: URL, in songs: [S]) -> S? {
+        guard let key = linkKey(url) else { return nil }
+        return songs.first { song in
+            guard let saved = song.pageURL else { return false }
+            return linkKey(saved) == key
+        }
+    }
+
+    /// The song saved under what a link said (title and artist), so its lyrics aren't looked up
+    /// again. Without an artist, only a title that one saved song has.
+    static func existing<S: SongFacts>(reference: SongReference, in songs: [S]) -> S? {
+        let title = LRCLIBClient.fold(reference.title)
+        guard !title.isEmpty else { return nil }
+        let sameTitle = songs.filter { LRCLIBClient.fold($0.title) == title }
+        if let artist = reference.artist.map(LRCLIBClient.fold), !artist.isEmpty {
+            return sameTitle.first { LRCLIBClient.fold($0.artist) == artist }
+        }
+        return sameTitle.count == 1 ? sameTitle[0] : nil
+    }
+
+    /// The saved song a search names in full: its title and artist words, in any order („by“
+    /// and „von“ allowed). A title alone still searches, as another artist may have sung it.
+    static func existing<S: SongFacts>(query: String, in songs: [S]) -> S? {
+        let words = Set(LRCLIBClient.fold(query).split(separator: " ").map(String.init))
+            .subtracting(["by", "von", "-"])
+        guard !words.isEmpty else { return nil }
+        return songs.first { song in
+            let title = LRCLIBClient.fold(song.title).split(separator: " ").map(String.init)
+            let artist = LRCLIBClient.fold(song.artist).split(separator: " ").map(String.init)
+            guard !title.isEmpty, !artist.isEmpty else { return false }
+            return words == Set(title).union(artist)
+        }
+    }
+
+    /// What makes two links the same track: „spotify:<id>“, „youtube:<id>“, „apple:<id>“,
+    /// „soundcloud:<artist>/<track>“.
+    static func linkKey(_ url: URL) -> String? {
+        switch SongLinkResolver.kind(of: url) {
+        case .spotify:    SongLinkResolver.spotifyTrackID(url).map { "spotify:\($0)" }
+        case .youtube:    SongLinkResolver.youTubeVideoID(url).map { "youtube:\($0)" }
+        case .appleMusic: SongLinkResolver.appleMusicTrackID(url).map { "apple:\($0)" }
+        case .soundcloud:
+            SongLinkResolver.soundCloudTrackURL(url).map { "soundcloud:" + $0.path.lowercased() }
+        case nil:         nil
+        }
+    }
+}
+
+/// How the song list is ordered (docs/SONGS.md ▸ The list). Kept in `SongShelf.orderKey`.
+nonisolated enum SongOrder: String, CaseIterable, Identifiable {
+    case recent, added, title
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .recent: "Recently opened"
+        case .added:  "Date added"
+        case .title:  "Title"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .recent: "clock"
+        case .added:  "calendar"
+        case .title:  "textformat"
+        }
+    }
+}
+
+/// The song list's filter, order and „Added …“ line, for both apps.
+enum SongShelf {
+    static let orderKey = "songs.order"
+    static let showAddedKey = "songs.showAdded"
+
+    /// Songs whose title, artist or album has every word of the filter (ä = a, any case).
+    static func filter<S: SongFacts>(_ songs: [S], _ text: String) -> [S] {
+        let words = LRCLIBClient.fold(text).split(separator: " ").map(String.init)
+        guard !words.isEmpty else { return songs }
+        return songs.filter { song in
+            let haystack = LRCLIBClient.fold([song.title, song.artist, song.album ?? ""].joined(separator: " "))
+            let parts = haystack.split(separator: " ").map(String.init)
+            return words.allSatisfy { word in parts.contains { $0.hasPrefix(word) } }
+        }
+    }
+
+    static func sorted<S: SongFacts>(_ songs: [S], by order: SongOrder) -> [S] {
+        switch order {
+        case .recent: songs.sorted { ($0.lastOpenedAt ?? $0.updatedAt) > ($1.lastOpenedAt ?? $1.updatedAt) }
+        case .added:  songs.sorted { $0.createdAt > $1.createdAt }
+        case .title:
+            songs.sorted {
+                let a = LRCLIBClient.fold($0.title), b = LRCLIBClient.fold($1.title)
+                return a == b ? LRCLIBClient.fold($0.artist) < LRCLIBClient.fold($1.artist) : a < b
+            }
+        }
+    }
+
+    /// „Added today“, „Added yesterday“, „Added 3 Dec“, or with the year once it isn't this one.
+    static func addedLabel(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return "Added today" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+           calendar.isDate(date, inSameDayAs: yesterday) { return "Added yesterday" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_GB")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+        formatter.dateFormat = sameYear ? "d MMM" : "d MMM yyyy"
+        return "Added " + formatter.string(from: date)
     }
 }

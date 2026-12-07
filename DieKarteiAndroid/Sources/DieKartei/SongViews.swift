@@ -17,6 +17,14 @@ struct SongListView: View {
     @State var openedSong: UUID?
     /// „Save & translate“: the song opens with its lines being translated.
     @State var translateOnOpen = false
+    @State var filterText = ""
+    @AppStorage(SongShelf.orderKey) var orderRaw = SongOrder.recent.rawValue
+    @AppStorage(SongShelf.showAddedKey) var showAdded = false
+
+    var order: SongOrder { SongOrder(rawValue: orderRaw) ?? .recent }
+
+    /// The songs as listed: filtered by the field above them, in the chosen order.
+    var shown: [SongRecord] { SongShelf.sorted(SongShelf.filter(library.songs, filterText), by: order) }
 
     var body: some View {
         List {
@@ -42,15 +50,41 @@ struct SongListView: View {
                 .themedListRow()
             } else {
                 Section {
-                    ForEach(library.songs, id: \.id) { song in
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                        TextField("Title or artist", text: $filterText)
+                            .autocorrectionDisabled()
+                        if !filterText.isEmpty {
+                            Button {
+                                filterText = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).spokenAs("Clear the filter")
+                            }
+                            .buttonStyle(.borderless)
+                        }
+                    }
+                }
+                .themedListRow()
+                if shown.isEmpty {
+                    Section {
+                        Text("No song matches „\(filterText)“.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .themedListRow()
+                }
+                Section {
+                    ForEach(shown, id: \.id) { song in
                         NavigationLink {
                             SongDetailView(songID: song.id)
                         } label: {
-                            SongRow(song: song, cardCount: library.deck(for: song).map { library.cards(of: $0.id).count } ?? 0)
+                            SongRow(song: song, cardCount: library.deck(for: song).map { library.cards(of: $0.id).count } ?? 0,
+                                    added: showAdded ? SongShelf.addedLabel(song.createdAt) : nil)
                         }
                     }
                     .onDelete { offsets in
-                        let ids = offsets.map { library.songs[$0].id }
+                        let listed = shown
+                        let ids = offsets.map { listed[$0].id }
                         for id in ids { library.delete(id) }
                     }
                 } footer: {
@@ -64,6 +98,19 @@ struct SongListView: View {
         .navigationTitle("Lieder · Songs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if !library.songs.isEmpty {
+                    Menu {
+                        ForEach(SongOrder.allCases) { option in
+                            Button(option == order ? "✓ \(option.label)" : option.label) { orderRaw = option.rawValue }
+                        }
+                        Divider()
+                        Button(showAdded ? "✓ Show when added" : "Show when added") { showAdded.toggle() }
+                    } label: {
+                        Image(systemName: "line.3.horizontal.decrease.circle").spokenAs("Order and dates")
+                    }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showImport = true
@@ -88,6 +135,8 @@ struct SongListView: View {
 struct SongRow: View {
     let song: SongRecord
     let cardCount: Int
+    /// „Added 3 Dec“, when the list shows dates.
+    var added: String? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -100,6 +149,9 @@ struct SongRow: View {
                 Text(song.title).font(.body.weight(.medium)).lineLimit(1)
                 if !song.artist.isEmpty {
                     Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                if let added {
+                    Text(added).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
                 HStack(spacing: 10) {
                     if !song.lookups.isEmpty {
@@ -166,6 +218,8 @@ struct SongImportView: View {
     @State var linkKind: SongLinkKind?
     @State var linkURL: URL?
     @State var matches: [LyricsMatch] = []
+    /// The best match of a link, opened as soon as its lyrics are found; Back shows the others.
+    @State var previewMatch: LyricsMatch?
     @FocusState var focus: Field?
 
     var busy: Bool { phase == .resolving || phase == .searching }
@@ -180,6 +234,9 @@ struct SongImportView: View {
             }
             .themedListScreen()
             .scrollDismissesKeyboard(.interactively)
+            .navigationDestination(isPresented: Binding(get: { previewMatch != nil }, set: { if !$0 { previewMatch = nil } })) {
+                if let previewMatch { preview(previewMatch) }
+            }
             .navigationTitle("Ein Lied · Add a song")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -194,16 +251,18 @@ struct SongImportView: View {
                     }
                 }
             }
-            .onAppear {
-                // A Skip sheet keeps its state between presentations.
-                linkText = ""
-                queryText = ""
-                phase = .idle
-                reference = nil
-                linkKind = nil
-                linkURL = nil
-                matches = []
-            }
+        }
+        // A Skip sheet keeps its state between presentations. On the stack, not its List: the
+        // List appears again when a pushed song's Back returns to the results.
+        .onAppear {
+            linkText = ""
+            queryText = ""
+            phase = .idle
+            reference = nil
+            linkKind = nil
+            linkURL = nil
+            matches = []
+            previewMatch = nil
         }
     }
 
@@ -297,7 +356,7 @@ struct SongImportView: View {
             Section {
                 ForEach(matches, id: \.id) { match in
                     NavigationLink {
-                        SongLyricsPreview(match: match, canTranslate: canTranslate) { save(match, translate: $0) }
+                        preview(match)
                     } label: {
                         SongMatchRow(match: match, alreadySaved: library.existing(match) != nil)
                     }
@@ -335,12 +394,23 @@ struct SongImportView: View {
         .themedListRow()
     }
 
+    func preview(_ match: LyricsMatch) -> some View {
+        SongLyricsPreview(match: match, canTranslate: canTranslate, alreadySaved: library.existing(match) != nil) {
+            save(match, translate: $0)
+        }
+    }
+
     // MARK: Actions
 
     func findFromLink() {
         focus = nil
         guard let url = SongLinkResolver.firstURL(in: linkText) else {
             phase = .failed(SongLinkError.notALink.errorDescription ?? "")
+            return
+        }
+        // Saved from this link before: open it, nothing fetched.
+        if let saved = SongMatch.existing(link: url, in: library.songs) {
+            open(saved.id, translate: false)
             return
         }
         phase = .resolving
@@ -352,12 +422,19 @@ struct SongImportView: View {
                 linkKind = resolved.kind
                 linkURL = url
                 reference = resolved.reference
+                // Saved before under another link (or from a search): no lyrics lookup.
+                if let saved = SongMatch.existing(reference: resolved.reference, in: library.songs) {
+                    phase = .idle
+                    open(saved.id, translate: false)
+                    return
+                }
                 phase = .searching
                 let found = try await LRCLIBClient.search(
                     artist: resolved.reference.artist, title: resolved.reference.title,
                     duration: resolved.reference.durationSeconds
                 )
                 finish(found)
+                previewMatch = matches.first
             } catch {
                 phase = .failed(error.localizedDescription)
             }
@@ -368,6 +445,10 @@ struct SongImportView: View {
         focus = nil
         let query = queryText.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return }
+        if let saved = SongMatch.existing(query: query, in: library.songs) {
+            open(saved.id, translate: false)
+            return
+        }
         phase = .searching
         matches = []
         reference = nil
@@ -454,41 +535,66 @@ struct SongMatchRow: View {
     }
 }
 
-/// „Save“ and „Save & translate“ under a song about to be saved (iOS `SongSaveBar`). Without a
-/// tutor on the phone only „Save“ is offered.
+/// The bar under a song about to be saved (iOS `SongSaveBar`): Back on the left, „Save“ and
+/// „Save & translate“ on the right; only „Save“ without a tutor on the phone, one „Open“ for a
+/// song saved already.
 struct SongSaveBar: View {
     var canTranslate: Bool
     var disabled = false
+    var alreadySaved = false
+    var onBack: (() -> Void)? = nil
     var onSave: (_ translate: Bool) -> Void
 
     var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 10) {
-                if canTranslate {
+                if let onBack {
+                    Button {
+                        onBack()
+                    } label: {
+                        Image(systemName: "chevron.left").spokenAs("Back")
+                    }
+                    .buttonStyle(.bordered)
+                }
+                Spacer(minLength: 0)
+                if alreadySaved {
                     Button {
                         onSave(false)
                     } label: {
-                        Text("Save").frame(maxWidth: .infinity)
+                        Label("Open the song", decorativeSystemImage: "music.note.list")
+                    }
+                    .buttonStyle(.borderedProminent)
+                } else if canTranslate {
+                    Button {
+                        onSave(false)
+                    } label: {
+                        Label("Save", decorativeSystemImage: "square.and.arrow.down")
                     }
                     .buttonStyle(.bordered)
+                    .disabled(disabled)
                     Button {
                         onSave(true)
                     } label: {
-                        Text("Save & translate").frame(maxWidth: .infinity)
+                        Label("Save & translate", decorativeSystemImage: "character.book.closed")
                     }
                     .buttonStyle(.borderedProminent)
+                    .disabled(disabled)
                 } else {
                     // Alone, it is the screen's one action.
                     Button {
                         onSave(false)
                     } label: {
-                        Text("Save").frame(maxWidth: .infinity)
+                        Label("Save", decorativeSystemImage: "square.and.arrow.down")
                     }
                     .buttonStyle(.borderedProminent)
+                    .disabled(disabled)
                 }
             }
-            .disabled(disabled)
-            if !canTranslate {
+            if alreadySaved {
+                Text("This song is in your songs already.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if !canTranslate {
                 Text("Download a tutor in Settings ▸ Model & Downloads to translate the lines.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -504,7 +610,10 @@ struct SongSaveBar: View {
 struct SongLyricsPreview: View {
     let match: LyricsMatch
     var canTranslate = false
+    var alreadySaved = false
     var onSave: (_ translate: Bool) -> Void
+
+    @Environment(\.dismiss) var dismiss
 
     var body: some View {
         List {
@@ -527,7 +636,7 @@ struct SongLyricsPreview: View {
         .navigationTitle(match.trackName)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            SongSaveBar(canTranslate: canTranslate, onSave: onSave)
+            SongSaveBar(canTranslate: canTranslate, alreadySaved: alreadySaved, onBack: { dismiss() }, onSave: onSave)
         }
     }
 }
@@ -544,6 +653,7 @@ struct SongPasteForm: View {
     @State var lyrics = ""
     @State var loaded = false
     @FocusState var editing: Bool
+    @Environment(\.dismiss) var dismiss
 
     var canSave: Bool {
         !title.trimmingCharacters(in: .whitespaces).isEmpty && !lyrics.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -572,7 +682,7 @@ struct SongPasteForm: View {
         .navigationTitle("Paste the lyrics")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            SongSaveBar(canTranslate: canTranslate, disabled: !canSave) { translate in
+            SongSaveBar(canTranslate: canTranslate, disabled: !canSave, onBack: { dismiss() }) { translate in
                 onSave(title.trimmingCharacters(in: .whitespaces), artist.trimmingCharacters(in: .whitespaces), lyrics, translate)
             }
         }

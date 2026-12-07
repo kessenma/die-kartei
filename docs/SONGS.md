@@ -77,6 +77,24 @@ still say which song it is, without a sign-in, and that is all this needs.
   iCloud, and never shared from the app. Whether App Review accepts lyrics from LRCLIB is
   untested; the paste path works without it.
 
+### Saved already: no lookup
+
+Before anything is fetched, `SongMatch.existing(link:)` compares the link with every saved song's
+`sourceURL` by track (`SongMatch.linkKey`: Spotify/YouTube/Apple Music track id, SoundCloud track
+page; share junk like `?si=` ignored). After a link is read (oEmbed, iTunes lookup) and before
+LRCLIB, `existing(reference:)` checks title and artist. A search naming both title and artist
+(`existing(query:)`) opens the saved song too; a title alone still searches. A saved song opens
+straight away. A link's best match is pushed open as soon as LRCLIB answers (`previewMatch`); the
+bar at the bottom has Back (to the other matches) on the left and Save / Save & translate on the
+right, or one „Open the song“ for a song saved already.
+
+### The list
+
+A filter field (title, artist, album; word starts, ä = a), an order menu (Recently opened by
+`lastOpenedAt`, Date added, Title) and „Show when added“ („Added today“, „Added 3 Dec“), all
+`SongShelf` in SongFacts.swift. The order and the dates toggle are `@AppStorage`
+(`songs.order`, `songs.showAdded`).
+
 ## Umgangssprache · Spoken forms
 
 `SongSpeech` knows about 85 forms in four kinds: a letter left off („hab'“, „nich'“, „nix“, „grad“,

@@ -24,6 +24,14 @@ struct SongListView: View {
     @State private var openedSong: Song?
     /// „Save & translate“: the song opens with its lines being translated.
     @State private var translateOnOpen = false
+    @State private var filterText = ""
+    @AppStorage(SongShelf.orderKey) private var orderRaw = SongOrder.recent.rawValue
+    @AppStorage(SongShelf.showAddedKey) private var showAdded = false
+
+    private var order: SongOrder { SongOrder(rawValue: orderRaw) ?? .recent }
+
+    /// The songs as listed: filtered by the search field, in the chosen order.
+    private var shown: [Song] { SongShelf.sorted(SongShelf.filter(songs, filterText), by: order) }
 
     var body: some View {
         List {
@@ -38,13 +46,19 @@ struct SongListView: View {
                     }
                 }
                 .themedListRow()
+            } else if shown.isEmpty {
+                Section {
+                    ContentUnavailableView.search(text: filterText)
+                }
+                .themedListRow()
             } else {
                 Section {
-                    ForEach(songs) { song in
+                    ForEach(shown) { song in
                         NavigationLink {
                             SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService)
                         } label: {
-                            SongRow(song: song, deck: SongDeckStore.deck(for: song, context: modelContext))
+                            SongRow(song: song, deck: SongDeckStore.deck(for: song, context: modelContext),
+                                    added: showAdded ? SongShelf.addedLabel(song.createdAt) : nil)
                         }
                     }
                     .onDelete(perform: delete)
@@ -56,9 +70,26 @@ struct SongListView: View {
             }
         }
         .themedListScreen()
+        .searchable(text: $filterText, prompt: "Title or artist")
         .navigationTitle("Lieder · Songs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Order", selection: $orderRaw) {
+                        ForEach(SongOrder.allCases) { order in
+                            Label(order.label, systemImage: order.systemImage).tag(order.rawValue)
+                        }
+                    }
+                    Toggle(isOn: $showAdded) {
+                        Label("Show when added", systemImage: "calendar")
+                    }
+                } label: {
+                    Image(systemName: "line.3.horizontal.decrease.circle")
+                }
+                .accessibilityLabel("Order and dates")
+                .disabled(songs.isEmpty)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showImport = true
@@ -94,8 +125,9 @@ struct SongListView: View {
     }
 
     private func delete(at offsets: IndexSet) {
+        let listed = shown
         for index in offsets {
-            modelContext.delete(songs[index])
+            modelContext.delete(listed[index])
         }
         try? modelContext.save()
     }
@@ -104,6 +136,8 @@ struct SongListView: View {
 struct SongRow: View {
     let song: Song
     let deck: SavedDeck?
+    /// „Added 3 Dec“, when the list shows dates.
+    var added: String? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -116,6 +150,9 @@ struct SongRow: View {
                 Text(song.title).font(.body.weight(.medium)).lineLimit(1)
                 if !song.artist.isEmpty {
                     Text(song.artist).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                if let added {
+                    Text(added).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
                 HStack(spacing: 10) {
                     if !song.lookups.isEmpty {
