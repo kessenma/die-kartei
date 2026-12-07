@@ -34,7 +34,7 @@ import Testing
     static let notYetInGolden: Set<String> = [
         "ArticleWordStat", "ArticleRound", "PrepositionRound", "PrepositionStat", "MatchingRound",
         "MatchingPairStat", "HoerenRound", "StudyStory", "StoryQuizAttempt", "StoryReadingSession",
-        "JournalEntry", "ClassCourse", "ClassEntry", "ClassMaterial", "JobPosting",
+        "JournalEntry", "ClassCourse", "ClassEntry", "ClassMaterial", "JobPosting", "Song",
     ]
 
     static func entries(_ key: String) throws -> [Entry] {

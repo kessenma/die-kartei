@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Die Kartei · navigation wireframes</title>
+<!--
+  Low-fi wireframes for docs/navigation/NAVIGATION_AUDIT.md.
+  Open the file to see every board stacked; #p0 … #p6 shows one board at 1320×1080 (what render.sh shoots).
+  Grey = layout only. Blue = the main action. Yellow numbered dots = notes under each phone. Red dots (board 0) = problems.
+-->
+<style>
+:root{--ink:#1c1c1e;--g1:#f2f2f7;--g2:#e5e5ea;--g3:#c7c7cc;--g4:#8e8e93;--blue:#0a6cff;--yel:#ffd84d;--yelbg:#fff6cc;--red:#ff3b30;--redbg:#ffe5e3;--green:#2fa84f}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fafaf7;color:var(--ink);font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.page{width:1320px;height:1080px;position:relative;padding:26px 30px 0;background:#fafaf7;overflow:hidden;border-bottom:1px dashed #ccc}
+body.one .page{display:none}
+body.one .page.on{display:block}
+.ph{display:flex;align-items:baseline;gap:16px}
+.ph h1{margin:0;font-size:30px;letter-spacing:-.5px}
+.ph .tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:var(--g2)}
+.ph .tag.rec{background:#dff3e4;color:#16632c}
+.idea{margin:6px 0 16px;font-size:16px;color:#444;max-width:1180px;line-height:1.35}
+.cols{display:flex;gap:30px;align-items:flex-start}
+.col{width:400px}
+.colw{width:1180px}
+.cap{font-size:14px;font-weight:700;margin:0 0 8px;color:#333}
+.notes{margin:10px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.35;color:#333}
+.notes li{display:flex;gap:7px;margin-bottom:5px}
+.notes .n{flex:none}
+
+/* phone */
+.phone{width:390px;height:760px;border:2.5px solid #222;border-radius:46px;background:#fff;position:relative;overflow:hidden}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:14px;font-weight:600}
+.sb i{width:24px;height:11px;border:1.5px solid #222;border-radius:3px;display:inline-block}
+.scr{position:absolute;top:44px;left:0;right:0;bottom:0;overflow:hidden;padding:0 16px}
+.tb{display:flex;align-items:center;justify-content:space-between;height:40px}
+.tb .b{font-size:15px;color:var(--blue)}
+.tt{font-size:32px;font-weight:800;letter-spacing:-.5px;margin:2px 0 10px;display:flex;align-items:center;gap:8px}
+.tt small{font-size:15px;font-weight:500;color:var(--g4)}
+.av{width:32px;height:32px;border-radius:50%;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#555}
+.seg{display:flex;background:var(--g1);border-radius:9px;padding:2px;margin:0 0 12px}
+.seg span{flex:1;text-align:center;font-size:13px;font-weight:600;padding:6px 0;border-radius:7px;color:#555}
+.seg span.on{background:#fff;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sec{font-size:12px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.4px;margin:14px 2px 6px;display:flex;justify-content:space-between}
+.sec b{color:var(--blue);text-transform:none;letter-spacing:0;font-weight:500;font-size:13px}
+.box{background:var(--g1);border-radius:14px;padding:12px}
+.list{background:var(--g1);border-radius:14px;overflow:hidden}
+.ri{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--g2);font-size:15px;min-height:44px}
+.ri:last-child{border-bottom:0}
+.ri .ic{width:28px;height:28px;border-radius:7px;background:var(--g3);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.ri .t{flex:1;line-height:1.15}
+.ri .t s{text-decoration:none;display:block;font-size:12px;color:var(--g4)}
+.ri .cnt{font-size:14px;color:var(--g4)}
+.ri .chev{color:var(--g3);font-size:18px}
+.new{font-size:10px;font-weight:800;color:#fff;background:var(--blue);border-radius:6px;padding:2px 5px;margin-left:5px;vertical-align:2px}
+.hero{background:#e8f0ff;border-radius:16px;padding:14px;border:1.5px solid #bcd3ff}
+.hero .k{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.4px}
+.hero .h{font-size:19px;font-weight:700;margin:4px 0 2px}
+.hero .s{font-size:13px;color:#555}
+.btn{display:inline-block;background:var(--blue);color:#fff;font-weight:700;font-size:15px;border-radius:22px;padding:9px 18px;margin-top:10px}
+.btn.g{background:var(--g2);color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--g1);border-radius:14px;height:86px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:15px;position:relative}
+.tile s{text-decoration:none;font-weight:500;font-size:12px;color:var(--g4)}
+.tile .ic{width:26px;height:26px;border-radius:7px;background:var(--g3)}
+.wide{background:var(--g1);border-radius:14px;height:58px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin-top:10px}
+.wide .ic{width:30px;height:30px;border-radius:8px;background:var(--g3)}
+.chips{display:flex;gap:6px;margin:2px 0 10px;white-space:nowrap;overflow:hidden}
+.chip{font-size:13px;font-weight:600;padding:6px 11px;border-radius:15px;background:var(--g1);color:#333}
+.chip.on{background:var(--ink);color:#fff}
+.search{background:var(--g1);border-radius:11px;padding:9px 12px;color:var(--g4);font-size:15px;margin-bottom:6px}
+.week{display:flex;justify-content:space-between;gap:4px}
+.week span{flex:1;text-align:center;font-size:11px;color:var(--g4)}
+.week span i{display:block;height:24px;border-radius:7px;background:var(--g2);margin-top:3px}
+.week span i.d{background:#9cc0ff}
+.week span i.t{background:#fff;border:2px solid var(--blue)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal i{height:22px;border-radius:5px;background:var(--g2)}
+.cal i.d{background:#9cc0ff}
+.plan .ri .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--g3);flex:none}
+.plan .ri .ck.done{background:var(--green);border-color:var(--green)}
+.plan .ri .min{font-size:13px;color:var(--g4)}
+.hscroll{display:flex;gap:10px;overflow:hidden}
+.hcard{flex:none;width:150px;height:100px;background:var(--g1);border-radius:14px;padding:10px;font-size:14px;font-weight:700;display:flex;flex-direction:column;justify-content:flex-end}
+.hcard s{text-decoration:none;font-weight:500;font-size:12px;color:var(--g4)}
+.fold{border-top:2px dashed var(--red);margin:10px -16px 0;position:relative;height:0}
+.fold span{position:absolute;right:14px;top:-10px;background:#fff;color:var(--red);font-size:11px;font-weight:700;padding:0 4px}
+/* tab bar (iOS 26 floating) */
+.tabs{position:absolute;left:14px;right:14px;bottom:22px;display:flex;gap:8px;align-items:center}
+.tabs .bar{flex:1;height:62px;border-radius:31px;background:rgba(250,250,250,.96);box-shadow:0 2px 12px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+.tabs .tab{display:flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:600;color:#555;gap:3px;padding:5px 8px;border-radius:22px}
+.tabs .tab i{width:22px;height:20px;border-radius:6px;background:var(--g3);display:block}
+.tabs .tab.on{color:var(--blue);background:rgba(10,108,255,.1)}
+.tabs .tab.on i{background:var(--blue)}
+.tabs .srch{width:62px;height:62px;border-radius:50%;background:rgba(250,250,250,.96);box-shadow:0 2px 12px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;font-size:22px;color:#555}
+.tabs .srch.on{color:var(--blue)}
+.btmfade{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(255,255,255,0),#fff 45%);z-index:1}
+.tabs,.acc{z-index:2}
+.acc{position:absolute;left:24px;right:24px;bottom:94px;height:48px;border-radius:24px;background:rgba(250,250,250,.97);box-shadow:0 2px 10px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08);display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;font-size:13px}
+.acc .ic{width:30px;height:30px;border-radius:8px;background:#9cc0ff;flex:none}
+.acc .t{flex:1;line-height:1.15}
+.acc .t s{text-decoration:none;color:var(--g4);display:block;font-size:11.5px}
+.acc .p{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+.fade{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(rgba(255,255,255,0),#fff 55%)}
+/* markers */
+.mk{display:inline-flex;width:20px;height:20px;border-radius:50%;background:var(--yel);color:#000;font-size:11.5px;font-weight:800;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 2px #fff}
+.mk.r{background:var(--red);color:#fff}
+.abs{position:absolute;z-index:3}
+/* menu */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.22);z-index:2}
+.menu{position:absolute;z-index:3;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.25);width:250px;overflow:hidden}
+.menu div{padding:11px 14px;font-size:15px;border-bottom:1px solid var(--g2);display:flex;justify-content:space-between}
+.menu div s{text-decoration:none;color:var(--g4);font-size:12px}
+.menu div:last-child{border-bottom:0}
+.menu .h{font-size:12px;color:var(--g4);font-weight:700;text-transform:uppercase;padding:8px 14px}
+/* ipad */
+.ipad{width:1180px;height:760px;border:2.5px solid #222;border-radius:30px;background:#fff;position:relative;overflow:hidden;display:flex}
+.side{width:290px;background:var(--g1);padding:40px 14px 0;border-right:1px solid var(--g2)}
+.side .it{font-size:15px;padding:7px 10px;border-radius:9px;display:flex;gap:9px;align-items:center}
+.side .it i{width:20px;height:18px;border-radius:5px;background:var(--g3);display:block;flex:none}
+.side .it.on{background:var(--blue);color:#fff}
+.side .it.on i{background:#fff}
+.side .sh{font-size:12px;font-weight:700;color:var(--g4);text-transform:uppercase;margin:14px 10px 4px;display:flex;justify-content:space-between}
+.detail{flex:1;padding:40px 34px 0;position:relative}
+/* flow chips */
+.flow{background:#fff;border:1.5px solid var(--g2);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.flow h4{margin:0 0 8px;font-size:15px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:13px;margin:4px 0}
+.path .lbl{width:52px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--g4)}
+.path span.s{background:var(--g1);border-radius:8px;padding:4px 8px}
+.path.after span.s{background:#e8f0ff}
+.path .ar{color:var(--g3)}
+.path .n{margin-left:auto;font-weight:800;font-size:13px}
+.path.before .n{color:var(--red)} .path.after .n{color:var(--green)}
+.legend{position:absolute;right:30px;top:30px;font-size:12px;color:#666;display:flex;gap:14px;align-items:center}
+.legend span{display:flex;gap:5px;align-items:center}
+</style></head>
+<body>
+
+<!-- ============ 0 · CURRENT ============ -->
+<section class="page" id="p0">
+  <div class="ph"><h1>0 · Today's app</h1><span class="tag">main @ e72fee8</span></div>
+  <p class="idea">Four tabs: Home · Grammar · Library · Settings. Home has two modes; Library repeats half of Home under other names. About 50 places are one tap from a tab root, and some features have a single hidden door.</p>
+  <div class="legend"><span><i class="mk r">1</i> problem</span></div>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Home ▸ For You (default)</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Home</div>
+        <div class="seg"><span class="on">For You</span><span>All Activities</span></div>
+        <div class="box" style="font-size:13px">Tutor card · “Get the bigger model”</div>
+        <div class="sec">Fortschritt · Progress <span class="mk r">2</span></div>
+        <div class="box"><b>B1 · 1,240 XP</b><br><span style="font-size:13px;color:#777">Tagesziel ring · pyramid teaser</span></div>
+        <div class="sec">Streak <span class="mk r">3</span></div>
+        <div class="box"><div class="cal"><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></div></div>
+        <div class="sec">This Week</div>
+        <div class="box" style="height:70px;font-size:13px;color:#777">Recap · minutes · streak again</div>
+        <div class="sec">Monatsbericht</div>
+        <div class="box" style="height:50px"></div>
+        <div class="fold"><span>screen 1 ends</span></div>
+        <div class="sec" style="margin-top:16px">Up Next <span class="mk r">1</span></div>
+        <div class="hero"><div class="h">Review 12 cards</div></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Home</div><div class="tab"><i></i>Grammar</div><div class="tab"><i></i>Library</div><div class="tab"><i></i>Settings</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk r n">1</span><span>Up Next, the one “do this now” item, is the last section, about three screens down.</span></li>
+        <li><span class="mk r n">2</span><span>Turning Gamification off removes Fortschritt, Dein Weg, badges and the pyramid. They have no other door.</span></li>
+        <li><span class="mk r n">3</span><span>The streak appears three times. For You never links to a room: Hören, Lieder, Schreiben etc. are a segment away.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Home ▸ All Activities</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Home</div>
+        <div class="seg"><span>For You</span><span class="on">All Activities</span></div>
+        <div class="grid2">
+          <div class="tile"><span class="ic"></span>Vocabulary</div><div class="tile"><span class="ic"></span>Grammar <span class="mk r abs" style="right:8px;top:8px">5</span></div>
+          <div class="tile"><span class="ic"></span>Reading</div><div class="tile"><span class="ic"></span>Speaking</div>
+          <div class="tile"><span class="ic"></span>Phrasen <span class="mk r abs" style="right:8px;top:8px">4</span></div><div class="tile"><span class="ic"></span>Spiele</div>
+        </div>
+        <div class="fold"><span>fold · 7 more below</span></div>
+        <div class="grid2" style="margin-top:10px"><div class="tile"><span class="ic"></span>Batch</div><div></div></div>
+        <div class="wide"><span class="ic"></span>Job prep</div>
+        <div class="wide"><span class="ic"></span>Deutschkurs</div>
+        <div class="wide"><span class="ic"></span>Schreibblatt</div>
+        <div class="wide"><span class="ic"></span>Zeichnen</div>
+        <div class="wide"><span class="ic"></span>Schreiben</div>
+        <div class="wide"><span class="ic"></span>Hören <span class="mk r">6</span></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Home</div><div class="tab"><i></i>Grammar</div><div class="tab"><i></i>Library</div><div class="tab"><i></i>Settings</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk r n">4</span><span>13 entries in two styles (tiles, wide cards) with no rule between them. 7 English labels, 6 German.</span></li>
+        <li><span class="mk r n">5</span><span>The Grammar tile jumps to another tab. Every other tile pushes.</span></li>
+        <li><span class="mk r n">6</span><span>The newest features (Lieder, Hören, Schreibblatt) are below the fold, and Lieder sits two levels down inside Hören.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Library ▸ Reading</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="seg" style="margin-top:10px"><span>Decks</span><span>Chats <span class="mk r">9</span></span><span class="on">Reading</span><span>Phrases</span></div>
+        <div class="tt">Library <span class="mk r">7</span></div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Short Stories<s>Home: “Read a Short Story”</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Papers &amp; Links<s>Home: “Study a Paper or Link”</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Photo Scans<s>Home: “Scan a Photo”</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Job Postings</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Songs<s>also Home ▸ Hören ▸ Lieder</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Class Handouts<s>read-only</s></span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Not here <span class="mk r">8</span></div>
+        <div class="box" style="font-size:13px;color:#777;line-height:1.5">Journal &amp; essays · Schreibblätter · drawings · courses · résumé</div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Home</div><div class="tab"><i></i>Grammar</div><div class="tab on"><i></i>Library</div><div class="tab"><i></i>Settings</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk r n">7</span><span>The same screens as Home, under other names. The segment resets to Decks on every launch.</span></li>
+        <li><span class="mk r n">8</span><span>Four kinds of saved work never appear in Library.</span></li>
+        <li><span class="mk r n">9</span><span>An empty Chats says “Tap New Conversation”, but Library hides that button.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ A · TIDY ============ -->
+<section class="page" id="p1">
+  <div class="ph"><h1>A · Aufräumen <small style="font-weight:500;color:#777;font-size:18px">tidy up, same four tabs</small></h1><span class="tag">effort: small</span></div>
+  <p class="idea">Keep Home · Grammatik · Library · Settings. Home becomes one scroll with no segment: the next step first, then every room grouped by skill. Library holds everything you made. Each room follows the same layout. This is the cheapest option and is mostly worth doing whichever option you pick.</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Home: one list, the next step first</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Home</div>
+        <div class="hero"><div class="k">Weiter <span class="mk">1</span></div><div class="h">12 Karten fällig</div><div class="s">about 6 min · then Akkusativ Schnellrunde</div><span class="btn">Start</span></div>
+        <div class="sec">Diese Woche <b>Fortschritt ›</b></div>
+        <div class="week"><span>Mo<i class="d"></i></span><span>Di<i class="d"></i></span><span>Mi<i></i></span><span>Do<i class="d"></i></span><span>Fr<i class="d"></i></span><span>Sa<i class="d"></i></span><span>So<i class="t"></i></span></div>
+        <div class="sec">Üben · Practice <span class="mk">2</span></div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Karten · Wortschatz<s>Decks, Goethe words, Phrasen</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Lesen · Reading<s>Stories, texts, photo scans</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Hören · Listening<s>Diktat, Zahlen, Lieder</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Sprechen · Speaking<s>Gespräch, Stammtisch</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Schreiben · Writing<s>Journal, Schreibblatt, Zeichnen</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Spiele · Games</span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Ziele · Goals</div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Deutschkurs</span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Beruf · Job prep</span><span class="chev">›</span></div></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Home</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Library</div><div class="tab"><i></i>Settings</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Up Next moves to the top as “Weiter” (UI_POLISH 8a, option A). One week strip replaces the calendar, This Week and the Monatsbericht. They move into Fortschritt.</span></li>
+        <li><span class="mk n">2</span><span>13 tiles become 6 skills + 2 goals, every label “Deutsch · English”. Grammatik stays a tab, so it isn't repeated here.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Library: everything you made</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tb"><span></span><span class="b">Bearbeiten</span></div>
+        <div class="tt">Library</div>
+        <div class="search">Suchen in deinen Sachen</div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Decks</span><span class="cnt">14</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Gespräche · Chats</span><span class="cnt">22</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Phrasen</span><span class="cnt">140</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Geschichten · Stories</span><span class="cnt">9</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Lieder · Songs</span><span class="cnt">6</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Texte &amp; Scans</span><span class="cnt">11</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Tagebuch · Journal <span class="mk">3</span></span><span class="cnt">31</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Schreibblätter</span><span class="cnt">8</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Bildermappe · Drawings</span><span class="cnt">12</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Kurs-Handouts</span><span class="cnt">5</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Stellenanzeigen · Job ads</span><span class="cnt">3</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Home</div><div class="tab"><i></i>Grammatik</div><div class="tab on"><i></i>Library</div><div class="tab"><i></i>Settings</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">3</span><span>A list of types instead of a 4-way segment, so journal, sheets and drawings fit. Empty types hide. “Bearbeiten” reorders them, like Apple Music's Library.</span></li>
+        <li><span class="mk n">4</span><span>The rule: Library = your things; Home = things to do. Each list keeps its “+”, so there are no dead ends.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Every room, one layout (Hören)</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tb"><span class="b">‹ Home</span><span class="b">?</span></div>
+        <div class="tt">Hören <small>Listening</small></div>
+        <div class="sec">Starten <span class="mk">5</span></div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Diktat<s>Hear a sentence, write it</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Zahlen-Diktat</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Worum geht's?<s>Gist of a story</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Hör-Check <span class="mk">6</span></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Lied übersetzen<span class="new">NEU</span></span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Weiter</div>
+        <div class="list"><div class="ri"><span class="ic" style="background:#9cc0ff"></span><span class="t">99 Luftballons<s>Lied · line 14 of 32</s></span><span class="chev">›</span></div></div>
+        <div class="sec">Deine Lieder <b>Alle 6 ›</b></div>
+        <div class="hscroll"><div class="hcard">Atemlos<s>Lied</s></div><div class="hcard">Major Tom<s>Lied</s></div></div>
+        <div class="sec">Mehr</div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Statistik</span><span class="chev">›</span></div></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Home</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Library</div><div class="tab"><i></i>Settings</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">5</span><span>Room template: <b>Starten</b> (what you can do) → <b>Weiter</b> (resume) → <b>Deine …</b> (your items, link to Library) → <b>Mehr</b> (stats, settings).</span></li>
+        <li><span class="mk n">6</span><span>Screens that today only Up Next reaches (Hör-Check, Förderplan, worksheet redo) get a row in their room. A one-time “NEU” tag replaces hunting for new features.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ B · HEUTE ÜBEN GRAMMATIK MEINS ============ -->
+<section class="page" id="p2">
+  <div class="ph"><h1>B · Heute · Üben · Grammatik · Meins</h1><span class="tag rec">recommended</span><span class="tag">effort: medium</span></div>
+  <p class="idea">Each tab has one job: Heute = what to do now, Üben = find any exercise, Grammatik = the course, Meins = your things. Search sits at the end of the bar (iOS 26 search tab). Settings move to the avatar on Heute. Most language apps converge on this split (Babbel, Duolingo, Headspace).</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Heute · Today: a short plan, not a launcher</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt" style="justify-content:space-between">Heute <span style="display:flex;gap:8px;align-items:center"><small>🔥 12</small><span class="av">KE</span><span class="mk">1</span></span></div>
+        <div class="week"><span>Mo<i class="d"></i></span><span>Di<i class="d"></i></span><span>Mi<i></i></span><span>Do<i class="d"></i></span><span>Fr<i class="d"></i></span><span>Sa<i class="d"></i></span><span>So<i class="t"></i></span></div>
+        <div class="sec">Dein Plan · 18 min <b>Anpassen</b></div>
+        <div class="list plan">
+          <div class="ri"><span class="ck done"></span><span class="t">Karten wiederholen<s>12 fällig</s></span><span class="min">6 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Akkusativ · Schnellrunde<s>Grammatik</s></span><span class="min">4 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Diktat <span class="mk">2</span><s>Hören · today's rotation</s></span><span class="min">5 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Vor der Stunde<s>Deutschkurs · class tomorrow</s></span><span class="min">3 min</span></div>
+        </div>
+        <span class="btn" style="width:100%;text-align:center">Weiter: Akkusativ</span>
+        <div class="sec">Zuletzt</div>
+        <div class="hscroll"><div class="hcard">99 Luftballons<s>Lied</s></div><div class="hcard">Im Café<s>Geschichte</s></div><div class="hcard">Bewerbung<s>Gespräch</s></div></div>
+        <div class="sec">Fortschritt</div>
+        <div class="box"><b>B1 · 1,240 XP</b> · pyramid ›</div>
+      </div>
+      <div class="acc"><span class="ic"></span><span class="t">99 Luftballons<s>Lied · line 14</s></span><span class="p">▶</span><span class="mk">3</span></div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>The avatar opens Settings, level, Fortschritt and badges, so they are never hidden by the Gamification switch.</span></li>
+        <li><span class="mk n">2</span><span>The plan is today's 16 Up Next intents, capped at 3–5. One “rotation” slot surfaces a different skill each day (Hören, Lieder, Schreiben…).</span></li>
+        <li><span class="mk n">3</span><span>Optional: a “Weiter” bar above the tabs (iOS 26 bottom accessory) resumes the last open item from any tab.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Üben · Practice: every exercise, by skill</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Üben</div>
+        <div class="chips"><span class="chip on">Alle</span><span class="chip">Wortschatz</span><span class="chip">Lesen</span><span class="chip">Hören</span><span class="chip">Sprechen</span><span class="chip">Schreiben</span></div>
+        <div class="sec">Wortschatz · Vocabulary <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:62px">Karten<s>14 decks</s></div><div class="tile" style="height:62px">Goethe-Wörter<s>A1–B1</s></div><div class="tile" style="height:62px">Phrasen</div><div class="tile" style="height:62px">Deck erstellen</div></div>
+        <div class="sec">Hören · Listening <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:62px">Diktat</div><div class="tile" style="height:62px">Lieder<span class="new" style="position:absolute;right:8px;top:8px">NEU</span><s>translate &amp; explain</s></div></div>
+        <div class="sec">Sprechen · Speaking <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:62px">Gespräch</div><div class="tile" style="height:62px">Stammtisch <span class="mk abs" style="right:8px;top:8px">4</span></div></div>
+        <div class="sec">Schreiben · Writing <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:62px">Tagebuch</div><div class="tile" style="height:62px">Aufsatz prüfen</div></div>
+        <div class="sec">Lesen · Spiele · Ziele …</div>
+        <div class="fade"></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">4</span><span>Hidden features become first-class tiles: Stammtisch (today a toggle in a sheet), Aufsatz prüfen (today 4 taps into Schreiben), Satz verbessern (today only in Settings).</span></li>
+        <li><span class="mk n">5</span><span>Each skill shows its top 2–4 tiles; “Alle ›” opens the room page (board A, right). The chips jump to a section. A feature lives in one skill, at most two (Lieder: Hören + Lesen).</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Meins · Mine: your things, newest first</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt" style="justify-content:space-between">Meins <span style="color:var(--blue);font-size:26px;font-weight:400">+ <span class="mk">6</span></span></div>
+        <div class="chips"><span class="chip on">Alle</span><span class="chip">Decks</span><span class="chip">Gespräche</span><span class="chip">Lieder</span><span class="chip">Geschichten</span></div>
+        <div class="sec">Angeheftet · Pinned</div>
+        <div class="hscroll"><div class="hcard">Kurs B1.2<s>Deck · 84 Karten</s></div><div class="hcard">Bewerbung Siemens<s>Stellenanzeige</s></div></div>
+        <div class="sec">Zuletzt <b>Sortieren</b></div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">99 Luftballons<s>Lied · today</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Mein Wochenende<s>Tagebuch · yesterday</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Im Café<s>Geschichte · Mon</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Arbeitsblatt Kap. 7<s>Hausaufgabe · due Thu</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Bewerbungsgespräch<s>Gespräch · Sun</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Küche<s>Schreibblatt · Sat</s></span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Alle Arten <span class="mk">7</span></div>
+        <div class="box" style="font-size:13px;color:#777">Decks 14 · Gespräche 22 · Phrasen 140 · …</div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab on"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">6</span><span>One “+” menu for everything you can add: deck, story, song, text or link, photo, journal entry, class (board E).</span></li>
+        <li><span class="mk n">7</span><span>A mixed feed with type chips works better than 11 segments. Long-press to pin, as in Apple Books and Music.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ C · 3 TABS + SEARCH ============ -->
+<section class="page" id="p3">
+  <div class="ph"><h1>C · Heute · Üben · Meins + Suche</h1><span class="tag">effort: medium–large</span></div>
+  <p class="idea">The same as B, but Grammatik stops being a tab and becomes the first course card in Üben. Three tabs plus search: the calmest bar for a new learner. The cost is that the biggest part of the app loses its permanent slot.</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Üben with the grammar course on top</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Üben</div>
+        <div class="hero"><div class="k">Kurs · Grammatik <span class="mk">1</span></div><div class="h">Die vier Fälle</div><div class="s">② Akkusativ · 60 % · next: Schnellrunde</div><span class="btn">Weiter</span> <span class="btn g">Alle Bereiche</span></div>
+        <div class="sec">Nach Fertigkeit · By skill <span class="mk">2</span></div>
+        <div class="grid2">
+          <div class="tile"><span class="ic"></span>Wortschatz<s>Karten, Phrasen</s></div>
+          <div class="tile"><span class="ic"></span>Lesen<s>Geschichten, Texte</s></div>
+          <div class="tile"><span class="ic"></span>Hören<s>Diktat, Lieder</s></div>
+          <div class="tile"><span class="ic"></span>Sprechen<s>Gespräch</s></div>
+          <div class="tile"><span class="ic"></span>Schreiben<s>Tagebuch, Blatt</s></div>
+          <div class="tile"><span class="ic"></span>Spiele</div>
+        </div>
+        <div class="sec">Ziele · Goals</div>
+        <div class="grid2"><div class="tile" style="height:62px">Deutschkurs</div><div class="tile" style="height:62px">Beruf</div></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>The grammar course keeps its “Weiter”. The current Grammar tab root becomes the “Alle Bereiche” page, one tap deeper.</span></li>
+        <li><span class="mk n">2</span><span>8 big tiles instead of 13 mixed ones: six skills + two goals, every one above the fold.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Suche · Search tab: features and your things</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Suche</div>
+        <div class="search" style="color:#000">lied<span style="color:var(--blue)">|</span></div>
+        <div class="sec">Übungen <span class="mk">3</span></div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Lieder übersetzen<s>Hören · Listening</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Lied hinzufügen<s>Action</s></span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Deine Sachen</div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">99 Luftballons<s>Lied</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Liedwörter Nena<s>Deck · 24 Karten</s></span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Grammatik</div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Das Lied → der/die/das?<s>Der · Die · Das</s></span><span class="chev">›</span></div></div>
+        <div class="sec">Ohne Suche <span class="mk">4</span></div>
+        <div class="box" style="font-size:13px;color:#777">Empty field shows: Zuletzt · Alle Übungen A–Z</div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Meins</div></div><div class="srch on"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">3</span><span>Needs a small feature index with German and English synonyms (“dictation” finds Diktat, “homework” finds Übungen).</span></li>
+        <li><span class="mk n">4</span><span>An empty search is the A–Z list of every exercise: the safety net for anything the tree doesn't show well. Works in B too.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">A skill page (Sprechen)</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tb"><span class="b">‹ Üben</span><span class="b">?</span></div>
+        <div class="tt">Sprechen <small>Speaking</small></div>
+        <div class="hero"><div class="k">Neues Gespräch</div><div class="h">Mit deinem Tutor reden</div><span class="btn">Starten</span></div>
+        <div class="sec">Arten</div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Freies Gespräch</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Szenario<s>Im Café, beim Arzt …</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Stammtisch <span class="mk">5</span><s>several speakers</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Vorstellungsgespräch<s>also in Beruf</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Satz verbessern<s>from your coach's notes</s></span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">Deine Gespräche <b>Alle 22 ›</b></div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Bewerbungsgespräch<s>Sun · report ready</s></span><span class="chev">›</span></div></div>
+        <div class="sec">Mehr</div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Phrasen für Gespräche</span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Coach's Notes</span><span class="chev">›</span></div></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">5</span><span>The conversation “types” hidden in the setup sheet become rows. Coach's Notes and “Fix your sentences” leave Settings for here.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ D · IPAD / MAC SIDEBAR ============ -->
+<section class="page" id="p4">
+  <div class="ph"><h1>D · iPad &amp; Mac: the same tabs as a sidebar</h1><span class="tag">pairs with B or C</span></div>
+  <p class="idea">iPad uses the iPhone layout today, and the Mac sidebar is missing Schreibblatt and Zeichnen. SwiftUI's <code>TabView</code> with <code>TabSection</code> and <code>.sidebarAdaptable</code> turns the tabs above into this sidebar, with every room one click away. It collapses back to the tab bar on iPhone and in iPad split view, and learners can hide or reorder sections.</p>
+  <div class="cols">
+    <div class="colw">
+      <div class="ipad">
+        <div class="side">
+          <div class="search" style="background:#fff">Suchen</div>
+          <div class="it"><i></i>Heute</div>
+          <div class="sh">Üben <span>⌄</span></div>
+          <div class="it"><i></i>Wortschatz</div>
+          <div class="it"><i></i>Grammatik</div>
+          <div class="it"><i></i>Lesen</div>
+          <div class="it on"><i></i>Hören</div>
+          <div class="it"><i></i>Sprechen</div>
+          <div class="it"><i></i>Schreiben <span class="mk" style="margin-left:auto">1</span></div>
+          <div class="it"><i></i>Spiele</div>
+          <div class="sh">Ziele</div>
+          <div class="it"><i></i>Deutschkurs</div>
+          <div class="it"><i></i>Beruf</div>
+          <div class="sh">Meins <span>⌄</span></div>
+          <div class="it"><i></i>Decks</div>
+          <div class="it"><i></i>Gespräche</div>
+          <div class="it"><i></i>Lieder</div>
+          <div class="it" style="color:var(--blue)">Bearbeiten… <span class="mk" style="margin-left:auto">2</span></div>
+        </div>
+        <div class="detail">
+          <div class="tt">Hören <small>Listening</small></div>
+          <div style="display:flex;gap:24px">
+            <div style="flex:1">
+              <div class="sec">Starten</div>
+              <div class="grid2"><div class="tile">Diktat<s>Hear it, write it</s></div><div class="tile">Zahlen-Diktat</div><div class="tile">Worum geht's?<s>Gist of a story</s></div><div class="tile">Hör-Check</div><div class="tile">Lied übersetzen<span class="new" style="position:absolute;right:10px;top:10px">NEU</span></div><div class="tile">Statistik</div></div>
+            </div>
+            <div style="width:330px">
+              <div class="sec">Weiter</div>
+              <div class="hero"><div class="h">99 Luftballons</div><div class="s">line 14 of 32</div><span class="btn">Weiter</span></div>
+              <div class="sec">Deine Lieder <b>Alle ›</b></div>
+              <div class="list"><div class="ri"><span class="ic"></span><span class="t">Atemlos</span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Major Tom</span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Ohne dich</span><span class="chev">›</span></div></div>
+            </div>
+          </div>
+          <div class="box" style="margin-top:22px;font-size:14px;color:#555">Settings: avatar at the top of Heute (iPad), the app menu with ⌘, (Mac). Pencil screens still go full screen and hide the sidebar, as drawing mode hides the tab bar today. <span class="mk">3</span></div>
+        </div>
+      </div>
+      <ol class="notes" style="display:flex;gap:30px">
+        <li><span class="mk n">1</span><span>Schreibblatt and Zeichnen live under Schreiben, which ends their Mac “Tab Bar layout only” gap and the four-way ⌘0 clash (shortcuts per section instead).</span></li>
+        <li><span class="mk n">2</span><span><code>TabViewCustomization</code> gives hiding and reordering for free. Default to everything shown: few people customise.</span></li>
+        <li><span class="mk n">3</span><span>Skip/Android: check the Skip port first. Material's NavigationSuiteScaffold is the matching rail ↔ bar pattern.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ E · CREATE + SHORTER PATHS ============ -->
+<section class="page" id="p5">
+  <div class="ph"><h1>E · Shorter paths <small style="font-weight:500;color:#777;font-size:18px">works with A, B or C</small></h1></div>
+  <p class="idea">One “+” for everything you can add, and the deepest tasks pulled up. The tap counts come from the code inventory (taps from a tab root to the main action).</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Meins ▸ + : one place to add things</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt" style="justify-content:space-between">Meins <span style="color:var(--blue);font-size:26px;font-weight:400">+</span></div>
+        <div class="chips"><span class="chip on">Alle</span><span class="chip">Decks</span><span class="chip">Gespräche</span></div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">99 Luftballons</span></div><div class="ri"><span class="ic"></span><span class="t">Mein Wochenende</span></div><div class="ri"><span class="ic"></span><span class="t">Im Café</span></div><div class="ri"><span class="ic"></span><span class="t">Arbeitsblatt Kap. 7</span></div></div>
+        <div class="dim"></div>
+        <div class="menu" style="right:12px;top:52px">
+          <div class="h">Neu</div>
+          <div>Deck erstellen <s>Thema, Foto, PDF</s></div>
+          <div>Geschichte <s>KI</s></div>
+          <div>Lied hinzufügen <s>Link</s></div>
+          <div>Text oder Link</div>
+          <div>Foto scannen</div>
+          <div>Tagebucheintrag</div>
+          <div>Schreibblatt</div>
+          <div>Unterricht eintragen <s>Kurs</s></div>
+          <div>Stellenanzeige</div>
+          <div>Phrase</div>
+        </div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab on"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Rooms keep their own “+”; this menu is the shortcut. Same order as the rooms, so it teaches the map.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Deutschkurs: homework on top</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tb"><span class="b">‹ Üben</span><span class="b">+</span></div>
+        <div class="tt">Deutschkurs</div>
+        <div class="hero"><div class="k">Hausaufgabe · due Thu <span class="mk">2</span></div><div class="h">Arbeitsblatt Kap. 7</div><div class="s">3 of 8 exercises done</div><span class="btn">Weiter</span></div>
+        <div class="sec">Rund um die Stunde</div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Vor der Stunde<s>tomorrow 18:00</s></span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Unterricht eintragen</span><span class="chev">›</span></div></div>
+        <div class="sec">Kurs B1.2 <b>Öffnen ›</b></div>
+        <div class="list"><div class="ri"><span class="ic"></span><span class="t">Kursdeck<s>84 Karten · 9 fällig</s></span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Handouts</span><span class="cnt">5</span><span class="chev">›</span></div><div class="ri"><span class="ic"></span><span class="t">Einträge</span><span class="cnt">12</span><span class="chev">›</span></div></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div></div><div class="srch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">2</span><span>An open worksheet shows as the room's hero, and in Heute's plan when it's due. A new handout's “Do the exercises here” stays where it is.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Before → after (taps to the main action)</p>
+      <div class="flow"><h4>Do homework (Übungen)</h4>
+        <div class="path before"><span class="lbl">now</span><span class="s">Home</span><span class="ar">›</span><span class="s">All Activities</span><span class="ar">›</span><span class="s">Deutschkurs</span><span class="ar">›</span><span class="s">course</span><span class="ar">›</span><span class="s">handout</span><span class="ar">›</span><span class="s">Do the exercises</span><span class="ar">›</span><span class="s">setup</span><span class="n">5–6</span></div>
+        <div class="path after"><span class="lbl">new</span><span class="s">Heute plan row</span><span class="ar">or</span><span class="s">Deutschkurs hero</span><span class="n">1–2</span></div></div>
+      <div class="flow"><h4>Fix your sentences (Cloze)</h4>
+        <div class="path before"><span class="lbl">now</span><span class="s">Settings</span><span class="ar">›</span><span class="s">Conversation</span><span class="ar">›</span><span class="s">Coach's Notes</span><span class="ar">›</span><span class="s">row</span><span class="n">4</span></div>
+        <div class="path after"><span class="lbl">new</span><span class="s">Üben</span><span class="ar">›</span><span class="s">Sprechen</span><span class="ar">›</span><span class="s">Satz verbessern</span><span class="n">2</span></div></div>
+      <div class="flow"><h4>New story</h4>
+        <div class="path before"><span class="lbl">now</span><span class="s">Reading</span><span class="ar">›</span><span class="s">Read a Short Story</span><span class="ar">›</span><span class="s">New Story</span><span class="ar">›</span><span class="s">Generate</span><span class="n">4</span></div>
+        <div class="path after"><span class="lbl">new</span><span class="s">Meins +</span><span class="ar">›</span><span class="s">Geschichte</span><span class="ar">›</span><span class="s">Generate</span><span class="n">3</span></div></div>
+      <div class="flow"><h4>Translate a song</h4>
+        <div class="path before"><span class="lbl">now</span><span class="s">All Activities</span><span class="ar">›</span><span class="s">scroll</span><span class="ar">›</span><span class="s">Hören</span><span class="ar">›</span><span class="s">Lieder</span><span class="ar">›</span><span class="s">+</span><span class="n">3 + scroll</span></div>
+        <div class="path after"><span class="lbl">new</span><span class="s">Üben: Lieder tile</span><span class="ar">›</span><span class="s">+</span><span class="n">2</span></div></div>
+      <div class="flow"><h4>Stammtisch</h4>
+        <div class="path before"><span class="lbl">now</span><span class="s">Speaking</span><span class="ar">›</span><span class="s">New Conversation</span><span class="ar">›</span><span class="s">toggle</span><span class="ar">›</span><span class="s">Start</span><span class="n">4</span></div>
+        <div class="path after"><span class="lbl">new</span><span class="s">Üben: Stammtisch tile</span><span class="ar">›</span><span class="s">Start</span><span class="n">2</span></div></div>
+      <div class="flow"><h4>Perfekt verbs</h4>
+        <div class="path before"><span class="lbl">now</span><span class="s">Vocabulary</span><span class="ar">›</span><span class="s">Wortschatz</span><span class="ar">›</span><span class="s">More</span><span class="ar">›</span><span class="s">Perfekt Verbs</span><span class="n">4</span></div>
+        <div class="path after"><span class="lbl">new</span><span class="s">Grammatik</span><span class="ar">›</span><span class="s">Verben</span><span class="ar">›</span><span class="s">Perfekt</span><span class="n">2</span></div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  function show(){
+    var h=location.hash.slice(1), el=h&&document.getElementById(h);
+    document.body.classList.toggle('one',!!el);
+    document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p===el)});
+  }
+  window.addEventListener('hashchange',show); show();
+})();
+</script>
+</body></html>

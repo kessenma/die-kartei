@@ -59,6 +59,7 @@ import Testing
         case "ClassEntry": let r = ClassEntryRecord(payload: g.payload); return (r.name.description, r.payload)
         case "ClassMaterial": let r = ClassMaterialRecord(payload: g.payload); return (r.name.description, r.payload)
         case "JobPosting": let r = JobPostingRecord(payload: g.payload); return (r.name.description, r.payload)
+        case "Song": let r = SongRecord(payload: g.payload); return (r.name.description, r.payload)
         default: return nil
         }
     }
@@ -78,7 +79,7 @@ import Testing
                                                   "ArticleWordStat", "ArticleRound", "MatchingPairStat", "MatchingRound",
                                                   "HoerenRound", "StudyStory", "StoryReadingSession", "StoryQuizAttempt",
                                                   "JournalEntry", "ClassCourse", "ClassEntry", "ClassMaterial",
-                                                  "JobPosting"])
+                                                  "JobPosting", "Song"])
     }
 
     @Test(arguments: records.indices)
@@ -380,6 +381,42 @@ import Testing
         #expect(resume.factsJSON == nil)
         #expect(!SyncKinds.all.contains { $0.kind == ResumeRecord.spec.kind })
         #expect((resume as Any) is LocalOnlyRecord)
+    }
+
+    /// The songs of iOS's golden samples, built as Android's add sheet, reader and translator
+    /// write them.
+    @MainActor @Test func songsMatchIOS() throws {
+        let match = LyricsMatch(id: 4242, trackName: "Haltestelle", artistName: "Die Kartei", albumName: "Lieder",
+                                duration: 185, plainLyrics: "Ich hab' dich gestern noch geseh'n\nAn der Haltestelle\n\nIs' schon okay",
+                                syncedLyrics: "[00:01.00]Ich hab' dich gestern noch geseh'n")
+        var song = SongRecord.from(match, link: .spotify, url: URL(string: "https://open.spotify.com/track/6aIHRl2E7HJ148v0zSE5xq"),
+                                   reference: nil, now: Self.t(817_600_000))
+        song.id = try #require(UUID(uuidString: "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A"))
+        song.recordLookup(german: "Haltestelle", english: "stop")
+        song.setTranslations(SongLineGloss.upsert(song.lineTranslations, german: "Ich hab' dich gestern noch geseh'n",
+                                                  english: "I saw you just yesterday"))
+        song.setTranslations(SongLineGloss.upsert(song.lineTranslations, german: "An der Haltestelle", english: "At the stop"))
+        song.setNote("„geseh'n“ is „gesehen“ with the e left off.", for: "Ich hab' dich gestern noch geseh'n")
+        song.translationModelRaw = MLXModel.gemma4_E2B_german.rawValue
+        song.modelRaw = MLXModel.gemma4_E2B_german.rawValue
+        song.deckID = try #require(UUID(uuidString: "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D"))
+        song.readingSeconds = 120
+        song.lastOpenedAt = Self.t(817_600_300)
+        song.updatedAt = Self.t(817_600_200)
+        #expect(song.payload == Self.golden("Song", "full"))
+
+        let read = SongRecord(payload: Self.golden("Song", "full"))
+        #expect(read == song)
+        #expect(read.sourceKind == .spotify && read.lookups.map(\.german) == ["Haltestelle"])
+        #expect(read.english(for: "an der haltestelle") == "At the stop")
+        #expect(read.untranslatedLines == ["Is' schon okay"])
+        #expect(read.noteIndex.count == 1 && read.deckTitle == "Lied: Haltestelle")
+        #expect(SongMatch.existing(match, in: [read])?.id == read.id)
+
+        var pasted = SongRecord.pasted(title: "Ohne Link", artist: "", lyrics: "Nur ein Satz", link: nil, url: nil,
+                                       reference: nil, now: Self.t(817_600_400))
+        pasted.id = try #require(UUID(uuidString: "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B"))
+        #expect(pasted.payload == Self.golden("Song", "paste"))
     }
 
     @MainActor @Test func classNotesMatchIOS() throws {

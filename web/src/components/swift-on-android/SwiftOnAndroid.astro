@@ -1,0 +1,685 @@
+---
+/*
+    Android port post ("Bringing Die Kartei to Android, in Swift"). Title, standfirst, byline
+    and links live in src/data/swift_on_android.yml; edit them there.
+
+    Same chrome as the Apple Pencil post: the German tutor article's stylesheet
+    (german-tutor/Styles.astro) for page and body type, and its own figure styles here under an
+    sa- prefix, so no other post's file changes when this one does.
+
+    Figures are HTML/CSS and inline SVG, no images except the one screenshot pair. Every
+    animation stops under prefers-reduced-motion (the end state is shown instead).
+
+    Numbers (7 Dec 2026, main @ 86d4647):
+      - line counts: `wc -l` over DieKarteiCore's symlinked sources, the symlinked and own files
+        in each DieKarteiAndroid/Sources module, Main.kt; the iOS app is every .swift file under german-ai-flashcards
+      - files per day: non-comment lines of core_files.txt / shared_views.txt at the last
+        origin/main commit of each day
+      - audit: docs/ANDROID_PARITY_AUDIT_V2.md (29 Nov); tasks: docs/ANDROID_PARITY_TASKS.md
+      - tutor: training/ANDROID_GGUF.md, docs/android-parity/platform-capabilities.md § GPU
+      - springs: Motion.swift, skip-ui Animation/Spring.swift (TweenSpec + EaseInOutBack)
+*/
+import post from '../../data/swift_on_android.yml';
+import Styles from '../german-tutor/Styles.astro';
+import Globe from './Globe.astro';
+import { logos, type LogoName } from './logos';
+import '@fontsource/dm-serif-text/latin-400.css';
+import '@fontsource/dm-serif-text/latin-400-italic.css';
+const mark = (n: LogoName, size = 22) =>
+  `<svg class="sa-logo" width="${size}" height="${size}" style="width:${size}px;height:${size}px" viewBox="0 0 24 24" aria-hidden="true"><path fill="${logos[n].color}" d="${logos[n].d}"/></svg>`;
+const sa = post;
+const L = sa.links;
+const blob = `${L.github}/blob/main/`;
+const img = '/assets/img/swift-on-android/';
+
+// Where the Swift the Android app compiles comes from (lines).
+const parts = [
+  { key: 'core', label: 'iOS files: logic', note: 'DieKarteiCore, 312 linked files', lines: 55934, color: '#0A84FF' },
+  { key: 'views', label: 'iOS files: screens', note: '192 linked SwiftUI files', lines: 42374, color: '#64B5FF' },
+  { key: 'own', label: 'Android-only Swift', note: 'screens, shims, store, core stand-ins', lines: 22929 + 714 + 1268, color: '#8E8E93' },
+  { key: 'lite', label: 'Transpiled to Kotlin', note: 'GermanVoice: voice, mic, jobs, files', lines: 1507, color: '#FF9F0A' },
+  { key: 'kt', label: 'Kotlin', note: 'Main.kt', lines: 191, color: '#FF453A' },
+];
+const total = parts.reduce((s, p) => s + p.lines, 0);
+const iosShare = Math.round(((parts[0].lines + parts[1].lines) / total) * 100);
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+// iOS files the Android build links, per day (core + screens).
+const days = [
+  ['24 Nov', 82, 0], ['25', 82, 0], ['26', 91, 0], ['27', 116, 0], ['28', 116, 0], ['29', 121, 0],
+  ['30 Nov', 288, 182], ['1 Dec', 290, 190], ['2', 290, 190], ['3', 297, 190], ['4', 302, 192],
+  ['5', 303, 192], ['6', 312, 192], ['7 Dec', 312, 192],
+] as const;
+const gW = 520, gH = 226, gL = 48, gR = 12, gT = 14, gB = 30, gMax = 520;
+const gx = (i: number) => gL + (i * (gW - gL - gR)) / (days.length - 1);
+const gy = (v: number) => gT + (1 - v / gMax) * (gH - gT - gB);
+const coreLine = days.map((d, i) => `${i ? 'L' : 'M'}${gx(i).toFixed(1)} ${gy(d[1]).toFixed(1)}`).join(' ');
+const allLine = days.map((d, i) => `${i ? 'L' : 'M'}${gx(i).toFixed(1)} ${gy(d[1] + d[2]).toFixed(1)}`).join(' ');
+const allArea = `${allLine} L${gx(days.length - 1).toFixed(1)} ${gy(0)} L${gx(0)} ${gy(0)} Z`;
+const coreArea = `${coreLine} L${gx(days.length - 1).toFixed(1)} ${gy(0)} L${gx(0)} ${gy(0)} Z`;
+
+// Spring vs tween: the daily-goal ring going from 30 % to 75 %.
+// iOS: .spring(duration: 0.6), bounce 0 = critically damped, omega = 2π / 0.6.
+// SkipUI: the same call as TweenSpec(600 ms, EaseInOutBack) = cubic-bezier(0.68, -0.6, 0.32, 1.6).
+const omega = (2 * Math.PI) / 0.6;
+const spring = (t: number) => 1 - (1 + omega * t) * Math.exp(-omega * t);
+const bez = (s: number, a: number, b: number) => 3 * (1 - s) ** 2 * s * a + 3 * (1 - s) * s * s * b + s ** 3;
+const pW = 520, pH = 206, pL = 58, pR = 14, pT = 16, pB = 30, tMax = 1.0, yLo = -0.2, yHi = 1.2;
+const px = (t: number) => pL + (t / tMax) * (pW - pL - pR);
+const py = (v: number) => pT + ((yHi - v) / (yHi - yLo)) * (pH - pT - pB);
+const springPath = Array.from({ length: 101 }, (_, i) => {
+  const t = (i / 100) * tMax;
+  return `${i ? 'L' : 'M'}${px(t).toFixed(1)} ${py(spring(t)).toFixed(1)}`;
+}).join(' ');
+const tweenPts = Array.from({ length: 101 }, (_, i) => {
+  const s = i / 100;
+  return [bez(s, 0.68, 0.32) * 0.6, bez(s, -0.6, 1.6)];
+});
+const tweenPath =
+  tweenPts.map(([t, v], i) => `${i ? 'L' : 'M'}${px(t).toFixed(1)} ${py(v).toFixed(1)}`).join(' ') +
+  ` L${px(tMax).toFixed(1)} ${py(1).toFixed(1)}`;
+const dip = Math.round(Math.min(...tweenPts.map((p) => p[1])) * -100);
+
+// The infinity loop: a lemniscate of Bernoulli, stretched vertically. t = 0 is the right
+// tip; the path runs down the right lobe, through the centre, up into the left lobe.
+const lx = 260, ly = 150, la = 225, lyk = 1.35;
+const lem = (t: number) => {
+  const d = 1 + Math.sin(t) ** 2;
+  return [lx + (la * Math.cos(t)) / d, ly + (lyk * la * Math.sin(t) * Math.cos(t)) / d];
+};
+const loopPath =
+  Array.from({ length: 241 }, (_, i) => {
+    const [x, y] = lem((i / 240) * 2 * Math.PI);
+    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ') + ' Z';
+
+const [uy, um, ud] = String(sa.updated).split('-').map(Number);
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const updatedLabel = ud ? `${ud} ${months[um - 1]} ${uy}` : `${months[um - 1]} ${uy}`;
+---
+
+<Styles />
+<style is:inline>
+  .gta-article.sa {
+    --rule: #2C2C2E;
+    --muted: #8E8E93;
+    --card: rgba(0, 0, 0, 0.35);
+    --ios: #0A84FF;
+    --droid: #5fd068;
+    --lite: #FF9F0A;
+    --bad: #FF453A;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .gta-article .sa-facts { display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; font-size: 0.8rem; color: var(--muted); margin: 0 0 2rem; }
+  .gta-article .sa-facts b { color: #fff; font-weight: 600; }
+  .gta-article .sa-code { font-family: var(--mono); font-size: 0.85em; }
+
+  .gta-article .sa-figure { margin: 1.25rem 0 1.75rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 1.1rem 1.1rem 0.9rem; display: grid; gap: 0.9rem; min-width: 0; }
+  .gta-article .sa-fig-title { font-size: 0.9rem; font-weight: 600; color: #fff; }
+  .gta-article .sa-figure figcaption { font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+  .gta-article .sa-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.78rem; color: var(--ink-2); }
+  .gta-article .sa-legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .gta-article .sa-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  .gta-article .sa-figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .gta-article .sa-figure svg text { font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif; }
+
+  /* Figure 1: one source, three lanes */
+  .gta-article .sa-src { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+  .gta-article .sa-file { font-family: var(--mono); font-size: 0.78rem; color: #fff; background: #1c1c1e; border: 1px solid #3a3a3c; border-radius: 8px; padding: 0.4rem 0.65rem; }
+  .gta-article .sa-file small { display: block; font-family: inherit; color: var(--muted); font-size: 0.7rem; margin-top: 0.1rem; }
+  .gta-article .sa-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  @media (max-width: 640px) { .gta-article .sa-lanes { grid-template-columns: minmax(0, 1fr); } }
+  .gta-article .sa-lane { border: 1px solid var(--rule); border-top: 3px solid var(--c); border-radius: 10px; padding: 0.7rem 0.75rem 0.8rem; display: grid; align-content: start; justify-items: center; background: var(--card); min-width: 0; }
+  .gta-article .sa-lane h3 { margin: 0 0 0.55rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c); text-align: center; }
+  .gta-article .sa-step { font-size: 0.84rem; line-height: 1.35; color: #e4e4e6; background: rgba(255, 255, 255, 0.04); border: 1px solid #2f2f31; border-radius: 8px; padding: 0.4rem 0.6rem; text-align: center; width: 100%; box-sizing: border-box; }
+  .gta-article .sa-step small { display: block; color: var(--muted); font-size: 0.74rem; }
+  .gta-article .sa-step.sa-end { border-color: var(--c); color: #fff; font-weight: 600; }
+  .gta-article .sa-flow { width: 2px; height: 22px; margin: 2px 0; background-image: linear-gradient(to bottom, var(--c) 50%, transparent 50%); background-size: 2px 8px; animation: sa-march 0.8s linear infinite; opacity: 0.9; }
+  @keyframes sa-march { from { background-position: 0 0; } to { background-position: 0 8px; } }
+
+  /* Figure 2: the prune loop */
+  .gta-article .sa-loop { max-width: 470px; margin: 0 auto; width: 100%; }
+  .gta-article .sa-figure svg.sa-chart { max-width: 580px; margin: 0.4rem auto 0; }
+
+  /* Figure 3: the stacked bar */
+  .gta-article .sa-stack { display: flex; height: 26px; border-radius: 6px; overflow: hidden; background: #1c1c1e; }
+  .gta-article .sa-stack i { display: block; height: 100%; transform-origin: left; animation: sa-grow 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes sa-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .gta-article .sa-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.45rem 1rem; margin: 0; }
+  .gta-article .sa-parts div { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; gap: 0.1rem 0.5rem; align-items: baseline; font-size: 0.8rem; }
+  .gta-article .sa-parts i { width: 11px; height: 11px; border-radius: 3px; align-self: center; }
+  .gta-article .sa-parts b { color: #fff; font-weight: 600; }
+  .gta-article .sa-parts span { color: #fff; font-variant-numeric: tabular-nums; }
+  .gta-article .sa-parts small { grid-column: 2 / 4; color: var(--muted); font-size: 0.74rem; }
+  .gta-article .sa-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sa-draw 2.2s ease-out 0.3s forwards; }
+  @keyframes sa-draw { to { stroke-dashoffset: 0; } }
+  .gta-article .sa-fade { opacity: 0; animation: sa-fade 0.8s ease-out 1.6s forwards; }
+  @keyframes sa-fade { to { opacity: 1; } }
+
+  /* Figure 4: three goal rings */
+  .gta-article .sa-rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+  .gta-article .sa-ring { display: grid; justify-items: center; gap: 0.35rem; text-align: center; min-width: 0; }
+  .gta-article .sa-ring svg { width: 100%; max-width: 116px; }
+  .gta-article .sa-ring b { font-size: 0.8rem; color: #fff; font-weight: 600; line-height: 1.3; }
+  .gta-article .sa-ring small { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+  .gta-article .sa-ring .sa-arc { stroke-dasharray: 30 100; }
+  .gta-article .sa-ring.sa-spring .sa-arc { animation: sa-spring 3.2s infinite; }
+  .gta-article .sa-ring.sa-tween .sa-arc { animation: sa-tween 3.2s infinite; }
+  @keyframes sa-spring {
+    0%, 12% { stroke-dasharray: 30 100; animation-timing-function: linear(0, 0.0974, 0.2816, 0.4656, 0.6189, 0.7361, 0.821, 0.8806, 0.9213, 0.9487, 0.9668, 0.9787, 0.9864, 0.9914, 0.9945, 0.9966, 0.9978, 0.9987, 1); }
+    40.125%, 84% { stroke-dasharray: 75 100; animation-timing-function: ease-in-out; }
+    94%, 100% { stroke-dasharray: 30 100; }
+  }
+  @keyframes sa-tween {
+    0%, 12% { stroke-dasharray: 30 100; animation-timing-function: cubic-bezier(0.68, -0.6, 0.32, 1.6); }
+    30.75%, 84% { stroke-dasharray: 75 100; animation-timing-function: ease-in-out; }
+    94%, 100% { stroke-dasharray: 30 100; }
+  }
+
+
+  /* Why Android: see Globe.astro */
+
+  /* Two copies vs one linked file */
+  .gta-article .sa-drift { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  @media (max-width: 600px) { .gta-article .sa-drift { grid-template-columns: minmax(0, 1fr); } }
+  .gta-article .sa-pane { border: 1px solid var(--rule); border-radius: 10px; background: var(--card); padding: 0.8rem 0.8rem 0.7rem; display: grid; gap: 0.5rem; min-width: 0; }
+  .gta-article .sa-pane h3 { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .gta-article .sa-pane p { margin: 0; font-size: 0.8rem; color: #d1d1d6; line-height: 1.45; }
+  .gta-article .sa-pane svg { width: 100%; max-width: 300px; margin: 0 auto; }
+  .gta-article .sa-pane svg text { font-family: var(--mono); }
+  .gta-article .sa-v { opacity: 0; animation: sa-tick 9s infinite; }
+  .gta-article .sa-v.v1 { animation-delay: 0s; }
+  .gta-article .sa-v.v2 { animation-delay: -6s; }
+  .gta-article .sa-v.v3 { animation-delay: -3s; }
+  @keyframes sa-tick { 0%, 31% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
+  .gta-article .sa-kt { animation: sa-away 9s ease-in-out infinite; transform-box: fill-box; }
+  @keyframes sa-away {
+    0%, 8% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    88% { transform: translate(34px, 26px) rotate(7deg); opacity: 0.55; }
+    96% { transform: translate(34px, 26px) rotate(7deg); opacity: 0; }
+    100% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  }
+  .gta-article .sa-gap { opacity: 0; animation: sa-gap 9s ease-in infinite; }
+  @keyframes sa-gap { 0%, 30% { opacity: 0; } 60%, 92% { opacity: 1; } 100% { opacity: 0; } }
+  .gta-article .sa-wire { stroke-dasharray: 3 6; animation: sa-wire 0.9s linear infinite; }
+  @keyframes sa-wire { to { stroke-dashoffset: -9; } }
+
+  /* The infinity loop */
+  .gta-article .sa-inf { max-width: 520px; margin: 0 auto; }
+  .gta-article .sa-inf-flow { stroke-dasharray: 2 16; animation: sa-inf 1.6s linear infinite; }
+  @keyframes sa-inf { to { stroke-dashoffset: -18; } }
+
+  /* Type: lead, pull quotes, highlight, closing line */
+  .gta-article .sa-lead { font-size: 1.15rem; line-height: 1.7; color: #ececee; }
+  .gta-article .sa-lead::first-letter { font-family: 'DM Serif Text', Georgia, serif; float: left; font-size: 3.6em; line-height: 0.82; padding: 0.08em 0.1em 0 0; color: #fff; }
+  .gta-article .sa-pull { margin: 2.2rem auto 2.4rem; max-width: 34rem; text-align: center; font-family: 'DM Serif Text', Georgia, serif; font-size: clamp(1.45rem, 4.2vw, 1.95rem); line-height: 1.3; color: #fff; padding: 1.1rem 0 0; position: relative; }
+  .gta-article .sa-pull::before { content: ''; position: absolute; top: 0; left: 50%; width: 72px; height: 3px; transform: translateX(-50%); border-radius: 2px; background: linear-gradient(90deg, #0A84FF 50%, #5fd068 50%); }
+  .gta-article .sa-pull-r { margin: 0.3rem 0 1.2rem; padding: 0.2rem 0 0.2rem 1rem; border-left: 3px solid #5fd068; font-family: 'DM Serif Text', Georgia, serif; font-style: italic; font-size: 1.35rem; line-height: 1.35; color: #fff; }
+  @media (min-width: 760px) { .gta-article .sa-pull-r { float: right; width: 40%; margin: 0.2rem -1rem 1rem 1.6rem; } }
+  .gta-article .sa-list::after, .gta-article .sa-clear { content: ''; display: block; clear: both; }
+  .gta-article mark.sa-hl { color: #fff; background-image: linear-gradient(transparent 42%, rgba(10, 132, 255, 0.42) 42%, rgba(10, 132, 255, 0.42) 94%, transparent 94%); background-repeat: no-repeat; background-size: 100% 100%; background-color: transparent; padding: 0 0.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s; }
+  .gta-article mark.sa-hl a { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.5); }
+  .gta-article.sa-js mark.sa-hl:not(.sa-in) { background-size: 0% 100%; }
+  .gta-article .sa-wavy { text-decoration: underline wavy #FF453A; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .gta-article .sa-close { font-family: 'DM Serif Text', Georgia, serif; font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.25; color: #5fd068; margin: 1.6rem 0 0.8rem; }
+  .gta-article .sa-close span { font-style: italic; color: #fff; }
+  .gta-article .sa-cap-file { font-family: var(--mono); text-align: center; }
+
+  /* Logos */
+  .gta-article svg.sa-logo, .gta-article .sa-figure svg.sa-logo { display: inline-block; vertical-align: -0.2em; flex: none; overflow: visible; margin: 0; }
+  .gta-article .sa-lane h3 span { display: inline-flex; gap: 0.3rem; margin-right: 0.45rem; vertical-align: -0.15em; }
+  .gta-article .sa-roads { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  @media (max-width: 560px) { .gta-article .sa-roads { grid-template-columns: minmax(0, 1fr); } }
+  .gta-article .sa-road { position: relative; display: grid; justify-items: center; gap: 0.3rem; padding: 1rem 0.6rem 0.9rem; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); text-align: center; opacity: 0.55; }
+  .gta-article .sa-road-logos { display: flex; gap: 0.5rem; height: 32px; align-items: center; }
+  .gta-article .sa-road b { font-size: 0.9rem; color: #fff; font-weight: 600; }
+  .gta-article .sa-road span { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
+  .gta-article .sa-road-on { opacity: 1; border-color: transparent; }
+  .gta-article .sa-figure svg.sa-road-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .gta-article .sa-road-ring rect { fill: none; stroke: #F05138; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: sa-draw 1.6s ease-out 0.4s forwards; }
+  .gta-article.sa-js .sa-anim:not(.sa-in) .sa-road-ring rect { animation-play-state: paused; }
+
+  /* Screenshots */
+  .gta-article .sa-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; max-width: 520px; margin: 0 auto; width: 100%; }
+  .gta-article .sa-shot { margin: 0; display: grid; gap: 0.4rem; min-width: 0; }
+  .gta-article .sa-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #38383A; background: #fff; }
+  .gta-article .sa-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+
+  .gta-article .sa-list { padding-left: 1.2rem; }
+  .gta-article .sa-list li { margin-bottom: 0.55rem; }
+  .gta-article .sa-swap { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; margin: 1.1rem 0 1.6rem; font-size: 0.88rem; line-height: 1.5; }
+  .gta-article .sa-swap > div { padding: 0.6rem 0.85rem; border-top: 1px solid var(--rule); }
+  .gta-article .sa-swap > div:nth-child(-n+2) { border-top: 0; }
+  .gta-article .sa-swap > div:nth-child(odd) { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.03); }
+  .gta-article .sa-swap > div:nth-child(even) { color: #d1d1d6; }
+  .gta-article .sa-swap .sa-not { color: var(--muted) !important; }
+  @media (max-width: 560px) {
+    .gta-article .sa-swap { grid-template-columns: minmax(0, 1fr); }
+    .gta-article .sa-swap > div:nth-child(even) { border-top: 0; padding-top: 0.1rem; }
+    .gta-article .sa-swap > div:nth-child(odd) { background: none; }
+  }
+
+  .gta-article .sa-refs { margin: 0 0 1.5rem; padding-left: 1.4rem; display: grid; gap: 0.45rem; }
+  .gta-article .sa-refs li { font-size: 0.86rem; line-height: 1.55; color: #d1d1d6; }
+  .gta-article .sa-foot { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid #38383A; display: grid; gap: 0.35rem; }
+  .gta-article .sa-foot p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+  .gta-article a:focus-visible { outline: 2px solid #0A84FF; outline-offset: 2px; border-radius: 3px; }
+
+  /* Figures start their one-shot animations when they scroll into view (script at the end). */
+  .gta-article.sa-js .sa-anim:not(.sa-in) :is(.sa-stack i, .sa-draw, .sa-fade) { animation-play-state: paused; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gta-article .sa-flow, .gta-article .sa-stack i, .gta-article .sa-draw, .gta-article .sa-fade, .gta-article .sa-ring .sa-arc { animation: none !important; }
+    .gta-article .sa-draw { stroke-dashoffset: 0; }
+    .gta-article .sa-fade { opacity: 1; }
+    .gta-article .sa-ring .sa-arc { stroke-dasharray: 75 100; }
+    .gta-article .sa-ring.sa-tween .sa-arc { stroke-dasharray: 75 100; }
+    .gta-article .sa-moving { display: none; }
+    .gta-article mark.sa-hl { transition: none; background-size: 100% 100% !important; }
+    .gta-article .sa-road-ring rect { animation: none !important; stroke-dashoffset: 0; }
+    .gta-article .sa-v, .gta-article .sa-kt, .gta-article .sa-gap, .gta-article .sa-wire, .gta-article .sa-inf-flow { animation: none !important; }
+    .gta-article .sa-v.v3, .gta-article .sa-gap { opacity: 1; }
+    .gta-article .sa-kt { transform: translate(34px, 26px) rotate(7deg); opacity: 0.55; }
+  }
+  @media (max-width: 640px) {
+    .gta-article .gta-container { padding: 2rem 1.25rem; }
+  }
+</style>
+
+<div class="gta-article sa">
+  <div class="gta-wash" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="gta-container">
+
+    <div class="gta-header">
+      <div class="gta-titlerow">
+        <img class="gta-appicon" src={sa.icon} alt={sa.icon_alt}>
+        <h1><Fragment set:html={sa.title} /></h1>
+      </div>
+      <p class="gta-standfirst"><Fragment set:html={sa.standfirst} /></p>
+      <div class="gta-byline"><Fragment set:html={sa.byline} /> &middot; <Fragment set:html={sa.date} /> &middot; updated {updatedLabel}</div>
+      <div class="gta-links">
+        <a href={L.app_store}>Die Kartei on the App Store →</a>
+        <a href={L.github}>The app's code on GitHub →</a>
+        <a href="#sources">Sources →</a>
+      </div>
+    </div>
+
+    <div class="sa-facts">
+      <div><b>{iosShare} %</b> of the Android app's code is iOS files</div>
+      <div><b>191</b> lines of Kotlin</div>
+      <div><b>2 weeks</b>, one Pixel 9a</div>
+      <div><b>Not</b> on the Play Store yet</div>
+    </div>
+
+    <p class="sa-lead">Writing German by hand is, to me, a much richer way to learn it than tapping, and <a href={L.pencil_post}>the Apple Pencil</a> is a big part of why <a href={L.app_store}>Die Kartei</a> exists. But an iPad and a Pencil aren't things most people have. Neither is an iPhone.</p>
+    <p>So I wanted the app on Android too, just not as a second app. A rewrite means every exercise and every grading rule written twice, and I know I'd let one copy drift. The question for this port was narrower: how much of the app I already have can run on Android <em>as it is</em>?</p>
+
+    <h2 id="why">Why Android</h2>
+    <p>Most of the world isn't on an iPhone. <a href={L.statcounter}>StatCounter</a> counts which system mobile page views come from, and in November 2026 Android had <strong>72 %</strong> of them worldwide. The iPhone leads in only a handful of places: the US and Canada, the UK, Scandinavia, Japan, Australia and, next door to Germany, Switzerland.</p>
+    <p>For an app about learning German, that matters more than usual. In Germany itself Android is at <strong>69 %</strong>. The five most common nationalities among Germany's foreign residents are, <a href={L.destatis_map}>according to Destatis</a>, Turkish, Ukrainian, Syrian, Romanian and Polish, and Android leads in all five countries, from 63 % in Ukraine to 95 % in Syria.</p>
+
+    <Globe />
+
+    <blockquote class="sa-pull">An iPhone-only app misses most of the people who might need it.</blockquote>
+
+    <h2 id="why-swift">Why stay in Swift</h2>
+    <p>My background is JavaScript and React Native, not Swift. If <a href={L.nitro_ui}>NitroUI</a> had come out a year ago, I'd most likely have tried it.</p>
+    <p>I know about <a href={L.kmp}>Kotlin Multiplatform</a> too, and Compose Multiplatform has been <a href={L.cmp_ios_stable}>stable on iOS</a> since 2025. But I'm not as comfortable or confident with Kotlin as I am with native Swift, and by now the app is about 220,000 lines of it.</p>
+
+    <figure class="sa-figure sa-anim sa-roads" aria-label="Three ways to build one app for both phones: React Native or NitroUI in TypeScript, Kotlin Multiplatform in Kotlin, and Swift with Skip. Swift with Skip is the one I took.">
+      <div class="sa-road">
+        <div class="sa-road-logos" set:html={mark('react', 30)} />
+        <b>React Native · NitroUI</b><span>TypeScript</span>
+      </div>
+      <div class="sa-road">
+        <div class="sa-road-logos" set:html={mark('kotlin', 26)} />
+        <b>Kotlin Multiplatform</b><span>Kotlin</span>
+      </div>
+      <div class="sa-road sa-road-on">
+        <div class="sa-road-logos" set:html={mark('swift', 30) + mark('android', 30)} />
+        <b>Swift + Skip</b><span>Swift</span>
+        <svg class="sa-road-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="1" y="1" width="98" height="98" rx="8" ry="8" pathLength="1" vector-effect="non-scaling-stroke"/></svg>
+      </div>
+    </figure>
+
+    <h2 id="tools">Swift on Android, this year</h2>
+    <p>Until this year that wasn't a reasonable plan for an app this size. Two things changed. <mark class="sa-hl sa-anim">In March, <a href={L.swift_63}>Swift 6.3</a> shipped the first official Swift SDK for Android</mark>, the work of the <a href={L.android_workgroup}>Android workgroup</a>: the compiler, standard library and Foundation, built for Android. In January, <a href={L.skip_free}>Skip</a>, which builds SwiftUI apps for Android, became free and open source.</p>
+    <p>Skip works <a href={L.skip_modes}>two ways</a>, chosen per module. In <em>Lite</em> mode it translates your Swift into Kotlin. In <em>Fuse</em> mode your Swift is compiled natively with the Swift SDK into a shared library, and SkipFuseUI hands SwiftUI's views to Jetpack Compose. Die Kartei is a Fuse app. One small module is translated, because translated code can call Android's own APIs directly: <span class="sa-code">GermanVoice</span>, which wraps text to speech, speech recognition, background jobs and file sharing. The only Kotlin file is Skip's <span class="sa-code">Main.kt</span>, 191 lines, where I added a file picker.</p>
+
+    <figure class="sa-figure" aria-label="How Die Kartei's Swift becomes an iPhone app and an Android app">
+      <div class="sa-fig-title">One set of Swift files, three routes</div>
+      <div class="sa-src">
+        <div class="sa-file">FlashcardPreviewOptionsView.swift<small>an iOS screen, compiled by both apps</small></div>
+        <div class="sa-file">GermanVoice.swift<small>Android only</small></div>
+      </div>
+      <div class="sa-lanes">
+        <div class="sa-lane" style="--c: var(--ios)">
+          <h3><span set:html={mark('apple', 16) + mark('swift', 16)} />iPhone</h3>
+          <div class="sa-step">Xcode's Swift compiler</div>
+          <div class="sa-flow" aria-hidden="true"></div>
+          <div class="sa-step">SwiftUI<small>Apple's frameworks</small></div>
+          <div class="sa-flow" aria-hidden="true"></div>
+          <div class="sa-step sa-end">The iOS app</div>
+        </div>
+        <div class="sa-lane" style="--c: var(--droid)">
+          <h3><span set:html={mark('swift', 16) + mark('android', 16)} />Android · Fuse</h3>
+          <div class="sa-step">Swift SDK for Android<small>native ARM64 code</small></div>
+          <div class="sa-flow" aria-hidden="true"></div>
+          <div class="sa-step">SkipFuseUI<small>SwiftUI's API, drawn by Jetpack Compose over JNI</small></div>
+          <div class="sa-flow" aria-hidden="true"></div>
+          <div class="sa-step sa-end">The Android app</div>
+        </div>
+        <div class="sa-lane" style="--c: var(--lite)">
+          <h3><span set:html={mark('swift', 16) + mark('kotlin', 14)} />Android · Lite</h3>
+          <div class="sa-step">Skip's transpiler<small>Swift → Kotlin source</small></div>
+          <div class="sa-flow" aria-hidden="true"></div>
+          <div class="sa-step">Android's own APIs<small>TextToSpeech, SpeechRecognizer, jobs</small></div>
+          <div class="sa-flow" aria-hidden="true"></div>
+          <div class="sa-step sa-end">Bridged into the app</div>
+        </div>
+      </div>
+    </figure>
+
+    <h2 id="links">Links, not moves</h2>
+    <p>The first attempt, in June, moved the portable files into a Swift package and added <span class="sa-code">import DieKarteiCore</span> to 41 files. Then the iOS app kept changing, and by November the branch couldn't be rebased onto it. I started over.</p>
+    <p>The second attempt leaves every file where it is. <span class="sa-code">DieKarteiCore</span> is a Swift package whose sources are <em>symlinks</em> into the iOS app's folders. The iOS app compiles those files in place, as it always did; the Android build compiles the same files as a module of their own. Nothing is copied, so nothing can <span class="sa-wavy">drift</span>.</p>
+
+    <figure class="sa-figure" aria-label="Two copies of a file drift apart; one linked file reaches both phones">
+      <div class="sa-fig-title">Why links and not copies</div>
+      <div class="sa-drift">
+        <div class="sa-pane">
+          <h3>Two copies</h3>
+          <svg viewBox="0 0 300 170" aria-hidden="true">
+            <g class="sa-kt">
+              <rect x="150" y="34" width="120" height="74" rx="9" fill="#1c1c1e" stroke="#FF9F0A" stroke-width="1.5"/>
+              <text x="164" y="60" font-size="13" fill="#fff">Kasus.kt</text>
+              <rect x="164" y="74" width="34" height="20" rx="5" fill="#2c2c2e"/>
+              <text x="181" y="88" font-size="12" fill="#FF9F0A" text-anchor="middle" class="sa-v v1 sa-stuck" style="animation: none; opacity: 1">v1</text>
+            </g>
+            <rect x="30" y="34" width="120" height="74" rx="9" fill="#1c1c1e" stroke="#0A84FF" stroke-width="1.5"/>
+            <text x="44" y="60" font-size="13" fill="#fff">Kasus.swift</text>
+            <rect x="44" y="74" width="34" height="20" rx="5" fill="#2c2c2e"/>
+            <g font-size="12" fill="#64B5FF" text-anchor="middle">
+              <text x="61" y="88" class="sa-v v1">v1</text>
+              <text x="61" y="88" class="sa-v v2">v2</text>
+              <text x="61" y="88" class="sa-v v3">v3</text>
+            </g>
+            <text class="sa-gap" x="90" y="136" font-size="12" fill="#FF453A" text-anchor="middle">out of sync</text>
+          </svg>
+        </div>
+        <div class="sa-pane">
+          <h3>One linked file</h3>
+          <svg viewBox="0 0 300 170" aria-hidden="true">
+            <path d="M150 64 C 150 96, 70 92, 70 118 M150 64 C 150 96, 230 92, 230 118" fill="none" stroke="#5a5a5e" stroke-width="1.5" class="sa-wire"/>
+            <rect x="90" y="8" width="120" height="58" rx="9" fill="#1c1c1e" stroke="#64B5FF" stroke-width="1.5"/>
+            <text x="104" y="32" font-size="13" fill="#fff">Kasus.swift</text>
+            <rect x="104" y="40" width="34" height="18" rx="5" fill="#2c2c2e"/>
+            <g font-size="12" fill="#64B5FF" text-anchor="middle">
+              <text x="121" y="53" class="sa-v v1">v1</text>
+              <text x="121" y="53" class="sa-v v2">v2</text>
+              <text x="121" y="53" class="sa-v v3">v3</text>
+            </g>
+            <rect x="48" y="112" width="44" height="56" rx="9" fill="#111" stroke="#0A84FF" stroke-width="1.5"/>
+            <rect x="62" y="116" width="16" height="4" rx="2" fill="#0A84FF"/>
+            <rect x="208" y="112" width="44" height="56" rx="7" fill="#111" stroke="#5fd068" stroke-width="1.5"/>
+            <circle cx="230" cy="118" r="2.2" fill="#5fd068"/>
+            <g font-size="12" text-anchor="middle">
+              <g fill="#0A84FF"><text x="70" y="148" class="sa-v v1">v1</text><text x="70" y="148" class="sa-v v2">v2</text><text x="70" y="148" class="sa-v v3">v3</text></g>
+              <g fill="#5fd068"><text x="230" y="148" class="sa-v v1">v1</text><text x="230" y="148" class="sa-v v2">v2</text><text x="230" y="148" class="sa-v v3">v3</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </figure>
+    <p>A <a href={`${blob}${sa.code.core_sync}`}>small script</a> decides which files go in. When a file fails only because of a type that lives next to SwiftUI code, that type moves into a file of its own on iOS, and the script tries again. The first were <span class="sa-code">Gender</span> and <span class="sa-code">GrammarCase</span>, which lived in a colour palette.</p>
+
+    <figure class="sa-figure" aria-label="The loop that grows the shared core">
+      <div class="sa-fig-title">How the shared core grows</div>
+      <svg class="sa-loop" viewBox="0 0 440 340" role="img" aria-label="A loop of four steps: collect the Foundation-only files, build them for Android, drop the files that fail, then move the most-missed type into a file of its own on iOS, and start again.">
+        <path id="sa-loop-path" d="M220 58 C 330 58, 382 110, 382 170 C 382 230, 330 282, 220 282 C 110 282, 58 230, 58 170 C 58 110, 110 58, 220 58 Z" fill="none" stroke="#3a3a3c" stroke-width="2" stroke-dasharray="5 6"/>
+        <g font-size="16" fill="#fff" text-anchor="middle">
+          <rect x="85" y="20" width="270" height="62" rx="10" fill="#1c1c1e" stroke="#0A84FF"/>
+          <text x="220" y="46" font-weight="600">1 · Collect</text>
+          <text x="220" y="66" font-size="14" fill="#a1a1a6">files that import only Foundation</text>
+
+          <rect x="296" y="140" width="140" height="62" rx="10" fill="#1c1c1e" stroke="#5fd068"/>
+          <text x="366" y="166" font-weight="600">2 · Build</text>
+          <text x="366" y="186" font-size="14" fill="#a1a1a6">for Android</text>
+
+          <rect x="85" y="250" width="270" height="62" rx="10" fill="#1c1c1e" stroke="#FF453A"/>
+          <text x="220" y="276" font-weight="600">3 · Drop</text>
+          <text x="220" y="296" font-size="14" fill="#a1a1a6">the files that fail, then rebuild</text>
+
+          <rect x="4" y="132" width="140" height="78" rx="10" fill="#1c1c1e" stroke="#FF9F0A"/>
+          <text x="74" y="158" font-weight="600">4 · Split</text>
+          <text x="74" y="177" font-size="14" fill="#a1a1a6">the most-missed</text>
+          <text x="74" y="193" font-size="14" fill="#a1a1a6">type, on iOS</text>
+        </g>
+        <g text-anchor="middle">
+          <text x="220" y="150" font-size="34" font-weight="700" fill="#fff">82 → 312</text>
+          <text x="220" y="174" font-size="13" fill="#a1a1a6">iOS files in the core,</text>
+          <text x="220" y="191" font-size="13" fill="#a1a1a6">24 Nov → 7 Dec</text>
+        </g>
+        <circle class="sa-moving" r="6" fill="#0A84FF">
+          <animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#sa-loop-path"/></animateMotion>
+        </circle>
+      </svg>
+    </figure>
+
+    <h2 id="screens">Then the screens</h2>
+    <p>For the first week, the Android screens were new SwiftUI files written on top of the shared logic. They worked, and they drifted. An <a href={`${blob}${sa.code.audit_v2}`}>audit five days in</a> counted about 100 features: one matched iOS, about 28 were partly there, about 71 were missing, and the ones that existed often looked and behaved differently.</p>
+    <p>The fix was the same trick one level up. Skip can compile an iOS view file as long as everything it touches exists on Android, so the Android module now links <a href={`${blob}${sa.code.views_list}`}>192 of the iOS app's own SwiftUI files</a>. One shim file fills the gaps (SkipUI has no <span class="sa-code">Grid</span>, so there's a stand-in), and a few iOS files took small edits Skip needs, like <span class="sa-code">@State</span> that isn't <span class="sa-code">private</span>.</p>
+
+    <figure class="sa-figure">
+      <div class="sa-fig-title">The flashcard setup, same file</div>
+      <div class="sa-shots">
+        <div class="sa-shot">
+          <p class="sa-label">iPhone simulator</p>
+          <img src={`${img}setup-ios.webp`} width="540" height="1175" loading="lazy" alt="Flashcard setup on the iPhone: Goethe A2 deck, 120 cards ready, a Study mode picker with Default, Anki and Leitner, a German or English first-side picker, and switches for Shuffle the cards and Auto-advance after rating.">
+        </div>
+        <div class="sa-shot">
+          <p class="sa-label">Android emulator</p>
+          <img src={`${img}setup-android.webp`} width="540" height="1200" loading="lazy" alt="The same flashcard setup on Android, drawn with Material components: Meine Schwachstellen deck, 65 cards ready, the same Study mode picker, side picker and two switches, and a Start Review button.">
+        </div>
+      </div>
+      <figcaption class="sa-cap-file"><a href={`${blob}${sa.code.options_view}`}>FlashcardPreviewOptionsView.swift</a></figcaption>
+    </figure>
+
+    <figure class="sa-figure sa-anim" aria-label="Where the Android app's Swift comes from">
+      <div class="sa-fig-title">Where the Android app's {fmt(total)} lines come from</div>
+      <div class="sa-stack" role="img" aria-label={`${parts.map((p) => `${p.label}: ${fmt(p.lines)} lines`).join('; ')}`}>
+        {parts.map((p, i) => <i style={`width: ${((p.lines / total) * 100).toFixed(2)}%; background: ${p.color}; animation-delay: ${i * 0.12}s`}></i>)}
+      </div>
+      <div class="sa-parts">
+        {parts.map((p) => (
+          <div><i style={`background: ${p.color}`}></i><b>{p.label}</b><span>{fmt(p.lines)}</span><small>{p.note}</small></div>
+        ))}
+      </div>
+      <svg class="sa-chart" viewBox={`0 0 ${gW} ${gH}`} role="img" aria-label="iOS files linked into the Android build per day: 82 on 24 November, 121 on 29 November, then 470 on 30 November when the screens were linked, 504 on 7 December.">
+        <g stroke="#2C2C2E">
+          {[0, 100, 200, 300, 400, 500].map((v) => <line x1={gL} x2={gW - gR} y1={gy(v)} y2={gy(v)} />)}
+        </g>
+        <g font-size="17" fill="#8E8E93" text-anchor="end">
+          {[0, 100, 200, 300, 400, 500].map((v) => <text x={gL - 6} y={gy(v) + 4}>{v}</text>)}
+        </g>
+        <g font-size="17" fill="#8E8E93" text-anchor="middle">
+          {days.map((d, i) => (i === 0 || i === 6 || i === days.length - 1) && <text x={gx(i)} y={gH - 8}>{d[0]}</text>)}
+        </g>
+        <path d={allArea} fill="#64B5FF" opacity="0.16" class="sa-fade"/>
+        <path d={coreArea} fill="#0A84FF" opacity="0.22" class="sa-fade"/>
+        <path d={allLine} fill="none" stroke="#64B5FF" stroke-width="2.5" pathLength="1" class="sa-draw"/>
+        <path d={coreLine} fill="none" stroke="#0A84FF" stroke-width="2.5" pathLength="1" class="sa-draw"/>
+        <g class="sa-fade" font-size="18">
+          <text x={gx(6) - 8} y={gy(470) - 2} text-anchor="end" fill="#64B5FF">screens linked</text>
+          <text x={gx(13)} y={gy(504) - 9} text-anchor="end" fill="#fff" font-weight="600">504 files</text>
+        </g>
+      </svg>
+      <figcaption>As of 7 December. The iOS app is about {fmt(223013)} lines.</figcaption>
+    </figure>
+
+    <h2 id="apple-only">What doesn't cross</h2>
+    <p>The Swift SDK brings the language, the standard library and Foundation. It doesn't bring Apple's frameworks, and Die Kartei leans on many of them. Each one needs its own route:</p>
+    <div class="sa-swap">
+      <div>SwiftData</div>
+      <div>SQLite through Skip's SkipSQLPlus, which brings its own SQLite. One table of records whose payloads are exactly what the iOS app's iCloud sync already sends, so the two can sync later without a migration. A <a href={`${blob}${sa.code.persistence}`}>golden file both test suites read</a> keeps the formats equal.</div>
+      <div>MLX, the tutor</div>
+      <div><a href={L.llama_cpp}>llama.cpp</a>, called from Swift through its C API. As a Q4_K_M GGUF the shipped tutor scores 173 of 203 on my test suites, against 171 for the MLX build (<a href={`${blob}${sa.code.gguf}`}>scores</a>). On my Pixel 9a it writes about 13.6 tokens a second on the CPU. The GPU reads prompts 35 % faster but writes 13 % slower, so <a href={`${blob}${sa.code.gpu}`}>it stays on the CPU</a>.</div>
+      <div>Speech</div>
+      <div>Android's TextToSpeech and SpeechRecognizer, in the Lite module. The recognizer stops at every pause, so the shared code restarts it and joins the pieces.</div>
+      <div>SF Symbols</div>
+      <div>Apple's licence keeps them off Android. Every symbol name the app uses has a stand-in drawn from Material Symbols, Phosphor, Lucide or Tabler, filed under the SF name, so the shared views keep their iOS names.</div>
+      <div>RealityKit</div>
+      <div>The 173 still renders iOS already shows with Reduce Motion on.</div>
+      <div class="sa-not">Not yet</div>
+      <div class="sa-not">PencilKit ink, live 3D, iCloud sync between an iPhone and an Android phone, and Apple Intelligence.</div>
+    </div>
+
+    <h2 id="behave">It compiles. It doesn't always behave.</h2>
+    <p>The bugs that cost the most time weren't build errors. They were Swift that compiled for Android and then did something else:</p>
+    <ul class="sa-list">
+      <li>An <span class="sa-code">@Observable</span> model in the shared core worked while its screen froze on the first state. Without importing SkipFuse, the macro uses the standard observation registrar, and Compose never hears about changes.</li>
+      <li>Settings read inside the shared package went to a different <span class="sa-code">UserDefaults</span> file than the one the app writes, so every setting silently read its default.</li>
+      <li>Foundation's regex replace on Android returns an empty string when a pattern doesn't compile; Apple's returns the input unchanged. One bad pattern in a clean-up chain emptied every tutor reply.</li>
+      <li>SkipUI draws <span class="sa-code">.shadow</span> by drawing its content twice. A text field inside a shadowed card became two fields fighting over one focus.</li>
+      <li>An empty <span class="sa-code">AccessibilityTraits</span> literal recursed in its initializer and crashed the app with a stack overflow.</li>
+      <li>Every SwiftUI spring plays on Android as a fixed-length tween with Compose's <em>EaseInOutBack</em> curve, which pulls back about {dip} % before it moves. The daily-goal ring dipped before it filled:</li>
+    </ul>
+
+    <figure class="sa-figure sa-anim" aria-label="The daily goal ring filling from 30 to 75 percent with three different animations">
+      <div class="sa-fig-title">The same <span class="sa-code">.spring(duration: 0.6)</span>, three ways</div>
+      <div class="sa-rings">
+        {[
+          { cls: 'sa-spring', color: '#0A84FF', t: 'iOS', s: 'a real spring' },
+          { cls: 'sa-tween', color: '#FF453A', t: 'Android, at first', s: 'EaseInOutBack, 0.6 s' },
+          { cls: 'sa-spring', color: '#5fd068', t: 'Android, now', s: 'a real spring, iOS’s physics' },
+        ].map((r) => (
+          <div class={`sa-ring ${r.cls}`}>
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#2C2C2E" stroke-width="11"/>
+              <circle class="sa-arc" cx="50" cy="50" r="38" fill="none" stroke={r.color} stroke-width="11" stroke-linecap="round" pathLength="100" transform="rotate(-90 50 50)"/>
+            </svg>
+            <b>{r.t}<small>{r.s}</small></b>
+          </div>
+        ))}
+      </div>
+      <svg class="sa-chart" viewBox={`0 0 ${pW} ${pH}`} role="img" aria-label={`Progress over one second. The spring rises smoothly to the target without overshooting. The tween first drops about ${dip} percent below its start, then overshoots by the same amount before settling at 0.6 seconds.`}>
+        <line x1={pL} x2={pW - pR} y1={py(0)} y2={py(0)} stroke="#3a3a3c"/>
+        <line x1={pL} x2={pW - pR} y1={py(1)} y2={py(1)} stroke="#3a3a3c" stroke-dasharray="3 4"/>
+        <g font-size="17" fill="#8E8E93">
+          <text x={pL - 6} y={py(0) + 4} text-anchor="end">30 %</text>
+          <text x={pL - 6} y={py(1) + 4} text-anchor="end">75 %</text>
+          <text x={pL} y={pH - 8}>0 s</text>
+          <text x={px(0.6)} y={pH - 8} text-anchor="middle">0.6 s</text>
+          <text x={px(1)} y={pH - 8} text-anchor="end">1 s</text>
+        </g>
+        <path d={tweenPath} fill="none" stroke="#FF453A" stroke-width="2.5" pathLength="1" class="sa-draw"/>
+        <path d={springPath} fill="none" stroke="#0A84FF" stroke-width="2.5" pathLength="1" class="sa-draw"/>
+        <path d={springPath} fill="none" stroke="#5fd068" stroke-width="1.2" stroke-dasharray="2 5"/>
+      </svg>
+      <figcaption class="sa-cap-file">Fixed in <a href={`${blob}${sa.code.motion}`}>Motion.swift</a></figcaption>
+    </figure>
+
+    <p>Some bugs only showed on the phone. On the Pixel the keyboard's search key never submitted a search, while the emulator's Enter key did. After that, every change went onto my Pixel 9a as it was built, not just the emulator.</p>
+
+    <h2 id="drift">Keeping two apps one app</h2>
+    <p>The risk in a port like this isn't the first version. It's month three, when iOS changes and Android doesn't notice. <a href={`${blob}${sa.code.check_android}`}>One script</a> runs before every push, in a git hook, and checks that:</p>
+    <blockquote class="sa-pull-r">A copy in an Android view starts drifting the day it's written.</blockquote>
+    <ul class="sa-list">
+      <li>the shared core still builds for Android, and its 397 tests pass: the sync format, the study-day rules, and the tutor's conversation flow run against a scripted fake model;</li>
+      <li>every linked file is still where the two lists say it is;</li>
+      <li>every icon name has an Android drawing, and every icon has words for TalkBack;</li>
+      <li>no text Android shows says “iPhone” or “iCloud”.</li>
+    </ul>
+    <p>Beyond the checks there's one rule. When Android needs an iOS feature, the feature's flow moves into the shared core behind a protocol, and both apps call it.</p>
+
+    <figure class="sa-figure" aria-label="An infinity loop: iOS on the left, Android on the right, shared Swift where they cross">
+      <div class="sa-fig-title">No finish line</div>
+      <svg class="sa-inf" viewBox="0 0 520 300" role="img" aria-label="A figure-eight loop. The left half is iOS: change it, try it on the iPhone. The right half is Android: build it, try it on the Pixel. Both halves cross in the middle, at the shared Swift. Two dots keep circling.">
+        <defs>
+          <linearGradient id="sa-inf-g" x1="35" x2="485" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0.2" stop-color="#0A84FF"/>
+            <stop offset="0.5" stop-color="#9ea7b3"/>
+            <stop offset="0.8" stop-color="#5fd068"/>
+          </linearGradient>
+          <filter id="sa-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+        </defs>
+        <path id="sa-inf-path" d={loopPath} fill="none" stroke="url(#sa-inf-g)" stroke-width="16" stroke-linejoin="round" opacity="0.28"/>
+        <path d={loopPath} fill="none" stroke="url(#sa-inf-g)" stroke-width="3" stroke-linecap="round" class="sa-inf-flow"/>
+        <g text-anchor="middle" font-weight="700" font-size="28">
+          <text x="126" y="160" fill="#0A84FF">iOS</text>
+          <text x="394" y="160" fill="#5fd068">Android</text>
+        </g>
+        <g font-size="19" fill="#d1d1d6" text-anchor="middle">
+          <text x="128" y="30">change it</text>
+          <text x="128" y="290">try it on the iPhone</text>
+          <text x="392" y="30">build it for Android</text>
+          <text x="392" y="290">try it on the Pixel</text>
+        </g>
+        <g>
+          <rect x="192" y="130" width="136" height="40" rx="12" fill="#000" stroke="#3a3a3c"/>
+          <text x="260" y="157" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">shared Swift</text>
+        </g>
+        <g class="sa-moving">
+          <circle r="9" fill="#fff" opacity="0.5" filter="url(#sa-glow)"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#sa-inf-path"/></animateMotion></circle>
+          <circle r="5" fill="#fff"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#sa-inf-path"/></animateMotion></circle>
+          <circle r="4" fill="#fff" opacity="0.7"><animateMotion dur="9s" begin="-4.5s" repeatCount="indefinite"><mpath href="#sa-inf-path"/></animateMotion></circle>
+        </g>
+      </svg>
+    </figure>
+
+    <h2 id="cost">What it costs</h2>
+    <ul class="sa-list">
+      <li><strong>Size.</strong> Skip says the Swift runtime, Foundation and its internationalization data add about 60 MB to an Android app. My debug build is 260 MB, with an unstripped 132 MB app library inside; I haven't measured a release build yet.</li>
+      <li><strong>Debugging.</strong> Native Swift is harder to debug on Android than Kotlin. <span class="sa-code">print</span> doesn't reach logcat, so the app logs through <span class="sa-code">Logger</span>, and some SkipUI questions I could only answer by reading its source.</li>
+      <li><strong>Setup.</strong> Android Studio, the Android SDK and NDK, a Swift toolchain from swiftly, the Swift SDK for Android, and Skip. A first build takes about four minutes and 7.5 GB of disk.</li>
+    </ul>
+
+    <h2 id="now">Where it stands</h2>
+    <p>47 of the 48 rows on my <a href={`${blob}${sa.code.tasks}`}>parity list</a> are done. The last row holds the hard platform work: ink, live 3D, sync through Google Drive, generated pictures. The Android app isn't on the Play Store; for now it lives on my phone.</p>
+    <p class="sa-close"><span>Would I do it this way again?</span> Yes.</p>
+    <p>The shared parts haven't drifted, and when one breaks, it breaks on both phones at once, so I notice.</p>
+
+    <h2 id="sources">Sources</h2>
+    <ol class="sa-refs">
+      <li>Swift.org (2026). <a href={L.swift_63}>Swift 6.3 Released</a>, March 24, 2026, § Android.</li>
+      <li>Orlandos, J. (2025). <a href={L.swift_sdk_preview}>Announcing the Swift SDK for Android</a>. Swift.org, October 24, 2025. <a href={L.swift_sdk_start}>Getting started guide</a>.</li>
+      <li>Skip (2026). <a href={L.skip_free}>Skip Is Now Free and Open Source</a>, January 21, 2026.</li>
+      <li>StatCounter Global Stats. <a href={L.statcounter}>Mobile Operating System Market Share Worldwide</a>, November 2026, and the same chart per country (CSV export, read 7 December 2026).</li>
+      <li>Statistisches Bundesamt (2026). <a href={L.destatis}>Ausländerstatistik</a>: final results as of 31 December 2025; the most common nationalities from Destatis' <a href={L.destatis_map}>migration map</a>.</li>
+      <li>JetBrains (2025). <a href={L.cmp_ios_stable}>Compose Multiplatform 1.8.0 Released: Compose Multiplatform for iOS Is Stable</a>, May 2025.</li>
+      <li>Globe outlines: <a href={L.natural_earth}>Natural Earth</a> 1:110m countries (public domain). Logos: <a href="https://simpleicons.org">Simple Icons</a> (CC0); each is its owner's trademark.</li>
+      <li>Skip. <a href={L.skip_modes}>Lite and Fuse Modes</a> (incl. the ~60 MB size note) and <a href={L.skip_architecture}>Internal Architecture</a>. Read 7 December 2026.</li>
+    </ol>
+    <p><strong>From the app's repo:</strong> <a href={`${blob}${sa.code.port_log}`}>the port's working log</a> · <a href={`${blob}${sa.code.android_readme}`}>the Android app's README</a> · <a href={`${blob}${sa.code.core_list}`}>the shared logic files</a> · <a href={`${blob}${sa.code.views_list}`}>the shared screen files</a> · <a href={`${blob}${sa.code.persistence}`}>the database design</a> · <a href={`${blob}${sa.code.gguf}`}>the tutor as GGUF</a> · <a href={`${blob}${sa.code.audit_v2}`}>the audit from day five</a></p>
+
+    <div class="sa-foot">
+      <p><a href={L.app_store}>Die Kartei on the App Store</a> · <a href={L.github}>Die Kartei's code on GitHub</a></p>
+      <p>Written 7 December 2026. Toolchain: Swift 6.4.3 with the Swift SDK for Android, Skip 1.9, Android NDK r30, a Pixel 9a and an API 37 emulator.</p>
+      <p><Fragment set:html={sa.byline} /> &middot; <Fragment set:html={sa.date} /></p>
+    </div>
+
+  </div>
+</div>
+<script is:inline>
+  // Start each figure's one-shot animation when it is on screen (a scroll check, so it also
+  // works where IntersectionObserver is throttled).
+  (function () {
+    var root = document.querySelector('.gta-article.sa');
+    if (!root) return;
+    var figs = Array.prototype.slice.call(root.querySelectorAll('.sa-anim'));
+    root.classList.add('sa-js');
+    function check() {
+      var h = window.innerHeight || document.documentElement.clientHeight;
+      figs = figs.filter(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < h * 0.8 && r.bottom > h * 0.15) { el.classList.add('sa-in'); return false; }
+        return true;
+      });
+      if (!figs.length) { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); }
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    window.addEventListener('beforeprint', function () { figs.forEach(function (el) { el.classList.add('sa-in'); }); });
+    check();
+  })();
+</script>

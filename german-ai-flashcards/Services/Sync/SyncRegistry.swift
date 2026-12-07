@@ -46,6 +46,7 @@ enum SyncRegistry {
 
         SyncHandler<JournalEntryCodec>(),
         SyncHandler<HoerenRoundCodec>(),
+        SyncHandler<SongCodec>(),
     ]
 
     static let byKind: [String: any SyncKindHandling] =

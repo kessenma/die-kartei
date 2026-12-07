@@ -97,6 +97,7 @@ Models/ResumeFact.swift
 Models/RoomSymbol.swift
 Models/SchreibblattSheetFacts.swift
 Models/SeededGenerator.swift
+Models/SongFacts.swift
 Models/Spiele/GameWord.swift
 Models/Spiele/GameWordRequirements.swift
 Models/Spiele/GameWordSource.swift
@@ -238,6 +239,13 @@ Services/Schreiben/WritingSentences.swift
 Services/Schreiben/WritingTutor.swift
 Services/Schreiben/WritingTutorCheck.swift
 Services/SharedDefaults.swift
+Services/SongRecord+Facts.swift
+Services/Songs/SongLineTranslator.swift
+Services/Songs/SongLinkResolver.swift
+Services/Songs/SongLyrics.swift
+Services/Songs/SongPrompts.swift
+Services/Songs/SongSpeech.swift
+Services/Songs/SongVocab.swift
 Services/SpeechPlayer.swift
 Services/SpeechTranscript.swift
 Services/Spiele/FillInGenerator.swift
@@ -270,6 +278,7 @@ Services/Sync/Core/Records/JournalRecords.swift
 Services/Sync/Core/Records/KarteiRecord.swift
 Services/Sync/Core/Records/KasusRecords.swift
 Services/Sync/Core/Records/LearnerRecords.swift
+Services/Sync/Core/Records/SongRecords.swift
 Services/Sync/Core/Records/StatsRecords.swift
 Services/Sync/Core/Records/StoryRecords.swift
 Services/Sync/Core/Records/StudyDayRecord.swift

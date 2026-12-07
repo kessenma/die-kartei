@@ -1,0 +1,72 @@
+# Single source of truth for the Android port post's "chrome": the bits that appear in more
+# than one place. Edit here, not in the templates.
+#
+# Consumed by:
+#   src/pages/research/swift-on-android/index.astro              <title>, <meta description>, Open Graph tags
+#   src/components/swift-on-android/SwiftOnAndroid.astro         article header, body links and footer links
+#   src/components/site/PostCard.astro                           /research/ and landing page cards
+#
+# Values are emitted raw into HTML, so use HTML entities (&amp;) not bare "&".
+
+title: "Bringing Die Kartei to Android, in Swift"
+
+tag: "Short read"
+byline: "Kyle Essenmacher"
+date: "December 2026"
+
+# Dates, quoted: "YYYY-MM-DD" (or "YYYY-MM"). When you revise the post, set `updated` to that day.
+published: "2026-12"
+updated: "2026-12-07"
+
+url: "/research/swift-on-android/"
+icon: "/assets/img/article/kartei-icon.png"
+icon_alt: "Die Kartei app icon"
+
+# Shown under the headline on both the article and the homepage card.
+standfirst: >-
+  I started Die Kartei in Swift because I have an iPhone, and I wanted features made for the
+  Apple Pencil to help me learn German. Two weeks ago I started an Android version without
+  leaving Swift, using the new Swift SDK for Android and Skip. Most of what it compiles is the
+  iOS app's own code. How that works, and what didn't come along.
+
+# Kept separate from standfirst on purpose: search engines truncate around 160
+# characters, so this is the short version. Reword both together.
+meta_description: >-
+  Porting a large SwiftUI app to Android with the Swift SDK for Android and Skip Fuse: shared
+  files, Apple-only frameworks, and the bugs that compiled fine.
+
+links:
+  app_store: "https://apps.apple.com/us/app/die-kartei/id6770390331"
+  github: "https://github.com/kessenma/die-kartei"
+  swift_63: "https://www.swift.org/blog/swift-6.3-released/"
+  swift_sdk_preview: "https://www.swift.org/blog/nightly-swift-sdk-for-android/"
+  swift_sdk_start: "https://www.swift.org/documentation/articles/swift-sdk-for-android-getting-started.html"
+  android_workgroup: "https://www.swift.org/android-workgroup/"
+  skip_free: "https://skip.dev/blog/skip-is-free/"
+  skip_modes: "https://skip.dev/docs/modes/"
+  skip_architecture: "https://skip.dev/docs/architecture/"
+  llama_cpp: "https://github.com/ggml-org/llama.cpp"
+  statcounter: "https://gs.statcounter.com/os-market-share/mobile/worldwide"
+  destatis: "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/auslaenderstatistik-stichtag.html"
+  destatis_map: "https://service.destatis.de/DE/karten/migration_integration_regionen.html"
+  nitro_ui: "https://nitro-ui.com"
+  kmp: "https://kotlinlang.org/docs/multiplatform/faq.html"
+  cmp_ios_stable: "https://blog.jetbrains.com/kotlin/2025/05/compose-multiplatform-1-8-0-released-compose-multiplatform-for-ios-is-stable-and-production-ready/"
+  pencil_post: "/research/apple-pencil-lessons/"
+  natural_earth: "https://www.naturalearthdata.com/downloads/110m-cultural-vectors/"
+
+# Repo paths the post links to (relative to the repo root, on main).
+code:
+  port_log: "ANDROID_PORT.md"
+  android_readme: "DieKarteiAndroid/README.md"
+  core_list: "DieKarteiCore/core_files.txt"
+  views_list: "DieKarteiAndroid/shared_views.txt"
+  core_sync: "scripts/core_sync.py"
+  check_android: "scripts/check_android.sh"
+  motion: "german-ai-flashcards/Features/Shared/Motion.swift"
+  options_view: "german-ai-flashcards/Features/Cards/FlashcardPreviewOptionsView.swift"
+  persistence: "docs/android-parity/persistence.md"
+  gguf: "training/ANDROID_GGUF.md"
+  gpu: "docs/android-parity/platform-capabilities.md"
+  tasks: "docs/ANDROID_PARITY_TASKS.md"
+  audit_v2: "docs/ANDROID_PARITY_AUDIT_V2.md"

@@ -22,8 +22,8 @@ enum DeckKind {
     case verbPrepositionSRS
     /// Real saved-word content built from the phrase library / a conversation / a paper / a story
     /// / a job posting the learner studied / a class the learner is taking / a document (a vocab
-    /// sheet, a handout) the learner turned into cards.
-    case phrase, conversation, paper, story, job, classNotes, document
+    /// sheet, a handout) the learner turned into cards / a song the learner read along with.
+    case phrase, conversation, paper, story, job, classNotes, document, song
 
     /// `VerbPrepositionService.deckGenerator` on iOS (`DeckTransferParityTests` checks they agree).
     static let verbPrepositionGenerator = "verb-prep-srs"
@@ -43,6 +43,7 @@ enum DeckKind {
         case "job": self = .job
         case "class": self = .classNotes
         case "document": self = .document
+        case "song": self = .song
         default: self = .generated // "" or an MLXModel.rawValue
         }
     }
@@ -52,7 +53,7 @@ enum DeckKind {
     /// not standalone content).
     var isBrowsableContent: Bool {
         switch self {
-        case .generated, .phrase, .conversation, .paper, .story, .job, .classNotes, .document: true
+        case .generated, .phrase, .conversation, .paper, .story, .job, .classNotes, .document, .song: true
         case .goethe, .goetheSRS, .pastTense, .pastTenseSRS, .grammar, .verbPrepositionSRS: false
         }
     }

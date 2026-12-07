@@ -1,0 +1,189 @@
+---
+/*
+  The dotted globe in the Android port post: each land dot is coloured by its country's
+  Android share of mobile page views (StatCounter, one month). Data: public/assets/data/
+  android-globe.json and src/data/android_globe_shares.json, both written by
+  scripts/android_globe.py. The canvas needs JS; the numbers beside it don't.
+*/
+import data from '../../data/android_globe_shares.json';
+
+const s = data.shares as Record<string, { android: number; ios: number }>;
+const pct = (c: string) => Math.round(s[c].android);
+const world = Math.round(data.world.android);
+const month = new Date(`${data.month}-01T00:00:00Z`).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const dach = [
+  { c: 'DE', name: 'Germany' },
+  { c: 'AT', name: 'Austria' },
+  { c: 'CH', name: 'Switzerland' },
+];
+// Destatis: the five most common nationalities among foreign residents in Germany.
+const origins = [
+  { c: 'TR', name: 'Turkey' },
+  { c: 'UA', name: 'Ukraine' },
+  { c: 'SY', name: 'Syria' },
+  { c: 'RO', name: 'Romania' },
+  { c: 'PL', name: 'Poland' },
+];
+---
+<figure class="sa-figure sa-anim" aria-label={`Android's share of mobile page views: ${world} percent worldwide, ${pct('DE')} percent in Germany`}>
+  <div class="sa-fig-title">Which phones the world browses on</div>
+  <div class="sa-globe-wrap">
+    <div class="sa-globe-box">
+      <canvas class="sa-globe" role="img" aria-label="A turning globe of dots. Nearly all of Africa, South America and Asia are green for Android; the US, Canada, the UK, Scandinavia, Japan and Australia are blue for iPhone. Germany is marked."></canvas>
+    </div>
+    <div class="sa-globe-stats">
+      <div class="sa-world"><b>{world} %</b><span>of the world's mobile page views come from Android</span></div>
+      <div class="sa-bars">
+        <p>German-speaking countries</p>
+        {dach.map((d, i) => (
+          <div class="sa-bar"><span>{d.name}</span><em><i style={`width: ${pct(d.c)}%; animation-delay: ${0.1 + i * 0.1}s`}></i></em><b>{pct(d.c)} %</b></div>
+        ))}
+      </div>
+      <div class="sa-bars">
+        <p>Where most foreign residents of Germany come from</p>
+        {origins.map((d, i) => (
+          <div class="sa-bar"><span>{d.name}</span><em><i style={`width: ${pct(d.c)}%; animation-delay: ${0.4 + i * 0.1}s`}></i></em><b>{pct(d.c)} %</b></div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="sa-scale" aria-hidden="true">
+    <span>iPhone leads</span><i></i><span>Android leads</span><span class="sa-nodata"><i></i>no data</span>
+  </div>
+  <figcaption>StatCounter, {month}. Mobile page views, not phones sold.</figcaption>
+</figure>
+
+<style is:inline>
+  .gta-article .sa-globe-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: center; }
+  @media (max-width: 640px) { .gta-article .sa-globe-wrap { grid-template-columns: minmax(0, 1fr); } }
+  .gta-article .sa-globe-box { position: relative; width: 100%; max-width: 330px; margin: 0 auto; aspect-ratio: 1; }
+  .gta-article .sa-globe { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  .gta-article .sa-globe:active { cursor: grabbing; }
+  .gta-article .sa-globe-stats { display: grid; gap: 1rem; min-width: 0; }
+  .gta-article .sa-world b { display: block; font-size: 2.6rem; line-height: 1; color: #5fd068; font-weight: 700; letter-spacing: -0.02em; }
+  .gta-article .sa-world span { display: block; font-size: 0.85rem; color: #d1d1d6; margin-top: 0.35rem; }
+  .gta-article .sa-bars { display: grid; gap: 0.3rem; }
+  .gta-article .sa-bars p { margin: 0 0 0.15rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .gta-article .sa-bar { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) 2.8rem; gap: 0.5rem; align-items: center; font-size: 0.8rem; color: #e4e4e6; }
+  .gta-article .sa-bar em { display: block; height: 8px; border-radius: 4px; background: #0A84FF; overflow: hidden; }
+  .gta-article .sa-bar em i { display: block; height: 100%; background: #5fd068; transform-origin: left; animation: sa-grow 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .gta-article .sa-bar b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .gta-article .sa-scale { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.74rem; color: var(--muted); }
+  .gta-article .sa-scale > i { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #0A84FF, #6b6b70 50%, #5fd068); }
+  .gta-article .sa-nodata { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.6rem; }
+  .gta-article .sa-nodata i { width: 8px; height: 8px; border-radius: 50%; background: #48484a; }
+  .gta-article.sa-js .sa-anim:not(.sa-in) .sa-bar em i { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .gta-article .sa-bar em i { animation: none !important; } }
+</style>
+
+<script is:inline>
+  (function () {
+    var canvas = document.querySelector('.gta-article .sa-globe');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var D = Math.PI / 180;
+    var lam = 10.4, phi = 28;          // view centre: Germany, tilted so Europe sits high
+    var home = { lat: 51.2 * D, lon: 10.4 * D };
+    var dots = null, size = 0, dpr = 1, last = 0, held = false, resumeAt = 0, t0 = performance.now();
+
+    function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+    var BLUE = [10, 132, 255], GREEN = [95, 208, 104], MID = [107, 107, 112], NONE = [72, 72, 74];
+    function colour(s) {
+      if (s < 0) return NONE;
+      var t = Math.max(-1, Math.min(1, (s - 50) / 20));
+      return t >= 0 ? mix(MID, GREEN, t) : mix(MID, BLUE, -t);
+    }
+
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      size = r.width;
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.width * dpr);
+      draw();
+    }
+
+    function draw() {
+      if (!size) return;
+      var W = canvas.width, R = W * 0.46, cx = W / 2, cy = W / 2;
+      ctx.clearRect(0, 0, W, W);
+      var g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+      g.addColorStop(0, '#1d2433'); g.addColorStop(1, '#0b0d12');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = dpr; ctx.stroke();
+      if (!dots) return;
+      var l0 = lam * D, p0 = phi * D, sp = Math.sin(p0), cp = Math.cos(p0);
+      var base = R * 0.0115;
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i], dl = d.lon - l0, cdl = Math.cos(dl);
+        var cosc = sp * d.slat + cp * d.clat * cdl;
+        if (cosc <= 0.02) continue;
+        var x = cx + R * d.clat * Math.sin(dl);
+        var y = cy - R * (cp * d.slat - sp * d.clat * cdl);
+        ctx.globalAlpha = 0.3 + 0.7 * cosc;
+        ctx.fillStyle = d.c;
+        ctx.beginPath(); ctx.arc(x, y, base * (0.6 + 0.4 * cosc), 0, 2 * Math.PI); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // Germany
+      var hl = home.lon - l0, hc = sp * Math.sin(home.lat) + cp * Math.cos(home.lat) * Math.cos(hl);
+      if (hc > 0.15) {
+        var hx = cx + R * Math.cos(home.lat) * Math.sin(hl);
+        var hy = cy - R * (cp * Math.sin(home.lat) - sp * Math.cos(home.lat) * Math.cos(hl));
+        var pulse = reduce ? 0.5 : ((performance.now() - t0) / 1600) % 1;
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.9 * (1 - pulse)) + ')';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath(); ctx.arc(hx, hy, (4 + 10 * pulse) * dpr, 0, 2 * Math.PI); ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(hx, hy, 2.6 * dpr, 0, 2 * Math.PI); ctx.fill();
+        ctx.globalAlpha = Math.min(1, (hc - 0.15) * 4);
+        ctx.font = '600 ' + 12 * dpr + 'px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
+        ctx.fillText('Germany', hx + 9 * dpr, hy - 7 * dpr);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function onScreen() {
+      var r = canvas.getBoundingClientRect(), h = window.innerHeight;
+      return r.bottom > 0 && r.top < h && !document.hidden;
+    }
+
+    function frame(now) {
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      if (onScreen()) {
+        if (!reduce && !held && now > resumeAt) lam -= 9 * dt;
+        draw();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    var px = 0, py = 0;
+    canvas.addEventListener('pointerdown', function (e) { held = true; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!held) return;
+      var k = 180 / Math.max(1, size);
+      lam -= (e.clientX - px) * k; phi = Math.max(-60, Math.min(75, phi + (e.clientY - py) * k));
+      px = e.clientX; py = e.clientY; draw();
+    });
+    function release() { held = false; resumeAt = performance.now() + 2500; }
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+
+    window.addEventListener('resize', resize);
+    resize();
+    fetch('/assets/data/android-globe.json').then(function (r) { return r.json(); }).then(function (j) {
+      var golden = Math.PI * (3 - Math.sqrt(5)), n = j.n;
+      dots = j.dots.map(function (e) {
+        var i = e[0], y = 1 - 2 * (i + 0.5) / n, lat = Math.asin(y);
+        var lon = ((golden * i) % (2 * Math.PI)) - Math.PI;
+        var c = colour(e[1]);
+        return { slat: Math.sin(lat), clat: Math.cos(lat), lon: lon, c: 'rgb(' + c.map(Math.round).join(',') + ')' };
+      });
+      draw();
+      requestAnimationFrame(frame);
+    });
+  })();
+</script>

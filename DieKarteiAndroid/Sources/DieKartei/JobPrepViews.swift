@@ -442,16 +442,18 @@ struct JobPostingReaderView: View {
 
     var readSection: some View {
         Section {
-            ForEach(Array(paragraphs.enumerated()), id: \.offset) { item in
+            // Keyed per section: the lookups below are offset-keyed too, and one List keys all its
+            // rows together, so a posting with a lookup crashed Compose with a duplicate key.
+            ForEach(ListRowKey.keyed(paragraphs, "paragraph"), id: \.id) { item in
                 if collecting {
                     WrapLayout(spacing: 4) {
-                        ForEach(Array(JobVocabAnalyzer.tokens(in: item.element).enumerated()), id: \.offset) { token in
+                        ForEach(Array(JobVocabAnalyzer.tokens(in: item.value).enumerated()), id: \.offset) { token in
                             wordChip(token.element.text)
                         }
                     }
                     .padding(.vertical, 2)
                 } else {
-                    TappableGermanText(text: item.element, savedWords: savedWords,
+                    TappableGermanText(text: item.value, savedWords: savedWords,
                                        lookedUpWords: Set((posting?.lookups ?? []).map { $0.german.lowercased() }),
                                        glossaryWords: glossaryWords) { word in
                         inspector?.inspect(word)
@@ -495,15 +497,15 @@ struct JobPostingReaderView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                ForEach(Array(entries.enumerated()), id: \.offset) { item in
+                ForEach(ListRowKey.keyed(entries, "lookup"), id: \.id) { item in
                     HStack(spacing: 10) {
-                        Text(item.element.german).fontWeight(.medium)
+                        Text(item.value.german).fontWeight(.medium)
                         Spacer()
-                        Text(item.element.english)
+                        Text(item.value.english)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                         Button {
-                            SpeechService.shared.speak(item.element.german)
+                            SpeechService.shared.speak(item.value.german)
                         } label: {
                             Image(systemName: "speaker.wave.2").spokenAs("Hear it")
                         }
@@ -613,7 +615,7 @@ struct JobPostingReaderView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Your decks cover \(coverage.percent)% of this ad")
                         .font(.subheadline.weight(.semibold))
-                    ProgressView(value: coverage.share)
+                    CoverageBar(share: coverage.share)
                     Text(coverage.missing == 0
                          ? "Every word here is in a deck."
                          : "\(coverage.missing) of its \(coverage.distinct) words aren't in a deck yet.")
@@ -754,6 +756,8 @@ struct JobVocabSaveSheet: View {
     let picks: [JobVocabPick]
     /// The ad the words came from, when there is one: its own deck is offered first.
     var postingID: UUID?
+    /// Or the song they came from (iOS's `VocabOwnDeck` for a song): its own deck is offered first.
+    var songID: UUID? = nil
     var onSaved: (_ added: Int, _ deckTitle: String, _ savedKeys: Set<String>) -> Void
 
     @Environment(\.dismiss) var dismiss
@@ -765,6 +769,23 @@ struct JobVocabSaveSheet: View {
     /// Loaded before the first draw: a Picker whose items grow later crashes SkipUI.
     let targetDecks: [DeckRecord]
     let postingDeckTitle: String?
+
+    /// The source's own deck in the picker: the posting's or the song's.
+    var ownID: UUID? { postingID ?? songID }
+
+    init(picks: [JobVocabPick], songID: UUID,
+         onSaved: @escaping (_ added: Int, _ deckTitle: String, _ savedKeys: Set<String>) -> Void) {
+        self.picks = picks
+        self.postingID = nil
+        self.songID = songID
+        self.onSaved = onSaved
+        let library = SongLibrary.shared
+        let song = library.song(songID)
+        targetDecks = library.targetDecks(excluding: song?.deckID)
+        postingDeckTitle = song.map { library.deck(for: $0)?.topic ?? $0.deckTitle }
+        _choice = State(initialValue: song != nil ? .posting(songID) : .new)
+        _newDeckName = State(initialValue: "Lieder-Wortschatz")
+    }
 
     init(picks: [JobVocabPick], postingID: UUID?,
          onSaved: @escaping (_ added: Int, _ deckTitle: String, _ savedKeys: Set<String>) -> Void) {
@@ -819,11 +840,15 @@ struct JobVocabSaveSheet: View {
     var deckSection: some View {
         Section {
             Picker("Deck", selection: $choice) {
-                if let postingID, let postingDeckTitle {
-                    Text(postingDeckTitle).tag(JobVocabDeckChoice.posting(postingID))
+                if let ownID, let postingDeckTitle {
+                    Text(postingDeckTitle).tag(JobVocabDeckChoice.posting(ownID))
                 }
-                ForEach(targetDecks, id: \.id) { deck in
-                    Text(deck.topic).tag(JobVocabDeckChoice.existing(deck.id))
+                // An empty ForEach inside a Picker traps in SkipUI (index 0 of no decks): a phone
+                // with no decks of its own yet only has the source's deck and New deck.
+                if !targetDecks.isEmpty {
+                    ForEach(targetDecks, id: \.id) { deck in
+                        Text(deck.topic).tag(JobVocabDeckChoice.existing(deck.id))
+                    }
                 }
                 Text("New deck…").tag(JobVocabDeckChoice.new)
             }
@@ -834,7 +859,10 @@ struct JobVocabSaveSheet: View {
         } header: {
             Text("Deck").themedSectionHeader()
         } footer: {
-            if postingID != nil, case .posting = choice {
+            if songID != nil, case .posting = choice {
+                Text("This song's own deck, also under Hören ▸ Lieder.")
+                    .font(.caption2)
+            } else if postingID != nil, case .posting = choice {
                 Text("This ad's own deck, also under Job prep ▸ Job decks.")
                     .font(.caption2)
             }
@@ -879,7 +907,9 @@ struct JobVocabSaveSheet: View {
             }
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Tap the circle to leave a word out. The sentence from the ad goes on the card as its example.")
+                Text(songID != nil
+                     ? "Tap the circle to leave a word out. The line from the song goes on the card as its example."
+                     : "Tap the circle to leave a word out. The sentence from the ad goes on the card as its example.")
                 if missingEnglish > 0 {
                     Text("\(missingEnglish) without English \(missingEnglish == 1 ? "is" : "are") left out unless you type one or let the tutor translate.")
                         .foregroundStyle(.orange)
@@ -934,11 +964,13 @@ struct JobVocabSaveSheet: View {
         guard !loaded else { return }
         loaded = true
         let fresh = picks.map { JobVocabRow(german: $0.german, example: $0.example) }
-        rows = JobVocabKnown.fill(fresh, from: JobPrepLibrary.shared.knownIndex())
+        rows = JobVocabKnown.fill(fresh, from: songID != nil ? SongLibrary.shared.knownIndex(songID: songID)
+                                                           : JobPrepLibrary.shared.knownIndex())
     }
 
     func save() {
-        let result = JobPrepLibrary.shared.save(rows, to: choice, newDeckName: newDeckName)
+        let result = songID != nil ? SongLibrary.shared.save(rows, to: choice, newDeckName: newDeckName)
+                                   : JobPrepLibrary.shared.save(rows, to: choice, newDeckName: newDeckName)
         // What went in, by the spelling it was picked as and the form it was saved as (as iOS).
         var keys = Set<String>()
         for row in rows where row.include && row.makesCard {

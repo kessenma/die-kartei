@@ -58,8 +58,15 @@ final class AppleIntelligenceService {
     // MARK: - Generation
 
     /// Low-level one-shot text generation. Mirrors `MLXGenerationService.generateText` minus `model:`.
-    func generateText(system: String, user: String, maxTokens: Int = 512) async throws -> String {
-        let session = LanguageModelSession { system }
+    ///
+    /// `permissive`: Apple's looser guardrails for transforming text the learner brought in
+    /// (`.permissiveContentTransformations`). Songs use it: with the default guardrails, 7 of 15
+    /// German songs had lines refused as „unsafe content“ (Peter Fox, Deichkind, Die Ärzte…);
+    /// with it, none (docs/SONGS.md ▸ Apple Intelligence).
+    func generateText(system: String, user: String, maxTokens: Int = 512, permissive: Bool = false) async throws -> String {
+        let session = permissive
+            ? LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: system)
+            : LanguageModelSession { system }
         let options = GenerationOptions(maximumResponseTokens: maxTokens)
         let response = try await session.respond(to: user, options: options)
         return response.content.trimmingCharacters(in: .whitespacesAndNewlines)

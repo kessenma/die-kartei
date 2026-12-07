@@ -1522,6 +1522,81 @@
       }
     },
     {
+      "kind" : "Song",
+      "label" : "full",
+      "name" : "Song:5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+      "payload" : {
+        "album" : "Lieder",
+        "artist" : "Die Kartei",
+        "createdAt" : 817600000,
+        "deckIDRaw" : "5D5D5D5D-5D5D-4D5D-8D5D-5D5D5D5D5D5D",
+        "durationSeconds" : 185,
+        "id" : "5A5A5A5A-5A5A-4A5A-8A5A-5A5A5A5A5A5A",
+        "lastOpenedAt" : 817600300,
+        "lineNotes" : [
+          {
+            "english" : "„geseh'n“ is „gesehen“ with the e left off.",
+            "german" : "Ich hab' dich gestern noch geseh'n"
+          }
+        ],
+        "lineTranslations" : [
+          {
+            "english" : "I saw you just yesterday",
+            "german" : "Ich hab' dich gestern noch geseh'n"
+          },
+          {
+            "english" : "At the stop",
+            "german" : "An der Haltestelle"
+          }
+        ],
+        "lookups" : [
+          {
+            "english" : "stop",
+            "german" : "Haltestelle"
+          }
+        ],
+        "lyrics" : "Ich hab' dich gestern noch geseh'n\nAn der Haltestelle\n\nIs' schon okay",
+        "lyricsProviderID" : "4242",
+        "lyricsProviderRaw" : "lrclib",
+        "modelRaw" : "Gemma 4 E2B German Tutor",
+        "readingSeconds" : 120,
+        "sourceKindRaw" : "spotify",
+        "sourceURL" : "https://open.spotify.com/track/6aIHRl2E7HJ148v0zSE5xq",
+        "syncedLyrics" : "[00:01.00]Ich hab' dich gestern noch geseh'n",
+        "title" : "Haltestelle",
+        "translationModelRaw" : "Gemma 4 E2B German Tutor",
+        "updatedAt" : 817600200
+      }
+    },
+    {
+      "kind" : "Song",
+      "label" : "paste",
+      "name" : "Song:5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B",
+      "payload" : {
+        "album" : null,
+        "artist" : "",
+        "createdAt" : 817600400,
+        "deckIDRaw" : null,
+        "durationSeconds" : null,
+        "id" : "5B5B5B5B-5B5B-4B5B-8B5B-5B5B5B5B5B5B",
+        "lastOpenedAt" : null,
+        "lineNotes" : null,
+        "lineTranslations" : null,
+        "lookups" : null,
+        "lyrics" : "Nur ein Satz",
+        "lyricsProviderID" : null,
+        "lyricsProviderRaw" : "paste",
+        "modelRaw" : null,
+        "readingSeconds" : 0,
+        "sourceKindRaw" : "paste",
+        "sourceURL" : null,
+        "syncedLyrics" : null,
+        "title" : "Ohne Link",
+        "translationModelRaw" : null,
+        "updatedAt" : 817600400
+      }
+    },
+    {
       "kind" : "ArchivedMemoryItem",
       "label" : "no-payload",
       "name" : "ArchivedMemoryItem:275D536E-0E12-56F7-9050-AC077340D3D5",

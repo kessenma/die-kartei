@@ -130,7 +130,7 @@ extension SyncCoordinator {
         case "StudyDay", "MatchingPairStat", "MatchingRound", "ArticleWordStat", "ArticleRound",
              "PrepositionStat", "PrepositionRound", "KasusRound", "HoerenRound": "log"
         case "StudyStory", "StoryReadingSession", "StoryQuizAttempt", "StudyPaper", "GeneratedKasusStory",
-             "JournalEntry": "stories"
+             "JournalEntry", "Song": "stories"
         case "ChatConversation", "ChatMessage", "LearnerProfile", "ArchivedMemoryItem", "LearnedPhrase": "chats"
         case "ClassCourse", "ClassEntry", "ClassMaterial", "JobPosting": "class"
         case "File": "files"

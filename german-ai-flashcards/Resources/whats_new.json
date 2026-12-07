@@ -36,12 +36,12 @@
         },
         {
           "title": "Schreibblatt · Writing sheet",
-          "detail": "Write a big deck in parts with flashcard checkpoints, keep your words floating beside the sheet, and see handwriting on your day tracker. Missed cards can ask to be written out.",
+          "detail": "Write a big deck in parts with flashcard checkpoints, keep your words beside the sheet, and see handwriting on your day tracker. Missed cards can ask to be written out.",
           "symbol": "applepencil.and.scribble"
         },
         {
           "title": "Wortliste · Word list",
-          "detail": "See a deck as one table with the words you missed and how often you wrote each by hand, test yourself, and send it to a tutor as a PDF, spreadsheet or text.",
+          "detail": "See a deck as one table with your misses and handwriting counts, test yourself, and send it to a tutor as a PDF, spreadsheet or text.",
           "symbol": "tablecells"
         },
         {
@@ -56,12 +56,12 @@
         },
         {
           "title": "Leicht · Easy practice",
-          "detail": "After a hard session, Today offers a quick round of cards you already know, and stories can be written in Leicht lesen: a level below yours, longer, with few new words.",
+          "detail": "After a hard session, Today offers a quick round of cards you know, and stories come in Leicht lesen: a level below yours, longer, with few new words.",
           "symbol": "leaf"
         },
         {
           "title": "Deutschkurs · Your class, everywhere",
-          "detail": "Conversations work in what your class covered, Today offers your class words and grammar, and a sent worksheet comes back a day and a week later, answers hidden.",
+          "detail": "Chats use what your class covered, Today offers your class words and grammar, and a sent worksheet comes back a day and a week later, answers hidden.",
           "symbol": "graduationcap"
         },
         {
@@ -71,7 +71,7 @@
         },
         {
           "title": "Erste Schritte · Getting started",
-          "detail": "Deutschkurs starts with a short setup for your class, your tutor or learning on your own, then a checklist that ticks itself off as you go. Restart it from the ? button.",
+          "detail": "Deutschkurs starts with a short setup for your class, your tutor or learning alone, then a checklist that ticks itself off. Restart it from the ? button.",
           "symbol": "checklist"
         },
         {
@@ -101,12 +101,12 @@
         },
         {
           "title": "Schreibblatt · Table to table",
-          "detail": "With the wrist guard on, Zurück and Weiter move between tables. Einzeln shows one table at a time, two-finger scrolling works again, and you can add words after the cards.",
+          "detail": "With the wrist guard on, Zurück and Weiter move between tables, Einzeln shows one at a time, two fingers scroll again, and you can add words after the cards.",
           "symbol": "applepencil.and.scribble"
         },
         {
           "title": "Bedienung · Easier to use",
-          "detail": "Screen readers name card buttons, small buttons are easier to tap, grey text is easier to read, cards flip without jumping, and big text no longer cuts words.",
+          "detail": "Screen readers name card buttons, small buttons are easier to tap, grey text is easier to read, cards flip without jumping, and big text fits.",
           "symbol": "accessibility"
         },
         {
@@ -123,6 +123,11 @@
           "title": "Schreibblatt · Bilder",
           "detail": "Turn on Bilder to see each word's picture as you write.",
           "symbol": "photo"
+        },
+        {
+          "title": "Lieder · Songs",
+          "detail": "Read a song's lyrics line by line from a Spotify, YouTube or Apple Music link, with English under each line.",
+          "symbol": "music.note.list"
         }
       ]
     },

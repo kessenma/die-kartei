@@ -1,5 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { KarteiLogo } from '@/components/logo';
+import { SiteLinks } from '@/components/site-links';
 import { gitConfig } from './shared';
 
 /** Header breadcrumb in the PocketDev / Firstline docs style: "[logo] Die Kartei / Docs". */
@@ -20,6 +21,7 @@ export function baseOptions(): BaseLayoutProps {
       title: <NavTitle />,
       url: '/',
     },
+    links: [{ type: 'custom', on: 'menu', children: <SiteLinks /> }],
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
   };
 }

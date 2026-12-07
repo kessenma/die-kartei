@@ -1,0 +1,15 @@
+---
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import SwiftOnAndroid from '../../../components/swift-on-android/SwiftOnAndroid.astro';
+import sa from '../../../data/swift_on_android.yml';
+---
+<ArticleLayout
+  fullTitle={`${sa.title} — ${sa.byline}`}
+  description={sa.meta_description}
+  image={sa.icon}
+  type="article"
+  published={sa.published}
+  modified={sa.updated}
+>
+  <SwiftOnAndroid />
+</ArticleLayout>
