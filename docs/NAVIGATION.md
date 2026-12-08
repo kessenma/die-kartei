@@ -33,7 +33,7 @@ Decided by the agent (change by message):
 | 1 | iOS/iPad/Mac shell + Heute, Üben, Meins, room template, quick fixes, label setting applied to the navigation | build agent | built, awaiting Kyle |
 | 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | built, awaiting Kyle (branch `nav-labels`, merged) |
 | 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | built, awaiting Kyle (branch `nav-android`, merged) |
-| 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | waiting on 3 |
+| 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | docs done on branch; App Store raws in ~/ws/kartei-appstore-raw/2026-12-nav (Kyle: Affinity; iPad portrait only, no Mac) |
 | 5 | Kyle tries the TestFlight build; remove the classic switch; merge to main | Kyle, then agent | — |
 
 ## Target structure
