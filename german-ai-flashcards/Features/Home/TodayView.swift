@@ -148,8 +148,9 @@ struct TodaySection: View {
             }
         } header: {
             HStack(alignment: .firstTextBaseline) {
-                BiText("Dein Plan", "Your plan").themedSectionHeader()
-                Text(verbatim: "· \(HeutePlan.minutesLeft(items)) min")
+                // One line: "Dein Plan · Your plan · 26 min" (two Texts left a gap before the dot).
+                Text(verbatim: BilingualLabel.text(de: "Dein Plan", en: "Your plan", mode: labelMode)
+                     + " · \(HeutePlan.minutesLeft(items)) min")
                     .themedSectionHeader()
                 Spacer()
             }

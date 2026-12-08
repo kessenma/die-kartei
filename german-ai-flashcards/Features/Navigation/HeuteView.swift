@@ -3,8 +3,8 @@
 //  german-ai-flashcards
 //
 //  Heute · Today (rooms layout, docs/NAVIGATION.md): what to do now. The week strip with the
-//  streak (its one place), the tutor card while there is no tutor, „Dein Plan“ (today's Up Next
-//  cut to 3–5 rows plus a rotating skill, `HeutePlan`), Zuletzt (your newest things across
+//  streak (its one place), „Dein Plan“ (today's Up Next cut to 3–5 rows plus a rotating skill,
+//  `HeutePlan`), a one-line tutor row while there is no tutor, Zuletzt (your newest things across
 //  kinds), and a small Fortschritt row. This Week and the Monatsbericht live in Fortschritt now.
 //
 
@@ -24,15 +24,15 @@ struct HeuteView: View {
             if let s = services {
                 StreakCalendarSection(compact: true)
 
-                // A compact card while no tutor is on disk; nothing once one is.
-                Section {
-                    ModelUpgradeNudge(kind: .tutor, mlxService: s.mlxService)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                }
-
+                // The plan comes straight after the week strip, so it is on screen at launch.
                 TodaySection(coordinator: s.coordinator, onGenerationComplete: s.onGenerationComplete,
                              style: .heute, onOpen: { route = $0 })
+
+                // A one-line tutor row under the plan while no tutor is on disk; nothing once one is.
+                Section {
+                    ModelUpgradeNudge(kind: .tutor, mlxService: s.mlxService, compact: true)
+                }
+                .themedListRow()
 
                 if !recent.isEmpty {
                     Section {

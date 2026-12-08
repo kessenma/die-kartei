@@ -112,11 +112,15 @@ struct StreakCalendarSectionBody: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text("Your Streak")
+            // Label language (docs/NAVIGATION.md): "Deine Serie · Your Streak" in Beide.
+            Text(verbatim: BilingualLabel.text(de: "Deine Serie", en: "Your Streak"))
                 .themedSectionHeader()
             Spacer()
             if streak > 0 {
-                Label("\(streak) day\(streak == 1 ? "" : "s")", decorativeSystemImage: "flame.fill")
+                Label(BilingualLabel.choose(
+                    both: "\(streak) day\(streak == 1 ? "" : "s")",
+                    de: "\(streak) \(streak == 1 ? "Tag" : "Tage")",
+                    en: "\(streak) day\(streak == 1 ? "" : "s")"), decorativeSystemImage: "flame.fill")
                     .themedLabel(.caption.weight(.bold), size: 13)
                     .foregroundStyle(.orange)
                     .labelStyle(.titleAndIcon)

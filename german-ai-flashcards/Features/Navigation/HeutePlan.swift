@@ -240,11 +240,24 @@ enum HeutePlan {
         let openRoom = max(1, cap - 1 - items.count)
         let open = recommendations.filter { !doneIDs.contains($0.id) }.prefix(openRoom)
         items += open.map { rec in
-            HeutePlanItem(id: rec.id, title: rec.title, subtitle: rec.subtitle, systemImage: rec.systemImage,
-                          minutes: minutes(for: rec.intent), source: .recommendation(rec.intent), isDone: false)
+            let line = timedSubtitle(rec.subtitle)
+            return HeutePlanItem(id: rec.id, title: rec.title, subtitle: line.subtitle, systemImage: rec.systemImage,
+                                 minutes: line.minutes ?? minutes(for: rec.intent),
+                                 source: .recommendation(rec.intent), isDone: false)
         }
         items.append(skillItem)
         return items
+    }
+
+    /// The planner's own estimate at the end of a subtitle ("Spaced repetition · ~4 min"): the row's
+    /// minutes column shows it, so the line drops it and the two never disagree.
+    static func timedSubtitle(_ subtitle: String) -> (subtitle: String, minutes: Int?) {
+        let marker = " · ~"
+        guard let range = subtitle.range(of: marker, options: .backwards),
+              subtitle.hasSuffix(" min") else { return (subtitle, nil) }
+        let number = subtitle[range.upperBound...].dropLast(" min".count)
+        guard let minutes = Int(number), minutes > 0 else { return (subtitle, nil) }
+        return (String(subtitle[..<range.lowerBound]), minutes)
     }
 
     /// What „Weiter“ starts: the first row not yet done.

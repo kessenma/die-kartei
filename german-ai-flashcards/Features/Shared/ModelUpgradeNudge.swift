@@ -43,9 +43,14 @@ struct ModelUpgradeNudge: View {
     /// to be silenceable; the Home card is not dismissible and has no key.
     @AppStorage private var dismissed: Bool
 
-    init(kind: Kind, mlxService: MLXGenerationService? = nil) {
+    /// Heute: one line (symbol, title, the action) under the plan instead of the full card. A running
+    /// download still shows the card, whose job then is the progress bar.
+    var compact = false
+
+    init(kind: Kind, mlxService: MLXGenerationService? = nil, compact: Bool = false) {
         self.kind = kind
         self.mlxService = mlxService
+        self.compact = compact
         _dismissed = AppStorage(wrappedValue: false, "nudge.\(kind.rawValue).dismissed")
     }
 
@@ -55,7 +60,30 @@ struct ModelUpgradeNudge: View {
     }
 
     var body: some View {
-        if let content = content(for: readiness) {
+        if let content = content(for: readiness), compact, let action = content.action, !content.showsProgress {
+            Button { router?.route = .model } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: content.symbol)
+                        .foregroundStyle(content.tint)
+                        .accessibilityHidden(true)
+                    Text(content.title)
+                        .font(.subheadline)
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    Spacer(minLength: 6)
+                    Text(action)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .lineLimit(1)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onAppear { refreshID = UUID() }
+            .onChange(of: scenePhase) { refreshID = UUID() }
+            .onChange(of: mlxService?.isLoading) { refreshID = UUID() }
+        } else if let content = content(for: readiness) {
             ModelNudgeBanner(
                 content: content,
                 status: mlxService,
