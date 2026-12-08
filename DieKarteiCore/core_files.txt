@@ -246,6 +246,7 @@ Services/Songs/SongLyrics.swift
 Services/Songs/SongPrompts.swift
 Services/Songs/SongSpeech.swift
 Services/Songs/SongVocab.swift
+Services/MixedLanguageSpeech.swift
 Services/SpeechPlayer.swift
 Services/SpeechTranscript.swift
 Services/Spiele/FillInGenerator.swift
@@ -293,6 +294,7 @@ Services/Sync/Core/SyncRecordLogic.swift
 Services/TodayPlanner.swift
 Services/Tutor/ConversationHost.swift
 Services/Tutor/ConversationSession.swift
+Services/Tutor/ConversationVoice.swift
 Services/Tutor/DueWordReview.swift
 Services/Tutor/ModelJSON.swift
 Services/Tutor/TutorGenerating.swift
