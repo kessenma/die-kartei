@@ -20,6 +20,7 @@ nonisolated enum GameWordFitter {
         case tooLong(Int)
         case eszett
         case noEnglish
+        case noPicture
         case outOfAlphabet(Character)
         case duplicate
 
@@ -33,6 +34,7 @@ nonisolated enum GameWordFitter {
             case .tooLong:        .tooLong
             case .eszett:         .eszett
             case .noEnglish:      .noEnglish
+            case .noPicture:      .noPicture
             case .outOfAlphabet:  .outOfAlphabet
             case .duplicate:      .duplicate
             }
@@ -42,7 +44,7 @@ nonisolated enum GameWordFitter {
     /// A reason, countable. The labels are learner-facing, in the app's voice: the German
     /// identity word with its English.
     enum Kind: String, Hashable, CaseIterable, Sendable {
-        case multiToken, tooShort, tooLong, eszett, noEnglish, outOfAlphabet, duplicate
+        case multiToken, tooShort, tooLong, eszett, noEnglish, noPicture, outOfAlphabet, duplicate
 
         /// Completes „<n> Wörter …“ / „<n> words …“.
         var germanReason: String {
@@ -52,6 +54,7 @@ nonisolated enum GameWordFitter {
             case .tooLong:       "sind zu lang"
             case .eszett:        "haben ein ß"
             case .noEnglish:     "haben keine Übersetzung"
+            case .noPicture:     "haben kein Bild"
             case .outOfAlphabet: "haben ein Zeichen, das nicht aufs Brett passt"
             case .duplicate:     "kommen doppelt vor"
             }
@@ -64,6 +67,7 @@ nonisolated enum GameWordFitter {
             case .tooLong:       "are too long"
             case .eszett:        "contain ß"
             case .noEnglish:     "have no translation"
+            case .noPicture:     "have no picture"
             case .outOfAlphabet: "use a character the board can't show"
             case .duplicate:     "are repeats"
             }
@@ -117,6 +121,7 @@ nonisolated enum GameWordFitter {
     static func reject(_ word: GameWord, by requirements: GameWordRequirements) -> Rejection? {
         if requirements.singleTokenOnly, !GameLetters.isSingleToken(word.german) { return .multiToken }
         if requirements.needsEnglish, word.english.isEmpty { return .noEnglish }
+        if requirements.picturePolicy == .require, word.imageFileName == nil { return .noPicture }
 
         // ß is resolved before the length check, because `.expandToSS` makes the word longer.
         guard let letters = GameLetters.applying(requirements.eszett, to: word.letters) else {

@@ -149,6 +149,9 @@ struct TrickyPairsView: View {
 /// the top-ups are `GameSources` (DieKarteiCore); this view reads `DeckLibrary` for them.
 struct GameSetupView<Options: View>: View {
     let kind: SpielKind
+    /// Popper's and Runner's limits, which change with the mode and the pictures-only switch
+    /// (nil: the kind's own).
+    var requirementsOverride: GameWordRequirements? = nil
     /// The game's own toggles, shown in their own section.
     @ViewBuilder var options: () -> Options
     /// Called with a pool already fitted to this game's limits.
@@ -160,7 +163,7 @@ struct GameSetupView<Options: View>: View {
     @State var shortfall: GameSourceSummary?
     @State var errorMessage: String?
 
-    var requirements: GameWordRequirements { kind.requirements }
+    var requirements: GameWordRequirements { requirementsOverride ?? kind.requirements }
 
     var body: some View {
         List {
@@ -199,14 +202,15 @@ struct GameSetupView<Options: View>: View {
         .themedListScreen()
         .navigationTitle(kind.germanTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .task {
+        .task(id: requirements) {
             // Rebuilt on every appearance: a deck may have gained cards since.
             summaries = SpieleWords.summaries(requirements: requirements)
             resolved = true
         }
         .sheet(item: $shortfall) { row in
             GameShortfallSheet(kind: kind, row: row, base: SpieleWords.pool(for: row.source),
-                               otherDecks: SpieleWords.topUpDecks(for: row)) { pool in
+                               otherDecks: SpieleWords.topUpDecks(for: row),
+                               requirementsOverride: requirementsOverride) { pool in
                 launch(pool)
             }
         }
@@ -221,7 +225,7 @@ struct GameSetupView<Options: View>: View {
     }
 
     func launch(_ pool: GameWordPool) {
-        guard let words = GameSources.roundWords(pool, kind: kind) else {
+        guard let words = GameSources.roundWords(pool, kind: kind, requirements: requirements) else {
             errorMessage = "Those words wouldn't make a round. \(requirements.blurb)"
             return
         }

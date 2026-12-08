@@ -20,6 +20,9 @@ import SwiftData
 
 struct GameSetupView<Options: View>: View {
     let kind: SpielKind
+    /// Popper's and Runner's limits, which change with the mode and the pictures-only switch
+    /// (nil: the kind's own).
+    var requirementsOverride: GameWordRequirements? = nil
     /// The game's own toggles, shown in their own section.
     @ViewBuilder var options: () -> Options
     /// The single launch funnel. Called with a pool already fitted to this game's limits.
@@ -37,7 +40,7 @@ struct GameSetupView<Options: View>: View {
     @State private var shortfall: GameSourceSummary?
     @State private var errorMessage: String?
 
-    private var requirements: GameWordRequirements { kind.requirements }
+    private var requirements: GameWordRequirements { requirementsOverride ?? kind.requirements }
 
     private var goetheRows: [GameSourceSummary] { summaries.filter(\.isGoethe) }
     private var deckRows: [GameSourceSummary] { summaries.filter(\.isDeck) }
@@ -82,7 +85,7 @@ struct GameSetupView<Options: View>: View {
         .themedListScreen()
         .navigationTitle(kind.germanTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .task {
+        .task(id: requirements) {
             // `summaries` is rebuilt on every appearance: a deck may have gained cards since.
             summaries = GameWordResolver.summaries(decks: decks, courses: courses,
                                                    requirements: requirements)
@@ -92,7 +95,8 @@ struct GameSetupView<Options: View>: View {
             GameShortfallSheet(
                 kind: kind, row: row,
                 base: GameWordResolver.pool(for: row.source, decks: decks, courses: courses),
-                otherDecks: GameWordResolver.topUpDecks(for: row, decks: decks)
+                otherDecks: GameWordResolver.topUpDecks(for: row, decks: decks),
+                requirementsOverride: requirementsOverride
             ) { pool in
                 launch(pool)
             }
@@ -113,7 +117,7 @@ struct GameSetupView<Options: View>: View {
     }
 
     private func launch(_ pool: GameWordPool) {
-        guard let words = GameSources.roundWords(pool, kind: kind) else {
+        guard let words = GameSources.roundWords(pool, kind: kind, requirements: requirements) else {
             errorMessage = "Those words wouldn't make a round. \(requirements.blurb)"
             return
         }

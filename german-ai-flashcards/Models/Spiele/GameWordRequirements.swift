@@ -24,10 +24,17 @@ nonisolated struct GameWordRequirements: Hashable, Sendable {
     /// Hangman needs a clue, so it needs the English. A grid game can hide a word without one.
     var needsEnglish = true
     var alphabet: Set<Character> = GameLetters.alphabet
+    /// Whether the card's picture matters: Popper and Runner count pictures on the setup rows
+    /// (`.count`) or play only pictured cards (`.require`). The letter games ignore them.
+    var picturePolicy: GamePicturePolicy = .ignore
     /// One sentence, learner-facing, printed under a source that doesn't have enough.
     var blurb: String
 
     var allowsEszett: Bool { eszett == .keep || eszett == .expandToSS }
+}
+
+nonisolated enum GamePicturePolicy: Hashable, Sendable {
+    case ignore, count, require
 }
 
 /// A game's shape: its limits, plus the only question the limits can't answer.
