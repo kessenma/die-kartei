@@ -14,6 +14,7 @@ Features/Conversation/ConversationListFilterBar.swift
 Features/Conversation/ConversationRowContent.swift
 Features/Conversation/ConversationSetupSections.swift
 Features/Conversation/ConversationSummaryView.swift
+Features/Conversation/HandsFreeBar.swift
 Features/Conversation/JobPostingSheet.swift
 Features/Conversation/ModelLoadingBanner.swift
 Features/Conversation/RecruiterWarmupView.swift

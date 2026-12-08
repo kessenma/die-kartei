@@ -190,6 +190,40 @@ public final class GermanVoice {
         say(text, slow: slow, voiceName: voiceName, onWord: onWord, onFinish: onFinish)
     }
 
+    /// Speaks an English stretch of a tutor's explanation in the engine's English voice
+    /// (docs/SPRECHSPIELE.md ▸ B); the next plain `speak` goes back to German.
+    public func speakEnglish(_ text: String, slow: Bool, onWord: @escaping (Int, Int) -> Void, onFinish: @escaping () -> Void) {
+        #if SKIP
+        if ready, let engine = engine {
+            counter += 1
+            let id = "diekartei-\(counter)"
+            currentID = id
+            self.onWord = onWord
+            self.onFinish = onFinish
+            engine.setLanguage(java.util.Locale.US)
+            appliedVoice = "#en"
+            engine.setSpeechRate(slow ? Float(0.6) : Float(0.95))
+            if engine.speak(text, TextToSpeech.QUEUE_FLUSH, nil, id) != TextToSpeech.SUCCESS {
+                finish(id)
+            }
+            return
+        }
+        #endif
+        say(text, slow: slow, voiceName: nil, onWord: onWord, onFinish: onFinish)
+    }
+
+    /// Whether the engine has an English voice installed (`isLanguageAvailable(Locale.US)`).
+    /// False until the engine has started; then the app reads English parts in German, as before.
+    public var hasEnglishVoice: Bool {
+        #if SKIP
+        startEngine()
+        guard ready, let engine = engine else { return false }
+        return engine.isLanguageAvailable(java.util.Locale.US) >= TextToSpeech.LANG_AVAILABLE
+        #else
+        return false
+        #endif
+    }
+
     /// Plays `text` once in voice `voiceName` (Settings ▸ Voice's samples); the next `speak`
     /// goes back to the app's voice. A voice that isn't downloaded reads in the default voice.
     public func preview(_ text: String, voiceName: String) {

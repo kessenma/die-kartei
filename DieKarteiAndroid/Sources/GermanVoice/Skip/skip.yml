@@ -3,9 +3,18 @@
 skip:
   mode: 'transpiled'
   bridging: true
+# sherpa-onnx (Apache-2.0) runs Parakeet for ParakeetEar; it is published on JitPack only.
+settings:
+  contents:
+    - block: 'dependencyResolutionManagement'
+      contents:
+        - block: 'repositories'
+          contents:
+            - 'maven("https://jitpack.io")'
 # DeckFiles.share hands a deck to other apps through androidx's FileProvider.
 build:
   contents:
     - block: 'dependencies'
       contents:
         - 'implementation("androidx.core:core:1.16.0")'
+        - 'implementation("com.github.k2-fsa:sherpa-onnx:v1.13.0")'
