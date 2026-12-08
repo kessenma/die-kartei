@@ -12,6 +12,8 @@ import SwiftUI
 // MARK: - List (iOS SongListView)
 
 struct SongListView: View {
+    /// Meins ▸ + ▸ Lied hinzufügen: the add sheet comes up once the list is on screen (iOS `startsAdding`).
+    var startsAdding = false
     @State var library = SongLibrary.shared
     @State var showImport = false
     @State var openedSong: UUID?
@@ -129,6 +131,7 @@ struct SongListView: View {
             }
         }
         .onAppear { library.reload() }
+        .startsOnce(startsAdding) { showImport = true }
     }
 }
 

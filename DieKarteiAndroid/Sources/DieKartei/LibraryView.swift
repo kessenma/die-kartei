@@ -91,14 +91,18 @@ struct LibraryReadingList: View {
 /// sessions), left to delete. Decks arrive as
 /// `.kartei` files (Import deck, or another app's open-with) or from the phrase library.
 struct LibraryDecksList: View {
-    @Binding var segment: LibraryView.Segment
+    /// Set when shown as the Library's Decks segment; nil in the rooms layout (Üben ▸ Karten,
+    /// Meins ▸ Decks), where the list stands alone.
+    var segment: Binding<LibraryView.Segment>? = nil
     @State var library = DeckLibrary.shared
     @State var studying: DeckRecord?
     @State var statsFor: DeckRecord?
 
     var body: some View {
         List {
-            LibrarySegmentPicker(segment: $segment)
+            if let segment {
+                LibrarySegmentPicker(segment: segment)
+            }
             if library.decks.isEmpty {
                 Section {
                     ContentUnavailableView(

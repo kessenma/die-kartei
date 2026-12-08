@@ -7,6 +7,8 @@ import SwiftUI
 /// ones. A set of parts is one row that opens its parts. Sheets stay on this phone, as on iOS.
 /// The deck chips and the filter strip of iOS's rows aren't here yet.
 struct SchreibblattHubView: View {
+    /// Meins ▸ + ▸ Schreibblatt: Neues Blatt starts once the hub is on screen.
+    var startsAdding = false
     @State var shelf = SchreibblattShelf.shared
     @State var flow = SchreibblattFlow.shared
     /// A swipe on a set with writing on it, waiting for a yes.
@@ -73,6 +75,7 @@ struct SchreibblattHubView: View {
         .themedListScreen()
         .navigationTitle(SchreibblattTile.title)
         .onAppear { shelf.reload() }
+        .startsOnce(startsAdding) { flow.picking = true }
         .alert(Text("Delete every part?"), isPresented: Binding(get: { !pendingDelete.isEmpty },
                                                                 set: { if !$0 { pendingDelete = [] } })) {
             Button("Delete \(pendingDelete.reduce(0) { $0 + $1.sheets.count }) sheets", role: .destructive) {

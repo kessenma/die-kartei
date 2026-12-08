@@ -2,9 +2,13 @@ import Observation
 import SkipFuse
 import SwiftUI
 
-/// The tab bar, the same four tabs as the iOS app's NavBar (Home, Grammar, Library, Settings).
-/// Everything under them runs on files shared with the iOS app (DieKarteiCore): the Goethe lists,
-/// the SM-2 scheduler, the grammar content, the Hören number engine and the games.
+/// The tab bar. Two layouts, as on iOS (Settings ▸ Appearance ▸ Navigation, `nav.layout`):
+/// the rooms layout (default; docs/NAVIGATION.md) with five tabs Heute · Üben · Grammatik · Meins ·
+/// Einstellungen as a plain bottom bar (iOS's iPad sidebar has no Android counterpart: Skip
+/// flattens `TabSection`), and the classic four tabs of iOS's old NavBar (Home, Grammar, Library,
+/// Settings), kept until the branch merges. Everything under them runs on files shared with the
+/// iOS app (DieKarteiCore): the Goethe lists, the SM-2 scheduler, the grammar content, the Hören
+/// number engine and the games.
 ///
 /// The icons use iOS's SF Symbol names, filled when selected as in iOS's NavBar. SF Symbols can't
 /// ship on Android; the names resolve to Material Symbols / Phosphor symbolsets in
@@ -14,6 +18,12 @@ import SwiftUI
 struct ContentView: View {
     /// A new key: the old five-tab bar stored "karten", "spiele", … under "tab".
     @AppStorage("menuTab") var tab = MenuTab.home
+    /// Neu (rooms) or Klassisch; iOS's key and values (`NavLayout`).
+    @AppStorage(NavLayout.defaultsKey) var layoutRaw = NavLayout.fallback.rawValue
+    /// The rooms layout's tab, remembered across launches (`NavTab.rawValue`, iOS's key).
+    @AppStorage("nav.selectedTab") var roomsTabRaw = NavTab.heute.rawValue
+    /// Beide / Deutsch / English for the tab labels (`LabelLanguage`).
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     /// Settings ▸ Appearance: "", "light" or "dark".
     @AppStorage("appearance") var appearance = ""
     /// `.kartei` files arriving from other apps or the picker (Library ▸ Import deck).
@@ -42,6 +52,33 @@ struct ContentView: View {
         resets.popToRoot(tab)
     }
 
+    var layout: NavLayout { NavLayout(rawValue: layoutRaw) ?? NavLayout.fallback }
+
+    /// The rooms layout's tab: a bar tab (a stored room or kind, from the iPad's sidebar, falls
+    /// back to the tab it belongs to).
+    var roomsTab: NavTab { NavTab(rawValue: roomsTabRaw)?.barTab ?? .heute }
+
+    /// As `tabSelection`: every tab pops to its root on a re-tap (`NavTab.popsToRootOnReselect`)
+    /// and keeps its place when you come back from another tab.
+    var roomsSelection: Binding<NavTab> {
+        Binding(get: { roomsTab }, set: { newTab in
+            if newTab == roomsTab ? newTab.popsToRootOnReselect : newTab.popsToRootOnArrival {
+                resets.popToRoot(newTab)
+            }
+            roomsTabRaw = newTab.rawValue
+        })
+    }
+
+    /// Settings ▸ Model & Downloads, from the tutor card or the onboarding (either layout).
+    func openTutorModel() {
+        if layout == .rooms {
+            roomsTabRaw = NavTab.settings.rawValue
+        } else {
+            tab = .settings
+        }
+        showTutorModel = true
+    }
+
     var colorScheme: ColorScheme? {
         switch appearance {
         case "light": .light
@@ -64,15 +101,19 @@ struct ContentView: View {
     /// semantics (badge included) when the item has a label, so the progress is spoken through the
     /// title: "Settings, downloading the model, 40 percent" (UI_POLISH.md Phase M5).
     var settingsTabLabel: some View {
+        settingsTabLabel("Settings", symbol: settingsSymbol)
+    }
+
+    func settingsTabLabel(_ title: String, symbol: String) -> some View {
         Label {
             if tutors.isTransferring {
-                Text("Settings").font(BigText.tabLabelFont)
-                    .accessibilityLabel(Text("Settings, " + DownloadTabIcon.spoken(progress: tutors.transferProgress)))
+                Text(verbatim: title).font(BigText.tabLabelFont)
+                    .accessibilityLabel(Text(verbatim: title + ", " + DownloadTabIcon.spoken(progress: tutors.transferProgress)))
             } else {
-                Text("Settings").font(BigText.tabLabelFont)
+                Text(verbatim: title).font(BigText.tabLabelFont)
             }
         } icon: {
-            Image(systemName: settingsSymbol)  // a11y-ok: the tab bar reads the title
+            Image(systemName: symbol)  // a11y-ok: the tab bar reads the title
         }
     }
 
@@ -81,7 +122,92 @@ struct ContentView: View {
         return tab == .settings ? "gearshape.2.fill" : "gearshape.2"
     }
 
+    /// A rooms tab's label in the label language (`NavTab.label`: one word; German in Beide and
+    /// Deutsch, English in English), its icon filled when selected where a filled symbolset exists.
+    func roomsTabLabel(_ navTab: NavTab) -> Label<Text, Image> {
+        tabLabel(navTab.label(labelMode), roomsTab == navTab ? Self.selectedSymbol(navTab) : navTab.systemImage)
+    }
+
+    static func selectedSymbol(_ navTab: NavTab) -> String {
+        switch navTab {
+        case .ueben: "square.grid.2x2.fill"
+        case .grammatik: "checklist.checked"
+        default: navTab.systemImage
+        }
+    }
+
     var body: some View {
+        shell
+        .preferredColorScheme(colorScheme)
+        // As iOS's shell: the celebration card over every tab (CelebrationOverlayHost.swift).
+        .overlay { CelebrationOverlayHost() }
+        // As iOS's shell: one router for the screens that launch through it, its drill over everything.
+        .environment(router)
+        .grammarLaunchCover(Binding(get: { router.active }, set: { router.active = $0 }))
+        // The first-launch wizard, once (Onboarding.swift). "Take me there" lands on Model &
+        // Downloads, as iOS's.
+        .onboardingCover(openModelSettings: { openTutorModel() })
+        // As iOS's shell: the tutor's brand theme, for the screens whose tint follows it (the shared
+        // themed views on Klar). iOS takes the loaded model; here the chosen one on the phone.
+        .environment(\.modelTheme, tutors.available?.theme)
+        // A deck file handed over (iOS: the `.kartei` document type and DeckImportSheet).
+        .onOpenURL { url in
+            decks.open(url)
+            if decks.pending != nil {
+                if layout == .rooms { roomsTabRaw = NavTab.meins.rawValue } else { tab = .library }
+            }
+        }
+        .sheet(item: $decks.pending) { request in
+            NavigationStack { DeckImportSheet(request: request) }
+        }
+        .alert("Deck importieren", isPresented: Binding(get: { decks.problem != nil }, set: { if !$0 { decks.problem = nil } })) {
+            Button("OK") { decks.problem = nil }
+        } message: {
+            Text(decks.problem ?? "")
+        }
+    }
+
+    @ViewBuilder
+    var shell: some View {
+        if layout == .rooms {
+            roomsShell
+        } else {
+            classicShell
+        }
+    }
+
+    /// The rooms layout: five tabs, each its own stack (`RoomsStack`), the selection remembered.
+    /// Views with `tabItem` rather than `Tab`, as the classic bar: SkipFuseUI's `Tab` has no `badge`.
+    var roomsShell: some View {
+        TabView(selection: roomsSelection) {
+            RoomsStack(tab: .heute, root: AnyView(HeuteView(openTutorModel: { openTutorModel() })))
+                .tabItem { roomsTabLabel(.heute) }
+                .tag(NavTab.heute)
+
+            RoomsStack(tab: .ueben, root: AnyView(UebenView(selectTab: { roomsTabRaw = $0.rawValue })))
+                .tabItem { roomsTabLabel(.ueben) }
+                .tag(NavTab.ueben)
+
+            RoomsStack(tab: .grammatik, root: AnyView(GrammatikView()))
+                .tabItem { roomsTabLabel(.grammatik) }
+                .tag(NavTab.grammatik)
+
+            RoomsStack(tab: .meins, root: AnyView(MeinsView()))
+                .tabItem { roomsTabLabel(.meins) }
+                .tag(NavTab.meins)
+
+            RoomsStack(tab: .settings, root: AnyView(SettingsView(showTutorModel: $showTutorModel)))
+                .tabItem {
+                    settingsTabLabel(NavTab.settings.label(labelMode),
+                                     symbol: tutors.isTransferring ? settingsSymbol : NavTab.settings.systemImage)
+                }
+                .tag(NavTab.settings)
+                .badge(settingsBadge)
+        }
+    }
+
+    /// The classic layout: iOS's old four tabs (Home, Grammar, Library, Settings).
+    var classicShell: some View {
         // Views with `tabItem` rather than `Tab`: SkipFuseUI's `Tab` has no `badge`, and the
         // Settings tab carries iOS's download badge.
         TabView(selection: tabSelection) {
@@ -111,34 +237,6 @@ struct ContentView: View {
                 .tag(MenuTab.settings)
                 .badge(settingsBadge)
         }
-        .preferredColorScheme(colorScheme)
-        // As iOS's shell: the celebration card over every tab (CelebrationOverlayHost.swift).
-        .overlay { CelebrationOverlayHost() }
-        // As iOS's shell: one router for the screens that launch through it, its drill over everything.
-        .environment(router)
-        .grammarLaunchCover(Binding(get: { router.active }, set: { router.active = $0 }))
-        // The first-launch wizard, once (Onboarding.swift). "Take me there" lands on Model &
-        // Downloads, as iOS's.
-        .onboardingCover(openModelSettings: {
-            tab = .settings
-            showTutorModel = true
-        })
-        // As iOS's shell: the tutor's brand theme, for the screens whose tint follows it (the shared
-        // themed views on Klar). iOS takes the loaded model; here the chosen one on the phone.
-        .environment(\.modelTheme, tutors.available?.theme)
-        // A deck file handed over (iOS: the `.kartei` document type and DeckImportSheet).
-        .onOpenURL { url in
-            decks.open(url)
-            if decks.pending != nil { tab = .library }
-        }
-        .sheet(item: $decks.pending) { request in
-            NavigationStack { DeckImportSheet(request: request) }
-        }
-        .alert("Deck importieren", isPresented: Binding(get: { decks.problem != nil }, set: { if !$0 { decks.problem = nil } })) {
-            Button("OK") { decks.problem = nil }
-        } message: {
-            Text(decks.problem ?? "")
-        }
     }
 }
 
@@ -148,9 +246,14 @@ struct ContentView: View {
 final class TabResets {
     static let shared = TabResets()
     var tokens: [MenuTab: Int] = [:]
+    /// The rooms layout's tabs, by `NavTab.rawValue`.
+    var roomsTokens: [String: Int] = [:]
 
     func popToRoot(_ tab: MenuTab) { tokens[tab, default: 0] += 1 }
     func token(_ tab: MenuTab) -> Int { tokens[tab, default: 0] }
+
+    func popToRoot(_ tab: NavTab) { roomsTokens[tab.rawValue, default: 0] += 1 }
+    func token(_ tab: NavTab) -> Int { roomsTokens[tab.rawValue, default: 0] }
 }
 
 /// A tab's NavigationStack that `TabResets` pops back to its root: a new token gives the stack a
@@ -158,6 +261,18 @@ final class TabResets {
 /// tab's content when the view holding the TabView changes, only when the content's own state does.
 struct ResettableStack: View {
     let tab: MenuTab
+    let root: AnyView
+    @State var resets = TabResets.shared
+
+    var body: some View {
+        NavigationStack { root }
+            .id(resets.token(tab))
+    }
+}
+
+/// A rooms tab's NavigationStack, popped to its root by `TabResets` (as `ResettableStack`).
+struct RoomsStack: View {
+    let tab: NavTab
     let root: AnyView
     @State var resets = TabResets.shared
 

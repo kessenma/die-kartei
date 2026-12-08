@@ -12,6 +12,8 @@ import SwiftUI
 // MARK: - Hub (iOS JobPrepHubView)
 
 struct JobPrepHubView: View {
+    /// Meins ▸ + ▸ Stellenanzeige: the paste sheet comes up once the hub is on screen.
+    var startsAdding = false
     @State var library = JobPrepLibrary.shared
     @State var history = ChatHistory.shared
     @State var showPaste = false
@@ -37,6 +39,7 @@ struct JobPrepHubView: View {
         .themedListScreen()
         .navigationTitle("Job prep")
         .navigationBarTitleDisplayMode(.inline)
+        .startsOnce(startsAdding) { showPaste = true }
         .onAppear {
             library.reload()
             history.reload()

@@ -416,6 +416,12 @@ struct TodaySection: View {
     // MARK: Plan inputs
 
     var recommendations: [TodayRecommendation] {
+        Self.recommendations(store: store, log: log, coach: coach, hoeren: hoeren, journal: journal)
+    }
+
+    /// Today's plan from Android's stores (also Heute's „Dein Plan“, `HeutePlanSection`).
+    static func recommendations(store: StudyStore, log: StudyLog, coach: CoachMemory, hoeren: HoerenHistory,
+                                journal: JournalLibrary) -> [TodayRecommendation] {
         // The box's counts under the learner's scope, style and daily budget, as iOS's Today.
         let box = WortschatzService.summary(
             cards: store.box, scope: WortschatzScope.load(), style: WortschatzPrefs.style(),

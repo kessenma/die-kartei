@@ -127,6 +127,8 @@ final class AndroidJournalPromptHost: JournalPromptHost {
 /// The Schreiben room (iOS `SchreibenHubView`): today's Tagebuch page, a new entry or essay, the
 /// last few things written, and the way to all of them.
 struct SchreibenHubView: View {
+    /// Üben ▸ Aufsatz prüfen: the essay prompts come up once the hub is on screen (iOS `opensEssayPicker`).
+    var opensEssayPicker = false
     @State var library = JournalLibrary.shared
     @State var settings = LearnerSettings.shared
     @State var openedID: UUID?
@@ -202,6 +204,7 @@ struct SchreibenHubView: View {
         .sheet(isPresented: $pickingPrompt) {
             JournalPromptPickerView(host: AndroidJournalPromptHost { entry in open(entry) })
         }
+        .startsOnce(opensEssayPicker) { pickingPrompt = true }
     }
 
     func open(_ entry: JournalEntryRecord) { openedID = entry.id }

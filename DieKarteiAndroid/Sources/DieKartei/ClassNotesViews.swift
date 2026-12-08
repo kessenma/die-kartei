@@ -127,6 +127,8 @@ struct ClassDeckRow: View {
 /// The Deutschkurs room (iOS `ClassNotesHubView`): the courses, the two front doors (log a class,
 /// add a handout), the homework still open, this week's entries, the decks the courses built.
 struct ClassNotesHubView: View {
+    /// Meins ▸ + ▸ Unterricht eintragen: the class editor comes up once the hub is on screen.
+    var startsLogging = false
     @State var library = ClassNotesLibrary.shared
     @State var decks = DeckLibrary.shared
     @State var settings = LearnerSettings.shared
@@ -239,6 +241,7 @@ struct ClassNotesHubView: View {
             library.reload()
             decks.reload()
         }
+        .startsOnce(startsLogging) { showEntryEditor = true }
     }
 
     // MARK: Courses

@@ -126,6 +126,10 @@ extension TutorStore {
 /// Settings ▸ Appearance. iOS picks a theme here; Android has System, Light and Dark for now.
 struct AppearanceSettingsView: View {
     @AppStorage("appearance") var appearance = ""
+    /// Settings ▸ Appearance ▸ Navigation: Neu (rooms) or Klassisch (docs/NAVIGATION.md).
+    @AppStorage(NavLayout.defaultsKey) var layoutRaw = NavLayout.fallback.rawValue
+    /// Settings ▸ Appearance ▸ Beschriftungen · Labels: Beide, Deutsch or English.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
 
     /// The stored values: follow the system, or always light or dark.
     static let options = ["", "light", "dark"]
@@ -141,6 +145,33 @@ struct AppearanceSettingsView: View {
     var body: some View {
         Form {
             SettingsHeader(icon: "paintpalette", title: "Appearance")
+            // As iOS's Appearance: the two navigation switches above the themes.
+            Section {
+                Picker("Navigation", selection: $layoutRaw) {
+                    ForEach(NavLayout.allCases) { layout in
+                        Text(verbatim: layout.pickerLabel).tag(layout.rawValue)
+                    }
+                }
+                .segmentedOrMenuPicker()
+            } header: {
+                Text("Navigation").themedSectionHeader()
+            } footer: {
+                Text("Neu: Heute, Üben, Grammatik, Meins and Settings, with every room one tap from Üben. Klassisch: the old Home, Grammar, Library and Settings.")
+            }
+            .themedListRow()
+            Section {
+                Picker(BilingualLabel.text(de: "Beschriftungen", en: "Labels", mode: labelMode), selection: $labelMode) {
+                    ForEach(LabelLanguage.allCases) { mode in
+                        Text(verbatim: mode.pickerLabel).tag(mode)
+                    }
+                }
+                .segmentedOrMenuPicker()
+            } header: {
+                BiSectionHeader("Beschriftungen", "Labels")
+            } footer: {
+                Text("The language of tabs, headings and room names: both, German only, or English only. The German you are learning stays German.")
+            }
+            .themedListRow()
             Section {
                 ForEach(Self.options, id: \.self) { option in
                     Button {
