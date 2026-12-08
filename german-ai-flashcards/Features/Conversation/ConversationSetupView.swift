@@ -140,6 +140,7 @@ struct ConversationSetupView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             Form {
                 if fixedMode == nil {
                     ConversationTypeSection(mode: $mode).themedListRow()
@@ -178,6 +179,7 @@ struct ConversationSetupView: View {
                     .themedListRow()
 
                 ConversationInputSection(inputMode: $inputMode).themedListRow()
+                ConversationVoiceSection().themedListRow().id("voice")
 
                 ConversationLearningAidsSection(autoHints: $autoHints,
                                                 voiceSettings: VoiceSettingsDestination(modelManager: modelManager))
@@ -202,6 +204,15 @@ struct ConversationSetupView: View {
             }
             .themedListScreen()
             .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            .task {
+                // `-conversation.debugOpenSetup voice` opens the setup scrolled to „Voice in the chat“.
+                guard UserDefaults.standard.string(forKey: "conversation.debugOpenSetup") == "voice" else { return }
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                proxy.scrollTo("voice", anchor: .top)
+            }
+            #endif
+            }
             .navigationTitle(fixedMode == .interview ? "Interview practice" : "New Conversation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

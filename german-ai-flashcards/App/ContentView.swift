@@ -57,6 +57,8 @@ struct ContentView: View {
     @State private var showPlacementReview = false
     @State private var showLevelSettings = false
     @State private var showConversationSetup = false
+    /// `-conversation.debugVoice …`: a seeded chat in one voice state (ConversationVoiceDebug).
+    @State private var debugVoiceChat: ActiveChat?
     /// `-wortschatz.debugOpen 1`: the hub sits two taps into Home, and this simulator can't tap.
     @State private var showWortschatzHub = false
     /// `-stories.debugOpen 1`: the reader sits several taps deep and needs a story that has
@@ -246,6 +248,14 @@ struct ContentView: View {
                 modelManager: coordinator.modelManager,
                 mlxService: coordinator.mlxService
             ) { _ in showConversationSetup = false }
+        }
+        .fullScreenCover(item: $debugVoiceChat) { chat in
+            ConversationView(
+                conversation: chat.conversation,
+                config: chat.config,
+                modelManager: coordinator.modelManager,
+                mlxService: coordinator.mlxService
+            )
         }
         .sheet(item: $debugStory) { story in
             NavigationStack {
@@ -578,8 +588,14 @@ struct ContentView: View {
             // `-conversation.debugOpenSetup 1` opens New Conversation, which otherwise sits behind
             // Speaking ▸ Conversation ▸ +. Same reason as the two above: the upgrade nudge under
             // the model picker is only reachable by tapping, and this simulator can't.
-            if UserDefaults.standard.bool(forKey: "conversation.debugOpenSetup") {
+            if UserDefaults.standard.bool(forKey: "conversation.debugOpenSetup")
+                || UserDefaults.standard.string(forKey: "conversation.debugOpenSetup") == "voice" {
                 showConversationSetup = true
+            }
+            // `-conversation.debugVoice listening|filler|paused|live`: a seeded chat with a scripted
+            // microphone, held in one hands-free/filler state (docs/SPRECHSPIELE.md ▸ B).
+            if ConversationVoiceDebug.state != nil {
+                debugVoiceChat = ConversationVoiceDebug.seedChat(in: modelContext)
             }
             if UserDefaults.standard.bool(forKey: "placement.debugVerify") {
                 print(PlacementCoachExport.runDebugVerification(in: modelContext))

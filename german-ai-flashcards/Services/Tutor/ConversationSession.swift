@@ -134,6 +134,25 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
     /// Action to run once the model finishes loading from that prompt (if any).
     private var pendingModelAction: (() -> Void)?
 
+    // Voice upgrades (docs/SPRECHSPIELE.md ▸ B): fillers, hands-free turns, mixed-language replies.
+    /// The chat's voice switches, read when it starts; hands-free can change mid-chat.
+    private(set) var voiceOptions: ConversationVoiceOptions
+    /// The hands-free loop (`.off` unless the setting is on). Never listens while anything plays.
+    private(set) var handsFree: HandsFreeLoop
+    /// The short filler being spoken while the tutor thinks („Hmm, mal sehen …“), if any.
+    private(set) var fillerText: String?
+    /// Timings of the loop and the fillers (tests shorten them).
+    var voiceTiming = ConversationVoiceTiming()
+    private var fillers = ThinkingFillers()
+    private var fillerTask: Task<Void, Never>?
+    private var fillerSpokeThisTurn = false
+    /// A reply that landed while a filler was still speaking: it plays when the filler ends.
+    private var pendingPlay: Message?
+    /// The planned opening of the hands-free mic (after the settle time).
+    private var handsFreeTask: Task<Void, Never>?
+    /// Watches the open hands-free mic for the pause that ends the turn.
+    private var turnWatch: Task<Void, Never>?
+
     // Timer
     /// When the running stretch started; nil while paused. Only the seconds of this sitting are
     /// ever *added* to `conversation.durationSeconds` (and to the day log). The stored total is
@@ -159,7 +178,8 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         tutor: any TutorGenerating,
         speechInput: any SpeechInput,
         speechOutput: any SpeechOutput,
-        reviewer: (any ConversationReviewing)? = nil
+        reviewer: (any ConversationReviewing)? = nil,
+        voiceOptions: ConversationVoiceOptions = ConversationVoiceOptions.load()
     ) {
         self.host = host
         self.conversation = host.conversation
@@ -170,6 +190,8 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         self.config = config
         self.inputMode = config.inputMode
         self.systemPrompt = ConversationPrompts.systemPrompt(for: config)
+        self.voiceOptions = voiceOptions
+        self.handsFree = HandsFreeLoop(enabled: voiceOptions.handsFree)
     }
 
     // MARK: - Lifecycle
@@ -178,6 +200,8 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         if appearedAt == nil { appearedAt = Date() }
         Task { await generateOpenerIfNeeded() }
         noticeStrandedTurn()
+        // A reopened chat where the tutor spoke last: with hands-free on, the learner's turn starts.
+        handsFreeLearnersTurn()
     }
 
     /// A chat whose last message is the learner's is a turn the AI still owes. Re-opening one used
@@ -255,6 +279,10 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
     }
 
     func tearDown() {
+        fillerTask?.cancel()
+        handsFreeTask?.cancel()
+        turnWatch?.cancel()
+        pendingPlay = nil
         speechRecognizer.cancel()
         speech.stop()
         eagerTask?.cancel()
@@ -301,7 +329,12 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         showModelLoadPrompt = false
         let action = pendingModelAction
         pendingModelAction = nil
-        Task { if await ensureModelLoaded() { action?() } }
+        Task {
+            if await ensureModelLoaded() {
+                action?()
+                handsFreeLearnersTurn()
+            }
+        }
     }
 
     /// The user dismissed the load prompt without loading.
@@ -330,7 +363,7 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
             }
             streamingReply = ""
             if let message = appendAssistant(reply) {
-                if shouldAutoPlay { play(message, slow: false) }
+                replyLanded(message)
                 startEagerAssist(for: message)
             } else {
                 // The opener came back empty — surface it so the screen isn't stuck on
@@ -362,14 +395,20 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         guard mode != inputMode else { return }
         if mode == .type {
             // Don't leave a hot mic (or a reply talking to the room) behind the keyboard.
+            handsFreeTask?.cancel()
+            turnWatch?.cancel()
             speechRecognizer.cancel()
+            pendingPlay = nil
             speech.stop()
             speakingMessageID = nil
+            fillerText = nil
             if phase == .listening { phase = .idle }
+            handsFree.micClosedWithoutTurn()
         }
         inputMode = mode
         conversation.inputModeRaw = mode.rawValue
         save()
+        if mode == .speak { handsFreeLearnersTurn() }
     }
 
     // MARK: - Recording → turn
@@ -408,14 +447,27 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
                 return
             }
         }
+        handsFreeTask?.cancel()
+        pendingPlay = nil
         speech.stop()
         speakingMessageID = nil
+        fillerText = nil
         errorMessage = nil
         phase = .listening
         speechRecognizer.start { [weak self] finalText in
             guard let self else { return }
+            self.turnWatch?.cancel()
             self.phase = .idle
+            if finalText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                self.handsFree.micClosedWithoutTurn()
+            } else {
+                self.handsFree.turnEnded()
+            }
             self.route(finalText)
+        }
+        if handsFree.isOn, speechRecognizer.isRecording {
+            handsFree.micOpened()
+            startTurnWatch()
         }
     }
 
@@ -428,6 +480,11 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         guard canSubmitTyped else { return false }
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         guard requireModelReady() else { return false }
+        if handsFree.isListening, speechRecognizer.isRecording {
+            // A listener phrase tapped while the hands-free mic waits: it is the turn.
+            apply(.cancelMic)
+        }
+        handsFree.turnEnded()
         eagerTask?.cancel()
         eagerTask = nil
         speech.stop()
@@ -438,7 +495,12 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
     }
 
     /// True when a typed turn can be sent right now.
-    var canSubmitTyped: Bool { phase == .idle && !speechRecognizer.isRecording }
+    var canSubmitTyped: Bool {
+        if phase == .idle && !speechRecognizer.isRecording { return true }
+        // The hands-free mic is open but has heard nothing yet: a typed or tapped turn may go first.
+        return handsFree.isListening && speechRecognizer.isRecording
+            && speechRecognizer.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     /// Send a finished turn down the right path: a live nudge makes it a self-correction attempt, a
     /// live "say it" target makes it a practice attempt, otherwise it's a free reply.
@@ -474,6 +536,7 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         save()
 
         phase = .thinking
+        startFillerClock(afterQuestion: ThinkingFillers.isQuestion(text))
 
         // 2. Correction pass (optional). Skip for phrase-helper turns — the German is model-generated.
         if config.correctionsEnabled && !viaPhraseHelper {
@@ -580,7 +643,7 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
             }
             streamingReply = ""
             if let message = appendAssistant(reply) {
-                if shouldAutoPlay { play(message, slow: false) }
+                replyLanded(message)
                 startEagerAssist(for: message)
             } else {
                 // Empty reply: nothing gets appended, so the turn would silently end on the
@@ -628,6 +691,12 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
     /// Stammtisch's reply timer ran out with no answer: the tutor moves on, as a friend at the table
     /// would. Only when the AI spoke last and nothing is running.
     func tutorMovesOn() {
+        // A hands-free mic that's open and has heard nothing yet is the silence the timer waited
+        // out: close it, then the tutor goes on.
+        if config.stammtisch != nil, handsFree.isListening, speechRecognizer.isRecording,
+           speechRecognizer.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            apply(.cancelMic)
+        }
         guard config.stammtisch != nil, phase == .idle,
               let last = conversation.sortedMessages.last, !last.isUser else { return }
         Task {
@@ -1136,6 +1205,8 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
     // MARK: - Playback
 
     func play(_ message: Message, slow: Bool) {
+        // Hands-free: an open mic closes before the tutor speaks, so it never hears the tutor.
+        apply(handsFree.playbackStarted())
         speakingMessageID = message.id
         spokenText = message.text
         spokenRange = nil
@@ -1143,30 +1214,247 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
         let noise = config.stammtisch?.backgroundNoise == true
         let speech = self.speech
         if noise { speech.startBackgroundNoise() }
-        speech.speak(
-            message.text,
-            slow: slow,
-            onWord: { [weak self] range in
-                guard self?.speakingMessageID == message.id else { return }
-                self?.spokenRange = range
-            },
-            onFinish: { [weak self] in
-                if noise { speech.stopBackgroundNoise() }
-                if self?.speakingMessageID == message.id {
-                    self?.speakingMessageID = nil
-                    self?.spokenRange = nil
-                    self?.spokenText = nil
-                }
+        let onWord: (NSRange) -> Void = { [weak self] range in
+            guard self?.speakingMessageID == message.id else { return }
+            self?.spokenRange = range
+        }
+        let onFinish: () -> Void = { [weak self] in
+            if noise { speech.stopBackgroundNoise() }
+            guard let self else { return }
+            if self.speakingMessageID == message.id {
+                self.speakingMessageID = nil
+                self.spokenRange = nil
+                self.spokenText = nil
             }
-        )
+            self.playbackEnded()
+        }
+        // German inside an English reply in the German voice, the English in an English voice.
+        if voiceOptions.mixedVoice, let mixed = speech as? MixedLanguageSpeaking, mixed.canSpeakEnglish {
+            let segments = MixedLanguageSegmenter.segments(of: message.text)
+            if segments.contains(where: { $0.language == .english }) {
+                mixed.speak(segments: segments, slow: slow, onWord: onWord, onFinish: onFinish)
+                return
+            }
+        }
+        speech.speak(message.text, slow: slow, onWord: onWord, onFinish: onFinish)
     }
 
     func stopPlayback() {
+        pendingPlay = nil
+        fillerText = nil
         speech.stop()
         speech.stopBackgroundNoise()
         speakingMessageID = nil
         spokenRange = nil
         spokenText = nil
+        // A stopped filler never reports its end: let the loop know nothing plays now.
+        playbackEnded()
+    }
+
+    // MARK: - Fillers and hands-free turns (docs/SPRECHSPIELE.md ▸ B)
+
+    #if DEBUG
+    /// Screenshots on a simulator (no microphone, no MLX): hold the chat in one voice state
+    /// (`-conversation.debugVoice`, iOS `ConversationVoiceDebug`).
+    func debugHold(_ state: String) {
+        voiceTiming.pause = 3600
+        voiceTiming.giveUp = 3600
+        switch state {
+        case "listening":
+            _ = handsFree.setEnabled(true)
+            _ = handsFree.silentReplyLanded()
+            Task { await beginRecording() }
+        case "filler":
+            speechRecognizer.cancel()
+            phase = .thinking
+            fillerText = "Hmm, mal sehen …"
+            _ = handsFree.playbackStarted()
+        case "paused":
+            _ = handsFree.setEnabled(true)
+            apply(handsFree.pause())
+        default:
+            break
+        }
+    }
+    #endif
+
+    /// True while the tutor's voice or a filler is playing.
+    var isPlaying: Bool { speakingMessageID != nil || fillerText != nil }
+
+    /// The tutor's line is the newest one: the learner's turn is next.
+    private var tutorSpokeLast: Bool {
+        conversation.sortedMessages.last.map { !$0.isUser } ?? false
+    }
+
+    /// What the chat shows about hands-free (nil when it's off or the learner is typing).
+    var handsFreeCaption: String? {
+        guard inputMode == .speak else { return nil }
+        return HandsFreeLoop.caption(handsFree.stage, thinking: phase == .thinking)
+    }
+
+    /// Stammtisch's reply timer runs while this is true (see `HandsFreeLoop.waitingOnLearner`).
+    func waitingOnLearner(isTyping: Bool) -> Bool {
+        HandsFreeLoop.waitingOnLearner(
+            tutorSpokeLast: tutorSpokeLast, busy: isBusy,
+            playing: isPlaying, typing: isTyping, recording: speechRecognizer.isRecording,
+            handsFreeListening: handsFree.isListening,
+            heardSomething: !speechRecognizer.transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
+    /// A reply is in: read it aloud (after a filler that's still speaking), or, with the voice
+    /// off, open the hands-free mic straight away.
+    private func replyLanded(_ message: Message) {
+        fillerTask?.cancel()
+        if shouldAutoPlay {
+            if fillerText != nil {
+                pendingPlay = message
+            } else {
+                play(message, slow: false)
+            }
+        } else {
+            apply(handsFree.silentReplyLanded())
+        }
+    }
+
+    /// The tutor's voice stopped (the end, or a stop).
+    private func playbackEnded() {
+        apply(handsFree.playbackEnded(tutorSpokeLast: tutorSpokeLast && phase != .thinking,
+                                      replyPending: pendingPlay != nil))
+    }
+
+    /// The learner's turn is in and the tutor is writing: after a second, a short filler, once.
+    private func startFillerClock(afterQuestion: Bool) {
+        fillerTask?.cancel()
+        fillerSpokeThisTurn = false
+        guard voiceOptions.fillers, shouldAutoPlay else { return }
+        let started = Date()
+        let wait = voiceTiming.filler
+        fillerTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard let self, !Task.isCancelled, self.phase == .thinking, !self.isPlaying else { return }
+            guard ThinkingFillers.shouldSpeak(enabled: self.voiceOptions.fillers, voiceOn: self.shouldAutoPlay,
+                                              waited: Date().timeIntervalSince(started), replyLanded: false,
+                                              alreadySpokeThisTurn: self.fillerSpokeThisTurn, delay: wait) else { return }
+            self.speakFiller(self.fillers.next(afterQuestion: afterQuestion))
+        }
+    }
+
+    private func speakFiller(_ line: String) {
+        fillerSpokeThisTurn = true
+        fillerText = line
+        apply(handsFree.playbackStarted())
+        speech.speak(line, slow: false, onWord: { _ in }, onFinish: { [weak self] in
+            guard let self, self.fillerText == line else { return }
+            self.fillerText = nil
+            if let next = self.pendingPlay {
+                // The reply came in while the filler spoke: it follows now, never over it.
+                self.pendingPlay = nil
+                self.play(next, slow: false)
+            } else {
+                self.playbackEnded()
+            }
+        })
+    }
+
+    /// Hands-free on or off from the chat (the same setting as Settings and the setup screen).
+    func setHandsFree(_ on: Bool) {
+        voiceOptions.handsFree = on
+        SharedDefaults.store.set(on, forKey: ConversationVoicePrefs.handsFreeKey)
+        apply(handsFree.setEnabled(on))
+        if on, phase == .idle, !isPlaying, !speechRecognizer.isRecording, tutorSpokeLast {
+            apply(handsFree.silentReplyLanded())
+        }
+    }
+
+    /// Hands-free and it's the learner's turn with nothing playing (a chat opened or switched to
+    /// speaking, the model just loaded): the mic opens.
+    private func handsFreeLearnersTurn() {
+        guard handsFree.isOn, !handsFree.isPaused, inputMode == .speak, phase == .idle, !isPlaying,
+              !speechRecognizer.isRecording, tutorSpokeLast, isModelReady else { return }
+        apply(handsFree.silentReplyLanded())
+    }
+
+    /// Pause: the mic closes and stays closed until the learner taps it.
+    func pauseHandsFree() {
+        handsFreeTask?.cancel()
+        apply(handsFree.pause())
+    }
+
+    /// Go on after a pause: the mic opens again when it's the learner's turn.
+    func resumeHandsFree() {
+        apply(handsFree.resume(tutorSpokeLast: tutorSpokeLast && phase == .idle, playing: isPlaying))
+    }
+
+    private func apply(_ action: HandsFreeLoop.Action) {
+        switch action {
+        case .none:
+            break
+        case .cancelMic:
+            turnWatch?.cancel()
+            if speechRecognizer.isRecording { speechRecognizer.cancel() }
+            if phase == .listening { phase = .idle }
+            handsFree.micClosedWithoutTurn()
+        case .openMic(let after):
+            handsFreeTask?.cancel()
+            let delay = after > 0 ? voiceTiming.settle : 0
+            handsFreeTask = Task { [weak self] in
+                if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
+                // The reply's turn may still be wrapping up (phase back to idle a moment later).
+                for _ in 0..<40 {
+                    guard let self, !Task.isCancelled else { return }
+                    if self.phase == .idle { break }
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                }
+                guard let self, !Task.isCancelled else { return }
+                self.openHandsFreeMic()
+            }
+        }
+    }
+
+    /// Opens the mic for the learner's turn, only when nothing plays and it's their turn.
+    private func openHandsFreeMic() {
+        guard handsFree.mayOpenMic, phase == .idle, !isPlaying, !speechRecognizer.isRecording,
+              inputMode == .speak, isModelReady, tutorSpokeLast else {
+            if handsFree.mayOpenMic { handsFree.micClosedWithoutTurn() }
+            return
+        }
+        eagerTask?.cancel()
+        eagerTask = nil
+        Task { await beginRecording() }
+    }
+
+    /// While the hands-free mic is open: a pause after speech sends the turn; a long silence with
+    /// nothing heard rests the loop (not in a Stammtisch with a reply timer: its clock decides).
+    private func startTurnWatch() {
+        turnWatch?.cancel()
+        let timing = voiceTiming
+        let timed = config.stammtisch?.replySeconds != nil
+        turnWatch = Task { [weak self] in
+            var last = ""
+            var lastChange = Date()
+            let opened = Date()
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(timing.poll * 1_000_000_000))
+                guard let self, !Task.isCancelled, self.speechRecognizer.isRecording, self.handsFree.isListening else { return }
+                let heard = self.speechRecognizer.transcript
+                // A voice still coming in (before its words are out) isn't a pause.
+                let speaking = (self.speechRecognizer as? SpeechActivityReporting)?.hearsSpeech == true
+                if heard != last || speaking {
+                    last = heard
+                    lastChange = Date()
+                }
+                if HandsFreeLoop.turnIsOver(transcript: heard, quietFor: Date().timeIntervalSince(lastChange),
+                                            pause: timing.pause) {
+                    self.speechRecognizer.stop()
+                    return
+                }
+                if !timed, HandsFreeLoop.shouldGiveUp(transcript: heard, openFor: Date().timeIntervalSince(opened),
+                                                      limit: timing.giveUp) {
+                    self.apply(self.handsFree.gaveUp())
+                    return
+                }
+            }
+        }
     }
 
     // MARK: - Summary
@@ -1193,6 +1481,12 @@ final class ConversationSession<Host: ConversationHost>: WordInspecting {
 
     @discardableResult
     func endAndSummarize() async -> ConversationSummary? {
+        handsFreeTask?.cancel()
+        turnWatch?.cancel()
+        fillerTask?.cancel()
+        pendingPlay = nil
+        fillerText = nil
+        _ = handsFree.pause()
         speechRecognizer.cancel()
         speech.stop()
         speakingMessageID = nil

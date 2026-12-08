@@ -132,6 +132,9 @@ struct ConversationSettingsView: View {
         }
         .themedListRow()
 
+        ConversationVoiceSection()
+            .themedListRow()
+
         Section {
             Picker("Hints per request", selection: $modelManager.chatHintCount) {
                 Text("1").tag(1)

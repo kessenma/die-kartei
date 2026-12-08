@@ -159,6 +159,48 @@ struct ConversationInputSection: View {
     }
 }
 
+// MARK: - Voice in the chat
+
+/// Hands-free turns, fillers while the tutor thinks, and German words in the German voice
+/// (docs/SPRECHSPIELE.md ▸ B). All off by default; Settings ▸ Conversation shows this same section
+/// (same keys), and the chat's menu switches hands-free too.
+struct ConversationVoiceSection: View {
+    @AppStorage(ConversationVoicePrefs.handsFreeKey) var handsFree = ConversationVoicePrefs.handsFreeDefault
+    @AppStorage(ConversationVoicePrefs.fillersKey) var fillers = ConversationVoicePrefs.fillersDefault
+    @AppStorage(ConversationVoicePrefs.mixedVoiceKey) var mixedVoice = ConversationVoicePrefs.mixedVoiceDefault
+
+    var body: some View {
+        Section {
+            Toggle(isOn: $handsFree) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Hands-free turns")
+                    Text("The mic opens when the tutor is done speaking. A short pause sends your turn.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Toggle(isOn: $fillers) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Fillers while the tutor thinks")
+                    Text("„Hmm, mal sehen …“ when an answer takes a moment.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Toggle(isOn: $mixedVoice) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("German words in the German voice")
+                    Text("When the tutor explains in English, the English gets an English voice.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text("Voice in the chat").themedSectionHeader()
+        } footer: {
+            Text("Hands-free works best with headphones or in a quiet room.")
+                .font(.caption2)
+        }
+    }
+}
+
 // MARK: - Stammtisch
 
 /// Stammtisch for a free conversation (roadmap item 8): the switch, the reply timer and its
