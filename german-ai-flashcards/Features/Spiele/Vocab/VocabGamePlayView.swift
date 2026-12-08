@@ -231,7 +231,8 @@ struct VocabPopperArenaView: View {
         let w = size.width
         let h = size.height
         let side = CGFloat(VocabPopperEngine.spriteRadiusX * 2) * w
-        let state = model.popper?.state
+        // Nothing flies before „3 · 2 · 1“ is over (the first wave waits below the edge).
+        let state = model.phase == .playing ? model.popper?.state : nil
         return ZStack(alignment: .topLeading) {
             Color.clear.frame(width: w, height: h)
             ForEach(state?.targets ?? []) { target in
@@ -317,6 +318,7 @@ struct VocabRunnerTrackView: View {
         let groundY = h * 0.78
         let side = min(w * 0.26, h * 0.42)
         let state = model.runner?.state
+        let obstacles = model.phase == .playing ? (state?.obstacles ?? []) : []
         let pose = state.map { VocabRunnerPose($0, calm: model.isCalm) }
         let distance = CGFloat(state?.trackDistance ?? 0)
         let dashSpacing: CGFloat = 0.18
@@ -334,7 +336,7 @@ struct VocabRunnerTrackView: View {
                     .frame(width: w * 0.06, height: 3)
                     .offset(x: CGFloat(index) * dashSpacing * w - dashShift, y: groundY + 14)
             }
-            ForEach(state?.obstacles ?? []) { obstacle in
+            ForEach(obstacles) { obstacle in
                 VocabStickerView(item: obstacle.item, sticker: stickers[obstacle.item.key],
                                  colorIndex: obstacle.id % VocabStickerView.palette.count, side: side)
                     .overlay(alignment: .top) {

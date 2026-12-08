@@ -263,7 +263,9 @@ final class VocabGamePlayModel {
     /// The word the game most needs said (canned ears; autoplay).
     var wordToSay: String? {
         if let runner {
-            return runner.currentTargetObstacle?.item.display
+            // Once the sticker is well on screen, as a person would see it coming.
+            guard let next = runner.currentTargetObstacle, next.x < 0.7 else { return nil }
+            return next.item.display
         }
         guard let popper else { return nil }
         // The flying sticker nearest the bottom of the screen: the one about to get away.
