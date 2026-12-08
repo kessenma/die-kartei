@@ -375,6 +375,15 @@ struct SourcesView: View {
                     .foregroundStyle(.secondary)
                 Link("Google AI Edge Gallery on GitHub", destination: URL(string: "https://github.com/google-ai-edge/gallery")!)
             }
+            Section("Parakeet") {
+                Text("Speech recognition, when downloaded, is Parakeet TDT 0.6B v3 by NVIDIA (CC BY 4.0), converted to ONNX by the sherpa-onnx project (Apache License 2.0). Voice detection is Silero VAD (MIT).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Link("Parakeet on Hugging Face", destination: URL(string: "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3")!)
+                Link("sherpa-onnx on GitHub", destination: URL(string: "https://github.com/k2-fsa/sherpa-onnx")!)
+                Link("Silero VAD on GitHub", destination: URL(string: "https://github.com/snakers4/silero-vad")!)
+            }
+            
             Section("Tatoeba") {
                 Text("The Perfekt example sentences are real sentences by native speakers from the Tatoeba corpus (CC BY 2.0 FR).")
                     .font(.footnote)

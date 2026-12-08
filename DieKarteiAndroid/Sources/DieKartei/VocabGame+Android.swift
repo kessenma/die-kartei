@@ -40,18 +40,17 @@ enum VocabGameEars {
     static var debugSkipsCountdown: Bool { false }
 }
 
-/// Popper's and Runner's ear on Android: the app's `AndroidSpeechInput` (Android's recognizer,
-/// on-device German first), consumed through the shared `SpeechInput` protocol. It folds the
+/// Popper's and Runner's ear on Android: `GermanListener.makeInput()` (Parakeet when downloaded
+/// and on, else Android's recognizer, on-device German first), consumed through the shared
+/// `SpeechInput` protocol. It folds the
 /// recognizer's pause-to-pause utterances into one running transcript, which the games' watermark
 /// reads; a pause still spends the words (`VocabGameListening`). No contextual hints: Android's
-/// recognizer takes none.
-///
-/// Parakeet (branch sprechspiele-voice) replaces the recognizer everywhere the app listens: when it
-/// lands, the one line to change is `input` below, to the voice branch's Parakeet `SpeechInput`.
+/// recognizer takes none, and neither does Parakeet. Parakeet is loaded when the round's mic
+/// starts and let go when it stops (docs/SPRECHSPIELE.md ▸ C ▸ Memory).
 @MainActor
 final class AndroidGameEar: VocabGameEar {
-    /// The recognizer. Parakeet swap: this line.
-    let input: any SpeechInput = AndroidSpeechInput()
+    /// The recognizer, chosen in one place for every screen that listens.
+    let input: any SpeechInput = GermanListener.makeInput()
 
     private(set) var segment = 0
     private(set) var micState = VocabGameMicState.idle
@@ -61,6 +60,7 @@ final class AndroidGameEar: VocabGameEar {
 
     func start(hints: [String]) async {
         micState = .starting
+        GermanListener.prepare()
         guard await input.requestAuthorization() else {
             let why = input.unavailableMessage ?? ""
             micState = why.localizedCaseInsensitiveContains("microphone") ? .denied : .unavailable
@@ -89,6 +89,7 @@ final class AndroidGameEar: VocabGameEar {
 
     func stop() {
         input.cancel()
+        GermanListener.release()
         if !micState.isBlocked { micState = .idle }
     }
 }
