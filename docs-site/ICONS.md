@@ -76,6 +76,7 @@ Lucide names (kebab-case; in Fumadocs frontmatter/meta.json they're PascalCase, 
 | Fortschritt | `pyramid.fill` / `flame.fill` | `change_history` | `pyramid` | close | – |
 | Einstellungen & Sync | `gearshape.2` (tab) | `manufacturing` | `settings` | close (one gear) | – |
 | Mac | `laptopcomputer` | `laptop` | `laptop` | exact | – |
+| Quellen · Sources | `doc.text.magnifyingglass` (Settings ▸ Sources & Credits) | `find_in_page` | `file-search` | exact | – |
 | Roadmap | – | – | `map` | new | – |
 | Android | – | – | `smartphone` (Lucide has no brand logos) | new | – |
 

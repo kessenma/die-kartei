@@ -55,6 +55,18 @@ When a status changes, change it here in the same commit (the parent session own
 
 (Build notes. Owned by the sources branch.)
 
+- Docs page: `docs-site/content/docs/quellen.mdx` (Quellen · Sources, `/quellen/`), in the sidebar
+  after Mac, with a card on the home page and a link from Einstellungen ▸ What's New, and feedback. It mirrors Settings ▸ Sources &
+  Credits section by section in the app's order (iOS sections plus Android's Icons), with the
+  Google entry after Picture Models on the Mac. When the app's list changes, change the page.
+- Google entry wording (the app's SourcesView should say the same): title „Google AI Edge
+  Gallery“; text „The Popper and Runner games, and the way they match spoken words, are adapted
+  from the XR Language Teacher in Google AI Edge Gallery, released under the Apache License 2.0.“;
+  link „Google AI Edge Gallery on GitHub“ → https://github.com/google-ai-edge/gallery.
+- That entry is the only place the docs mention the games until they ship.
+<!-- TODO (once part C lands): add a Parakeet entry (Parakeet TDT 0.6B v3 by NVIDIA, CC-BY-4.0)
+     to the app's Sources & Credits (Android) and to quellen.mdx. Not added yet. -->
+
 ## Open questions
 
 Numbered, one line each, with today's behaviour and the choice. Prefix: A games, B conversation,
