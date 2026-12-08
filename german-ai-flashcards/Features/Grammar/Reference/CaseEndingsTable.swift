@@ -87,9 +87,9 @@ struct CaseEndingsTable: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .plain:    "Formen · Forms"
-            case .particle: "Sinn · Meaning"
-            case .rhythm:   "Takt · Rhythm"
+            case .plain:    BilingualLabel.text("Formen · Forms")
+            case .particle: BilingualLabel.text("Sinn · Meaning")
+            case .rhythm:   BilingualLabel.text("Takt · Rhythm")
             }
         }
     }

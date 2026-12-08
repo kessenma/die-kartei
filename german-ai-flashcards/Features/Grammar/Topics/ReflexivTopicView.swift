@@ -121,7 +121,7 @@ struct ReflexivTopicView: View {
                 }
                 .padding(.vertical, 6)
             } label: {
-                Text("Die Regel · The rule")
+                BiText("Die Regel · The rule")
                     .font(.subheadline.weight(.semibold))
             }
         }
@@ -138,7 +138,7 @@ struct ReflexivTopicView: View {
             Button { showLesson = true } label: {
                 // The topic's own caption: `sich` becoming `mir` is not what a case lesson says.
                 GrammarTaskRow(icon: .art(lesson.art),
-                               title: "\(lesson.germanTitle) · \(lesson.englishTitle)",
+                               title: BilingualLabel.text(de: lesson.germanTitle, en: lesson.englishTitle),
                                subtitle: "What sich is, and when it becomes mir · about \(lesson.minutes) min",
                                done: progress.lessonRead(topicKey: topic.key), tail: .read,
                                tint: topic.color)
@@ -149,7 +149,7 @@ struct ReflexivTopicView: View {
                     router.launch(.grammarDrill(GrammarDrillSession(kind: kind, topic: topic)))
                 } label: {
                     GrammarTaskRow(icon: .art(kind.meta.art),
-                                   title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                                   title: BilingualLabel.text(de: kind.meta.germanTitle, en: kind.meta.englishTitle),
                                    subtitle: "\(kind.meta.blurb) · about \(kind.meta.minutes) min",
                                    done: progress.drillDone(kind.step, topicKey: topic.key),
                                    tint: topic.color)
@@ -157,7 +157,7 @@ struct ReflexivTopicView: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Verstehen · Understand")
+            BiText("Verstehen · Understand")
                 .themedSectionHeader()
         } footer: {
             Text("The idea first, then the two drills. A button round moves the coach's reflexive-verbs skill after six answers; the two-chip sentences are practice.")
@@ -182,12 +182,12 @@ struct ReflexivTopicView: View {
                 NavigationLink {
                     KasusHistoryView(topic: topic)
                 } label: {
-                    Text(played.count > 3 ? "Alle anzeigen · All \(played.count)" : "Alle anzeigen · Show all")
+                    BiText(played.count > 3 ? "Alle anzeigen · All \(played.count)" : "Alle anzeigen · Show all")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.tint)
                 }
             } header: {
-                Text("Deine Runden · Your rounds")
+                BiText("Deine Runden · Your rounds")
                     .themedSectionHeader()
             }
         }

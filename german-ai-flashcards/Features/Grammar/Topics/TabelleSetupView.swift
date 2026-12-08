@@ -51,7 +51,7 @@ struct TabelleSetupView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
         } header: {
-            Text("Diese Runde · This round").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Diese Runde · This round")).themedSectionHeader()
         } footer: {
             Text("Every round asks all sixteen cells, so a score means the same whichever shape you pick.")
         }
@@ -74,7 +74,7 @@ struct TabelleSetupView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } header: {
-            Text("Welche Tabelle? · Which chart").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Welche Tabelle? · Which chart")).themedSectionHeader()
         }
     }
 
@@ -93,7 +93,7 @@ struct TabelleSetupView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } header: {
-            Text("Wie viel steht da? · How much is given").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Wie viel steht da? · How much is given")).themedSectionHeader()
         }
     }
 

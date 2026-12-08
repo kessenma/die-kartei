@@ -85,7 +85,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
                             .frame(maxWidth: .infinity)
                     }
                 } else if didSetUp {
-                    ContentUnavailableView("Noch nichts zu üben · Nothing to play yet", systemImage: module.meta.symbol,
+                    ContentUnavailableView(BilingualLabel.text("Noch nichts zu üben · Nothing to play yet"), systemImage: module.meta.symbol,
                                            description: Text("This unit has no \(module.meta.germanTitle) items."))
                 } else {
                     Color.clear
@@ -231,7 +231,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
 
     private func weiterLabel(_ round: KasusDrillRound<Module>) -> String {
         if partialLine != nil, answer == nil { return "Weiter" }
-        return round.isFinished ? "Ergebnis · Results" : "Weiter"
+        return round.isFinished ? BilingualLabel.text("Ergebnis · Results") : "Weiter"
     }
 
     /// The card keeps its frame; only what's inside scrolls once it passes the cap.
@@ -356,7 +356,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
         let misses = Array(round.answers.enumerated().filter { !$0.element.graded.isRight })
         return VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Ergebnis · Result")
+                Text(verbatim: BilingualLabel.text("Ergebnis · Result"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text("\(right) of \(round.answers.count)")
@@ -386,7 +386,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
             }
             if !misses.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Die Fehler · Your misses")
+                    Text(verbatim: BilingualLabel.text("Die Fehler · Your misses"))
                         .font(.subheadline.weight(.semibold))
                     ForEach(misses, id: \.offset) { index, miss in
                         VStack(alignment: .leading, spacing: 6) {
@@ -414,7 +414,7 @@ struct GrammarDrillShell<Module: KasusDrillModule>: View {
                 KasusNoteLine(text: note)
             }
             Button(action: restartFresh) {
-                Text("Noch eine Runde · Again").frame(maxWidth: .infinity)
+                Text(verbatim: BilingualLabel.text("Noch eine Runde · Again")).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)

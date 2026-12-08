@@ -32,7 +32,7 @@ struct KasusVerstehenSection: View {
         Section {
             Button(action: onLesson) {
                 GrammarTaskRow(icon: .art(lesson.art),
-                               title: "\(lesson.germanTitle) · \(lesson.englishTitle)",
+                               title: BilingualLabel.text(de: lesson.germanTitle, en: lesson.englishTitle),
                                subtitle: "\(lesson.blurb) · about \(lesson.minutes) min",
                                done: progress.lessonRead(unit), tail: .read, tint: unit.color)
             }
@@ -41,7 +41,7 @@ struct KasusVerstehenSection: View {
             NavigationLink {
                 KasusExplainerLibraryView(unit: unit)
             } label: {
-                GrammarShelfRow(title: "Warum dieser Fall? · Why this case?",
+                GrammarShelfRow(title: BilingualLabel.text("Warum dieser Fall? · Why this case?"),
                                 subtitle: "Worked contrasts, common traps, and the reason behind the form") {
                     GrammarRowChip(symbol: "text.magnifyingglass", tint: unit.color)
                 }
@@ -49,7 +49,7 @@ struct KasusVerstehenSection: View {
             ForEach(offered) { exercise in
                 Button { onExercise(exercise) } label: {
                     GrammarTaskRow(icon: .art(exercise.art),
-                                   title: "\(exercise.germanTitle) · \(exercise.englishTitle)",
+                                   title: BilingualLabel.text(de: exercise.germanTitle, en: exercise.englishTitle),
                                    subtitle: "\(exercise.blurb) · about \(exercise.minutes) min",
                                    done: progress.conceptDone(unit, exercise), tint: unit.color)
                 }
@@ -58,7 +58,7 @@ struct KasusVerstehenSection: View {
             ForEach(extra) { kind in
                 Button { onDrill(kind) } label: {
                     GrammarTaskRow(icon: .art(kind.meta.art),
-                                   title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                                   title: BilingualLabel.text(de: kind.meta.germanTitle, en: kind.meta.englishTitle),
                                    subtitle: "\(kind.meta.blurb) · about \(kind.meta.minutes) min",
                                    done: progress.drillDone(kind.step, topicKey: unit.rawValue),
                                    tint: unit.color)
@@ -66,7 +66,7 @@ struct KasusVerstehenSection: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Verstehen · Understand")
+            Text(verbatim: BilingualLabel.text("Verstehen · Understand"))
                 .themedSectionHeader()
         } footer: {
             Text(unit == .nominativ

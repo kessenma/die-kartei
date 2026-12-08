@@ -66,7 +66,7 @@ struct GrammarCaseSummary: View {
                         ]
                     )
                 } header: {
-                    Text("Insgesamt · All time").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Insgesamt · All time")).themedSectionHeader()
                 }
                 .themedListRow()
             }

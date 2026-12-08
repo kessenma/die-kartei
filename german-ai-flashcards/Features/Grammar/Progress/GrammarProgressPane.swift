@@ -66,7 +66,7 @@ struct GrammarProgressPane: View {
                     GrammarProgressPane()
                 }
                 .themedListScreen()
-                .navigationTitle("Grammatik · Grammar")
+                .biNavigationTitle("Grammatik · Grammar")
                 .navigationBarTitleDisplayMode(.inline)
             }
             .environment(\.appTheme, theme)

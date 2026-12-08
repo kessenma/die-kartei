@@ -73,7 +73,7 @@ struct GrammarHubView: View {
         }
         // Plain on Grundform: square rows, not grouped pills (UI_POLISH Phase 7).
         .themedListScreen(plain: true)
-        .navigationTitle("Grammatik · Grammar")
+        .biNavigationTitle("Grammatik · Grammar")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -152,7 +152,7 @@ struct GrammarHubView: View {
             }
             .buttonStyle(.plain)
         } header: {
-            Text("Weiter · Up next")
+            BiText("Weiter · Up next")
                 .themedSectionHeader()
         }
     }
@@ -164,7 +164,7 @@ struct GrammarHubView: View {
             NavigationLink {
                 CaseEndingsView()
             } label: {
-                GrammarShelfRow(title: "Die Endungstabelle · The endings table",
+                GrammarShelfRow(title: String.bi("Die Endungstabelle · The endings table"),
                                 subtitle: "Formen · Sinn · Takt, every cell in 3D") {
                     GrammarRowChip(symbol: "tablecells")
                 }
@@ -172,13 +172,13 @@ struct GrammarHubView: View {
             NavigationLink {
                 KasusExplainerLibraryView()
             } label: {
-                GrammarShelfRow(title: "Warum dieser Fall? · Why this case?",
+                GrammarShelfRow(title: String.bi("Warum dieser Fall? · Why this case?"),
                                 subtitle: "Explainers, memory aids, the Kasus-Check & rule sheets") {
                     GrammarRowChip(symbol: "text.magnifyingglass")
                 }
             }
         } header: {
-            Text("Nachschlagen · Look it up").themedSectionHeader()
+            BiText("Nachschlagen · Look it up").themedSectionHeader()
         }
     }
 
@@ -194,7 +194,7 @@ struct GrammarHubView: View {
                 }
             }
         } header: {
-            Text("Die vier Fälle · The four cases")
+            BiText("Die vier Fälle · The four cases")
                 .themedSectionHeader()
         } footer: {
             Text("Go top to bottom or jump in anywhere. The levels are a guide, not a gate.")
@@ -228,7 +228,7 @@ struct GrammarHubView: View {
                     router.launch(.grammarDrill(session))
                 }
             } header: {
-                Text("Dein Verwechslungs-Paar · Your mix-up")
+                BiText("Dein Verwechslungs-Paar · Your mix-up")
                     .themedSectionHeader()
             }
         }
@@ -259,7 +259,7 @@ struct GrammarHubView: View {
                 }
             }
         } header: {
-            Text("Weitere Bereiche · More areas")
+            BiText("Weitere Bereiche · More areas")
                 .themedSectionHeader()
         } footer: {
             Text("Each area: learn, practice, look up.")

@@ -134,12 +134,12 @@ private struct BiNavigationTitle: ViewModifier {
 extension String {
     /// A label pair as a String in the stored mode, for places outside a view body (alerts,
     /// accessibility labels). Not live: inside a view prefer `BiText`.
-    static func bi(_ de: String, _ en: String?) -> String {
+    nonisolated static func bi(_ de: String, _ en: String?) -> String {
         BilingualLabel.text(de: de, en: en, mode: LabelLanguage.current)
     }
 
     /// A literal "Deutsch · English" label as a String in the stored mode.
-    static func bi(_ combined: String) -> String {
+    nonisolated static func bi(_ combined: String) -> String {
         BilingualLabel.text(combined, mode: LabelLanguage.current)
     }
 }

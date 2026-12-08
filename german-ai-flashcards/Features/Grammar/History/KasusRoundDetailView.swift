@@ -51,7 +51,7 @@ struct KasusRoundDetailView: View {
                         missRow(item)
                     }
                 } header: {
-                    Text("Die Fehler · Your misses")
+                    Text(verbatim: BilingualLabel.text("Die Fehler · Your misses"))
                         .themedSectionHeader()
                 }
                 .themedListRow()
@@ -62,7 +62,7 @@ struct KasusRoundDetailView: View {
                         rightRow(item, offset: offset)
                     }
                 } header: {
-                    Text(round.isMarkingRound ? "Richtig markiert · Marked right" : "Richtig · Right first try")
+                    Text(round.isMarkingRound ? BilingualLabel.text("Richtig markiert · Marked right") : BilingualLabel.text("Richtig · Right first try"))
                         .themedSectionHeader()
                 } footer: {
                     Text("Tap a sentence to see why.")
@@ -71,7 +71,7 @@ struct KasusRoundDetailView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Runde · Round")
+        .navigationTitle(BilingualLabel.text("Runde · Round"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -187,7 +187,7 @@ struct KasusRoundDetailView: View {
             CaseTallyBars(perCase: round.perCase, showsCodeWord: true)
                 .padding(.vertical, 4)
         } header: {
-            Text("Nach Fall · By case")
+            Text(verbatim: BilingualLabel.text("Nach Fall · By case"))
                 .themedSectionHeader()
         }
     }
@@ -284,10 +284,10 @@ struct KasusRoundDetailView: View {
     /// other way, wrong case).
     private func outcomeLabel(_ item: KasusRoundItem) -> String {
         if round.isMarkingRound || isFinden {
-            return "\(item.outcome.germanLabel) · \(item.outcome.englishLabel(inMarkingRound: round.isMarkingRound))"
+            return BilingualLabel.text(de: item.outcome.germanLabel, en: item.outcome.englishLabel(inMarkingRound: round.isMarkingRound))
         }
         let labels = item.outcome.labels(for: round.step)
-        return "\(labels.german) · \(labels.english)"
+        return BilingualLabel.text(de: labels.german, en: labels.english)
     }
 
     /// Rollen: the role picked struck through, then the phrase's case; or „Schritt für Schritt“

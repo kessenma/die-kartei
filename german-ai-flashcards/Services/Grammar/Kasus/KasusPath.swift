@@ -131,7 +131,7 @@ struct KasusHero: Hashable {
         case .lesson:
             return "Lektion · Verstehen"
         case .concept(let exercise):
-            return "\(exercise.germanTitle) · \(exercise.englishTitle)"
+            return BilingualLabel.text(de: exercise.germanTitle, en: exercise.englishTitle)
         }
     }
 

@@ -226,10 +226,10 @@ struct RollenModeMenu: View {
                 onChange(newMode)
             })) {
                 ForEach(KasusRolesMode.allCases) { mode in
-                    Text("\(mode.germanLabel) · \(mode.englishLabel)").tag(mode)
+                    Text(verbatim: BilingualLabel.text(de: mode.germanLabel, en: mode.englishLabel)).tag(mode)
                 }
             } label: {
-                Text("Fragen · How to ask")
+                Text(verbatim: BilingualLabel.text("Fragen · How to ask"))
             }
             .pickerStyle(.inline)
             .disabled(locked)

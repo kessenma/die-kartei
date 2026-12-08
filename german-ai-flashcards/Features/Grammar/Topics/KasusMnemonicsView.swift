@@ -18,10 +18,10 @@ struct KasusMnemonicsView: View {
     private var groups: [(title: String, aids: [KasusMnemonic])] {
         var out: [(String, [KasusMnemonic])] = []
         let general = KasusMnemonics.all.filter(\.cases.isEmpty)
-        if !general.isEmpty { out.append(("Für alle Fälle · For every case", general)) }
+        if !general.isEmpty { out.append((BilingualLabel.text("Für alle Fälle · For every case"), general)) }
         for kasus in GrammarCase.allCases {
             let aids = KasusMnemonics.all.filter { $0.cases.first == kasus }
-            if !aids.isEmpty { out.append(("\(kasus.name) · \(kasus.role)", aids)) }
+            if !aids.isEmpty { out.append((BilingualLabel.text(de: kasus.name, en: kasus.role), aids)) }
         }
         return out
     }
@@ -57,7 +57,7 @@ struct KasusMnemonicsView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Merkhilfen · Memory aids")
+        .navigationTitle(BilingualLabel.text("Merkhilfen · Memory aids"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -70,7 +70,7 @@ struct KasusMnemonicsView: View {
                 .background(.tint.opacity(0.12), in: RoundedRectangle(cornerRadius: appTheme.innerRadius(8), style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(aid.title)
+                Text(verbatim: BilingualLabel.text(aid.title))
                     .font(.subheadline.weight(.semibold))
                 if let scene = aid.scene, let image = PrepositionScene.image(for: scene.asset, state: "dat") {
                     // A still only: the list may hold several, and the lesson plays it.

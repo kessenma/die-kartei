@@ -16,15 +16,15 @@ enum KasusReferenceContent: Hashable {
 
     var title: String {
         switch self {
-        case .articles:          "Artikeltabelle · Article table"
-        case .reflexivePronouns: "Reflexivpronomen · Reflexive pronouns"
+        case .articles:          BilingualLabel.text("Artikeltabelle · Article table")
+        case .reflexivePronouns: BilingualLabel.text("Reflexivpronomen · Reflexive pronouns")
         }
     }
 
     var pinLabel: String {
         switch self {
-        case .articles:          "Artikeltabelle · Reference"
-        case .reflexivePronouns: "Pronomen · Reference"
+        case .articles:          BilingualLabel.text("Artikeltabelle · Reference")
+        case .reflexivePronouns: BilingualLabel.text("Pronomen · Reference")
         }
     }
 }

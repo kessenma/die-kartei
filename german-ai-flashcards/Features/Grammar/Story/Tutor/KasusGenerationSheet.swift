@@ -171,9 +171,9 @@ struct KasusGenerationSheet: View {
 
         var title: String {
             switch self {
-            case .plan:  "Planen · Plan"
-            case .write: "Schreiben · Write"
-            case .check: "Prüfen · Check"
+            case .plan:  String.bi("Planen · Plan")
+            case .write: String.bi("Schreiben · Write")
+            case .check: String.bi("Prüfen · Check")
             }
         }
     }
@@ -328,7 +328,7 @@ struct KasusGenerationSheet: View {
         let words = result.passing?.check?.report?.wordCount
         return Section {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Fertig · Ready")
+                BiText("Fertig · Ready")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text("„\(story.title)“")
@@ -341,7 +341,7 @@ struct KasusGenerationSheet: View {
                 Button {
                     play(generated: story)
                 } label: {
-                    Text("Lesen · Start reading")
+                    BiText("Lesen · Start reading")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -350,7 +350,7 @@ struct KasusGenerationSheet: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Später · Later")
+                    BiText("Später · Later")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderless)
@@ -398,7 +398,7 @@ struct KasusGenerationSheet: View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
                 Label {
-                    Text("Der Tutor ist nicht bereit · The tutor isn't ready")
+                    BiText("Der Tutor ist nicht bereit · The tutor isn't ready")
                         .font(.headline)
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
@@ -425,7 +425,7 @@ struct KasusGenerationSheet: View {
                 play(bundled: story)
             } label: {
                 VStack(spacing: 2) {
-                    Text("Fertige Geschichte lesen · Read it")
+                    BiText("Fertige Geschichte lesen · Read it")
                     Text("„\(story.title)“ · \(story.level)")
                         .font(.caption)
                         .opacity(0.8)

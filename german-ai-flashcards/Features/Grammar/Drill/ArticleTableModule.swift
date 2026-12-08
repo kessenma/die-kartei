@@ -99,7 +99,7 @@ struct ArticleTableModule: KasusDrillModule {
         let board = ctx.item.board
         return VStack(spacing: 10) {
             VStack(spacing: 2) {
-                Text("\(config.chart.germanTitle) · \(config.chart.englishTitle)")
+                Text(verbatim: BilingualLabel.text(de: config.chart.germanTitle, en: config.chart.englishTitle))
                     .font(.headline)
                 Text(boardLine(ctx))
                     .font(.caption)

@@ -61,15 +61,15 @@ struct KasusReferenceModifier: ViewModifier {
                         Button {
                             sheet = .table
                         } label: {
-                            Label("Tabelle öffnen · Open table", decorativeSystemImage: "tablecells")
+                            Label(BilingualLabel.text("Tabelle öffnen · Open table"), decorativeSystemImage: "tablecells")
                         }
                         Toggle(isOn: pinned) {
-                            Label("Tabelle sichtbar lassen · Keep table visible", decorativeSystemImage: "pin")
+                            Label(BilingualLabel.text("Tabelle sichtbar lassen · Keep table visible"), decorativeSystemImage: "pin")
                         }
                         Button {
                             sheet = .check
                         } label: {
-                            Label("Der Kasus-Check · Choose the case", decorativeSystemImage: "questionmark.circle")
+                            Label(BilingualLabel.text("Der Kasus-Check · Choose the case"), decorativeSystemImage: "questionmark.circle")
                         }
                     } label: {
                         Image(systemName: pinned.wrappedValue ? "pin.circle.fill" : "questionmark.circle")
@@ -101,7 +101,7 @@ struct KasusReferenceModifier: ViewModifier {
                                     Text("Only ich and du change between the cases. With nothing after the verb the person is the Akkusativ object; a second object after the verb puts the person in the Dativ.")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
-                                Toggle("Sichtbar lassen · Keep visible in this activity", isOn: pinned)
+                                Toggle(BilingualLabel.text("Sichtbar lassen · Keep visible in this activity"), isOn: pinned)
                                 Text("Close this reference to return to the same question. A pinned table stays until you hide it or leave this activity.")
                                     .font(.caption).foregroundStyle(.secondary)
                             }

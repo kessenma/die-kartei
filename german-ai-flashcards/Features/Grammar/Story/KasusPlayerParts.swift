@@ -190,20 +190,20 @@ struct KasusOptionsMenu: View {
             if !hintLevels.isEmpty {
                 Picker(selection: Binding(get: { hint ?? hintLevels[0] }, set: onHint)) {
                     ForEach(hintLevels) { level in
-                        Text("\(level.germanLabel) · \(level.englishLabel)").tag(level)
+                        Text(verbatim: BilingualLabel.text(de: level.germanLabel, en: level.englishLabel)).tag(level)
                     }
                 } label: {
-                    Text("Hilfe · Help")
+                    Text(verbatim: BilingualLabel.text("Hilfe · Help"))
                 }
                 .pickerStyle(.inline)
                 .disabled(hintLocked)
             }
             Picker(selection: Binding(get: { mode }, set: onMode)) {
                 ForEach(KasusFeedbackMode.allCases) { option in
-                    Text("\(option.germanLabel) · \(option.englishLabel)").tag(option)
+                    Text(verbatim: BilingualLabel.text(de: option.germanLabel, en: option.englishLabel)).tag(option)
                 }
             } label: {
-                Text("Rückmeldung · Feedback")
+                Text(verbatim: BilingualLabel.text("Rückmeldung · Feedback"))
             }
             .pickerStyle(.inline)
             .disabled(modeLocked)

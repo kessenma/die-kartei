@@ -74,7 +74,7 @@ struct CaseEndingsView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .navigationTitle("Kasus · Case Endings")
+        .navigationTitle(BilingualLabel.text("Kasus · Case Endings"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showKasusCheck) {
             KasusCheckSheet()
@@ -184,7 +184,7 @@ struct CaseEndingsView: View {
                     .font(.subheadline.weight(.medium))
             }
         } header: {
-            Text("Welcher Fall? · Which case?")
+            Text(verbatim: BilingualLabel.text("Welcher Fall? · Which case?"))
                 .themedSectionHeader()
         } footer: {
             Text("Ask in order; the first question that fits decides the case.")

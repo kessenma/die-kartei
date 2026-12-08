@@ -23,7 +23,7 @@ struct GrammarProgressEmptySection: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Noch keine Runden · No rounds yet")
+                Text(verbatim: BilingualLabel.text("Noch keine Runden · No rounds yet"))
                     .font(.subheadline)
                     .fontWeight(.medium)
                 Text("Play a story, a Schnellrunde or any exercise and your time, your days and your accuracy per case show up here.")
@@ -57,7 +57,7 @@ struct GrammarDaysSection: View {
             }
             .padding(.vertical, 6)
         } header: {
-            Text("Grammatik-Tage · Grammar days")
+            Text(verbatim: BilingualLabel.text("Grammatik-Tage · Grammar days"))
                 .themedSectionHeader()
         } footer: {
             Text("Darker is longer. Grammar only — Home's calendar counts every kind of study.")
@@ -102,7 +102,7 @@ struct GrammarExercisesSection: View {
                 }
             }
         } header: {
-            Text("Zeit pro Übung · Time per exercise")
+            Text(verbatim: BilingualLabel.text("Zeit pro Übung · Time per exercise"))
                 .themedSectionHeader()
         } footer: {
             Text("Longest first. Counted from the rounds themselves, so these minutes can differ a little from the grammar time on Home.")
@@ -157,7 +157,7 @@ struct GrammarCaseSection: View {
             GrammarCaseSummary(rounds: progress.rounds, answers: progress.answers,
                                firstTry: progress.firstTry, perCase: progress.perCase)
         } header: {
-            Text("Pro Fall · Per case")
+            Text(verbatim: BilingualLabel.text("Pro Fall · Per case"))
                 .themedSectionHeader()
         } footer: {
             if progress.perCase.isEmpty {
@@ -182,7 +182,7 @@ struct GrammarHistoryRowSection: View {
             NavigationLink {
                 KasusHistoryView()
             } label: {
-                GrammarShelfRow(title: "Verlauf · Your rounds",
+                GrammarShelfRow(title: BilingualLabel.text("Verlauf · Your rounds"),
                                 subtitle: latest.map(lastRoundLine) ?? "Every scored round, day by day") {
                     GrammarRowChip(symbol: "clock.arrow.circlepath")
                 } trailing: {

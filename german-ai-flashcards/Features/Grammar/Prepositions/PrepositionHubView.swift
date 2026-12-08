@@ -267,7 +267,7 @@ struct PrepositionHubView: View {
             .buttonStyle(.plain)
             #endif
         } header: {
-            Text("In Arbeit · In progress")
+            BiText("In Arbeit · In progress")
         } footer: {
             Text("New and still being tuned: the verbs from class and their scenes. These may change.")
         }

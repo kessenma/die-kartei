@@ -57,7 +57,7 @@ struct GrammarDayStrip: View {
                     GrammarDayStrip(weeks: 13, metrics: metrics)
                         .padding(.vertical, 6)
                 } header: {
-                    Text("Grammatik-Tage · Grammar days").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Grammatik-Tage · Grammar days")).themedSectionHeader()
                 }
                 .themedListRow()
             }

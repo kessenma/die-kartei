@@ -230,24 +230,24 @@ extension GrammarShelfRow where Trailing == EmptyView {
             NavigationStack {
                 List {
                     Section {
-                        GrammarTaskRow(icon: .art(.ideaCard), title: "Lektion · The idea",
+                        GrammarTaskRow(icon: .art(.ideaCard), title: BilingualLabel.text("Lektion · The idea"),
                                        subtitle: "What this case is · about 2 min",
                                        done: true, tail: .read, tint: CasePalette.color(.dativ))
-                        GrammarTaskRow(icon: .art(.wordGap), title: "Schnellrunde · Quick round",
+                        GrammarTaskRow(icon: .art(.wordGap), title: BilingualLabel.text("Schnellrunde · Quick round"),
                                        subtitle: "10 Sätze · Nom + Dat",
                                        done: false, tail: .play, tint: CasePalette.color(.dativ))
-                        GrammarTaskRow(icon: .art(.beatTheClock), title: "Blitzrunde · Speed round",
+                        GrammarTaskRow(icon: .art(.beatTheClock), title: BilingualLabel.text("Blitzrunde · Speed round"),
                                        subtitle: "60 seconds, as many as you can · best 14",
                                        tail: .play)
-                        GrammarTaskRow(icon: .art(.matchPairs), title: "Paare finden · Match",
+                        GrammarTaskRow(icon: .art(.matchPairs), title: BilingualLabel.text("Paare finden · Match"),
                                        subtitle: "Verb and preposition, side by side", tail: .none)
-                        GrammarTaskRow(icon: .symbol("cube.fill"), title: "Verb-Szenen · Scenes",
+                        GrammarTaskRow(icon: .symbol("cube.fill"), title: BilingualLabel.text("Verb-Szenen · Scenes"),
                                        subtitle: "No drawing of its own yet", tail: .play)
                         GrammarTaskRow(icon: .art(.ideaCard), title: "Perfekt · Lektion",
                                        subtitle: "The spoken past", tail: .read,
                                        shaky: true, level: "A2")
                     } header: {
-                        Text("Üben · Practice").themedSectionHeader()
+                        Text(verbatim: BilingualLabel.text("Üben · Practice")).themedSectionHeader()
                     }
                     Section {
                         GrammarShelfRow(title: "③ Dativ · The receiver",
@@ -264,12 +264,12 @@ extension GrammarShelfRow where Trailing == EmptyView {
                                 }
                             }
                         }
-                        GrammarShelfRow(title: "Die Endungstabelle · The endings table",
+                        GrammarShelfRow(title: BilingualLabel.text("Die Endungstabelle · The endings table"),
                                         subtitle: "Formen · Sinn · Takt, every cell in 3D") {
                             GrammarRowChip(symbol: "tablecells")
                         }
                     } header: {
-                        Text("Nachschlagen · Look it up").themedSectionHeader()
+                        Text(verbatim: BilingualLabel.text("Nachschlagen · Look it up")).themedSectionHeader()
                     }
                 }
                 .themedListScreen()
@@ -289,10 +289,10 @@ extension GrammarShelfRow where Trailing == EmptyView {
 #Preview("Launcher rows · accessibility size") {
     NavigationStack {
         List {
-            GrammarTaskRow(icon: .art(.wordGap), title: "Schnellrunde · Quick round",
+            GrammarTaskRow(icon: .art(.wordGap), title: BilingualLabel.text("Schnellrunde · Quick round"),
                            subtitle: "10 Sätze · Nom + Dat", done: false, tail: .play,
                            tint: CasePalette.color(.dativ))
-            GrammarTaskRow(icon: .art(.ideaCard), title: "Lektion · The idea",
+            GrammarTaskRow(icon: .art(.ideaCard), title: BilingualLabel.text("Lektion · The idea"),
                            subtitle: "What this case is · about 2 min", done: true, tail: .read,
                            tint: CasePalette.color(.dativ))
             GrammarShelfRow(title: "③ Dativ · The receiver", subtitle: "dem · der · dem · den",

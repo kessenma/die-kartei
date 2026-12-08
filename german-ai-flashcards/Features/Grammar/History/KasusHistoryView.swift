@@ -102,7 +102,7 @@ struct KasusHistoryView: View {
             if entries.isEmpty {
                 Section {
                     ContentUnavailableView(
-                        "Noch keine Runden · No rounds yet",
+                        String.bi("Noch keine Runden · No rounds yet"),
                         systemImage: "clock.arrow.circlepath",
                         description: Text(emptyDescription)
                     )
@@ -116,7 +116,7 @@ struct KasusHistoryView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle(topic.map { "Deine Runden · \($0.germanTitle)" } ?? "Verlauf · Your rounds")
+        .navigationTitle(topic.map { "Deine Runden · \($0.germanTitle)" } ?? String.bi("Verlauf · Your rounds"))
         .navigationBarTitleDisplayMode(.inline)
         .contentMargins(.top, 8, for: .scrollContent)
     }
@@ -170,7 +170,7 @@ struct KasusHistoryView: View {
         return Section {
             GrammarCaseSummary(rounds: entries.count, answers: asked, firstTry: firstTry, perCase: perCase)
         } header: {
-            Text("Insgesamt · All time")
+            BiText("Insgesamt · All time")
                 .themedSectionHeader()
         } footer: {
             if !perCase.isEmpty {

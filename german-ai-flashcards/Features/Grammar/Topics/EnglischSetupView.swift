@@ -78,7 +78,7 @@ struct EnglischSetupView: View {
                 }
             }
         } header: {
-            Text("Diese Runde · This round").themedSectionHeader()
+            BiText("Diese Runde · This round").themedSectionHeader()
         } footer: {
             if units.isEmpty {
                 Text("Nothing to practise here yet.")
@@ -104,11 +104,11 @@ struct EnglischSetupView: View {
                 .foregroundStyle(.secondary)
 
             if !isAutomatic {
-                Button("Wieder automatisch · Follow my level") { storedHelp = "" }
+                Button(bi: "Wieder automatisch · Follow my level") { storedHelp = "" }
                     .font(.subheadline)
             }
         } header: {
-            Text("Wie viel Hilfe? · How much help").themedSectionHeader()
+            BiText("Wie viel Hilfe? · How much help").themedSectionHeader()
         } footer: {
             if isAutomatic {
                 Text("Dein Level \(level.rawValue) picked this. Changing it here doesn't change your level.")

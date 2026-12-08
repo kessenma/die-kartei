@@ -168,7 +168,7 @@ struct GrammarBereichView: View {
             }
         } label: {
             GrammarTaskRow(icon: .art(kind.meta.art),
-                           title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                           title: BilingualLabel.text(de: kind.meta.germanTitle, en: kind.meta.englishTitle),
                            subtitle: "\(kind.meta.blurb) · about \(kind.meta.minutes) min",
                            done: played(kind), tail: .play)
         }
@@ -190,7 +190,7 @@ struct GrammarBereichView: View {
         } label: {
             switch sheet {
             case .articleRules:
-                GrammarShelfRow(title: "Die 18 Regeln · The gender patterns",
+                GrammarShelfRow(title: String.bi("Die 18 Regeln · The gender patterns"),
                                 subtitle: "How far each ending can be trusted") {
                     GrammarRowChip(symbol: "list.bullet.rectangle")
                 }
@@ -214,14 +214,14 @@ struct GrammarBereichView: View {
                     NavigationLink {
                         PerfektVerbsDoor()
                     } label: {
-                        GrammarShelfRow(title: "Perfekt-Verben · Past tense verbs",
+                        GrammarShelfRow(title: String.bi("Perfekt-Verben · Past tense verbs"),
                                         subtitle: "sein or haben, participles, prefixes, as cards") {
                             GrammarRowChip(symbol: "clock.arrow.circlepath")
                         }
                     }
                 }
             } header: {
-                Text("Mehr dazu · More on this").themedSectionHeader()
+                BiText("Mehr dazu · More on this").themedSectionHeader()
             }
         }
     }
@@ -233,7 +233,7 @@ struct GrammarBereichView: View {
             NavigationLink {
                 KasusUnitView(unit: .dativ, modelManager: modelManager, mlxService: mlxService)
             } label: {
-                GrammarShelfRow(title: "Dativ-Verben · The verb decides",
+                GrammarShelfRow(title: String.bi("Dativ-Verben · The verb decides"),
                                 subtitle: "A drill in the Dativ unit") {
                     GrammarRowChip(symbol: "hand.raised.fill")
                 }

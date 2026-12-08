@@ -102,12 +102,12 @@ struct EndungsWerkstattView: View {
             Button {
                 flipping == nil ? startFlipping() : stopFlipping()
             } label: {
-                Label(flipping == nil ? "Durchblättern · Flip through the cases" : "Anhalten · Stop",
+                Label(flipping == nil ? BilingualLabel.text("Durchblättern · Flip through the cases") : BilingualLabel.text("Anhalten · Stop"),
                       decorativeSystemImage: flipping == nil ? "play.fill" : "pause.fill")
                     .font(.subheadline.weight(.medium))
             }
         } header: {
-            Text("Fall · Case").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Fall · Case")).themedSectionHeader()
         } footer: {
             Text("The ending takes the case's color. The stem never changes.")
         }
@@ -129,7 +129,7 @@ struct EndungsWerkstattView: View {
                 }
             }
         } header: {
-            Text("Genus · Gender").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Genus · Gender")).themedSectionHeader()
         } footer: {
             if !choice.hasPlural {
                 Text("„\(choice.label)“ has no plural. Use keine or meine instead.")
@@ -155,7 +155,7 @@ struct EndungsWerkstattView: View {
                 .padding(.vertical, 2)
             }
         } header: {
-            Text("Wort · Word").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Wort · Word")).themedSectionHeader()
         } footer: {
             Text("ein, kein and the possessives share one set of endings. dieser, jeder and welcher take der's.")
         }
@@ -184,7 +184,7 @@ struct EndungsWerkstattView: View {
                 }
             }
         } header: {
-            Text("Bau das Wort · Build the word").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Bau das Wort · Build the word")).themedSectionHeader()
         } footer: {
             Text("Ten sentences, each with a gap. Tap the ending that fits and watch it snap onto the stem.")
         }

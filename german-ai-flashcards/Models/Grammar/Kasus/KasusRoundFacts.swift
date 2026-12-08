@@ -14,7 +14,7 @@ import Foundation
 /// Copy about a recorded round that both apps' screens show.
 enum KasusRoundCopy {
     /// „Lösung angezeigt · Answers shown“, for a round whose answers Lösung zeigen showed.
-    static let answersShown = "Lösung angezeigt · Answers shown"
+    static var answersShown: String { BilingualLabel.text("Lösung angezeigt · Answers shown") }
 }
 
 protocol KasusRoundFacts {

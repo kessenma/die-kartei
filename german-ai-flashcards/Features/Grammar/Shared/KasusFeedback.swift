@@ -43,8 +43,8 @@ enum KasusVerdict: Hashable {
     var title: String {
         switch self {
         case .right: "Richtig!"
-        case .slip:  "Fast · Almost"
-        case .miss:  "Nicht ganz · Not quite"
+        case .slip:  BilingualLabel.text("Fast · Almost")
+        case .miss:  BilingualLabel.text("Nicht ganz · Not quite")
         }
     }
 

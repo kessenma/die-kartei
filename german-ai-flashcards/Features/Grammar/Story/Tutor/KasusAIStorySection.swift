@@ -73,12 +73,12 @@ struct KasusAIStorySection: View {
                             Button(role: .destructive) {
                                 pendingDelete = row
                             } label: {
-                                Label("Löschen · Delete", systemImage: "trash")
+                                Label(bi: "Löschen · Delete", systemImage: "trash")
                             }
                         }
                 }
             } header: {
-                Text("Deine KI-Geschichten · Your AI stories")
+                BiText("Deine KI-Geschichten · Your AI stories")
                     .themedSectionHeader()
             } footer: {
                 if availability != .hidden {
@@ -92,7 +92,7 @@ struct KasusAIStorySection: View {
                 titleVisibility: .visible,
                 presenting: pendingDelete
             ) { row in
-                Button("Löschen · Delete", role: .destructive) {
+                Button(bi: "Löschen · Delete", role: .destructive) {
                     KasusStoryStore.delete(row, in: modelContext)
                     pendingDelete = nil
                 }
@@ -164,7 +164,7 @@ struct KasusAIStorySection: View {
     }
 
     private func title(active: Bool) -> some View {
-        Text("Neue Geschichte · New story (KI)")
+        BiText("Neue Geschichte · New story (KI)")
             .font(.subheadline)
             .fontWeight(.medium)
             .foregroundStyle(active ? .primary : .secondary)

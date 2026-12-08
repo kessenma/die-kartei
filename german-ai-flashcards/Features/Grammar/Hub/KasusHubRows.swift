@@ -184,7 +184,7 @@ struct KasusStoriesSection: View {
                     storyRow(story)
                 }
             } header: {
-                Text("Geschichten · Stories")
+                Text(verbatim: BilingualLabel.text("Geschichten · Stories"))
                     .themedSectionHeader()
             } footer: {
                 Text("Read the story, mark the cases, then fill in the endings. About 8 minutes.")
@@ -288,7 +288,7 @@ struct KasusMoreSection: View {
                     }
                 }
             } header: {
-                Text("Mehr dazu · Also for this case")
+                Text(verbatim: BilingualLabel.text("Mehr dazu · Also for this case"))
                     .themedSectionHeader()
             } footer: {
                 Text(links == [.articles]
@@ -330,9 +330,9 @@ struct KasusMoreSection: View {
         switch link {
         case .cards(.akkusativ?): "Präpositionen mit Akkusativ"
         case .cards(.dativ?):     "Präpositionen mit Dativ"
-        case .cards(.wechsel?):   "Wo oder Wohin? · Two-way"
+        case .cards(.wechsel?):   BilingualLabel.text("Wo oder Wohin? · Two-way")
         case .cards(.genitiv?):   "Präpositionen mit Genitiv"
-        case .cards(nil):         "Alle Präpositionen · Every group"
+        case .cards(nil):         BilingualLabel.text("Alle Präpositionen · Every group")
         case .articles:           "Der · Die · Das"
         }
     }

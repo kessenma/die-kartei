@@ -171,7 +171,7 @@ struct KasusUnitView: View {
                     Button {
                         showLesson = true
                     } label: {
-                        Label("Lektion · Understand this case", systemImage: "lightbulb")
+                        Label(bi: "Lektion · Understand this case", systemImage: "lightbulb")
                             .font(.subheadline.weight(.medium))
                     }
                     .buttonStyle(.borderless)
@@ -184,7 +184,7 @@ struct KasusUnitView: View {
                     .buttonStyle(.borderless)
                 }
             } label: {
-                Text("Die Regel · The rule")
+                BiText("Die Regel · The rule")
                     .font(.subheadline.weight(.semibold))
             }
         }
@@ -304,7 +304,7 @@ struct KasusUnitView: View {
             router.launch(.grammarDrill(drillSession(kind)))
         } label: {
             GrammarTaskRow(icon: .art(kind.meta.art),
-                           title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                           title: BilingualLabel.text(de: kind.meta.germanTitle, en: kind.meta.englishTitle),
                            subtitle: rowDetail(kind))
         }
         .buttonStyle(.plain)
@@ -324,7 +324,7 @@ struct KasusUnitView: View {
                 quickRoundRow(kind)
             }
         } header: {
-            Text("Üben · Practice")
+            BiText("Üben · Practice")
                 .themedSectionHeader()
         } footer: {
             Text("Pick the article that fits the sentence, or in Bau das Wort just its ending. Every miss shows which case it is and why; the Blitzrunde saves the misses for the end.")
@@ -377,12 +377,12 @@ struct KasusUnitView: View {
                 NavigationLink {
                     KasusHistoryView(topic: .kasus(unit))
                 } label: {
-                    Text(played.count > 3 ? "Alle anzeigen · All \(played.count)" : "Alle anzeigen · Show all")
+                    BiText(played.count > 3 ? "Alle anzeigen · All \(played.count)" : "Alle anzeigen · Show all")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.tint)
                 }
             } header: {
-                Text("Deine Runden · Your rounds")
+                BiText("Deine Runden · Your rounds")
                     .themedSectionHeader()
             }
         }

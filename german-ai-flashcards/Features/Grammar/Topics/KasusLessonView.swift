@@ -315,7 +315,7 @@ struct KasusLessonSceneView: View {
                 Button {
                     playing.toggle()
                 } label: {
-                    Label(playing ? "Stopp" : "Abspielen · Play", decorativeSystemImage: playing ? "stop.fill" : "play.fill")
+                    Label(playing ? "Stopp" : BilingualLabel.text("Abspielen · Play"), decorativeSystemImage: playing ? "stop.fill" : "play.fill")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
@@ -352,7 +352,7 @@ struct KasusMnemonicCard: View {
                 KasusLessonSceneView(scene: scene, height: 130)
             }
             Label {
-                Text(mnemonic.title)
+                Text(verbatim: BilingualLabel.text(mnemonic.title))
                     .font(.subheadline.weight(.semibold))
             } icon: {
                 Image(systemName: mnemonic.symbol)

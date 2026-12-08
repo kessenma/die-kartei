@@ -70,7 +70,7 @@ struct KasusConfusionCard: View {
             Section {
                 KasusConfusionCard(pair: KasusConfusionPair(a: "dem", b: "den", count: 9), session: session) {}
             } header: {
-                Text("Dein Verwechslungs-Paar · Your mix-up")
+                Text(verbatim: BilingualLabel.text("Dein Verwechslungs-Paar · Your mix-up"))
             }
         }
     }

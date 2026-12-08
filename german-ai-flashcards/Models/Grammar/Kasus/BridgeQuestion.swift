@@ -52,7 +52,9 @@ nonisolated struct BridgeQuestion: Identifiable, Hashable {
     var sentences: [String] { [englishSentence, pronounSentence, articleSentence] }
     var answers: [String] { [englishAnswer, pronounAnswer, articleAnswer] }
     var options: [[String]] { [englishOptions, pronounOptions, articleOptions] }
-    static let stageLabels = ["Englisch · English", "Pronomen · Pronoun", "Artikel · Article"]
+    static var stageLabels: [String] {
+        ["Englisch · English", "Pronomen · Pronoun", "Artikel · Article"].map { BilingualLabel.text($0) }
+    }
 
     /// The article sentence split around its blank.
     var articleParts: (before: String, after: String) {

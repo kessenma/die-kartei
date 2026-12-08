@@ -437,7 +437,7 @@ struct KasusLabView: View {
                         .foregroundStyle(.orange)
                 }
                 HStack(spacing: 8) {
-                    readsButton(run, value: true, title: "Liest sich richtig · Reads right", symbol: "hand.thumbsup")
+                    readsButton(run, value: true, title: String.bi("Liest sich richtig · Reads right"), symbol: "hand.thumbsup")
                     readsButton(run, value: false, title: "falsch · wrong", symbol: "hand.thumbsdown")
                 }
                 .padding(.top, 2)

@@ -97,7 +97,7 @@ struct KasusStoryView: View {
                 if let playable {
                     stepContent(playable)
                 } else if didSetUp {
-                    ContentUnavailableView("Geschichte nicht gefunden · Story not found",
+                    ContentUnavailableView(BilingualLabel.text("Geschichte nicht gefunden · Story not found"),
                                            systemImage: "book.closed")
                 } else {
                     Color.clear
@@ -362,7 +362,7 @@ struct KasusStoryView: View {
                 Button {
                     go(to: .finden)
                 } label: {
-                    Text("Markieren · Mark the case")
+                    Text(verbatim: BilingualLabel.text("Markieren · Mark the case"))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -375,7 +375,7 @@ struct KasusStoryView: View {
     /// before it becomes an exercise.
     private func questionCard(_ question: KasusStory.Question) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Frage · Question")
+            Text(verbatim: BilingualLabel.text("Frage · Question"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Text(question.de)
@@ -436,7 +436,7 @@ struct KasusStoryView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ergebnis · Result")
+                    Text(verbatim: BilingualLabel.text("Ergebnis · Result"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
                     // „5 / 8 richtig“, as the tray says it after Prüfen.
@@ -478,7 +478,7 @@ struct KasusStoryView: View {
 
                 if !misses.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Die Fehler · Your misses")
+                        Text(verbatim: BilingualLabel.text("Die Fehler · Your misses"))
                             .font(.subheadline.weight(.semibold))
                         if !answersShow {
                             HStack(spacing: 10) {
@@ -542,7 +542,7 @@ struct KasusStoryView: View {
                 .font(.body)
             }
             if pick == nil {
-                Text(round.revealed.contains(gap.id) ? KasusRoundCopy.answersShown : "Leer · Left empty")
+                Text(round.revealed.contains(gap.id) ? KasusRoundCopy.answersShown : BilingualLabel.text("Leer · Left empty"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
@@ -626,7 +626,7 @@ struct KasusStoryView: View {
                 endingsPlay.retry()
                 step = .einsetzen
             } label: {
-                Text("Noch mal · Retry")
+                Text(verbatim: BilingualLabel.text("Noch mal · Retry"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)

@@ -159,7 +159,7 @@ struct KasusMarkStepView: View {
             if let round = play.round {
                 content(round)
             } else {
-                ContentUnavailableView("Nichts zu markieren · Nothing to mark", systemImage: "highlighter",
+                ContentUnavailableView(BilingualLabel.text("Nichts zu markieren · Nothing to mark"), systemImage: "highlighter",
                                        description: Text("This story has no words to mark in this unit."))
             }
         }
@@ -454,7 +454,7 @@ struct KasusMarkStepView: View {
             }
             nextButton
         } else {
-            let title = round.mode == .sofort ? "Fertig · Done" : "Prüfen · Check"
+            let title = round.mode == .sofort ? BilingualLabel.text("Fertig · Done") : BilingualLabel.text("Prüfen · Check")
             Button {
                 if round.marked.isEmpty { confirmEmptyCheck = true } else { check() }
             } label: {
@@ -465,7 +465,7 @@ struct KasusMarkStepView: View {
             .controlSize(.large)
             .confirmationDialog("Nothing is marked yet", isPresented: $confirmEmptyCheck, titleVisibility: .visible) {
                 Button(title, action: check)
-                Button("Weiter markieren · Keep marking", role: .cancel) {}
+                Button(BilingualLabel.text("Weiter markieren · Keep marking"), role: .cancel) {}
             } message: {
                 Text("Every word to find counts as missed, and you'll see where they were.")
             }
@@ -687,7 +687,7 @@ struct KasusMarkStepView: View {
             Label("Übersehen", decorativeSystemImage: "circle.dashed")
                 .foregroundStyle(round.kasus.color)
         case .notCounted?:
-            Text("Nicht gezählt · Not counted")
+            Text(verbatim: BilingualLabel.text("Nicht gezählt · Not counted"))
                 .foregroundStyle(.secondary)
         case nil:
             if let kasus = word?.role.kasus {

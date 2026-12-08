@@ -729,7 +729,7 @@ struct KasusEndingsStepView: View {
                 Button {
                     if round.isFinished { play.activeGap = nil } else { advance(from: gap.id) }
                 } label: {
-                    Text(round.isFinished ? "Fertig · Done" : "Weiter")
+                    Text(round.isFinished ? BilingualLabel.text("Fertig · Done") : "Weiter")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -744,15 +744,15 @@ struct KasusEndingsStepView: View {
             Button {
                 if round.allFilled { check() } else { confirmCheck = true }
             } label: {
-                Text("Prüfen · Check")
+                Text(verbatim: BilingualLabel.text("Prüfen · Check"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             // Even with nothing filled: after the question, it's how to give up and see the answers.
             .confirmationDialog(emptyGapsTitle, isPresented: $confirmCheck, titleVisibility: .visible) {
-                Button("Prüfen · Check", action: check)
-                Button("Weiter ausfüllen · Keep filling", role: .cancel) {}
+                Button(BilingualLabel.text("Prüfen · Check"), action: check)
+                Button(BilingualLabel.text("Weiter ausfüllen · Keep filling"), role: .cancel) {}
             } message: {
                 Text("An empty gap counts as not answered.")
             }
@@ -854,7 +854,7 @@ struct KasusEndingsStepView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             case .leftEmpty:
-                Label("\(KasusItemOutcome.unanswered.germanLabel) · \(KasusItemOutcome.unanswered.englishLabel)",
+                Label(BilingualLabel.text(de: KasusItemOutcome.unanswered.germanLabel, en: KasusItemOutcome.unanswered.englishLabel),
                       decorativeSystemImage: KasusItemOutcome.unanswered.symbol)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -873,7 +873,7 @@ struct KasusEndingsStepView: View {
 
     private var resultButton: some View {
         Button(action: onShowResult) {
-            Text("Ergebnis · Result")
+            Text(verbatim: BilingualLabel.text("Ergebnis · Result"))
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
@@ -923,7 +923,7 @@ struct KasusEndingsStepView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "tablecells")
                         .accessibilityHidden(true)
-                    Text(tableOpen ? "Endungstabelle" : "Tabelle zeigen · Show the table")
+                    Text(tableOpen ? "Endungstabelle" : BilingualLabel.text("Tabelle zeigen · Show the table"))
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.down")
                         .rotationEffect(.degrees(tableOpen ? 0 : -90))

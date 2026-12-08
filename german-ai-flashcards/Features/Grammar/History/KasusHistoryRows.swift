@@ -183,8 +183,8 @@ enum KasusHistoryFormat {
     /// Heute · Today, Gestern · Yesterday, else „Montag, 21. September“.
     static func dayTitle(_ day: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(day) { return "Heute · Today" }
-        if calendar.isDateInYesterday(day) { return "Gestern · Yesterday" }
+        if calendar.isDateInToday(day) { return BilingualLabel.text("Heute · Today") }
+        if calendar.isDateInYesterday(day) { return BilingualLabel.text("Gestern · Yesterday") }
         var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
         style.locale = Locale(identifier: "de_DE")
         if !calendar.isDate(day, equalTo: .now, toGranularity: .year) { style = style.year() }
