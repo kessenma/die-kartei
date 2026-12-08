@@ -76,6 +76,7 @@ struct ConversationView: View {
                 )
                 engine = e
                 e.onAppear()
+                ConversationVoiceDebug.hold(e)
             }
         }
         .onDisappear {
@@ -342,6 +343,10 @@ struct ConversationView: View {
                     Label("Replies stay silent while you type", systemImage: "speaker.slash.fill")
                 } else {
                     Toggle("Auto-play replies", isOn: $modelManager.autoPlayReplies)
+                    Toggle("Hands-free turns", isOn: Binding(
+                        get: { engine.handsFree.isOn },
+                        set: { engine.setHandsFree($0) }
+                    ))
                 }
                 Button {
                     showVoiceSettings = true
@@ -391,6 +396,13 @@ struct ConversationView: View {
                     if engine.phase == .thinking {
                         if engine.streamingReply.isEmpty {
                             TypingIndicator(model: config.model)
+                            if let filler = engine.fillerText {
+                                // The tutor's short spoken filler while it thinks.
+                                Label(filler, systemImage: "speaker.wave.2.fill")
+                                    .font(.footnote.italic())
+                                    .foregroundStyle(.secondary)
+                                    .transition(.opacity)
+                            }
                         } else {
                             AssistantStreamingView(text: engine.streamingReply, model: config.model)
                         }
@@ -493,6 +505,18 @@ struct ConversationView: View {
                         if engine.requireModelReady(orRun: { showSayIt = true }) { showSayIt = true }
                     }
                 }
+            }
+
+            if let caption = engine.handsFreeCaption {
+                HandsFreeBar(
+                    caption: caption,
+                    paused: engine.handsFree.isPaused,
+                    listening: engine.handsFree.isListening,
+                    tint: theme.accent,
+                    onPause: { engine.pauseHandsFree() },
+                    onResume: { engine.resumeHandsFree() }
+                )
+                .transition(.opacity)
             }
 
             let status = statusText(engine)
@@ -669,7 +693,8 @@ struct ConversationView: View {
         case .thinking:     return "…"
         case .listening:
             let t = engine.liveTranscript.trimmingCharacters(in: .whitespacesAndNewlines)
-            return t.isEmpty ? "Listening… tap to stop" : t
+            if t.isEmpty { return engine.handsFree.isListening ? "Listening…" : "Listening… tap to stop" }
+            return t
         case .idle:
             let typing = engine.inputMode == .type
             if !engine.isModelReady {

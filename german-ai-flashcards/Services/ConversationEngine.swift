@@ -47,7 +47,7 @@ extension ConversationSession where Host == SwiftDataConversationHost {
                 conversation: conversation, modelContext: modelContext, modelManager: modelManager),
             config: cfg,
             tutor: mlxService,
-            speechInput: SpeechRecognitionService(),
+            speechInput: ConversationVoiceDebug.speechInput() ?? SpeechRecognitionService(),
             speechOutput: AppSpeechOutput(),
             reviewer: reviewer
         )
@@ -114,14 +114,33 @@ final class SwiftDataConversationHost: ConversationHost {
 }
 
 /// The tutor's voice on iOS: `SpeechService` (AVSpeechSynthesizer) and Stammtisch's pub noise.
+/// An English reply with German inside goes through `SpeechService`'s segment queue, each stretch
+/// in its own voice (German: the learner's chosen voice; English: `EnglishVoice`).
 @MainActor
-final class AppSpeechOutput: SpeechOutput {
+final class AppSpeechOutput: SpeechOutput, MixedLanguageSpeaking {
     func speak(_ text: String, slow: Bool, onWord: @escaping (NSRange) -> Void, onFinish: @escaping () -> Void) {
         SpeechService.shared.speak(text, slow: slow, onWord: onWord, onFinish: onFinish)
     }
     func stop() { SpeechService.shared.stop() }
     func startBackgroundNoise() { StammtischNoise.shared.start() }
     func stopBackgroundNoise() { StammtischNoise.shared.stop() }
+
+    var canSpeakEnglish: Bool { EnglishVoice.identifier != nil }
+
+    func speak(segments: [SpokenSegment], slow: Bool, onWord: @escaping (NSRange) -> Void,
+               onFinish: @escaping () -> Void) {
+        SpeechService.shared.speak(segments: Self.queue(segments, englishVoice: EnglishVoice.identifier),
+                                   slow: slow, onWord: onWord, onFinish: onFinish)
+    }
+
+    /// `SpeechService`'s queue for a two-language reply: English stretches in `englishVoice`,
+    /// German ones in the learner's voice (nil), each with its offset for the read-along highlight.
+    static func queue(_ segments: [SpokenSegment], englishVoice: String?) -> [SpeechService.Segment] {
+        segments.map {
+            SpeechService.Segment(text: $0.text, voiceIdentifier: $0.language == .english ? englishVoice : nil,
+                                  rangeOffset: $0.range.location)
+        }
+    }
 }
 
 extension ChatMessage: TutorChatMessage {}

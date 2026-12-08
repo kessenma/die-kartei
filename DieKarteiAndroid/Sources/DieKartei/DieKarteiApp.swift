@@ -34,6 +34,8 @@ let logger: Logger = Logger(subsystem: "com.kessenma.diekartei", category: "DieK
         ContentView()
             .task {
                 logger.info("Skip app logs are viewable in the Xcode console for iOS; Android logs can be viewed in Studio or using adb logcat")  // android-copy-ok: a developer log
+                // Debug builds: `parakeet.debugProbe` runs the WAV probe (ParakeetViews.swift).
+                ParakeetProbe.runAtLaunchIfAsked()
             }
     }
 }

@@ -17,10 +17,10 @@ struct StammtischBar: View {
 
     @State var remaining: Int?
 
-    /// Waiting on the learner: the tutor spoke last, nothing runs, nothing is playing.
+    /// Waiting on the learner: the tutor spoke last, nothing runs, nothing is playing. With
+    /// hands-free turns the mic is already open then: it counts until the learner starts speaking.
     private var waitingOnLearner: Bool {
-        engine.phase == .idle && !engine.isRecording && engine.speakingMessageID == nil && !isTyping
-            && engine.conversation.sortedMessages.last.map { !$0.isUser } == true
+        engine.waitingOnLearner(isTyping: isTyping)
     }
 
     private var clockKey: String {

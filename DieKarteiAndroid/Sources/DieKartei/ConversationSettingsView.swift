@@ -73,6 +73,9 @@ struct ConversationSettingsView: View {
                 Text("Replies are spoken aloud automatically, except while you're typing your turns. You can always replay them.")
             }
 
+            // Hands-free turns, fillers, German words in the German voice (shared with iOS).
+            ConversationVoiceSection()
+
             Section {
                 Picker("Hints per request", selection: $hintCount) {
                     ForEach(Array(ChatPrefs.hintCountRange), id: \.self) { n in Text("\(n)").tag(n) }

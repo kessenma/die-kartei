@@ -66,6 +66,8 @@ struct TutorModelView: View {
                     .foregroundStyle(.secondary)
                 #endif
             }
+            // Parakeet: Android's optional speech recognizer (docs/SPRECHSPIELE.md ▸ C).
+            ParakeetModelSection()
         }
         .themedListScreen()
         .navigationBarTitleDisplayMode(.inline)
@@ -401,7 +403,11 @@ struct GespraechView: View {
                 }
             }
         }
-        .onDisappear { session?.tearDown() }
+        .onDisappear {
+            session?.tearDown()
+            // Parakeet stays loaded only while a chat is open (docs/SPRECHSPIELE.md ▸ C ▸ Memory).
+            GermanListener.release()
+        }
         // As iOS: time stops (and is saved) while the app is in the background.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { session?.resume() } else { session?.pause() }
@@ -479,6 +485,7 @@ struct GespraechView: View {
                 .themedListRow()
 
             ConversationInputSection(inputMode: $choices.inputMode).themedListRow()
+            ConversationVoiceSection().themedListRow()
 
             ConversationLearningAidsSection(autoHints: $choices.autoHints, voiceSettings: VoiceSettingsDestination())
                 .themedListRow()
@@ -732,17 +739,20 @@ struct GespraechView: View {
             host: host,
             config: config,
             tutor: store,
-            speechInput: AndroidSpeechInput(),
+            // Parakeet when it's downloaded and on, else Android's recognizer (GermanListener).
+            speechInput: GermanListener.makeInput(),
             speechOutput: GermanVoicePlayer.shared,
             reviewer: reviewer
         )
         self.host = host
         session = new
         new.onAppear()
+        GermanListener.prepare()
     }
 
     func restart() {
         session?.tearDown()
+        GermanListener.release()
         session = nil
         host = nil
         preview = nil
@@ -805,6 +815,12 @@ struct GespraechChat: View {
                     if session.phase == .thinking {
                         Text(session.streamingReply.isEmpty ? "…" : session.streamingReply)
                             .foregroundStyle(.secondary)
+                        if session.streamingReply.isEmpty, let filler = session.fillerText {
+                            // The tutor's short spoken filler while it thinks.
+                            Label(filler, decorativeSystemImage: "speaker.wave.2.fill")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     if session.phase == .loadingModel {
                         // iOS's banner (shared, over `TutorStatus`).
@@ -954,6 +970,9 @@ struct GespraechChat: View {
                 } label: {
                     Label(autoPlay ? "Auto-play replies ✓" : "Auto-play replies", decorativeSystemImage: "speaker.wave.2.fill")
                 }
+                Button { session.setHandsFree(!session.handsFree.isOn) } label: {
+                    Label(session.handsFree.isOn ? "Hands-free turns ✓" : "Hands-free turns", decorativeSystemImage: "ear")
+                }
             }
             Button { showEndConfirm = true } label: {
                 Label("End & summarize", decorativeSystemImage: "flag.checkered")
@@ -988,6 +1007,17 @@ struct GespraechChat: View {
                 // iOS's bar (shared): the reply timer once the tutor stops speaking, and the
                 // one-tap listener replies.
                 StammtischBar(engine: session, options: options, isTyping: !draft.isEmpty)
+            }
+            if let caption = session.handsFreeCaption {
+                // iOS's bar (shared): what hands-free is doing, and Pause / Go on.
+                HandsFreeBar(
+                    caption: caption,
+                    paused: session.handsFree.isPaused,
+                    listening: session.handsFree.isListening,
+                    tint: theme.accent,
+                    onPause: { session.pauseHandsFree() },
+                    onResume: { session.resumeHandsFree() }
+                )
             }
             if session.inputMode == .speak {
                 speakComposer
