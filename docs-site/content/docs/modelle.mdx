@@ -25,11 +25,11 @@ One square for each feature section in these docs, coloured by what it needs:
 - Conversations work on Apple Intelligence, but the tutor corrects more reliably. The app offers the upgrade under New Conversation.
 - Apple Intelligence needs a device that supports it, with it turned on. Without it, and before a download, the app runs everything in the first row.
 
-<Shot id="modell-01-no-teacher" where="sim" alt="Home with the orange card Kein Tutor geladen: drills and der die das work offline, the rest needs a teacher">
-  Home ▸ For You with the "Kein Tutor geladen" card and "Get the teacher". Base fill plus `-onboarding.debugTier none`.
+<Shot id="modell-01-no-teacher" where="sim" alt="Heute with the row Kein Tutor geladen and Get the teacher under Dein Plan">
+  Heute scrolled so the "Kein Tutor geladen" row and "Get the teacher" show under Dein Plan. Base fill plus `-nav.debugTab heute -onboarding.debugTier none`, swipe up once.
 </Shot>
 
-The card on Home says which of these you have. It goes away once a tutor is on your device.
+The row under Dein Plan on Heute says which of these you have. It goes away once a tutor is on your device.
 
 ## Model & Downloads
 
@@ -41,9 +41,9 @@ Intelligence.
   where="sim"
   alt="Model & Downloads: the Gemma 4 E4B German Tutor card with a one-time download, Other sizes, and Built in to iOS"
   marks={[
-    { title: 'Your German tutor', text: 'The best tutor for this device. Tap the card to download it.', x: 22, y: 150 },
-    { title: 'Other sizes', text: 'The smaller tutors. One marked May struggle needs more memory than this device gives an app.', x: 22, y: 314 },
-    { title: 'Built in to iOS', text: "Apple Intelligence. Nothing to download, but weaker at German than the tutors.", x: 22, y: 754 },
+    { title: 'Your German tutor', text: 'The best tutor for this device. Tap the card to download it.', x: 22, y: 176 },
+    { title: 'Other sizes', text: 'The smaller tutors. One marked May struggle needs more memory than this device gives an app.', x: 22, y: 313 },
+    { title: 'Built in to iOS', text: "Apple Intelligence. Nothing to download, but weaker at German than the tutors.", x: 22, y: 697 },
   ]}
 >
   Not-downloaded state, Other sizes expanded, scrolled so the tutor card, Other sizes and Built in to iOS are in view (This device sits above). `-settings.debugOpenModel 1 -onboarding.debugTier apple`, tap Other sizes.

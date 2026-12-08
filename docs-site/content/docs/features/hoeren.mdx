@@ -10,18 +10,20 @@ other way round: the text of the songs you already listen to.
 
 <HoerenIllustration />
 
+Hören is a room in Üben: Üben ▸ Hören, or the Alle › link beside its tiles.
+
 <Shot
   id="hoeren-01-hub"
   where="sim"
   was="hoeren"
-  alt="The Hören hub: Zahlen-Diktat, Diktat and Worum geht's?, recent rounds, and Statistik"
+  alt="The Hören room: Diktat, Zahlen-Diktat, Worum geht's?, Hör-Check and Lieder under Starten, your newest song under Weiter, then Mehr"
   marks={[
-    { title: 'Three exercises', text: "Zahlen-Diktat, Diktat and Worum geht's?.", x: 22, y: 278 },
-    { title: 'Lieder · Songs', text: 'The lyrics of songs you bring in (below).', x: 22, y: 673 },
-    { title: 'Zuletzt · Recent', text: 'Your last rounds; Statistik is further down.', x: 185, y: 790 },
+    { title: 'Starten · Start', text: "Diktat, Zahlen-Diktat and Worum geht's?, the Hör-Check, and Lieder · Songs (below).", x: 14, y: 240 },
+    { title: 'Weiter · Continue', text: 'Your newest song, to pick up where you stopped. Deine Lieder lists the rest.', x: 14, y: 632 },
+    { title: 'Mehr · More', text: 'Statistik: what you hear well.', x: 14, y: 754 },
   ]}
 >
-  Hören hub with the Zuletzt · Recent rows and the Statistik row. `-hoeren.debugSeed 1 -hoeren.debugOpen hub`.
+  Üben ▸ Hören with one song saved. `-nav.debugTab ueben -nav.debugRoom hoeren`.
 </Shot>
 
 ## Zahlen-Diktat · Numbers, heard once
@@ -125,8 +127,7 @@ article, a phrase whole. Cards that are due or were missed come first.
   ]}
 >
   Full screen through the real flow. Seed the deck with a clean name: launch once with
-  `-hoeren.debugOpen diktatWords -hoeren.debugDeckName "Meine Wörter"`, then plain with
-  `-home.showAllActivities 1`: Hören ▸ Diktat ▸ Deck ▸ Meine Wörter.
+  `-hoeren.debugOpen diktatWords -hoeren.debugDeckName "Meine Wörter"`, then plain: Üben ▸ Hören ▸ Diktat ▸ Deck ▸ Meine Wörter.
 </Shot>
 
 - The first letter's case counts here: „haus“ for „Haus“ is listed as a capital slip (still heard).
@@ -206,7 +207,7 @@ Teilweise or Nein.
 
 <Shots>
   <Shot id="hoeren-04-predict" where="sim" alt="Erst raten: the words you expect to hear in a story">
-    The Erst raten card with two or three guessed words. `-hoeren.debugSeed 1` seeds the story as "[debug] Der verpasste Zug" and the card prints that title: with the app terminated, rename it in the sim store (`update ZSTUDYSTORY set ZTITLE='Der verpasste Zug'` in `default.store`), then open it via Hören hub ▸ Worum geht's? (not `-hoeren.debugOpen story`, which looks for the "[debug]" title).
+    The Erst raten card with two or three guessed words. `-hoeren.debugSeed 1` seeds the story as "[debug] Der verpasste Zug" and the card prints that title: with the app terminated, rename it in the sim store (`update ZSTUDYSTORY set ZTITLE='Der verpasste Zug'` in `default.store`), then open it via Üben ▸ Hören ▸ Worum geht's? (not `-hoeren.debugOpen story`, which looks for the "[debug]" title).
   </Shot>
   <Shot id="hoeren-05-gist" where="sim" alt="Vergleichen: your summary beside the story's key points, each ticked Ja, Teilweise or Nein">
     The compare card: your summary, the guesses that came up, key points ticked. Same story as above; Los, hören, Fertig gehört, type a summary, Vergleichen, tick each point, then scroll down a little so the "Ask the tutor (debug)" button is below the frame.
@@ -237,7 +238,7 @@ sent. You can also paste lyrics yourself, and fix a wrong line.
       { title: 'lrclib.net', text: 'Where the lyrics come from, and what is sent.', x: 22, y: 602 },
     ]}
   >
-    The add sheet before a search. Hören ▸ Lieder ▸ + (or `-songs.debugOpen list` and tap +).
+    The add sheet before a search. Üben ▸ Hören ▸ Lieder ▸ + (or `-songs.debugOpen list` and tap +).
   </Shot>
   <Shot
     id="hoeren-19-song-save"
@@ -334,7 +335,7 @@ line has its English; a chorus is translated once.
 
 Your numbers by kind, the mix-ups, the endings you miss in Diktat, and a Hörprofil by level, with
 rounds from your decks on their own line (Aus deinen Decks).
-Every four weeks Today offers a short Hör-Check, eight numbers and three sentences, so you can see
+Every four weeks Dein Plan on Heute offers a short Hör-Check (it's also a row in the Hören room), eight numbers and three sentences, so you can see
 your ear change.
 
 <Shots>
@@ -342,7 +343,7 @@ your ear change.
     Statistik with Zahlen percentages, Verwechslungen and Diktat endings; the Hörprofil too if it fits. `-hoeren.debugSeed 1 -hoeren.debugOpen stats`.
   </Shot>
   <Shot id="hoeren-07-check" where="sim" alt="The Hör-Check: two short parts, numbers and dictation">
-    The Hör-Check screen with its two parts. `-today.debugHoerCheck 1`, tap the Hör-Check step on Today.
+    The Hör-Check screen with its two parts. `-today.debugHoerCheck 1`, tap the Hör-Check row in Dein Plan on Heute (or Üben ▸ Hören ▸ Hör-Check).
   </Shot>
 </Shots>
 

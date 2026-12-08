@@ -10,20 +10,73 @@ Apple Intelligence or the German tutor, both on your device, and the app needs n
 [Das Modell](/modelle/) says what needs what, and where the optional pictures are drawn. What's
 stored where is in the [privacy policy](https://diekartei.app/privacy/).
 
+## Die Tabs · Finding your way
+
+Five tabs: **Heute** for today, **Üben** for every exercise, **Grammatik** for the course,
+**Meins** for what you made or saved, and **Settings**. On iPad and Mac they're a sidebar, with
+the rooms listed under them.
+
 <Shot
-  id="home-01-all-activities"
+  id="home-02-heute"
   where="sim"
-  was="home"
-  alt="The Home screen with All Activities selected: a tile for each area of the app"
+  alt="Heute: the week with the streak, Dein Plan with four rows and their minutes, the Weiter button, and the five tabs"
   marks={[
-    { title: 'For You · All Activities', text: 'For You suggests what to do next. All Activities lists every room.', x: 376, y: 192 },
-    { title: 'Your teacher', text: 'Which model you have. It shows until the German tutor is downloaded, then it goes away.', x: 40, y: 244 },
-    { title: 'One tile per room', text: 'Vocabulary, Grammar, Reading, Speaking, Phrasen, Spiele and Batch, and below them Job prep, Deutschkurs, Schreibblatt, Zeichnen, Schreiben and Hören.', x: 54, y: 381 },
-    { title: 'Tabs', text: 'Home, Grammar, Library and Settings. On the Mac they are a sidebar.', x: 200, y: 795 },
+    { title: 'Deine Serie · Your streak', text: 'This week and the days in a row. Tap the week for the month.', x: 14, y: 207 },
+    { title: 'Dein Plan · Your plan', text: "A few things for today, picked from what's due and what's shaky, plus one skill that changes each day. A row gets its tick when you start it here.", x: 14, y: 382 },
+    { title: 'Weiter', text: 'Starts the first row that isn’t done.', x: 30, y: 690 },
+    { title: 'Tabs', text: 'Heute, Üben, Grammatik, Meins, Settings.', x: 201, y: 790 },
   ]}
 >
-  Home on All Activities with the demo data: the tutor card ("Du nutzt Apple Intelligence"), all tiles, the tab bar.
+  Heute with the demo data, top of the screen. `-screenshots.debugFill 1 -nav.debugTab heute` (wait ~3 s for the streak celebration on the first fill).
 </Shot>
+
+Further down Heute: your newest things (Zuletzt) and a row to [Fortschritt](/features/fortschritt/).
+
+<Shots>
+  <Shot
+    id="home-03-ueben"
+    where="sim"
+    alt="Üben: skill chips at the top, then Wortschatz and Lesen with two tiles a row and an Alle link"
+    marks={[
+      { title: 'Chips', text: 'Jump to a skill.', x: 14, y: 204 },
+      { title: 'Alle ›', text: 'Opens the room with everything in it.', x: 340, y: 254 },
+    ]}
+  >
+    Üben, top. `-nav.debugTab ueben`.
+  </Shot>
+  <Shot
+    id="home-05-meins"
+    where="sim"
+    alt="Meins: Alle Arten with Decks, Gespräche, Geschichten and Lieder and their counts, then Zuletzt"
+    marks={[
+      { title: '+', text: 'Everything you can add, in one menu.', x: 340, y: 82 },
+      { title: 'Alle Arten · Every kind', text: 'Each kind you have, with a count. Kinds you have none of stay hidden.', x: 14, y: 208 },
+      { title: 'Zuletzt · Recent', text: 'Your newest things. Long-press one to pin it to the top.', x: 14, y: 472 },
+    ]}
+  >
+    Meins, top. `-nav.debugTab meins`.
+  </Shot>
+</Shots>
+
+- **Üben** lists every exercise by skill: Wortschatz, Lesen, Hören, Sprechen, Schreiben, Spiele,
+  then Ziele (Deutschkurs, Beruf). Each skill is a **room** with the same order: Starten, Weiter
+  (your newest thing there), Deine … (your things) and Mehr. [Hören](/features/hoeren/) shows one.
+- **Search** sits at the top of Üben. German or English both work: „dictation“ finds Diktat,
+  „homework“ finds Deutschkurs. It finds your own things by title too.
+- **Meins ▸ +** is every way to add something: a deck, a story, a song, a text or link, a photo,
+  a journal entry, a Schreibblatt, a class, a job ad, a phrase, or a `.kartei` file.
+- Tapping the tab you're in goes back to its start.
+- Tab names and headings come in German, English or both: see
+  [Settings ▸ Appearance](/einstellungen/#aussehen--appearance).
+
+<Shots>
+  <Shot id="home-04-ueben-search" where="sim" alt="Üben searching for dictation: one result, Diktat · Dictation">
+    `-nav.debugTab ueben -nav.debugSearch dictation`.
+  </Shot>
+  <Shot id="home-06-meins-plus" where="sim" alt="The Hinzufügen · Add choices over Meins: new deck, story, song, text or link, photo, journal entry, writing sheet">
+    `-nav.debugTab meins -nav.debugPlusMenu 1` (the debug argument shows the choices as a sheet; in the app they're a menu under +).
+  </Shot>
+</Shots>
 
 ## Erste Schritte · Start
 

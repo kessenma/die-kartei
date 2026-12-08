@@ -5,10 +5,11 @@ icon: BookOpen
 ---
 
 Reading has three parts: short stories written for you, papers and web pages you bring, and photos
-of German text.
+of German text. They're in the Lesen room (Üben ▸ Lesen), with [Lieder](/features/hoeren/) and
+your reading progress.
 
-<Shot id="lesen-01-hub" where="sim" was="lesen" alt="The Reading page with three rows: Read a Short Story, Study a Paper or Link, Scan a Photo">
-  Home ▸ All Activities ▸ Reading tile (or launch with `-home.showAllActivities 1`). The three rows.
+<Shot id="lesen-01-hub" where="sim" was="lesen" alt="The Lesen room: Geschichten, Text oder Link, Foto scannen and Lieder under Starten, then your stories">
+  Üben ▸ Lesen. `-nav.debugTab ueben -nav.debugRoom lesen`.
 </Shot>
 
 ## Eine Geschichte · A story
@@ -40,7 +41,7 @@ Pick a topic, a style and a level, and the tutor writes the story, its glossary 
 
 <Shots>
   <Shot id="lesen-03-story-setup" where="phone-tutor" alt="The New Story form: topic, Browse 100 ideas, Style, Level, Leicht lesen, question types and Pictures">
-    Reading ▸ Read a Short Story ▸ New Story, with a tutor downloaded. Topic filled in, Style and Level visible; scroll so Questions and Illustrations show too if it fits.
+    Üben ▸ Lesen ▸ Geschichten ▸ New Story, with a tutor downloaded. Topic filled in, Style and Level visible; scroll so Questions and Illustrations show too if it fits.
   </Shot>
   <Shot id="lesen-04-story-needs-tutor" where="sim" alt="The Model Needed card offering to download a German Tutor">
     Same path on a sim with no tutor downloaded: the „Model Needed“ card with Download & Load.
@@ -60,7 +61,7 @@ Pick a topic, a style and a level, and the tutor writes the story, its glossary 
 
 <Shots>
   <Shot id="lesen-05-story-read-aloud" where="sim" alt="The read-aloud player with the current sentence highlighted and the play bar with Langsam">
-    `-stories.debugOpen 1` seeds „[debug] Ein Tag in Berlin“. In the sim store rename it (drop „[debug]“), set `ZGENERATIONCOMPLETE=1` and clear `ZIMAGESDATA`, then relaunch without `-stories.debugOpen` (it would seed a new copy) and open it from Reading ▸ Read a Short Story. Add `-storyReadAloudShowImages 0`. Vorlesen & mitlesen ▸ play, capture mid-sentence.
+    `-stories.debugOpen 1` seeds „[debug] Ein Tag in Berlin“. In the sim store rename it (drop „[debug]“), set `ZGENERATIONCOMPLETE=1` and clear `ZIMAGESDATA`, then relaunch without `-stories.debugOpen` (it would seed a new copy) and open it from Üben ▸ Lesen ▸ Geschichten. Add `-storyReadAloudShowImages 0`. Vorlesen & mitlesen ▸ play, capture mid-sentence.
   </Shot>
   <Shot id="lesen-06-story-quiz" where="phone-tutor" alt="A multiple-choice question answered, with the right answer in green and an Im Text quote from the story">
     The story from lesen-02 ▸ Start Questions. Answer one multiple-choice question wrong so green, red and the „Im Text“ quote show, with the n / N counter.
@@ -72,7 +73,7 @@ Pick a topic, a style and a level, and the tutor writes the story, its glossary 
 - Four question types: Multiple choice, Fill in the blank, Blank with choices, Free response. Free answers come back graded, with a better version and a model answer.
 - **Zum Text** reopens the story during the questions. The result lists what you missed, with **Review these** and **Try Again**.
 - The Hören mode and „Worum geht's?“ are on the [Hören](/features/hoeren/) page.
-- Your reading time and quiz scores are in Settings ▸ Stories ▸ Reading progress.
+- Your reading time and quiz scores are in Üben ▸ Lesen ▸ Lesefortschritt (also Settings ▸ Stories ▸ Reading progress).
 
 ## Wörter und Wendungen · Words and phrases
 
@@ -117,7 +118,7 @@ material from it.
 
 <Shots>
   <Shot id="lesen-10-paper-clipper" where="sim" alt="The in-app browser on a German Wikipedia article, with a Use this page button">
-    Reading ▸ Study a Paper or Link ▸ Import from a link ▸ Open in browser, load de.wikipedia.org/wiki/Berlin. „Use this page“ visible.
+    Üben ▸ Lesen ▸ Text oder Link ▸ Import from a link ▸ Open in browser, load de.wikipedia.org/wiki/Berlin. „Use this page“ visible.
   </Shot>
   <Shot id="lesen-11-paper-detail" where="sim-ai" alt="A studied Wikipedia page on Berlin with its Zusammenfassung and the first Kernpunkte">
     From lesen-10 with Apple Intelligence picked as Study model: Use this page ▸ Study this text ▸ Done ▸ open the paper. Scroll so Zusammenfassung sits under the nav bar (What next? is above it, Fragen zum Üben further down).

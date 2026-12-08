@@ -5,40 +5,39 @@ icon: Pyramid
 ---
 
 Progress comes from doing: reviewing cards, finishing drills, reading, writing, listening, talking.
-Opening the app earns nothing. It all lives on Home ▸ For You, and you can turn most of it
-down.
+Opening the app earns nothing. Heute shows your streak and a row to all of it, and you can turn
+most of it down.
 
 <Shot
   id="fortschritt-01-home-progress"
   where="sim"
   was="home-progress"
-  alt="Home, For You: the Fortschritt card with Level 14, the daily goal ring, Deine Pyramide 75% built, and Your Streak"
+  alt="Heute scrolled down: the Weiter button, Zuletzt, and the Fortschritt row with Level 14 and today's XP, then Lernpyramide"
   marks={[
-    { title: 'Level', text: 'Your level and rank, in German and English, and the XP earned today.', x: 18, y: 457 },
-    { title: 'Tagesziel · Daily Goal', text: 'Minutes studied today against your goal. Any activity counts.', x: 18, y: 533 },
-    { title: 'Deine Pyramide', text: 'How much of your Lernpyramide is built. Tap to open it.', x: 18, y: 607 },
-    { title: 'Your Streak', text: 'Days in a row with some practice.', x: 150, y: 681 },
+    { title: 'Zuletzt · Recent', text: 'Your newest things, across decks, songs, stories and more.', x: 14, y: 506 },
+    { title: 'Fortschritt', text: 'Your level and rank, and the XP earned today. Tap it for the Fortschritt screen.', x: 14, y: 680 },
+    { title: 'Lernpyramide', text: 'Straight to the pyramid.', x: 14, y: 748 },
   ]}
 >
-  Home ▸ For You with the demo data, top of the list. `-screenshots.debugFill 1 -onboarding.debugTier apple`.
+  Heute scrolled to the end. `-screenshots.debugFill 1 -nav.debugTab heute`, swipe up once.
 </Shot>
 
 - XP: 1 per card, 2 per grammar item, 5 per story question, 10 per finished conversation, 1 per word in Spiele, Zeichnen, Hören and on a finished Schreibblatt, 1 per ten words written in Schreiben, plus 1 for every minute of study.
-- The daily goal is 5, 10, 15, 20 or 30 minutes. When the ring closes it says **Geschafft!**
+- The daily goal is 5, 10, 15, 20 or 30 minutes. Reaching it brings up **Tagesziel erreicht!**
 
 ## Dein Level · Your level
 
 <Tags of="no-ai" />
 
-Tap the level card for the **Fortschritt** screen: your XP, the badges, and the way to the pyramid
-and your journey.
+Tap the Fortschritt row for the **Fortschritt** screen: your XP, the badges, the way to the pyramid
+and your journey, and your week.
 
 <Shots>
   <Shot id="fortschritt-02-fortschritt" where="sim" alt="Fortschritt: Dein Level with the XP bar, and the Abzeichen badge grid, earned in colour and the rest grey">
-    Fortschritt screen, top: XP bar, badges (some earned in colour, some grey). Der Weg (Lernpyramide, Gespräche, Dein Weg) is below the 16 badges and doesn't fit in the same shot. Base fill, tap the Level row on Home.
+    Fortschritt screen, top: XP bar, badges (some earned in colour, some grey). Der Weg (Lernpyramide, Gespräche, Dein Weg) is below the 16 badges and doesn't fit in the same shot. Base fill, Heute ▸ swipe up ▸ the Fortschritt row.
   </Shot>
   <Shot id="fortschritt-03-pyramide" where="sim" alt="Lernpyramide: the 3D stack of six layers and how much of it is built">
-    Lernpyramide, top: the 3D stack (it renders in the simulator) and "% gebaut · built". The Ebenen list is further down, below Wo du stehst. From fortschritt-02 tap Lernpyramide.
+    Lernpyramide, top: the 3D stack (it renders in the simulator) and "% gebaut · built". The Ebenen list is further down, below Wo du stehst. Heute ▸ swipe up ▸ Lernpyramide.
   </Shot>
 </Shots>
 
@@ -74,16 +73,16 @@ Where you started, what you've done since, and the words you forgot once and won
 
 - **Weißt du es noch? · Still know it?** now and then asks one question about something you mastered months ago.
 
-## Your Streak
+## Deine Serie · Your streak
 
 <Tags of="no-ai" />
 
-A calendar of the days you studied, by week, month, three months or year, counted in items or time.
-Tap a day to see what you did.
+Heute starts with this week and your streak. Tap the week for a calendar of the days you studied,
+by week, month, three months or year, counted in items or time. Tap a day to see what you did.
 
 <Shots>
-  <Shot id="fortschritt-06-streak" where="sim" alt="Your Streak in Month view: a heat grid of studied days with the Items and Time switch">
-    Home ▸ For You scrolled to Your Streak, Month selected. Base fill (ten months of seeded days).
+  <Shot id="fortschritt-06-streak" where="sim" alt="Deine Serie in Month view on Heute: a heat grid of studied days with the Items and Time switch">
+    Heute with the week tapped open, Month selected. Base fill (ten months of seeded days), `-nav.debugTab heute`, tap the week strip.
   </Shot>
   <Shot id="fortschritt-07-streak-day" where="sim" alt="One day's detail: time on task and the activities done that day">
     The day sheet: Time on task and the activity list. From fortschritt-06 tap a dark day.
@@ -94,26 +93,27 @@ Tap a day to see what you did.
 
 <Tags of="no-ai" />
 
-Further down For You: this week against last week, a note on your month, and **Up Next**, one
-thing to do now picked from what's due, what's shaky and your streak.
+At the end of Fortschritt: this week against last week, and a note on your month. What to do now
+is Heute's **Dein Plan**, picked from what's due, what's shaky and your streak.
 
-<Shot id="fortschritt-08-up-next" where="sim" alt="This Week tiles with changes from last week, the Weekly recap row, and Up Next with a picked task">
-  Home ▸ For You scrolled so the This Week tiles sit just under the nav bar, down to the Up Next hero ("Also good right now" is just below). Base fill, swipe up twice, then back down a little. The Monatsbericht card doesn't appear in the current build (`MonthlyNoteSection` hangs its `.task` on a Group that is empty until the task runs, so it never loads); retake once that's fixed.
+<Shot id="fortschritt-08-up-next" where="sim" alt="This Week on Fortschritt: tiles with changes from last week, the date range, and the Weekly recap row">
+  Fortschritt scrolled to This Week (Heute ▸ Fortschritt row, swipe up three times). Base fill. The Monatsbericht card doesn't appear in the current build (`MonthlyNoteSection` hangs its `.task` on a Group that is empty until the task runs, so it never loads); retake once that's fixed.
 </Shot>
 
 - **This Week**: active days, cards reviewed, grammar drills and words retained. **Weekly recap** opens one chat with your shakiest grammar and recent words (it needs a [model](/modelle/)).
 - **Monatsbericht · Your month**: what got better and what to do next, from your weekly numbers only.
-- **Up Next** can also be an easy round after a hard session, a listening check, or a day of your Förderplan.
+- **Dein Plan** can also hold an easy round after a hard session, a listening check, or a day of your Förderplan.
 
 ## Förderplan · Your ten days
 
 <Tags of="no-ai grammatik" />
 
 When one grammar point keeps slipping, start a ten-day plan from Coach's Notes. Each day is one
-short task in Up Next. Day 10 is a re-check, and past plans keep their before and after scores.
+short task in Dein Plan, and Fortschritt has a Förderplan row while it runs. Day 10 is a re-check,
+and past plans keep their before and after scores.
 
 <Shot id="fortschritt-09-foerderplan" where="sim" alt="Förderplan for Akkusativ: what the ten days hold, the ten day circles, and today's task">
-  Förderplan on day 1 with today's task (no launch argument seeds finished days or past plans). Base fill plus `-today.debugFoerderplan akkusativ`, then tap the "Förderplan · Akkusativ, Tag 1 von 10" card in Up Next.
+  Förderplan on day 1 with today's task (no launch argument seeds finished days or past plans). Base fill plus `-today.debugFoerderplan akkusativ`, then Heute ▸ Fortschritt ▸ Förderplan.
 </Shot>
 
 ## Weniger davon · Turning it down

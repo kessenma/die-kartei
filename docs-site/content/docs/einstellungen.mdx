@@ -4,7 +4,7 @@ description: The Settings tab, themes, reminders, voices, and iCloud Sync across
 icon: Settings
 ---
 
-Settings is the fourth tab. It's one list in five groups, and the Mac shows the same list in its own
+Settings is the last tab (Einstellungen). It's one list in five groups, and the Mac shows the same list in its own
 Settings window (see [Mac](/mac/)).
 
 <Shot
@@ -24,21 +24,38 @@ Settings window (see [Mac](/mac/)).
 
 ## Aussehen · Appearance
 
-Four themes change the backgrounds, cards and type across the whole app. Nothing else changes.
+Two switches at the top: how the app is laid out, and which language its labels use.
 
-<Shot id="settings-02-appearance" where="sim" alt="Appearance: four theme cards, System, Soft, Notebook and Bauhaus, each saying Hallo in its own type, and the 3D scenes picker">
-  Settings ▸ Appearance with System selected, all four cards and the 3D scenes row visible.
+<Shot
+  id="settings-02-appearance"
+  where="sim"
+  alt="Appearance: Navigation with Neu and Klassisch, Beschriftungen · Labels with Beide, Deutsch and English, then the theme cards"
+  marks={[
+    { title: 'Navigation', text: 'Neu is the five tabs. Klassisch is the older Home, Grammar, Library and Settings.', x: 14, y: 208 },
+    { title: 'Beschriftungen · Labels', text: 'Tab names, headings and room names in German and English (Beide), German only, or English only.', x: 14, y: 340 },
+    { title: 'Themes', text: 'System, Soft, Notebook and Bauhaus.', x: 14, y: 466 },
+  ]}
+>
+  Settings ▸ Appearance, top. `-nav.debugTab settings -nav.debugSettings appearance`.
 </Shot>
 
+<Shot id="settings-11-english" where="sim" alt="Üben with labels in English: Practice, Vocabulary, Reading, Flashcards, and the tabs Today, Practice, Grammar, Library, Settings">
+  Üben with Labels on English. `-nav.debugTab ueben -ui.labelLanguage english`.
+</Shot>
+
+- **Labels** only change the app's own words. The German you're learning, a card, a story, a song,
+  stays German whatever you pick.
+- Four themes change the backgrounds, cards and type across the whole app. Nothing else changes.
+
 <Shots>
-  <Shot id="settings-03-theme-soft" where="sim" alt="Home in the Soft theme: warm colours and rounded type">
-    Home ▸ For You with base fill plus `-app.theme sanft`.
+  <Shot id="settings-03-theme-soft" where="sim" alt="Heute in the Soft theme: warm colours and rounded type">
+    Heute with base fill plus `-nav.debugTab heute -app.theme sanft`.
   </Shot>
-  <Shot id="settings-04-theme-notebook" where="sim" alt="Home in the Notebook theme: ruled paper and hand-drawn lines">
-    Home ▸ For You with base fill plus `-app.theme kritzel`.
+  <Shot id="settings-04-theme-notebook" where="sim" alt="Heute in the Notebook theme: ruled paper and hand-drawn lines">
+    Heute with base fill plus `-nav.debugTab heute -app.theme kritzel`.
   </Shot>
-  <Shot id="settings-05-theme-bauhaus" where="sim" alt="Home in the Bauhaus theme: geometric capitals and heavy outlines">
-    Home ▸ For You with base fill plus `-app.theme grundform`.
+  <Shot id="settings-05-theme-bauhaus" where="sim" alt="Heute in the Bauhaus theme: geometric capitals and heavy outlines">
+    Heute with base fill plus `-nav.debugTab heute -app.theme grundform`.
   </Shot>
 </Shots>
 

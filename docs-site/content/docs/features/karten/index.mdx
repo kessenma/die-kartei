@@ -1,14 +1,15 @@
 ---
 title: Karten · Flashcards
-description: The Goethe word box, how a review works, a deck's start screen and the Library.
+description: The Goethe word box, how a review works, a deck's start screen and your decks in Meins.
 ---
 
-Flashcards live in the **Vocabulary** room on Home. It holds the Goethe word box, two ways to make
-[your own decks](/features/karten/decks/), and [Card Matching](/features/spiele/). A card can
+Flashcards live in the **Wortschatz** room: Üben ▸ Wortschatz. It holds your decks, the Goethe
+word box, Phrasen, two ways to make [your own decks](/features/karten/decks/), Perfekt-Verben,
+Batch, and [Karten-Paare](/features/spiele/). A card can
 also ask you to [write its German](/features/karten/schreiben/).
 
-<Shot id="karten-01-vocabulary" where="sim" was="vocabulary" alt="The Vocabulary room: Generate Flashcards, Flashcards from a Document, Wortschatz · Goethe and Card Matching">
-  Home ▸ All Activities ▸ Vocabulary tile, with `-screenshots.debugFill 1`. All four rows visible.
+<Shot id="karten-01-vocabulary" where="sim" was="vocabulary" alt="The Wortschatz room: Karten, Goethe-Wörter, Phrasen, Deck erstellen, Aus einem Dokument, Perfekt-Verben and Batch under Starten">
+  Üben ▸ Wortschatz with `-screenshots.debugFill 1 -nav.debugTab ueben -nav.debugRoom wortschatz`. Starten and the first of Deine Decks.
 </Shot>
 
 ## Wortschatz · Goethe
@@ -16,7 +17,7 @@ also ask you to [write its German](/features/karten/schreiben/).
 <Tags of="no-ai wortschatz a1 a2 b1" />
 
 The Goethe-Institut A1–B1 lists, 2,825 words, as one box. Each day you get the reviews that are due,
-then a few new words. It isn't in the Library: open it from Vocabulary ▸ Wortschatz · Goethe.
+then a few new words. It isn't in Meins: open it from Üben ▸ Wortschatz ▸ Goethe-Wörter.
 
 <Shot
   id="karten-02-wortschatz"
@@ -93,7 +94,7 @@ A card can hold a phrase as well as a word. With Gaps on phrase cards on, a phra
 word missing (the verb or the preposition) and four to choose from. Phrases never get an article.
 
 <Shot id="karten-05-phrase-gap" where="sim" alt="A phrase card with one word missing and four choices to pick from">
-  After a pick, so the right answer shows. `-classNotes.debugSeed 1`; Library ▸ "Hänsel und Gretel Vokabelliste" ▸ Start, advance to a phrase card (with shuffle off, the third card is "große Teuerung") and pick the right word.
+  After a pick, so the right answer shows. `-classNotes.debugSeed 1`; Meins ▸ Decks ▸ "Hänsel und Gretel Vokabelliste" ▸ Start, advance to a phrase card (with shuffle off, the third card is "große Teuerung") and pick the right word.
 </Shot>
 
 - Phrases come from highlighting a document, from **Save phrase** in a story, a job ad or a chat, and
@@ -116,7 +117,7 @@ Opening a deck shows its start screen: how to study it, which side comes first, 
     { title: 'See all words', text: 'Opens the Wortliste.', x: 110, y: 543 },
   ]}
 >
-  `-classNotes.debugSeed 1`; Library ▸ "Hänsel und Gretel Vokabelliste". The seeded deck has phrases, so the phrase-gap toggle shows.
+  `-classNotes.debugSeed 1`; Meins ▸ Decks ▸ "Hänsel und Gretel Vokabelliste". The seeded deck has phrases, so the phrase-gap toggle shows.
 </Shot>
 
 - **Dictionary Check**: a Wiktionary dictionary ships with the app and works offline. It fixes a wrong
@@ -124,30 +125,31 @@ Opening a deck shows its start screen: how to study it, which side comes first, 
   word you can set the article yourself, mark it correct, or ask your model.
 
 <Shot id="karten-10-wortliste" where="sim-ipad" alt="The Wortliste: every word in a deck as a table with gender, progress and missed-last-time columns">
-  Full screen: launch once with `-classNotes.debugSeed 1`, once with `-classNotes.debugOpen wordlist` (seeds the progress), drop "[debug] " from `ZCLASSCOURSE.ZNAME` and the "[debug] Wortliste" sheet in `default.store`, then launch plain: Home ▸ All Activities ▸ Deutschkurs ▸ Deutsch A2 an der Uni ▸ See all words. Some rows "Missed last time", the gender counts at the top.
+  Full screen: launch once with `-classNotes.debugSeed 1`, once with `-classNotes.debugOpen wordlist` (seeds the progress), drop "[debug] " from `ZCLASSCOURSE.ZNAME` and the "[debug] Wortliste" sheet in `default.store`, then launch plain: Üben ▸ Deutschkurs ▸ Deutsch A2 an der Uni ▸ See all words. Some rows "Missed last time", the gender counts at the top.
 </Shot>
 
 - The Wortliste can be shared as a PDF table, a spreadsheet (CSV) or text, with or without your progress.
 - **Test yourself** in the Wortliste's ⋯ menu hides the German or the English column; tap a row to show it. The list also sorts (A–Z, word type, missed first, most written), searches, and counts how often you wrote each word by hand.
 
-## Bibliothek · Library
+## Deine Decks · Your decks
 
 <Tags of="no-ai wortschatz" />
 
-Every deck you've made is in the Library tab, with its last score. The Library's other segments
-hold your Chats, Reading (stories, papers, scans, job ads, handouts) and Phrases.
+Every deck you've made is in Meins ▸ Decks, with its last score. The Wortschatz room lists your
+newest ones too. Meins holds your other things the same way: Gespräche, Geschichten, Lieder,
+Texte & Scans, Tagebuch and the rest, one row per kind.
 
 <Shot
   id="karten-14-library"
   where="sim"
   was="library"
-  alt="The Library tab with a list of decks, each with its card count and last score"
+  alt="Meins ▸ Decks: a list of decks, each with its card count and last score"
   marks={[
     { title: 'Mix decks', text: 'Study several decks as one session. Each deck keeps its own progress.', x: 24, y: 160 },
     { title: 'Swipe a deck', text: 'Share sends it as a .kartei file. Course puts it on a course page.', x: 305, y: 395 },
   ]}
 >
-  Decks list: Hänsel document deck, Neu dazugelernt (110 cards), Goethe A2 and A1, last scores. `-screenshots.debugFill 1`, then
+  Meins ▸ Decks (`-nav.debugTab meins`, tap Decks): Hänsel document deck, Neu dazugelernt (110 cards), Goethe A2 and A1, last scores. `-screenshots.debugFill 1`, then
   `-classNotes.debugRemove 1` if the class-notes seed ran (its course is named "[debug] …" and shows on the Hänsel row). The seed has no paused or picture deck.
 </Shot>
 
