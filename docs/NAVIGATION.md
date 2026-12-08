@@ -31,7 +31,7 @@ Decided by the agent (change by message):
 | # | What | Who | Status |
 |---|---|---|---|
 | 1 | iOS/iPad/Mac shell + Heute, Üben, Meins, room template, quick fixes, label setting applied to the navigation | build agent | built, awaiting Kyle |
-| 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | waiting on 1 |
+| 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | built, awaiting Kyle (branch `nav-labels`) |
 | 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | waiting on 1–2 |
 | 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | waiting on 3 |
 | 5 | Kyle tries the TestFlight build; remove the classic switch; merge to main | Kyle, then agent | — |
@@ -133,17 +133,78 @@ demo data, then wait ~3 s for the streak celebration):
   the Schreibblatt hub's first section is Starten (not Schreiben). This Week and the Monatsbericht show
   in Fortschritt in the rooms layout.
 
-### Label language: how phase 2 applies it
+### Label language: the API (final, phase 2)
 
-The API is documented at the top of `Features/Navigation/LabelLanguage.swift`. Mechanically:
-`Text("Zuletzt · Recent")` → `BiText("Zuletzt · Recent")`; a section header
-`Text("A · B").themedSectionHeader()` → `BiSectionHeader("A", "B")`; `.navigationTitle("A · B")` →
-`.biNavigationTitle("A", "B")`; a big screen title → `BiTitle("A", "B")` (German large, English small
-in Beide); a tight single word (tab, chip, tile) → `BilingualLabel.single(de:en:mode:)`; outside a view
-body → `String.bi("A", "B")`. Android calls `BilingualLabel` with `LabelLanguage.current`. Never pass
-learning content (a word, a sentence, a story title) through it. Applied in phase 1 to: tab labels,
-the iPad/Mac sidebar, Heute/Üben/Meins headings, room titles and sections, Üben tiles and chips, Meins
-kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed list titles.
+The API is documented at the top of `Features/Navigation/LabelLanguage.swift`. Beide renders every
+label byte for byte as before; Deutsch shows the German half, English the English half (a lowercase
+gloss gets a capital: "Bei null · from zero" → "From zero"; `BilingualLabel.standalone`).
+
+| Where | Write |
+|---|---|
+| A view's text | `BiText("Zuletzt · Recent")` or `BiText("Zuletzt", "Recent")` (live: re-renders when the setting changes) |
+| Controls | `Button(bi: "Prüfen · Check") {…}`, `Label(bi: "…", systemImage:)`, `Toggle(bi:isOn:)`, `Picker(bi:selection:)`, `Menu(bi:)`, `Section(bi:)`, `NavigationLink(bi:)`, `DisclosureGroup(bi:)` |
+| Titles, headers | `.biNavigationTitle("A · B")`, `BiSectionHeader("A · B")`, `BiTitle("A", "B")` (German large, English small in Beide) |
+| A String anywhere on iOS/Mac (custom row components, alerts, accessibility, placeholders, ternaries) | `String.bi("A · B")` / `String.bi(de, en)` (reads the stored mode when called; nonisolated) |
+| Views Android compiles too (`shared_views.txt`) and core files (`core_files.txt`) | `Text(verbatim: BilingualLabel.text("A · B"))`, `BilingualLabel.text(de:en:)`: Foundation only |
+| A count or value on both halves | `BilingualLabel.choose(both: "Paare · Pairs 12", de: "Paare 12", en: "Pairs 12")`, or `BiText(both:de:en:)` |
+| Interpolated pairs | `"\(x.germanTitle) · \(x.englishTitle)"` → `BilingualLabel.text(de: x.germanTitle, en: x.englishTitle)` |
+| Tight single words (tabs, chips) | `BilingualLabel.single(de:en:mode:)` |
+| An English-only label that gets a German name in Deutsch | `BilingualLabel.choose(both: "Appearance", de: "Darstellung", en: "Appearance")` (Settings root does this) |
+
+Rules: only UI chrome goes through it, never learning content (a word, a sentence, a card face, a
+story title, the German forms of a table). A `static let` pair would freeze the mode at first use:
+keep the literal and convert where it is shown (`KasusMnemonics`, `KasusExplainer.Group`), or make it
+a computed `static var`. A German half that itself holds " · " (Der · Die · Das üben) goes through
+`text(de:en:)`, never the literal split. Explanations written in English (captions, footers, the
+English half when it explains rather than translates) stay as they are.
+
+Lint: `python3 scripts/label_pairs_lint.py` lists raw `"Deutsch · English"` literals that bypass the
+helper; the ones left on purpose are in `docs/navigation/label_allowlist.txt` (`path|literal`, grouped
+by reason). Exit 1 on a new one. Not wired into any hook; run it after adding UI text.
+
+### Phase 2 build notes
+
+- Swept with `BiText`/`Button(bi:)`/… on iOS-only files and `BilingualLabel.text` on the shared and
+  core ones (Android compiles them; no SwiftUI-only helper there). ~720 pairs in 186 app files:
+  666 literal pairs mechanically, 28 interpolated German/English pairs, ~25 by hand (counts on both
+  halves, `static let`s, the write face's cue lines, the Settings root). Every converted literal was
+  checked to render byte-identical in Beide.
+- Settings root: Beide and English unchanged (English row names, "Tastatur · Keyboard"); Deutsch shows
+  German row and group names (Darstellung, Erinnerungen, Stimme, Dein Niveau, Karteikarten, Gespräche,
+  Geschichten, Modell & Downloads, Hilfe & Doku, Neu, Quellen & Dank, Feedback senden; Konto, Lernen,
+  Modell, Über, Entwickler) and the header "Einstellungen" (`SettingsPane.title`, `Group.title`).
+- Heute: the plan comes straight after the week strip; the tutor card is a one-line row under the plan
+  (`ModelUpgradeNudge(compact: true)`: symbol, title, "See the teacher"; a running download still shows
+  the full card with its bar). The streak heading follows the setting ("Deine Serie · Your Streak",
+  "62 Tage" in Deutsch). "Dein Plan · Your plan · 24 min" is one line. Plan rows take the planner's own
+  estimate from the subtitle ("Spaced repetition · ~4 min" → the row says 4 min, the line "Spaced
+  repetition"; `HeutePlan.timedSubtitle`), so the two numbers no longer disagree.
+- Tests: `LabelLanguageTests` (+ choose, the English capital, byte-identical Beide, a German half with
+  a dot) and `HeutePlanTests.planRowsTakeThePlannersOwnMinutes`.
+
+### Not swept (on purpose)
+
+The full list with file paths is `docs/navigation/label_allowlist.txt`. In short:
+
+- **Not a pair:** Der · Die · Das (a name), lists of forms or cases ("Formen · Sinn · Takt",
+  "Nom 6 · Akk 11 · Dat 9", "Goethe-Zertifikat A1 · A2 · B1"), three-part lines.
+- **German · German:** both halves German identity words ("Diktat · Wörter", "Hören · Fragen",
+  "Perfekt · Lektion", "Deutsch verdecken · Abruf", "Tabelle 2 geschafft · Weiter", "Noch mal ·
+  gemischt", "Lektion · Verstehen"), and the rule "Wohin? → Akkusativ · Wo? → Dativ" (learning content).
+- **German word + a name/level:** "Wortschatz · Goethe", "Goethe · Wortlisten", "Quelle · IDS grammis",
+  "Genitiv · B1", "Der Kasus-Check · with examples", "Schreibblatt · other sheets".
+- **German label + English explanation** (switching would drop the explanation): "Aufdecken · Mark each
+  word ✓ or ✗", "Gespickt · A peek before writing counts as ✗", "Spickzettel aus · Crib sheet off. The
+  list button brings it back.", "Gefunden · Found: „…“ doesn't fit there. Now fix it." (Fehler drill),
+  "Vorgewählt · Suggested: … Tap a rating to count it.", "Quellen · Sources: Einstellungen ▸ About ▸
+  Sources.", "Tutor · prüfen means ask your teacher".
+- **Content or data:** seeds and debug probes (ClassNotesDebugSeeder, ScreenshotDataSeeder,
+  MacPictureInbox, InkProbe rows, Kasus Lab lines), stored deck names ("Schreiben · Nachgeschlagen"),
+  the printed Schreibblatt/worksheet PDFs, coach notes ("Diktat · Endung (…)"), card faces and
+  answers, the picture caption "Bild · Picture: <word>, <gloss>", deck topic names in the topic browser.
+- **Codes, not pairs:** level labels "A2 · Elementary" (the code + its English name stays together).
+- **English-only labels** (no German half today, e.g. "Start Review", "Card settings…", most Settings
+  screens below the root) stay English in Deutsch mode: see open question 16.
 
 ## Open questions
 
@@ -176,6 +237,29 @@ kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed lis
     Heute's week strip, the Hören and Deutschkurs hub sections, Settings rows).
 13. **iPhone sim used** was an iPhone 11 Pro (375 pt wide, the only one free); the layouts fit there, so
     the 6.9" phones have more room, but App Store captures (phase 4) need a Pro Max.
+14. **Streak name.** The app had no German word for the streak, so Heute's heading is now „Deine Serie ·
+    Your Streak“ in Beide (was „Your Streak“), „Deine Serie“ / „62 Tage“ in Deutsch. OK, or another word
+    (Lernserie, Strähne)? (Phase 2.)
+15. **Settings root in Beide** stays as it was (English row names, so Beide is unchanged); only Deutsch
+    shows the German names (Darstellung, Erinnerungen, Konto …). Should Beide show German there too, as
+    the tabs do (Einstellungen), or pairs like the rest of the app?
+16. **English-only labels** (no German half today: „Start Review“, „Card settings…“, most screens under
+    Settings, explanations) stay English in Deutsch mode. Phase 2 only switched existing pairs. Want a
+    translation pass that gives those German names too (a bigger, word-by-word job)?
+17. **Live vs next redraw.** `BiText`, `Button(bi:)` and the other controls follow the setting at once.
+    Labels built as Strings (`String.bi`, `BilingualLabel.text`: custom row components, alerts, the
+    views Android shares) take the new mode the next time their screen redraws, so a screen kept in
+    another tab can show the old language until then. A root `.id(mode)` would refresh everything but
+    pops every tab to its root. Leave as is?
+18. **German-only values in English mode.** Segment and picker values that only exist in German (Alle /
+    Phrasen / Neue Wörter on the card options, whose footer names them in German; the Schreibblatt
+    picture size) stay German in English mode.
+19. **Item 12 is done** (phase 2 swept the screens' headings, Hören and Deutschkurs sections and the
+    Settings rows); the „Not swept (on purpose)“ list above names what stays.
+20. **Tests and the stored mode.** `LabelLanguageTests.storedChoiceDefaultsToBoth` swaps
+    `SharedDefaults.store` for a moment; many labels now read `LabelLanguage.current`, so a test that
+    asserts a Beide string could in theory read English if it ran in that window on another thread. Not
+    seen; if it ever flakes, give `LabelLanguage.current` an injectable override instead.
 
 ## Android notes (for phase 3)
 
@@ -191,3 +275,8 @@ kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed lis
 - Android shell: a plain five-tab bar (Skip flattens `TabSection`; no sidebar, no bottom accessory),
   labels from `NavTab.label(LabelLanguage.current)`, a feature id → Android screen map like
   `FeatureDestination`. `MenuTab` stays for the classic layout.
+- Phase 2: the shared views (`shared_views.txt`) and core files already switch through
+  `BilingualLabel.text`/`choose` (Foundation only), so Android gets those labels for free; the
+  Android-only screens' own literal pairs are phase 3's job (`scripts/label_pairs_lint.py` scans only
+  `german-ai-flashcards/`). `SettingsPane.title` and `SettingsPane.Group.title` (the German names in
+  Deutsch) are shared too; Android's Settings tab can use `group.title` instead of `rawValue`.

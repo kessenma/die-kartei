@@ -28,7 +28,10 @@ Services/Grammar/Kasus/KasusService.swift|Nom 6 · Akk 11 · Dat 9
 Services/Grammar/Kasus/KasusService.swift|Nom 6 · Akk 8 · Dat 8
 
 # B. Static data shown through the helper where it is displayed (KasusMnemonicsView, KasusLessonView,
-#    KasusExplainerView, BridgeQuestion.stageLabels): the literal stays so a `static let` never freezes a mode.
+#    KasusExplainerView, BridgeQuestion.stageLabels, SettingsPane.title): the literal stays so a `static let` never freezes a mode.
+Features/Settings/SettingsPaneCatalog.swift|Schreibhilfe · Writing helper
+Features/Settings/SettingsPaneCatalog.swift|Speicher · Memory
+Features/Settings/SettingsPaneCatalog.swift|Tastatur · Keyboard
 Models/Grammar/Kasus/BridgeQuestion.swift|Artikel · Article
 Models/Grammar/Kasus/BridgeQuestion.swift|Englisch · English
 Models/Grammar/Kasus/BridgeQuestion.swift|Pronomen · Pronoun
