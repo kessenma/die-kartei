@@ -142,11 +142,12 @@ speed) · `spiele.popper.duration` (60) · `spiele.popper.difficulty` (normal) �
 
 ### Debug launch arguments (iOS; also in docs/SPIELE.md)
 
+- `-spiele.debugOpen room|sources` — the Spiele room's list; Settings ▸ Sources & Credits.
 - `-spiele.debugOpen popper|runner` — the setup screen; seeds the deck „Bilder · Obst und Tiere“
   (8 emoji pictures + 2 without) once.
 - `-spiele.debugOpen popperTap|popperSpeak|runnerTap|runnerSpeak` — straight into a round on that
   deck (seed 42). Speak on the simulator needs a canned ear: `-spiele.debugEar auto` (says the
-  nearest sticker's word every 1.6 s), `-spiele.debugEar "Apfel,der Hund,Fenstr"` (those lines),
+  nearest sticker's word every 2.4 s, a Runner sticker once it's on screen), `-spiele.debugEar "Apfel,der Hund,Fenstr"` (those lines),
   `-spiele.debugEar denied|unavailable` (the Tap fallback and its message).
 - `-spiele.debugOpen popperEnd|runnerEnd` — a Speak round played to its end at once (canned ear),
   on the score screen.
@@ -160,8 +161,9 @@ speed) · `spiele.popper.duration` (60) · `spiele.popper.difficulty` (normal) �
 - Speak mode with a real microphone (iPhone: Apple's recognizer with the contextual words; Pixel:
   Android's recognizer, later Parakeet): does „Gehört“ come quickly enough at Normal pace, does
   the article toggle feel fair, do look-alike words (Hund/Mund) pop the wrong sticker?
-- Vision cutouts on his real card pictures (the simulator result is in the screenshots; device
-  Vision may cut differently), and how long the first cutout pass takes on a 30-word deck.
+- Vision cutouts on his real card pictures. The simulator's Vision can't run the request
+  („Could not create inference context“, Code 9), so it shows framed pictures; the screenshots'
+  cutouts were made by the same code on the Mac and put in the sim's cache. Device Vision untested, and how long the first cutout pass takes on a 30-word deck.
 - The frame rate of the `.task` loop on the Pixel (Compose redraws every frame).
 
 ## B. Conversation upgrades
