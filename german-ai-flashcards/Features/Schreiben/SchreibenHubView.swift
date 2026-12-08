@@ -77,7 +77,7 @@ struct SchreibenHubView: View {
                 NavigationLink {
                     JournalTimelineView(modelManager: modelManager, mlxService: mlxService)
                 } label: {
-                    Label(entries.isEmpty ? String.bi("Alle Einträge · All entries") : "Alle Einträge · All \(entries.count)",
+                    Label(entries.isEmpty ? String.bi("Alle Einträge · All entries") : String.bi("Alle Einträge · All \(entries.count)"),
                           systemImage: "calendar")
                 }
             } footer: {

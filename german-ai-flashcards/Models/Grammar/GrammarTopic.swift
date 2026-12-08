@@ -152,7 +152,8 @@ nonisolated enum GrammarTopic: Hashable, Identifiable {
 
     /// The label of the lesson's last button: „Üben · Practice: Rollen“.
     var practiceLabel: String {
-        "Üben · Practice: \(lessonPractice?.meta.germanTitle ?? "")"
+        let name = lessonPractice?.meta.germanTitle ?? ""
+        return BilingualLabel.choose(both: "Üben · Practice: \(name)", de: "Üben: \(name)", en: "Practice: \(name)")
     }
 
     /// The exercise kinds the topic offers, in screen order: the Verstehen drills its items can

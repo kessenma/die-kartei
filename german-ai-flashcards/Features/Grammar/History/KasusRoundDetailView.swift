@@ -301,7 +301,7 @@ struct KasusRoundDetailView: View {
                         .strikethrough()
                         .foregroundStyle(.secondary)
                 } else if round.step == .roles {
-                    Text("Schritt für Schritt · a wrong step")
+                    Text(verbatim: BilingualLabel.text("Schritt für Schritt · a wrong step"))
                         .foregroundStyle(.secondary)
                 } else {
                     Text("Picked „\(pick)“")

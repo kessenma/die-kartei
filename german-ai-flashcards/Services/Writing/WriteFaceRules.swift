@@ -139,7 +139,14 @@ nonisolated enum WriteFaceRules {
     // MARK: Words on the face
 
     /// "Nomen, mit Artikel": what kind of answer the cue wants.
+    /// In the label language: Beide keeps the pair as written ("Verb · verb"), the others one half.
     static func cueLine(for prompt: WriteRecallPrompt) -> String {
+        let line = cuePair(for: prompt)
+        let mode = LabelLanguage.current
+        return mode == .both ? line : BilingualLabel.text(line, mode: mode)
+    }
+
+    private static func cuePair(for prompt: WriteRecallPrompt) -> String {
         let type = prompt.wordType?.lowercased() ?? ""
         if prompt.asksArticle { return "Nomen, mit Artikel · noun, with der / die / das" }
         switch type {

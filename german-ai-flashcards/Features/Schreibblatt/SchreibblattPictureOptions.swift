@@ -125,7 +125,9 @@ struct SchreibblattPictureOptions: View {
                 if illustrator.isRunning {
                     HStack(spacing: 10) {
                         ProgressView(value: illustrator.progress)
-                        Text("Bilder werden gemacht · Drawing \(illustrator.completedCount) of \(illustrator.totalCount)")
+                        BiText(both: "Bilder werden gemacht · Drawing \(illustrator.completedCount) of \(illustrator.totalCount)",
+                               de: "Bilder werden gemacht: \(illustrator.completedCount) von \(illustrator.totalCount)",
+                               en: "Drawing \(illustrator.completedCount) of \(illustrator.totalCount)")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } else if PictureEngine.isReady, mlxService != nil {

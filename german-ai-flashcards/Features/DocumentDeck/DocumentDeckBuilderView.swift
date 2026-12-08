@@ -340,7 +340,9 @@ struct DocumentDeckBuilderView: View {
             }
             .font(.subheadline)
         } header: {
-            Text("Seiten · Pages \(selectedPages.count) of \(pages.count)").themedSectionHeader()
+            BiText(both: "Seiten · Pages \(selectedPages.count) of \(pages.count)",
+                   de: "Seiten \(selectedPages.count) von \(pages.count)",
+                   en: "Pages \(selectedPages.count) of \(pages.count)").themedSectionHeader()
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
                 if pageRangeIsBad {

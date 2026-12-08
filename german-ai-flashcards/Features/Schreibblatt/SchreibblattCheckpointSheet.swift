@@ -99,7 +99,7 @@ struct SchreibblattCheckpointSheet: View {
                     // Up here, not under the offers: going on is the main way out, and a short
                     // sheet would hide it below the fold.
                     if let recall = checkpoint.recall, !recall.missed.isEmpty, !checkpoint.practised {
-                        primary("Neues Abrufblatt: nur diese \(recall.missed.count) · Just these \(recall.missed.count)",
+                        primary(BilingualLabel.text("Neues Abrufblatt: nur diese \(recall.missed.count) · Just these \(recall.missed.count)"),
                                 symbol: "arrow.counterclockwise",
                                 hint: "Makes a new recall sheet of only the words you missed", leads: true) {
                             choose(.recallAgain(recall.missed.map(\.word)))

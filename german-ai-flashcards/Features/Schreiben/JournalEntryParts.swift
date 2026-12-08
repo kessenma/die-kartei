@@ -100,7 +100,7 @@ extension JournalKind {
     /// The empty editor's hint.
     var editorPlaceholder: String {
         switch self {
-        case .tagebuch: "Wie war's heute? · How did it go today? German, English or both."
+        case .tagebuch: BilingualLabel.text("Wie war's heute? · How did it go today? German, English or both.")
         case .aufsatz: BilingualLabel.text("Schreib deinen Aufsatz · Write your essay here.")
         }
     }

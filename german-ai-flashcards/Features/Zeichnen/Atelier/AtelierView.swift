@@ -163,7 +163,8 @@ struct AtelierView: View {
             .disabled(referenceImage == nil)
         if showReference, referenceImage != nil {
             VStack(alignment: .leading) {
-                Text("Vorlage · Reference \(Int(referenceOpacity * 100)) %").font(.caption)
+                BiText(both: "Vorlage · Reference \(Int(referenceOpacity * 100)) %", de: "Vorlage \(Int(referenceOpacity * 100)) %",
+                       en: "Reference \(Int(referenceOpacity * 100)) %").font(.caption)
                 Slider(value: $referenceOpacity, in: 0.05...1)
             }
         }

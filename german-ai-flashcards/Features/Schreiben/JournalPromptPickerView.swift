@@ -197,7 +197,9 @@ struct JournalPromptPickerView: View {
 
     @ViewBuilder private var tutorSection: some View {
         Section {
-            TextField("Thema · Topic (e.g. mein Haustier, Umzug, Prüfungsangst)", text: $topic)
+            TextField(BilingualLabel.choose(both: "Thema · Topic (e.g. mein Haustier, Umzug, Prüfungsangst)",
+                                            de: "Thema (z. B. mein Haustier, Umzug, Prüfungsangst)",
+                                            en: "Topic (e.g. mein Haustier, Umzug, Prüfungsangst)"), text: $topic)
             Button {
                 Task { await generate() }
             } label: {

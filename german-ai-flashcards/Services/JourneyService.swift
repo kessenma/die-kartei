@@ -127,7 +127,7 @@ enum JourneyService {
                     first.takenAt.formatted(date: .abbreviated, time: .omitted))
         }
         if let firstDay = studyDays.filter(\.hasActivity).map(\.dayStart).min() {
-            return ("Bei null · from zero", firstDay.formatted(date: .abbreviated, time: .omitted))
+            return (BilingualLabel.text("Bei null · from zero"), firstDay.formatted(date: .abbreviated, time: .omitted))
         }
         return ("Bei null · from zero", "Your first session starts the clock")
     }

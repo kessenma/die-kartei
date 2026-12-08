@@ -744,7 +744,9 @@ struct DiktatTableView: View {
     /// The pause, also under the dock's gear.
     private var pauseSettings: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Pause vor dem nächsten Wort · Pause before the next word: \(DiktatTablePause.label(pauseSeconds))")
+            BiText(both: "Pause vor dem nächsten Wort · Pause before the next word: \(DiktatTablePause.label(pauseSeconds))",
+                   de: "Pause vor dem nächsten Wort: \(DiktatTablePause.label(pauseSeconds))",
+                   en: "Pause before the next word: \(DiktatTablePause.label(pauseSeconds))")
                 .font(.subheadline.weight(.medium))
             Slider(value: $pauseSeconds, in: DiktatTablePause.range, step: 0.1) {
                 Text("Pause before the next word")

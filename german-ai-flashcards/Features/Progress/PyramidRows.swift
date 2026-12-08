@@ -123,7 +123,7 @@ struct PyramidSummaryRow: View {
                     .foregroundStyle(.secondary)
             }
             if PyramidGuide.showsBlueprint(layers) {
-                Text("Dein Check hat den Bauplan gezeichnet · your check drew the blueprint — build it solid.")
+                Text(verbatim: BilingualLabel.text("Dein Check hat den Bauplan gezeichnet · your check drew the blueprint — build it solid."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
