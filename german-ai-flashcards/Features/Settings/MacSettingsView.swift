@@ -30,7 +30,7 @@ struct MacSettingsView: View {
                 ForEach(SettingsPane.Group.allCases) { group in
                     let panes = SettingsPane.panes(in: group)
                     if !panes.isEmpty {
-                        Section(group.rawValue) {
+                        Section(group.title) {
                             ForEach(panes) { pane in
                                 // Title and icon only, like System Settings: the summaries crowd
                                 // the names in a sidebar, and each pane shows its own state.

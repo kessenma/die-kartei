@@ -69,13 +69,13 @@ struct ModelUpgradeNudge: View {
                     Text(content.title)
                         .font(.subheadline)
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .lineLimit(2)
                     Spacer(minLength: 6)
                     Text(action)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.tint)
                         .lineLimit(1)
+                        .fixedSize()
                 }
                 .contentShape(Rectangle())
             }

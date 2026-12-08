@@ -33,6 +33,19 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case account = "Account", app = "App", learning = "Learning", model = "Model"
         case about = "About", developer = "Developer"
         var id: String { rawValue }
+
+        /// The section header in the label language (Beide: as before, English).
+        var title: String {
+            let de: String = switch self {
+            case .account: "Konto"
+            case .app: "App"
+            case .learning: "Lernen"
+            case .model: "Modell"
+            case .about: "Über"
+            case .developer: "Entwickler"
+            }
+            return BilingualLabel.choose(both: rawValue, de: de, en: rawValue)
+        }
     }
 
     var id: String { rawValue }
@@ -48,26 +61,36 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// The row's name in the label language. Beide keeps the names as they were (English, or the
+    /// German · English pair); Deutsch and English show one language.
     var title: String {
+        let name = names
+        return name.both.contains(BilingualLabel.separator)
+            ? BilingualLabel.text(name.both)
+            : BilingualLabel.choose(both: name.both, de: name.de, en: name.both)
+    }
+
+    /// Beide's name and the German one.
+    private var names: (both: String, de: String) {
         switch self {
-        case .sync: "iCloud Sync"  // android-copy-ok: the iOS pane's name, listed on Android as not there yet
-        case .appearance: "Appearance"
-        case .reminders: "Reminders"
-        case .voice: "Voice"
-        case .keyboard: BilingualLabel.text("Tastatur · Keyboard")
-        case .writingHelper: BilingualLabel.text("Schreibhilfe · Writing helper")
-        case .gamification: "Gamification"
-        case .level: "Your Level"
-        case .flashcards: "Flashcards"
-        case .conversation: "Conversation"
-        case .stories: "Stories"
-        case .model: "Model & Downloads"
-        case .memory: BilingualLabel.text("Speicher · Memory")
-        case .help: "Help & Docs"
-        case .whatsNew: "What's New"
-        case .sources: "Sources & Credits"
-        case .feedback: "Send Feedback"
-        case .developer: "Screenshot Data"
+        case .sync: ("iCloud Sync", "iCloud-Sync")  // android-copy-ok: the iOS pane's name, listed on Android as not there yet
+        case .appearance: ("Appearance", "Darstellung")
+        case .reminders: ("Reminders", "Erinnerungen")
+        case .voice: ("Voice", "Stimme")
+        case .keyboard: ("Tastatur · Keyboard", "Tastatur")
+        case .writingHelper: ("Schreibhilfe · Writing helper", "Schreibhilfe")
+        case .gamification: ("Gamification", "Gamification")
+        case .level: ("Your Level", "Dein Niveau")
+        case .flashcards: ("Flashcards", "Karteikarten")
+        case .conversation: ("Conversation", "Gespräche")
+        case .stories: ("Stories", "Geschichten")
+        case .model: ("Model & Downloads", "Modell & Downloads")
+        case .memory: ("Speicher · Memory", "Speicher")
+        case .help: ("Help & Docs", "Hilfe & Doku")
+        case .whatsNew: ("What's New", "Neu")
+        case .sources: ("Sources & Credits", "Quellen & Dank")
+        case .feedback: ("Send Feedback", "Feedback senden")
+        case .developer: ("Screenshot Data", "Screenshot-Daten")
         }
     }
 

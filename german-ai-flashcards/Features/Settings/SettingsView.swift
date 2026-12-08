@@ -22,7 +22,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                SettingsHeader(icon: "gearshape", title: "Settings")
+                SettingsHeader(icon: "gearshape", title: BilingualLabel.choose(both: "Settings", de: "Einstellungen", en: "Settings"))
                     // A plain list (Grundform) would draw a rule under it; grouped draws none.
                     .listRowSeparator(.hidden)
 
@@ -51,7 +51,7 @@ struct SettingsView: View {
                                 }
                             }
                         } header: {
-                            Text(group.rawValue).themedSectionHeader()
+                            Text(group.title).themedSectionHeader()
                         }
                         .themedListRow()
                     }
