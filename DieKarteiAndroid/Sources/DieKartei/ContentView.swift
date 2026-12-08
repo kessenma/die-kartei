@@ -43,6 +43,7 @@ struct ContentView: View {
         Binding(get: { tab }, set: { newTab in
             if newTab == tab ? newTab.popsToRootOnReselect : newTab.popsToRootOnArrival {
                 popToRoot(newTab)
+                if newTab == .settings { showTutorModel = false }
             }
             tab = newTab
         })
@@ -64,6 +65,9 @@ struct ContentView: View {
         Binding(get: { roomsTab }, set: { newTab in
             if newTab == roomsTab ? newTab.popsToRootOnReselect : newTab.popsToRootOnArrival {
                 resets.popToRoot(newTab)
+                // The tutor card's push is a flag on Settings: clear it, or the fresh stack pushes
+                // Model & Downloads again.
+                if newTab == .settings { showTutorModel = false }
             }
             roomsTabRaw = newTab.rawValue
         })
@@ -104,13 +108,13 @@ struct ContentView: View {
         settingsTabLabel("Settings", symbol: settingsSymbol)
     }
 
-    func settingsTabLabel(_ title: String, symbol: String) -> some View {
+    func settingsTabLabel(_ title: String, symbol: String, font: Font? = BigText.tabLabelFont) -> some View {
         Label {
             if tutors.isTransferring {
-                Text(verbatim: title).font(BigText.tabLabelFont)
+                Text(verbatim: title).font(font)
                     .accessibilityLabel(Text(verbatim: title + ", " + DownloadTabIcon.spoken(progress: tutors.transferProgress)))
             } else {
-                Text(verbatim: title).font(BigText.tabLabelFont)
+                Text(verbatim: title).font(font)
             }
         } icon: {
             Image(systemName: symbol)  // a11y-ok: the tab bar reads the title
@@ -125,8 +129,14 @@ struct ContentView: View {
     /// A rooms tab's label in the label language (`NavTab.label`: one word; German in Beide and
     /// Deutsch, English in English), its icon filled when selected where a filled symbolset exists.
     func roomsTabLabel(_ navTab: NavTab) -> Label<Text, Image> {
-        tabLabel(navTab.label(labelMode), roomsTab == navTab ? Self.selectedSymbol(navTab) : navTab.systemImage)
+        Label {
+            Text(verbatim: navTab.label(labelMode)).font(Self.roomsTabFont)
+        } icon: {
+            Image(systemName: roomsTab == navTab ? Self.selectedSymbol(navTab) : navTab.systemImage)  // a11y-ok: the tab bar reads the title
+        }
     }
+
+    static var roomsTabFont: Font { BigText.roomsTabLabelFont }
 
     static func selectedSymbol(_ navTab: NavTab) -> String {
         switch navTab {
@@ -167,12 +177,15 @@ struct ContentView: View {
         }
     }
 
-    @ViewBuilder
+    /// The layout's tab bar. `.id(layout)`: without a new identity SkipUI kept the other layout's
+    /// tab contents under the new bar (Klassisch showed Heute under Home).
     var shell: some View {
-        if layout == .rooms {
-            roomsShell
-        } else {
-            classicShell
+        ZStack {
+            if layout == .rooms {
+                roomsShell.id("rooms")
+            } else {
+                classicShell.id("classic")
+            }
         }
     }
 
@@ -199,7 +212,8 @@ struct ContentView: View {
             RoomsStack(tab: .settings, root: AnyView(SettingsView(showTutorModel: $showTutorModel)))
                 .tabItem {
                     settingsTabLabel(NavTab.settings.label(labelMode),
-                                     symbol: tutors.isTransferring ? settingsSymbol : NavTab.settings.systemImage)
+                                     symbol: tutors.isTransferring ? settingsSymbol : NavTab.settings.systemImage,
+                                     font: Self.roomsTabFont)
                 }
                 .tag(NavTab.settings)
                 .badge(settingsBadge)

@@ -27,8 +27,9 @@ struct GrammatikView: View {
             // The mode picker as the list's first row: a segmented picker above a List draws blank.
             Section {
                 Picker("Grammar mode", selection: $showsProgress) {
-                    Text("Üben").tag(false)
-                    Text("Fortschritt").tag(true)
+                    // As iOS: "Lernen · Statistik", not "Üben · Fortschritt": those name a tab and a screen.
+                    Text("Lernen").tag(false)
+                    Text("Statistik").tag(true)
                 }
                 .pickerStyle(.segmented)
             }

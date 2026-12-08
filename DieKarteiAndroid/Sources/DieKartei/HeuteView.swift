@@ -41,11 +41,6 @@ struct HeuteView: View {
     var body: some View {
         let recent = MeinsFeed.recent(MeinsSource.feed(stores, perKind: 4), limit: 8)
         List {
-            Section {
-                BiTitle("Heute", "Today")
-                    .listRowBackground(Color.clear)
-            }
-
             StreakCalendarSection(compact: true)
 
             if let nudge = tutorNudge {
@@ -99,8 +94,8 @@ struct HeuteView: View {
             .themedListRow()
         }
         .themedListScreen()
-        .navigationTitle(BilingualLabel.single(de: "Heute", en: "Today", mode: mode))
-        .navigationBarTitleDisplayMode(.inline)
+        // The tab's large title, as the classic Home's: "Heute · Today" in Beide.
+        .navigationTitle(BilingualLabel.text(de: "Heute", en: "Today", mode: mode))
         .navigationDestination(isPresented: Binding(get: { route != nil }, set: { if !$0 { route = nil } })) {
             if let route { HeuteRouteDestination(route: route) }
         }

@@ -28,7 +28,8 @@ struct SchreibblattHubView: View {
                     Label("Neues Blatt", decorativeSystemImage: "plus.circle.fill")
                 }
             } header: {
-                Text("Schreiben").themedSectionHeader()
+                // As iOS: the hub's first section is Starten (Schreiben names the room).
+                BiSectionHeader("Starten", "Start")
             } footer: {
                 Text("Pick your words, choose how many times to write each one, then share the tables as a PDF and write them out on paper.")
             }

@@ -40,6 +40,13 @@ enum BigText {
         guard scale > tabLabelCap else { return nil }
         return .system(size: 12 * tabLabelCap / scale, weight: .medium)
     }
+
+    /// The rooms layout's five tab labels (docs/NAVIGATION.md): "Einstellungen" broke as
+    /// "Einstellunge n" at Material's 12 sp, so 11 sp, growing with the font size up to the same cap.
+    static var roomsTabLabelFont: Font {
+        let scale = DeviceFacts.shared.fontScale
+        return .system(size: 11 * min(scale, tabLabelCap) / max(scale, 0.1), weight: .medium)
+    }
 }
 
 /// iOS's `DeviceCapability`: the phone's RAM as marketed, and the tutor advice built on it.

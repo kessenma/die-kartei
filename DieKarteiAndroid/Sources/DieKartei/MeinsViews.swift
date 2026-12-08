@@ -138,11 +138,6 @@ struct MeinsView: View {
         let visible = MeinsKind.visible(counts: MeinsSource.counts(s))
         let recent = MeinsFeed.recent(feed, limit: 12).filter { !pins.contains($0.ref.key) }
         List {
-            Section {
-                BiTitle("Meins", "Library")
-                    .listRowBackground(Color.clear)
-            }
-
             if !pinned.isEmpty {
                 Section {
                     ForEach(MeinsRowKey.keyed(pinned, "pin"), id: \.key) { row in
@@ -201,8 +196,7 @@ struct MeinsView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle(BilingualLabel.single(de: "Meins", en: "Library", mode: mode))
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(BilingualLabel.text(de: "Meins", en: "Library", mode: mode))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { plusMenu }
         }

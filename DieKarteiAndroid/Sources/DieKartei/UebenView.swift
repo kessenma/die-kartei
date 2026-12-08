@@ -39,8 +39,6 @@ struct UebenView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 22) {
-                    BiTitle("Üben", "Practice")
-                        .id("top")
                     searchField
                     if isSearching {
                         results
@@ -63,8 +61,7 @@ struct UebenView: View {
             .scrollDismissesKeyboard(.interactively)
             .themedScreen()
         }
-        .navigationTitle(BilingualLabel.single(de: "Üben", en: "Practice", mode: mode))
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(BilingualLabel.text(de: "Üben", en: "Practice", mode: mode))
         .toolbar {
             // Android keyboards have no accessory bar: Done in the title bar while typing.
             if searchFocused {

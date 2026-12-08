@@ -32,7 +32,7 @@ Decided by the agent (change by message):
 |---|---|---|---|
 | 1 | iOS/iPad/Mac shell + Heute, Üben, Meins, room template, quick fixes, label setting applied to the navigation | build agent | built, awaiting Kyle |
 | 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | waiting on 1 |
-| 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | waiting on 1–2 |
+| 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | built, awaiting Kyle |
 | 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | waiting on 3 |
 | 5 | Kyle tries the TestFlight build; remove the classic switch; merge to main | Kyle, then agent | — |
 
@@ -176,6 +176,25 @@ kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed lis
     Heute's week strip, the Hören and Deutschkurs hub sections, Settings rows).
 13. **iPhone sim used** was an iPhone 11 Pro (375 pt wide, the only one free); the layouts fit there, so
     the 6.9" phones have more room, but App Store captures (phase 4) need a Pro Max.
+14. **Android tab labels** are 11 sp instead of Material's 12 sp: at 12 sp "Einstellungen" broke as
+    "Einstellunge / n" on a 411 dp phone (five labels share the bar). Alternative: "Settings" in Beide
+    too, or "Optionen". Kept the German word at 11 sp.
+15. **Android titles** are one line, Material's large top bar: "Heute · Today" in Beide (iOS: "Heute"
+    large with "Today" small under it). Rooms the same ("Hören · Listening").
+16. **Android-only exercises** in the catalog's rooms: Satz prüfen (Sprechen) and Wortsuche (Spiele),
+    which the classic Android Home lists and iOS doesn't have. Kept as Android extras (search finds
+    them); the shared catalog is unchanged.
+17. **Perfekt-Verben on Android** opens Android's haben/sein + Partizip drill (`PerfektView`, the same
+    word list), not iOS's past-tense card deck (`PastTenseLevelView`, not ported).
+18. **Stammtisch on Android** opens the chat setup with Stammtisch switched on (iOS opens the
+    conversation list first).
+19. **Android label helpers**: `DieKarteiAndroid/…/LabelLanguage+Android.swift` mirrors iOS's
+    `LabelLanguage+SwiftUI.swift` API (BiText, BiSectionHeader, BiTitle, .biNavigationTitle,
+    String.bi), so linked iOS views that phase 2 sweeps compile on Android unchanged. Don't add the iOS
+    file to `shared_views.txt` (the names would clash); a helper phase 2 adds there needs its Android
+    twin.
+20. **Android Weiter in Wortschatz**: Android's decks have no paused state (iOS `pausedAt`), so the
+    Wortschatz room shows no Weiter row on Android; the other rooms show their newest item.
 
 ## Android notes (for phase 3)
 
@@ -191,3 +210,48 @@ kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed lis
 - Android shell: a plain five-tab bar (Skip flattens `TabSection`; no sidebar, no bottom accessory),
   labels from `NavTab.label(LabelLanguage.current)`, a feature id → Android screen map like
   `FeatureDestination`. `MenuTab` stays for the classic layout.
+
+### Phase 3 build notes (Android, branch `nav-android`)
+
+- Shell: `DieKarteiAndroid/…/ContentView.swift` picks the rooms bar or the untouched classic four tabs
+  from `nav.layout`; five `.tabItem` + `.tag(NavTab)` tabs (no `Tab`: no badge in SkipFuseUI), labels
+  `NavTab.label(ui.labelLanguage)` at 11 sp, the selected tab in `nav.selectedTab` (a stored room/kind
+  falls back to its bar tab), every tab its own stack popped on a re-tap (`TabResets.roomsTokens`,
+  `RoomsStack`). The download badge and ring stay on the Settings tab.
+- Screens: `HeuteView.swift` (week strip, tutor card, `HeutePlanSection` on the shared `HeutePlan` +
+  `TodayPlanner` fed from Android's stores, Zuletzt cards, Fortschritt row + Lernpyramide),
+  `UebenView.swift` (chips, two tiles a row, Ziele, Grammatik row, a search field over
+  `FeatureSearch` + your things), `MeinsViews.swift` (`MeinsSource` = iOS `MeinsStore` on the
+  `RecordStore` libraries; pins, kinds with counts, Zuletzt, "+" menu), `RoomView.swift` (Starten →
+  Weiter → Deine … → Mehr), `RoomsNavigation.swift` (`AndroidCatalog`, Feature/Room/Kind/Item/Add
+  destinations, tiles, rows, NEU, `startsOnce`), `LabelLanguage+Android.swift` (the label helpers).
+- Settings ▸ Appearance: Navigation (Neu / Klassisch) and Beschriftungen · Labels (Beide / Deutsch /
+  English) above the System/Light/Dark rows. Same keys as iOS.
+- Label setting on Android-only screens: ~75 literal "X · Y" labels (section headers, titles, rows,
+  buttons) now go through BiText / BiSectionHeader / .biNavigationTitle, or
+  `BilingualLabel.text(…, mode: labelMode)` with an `@AppStorage` mode in the view so they redraw.
+  Learning content and data lines ("3 due · 7 new", "der · die · das") are untouched.
+- "+" doors: `SongListView(startsAdding:)`, `JobPrepHubView(startsAdding:)`,
+  `ClassNotesHubView(startsLogging:)`, `SchreibblattHubView(startsAdding:)`,
+  `SchreibenHubView(opensEssayPicker:)`, `GespraechView(opensStammtisch:)`, `LibraryDecksList`
+  without the Library's segments (`OwnDecksView`).
+- No debug launch arguments on Android: reach a state by editing `shared_prefs/defaults.xml`
+  (`nav.layout`, `ui.labelLanguage`, `nav.selectedTab`, `meins.pins`).
+
+### Android: not ported
+
+- The iPad/Mac sidebar tree (Räume, Ziele, Meins kinds as places): Skip flattens `TabSection`, and
+  Kyle chose a plain bar.
+- `tabViewBottomAccessory` (the deck-pictures pill): unavailable in SkipUI, and deck pictures aren't
+  on Android. The generating "•" badge on Meins: Android doesn't generate decks.
+- Catalog features with no Android screen, hidden in Üben, the rooms and search: Deck erstellen,
+  Aus einem Dokument, Batch, Text oder Link, Foto scannen, Zeichnen. The same three in Meins' "+"
+  (Deck erstellen, Text oder Link, Foto scannen).
+- Meins kinds with no Android store: Texte & Scans, Bildermappe (never counted, so never shown).
+- Heute plan rows Android can't open yet (filtered as on the classic Home, `TodaySection.opens`):
+  review due cards of your own decks, resume a paused deck, build a drill deck, generate a deck, verb
+  review, easy round, class words, worksheet redo, before/after class, Förderplan.
+- Wortschatz room's Weiter (a paused deck): no paused state on Android decks.
+- iOS's `.searchable` and the large-title subtitle: a search field on the page and a one-line title.
+- DEBUG launch arguments (`-nav.debug…`): Android has none.
+

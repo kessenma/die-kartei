@@ -51,11 +51,6 @@ struct RoomView: View {
         let rest = weiter == nil ? own : Array(own.dropFirst())
         List {
             Section {
-                BiTitle(room.german, room.english)
-                    .listRowBackground(Color.clear)
-            }
-
-            Section {
                 ForEach(AndroidCatalog.features(in: room)) { feature in
                     FeatureLink(feature: feature) {
                         FeatureRow(feature: feature, tint: room.tint)
@@ -96,8 +91,8 @@ struct RoomView: View {
             mehrSection
         }
         .themedListScreen()
-        .navigationTitle(room.german)
-        .navigationBarTitleDisplayMode(.inline)
+        // A hub's large title, as the classic Home's rooms: "Hören · Listening" in Beide.
+        .biNavigationTitle(room.german, room.english)
         .fullScreenCover(item: $studying) { deck in
             NavigationStack { DeckSessionView(deck: deck) }
         }
