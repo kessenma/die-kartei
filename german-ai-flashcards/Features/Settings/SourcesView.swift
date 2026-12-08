@@ -100,6 +100,32 @@ struct SourcesView: View {
             .themedListRow()
             #endif
 
+            // MARK: - Google AI Edge Gallery (Popper, Runner; docs/SPRECHSPIELE.md)
+            Section {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "bubbles.and.sparkles.fill")
+                        .font(.system(size: 26))
+                        .foregroundStyle(.tint)
+                        .frame(width: 40, height: 40)
+
+                    Text(
+                        "The Popper and Runner games, and the way they match spoken words, are adapted from the XR Language Teacher in Google AI Edge Gallery, released under the Apache License 2.0."
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 4)
+
+                Link(destination: URL(string: "https://github.com/google-ai-edge/gallery")!) {
+                    Label("Google AI Edge Gallery on GitHub", systemImage: "arrow.up.right.square")
+                        .font(.footnote)
+                }
+            } header: {
+                Text("Google AI Edge Gallery")
+                    .themedSectionHeader()
+            }
+            .themedListRow()
+
             // MARK: - How the cases are taught (KASUS Verstehen)
             Section {
                 HStack(alignment: .top, spacing: 12) {

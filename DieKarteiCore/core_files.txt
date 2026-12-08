@@ -9,6 +9,7 @@ Features/Settings/AppLinks.swift
 Features/Settings/SettingsPaneCatalog.swift
 Features/Shared/WordInspection.swift
 Features/Shared/WordTokenizer.swift
+Features/Spiele/Vocab/VocabGamePlayModel.swift
 Features/Stories/StoryGlossaryHighlighter.swift
 Features/Stories/StorySpeakerVoices.swift
 Models/Achievement.swift
@@ -106,6 +107,7 @@ Models/Spiele/HangmanMotif.swift
 Models/Spiele/HangmanSession.swift
 Models/Spiele/SpielKind.swift
 Models/Spiele/SpieleRoundResult.swift
+Models/Spiele/VocabGame.swift
 Models/Stammtisch.swift
 Models/StoryContent.swift
 Models/StoryGenre.swift
@@ -257,6 +259,12 @@ Services/Spiele/GermanLetterFrequency.swift
 Services/Spiele/HangmanClue.swift
 Services/Spiele/HangmanRun.swift
 Services/Spiele/HangmanState.swift
+Services/Spiele/Vocab/VocabGameEar.swift
+Services/Spiele/Vocab/VocabGameRandom.swift
+Services/Spiele/Vocab/VocabGameScoreTracker.swift
+Services/Spiele/Vocab/VocabPopperEngine.swift
+Services/Spiele/Vocab/VocabRunnerEngine.swift
+Services/Spiele/Vocab/VocabSpeechMatcher.swift
 Services/Spiele/WordSearchGenerator.swift
 Services/StoryProgressService+Read.swift
 Services/StoryQuizHost.swift

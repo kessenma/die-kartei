@@ -23,13 +23,15 @@ struct GameShortfallSheet: View {
     let base: GameWordPool
     /// Decks other than the one that fell short, that have something to contribute.
     let otherDecks: [GameTopUpDeck]
+    /// Popper's and Runner's limits, which change with the mode (nil: the kind's own).
+    var requirementsOverride: GameWordRequirements? = nil
     /// Called with a topped-up pool that is ready to play.
     let onStart: (GameWordPool) -> Void
 
     @Environment(\.dismiss) var dismiss
     @Environment(\.appTheme) var appTheme
 
-    private var requirements: GameWordRequirements { kind.requirements }
+    private var requirements: GameWordRequirements { requirementsOverride ?? kind.requirements }
 
     private var needed: Int {
         max(0, requirements.wordCount.lowerBound - row.usableCount)

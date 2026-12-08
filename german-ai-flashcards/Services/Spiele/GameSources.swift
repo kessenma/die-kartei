@@ -84,7 +84,11 @@ enum GameSources {
     /// „12 Wörter“, or the leading reason the rest didn't make it.
     static func subtitle(for fit: GameWordFitter.Fit, requirements: GameWordRequirements) -> String {
         let count = fit.usable.count
-        let words = count == 1 ? "1 Wort" : "\(count) Wörter"
+        var words = count == 1 ? "1 Wort" : "\(count) Wörter"
+        if requirements.picturePolicy != .ignore {
+            // Popper and Runner: how many of them bring a picture („12 Wörter · 8 mit Bild“).
+            words += " · \(fit.usable.count { $0.imageFileName != nil }) mit Bild"
+        }
         guard !fit.isEnough, let leading = fit.reasonTally.first else { return words }
         return "\(words) · \(leading.count) \(leading.kind.englishReason)"
     }
@@ -98,10 +102,16 @@ enum GameSources {
 
     /// The words a round of `kind` is played with, fitted and drawn from the pool; nil when the
     /// pool can't make a round.
+    /// `requirements` overrides the kind's own (Popper and Runner's change with the mode and the
+    /// pictures-only switch).
     static func roundWords(_ pool: GameWordPool, kind: SpielKind,
+                           requirements: GameWordRequirements? = nil,
                            seed: UInt64 = UInt64.random(in: 0..<UInt64.max)) -> [GameWord]? {
-        let requirements = kind.requirements
+        let requirements = requirements ?? kind.requirements
         let fit = GameWordFitter.fit(pool.words, to: requirements)
+        if kind.isVocabGame {
+            return VocabGameRules.roundWords(from: fit, requirements: requirements, seed: seed)
+        }
         return GameWordFitter.round(requirements, canBuild: { kind.canBuild($0, seed: $1) },
                                     from: fit, seed: seed)
     }

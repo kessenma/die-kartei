@@ -368,6 +368,13 @@ struct SourcesView: View {
                     .foregroundStyle(.secondary)
                 Link("Wortkiste on GitHub", destination: URL(string: "https://github.com/matchaDataHub/wortkiste")!)
             }
+            // Where iOS has it: after the picture models (Mac only there), before the cases.
+            Section("Google AI Edge Gallery") {
+                Text("The Popper and Runner games, and the way they match spoken words, are adapted from the XR Language Teacher in Google AI Edge Gallery, released under the Apache License 2.0.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Link("Google AI Edge Gallery on GitHub", destination: URL(string: "https://github.com/google-ai-edge/gallery")!)
+            }
             Section("Tatoeba") {
                 Text("The Perfekt example sentences are real sentences by native speakers from the Tatoeba corpus (CC BY 2.0 FR).")
                     .font(.footnote)

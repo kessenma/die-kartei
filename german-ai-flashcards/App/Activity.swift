@@ -28,6 +28,8 @@ enum Activity: Identifiable {
     case grammarDrill(GrammarDrillSession)
     /// Galgenmännchen, the letter-by-letter word game, configured by a `HangmanSession`.
     case hangman(HangmanSession)
+    /// Popper or Runner (docs/SPRECHSPIELE.md ▸ A), configured by a `VocabGameSession`.
+    case vocabGame(VocabGameSession)
 
     var id: String {
         switch self {
@@ -49,6 +51,8 @@ enum Activity: Identifiable {
             return "grammarDrill-\(session.id.uuidString)"
         case .hangman(let session):
             return "hangman-\(session.id.uuidString)"
+        case .vocabGame(let session):
+            return "vocabGame-\(session.id.uuidString)"
         }
     }
 }

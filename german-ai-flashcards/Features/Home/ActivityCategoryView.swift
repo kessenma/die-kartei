@@ -160,6 +160,16 @@ struct ActivityCategoryView: View {
             } label: {
                 ActivityRow("Galgenmännchen", "Guess the word letter by letter", "figure.stand")
             }
+            NavigationLink {
+                VocabGameSetupView(kind: .popper)
+            } label: {
+                ActivityRow("Popper", SpielKind.popper.blurb, SpielKind.popper.symbol)
+            }
+            NavigationLink {
+                VocabGameSetupView(kind: .runner)
+            } label: {
+                ActivityRow("Runner", SpielKind.runner.blurb, SpielKind.runner.symbol)
+            }
             // Matching and Der · Die · Das keep their homes under Vocabulary and in the Grammatik
             // hub; the room links them so "Spiele" is the whole set rather than only the new ones.
             NavigationLink {
