@@ -88,7 +88,8 @@ struct PhraseLibraryView: View {
         // assert their own accent.
         .tint(appTheme.accent(model: activeTheme))
         .themedListScreen()
-        .navigationTitle(embedded ? "Library" : "Phrase library")
+        // One name for one thing (audit ▸ 6): the tile, the Meins kind and this screen.
+        .biNavigationTitle("Phrasen", "Phrases")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !phrases.isEmpty {

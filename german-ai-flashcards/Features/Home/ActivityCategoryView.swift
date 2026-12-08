@@ -118,7 +118,7 @@ struct ActivityCategoryView: View {
             NavigationLink {
                 HomeView(service: coordinator, onGenerationComplete: onGenerationComplete)
             } label: {
-                ActivityRow("Generate Flashcards", "Create AI vocabulary on any topic", "sparkles")
+                ActivityRow("Deck erstellen · New deck", "Make cards on any topic with the tutor", "sparkles")
             }
             Button {
                 showDocumentDeck = true
@@ -134,24 +134,24 @@ struct ActivityCategoryView: View {
             NavigationLink {
                 MatchingDeckPickerView(modelManager: coordinator.modelManager)
             } label: {
-                ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                ActivityRow("Karten-Paare · Card matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
 
         case .reading:
             NavigationLink {
                 StoryListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Read a Short Story", "The AI writes at your level, then quizzes you", "book.pages")
+                ActivityRow("Geschichten · Stories", "The AI writes at your level, then quizzes you", "book.pages")
             }
             NavigationLink {
                 PaperListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Study a Paper or Link", "Import a PDF or web page to study", "doc.text.magnifyingglass")
+                ActivityRow("Texte & Links · Texts and links", "Import a PDF or web page to study", "doc.text.magnifyingglass")
             }
             NavigationLink {
                 PhotoScanListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Scan a Photo", "Extract German text from an image", "camera.viewfinder")
+                ActivityRow("Foto scannen · Scan a photo", "Extract German text from an image", "camera.viewfinder")
             }
 
         case .spiele:

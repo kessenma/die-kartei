@@ -209,6 +209,17 @@ struct GrammarBereichView: View {
                 ForEach(area.crossLinks) { link in
                     crossLinkRow(link)
                 }
+                // Perfekt-Verben had one door, three taps into Wortschatz ▸ More.
+                if area == .verben {
+                    NavigationLink {
+                        PerfektVerbsDoor()
+                    } label: {
+                        GrammarShelfRow(title: "Perfekt-Verben · Past tense verbs",
+                                        subtitle: "sein or haben, participles, prefixes, as cards") {
+                            GrammarRowChip(symbol: "clock.arrow.circlepath")
+                        }
+                    }
+                }
             } header: {
                 Text("Mehr dazu · More on this").themedSectionHeader()
             }

@@ -85,7 +85,7 @@ struct PhotoScanListView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Scan German Text")
+        .biNavigationTitle("Foto scannen", "Scan a photo")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: photoPickerItem) { _, item in
             guard let item else { return }

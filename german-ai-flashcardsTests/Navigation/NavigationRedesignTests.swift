@@ -208,7 +208,8 @@ import Testing
 
     @Test func synonymsFindTheGermanName() {
         #expect(FeatureSearch.search("dictation").first?.id == "diktat")
-        #expect(FeatureSearch.search("homework").first?.id == "deutschkurs")
+        #expect(FeatureSearch.search("homework").map(\.id) == ["deutschkurs"], "not Beruf's \"work\"")
+        #expect(FeatureSearch.search("translate a song").first?.id == "lieder")
         #expect(FeatureSearch.search("essay").first?.id == "aufsatz")
         #expect(FeatureSearch.search("fix your sentences").first?.id == "satzVerbessern")
         #expect(FeatureSearch.search("past tense").first?.id == "perfekt")

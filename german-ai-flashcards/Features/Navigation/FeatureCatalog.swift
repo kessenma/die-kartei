@@ -162,7 +162,9 @@ nonisolated enum FeatureSearch {
         let synonyms: [String] = feature.synonyms.flatMap { forms($0) }
         for synonym in synonyms {
             if synonym.contains(q) { return 2 }
-            if synonym.count >= 4, q.contains(synonym) { return 2 }
+            // A phrase typed out ("translate a song") holds a synonym; a single word must
+            // match one on its own ("homework" is not "work").
+            if q.contains(" "), synonym.count >= 4, q.contains(synonym) { return 2 }
         }
         if forms(feature.subtitle).contains(where: { $0.contains(q) }) { return 1 }
         return 0

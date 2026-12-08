@@ -263,17 +263,17 @@ struct UnifiedLibraryView: View {
                 NavigationLink {
                     StoryListView(modelManager: modelManager, mlxService: mlxService)
                 } label: {
-                    Label("Short Stories", systemImage: "book.pages")
+                    Label("Geschichten · Stories", systemImage: "book.pages")
                 }
                 NavigationLink {
                     PaperListView(modelManager: modelManager, mlxService: mlxService)
                 } label: {
-                    Label("Papers & Links", systemImage: "doc.text.magnifyingglass")
+                    Label("Texte & Links · Texts and links", systemImage: "doc.text.magnifyingglass")
                 }
                 NavigationLink {
                     PhotoScanListView(modelManager: modelManager, mlxService: mlxService)
                 } label: {
-                    Label("Photo Scans", systemImage: "camera.viewfinder")
+                    Label("Foto scannen · Scan a photo", systemImage: "camera.viewfinder")
                 }
                 NavigationLink {
                     JobPostingListView(modelManager: modelManager, mlxService: mlxService)

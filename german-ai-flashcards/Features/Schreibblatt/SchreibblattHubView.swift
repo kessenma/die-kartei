@@ -118,7 +118,8 @@ struct SchreibblattHubView: View {
                     Label("Neues Blatt", systemImage: "plus.circle.fill")
                 }
             } header: {
-                Text("Schreiben").themedSectionHeader()
+                // Not "Schreiben": that is the journal room's name.
+                Text("Starten · Start").themedSectionHeader()
             } footer: {
                 Text("Pick your words, choose how many times to write each one, then write them "
                      + "with the Apple Pencil or print the tables.")

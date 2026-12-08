@@ -1,5 +1,6 @@
 #if os(macOS)
 import SwiftUI
+import SwiftData
 
 /// The Mac window's sidebar layout: the places down the left, the chosen one on the right.
 ///

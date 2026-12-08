@@ -17,6 +17,9 @@
 
 import SwiftUI
 import SwiftData
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct RoomsShell: View {
     @Bindable var coordinator: GenerationCoordinator
@@ -173,6 +176,9 @@ struct RoomsShell: View {
         NavigationStack {
             root()
         }
+        #if os(iOS)
+        .background(SidebarOpener(enabled: showsTree).frame(width: 0, height: 0))
+        #endif
         .id(resetTokens[tab, default: 0])
         .environment(\.shellTabKey, tab.rawValue)
         .environment(\.navServices, services)
@@ -217,5 +223,38 @@ struct RoomsShellDebug {
     var uebenSection: NavRoom? = UserDefaults.standard.string(forKey: "nav.debugUebenSection").flatMap(NavRoom.init(rawValue:))
     /// `-nav.debugPlusMenu 1`: Meins with its "+" choices up.
     var plusMenu: Bool = UserDefaults.standard.bool(forKey: "nav.debugPlusMenu")
+}
+#endif
+
+#if os(iOS)
+/// Opens the iPad sidebar once per launch. `.sidebarAdaptable` starts iPadOS on the floating
+/// top bar with the sidebar folded away; the rooms tree is the point of the iPad layout, so it
+/// shows from the start. The learner can fold it again (the bar's sidebar button); it stays
+/// folded until the next launch.
+struct SidebarOpener: UIViewControllerRepresentable {
+    /// Only where the shell shows the tree (a regular width).
+    let enabled: Bool
+
+    @MainActor private static var opened = false
+
+    func makeUIViewController(context: Context) -> UIViewController { Probe() }
+
+    func updateUIViewController(_ controller: UIViewController, context: Context) {
+        (controller as? Probe)?.enabled = enabled
+    }
+
+    final class Probe: UIViewController {
+        var enabled = false
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard enabled, !SidebarOpener.opened else { return }
+            var node: UIViewController? = parent
+            while let current = node, !(current is UITabBarController) { node = current.parent }
+            guard let tabs = node as? UITabBarController else { return }
+            SidebarOpener.opened = true
+            tabs.sidebar.isHidden = false
+        }
+    }
 }
 #endif

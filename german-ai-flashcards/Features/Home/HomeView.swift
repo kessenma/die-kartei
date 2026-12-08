@@ -95,7 +95,7 @@ struct HomeView: View {
                     .themedListRow()
                 }
             }
-            .navigationTitle("Create")
+            .biNavigationTitle("Deck erstellen", "New deck")
             // Was `.tint(activeTheme?.accent)`; the theme resolves the same model accent on Klar
             // and asserts its own everywhere else.
             .themedListScreen()

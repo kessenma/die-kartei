@@ -151,6 +151,8 @@ private struct ZuletztCard: View {
 
     var body: some View {
         MeinsItemRow(item: item, isPinned: false, onTogglePin: nil)
+            .buttonStyle(.plain)
+            .foregroundStyle(.primary)
             .frame(width: 200, alignment: .leading)
             .padding(12)
             .background(

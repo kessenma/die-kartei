@@ -110,8 +110,9 @@ struct GrammarHubView: View {
     /// the same treatment `HomeHubView` gives its For You / All Activities picker.
     private var modePicker: some View {
         Picker("Grammar mode", selection: $showsProgress) {
-            Text("Üben").tag(false)
-            Text("Fortschritt").tag(true)
+            // "Lernen · Statistik", not "Üben · Fortschritt": those name a tab and a screen.
+            Text("Lernen").tag(false)
+            Text("Statistik").tag(true)
         }
         .pickerStyle(.segmented)
     }

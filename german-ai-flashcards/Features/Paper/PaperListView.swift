@@ -109,7 +109,7 @@ struct PaperListView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Study a Paper")
+        .biNavigationTitle("Texte & Links", "Texts and links")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.pdf]) { result in
             handleImport(result)

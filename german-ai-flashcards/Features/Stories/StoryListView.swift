@@ -67,7 +67,7 @@ struct StoryListView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Short Stories")
+        .biNavigationTitle("Geschichten", "Stories")
         .navigationBarTitleDisplayMode(.inline)
     }
 
