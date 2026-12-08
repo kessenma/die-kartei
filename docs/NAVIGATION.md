@@ -195,6 +195,8 @@ kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed lis
     twin.
 20. **Android Weiter in Wortschatz**: Android's decks have no paused state (iOS `pausedAt`), so the
     Wortschatz room shows no Weiter row on Android; the other rooms show their newest item.
+21. **Android Weiter button in dark mode** uses Material's prominent colours (dark text on the light
+    primary blue on the Pixel), softer than iOS's white-on-blue. Force white text, or keep Material's?
 
 ## Android notes (for phase 3)
 
@@ -237,6 +239,10 @@ kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed lis
   without the Library's segments (`OwnDecksView`).
 - No debug launch arguments on Android: reach a state by editing `shared_prefs/defaults.xml`
   (`nav.layout`, `ui.labelLanguage`, `nav.selectedTab`, `meins.pins`).
+- Checked (2026-12-08): a private emulator (every Üben feature through search, every room and its
+  Mehr rows, the "+" doors, pin + restart, all three label modes, Klassisch ↔ Neu live, no FATAL),
+  then Kyle's Pixel 9a (installed over main's build, Level 1 · Neuling and his chats/song intact; the
+  five tabs, the Hören room, English and back to Beide).
 
 ### Android: not ported
 
