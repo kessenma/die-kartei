@@ -121,10 +121,13 @@ struct KasusExplainerView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(verbatim: BilingualLabel.text("In eigenen Worten · In your own words")).font(.headline)
                     Text(kasusRich: explainer.prompt)
-                    DisclosureGroup(BilingualLabel.text("Erklärung zeigen · Reveal the explanation"), isExpanded: $revealed) {
+                    // Label closure: SkipFuseUI's DisclosureGroup has no String title (Android shares this view).
+                    DisclosureGroup(isExpanded: $revealed) {
                         Text(kasusRich: explainer.reveal)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 8)
+                    } label: {
+                        Text(verbatim: BilingualLabel.text("Erklärung zeigen · Reveal the explanation"))
                     }
                     Text("Pause and give your reason before opening the explanation.")
                         .font(.caption).foregroundStyle(.secondary)
