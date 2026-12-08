@@ -22,17 +22,17 @@ struct MonthlyNoteSection: View {
                     DisclosureGroup(isExpanded: $expanded) {
                         VStack(alignment: .leading, spacing: 10) {
                             if !note.better.isEmpty {
-                                Text("Besser geworden · What got better").font(.subheadline.weight(.semibold))
+                                Text(verbatim: BilingualLabel.text("Besser geworden · What got better")).font(.subheadline.weight(.semibold))
                                 ForEach(note.better, id: \.self) { Label($0, decorativeSystemImage: "arrow.up.right").font(.callout) }
                             }
-                            Text("Als Nächstes · What to do next").font(.subheadline.weight(.semibold))
+                            Text(verbatim: BilingualLabel.text("Als Nächstes · What to do next")).font(.subheadline.weight(.semibold))
                                 .padding(.top, 4)
                             ForEach(note.next, id: \.self) { Label($0, decorativeSystemImage: "arrow.right").font(.callout) }
                         }
                         .padding(.vertical, 4)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Monatsbericht · Your month").font(.headline)
+                            Text(verbatim: BilingualLabel.text("Monatsbericht · Your month")).font(.headline)
                             Text("\(note.from.formatted(date: .abbreviated, time: .omitted)) – \(note.to.formatted(date: .abbreviated, time: .omitted))")
                                 .font(.caption).foregroundStyle(.secondary)
                         }

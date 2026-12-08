@@ -93,7 +93,7 @@ struct DeveloperSettingsView: View {
                 NavigationLink {
                     MeasurementsView()
                 } label: {
-                    Label("Messungen · Measurements", systemImage: "ruler")
+                    Label(bi: "Messungen · Measurements", systemImage: "ruler")
                 }
                 if let modelManager, let mlxService {
                     NavigationLink {
@@ -114,10 +114,10 @@ struct DeveloperSettingsView: View {
                     NavigationLink {
                         InkProbeView()
                     } label: {
-                        Label("Schrift-Probe · Ink probe", systemImage: "pencil.and.scribble")
+                        Label(bi: "Schrift-Probe · Ink probe", systemImage: "pencil.and.scribble")
                     }
                 } header: {
-                    Text("Schreiben · Handwriting").themedSectionHeader()
+                    BiText("Schreiben · Handwriting").themedSectionHeader()
                 } footer: {
                     Text("Write 40 card words with the Pencil; Vision and the Pencil's own recognizer read each one. The hit rates decide whether the app may ever check handwriting.")
                         .font(.caption2)

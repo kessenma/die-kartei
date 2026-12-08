@@ -20,7 +20,7 @@ extension PlacementResultStage {
                 PyramidGlyph(layers: blueprintPreview)
                     .frame(width: 64, height: 56)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Dein Bauplan · Your blueprint")
+                    Text(verbatim: BilingualLabel.text("Dein Bauplan · Your blueprint"))
                         .font(.subheadline)
                         .fontWeight(.semibold)
                     Text("The dashed outline this check drew on your Lernpyramide.")

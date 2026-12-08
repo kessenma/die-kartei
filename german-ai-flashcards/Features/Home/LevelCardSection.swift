@@ -65,7 +65,7 @@ struct LevelCardSection: View {
                 }
             }
         } header: {
-            Text("Fortschritt · Progress").themedSectionHeader()
+            BiText("Fortschritt · Progress").themedSectionHeader()
         }
         .themedListRow()
     }

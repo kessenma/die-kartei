@@ -44,7 +44,7 @@ extension GamificationSettingsView {
                 }
             }
         } header: {
-            Text("Einstufung · Placement")
+            BiText("Einstufung · Placement")
         } footer: {
             Text(placementFooter)
         }

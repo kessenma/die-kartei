@@ -87,7 +87,7 @@ struct InkProbeView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } header: {
-                    Text("Schrift-Probe · Ink probe").themedSectionHeader()
+                    BiText("Schrift-Probe · Ink probe").themedSectionHeader()
                 }
                 .themedListRow()
 
@@ -108,11 +108,11 @@ struct InkProbeView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
-                    Button(showingResults ? "Weiter schreiben · Keep writing" : "Ergebnisse · Results") {
+                    Button(showingResults ? String.bi("Weiter schreiben · Keep writing") : String.bi("Ergebnisse · Results")) {
                         showingResults.toggle()
                     }
                     .disabled(results.isEmpty || done)
-                    Button("Von vorn · Start over", role: .destructive) { confirmReset = true }
+                    Button(bi: "Von vorn · Start over", role: .destructive) { confirmReset = true }
                         .disabled(results.isEmpty)
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -121,7 +121,7 @@ struct InkProbeView: View {
             }
         }
         .confirmationDialog("Start a new run?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Neuer Durchgang · New run", role: .destructive) { startOver() }
+            Button(bi: "Neuer Durchgang · New run", role: .destructive) { startOver() }
         } message: {
             Text("This run is kept under Earlier runs.")
         }
@@ -171,7 +171,7 @@ struct InkProbeView: View {
                     Button {
                         read()
                     } label: {
-                        Text("Lesen · Read").font(.headline)
+                        BiText("Lesen · Read").font(.headline)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(board.strokeCount == 0 || reading)
@@ -186,7 +186,7 @@ struct InkProbeView: View {
             }
             .padding(.vertical, 4)
         } header: {
-            Text("Schreiben · Write").themedSectionHeader()
+            BiText("Schreiben · Write").themedSectionHeader()
         } footer: {
             Text("Write it once, the way you would in a lesson. The pad is cleared for the next word.")
         }
@@ -366,7 +366,7 @@ struct InkProbeView: View {
                 }
             }
         } header: {
-            Text("Frühere Durchgänge · Earlier runs").themedSectionHeader()
+            BiText("Frühere Durchgänge · Earlier runs").themedSectionHeader()
         } footer: {
             Text("Tap a run to copy its report. Earlier runs are never counted in this run's numbers.")
         }
@@ -379,7 +379,7 @@ struct InkProbeView: View {
             Button {
                 copy(run)
             } label: {
-                Label(copied == run.id ? "Kopiert · Copied" : "Kopieren · Copy",
+                Label(copied == run.id ? String.bi("Kopiert · Copied") : String.bi("Kopieren · Copy"),
                       systemImage: copied == run.id ? "checkmark" : "doc.on.doc")
                     .frame(maxWidth: .infinity)
             }
@@ -388,14 +388,14 @@ struct InkProbeView: View {
             Button {
                 share()
             } label: {
-                Label("Teilen · Share", systemImage: "square.and.arrow.up")
+                Label(bi: "Teilen · Share", systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .background(InkProbeShareAnchorView(anchor: shareAnchor))
             #else
             ShareLink(item: InkProbe.report(run), subject: Text("Die Kartei ink probe")) {
-                Label("Teilen · Share", systemImage: "square.and.arrow.up")
+                Label(bi: "Teilen · Share", systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

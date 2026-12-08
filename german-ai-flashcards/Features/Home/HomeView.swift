@@ -441,7 +441,7 @@ struct HomeView: View {
                 Label("Flashcards from a document", systemImage: "doc.plaintext")
             }
         } header: {
-            Text("Oder aus einem Dokument · Or from a document").themedSectionHeader()
+            BiText("Oder aus einem Dokument · Or from a document").themedSectionHeader()
         } footer: {
             Text("A teacher's word list is paired into cards automatically. In a story or a handout, highlight the phrases you want; each becomes one card. Pick a course and the deck shows on its page; the document is kept, so it can join the course as a handout later.")
         }

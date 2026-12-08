@@ -24,7 +24,7 @@ struct MeasurementsView: View {
                     spreadRow(title: group.key, values: group.values)
                 }
             } header: {
-                Text("Antwortzeit · Answer time").themedSectionHeader()
+                BiText("Antwortzeit · Answer time").themedSectionHeader()
             } footer: {
                 Text("Seconds from a card or a drill step appearing to the flip or the first pick, on this device (last \(AnswerTimeLog.cap)). The bar runs from the 10th to the 90th percentile; the mark is the median. Drills split right and wrong first picks. No rule reads these yet: they are here to choose what \"right and fast\" should mean.")
             }
@@ -49,7 +49,7 @@ struct MeasurementsView: View {
                     }
                 }
             } header: {
-                Text("Schwachstellen · Weak spots by week").themedSectionHeader()
+                BiText("Schwachstellen · Weak spots by week").themedSectionHeader()
             } footer: {
                 Text("Each grammar point's struggle score in each weekly snapshot, oldest first (0 = solid, shaky from \(String(format: "%.1f", GrammarSkill.shakyThreshold))). The Förderplan is offered by hand until these show what \"stays weak\" looks like.")
             }

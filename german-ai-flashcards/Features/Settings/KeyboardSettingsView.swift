@@ -18,7 +18,7 @@ struct KeyboardSettingsView: View {
 
     var body: some View {
         Form {
-            SettingsHeader(icon: "keyboard", title: "Tastatur · Keyboard")
+            SettingsHeader(icon: "keyboard", title: String.bi("Tastatur · Keyboard"))
 
             Section {
                 Text("Write an email in English, and the keyboard turns it into natural German without leaving the app you're in. It runs on Apple Intelligence, on your phone.")

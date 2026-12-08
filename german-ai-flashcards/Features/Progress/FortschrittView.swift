@@ -121,7 +121,7 @@ struct FortschrittView: View {
                 }
             }
             } header: {
-                Text("Der Weg · The Path").themedSectionHeader()
+                BiText("Der Weg · The Path").themedSectionHeader()
             }
             .themedListRow()
         }

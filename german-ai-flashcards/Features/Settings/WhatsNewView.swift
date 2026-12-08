@@ -32,8 +32,8 @@ struct WhatsNewView: View {
                     }
                 } header: {
                     Text(expanded.isUnreleased
-                         ? "In Arbeit · In progress"
-                         : "Neu in \(expanded.version) · New in this version")
+                         ? BilingualLabel.text("In Arbeit · In progress")
+                         : BilingualLabel.text("Neu in \(expanded.version) · New in this version"))
                         .themedSectionHeader()
                 } footer: {
                     if let date = expanded.displayDate {
@@ -64,7 +64,7 @@ struct WhatsNewView: View {
                         }
                     }
                 } header: {
-                    Text("Früher · Earlier versions")
+                    Text(verbatim: BilingualLabel.text("Früher · Earlier versions"))
                         .themedSectionHeader()
                 }
                 .themedListRow()
@@ -115,7 +115,7 @@ struct WhatsNewSheet: View {
     var body: some View {
         NavigationStack {
             WhatsNewView(current: current, showsHeader: false)
-                .navigationTitle("Neu · What's New")
+                .navigationTitle(BilingualLabel.text("Neu · What's New"))
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button("Done") { dismiss() }

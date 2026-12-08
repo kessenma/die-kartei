@@ -26,7 +26,7 @@ struct ConversationQualityList: View {
                 barsSection(stats)
             }
         }
-        .navigationTitle("Gespräche · Conversations")
+        .navigationTitle(BilingualLabel.text("Gespräche · Conversations"))
         .navigationBarTitleDisplayMode(.inline)
         .themedListScreen()
     }
@@ -42,7 +42,7 @@ struct ConversationQualityList: View {
                 row("Corrections per turn", "\(fmt(lower)) · \(fmt(median)) · \(fmt(upper))")
             }
         } header: {
-            Text("Deine Zahlen · Your Numbers").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Deine Zahlen · Your Numbers")).themedSectionHeader()
         } footer: {
             Text("Corrections per turn shown as lower quartile · median · upper quartile. Lower is better held.")
                 .font(.caption2)
@@ -64,7 +64,7 @@ struct ConversationQualityList: View {
                 }
             }
         } header: {
-            Text("Mögliche Messlatte · Candidate Bars").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Mögliche Messlatte · Candidate Bars")).themedSectionHeader()
         } footer: {
             Text("The Spitze currently counts a conversation as well held at ≤ \(fmt(ConversationQualityService.qualityDensityBar)) corrections per turn, and asks for \(ConversationQualityService.qualityGoal) of them. If that reads too strict or too easy against your own numbers above, it's one constant in ConversationQualityService.")
                 .font(.caption2)

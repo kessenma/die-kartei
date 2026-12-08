@@ -53,7 +53,7 @@ struct FortschrittLevelSection: View {
             }
             .padding(.vertical, 2)
         } header: {
-            Text("Dein Level · Your Level").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Dein Level · Your Level")).themedSectionHeader()
         } footer: {
             Text("XP is earned for everything: reviewing cards, drills, stories, conversations — and every minute you stick with it.")
                 .font(.caption2)
@@ -100,7 +100,7 @@ struct BadgeGridSection: View {
             .padding(.vertical, 6)
             #endif
         } header: {
-            Text("Abzeichen · Badges").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Abzeichen · Badges")).themedSectionHeader()
         } footer: {
             Text("Badges come from real milestones — streaks, mastered words, perfect rounds. Earned in color, still waiting in grey.")
                 .font(.caption2)
@@ -171,7 +171,7 @@ struct JourneyTeaserLabel: View {
                         fallbackBackground: Color.orange.opacity(0.14),
                         size: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Dein Weg · Your Journey")
+                Text(verbatim: BilingualLabel.text("Dein Weg · Your Journey"))
                     .themedLabel(.subheadline, size: 15)
                     .fontWeight(.semibold)
                     .foregroundStyle(.primary)

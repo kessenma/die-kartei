@@ -74,7 +74,7 @@ struct DailyGoalRow: View {
                 .task { await runDebugSweep() }
                 #endif
             VStack(alignment: .leading, spacing: 2) {
-                Text("Tagesziel · Daily Goal")
+                Text(verbatim: BilingualLabel.text("Tagesziel · Daily Goal"))
                     .themedLabel(.subheadline, size: 15)
                     .fontWeight(.semibold)
                 Text(ExperienceService.dailyGoalCaption(todaySeconds: todaySeconds, goalMinutes: goalMinutes))
@@ -83,7 +83,7 @@ struct DailyGoalRow: View {
             }
             Spacer()
             if progress >= 1 {
-                Text("Geschafft! · Done!")
+                Text(verbatim: BilingualLabel.text("Geschafft! · Done!"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.green)
             }

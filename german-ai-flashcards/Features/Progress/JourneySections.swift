@@ -39,7 +39,7 @@ struct JourneyThenNowSection: View {
                     .accessibilityHidden(true)
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Heute · Now")
+                    Text(verbatim: BilingualLabel.text("Heute · Now"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text(now.line)
@@ -58,7 +58,7 @@ struct JourneyThenNowSection: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Damals & heute · Then and Now").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Damals & heute · Then and Now")).themedSectionHeader()
         } footer: {
             Text("Built means proven here — a blueprint from a check never counts. The rest of this screen is every step in between.")
                 .font(.caption2)
@@ -85,7 +85,7 @@ struct JourneyComebackSection: View {
                                 fallbackBackground: Color.indigo.opacity(0.14),
                                 size: 44)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Zurückgeholt · Comeback words")
+                        Text(verbatim: BilingualLabel.text("Zurückgeholt · Comeback words"))
                             .themedLabel(.subheadline, size: 15)
                             .fontWeight(.semibold)
                         Text(words.prefix(8).joined(separator: ", ")
@@ -250,7 +250,7 @@ struct JourneyProbeSection: View {
             }
             .padding(.vertical, 4)
         } header: {
-            Text("Weißt du es noch? · Still Know It?").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Weißt du es noch? · Still Know It?")).themedSectionHeader()
         } footer: {
             Text(probe.footer(answered: outcome != nil))
                 .font(.caption2)

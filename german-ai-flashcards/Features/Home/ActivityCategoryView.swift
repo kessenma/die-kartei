@@ -118,7 +118,7 @@ struct ActivityCategoryView: View {
             NavigationLink {
                 HomeView(service: coordinator, onGenerationComplete: onGenerationComplete)
             } label: {
-                ActivityRow("Deck erstellen · New deck", "Make cards on any topic with the tutor", "sparkles")
+                ActivityRow(String.bi("Deck erstellen · New deck"), "Make cards on any topic with the tutor", "sparkles")
             }
             Button {
                 showDocumentDeck = true
@@ -134,24 +134,24 @@ struct ActivityCategoryView: View {
             NavigationLink {
                 MatchingDeckPickerView(modelManager: coordinator.modelManager)
             } label: {
-                ActivityRow("Karten-Paare · Card matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                ActivityRow(String.bi("Karten-Paare · Card matching"), "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
 
         case .reading:
             NavigationLink {
                 StoryListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Geschichten · Stories", "The AI writes at your level, then quizzes you", "book.pages")
+                ActivityRow(String.bi("Geschichten · Stories"), "The AI writes at your level, then quizzes you", "book.pages")
             }
             NavigationLink {
                 PaperListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Texte & Links · Texts and links", "Import a PDF or web page to study", "doc.text.magnifyingglass")
+                ActivityRow(String.bi("Texte & Links · Texts and links"), "Import a PDF or web page to study", "doc.text.magnifyingglass")
             }
             NavigationLink {
                 PhotoScanListView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             } label: {
-                ActivityRow("Foto scannen · Scan a photo", "Extract German text from an image", "camera.viewfinder")
+                ActivityRow(String.bi("Foto scannen · Scan a photo"), "Extract German text from an image", "camera.viewfinder")
             }
 
         case .spiele:
@@ -165,7 +165,7 @@ struct ActivityCategoryView: View {
             NavigationLink {
                 MatchingDeckPickerView(modelManager: coordinator.modelManager)
             } label: {
-                ActivityRow("Karten-Paare · Card matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                ActivityRow(String.bi("Karten-Paare · Card matching"), "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
             NavigationLink {
                 ArticleGameSetupView(modelManager: coordinator.modelManager,

@@ -28,8 +28,8 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
         var title: String? {
             switch self {
             case .start, .collection: nil
-            case .practice: "Üben · Practice"
-            case .goals: "Ziele · Goals"
+            case .practice: String.bi("Üben · Practice")
+            case .goals: String.bi("Ziele · Goals")
             }
         }
 

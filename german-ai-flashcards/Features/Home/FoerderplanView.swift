@@ -31,7 +31,7 @@ struct FoerderplanView: View {
                     }
                     .padding(.vertical, 4)
                 } header: {
-                    Text("Förderplan · Your ten days").themedSectionHeader()
+                    BiText("Förderplan · Your ten days").themedSectionHeader()
                 }
                 .themedListRow()
 
@@ -60,7 +60,7 @@ struct FoerderplanView: View {
                         }
                     }
                 } header: {
-                    Text("Heute · Today").themedSectionHeader()
+                    BiText("Heute · Today").themedSectionHeader()
                 } footer: {
                     Text("A day counts when you start its task. The rounds count toward your grammar like any other practice; the re-check on day 10 only reads the coach's score.")
                 }
@@ -93,7 +93,7 @@ struct FoerderplanView: View {
                         }
                     }
                 } header: {
-                    Text("Frühere Pläne · Past plans").themedSectionHeader()
+                    BiText("Frühere Pläne · Past plans").themedSectionHeader()
                 } footer: {
                     Text("The coach's struggle score at the start and at the end (0 solid, 1 shaky).")
                 }

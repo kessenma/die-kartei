@@ -44,7 +44,7 @@ struct DeckImportSheet: View {
                     }
                     LabeledContent("Shared", value: request.envelope.exportedAt, format: .dateTime.month(.abbreviated).day().year())
                 } header: {
-                    Text("Deck importieren · Import deck")
+                    BiText("Deck importieren · Import deck")
                         .themedSectionHeader()
                 }
 

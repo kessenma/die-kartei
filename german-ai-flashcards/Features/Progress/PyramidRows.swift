@@ -32,7 +32,7 @@ struct PyramidLayersSection: View {
                 .accessibilityLabel(PyramidGuide.spokenLabel(for: layer))
             }
         } header: {
-            Text("Ebenen · Layers").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Ebenen · Layers")).themedSectionHeader()
         }
         .themedListRow()
     }
@@ -132,7 +132,7 @@ struct PyramidSummaryRow: View {
 }
 
 extension PyramidSummaryRow {
-    static let header = "Deine Pyramide · Your Pyramid"
+    static var header: String { BilingualLabel.text("Deine Pyramide · Your Pyramid") }
     static let footer = "Each layer is built from real skill — prepositions, matured words, understood stories, real conversations. Tap a layer to keep building it."
 }
 
@@ -175,7 +175,7 @@ struct PyramidPlacementSection: View {
                 checkHistoryLink
             }
         } header: {
-            Text("Einstufung · Placement").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Einstufung · Placement")).themedSectionHeader()
         } footer: {
             Text("The check draws a blueprint — the dashed outline above — and a blueprint is never counted as built; only studying makes it solid. Every check you take is kept, so you can compare them, switch which blueprint is applied, or put the blueprint away entirely without losing a single brick.")
                 .font(.caption2)
@@ -258,7 +258,7 @@ extension PyramidCoachArea.Verdict {
 }
 
 extension PyramidCoachAreaLabel {
-    static let header = "Wo du stehst · Where You Stand"
+    static var header: String { BilingualLabel.text("Wo du stehst · Where You Stand") }
 }
 
 // MARK: - Teasers
@@ -272,7 +272,7 @@ struct PyramidTeaserLabel: View {
             PyramidGlyph(layers: layers)
                 .frame(width: 44, height: 38)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Lernpyramide · Learning Pyramid")
+                Text(verbatim: BilingualLabel.text("Lernpyramide · Learning Pyramid"))
                     .themedLabel(.subheadline, size: 15)
                     .fontWeight(.semibold)
                     .foregroundStyle(.primary)
@@ -295,7 +295,7 @@ struct ConversationQualityTeaserLabel: View {
                 .frame(width: 44, height: 38)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Gespräche · Conversations")
+                Text(verbatim: BilingualLabel.text("Gespräche · Conversations"))
                     .themedLabel(.subheadline, size: 15)
                     .fontWeight(.semibold)
                     .foregroundStyle(.primary)
@@ -317,7 +317,7 @@ struct PyramidHomeTeaserLabel: View {
             PyramidGlyph(layers: layers)
                 .frame(width: 38, height: 34)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Deine Pyramide · Your Pyramid")
+                Text(verbatim: BilingualLabel.text("Deine Pyramide · Your Pyramid"))
                     .themedLabel(.subheadline, size: 15)
                     .fontWeight(.semibold)
                     .foregroundStyle(.primary)

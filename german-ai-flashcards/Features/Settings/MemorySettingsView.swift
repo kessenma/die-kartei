@@ -121,7 +121,7 @@ struct MemorySettingsView: View {
                 .padding(.vertical, 4)
             }
         } header: {
-            Text("Jetzt · Right now").themedSectionHeader()
+            BiText("Jetzt · Right now").themedSectionHeader()
         } footer: {
             Text("\(budgetExplainer) The tutor is nearly all of what this app holds; the rows above show what else is sharing the space. MLX active \(reading.mlxActiveMB) MB, peak \(reading.mlxPeakMB) MB.")
                 .font(.caption2)
@@ -153,7 +153,7 @@ struct MemorySettingsView: View {
             }
             .padding(.vertical, 4)
         } header: {
-            Text("Protokoll · Logging").themedSectionHeader()
+            BiText("Protokoll · Logging").themedSectionHeader()
         }
         .themedListRow()
     }
@@ -179,7 +179,7 @@ struct MemorySettingsView: View {
                 }
             }
         } header: {
-            Text("Abstürze & Ereignisse · Crashes & events").themedSectionHeader()
+            BiText("Abstürze & Ereignisse · Crashes & events").themedSectionHeader()
         } footer: {
             if !events.isEmpty {
                 Text("Newest first. Tap a row for the full breakdown. Copy puts the whole log on the clipboard as text; Share sends it as a file.")

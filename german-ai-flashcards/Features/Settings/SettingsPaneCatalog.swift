@@ -54,15 +54,15 @@ enum SettingsPane: String, CaseIterable, Identifiable, Hashable {
         case .appearance: "Appearance"
         case .reminders: "Reminders"
         case .voice: "Voice"
-        case .keyboard: "Tastatur · Keyboard"
-        case .writingHelper: "Schreibhilfe · Writing helper"
+        case .keyboard: BilingualLabel.text("Tastatur · Keyboard")
+        case .writingHelper: BilingualLabel.text("Schreibhilfe · Writing helper")
         case .gamification: "Gamification"
         case .level: "Your Level"
         case .flashcards: "Flashcards"
         case .conversation: "Conversation"
         case .stories: "Stories"
         case .model: "Model & Downloads"
-        case .memory: "Speicher · Memory"
+        case .memory: BilingualLabel.text("Speicher · Memory")
         case .help: "Help & Docs"
         case .whatsNew: "What's New"
         case .sources: "Sources & Credits"

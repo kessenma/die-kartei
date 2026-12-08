@@ -162,7 +162,7 @@ struct SourcesView: View {
                         .font(.footnote)
                 }
             } header: {
-                Text("Wie die Fälle erklärt werden · How the cases are taught")
+                BiText("Wie die Fälle erklärt werden · How the cases are taught")
                     .themedSectionHeader()
             }
             .themedListRow()
@@ -204,7 +204,7 @@ struct SourcesView: View {
                         .font(.footnote)
                 }
             } header: {
-                Text("Wie Erwachsene lernen · How adults learn a language")
+                BiText("Wie Erwachsene lernen · How adults learn a language")
                     .themedSectionHeader()
             }
             .themedListRow()

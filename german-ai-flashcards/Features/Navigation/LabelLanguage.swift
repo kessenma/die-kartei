@@ -35,6 +35,13 @@
 //    String.bi(de, en)                            a String for places that need one outside a view
 //                                                 body (alerts, accessibility); reads `current`.
 //
+//    BilingualLabel.text("Hören · Listening")    the stored mode (`current`), for views Android
+//                                                compiles too and for code outside a view body.
+//    BilingualLabel.choose(both:de:en:)          three spellings (a count on both halves).
+//    Button(bi:) Label(bi:systemImage:) Toggle(bi:isOn:) Picker(bi:selection:) Menu(bi:)
+//    Section(bi:) NavigationLink(bi:) DisclosureGroup(bi:)   the SwiftUI controls with a live
+//                                                label pair (LabelLanguage+SwiftUI.swift).
+//
 //  Sweep rule of thumb: `Text("Zuletzt · Recent")` → `BiText("Zuletzt · Recent")`;
 //  `.navigationTitle("Hören · Listening")` → `.biNavigationTitle("Hören", "Listening")`;
 //  `Text("Zuletzt · Recent").themedSectionHeader()` → `BiSectionHeader("Zuletzt", "Recent")`.
@@ -113,6 +120,33 @@ nonisolated enum BilingualLabel {
             if english.isEmpty || english.caseInsensitiveCompare(de) == .orderedSame { return (de, nil) }
             return (de, english)
         }
+    }
+
+    /// `text(_:mode:)` in the stored mode (`LabelLanguage.current`). For code outside a view body
+    /// and for views Android compiles too (`shared_views.txt`), which can't use the SwiftUI helpers.
+    static func text(_ combined: String) -> String {
+        text(combined, mode: LabelLanguage.current)
+    }
+
+    /// `text(de:en:mode:)` in the stored mode.
+    static func text(de: String, en: String?) -> String {
+        text(de: de, en: en, mode: LabelLanguage.current)
+    }
+
+    /// Three spellings, for labels where Beide isn't simply "de · en": a count that belongs to
+    /// both halves ("Paare · Pairs 12" → "Paare 12" / "Pairs 12"), or a heading that keeps
+    /// its old wording in Beide.
+    static func choose(both: String, de: String, en: String, mode: LabelLanguage) -> String {
+        switch mode {
+        case .both: both
+        case .german: de
+        case .english: en
+        }
+    }
+
+    /// `choose(both:de:en:mode:)` in the stored mode.
+    static func choose(both: String, de: String, en: String) -> String {
+        choose(both: both, de: de, en: en, mode: LabelLanguage.current)
     }
 
     /// Splits a literal "Deutsch · English" on its first separator. Nil when there is none or

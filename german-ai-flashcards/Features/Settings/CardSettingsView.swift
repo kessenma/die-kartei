@@ -70,7 +70,7 @@ struct CardSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Toggle("Schreiben · Write the answer", isOn: $writeFace)
+                Toggle(bi: "Schreiben · Write the answer", isOn: $writeFace)
                 Text(CardStudyPrefs.writeFacePencilAvailable
                      ? "Each card asks you to write the German before it turns: from the English, or into its example sentence. Typed answers are checked; with the Pencil you compare it yourself."
                      : "Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
@@ -79,12 +79,12 @@ struct CardSettingsView: View {
 
                 // The same keys as the deck start screen's "Schreiben options".
                 if writeFace {
-                    Toggle("Neue Wörter erst zeigen · Show new words first", isOn: $writeFaceLookFirst)
+                    Toggle(bi: "Neue Wörter erst zeigen · Show new words first", isOn: $writeFaceLookFirst)
                     Text("A card you have never reviewed shows its word first: look, cover it, then write it from memory. That answer counts as Didn't know, since you just saw it.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    Picker("Ein Buchstabe falsch · One letter off", selection: $writeFaceSlip) {
+                    Picker(bi: "Ein Buchstabe falsch · One letter off", selection: $writeFaceSlip) {
                         ForEach(WriteSlipRule.allCases, id: \.self) { rule in
                             Text(rule.label).tag(rule.rawValue)
                         }
@@ -93,7 +93,7 @@ struct CardSettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    Picker("Welche Karten · Which cards", selection: $writeFaceCards) {
+                    Picker(bi: "Welche Karten · Which cards", selection: $writeFaceCards) {
                         ForEach(WriteCardFilter.allCases, id: \.self) { filter in
                             Text(filter.label).tag(filter.rawValue)
                         }
@@ -103,7 +103,7 @@ struct CardSettingsView: View {
                         .foregroundStyle(.secondary)
 
                     if CardStudyPrefs.writeFacePencilAvailable {
-                        Picker("Ansicht · Layout", selection: $writeFaceLayout) {
+                        Picker(bi: "Ansicht · Layout", selection: $writeFaceLayout) {
                             ForEach(WriteFaceLayout.allCases, id: \.self) { layout in
                                 Text(layout.label).tag(layout.rawValue)
                             }
@@ -111,12 +111,12 @@ struct CardSettingsView: View {
                         Text(WriteFaceLayout.caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Toggle("Zeigen, was der Stift gelesen hat · Show what the Pencil read", isOn: $writeFaceShowReading)
+                        Toggle(bi: "Zeigen, was der Stift gelesen hat · Show what the Pencil read", isOn: $writeFaceShowReading)
                         Text("After Aufdecken, a line shows what the iPad read from your writing. For testing: it never grades or picks a rating.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         if !writeFacePadFrame.isEmpty {
-                            Button("Schreibfeld zurücksetzen · Reset the writing pad") { writeFacePadFrame = "" }
+                            Button(bi: "Schreibfeld zurücksetzen · Reset the writing pad") { writeFacePadFrame = "" }
                         }
                     }
                 }

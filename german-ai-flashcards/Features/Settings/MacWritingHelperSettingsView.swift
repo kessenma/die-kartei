@@ -11,7 +11,7 @@ struct MacWritingHelperSettingsView: View {
 
     var body: some View {
         Form {
-            SettingsHeader(icon: "text.badge.checkmark", title: "Schreibhilfe · Writing helper")
+            SettingsHeader(icon: "text.badge.checkmark", title: String.bi("Schreibhilfe · Writing helper"))
 
             Section {
                 Text("Select text in any app and turn it into German, or correct your own German, without leaving the app you're writing in. It runs on Apple Intelligence, on this Mac.")

@@ -48,7 +48,7 @@ struct GamificationSettingsView: View {
                         }
                     }
                 } header: {
-                    Text("Tagesziel · Daily Goal")
+                    Text(verbatim: BilingualLabel.text("Tagesziel · Daily Goal"))
                 } footer: {
                     Text("The ring on Home closes when you've studied this many minutes today — any activity counts.")
                 }

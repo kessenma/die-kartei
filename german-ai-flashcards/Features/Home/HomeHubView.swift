@@ -92,7 +92,7 @@ struct HomeHubView: View {
                     NavigationLink {
                         FortschrittView(coordinator: coordinator)
                     } label: {
-                        Label("Fortschritt · Progress", systemImage: "chart.line.uptrend.xyaxis")
+                        Label(bi: "Fortschritt · Progress", systemImage: "chart.line.uptrend.xyaxis")
                     }
                 }
                 .themedListRow()

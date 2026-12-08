@@ -44,7 +44,7 @@ struct LevelSettingsView: View {
                     }
                 ))
             } header: {
-                Text("Wie gut sprichst du? · Your German").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Wie gut sprichst du? · Your German")).themedSectionHeader()
             } footer: {
                 Text(Self.levelFooter)
                     .font(.caption2)
@@ -67,7 +67,7 @@ struct LevelSettingsView: View {
                     Button("Take the three-minute check") { showPlacement = true }
                 }
             } header: {
-                Text("Nicht sicher? · Not sure").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Nicht sicher? · Not sure")).themedSectionHeader()
             } footer: {
                 Text(checkFooter).font(.caption2)
             }

@@ -200,7 +200,7 @@ struct CoachNotesView: View {
                     }
                 }
             } header: {
-                Text("Selbstbericht · In your own words").themedSectionHeader()
+                BiText("Selbstbericht · In your own words").themedSectionHeader()
             } footer: {
                 Text("What you told the coach yourself, from your journal. It steers conversations; it never changes your grammar confidence. The newest \(LearnerProfile.selfReportCap) stay unless pinned.")
                     .font(.caption2)
