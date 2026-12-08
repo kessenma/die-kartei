@@ -94,7 +94,7 @@ struct CoachNotesView: View {
                               remove: { coach.removeNote(note.id) })
                 }
             } header: {
-                Text("Selbstbericht · In your own words")
+                BiText("Selbstbericht · In your own words")
             } footer: {
                 Text("What you told the coach yourself. It steers conversations; it never changes your grammar confidence.")
             }

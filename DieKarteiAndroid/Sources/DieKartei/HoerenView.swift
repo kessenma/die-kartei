@@ -43,7 +43,7 @@ struct HoerenView: View {
                     SongsEntryRow()
                 }
             } header: {
-                Text("Lieder · Songs").themedSectionHeader()
+                BiSectionHeader("Lieder · Songs")
             } footer: {
                 Text("The songs you listen to anyway: their lyrics, the words you don't know yet, and each line's English.")
             }
@@ -55,7 +55,7 @@ struct HoerenView: View {
                         HoerenRoundRow(round: row.round)
                     }
                 } header: {
-                    Text("Zuletzt · Recent").themedSectionHeader()
+                    BiSectionHeader("Zuletzt · Recent")
                 }
                 .themedListRow()
             }
@@ -65,7 +65,7 @@ struct HoerenView: View {
                     HoerenStatsView()
                 } label: {
                     Label {
-                        Text("Statistik · What you hear well")
+                        BiText("Statistik · What you hear well")
                     } icon: {
                         Image(systemName: "chart.bar").foregroundStyle(HoerenTile.tint).accessibilityHidden(true)
                     }

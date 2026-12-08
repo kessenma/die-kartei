@@ -234,7 +234,7 @@ struct LevelCardSection: View {
                 .onAppear { pyramid = PyramidInputs.read().layers }
             }
         } header: {
-            Text("Fortschritt · Progress").themedSectionHeader()
+            BiSectionHeader("Fortschritt · Progress")
         }
         .themedListRow()
     }

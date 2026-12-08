@@ -167,7 +167,7 @@ struct GameSetupView<Options: View>: View {
             Section {
                 options()
             } header: {
-                Text("Einstellungen · Options").themedSectionHeader()
+                BiSectionHeader("Einstellungen · Options")
             }
             .themedListRow()
 
@@ -175,7 +175,7 @@ struct GameSetupView<Options: View>: View {
                               footer: "Works before you have built a single deck.", choose: choose)
 
             if summaries.contains(where: \.isDeck) {
-                GameSourceSection(rows: summaries.filter(\.isDeck), header: "Deine Stapel · Your decks",
+                GameSourceSection(rows: summaries.filter(\.isDeck), header: String.bi("Deine Stapel · Your decks"),
                                   choose: choose)
             }
 

@@ -127,6 +127,8 @@ final class AndroidJournalPromptHost: JournalPromptHost {
 /// The Schreiben room (iOS `SchreibenHubView`): today's Tagebuch page, a new entry or essay, the
 /// last few things written, and the way to all of them.
 struct SchreibenHubView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     /// Üben ▸ Aufsatz prüfen: the essay prompts come up once the hub is on screen (iOS `opensEssayPicker`).
     var opensEssayPicker = false
     @State var library = JournalLibrary.shared
@@ -142,19 +144,19 @@ struct SchreibenHubView: View {
                 Button {
                     open(library.todayTagebuch ?? library.make(kind: .tagebuch, level: settings.germanLevel))
                 } label: {
-                    row(library.todayTagebuch == nil ? "Heute schreiben · Write today" : "Weiterschreiben · Continue today's page",
+                    row(library.todayTagebuch == nil ? BilingualLabel.text("Heute schreiben · Write today", mode: labelMode) : BilingualLabel.text("Weiterschreiben · Continue today's page", mode: labelMode),
                         "A few lines about your day or your German, in German, English or both",
                         systemImage: "book.closed")
                 }
                 Button {
                     open(library.make(kind: .tagebuch, level: settings.germanLevel))
                 } label: {
-                    row("Neuer Eintrag · New entry", "Another page for today", systemImage: "plus.circle")
+                    row(BilingualLabel.text("Neuer Eintrag · New entry", mode: labelMode), "Another page for today", systemImage: "plus.circle")
                 }
                 Button {
                     pickingPrompt = true
                 } label: {
-                    row("Neuer Aufsatz · New essay", "Write to a prompt, then have the tutor check it sentence by sentence",
+                    row(BilingualLabel.text("Neuer Aufsatz · New essay", mode: labelMode), "Write to a prompt, then have the tutor check it sentence by sentence",
                         systemImage: "doc.text")
                 }
             } header: {
@@ -178,7 +180,7 @@ struct SchreibenHubView: View {
                         for id in ids { library.delete(id) }
                     }
                 } header: {
-                    Text("Zuletzt · Recent").themedSectionHeader()
+                    BiSectionHeader("Zuletzt · Recent")
                 }
                 .themedListRow()
             }
@@ -187,7 +189,7 @@ struct SchreibenHubView: View {
                 NavigationLink {
                     JournalTimelineView()
                 } label: {
-                    Label(library.entries.isEmpty ? "Alle Einträge · All entries" : "Alle Einträge · All \(library.entries.count)",
+                    Label(library.entries.isEmpty ? BilingualLabel.text("Alle Einträge · All entries", mode: labelMode) : BilingualLabel.text(de: "Alle Einträge", en: "All \(library.entries.count)", mode: labelMode),
                           decorativeSystemImage: "calendar")
                 }
             }
@@ -335,6 +337,8 @@ struct JournalTodayWriteView: View {
 /// keystroke; leaving the screen flushes it and credits the words written to today's study day;
 /// a minute of writing every minute goes to the day's time while the learner is typing.
 struct JournalEntryView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     let entryID: UUID
     let snapshot: JournalEntryRecord
 
@@ -379,7 +383,7 @@ struct JournalEntryView: View {
                     .padding(.top, 8)
                 }
 
-                TextField("Titel · Title (optional)", text: $titleDraft)
+                TextField(BilingualLabel.text("Titel · Title (optional)", mode: labelMode), text: $titleDraft)
                     .font(.title3.weight(.semibold))
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 16)
@@ -404,11 +408,11 @@ struct JournalEntryView: View {
                     showCheck = true
                 } label: {
                     Image(systemName: entry.hasCheck && !entry.checkIsStale ? "checkmark.seal.fill" : "checkmark.seal")
-                        .spokenAs("Prüfen · Check")
+                        .spokenAs(BilingualLabel.text("Prüfen · Check", mode: labelMode))
                 }
                 .disabled(draftIsEmpty)
                 Menu {
-                    Button("Löschen · Delete", role: .destructive) { confirmDelete = true }
+                    Button(BilingualLabel.text("Löschen · Delete", mode: labelMode), role: .destructive) { confirmDelete = true }
                 } label: {
                     Image(systemName: "ellipsis.circle").spokenAs("More")
                 }

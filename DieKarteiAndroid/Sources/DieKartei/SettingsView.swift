@@ -234,6 +234,8 @@ struct FeedbackScreen: View {
 /// Settings ▸ Flashcards: iOS's card settings and Wortschatz settings (same keys,
 /// `AnkiSessionRules`, `CardStudyPrefs`, `WortschatzPrefs`), and starting a deck over.
 struct FlashcardsSettingsView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     @AppStorage(WortschatzPrefs.newPerDayKey) var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) var sessionCap = WortschatzPrefs.sessionCapDefault
     @AppStorage(AnkiSessionRules.flashcardStyleKey) var styleRaw = FlashcardStyle.default.rawValue
@@ -292,7 +294,7 @@ struct FlashcardsSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Toggle("Schreiben · Write the answer", isOn: $writeFace)
+                Toggle(BilingualLabel.text("Schreiben · Write the answer", mode: labelMode), isOn: $writeFace)
                 Text("Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

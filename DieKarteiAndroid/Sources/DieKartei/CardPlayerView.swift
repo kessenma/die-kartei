@@ -70,6 +70,8 @@ enum PausedSessions {
 /// pause, and a summary with Review Missed and Try Again. The session rules are the core's
 /// `DeckSession`.
 struct CardPlayerView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     let deck: CardPlayerDeck
     /// The launcher is its own start screen (Wortschatz): begin at once, and Done closes.
     var autoStart = false
@@ -722,7 +724,7 @@ struct CardPlayerView: View {
                 Label("Ask der / die / das first", decorativeSystemImage: articleQuiz ? "checkmark" : "questionmark.circle")
             }
             Button { writeFace.toggle() } label: {
-                Label("Schreiben · Write the answer", decorativeSystemImage: writeFace ? "checkmark" : "pencil.line")
+                Label(BilingualLabel.text("Schreiben · Write the answer", mode: labelMode), decorativeSystemImage: writeFace ? "checkmark" : "pencil.line")
             }
             Button { examplesOnGerman = true } label: {
                 Label("Examples on German side", decorativeSystemImage: examplesOnGerman ? "checkmark" : "d.circle")

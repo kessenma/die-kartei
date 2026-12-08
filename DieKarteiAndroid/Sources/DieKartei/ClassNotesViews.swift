@@ -272,7 +272,7 @@ struct ClassNotesHubView: View {
                 Label(courses.isEmpty ? "Set up a course first instead" : "Add a course", decorativeSystemImage: "plus.circle")
             }
         } header: {
-            Text("Kurse · Courses").themedSectionHeader()
+            BiSectionHeader("Kurse · Courses")
         } footer: {
             if courses.isEmpty {
                 Text("A course is anything with a teacher and a rhythm: a semester at university, a private tutor, a Volkshochschule class. Each keeps its own notes, handouts, and flashcard deck.")
@@ -319,7 +319,7 @@ struct ClassNotesHubView: View {
             }
             .buttonStyle(.plain)
         } header: {
-            Text("Nach dem Unterricht · After class").themedSectionHeader()
+            BiSectionHeader("Nach dem Unterricht · After class")
         } footer: {
             Text("A handout is filed under today's entry for the course; log the class afterwards to add what was covered.")
                 .font(.caption2)
@@ -353,7 +353,7 @@ struct ClassNotesHubView: View {
                                       courseName: courses.count > 1 ? library.course(item.value.course)?.courseName : nil)
             }
         } header: {
-            Text("Hausaufgaben · Homework").themedSectionHeader()
+            BiSectionHeader("Hausaufgaben · Homework")
         } footer: {
             Text("Tick it off when it's done; it drops off this list and stays with the entry.")
                 .font(.caption2)
@@ -378,7 +378,7 @@ struct ClassNotesHubView: View {
                 for id in ids { library.delete(entry: id) }
             }
         } header: {
-            Text("Diese Woche · This week").themedSectionHeader()
+            BiSectionHeader("Diese Woche · This week")
         } footer: {
             Text("Earlier entries live under each course.")
                 .font(.caption2)
@@ -401,7 +401,7 @@ struct ClassNotesHubView: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Kursdecks · Class decks").themedSectionHeader()
+            BiSectionHeader("Kursdecks · Class decks")
         } footer: {
             Text("Each course's own word deck. Also under Library ▸ Decks.")
                 .font(.caption2)
@@ -416,6 +416,8 @@ struct ClassNotesHubView: View {
 /// handout, its deck, the report, its open homework, every entry (by week for a dated course, by
 /// month otherwise), its handouts.
 struct ClassCourseDetailView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     let courseID: UUID
     @State var library = ClassNotesLibrary.shared
     @State var decks = DeckLibrary.shared
@@ -462,7 +464,7 @@ struct ClassCourseDetailView: View {
                             ClassHomeworkCheckRow(entry: item.value)
                         }
                     } header: {
-                        Text("Hausaufgaben · Homework").themedSectionHeader()
+                        BiSectionHeader("Hausaufgaben · Homework")
                     }
                     .themedListRow()
                 }
@@ -620,10 +622,10 @@ struct ClassCourseDetailView: View {
             NavigationLink {
                 TeacherReportView(course: course)
             } label: {
-                ActivityRow("Bericht für die Lehrerin · Report", "What the app saw since your last session, to send", "doc.text")
+                ActivityRow(BilingualLabel.text("Bericht für die Lehrerin · Report", mode: labelMode), "What the app saw since your last session, to send", "doc.text")
             }
         } header: {
-            Text("Rund um die Stunde · Around a session").themedSectionHeader()
+            BiSectionHeader("Rund um die Stunde · Around a session")
         }
         .themedListRow()
     }
@@ -640,7 +642,7 @@ struct ClassCourseDetailView: View {
                 }
             }
         } header: {
-            Text("Fragen an die Lehrerin · Questions").themedSectionHeader()
+            BiSectionHeader("Fragen an die Lehrerin · Questions")
         }
         .themedListRow()
     }
@@ -668,7 +670,7 @@ struct ClassCourseDetailView: View {
                 }
             }
         } header: {
-            Text("Einträge · Entries").themedSectionHeader()
+            BiSectionHeader("Einträge · Entries")
         }
         .themedListRow()
     }
@@ -724,7 +726,7 @@ struct ClassEntryDetailView: View {
                             .font(.body)
                             .textSelection(.enabled)
                     } header: {
-                        Text("Notizen · Notes").themedSectionHeader()
+                        BiSectionHeader("Notizen · Notes")
                     }
                     .themedListRow()
                 }
@@ -732,7 +734,7 @@ struct ClassEntryDetailView: View {
                     Section {
                         ClassHomeworkCheckRow(entry: entry)
                     } header: {
-                        Text("Hausaufgabe · Homework").themedSectionHeader()
+                        BiSectionHeader("Hausaufgabe · Homework")
                     }
                     .themedListRow()
                 }
@@ -827,7 +829,7 @@ struct ClassEntryDetailView: View {
                 .padding(.vertical, 4)
             }
         } header: {
-            Text("Behandelt · Covered").themedSectionHeader()
+            BiSectionHeader("Behandelt · Covered")
         } footer: {
             if !foci.isEmpty {
                 Text("Tap a grammar point for its quick lesson.")
@@ -897,7 +899,7 @@ struct ClassEntryDetailView: View {
                 }
             }
         } header: {
-            Text("Neue Wörter · New words").themedSectionHeader()
+            BiSectionHeader("Neue Wörter · New words")
         } footer: {
             if !words.isEmpty {
                 Text("Words with both sides go into the course's flashcard deck. Ones without a translation wait.")
@@ -946,7 +948,7 @@ struct ClassEntryDetailView: View {
                 }
             }
         } header: {
-            Text("Korrekturen der Lehrerin · Corrections").themedSectionHeader()
+            BiSectionHeader("Korrekturen der Lehrerin · Corrections")
         }
         .themedListRow()
     }
@@ -1105,7 +1107,7 @@ struct ClassMaterialDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } header: {
-                    Text("Lesen · Read").themedSectionHeader()
+                    BiSectionHeader("Lesen · Read")
                 } footer: {
                     Text("Double-tap a word for its English and to save it to the course deck.")
                         .font(.caption2)
@@ -1134,7 +1136,7 @@ struct ClassMaterialDetailView: View {
                         }
                         .disabled(addedCount != nil)
                     } header: {
-                        Text("Nachgeschlagen · Looked up").themedSectionHeader()
+                        BiSectionHeader("Nachgeschlagen · Looked up")
                     }
                     .themedListRow()
                 }

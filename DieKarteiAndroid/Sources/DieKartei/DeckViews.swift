@@ -29,7 +29,7 @@ struct DeckImportSheet: View {
                 }
                 LabeledContent("Shared", value: request.envelope.exportedAt.formatted(date: .abbreviated, time: .omitted))
             } header: {
-                Text("Deck importieren · Import deck")
+                BiText("Deck importieren · Import deck")
             }
             if !request.envelope.includesImages && !deck.cards.isEmpty {
                 Section {
