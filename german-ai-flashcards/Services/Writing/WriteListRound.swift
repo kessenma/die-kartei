@@ -26,8 +26,8 @@ nonisolated enum WriteFaceLayout: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .oneCard: "Eine Karte · One card"
-        case .list: "Liste · List"
+        case .oneCard: String.bi("Eine Karte · One card")
+        case .list: String.bi("Liste · List")
         }
     }
 

@@ -108,7 +108,7 @@ struct FlashcardPreviewOptionsView: View {
 
         if let writeFace {
             VStack(spacing: 8) {
-                Toggle("Schreiben · Write the answer", isOn: writeFace)
+                Toggle(BilingualLabel.text("Schreiben · Write the answer"), isOn: writeFace)
                     .frame(maxWidth: 280)
                 Text("Each card asks you to write the German before it turns: from the English, or into its example sentence.")
                     .font(.caption)

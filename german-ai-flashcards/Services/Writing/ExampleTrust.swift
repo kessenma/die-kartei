@@ -33,8 +33,8 @@ nonisolated enum ExampleTrust: String, Codable, Hashable, Sendable, CaseIterable
     /// The small label beside the sentence.
     var label: String {
         switch self {
-        case .trusted: "Geprüft · Checked"
-        case .teacher: "Aus dem Kurs · From your material"
+        case .trusted: BilingualLabel.text("Geprüft · Checked")
+        case .teacher: BilingualLabel.text("Aus dem Kurs · From your material")
         case .ungeprueft: "ungeprüft · unchecked"
         }
     }

@@ -54,7 +54,7 @@ struct WriteFaceOptionsSection: View {
     /// iPad: one card at a time, or the round as a list (`WriteFaceLayout`).
     private var layoutRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Ansicht · Layout")
+            BiText("Ansicht · Layout")
                 .font(.subheadline)
             Picker("Layout", selection: $layoutRaw) {
                 ForEach(WriteFaceLayout.allCases, id: \.self) { layout in
@@ -68,14 +68,14 @@ struct WriteFaceOptionsSection: View {
 
     private var lookFirstRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle("Neue Wörter erst zeigen · Show new words first", isOn: $lookFirst)
+            Toggle(bi: "Neue Wörter erst zeigen · Show new words first", isOn: $lookFirst)
             caption("A card you have never reviewed shows its word first: look, cover it, then write it from memory. That answer counts as Didn't know.")
         }
     }
 
     private var slipRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Ein Buchstabe falsch · One letter off")
+            BiText("Ein Buchstabe falsch · One letter off")
                 .font(.subheadline)
             Picker("One letter off", selection: $slipRaw) {
                 ForEach(WriteSlipRule.allCases, id: \.self) { rule in
@@ -90,7 +90,7 @@ struct WriteFaceOptionsSection: View {
 
     private var cardsRow: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Welche Karten · Which cards")
+            BiText("Welche Karten · Which cards")
                 .font(.subheadline)
             Picker("Which cards", selection: $cardsRaw) {
                 Text("Alle").tag(WriteCardFilter.all.rawValue)
@@ -116,14 +116,14 @@ struct WriteFaceOptionsSection: View {
     @ViewBuilder
     private var pencilRows: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Toggle("Zeigen, was der Stift gelesen hat · Show what the Pencil read", isOn: $showReading)
+            Toggle(bi: "Zeigen, was der Stift gelesen hat · Show what the Pencil read", isOn: $showReading)
             caption("After Aufdecken, a line shows what the iPad read from your writing. For testing: it never grades or picks a rating.")
         }
         if !padFrame.isEmpty {
             Button {
                 padFrame = ""
             } label: {
-                Label("Schreibfeld zurücksetzen · Reset the writing pad", systemImage: "arrow.counterclockwise")
+                Label(bi: "Schreibfeld zurücksetzen · Reset the writing pad", systemImage: "arrow.counterclockwise")
                     .font(.subheadline)
             }
             .buttonStyle(.borderless)

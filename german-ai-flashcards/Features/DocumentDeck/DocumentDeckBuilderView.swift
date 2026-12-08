@@ -441,10 +441,13 @@ struct DocumentDeckBuilderView: View {
             }
         } header: {
             Text(isParsing
-                 ? "Paare · Pairs"
+                 ? String.bi("Paare · Pairs")
                  : repeatCount > 0
-                   ? "Paare · Pairs \(chosenRows.count) · \(repeatCount) Dubletten"
-                   : "Paare · Pairs \(chosenRows.count)")
+                   ? BilingualLabel.choose(both: "Paare · Pairs \(chosenRows.count) · \(repeatCount) Dubletten",
+                                           de: "Paare \(chosenRows.count) · \(repeatCount) Dubletten",
+                                           en: "Pairs \(chosenRows.count) · \(repeatCount) duplicates")
+                   : BilingualLabel.choose(both: "Paare · Pairs \(chosenRows.count)",
+                                           de: "Paare \(chosenRows.count)", en: "Pairs \(chosenRows.count)"))
                 .themedSectionHeader()
         } footer: {
             VStack(alignment: .leading, spacing: 4) {

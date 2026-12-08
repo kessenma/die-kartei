@@ -105,7 +105,7 @@ nonisolated enum WriteFaceRules {
             guard let t = pair.0.first, let f = pair.1.first else { return false }
             return f.isUppercase && t.isLowercase
         }
-        return lowercaseNoun ? "Nomen schreibt man groß · Nouns start with a capital letter."
+        return lowercaseNoun ? BilingualLabel.text("Nomen schreibt man groß · Nouns start with a capital letter.")
                              : "Mind the capital letters: \(form)."
     }
 
@@ -221,10 +221,10 @@ nonisolated enum WriteFaceRules {
         let article = prompt.expected.article ?? ""
         var line: WriteVerdictLine
         switch result.verdict {
-        case .right: line = WriteVerdictLine(title: "Richtig · Right", cause: .verdict(result.verdict), good: true)
+        case .right: line = WriteVerdictLine(title: BilingualLabel.text("Richtig · Right"), cause: .verdict(result.verdict), good: true)
         case .capitalOnly:
             // Counts as right (Q1); the reminder says what to fix.
-            line = WriteVerdictLine(title: "Richtig · Right",
+            line = WriteVerdictLine(title: BilingualLabel.text("Richtig · Right"),
                                     detail: capitalNote(typed: wordPart(of: result), form: result.closestForm),
                                     cause: .verdict(result.verdict), good: true)
         case .umlautEszett:

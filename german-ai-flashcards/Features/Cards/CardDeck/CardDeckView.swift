@@ -404,7 +404,7 @@ struct CardDeckView: View {
 
                             Toggle("Ask der / die / das first", systemImage: "questionmark.circle", isOn: $articleQuiz)
 
-                            Toggle("Schreiben · Write the answer", systemImage: "pencil.line", isOn: $writeFace)
+                            Toggle(String.bi("Schreiben · Write the answer"), systemImage: "pencil.line", isOn: $writeFace)
 
                             if CardStudyPrefs.writeAfterMissAvailable {
                                 Toggle("Write it after a miss", systemImage: "pencil.and.scribble", isOn: $writeAfterMiss)

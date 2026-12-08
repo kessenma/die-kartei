@@ -173,7 +173,7 @@ struct WriteListView<Summary: View>: View {
 
     private var returnsLine: some View {
         HStack(spacing: 8) {
-            Text("Kommt wieder · Again")
+            BiText("Kommt wieder · Again")
                 .font(.footnote.weight(.semibold))
             Text("Didn't know comes back at the end")
                 .font(.footnote)
@@ -410,7 +410,7 @@ struct WriteListView<Summary: View>: View {
                         .frame(width: 36, height: 36)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Rückgängig · Undo")
+                .accessibilityLabel(String.bi("Rückgängig · Undo"))
             }
         }
         .accessibilityLabel(state.isRevealed ? "Your writing" : "Writing space. Write the answer with the Apple Pencil.")
@@ -480,7 +480,7 @@ struct WriteListView<Summary: View>: View {
                             .background(Circle().fill(accent.opacity(0.12)))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Tipp · Hint")
+                    .accessibilityLabel(String.bi("Tipp · Hint"))
                     .accessibilityHint("Shows the first letter. A hinted answer counts as Didn't know.")
                 }
                 Button {
@@ -499,7 +499,7 @@ struct WriteListView<Summary: View>: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Aufdecken · Show the answer")
+                .accessibilityLabel(String.bi("Aufdecken · Show the answer"))
                 .accessibilityHint(state.wrote ? "Shows this row's answer under your writing."
                                    : "Nothing written yet: showing it counts as Didn't know.")
             }
@@ -566,7 +566,7 @@ struct WriteListView<Summary: View>: View {
             } else if ink.reading.contains(row.id) {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.small)
-                    Text("Lesen … · Reading …").font(.footnote).foregroundStyle(.secondary)
+                    BiText("Lesen … · Reading …").font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
@@ -736,7 +736,7 @@ struct WriteListView<Summary: View>: View {
                         focusedRow = nil
                         onFinish()
                     } label: {
-                        Label("Runde abschließen · Finish the round", systemImage: "checkmark")
+                        Label(bi: "Runde abschließen · Finish the round", systemImage: "checkmark")
                             .font(.headline)
                     }
                     .buttonStyle(.borderedProminent)

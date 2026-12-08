@@ -24,7 +24,11 @@ struct WriteInkReading: Equatable {
 
     /// The line the face shows.
     var line: String {
-        "Gelesen · Read: \(text.map { "„\($0)“" } ?? "nothing readable") (\(reader.rawValue))"
+        let found = text.map { "„\($0)“" }
+        let tail = " (\(reader.rawValue))"
+        return BilingualLabel.choose(both: "Gelesen · Read: \(found ?? "nothing readable")" + tail,
+                                     de: "Gelesen: \(found ?? "nichts Lesbares")" + tail,
+                                     en: "Read: \(found ?? "nothing readable")" + tail)
     }
 }
 

@@ -168,7 +168,7 @@ extension CardDeckView {
         let tally = quizSummaryTally
         let knew = tally.correct, missed = tally.missed.count
         VStack(alignment: .leading, spacing: 12) {
-            Text("Runde fertig · Round done")
+            BiText("Runde fertig · Round done")
                 .font(.title2.weight(.bold))
             Text("**\(tally.total) \(tally.total == 1 ? "Karte" : "Karten")** · \(knew) gewusst, \(missed) nicht gewusst. \(timerDisplay)")
                 .font(.subheadline)
@@ -198,14 +198,14 @@ extension CardDeckView {
         Button {
             doneWithRound()
         } label: {
-            Text("Fertig · Done").font(.headline)
+            BiText("Fertig · Done").font(.headline)
         }
         .buttonStyle(DoneButtonStyle(prominent: onward == nil))
         .controlSize(.large)
         Button {
             resetQuiz()
         } label: {
-            Text("Noch eine Runde · Another round").font(.headline)
+            BiText("Noch eine Runde · Another round").font(.headline)
         }
         .buttonStyle(.bordered)
         .controlSize(.large)
@@ -213,7 +213,7 @@ extension CardDeckView {
             Button {
                 reviewMissed()
             } label: {
-                Text("Nur die verpassten · Just the missed").font(.headline)
+                BiText("Nur die verpassten · Just the missed").font(.headline)
             }
             .buttonStyle(.bordered)
             .controlSize(.large)

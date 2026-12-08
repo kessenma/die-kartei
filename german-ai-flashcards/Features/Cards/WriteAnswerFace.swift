@@ -440,7 +440,7 @@ struct WriteAnswerFace: View {
         } else {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("Lesen … · Reading …").font(.footnote).foregroundStyle(.secondary)
+                BiText("Lesen … · Reading …").font(.footnote).foregroundStyle(.secondary)
             }
         }
     }
@@ -457,7 +457,7 @@ struct WriteAnswerFace: View {
         Button {
             startRewrite()
         } label: {
-            Label("Nochmal schreiben · Write it again", systemImage: "arrow.counterclockwise")
+            Label(bi: "Nochmal schreiben · Write it again", systemImage: "arrow.counterclockwise")
                 .font(.subheadline)
         }
         .buttonStyle(.bordered)
@@ -498,7 +498,7 @@ struct WriteAnswerFace: View {
 
     private var rewriteField: some View {
         VStack(spacing: 8) {
-            TextField("Nochmal schreiben · Write it again", text: $rewriteTyped)
+            TextField(String.bi("Nochmal schreiben · Write it again"), text: $rewriteTyped)
                 .textFieldStyle(.plain)
                 .font(.title3)
                 .multilineTextAlignment(.center)
@@ -520,7 +520,7 @@ struct WriteAnswerFace: View {
                         .accessibilityLabel("Type \(letter)")
                 }
             }
-            Button("Prüfen · Check", action: checkRewrite)
+            Button(bi: "Prüfen · Check", action: checkRewrite)
                 .buttonStyle(.borderedProminent)
                 .tint(accent)
                 .disabled(rewriteTyped.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -541,7 +541,7 @@ struct WriteAnswerFace: View {
     @ViewBuilder
     private func rewriteLine(_ checked: WrittenAnswerResult) -> some View {
         if checked.verdict == .right || checked.verdict == .capitalOnly {
-            Label("Nochmal: richtig · Again: right", systemImage: "checkmark.circle")
+            Label(bi: "Nochmal: richtig · Again: right", systemImage: "checkmark.circle")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(accent)
         } else if let parts = WrittenAnswerDiff.forResult(checked, expected: prompt.expected) {
@@ -632,13 +632,13 @@ struct WriteAnswerFace: View {
                 Button {
                     board.undo()
                 } label: {
-                    Label("Rückgängig · Undo", systemImage: "arrow.uturn.backward")
+                    Label(bi: "Rückgängig · Undo", systemImage: "arrow.uturn.backward")
                 }
                 .disabled(!board.canUndo)
                 Button {
                     board.clear()
                 } label: {
-                    Label("Löschen · Clear", systemImage: "trash")
+                    Label(bi: "Löschen · Clear", systemImage: "trash")
                 }
                 .disabled(board.strokeCount == 0)
             }
@@ -647,10 +647,10 @@ struct WriteAnswerFace: View {
                 Button {
                     withAnimation(.easeOut(duration: 0.2)) { padFrameRaw = "" }
                 } label: {
-                    Label("Zurücksetzen · Reset", systemImage: "arrow.counterclockwise")
+                    Label(bi: "Zurücksetzen · Reset", systemImage: "arrow.counterclockwise")
                         .labelStyle(.iconOnly)
                 }
-                .accessibilityLabel("Zurücksetzen · Reset the pad's place and size")
+                .accessibilityLabel(String.bi("Zurücksetzen · Reset the pad's place and size"))
                 .padding(.trailing, 10)
             } else {
                 Color.clear.frame(width: 44, height: 1)
@@ -725,13 +725,13 @@ struct WriteAnswerFace: View {
                 Button {
                     usedHint = true
                 } label: {
-                    Label("Tipp · Hint", systemImage: "lightbulb")
+                    Label(bi: "Tipp · Hint", systemImage: "lightbulb")
                 }
                 .buttonStyle(.bordered)
                 .accessibilityHint("Shows the first letter. A hinted answer counts as Didn't know.")
             }
             Button(action: reveal) {
-                Label("Aufdecken · Show", systemImage: "eye")
+                Label(bi: "Aufdecken · Show", systemImage: "eye")
                     .font(.headline)
             }
             .buttonStyle(.borderedProminent)
@@ -741,8 +741,8 @@ struct WriteAnswerFace: View {
 
     private var inputPicker: some View {
         Picker("Answer with", selection: $inputRaw) {
-            Label("Stift · Pencil", systemImage: "applepencil").tag(WriteFaceInput.pencil.rawValue)
-            Label("Tastatur · Keyboard", systemImage: "keyboard").tag(WriteFaceInput.keyboard.rawValue)
+            Label(bi: "Stift · Pencil", systemImage: "applepencil").tag(WriteFaceInput.pencil.rawValue)
+            Label(bi: "Tastatur · Keyboard", systemImage: "keyboard").tag(WriteFaceInput.keyboard.rawValue)
         }
         .pickerStyle(.segmented)
         .frame(maxWidth: 320)

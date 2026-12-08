@@ -31,9 +31,9 @@ nonisolated enum WriteSlipRule: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .strict: "Streng · Didn't know"
-        case .mild: "Mild · Hard"
-        case .none: "Nichts vorwählen · Choose nothing"
+        case .strict: BilingualLabel.text("Streng · Didn't know")
+        case .mild: BilingualLabel.text("Mild · Hard")
+        case .none: BilingualLabel.text("Nichts vorwählen · Choose nothing")
         }
     }
 
@@ -65,9 +65,9 @@ nonisolated enum WriteCardFilter: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .all: "Alle · All"
-        case .phrases: "Nur Phrasen · Phrases"
-        case .newWords: "Nur neue Wörter · New words"
+        case .all: BilingualLabel.text("Alle · All")
+        case .phrases: BilingualLabel.text("Nur Phrasen · Phrases")
+        case .newWords: BilingualLabel.text("Nur neue Wörter · New words")
         }
     }
 

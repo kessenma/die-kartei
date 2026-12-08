@@ -53,7 +53,7 @@ struct DeckPicturesPill: View {
         HStack(spacing: 12) {
             ring
             VStack(alignment: .leading, spacing: 1) {
-                Text("Bilder · Drawing pictures")
+                BiText("Bilder · Drawing pictures")
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 Text(runDetail)
@@ -144,9 +144,9 @@ struct DeckPicturesPill: View {
     }
 
     private func noteTitle(_ finished: DeckIllustrationService.FinishedRun) -> String {
-        if finished.problem != nil { return "Bilder gestoppt · Pictures stopped" }
-        if finished.stopped { return "Bilder gestoppt · Pictures stopped" }
-        return "Bilder fertig · Pictures ready"
+        if finished.problem != nil { return String.bi("Bilder gestoppt · Pictures stopped") }
+        if finished.stopped { return String.bi("Bilder gestoppt · Pictures stopped") }
+        return String.bi("Bilder fertig · Pictures ready")
     }
 
     private func noteDetail(_ finished: DeckIllustrationService.FinishedRun) -> String {

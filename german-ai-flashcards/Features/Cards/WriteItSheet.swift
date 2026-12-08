@@ -54,7 +54,7 @@ struct WriteItSheet: View {
                 PencilPad(ink: nil, size: Self.paperSize, style: paper, lines: true,
                           accent: accent) { _ in }
             }
-            .navigationTitle("Schreib es · Write it")
+            .biNavigationTitle("Schreib es · Write it")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -130,7 +130,7 @@ struct WriteCoverButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(covered ? "Zeigen · Show" : "Verdecken · Cover",
+            Label(covered ? String.bi("Zeigen · Show") : String.bi("Verdecken · Cover"),
                   systemImage: covered ? "eye" : "eye.slash")
                 .font(.footnote.weight(.semibold))
         }
