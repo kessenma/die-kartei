@@ -118,7 +118,8 @@ segmenter on tutor-shaped replies). iOS `ConversationVoiceIOSTests`, `Stammtisch
 screenshots of the setup, listening, filler and paused states. Android emulator: the setup section,
 a chat going round hands-free with the scripted mic and the E2B tutor (see C for the run).
 **Needs Kyle's phone:** the real mic reopening after the voice with the speaker on (no echo of the
-tutor heard), the 1.6 s pause feeling right, the two voices in a real English explanation.
+tutor heard), the 1.6 s pause feeling right, the two voices in a real English explanation, and the filler
+on Android (not seen on the emulator run; iOS shows it).
 
 ## C. Parakeet on Android
 
