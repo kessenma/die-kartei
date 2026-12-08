@@ -10,15 +10,15 @@ in class are the ones you practise here.
 <Shot
   id="kurs-01-hub"
   where="sim"
-  alt="The Deutschkurs hub: the Erste Schritte checklist half done and the first course"
+  alt="The Deutschkurs hub: open homework first, then the courses and Nach dem Unterricht"
   marks={[
-    { title: 'Erste Schritte', text: 'A checklist that ticks itself off from what you have done.', x: 16, y: 136 },
-    { title: 'Kurse · Courses', text: 'One per class you attend.', x: 16, y: 663 },
-    { title: 'Nach dem Unterricht', text: 'Log a class, or add a handout.' },
-    { title: 'Hausaufgaben', text: 'Open homework across courses, until you tick it off.' },
+    { title: 'Hausaufgaben · Homework', text: 'Open homework from every course, at the top until you tick it off.', x: 14, y: 136 },
+    { title: 'Kurse · Courses', text: 'One per class you attend.', x: 14, y: 461 },
+    { title: 'Nach dem Unterricht', text: 'Log a class, or add a handout.', x: 14, y: 744 },
+    { title: 'Erste Schritte', text: 'While you set up, a checklist that ticks itself off from what you have done.' },
   ]}
 >
-  The top of the hub: the Erste Schritte checklist half done and the courses (After class and Homework are below it on an iPhone). `-classNotes.debugOpen guide` once to seed, then rename the courses in the sim's store (`ZCLASSCOURSE.ZNAME`, drop "[debug] ") and open Üben ▸ Deutschkurs (under Ziele). Debug args re-seed "[debug]" courses when none are left.
+  The top of the hub with open homework and both courses. Launch once with `-classNotes.debugSeed 1 -classNotes.intro.seen 1`, rename the courses in the sim's store (`ZCLASSCOURSE.ZNAME`, drop "[debug] "), then `-nav.debugTab ueben -nav.debugRoom deutschkurs`. Debug args re-seed "[debug]" courses when none are left.
 </Shot>
 
 ## Erste Schritte · Getting started
