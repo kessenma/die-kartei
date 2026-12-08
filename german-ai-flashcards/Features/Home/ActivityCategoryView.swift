@@ -165,7 +165,7 @@ struct ActivityCategoryView: View {
             NavigationLink {
                 MatchingDeckPickerView(modelManager: coordinator.modelManager)
             } label: {
-                ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                ActivityRow("Karten-Paare · Card matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
             NavigationLink {
                 ArticleGameSetupView(modelManager: coordinator.modelManager,

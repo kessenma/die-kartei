@@ -206,13 +206,13 @@ struct WortschatzHubView: View {
             NavigationLink {
                 PastTenseLevelView(level: pastTenseLevel, onStartStudy: launchPastTense)
             } label: {
-                ActivityRow("Perfekt Verbs", "sein or haben, participles, separable prefixes", "clock.arrow.circlepath")
+                ActivityRow("Perfekt-Verben · Past tense verbs", "sein or haben, participles, separable prefixes", "clock.arrow.circlepath")
             }
 
             NavigationLink {
                 MatchingDeckPickerView(modelManager: coordinator.modelManager)
             } label: {
-                ActivityRow("Card Matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                ActivityRow("Karten-Paare · Card matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
 
             NavigationLink {

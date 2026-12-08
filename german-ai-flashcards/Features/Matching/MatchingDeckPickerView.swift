@@ -58,7 +58,7 @@ struct MatchingDeckPickerView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Card Matching")
+        .biNavigationTitle("Karten-Paare", "Card matching")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
