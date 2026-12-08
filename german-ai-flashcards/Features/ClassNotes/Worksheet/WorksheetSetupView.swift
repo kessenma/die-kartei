@@ -133,7 +133,7 @@ struct WorksheetSetupView: View {
                 }
             }
         } header: {
-            Text("Andere Seiten · Other pages").themedSectionHeader()
+            BiText("Andere Seiten · Other pages").themedSectionHeader()
         } footer: {
             Text("Any page can be added to write on with the Pencil.")
                 .font(.caption2)

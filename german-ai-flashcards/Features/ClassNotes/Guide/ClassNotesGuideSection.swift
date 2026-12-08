@@ -33,7 +33,7 @@ struct ClassNotesGuideSection: View {
             }
         } header: {
             HStack(spacing: 8) {
-                Text("Erste Schritte · Getting started").themedSectionHeader()
+                BiText("Erste Schritte · Getting started").themedSectionHeader()
                 Spacer()
                 Text("\(doneCount) of \(items.count)")
                     .font(.caption.monospacedDigit())
@@ -127,7 +127,7 @@ struct ClassNotesGuideSection: View {
                 .font(.title2)
                 .foregroundStyle(ClassNotesTile.tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Alles erledigt · All done")
+                BiText("Alles erledigt · All done")
                     .font(.body.weight(.semibold))
                 Text("You've tried every part. The list can go now.")
                     .font(.caption)

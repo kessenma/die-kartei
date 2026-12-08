@@ -136,7 +136,7 @@ struct ClassEntryDetailView: View {
             // The same routes Today and the coach take for these two focuses.
             if foci.contains(where: { GrammarRoute($0) == .articleGame }) {
                 Button(action: practiseArticles) {
-                    practiceRow("Der · Die · Das üben · Practise the articles",
+                    practiceRow(String.bi("Der · Die · Das üben", "Practise the articles"),
                                 "a round of nouns at your level", systemImage: "textformat.abc")
                 }
             }
@@ -148,7 +148,7 @@ struct ClassEntryDetailView: View {
                                            && !foci.contains(.praepositionen)
                                            && !foci.contains(.wechselpraepositionen) ? .verb : nil)
                 } label: {
-                    practiceRow("Präpositionen · Prepositions",
+                    practiceRow(String.bi("Präpositionen · Prepositions"),
                                 "which case each one takes", systemImage: "arrow.triangle.branch")
                 }
             }
@@ -164,7 +164,7 @@ struct ClassEntryDetailView: View {
                 }
             }
         } header: {
-            Text("Behandelt · Covered").themedSectionHeader()
+            BiText("Behandelt · Covered").themedSectionHeader()
         } footer: {
             if !entry.grammarFoci.isEmpty {
                 Text("Tap a grammar point for its quick lesson.")
@@ -233,7 +233,7 @@ struct ClassEntryDetailView: View {
                 }
             }
         } header: {
-            Text("Neue Wörter · New words").themedSectionHeader()
+            BiText("Neue Wörter · New words").themedSectionHeader()
         } footer: {
             if !words.isEmpty {
                 Text("Words with both sides go into the course's flashcard deck. Ones without a translation wait.")
@@ -249,7 +249,7 @@ struct ClassEntryDetailView: View {
                 .font(.body)
                 .textSelection(.enabled)
         } header: {
-            Text("Notizen · Notes").themedSectionHeader()
+            BiText("Notizen · Notes").themedSectionHeader()
         }
         .themedListRow()
     }
@@ -260,7 +260,7 @@ struct ClassEntryDetailView: View {
                 openedWorksheet = material
             }
         } header: {
-            Text("Hausaufgabe · Homework").themedSectionHeader()
+            BiText("Hausaufgabe · Homework").themedSectionHeader()
         }
         .themedListRow()
     }
@@ -314,7 +314,7 @@ struct ClassEntryDetailView: View {
         let hasStory = GrammarRoute.hasStory(unit)
         return Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text(hasStory ? "Mit einer Geschichte üben · Practise with a story" : "Schnellrunde · Quick round")
+                Text(hasStory ? String.bi("Mit einer Geschichte üben · Practise with a story") : String.bi("Schnellrunde · Quick round"))
                 Text(hasStory ? "\(unit.germanTitle) · fill in the articles"
                               : "\(unit.germanTitle) · the endings drill, until there's a story")
                     .font(.caption)

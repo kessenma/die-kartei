@@ -70,7 +70,7 @@ struct SongPassageSheet: View {
                         Text(message).font(.caption).foregroundStyle(.orange)
                     }
                 } header: {
-                    Text("Erklärung · What's going on").themedSectionHeader()
+                    BiText("Erklärung · What's going on").themedSectionHeader()
                 } footer: {
                     Text(note == nil
                          ? "What the lines say together, the spoken forms in them, and one thing worth noticing."
@@ -134,7 +134,7 @@ struct SongAskSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Deine Frage · Your question").themedSectionHeader()
+                    BiText("Deine Frage · Your question").themedSectionHeader()
                 } footer: {
                     Text("The tutor reads the lyrics and answers from them. It knows nothing about the band beyond what it was trained on, so it may be wrong about facts.")
                 }
@@ -152,7 +152,7 @@ struct SongAskSheet: View {
                             }
                         }
                     } header: {
-                        Text("Zum Beispiel · For example").themedSectionHeader()
+                        BiText("Zum Beispiel · For example").themedSectionHeader()
                     }
                     .themedListRow()
                 }
@@ -184,7 +184,7 @@ struct SongAskSheet: View {
                             .padding(.vertical, 2)
                         }
                     } header: {
-                        Text("Gefragt · Asked before").themedSectionHeader()
+                        BiText("Gefragt · Asked before").themedSectionHeader()
                     } footer: {
                         Text("Kept with the song. Ask the same question again for a new answer.")
                     }

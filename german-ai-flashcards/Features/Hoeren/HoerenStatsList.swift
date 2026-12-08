@@ -22,7 +22,7 @@ struct HoerenExerciseRow: View {
                 .frame(width: 32)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(kind.germanLabel) · \(kind.englishLabel)").font(.body.weight(.medium)).foregroundStyle(.primary)
+                Text(verbatim: BilingualLabel.text(de: kind.germanLabel, en: kind.englishLabel)).font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -125,7 +125,7 @@ struct HoerenStatsList: View {
                         .accessibilityLabel("\(pair.expected) heard as \(pair.typed), \(pair.count) times")
                     }
                 } header: {
-                    Text("Verwechslungen · Mix-ups").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Verwechslungen · Mix-ups")).themedSectionHeader()
                 } footer: {
                     Text(stats.confusions.sorted { $0.value > $1.value }.prefix(2).map { "\($0.key.label): \($0.value)" }.joined(separator: " · "))
                 }
@@ -186,7 +186,7 @@ struct HoerenStatsList: View {
                         }
                     }
                 } header: {
-                    Text("Hörprofil · By level").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Hörprofil · By level")).themedSectionHeader()
                 } footer: {
                     Text("What you hear right at each level you have practised, and words from your own decks. The app names no listening level from this yet.")
                 }
@@ -233,7 +233,7 @@ struct HoerenStatsList: View {
                 Section {
                     ForEach(HoerenRoundRow.keyed(rounds.prefix(30), "verlauf")) { HoerenRoundRow(round: $0.round) }
                 } header: {
-                    Text("Verlauf · History").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Verlauf · History")).themedSectionHeader()
                 }
                 .themedListRow()
             }
@@ -250,7 +250,7 @@ struct HoerenStatsList: View {
         switch cls {
         case .right: "Right"
         case .capital: "Capital letter only"
-        case .typo: "Tippfehler · Typo (counted as heard)"
+        case .typo: BilingualLabel.text("Tippfehler · Typo (counted as heard)")
         case .umlautEszett: "Umlaut or ß"
         case .ending: "Ending only"
         case .word: "Word missed"

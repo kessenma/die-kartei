@@ -81,7 +81,7 @@ struct TeacherCorrectionsSection: View {
                 }
             }
         } header: {
-            Text("Korrekturen der Lehrerin · Her corrections").themedSectionHeader()
+            BiText("Korrekturen der Lehrerin · Her corrections").themedSectionHeader()
         } footer: {
             Text("Each one becomes a card on the course deck and something the coach watches for, marked as checked by your teacher.")
         }

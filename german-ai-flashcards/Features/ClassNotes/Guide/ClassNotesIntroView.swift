@@ -445,7 +445,7 @@ struct ClassNotesIntroView: View {
                                                           : "What you're reading (optional), e.g. Menschen A2"))
                 }
             } header: {
-                Text(kind == .selfStudy ? "Plan · Your plan" : "Kurs · Your course").themedSectionHeader()
+                Text(kind == .selfStudy ? String.bi("Plan · Your plan") : String.bi("Kurs · Your course")).themedSectionHeader()
             } footer: {
                 Text(kind == .selfStudy
                      ? "You can change all of this later on its page."
@@ -462,7 +462,7 @@ struct ClassNotesIntroView: View {
                     }
                 }
             } header: {
-                Text("Niveau · Level").themedSectionHeader()
+                BiText("Niveau · Level").themedSectionHeader()
             } footer: {
                 Text("The level it's pitched at, if you know it.")
                     .font(.caption2)
@@ -479,7 +479,7 @@ struct ClassNotesIntroView: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Dauer · Length").themedSectionHeader()
+                    BiText("Dauer · Length").themedSectionHeader()
                 } footer: {
                     Text(termWeeks > 0
                          ? "Starting this week, so each class is labelled \"Woche 1\", \"Woche 2\" and so on."
@@ -607,7 +607,7 @@ struct ClassNotesIntroView: View {
             .padding()
         }
         .safeAreaInset(edge: .bottom) {
-            actionBar("Los geht's · Let's go") {
+            actionBar(String.bi("Los geht's · Let's go")) {
                 finish(.none)
             } secondary: {
                 Button(kind == .selfStudy ? "Add something to read now" : (kind == .tutor ? "Log my first session now" : "Log my first class now")) {

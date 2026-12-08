@@ -132,7 +132,7 @@ struct ClassEntryEditorView: View {
                 }
             }
         } header: {
-            Text("Kurs · Course").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Kurs · Course")).themedSectionHeader()
         } footer: {
             if isNew && courses.isEmpty {
                 Text("Your first course is created with this entry. \(newCourseKind.blurb) Teacher, level, and dates (or the number of weeks) can be added later from its page.")
@@ -148,7 +148,7 @@ struct ClassEntryEditorView: View {
             TextField("Title", text: $title)
                 .focused($focused, equals: .title)
         } header: {
-            Text("Unterricht · Class").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Unterricht · Class")).themedSectionHeader()
         } footer: {
             Text("A title is optional: \"Kapitel 4 · Wechselpräpositionen\", \"Bewerbungsgespräch üben\". Without one the entry is named after its week or day.")
                 .font(.caption2)
@@ -174,7 +174,7 @@ struct ClassEntryEditorView: View {
             }
             .padding(.vertical, 4)
         } header: {
-            Text("Grammatik · Grammar covered").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Grammatik · Grammar covered")).themedSectionHeader()
         } footer: {
             let selected = GrammarFocus.allCases.filter { foci.contains($0) }
             Text(selected.isEmpty
@@ -202,7 +202,7 @@ struct ClassEntryEditorView: View {
                 .submitLabel(.done)
                 .onSubmit(addTopic)
         } header: {
-            Text("Themen · Topics").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Themen · Topics")).themedSectionHeader()
         } footer: {
             Text("Themes rather than grammar: \"Wohnen\", \"Im Restaurant\", \"Lebenslauf\". Return adds one; tap a topic to remove it.")
                 .font(.caption2)
@@ -246,7 +246,7 @@ struct ClassEntryEditorView: View {
                 Label("Paste a list", decorativeSystemImage: "doc.on.clipboard")
             }
         } header: {
-            Text("Neue Wörter · New words").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Neue Wörter · New words")).themedSectionHeader()
         } footer: {
             Text("Write nouns with their article (der Tisch). The English side can wait; words with both sides can go into the course deck from the entry.")
                 .font(.caption2)
@@ -260,7 +260,7 @@ struct ClassEntryEditorView: View {
                 .frame(minHeight: 140)
                 .focused($focused, equals: .notes)
         } header: {
-            Text("Notizen · Notes").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Notizen · Notes")).themedSectionHeader()
         } footer: {
             Text("Anything else from the class, in whichever language it comes.")
                 .font(.caption2)
@@ -278,7 +278,7 @@ struct ClassEntryEditorView: View {
                 DatePicker("Due", selection: $due, displayedComponents: .date)
             }
         } header: {
-            Text("Hausaufgabe · Homework").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Hausaufgabe · Homework")).themedSectionHeader()
         } footer: {
             Text("Stays on the Deutschkurs page until you tick it off.")
                 .font(.caption2)

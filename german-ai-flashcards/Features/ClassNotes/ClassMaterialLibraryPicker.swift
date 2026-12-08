@@ -79,7 +79,7 @@ struct ClassMaterialLibraryPicker: View {
                         }
                     }
                 } header: {
-                    Text("Vokabellisten · Flashcard documents").themedSectionHeader()
+                    BiText("Vokabellisten · Flashcard documents").themedSectionHeader()
                 } footer: {
                     Text("Its cards come along as the handout's vocab list.")
                         .font(.caption2)
@@ -96,7 +96,7 @@ struct ClassMaterialLibraryPicker: View {
                         }
                     }
                 } header: {
-                    Text("Geschichten · Short stories").themedSectionHeader()
+                    BiText("Geschichten · Short stories").themedSectionHeader()
                 }
                 .themedListRow()
             }

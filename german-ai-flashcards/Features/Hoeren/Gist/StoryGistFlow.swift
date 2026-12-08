@@ -110,7 +110,7 @@ struct GistPredictCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Erst raten · Predict first", decorativeSystemImage: "lightbulb")
+            Label(BilingualLabel.text("Erst raten · Predict first"), decorativeSystemImage: "lightbulb")
                 .font(.headline)
                 .foregroundStyle(.tint)
             Text("„\(story.title)“")
@@ -166,7 +166,7 @@ struct GistPredictCard: View {
                     session.startListening()
                     onListen()
                 } label: {
-                    Label("Los, hören · Listen", decorativeSystemImage: "play.fill")
+                    Label(BilingualLabel.text("Los, hören · Listen"), decorativeSystemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -198,7 +198,7 @@ struct GistHiddenTranscript: View {
                 Button {
                     onDoneListening()
                 } label: {
-                    Label("Fertig gehört · Done listening", decorativeSystemImage: "checkmark")
+                    Label(BilingualLabel.text("Fertig gehört · Done listening"), decorativeSystemImage: "checkmark")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -221,7 +221,7 @@ struct GistSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Worum geht's? · What was it about?", decorativeSystemImage: "text.bubble")
+            Label(BilingualLabel.text("Worum geht's? · What was it about?"), decorativeSystemImage: "text.bubble")
                 .font(.headline)
                 .foregroundStyle(.tint)
             Text("In one or two sentences, in English. Who, what happened, how it ended.")
@@ -309,7 +309,7 @@ struct GistCompareCard: View {
             Button {
                 onFinish()
             } label: {
-                Text(session.phase == .done ? "Saved" : "Fertig · Save")
+                Text(session.phase == .done ? "Saved" : BilingualLabel.text("Fertig · Save"))
                     .font(.headline).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

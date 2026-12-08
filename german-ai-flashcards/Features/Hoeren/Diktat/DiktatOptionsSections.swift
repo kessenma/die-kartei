@@ -25,13 +25,13 @@ struct DiktatWritingSection: View {
         Section {
             DiktatInputToggle()
             if inputRaw == DiktatInput.pencil.rawValue && !tableRound {
-                Picker("Mit dem Stift · With the Pencil", selection: $inkRaw) {
+                Picker(BilingualLabel.text("Mit dem Stift · With the Pencil"), selection: $inkRaw) {
                     ForEach(DiktatInk.allCases) { Text($0.label).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
             }
         } header: {
-            Text("Schreiben · Writing").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Schreiben · Writing")).themedSectionHeader()
         } footer: {
             Text(footer)
         }
@@ -56,7 +56,7 @@ struct DiktatInputToggle: View {
     @AppStorage(DiktatPrefs.inputKey) var inputRaw = DiktatInput.pencil.rawValue
 
     var body: some View {
-        Picker("Eingabe · Input", selection: $inputRaw) {
+        Picker(BilingualLabel.text("Eingabe · Input"), selection: $inputRaw) {
             Label("Stift", decorativeSystemImage: "pencil.and.scribble").tag(DiktatInput.pencil.rawValue)
             Label("Tastatur", decorativeSystemImage: "keyboard").tag(DiktatInput.keyboard.rawValue)
         }
@@ -78,14 +78,14 @@ struct DiktatVoiceSection: View {
 
     var body: some View {
         Section {
-            Picker("Stimmen · Voices", selection: $modeRaw) {
+            Picker(BilingualLabel.text("Stimmen · Voices"), selection: $modeRaw) {
                 ForEach(DiktatVoiceMode.allCases) { Text($0.label).tag($0.rawValue) }
             }
             .pickerStyle(.segmented)
 
             if mode == .one {
-                Picker("Stimme · Voice", selection: oneBinding) {
-                    Text("App-Stimme · App voice").tag("")
+                Picker(BilingualLabel.text("Stimme · Voice"), selection: oneBinding) {
+                    Text(verbatim: BilingualLabel.text("App-Stimme · App voice")).tag("")
                     ForEach(voices) { v in
                         Text(title(v)).tag(v.id)
                     }
@@ -118,7 +118,7 @@ struct DiktatVoiceSection: View {
                 }
             }
         } header: {
-            Text("Stimmen · Voices").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Stimmen · Voices")).themedSectionHeader()
         } footer: {
             Text(footer)
         }
@@ -172,7 +172,7 @@ struct DiktatMusicSection: View {
             }
             .pickerStyle(.segmented)
         } header: {
-            Text("Musik beim Vorlesen · Music").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Musik beim Vorlesen · Music")).themedSectionHeader()
         } footer: {
             Text((HoerenMusic(rawValue: musicRaw) ?? .duck).detail + " For music from another app.")
         }
@@ -187,7 +187,7 @@ struct DiktatSpellingSection: View {
     var body: some View {
         Section {
             Toggle(isOn: $strict) {
-                Text("Strenge Rechtschreibung · Strict spelling")
+                Text(verbatim: BilingualLabel.text("Strenge Rechtschreibung · Strict spelling"))
             }
             .tint(HoerenTile.tint)
         } footer: {

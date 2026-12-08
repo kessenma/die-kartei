@@ -206,7 +206,7 @@ struct DiktatTableView: View {
 
     private var controls: some View {
         HStack(spacing: 12) {
-            Picker("Weiter · Next", selection: $modeRaw) {
+            Picker(bi: "Weiter · Next", selection: $modeRaw) {
                 ForEach(DiktatTableMode.allCases) { m in
                     Text(m.label).tag(m.rawValue)
                 }
@@ -275,10 +275,10 @@ struct DiktatTableView: View {
     private var table: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                Text("WORT · WORD")
+                BiText("WORT · WORD")
                     .frame(width: Self.wordColumn, alignment: .leading)
                     .padding(.leading, 16)
-                Text(ink ? "DU SCHREIBST · YOUR WRITING" : "DU TIPPST · YOU TYPE")
+                Text(ink ? String.bi("DU SCHREIBST · YOUR WRITING") : String.bi("DU TIPPST · YOU TYPE"))
                     .padding(.leading, 18)
                 Spacer(minLength: 0)
             }
@@ -653,13 +653,13 @@ struct DiktatTableView: View {
     /// What the scorer saw in a typed row, beside the mark.
     private func verdict(_ row: Int) -> (text: String, color: Color)? {
         let text = typed[row].trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return ("Nichts getippt · Nothing typed", .secondary) }
+        guard !text.isEmpty else { return (String.bi("Nichts getippt · Nothing typed"), .secondary) }
         let result = DiktatTableRound.scored(sentences[row], typed: text, strictSpelling: strictSpelling)
         if result.count(.umlautEszett) > 0 { return ("Umlaut oder ß", .orange) }
-        if !result.endingMisses.isEmpty { return ("Endung · Ending", .orange) }
+        if !result.endingMisses.isEmpty { return (String.bi("Endung · Ending"), .orange) }
         if !result.wordMisses.isEmpty { return nil }
-        if !result.typos.isEmpty { return ("Tippfehler · Typo, counted as heard", DiktatDiffView.typoColor) }
-        if result.count(.capital) > 0 { return ("Großbuchstabe · Capital, counted as heard", .blue) }
+        if !result.typos.isEmpty { return (String.bi("Tippfehler · Typo, counted as heard"), DiktatDiffView.typoColor) }
+        if result.count(.capital) > 0 { return (String.bi("Großbuchstabe · Capital, counted as heard"), .blue) }
         return nil
     }
 
@@ -687,7 +687,7 @@ struct DiktatTableView: View {
                     Button {
                         flow.markRestRight()
                     } label: {
-                        Label("Rest richtig · Mark the rest right", decorativeSystemImage: "checkmark")
+                        Label(String.bi("Rest richtig · Mark the rest right"), decorativeSystemImage: "checkmark")
                             .font(.headline)
                             .padding(.horizontal, 22)
                             .padding(.vertical, 12)
@@ -701,7 +701,7 @@ struct DiktatTableView: View {
                     Button {
                         finish()
                     } label: {
-                        Text("Fertig · Finish")
+                        BiText("Fertig · Finish")
                             .font(.headline)
                             .foregroundStyle(.white)
                             .padding(.horizontal, 28)
@@ -722,7 +722,7 @@ struct DiktatTableView: View {
                 Button {
                     revealAll()
                 } label: {
-                    Label("Alle aufdecken · Show all", decorativeSystemImage: "eye")
+                    Label(String.bi("Alle aufdecken · Show all"), decorativeSystemImage: "eye")
                         .font(.headline)
                         .foregroundStyle(can ? Color.white : Color.secondary)
                         .padding(.horizontal, 28)
@@ -761,11 +761,11 @@ struct DiktatTableView: View {
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: 8) {
-            PencilTipRow(symbol: "speaker.wave.2", title: "Ein Wort pro Zeile · One word a row",
+            PencilTipRow(symbol: "speaker.wave.2", title: String.bi("Ein Wort pro Zeile · One word a row"),
                          detail: "Write each word in the row of its speaker. A stroke belongs to the row its middle is in.")
-            PencilTipRow(symbol: "timer", title: "Weiter von selbst · Auto",
+            PencilTipRow(symbol: "timer", title: String.bi("Weiter von selbst · Auto"),
                          detail: "The next word plays when the pen rests. The gold ring shows the wait; writing starts it over.")
-            PencilTipRow(symbol: "applepencil.squeeze", title: "Drücken · Squeeze",
+            PencilTipRow(symbol: "applepencil.squeeze", title: String.bi("Drücken · Squeeze"),
                          detail: "On Apple Pencil Pro, set the squeeze to Weiter under the gear: it plays the next word at once.")
         }
     }
@@ -904,10 +904,10 @@ struct DiktatTableView: View {
             Text(DiktatTableRound.summary(results))
                 .font(.headline)
             if misses.isEmpty {
-                Label("Alles richtig · All right", decorativeSystemImage: "checkmark.seal.fill")
+                Label(String.bi("Alles richtig · All right"), decorativeSystemImage: "checkmark.seal.fill")
                     .foregroundStyle(.green)
             } else {
-                Text("ZUM ÜBEN · TO PRACTISE (\(misses.count))")
+                BiText(both: "ZUM ÜBEN · TO PRACTISE (\(misses.count))", de: "ZUM ÜBEN (\(misses.count))", en: "TO PRACTISE (\(misses.count))")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 ForEach(misses) { item in
@@ -917,8 +917,9 @@ struct DiktatTableView: View {
                     let rows = Set(misses.map(\.id))
                     newRound(sentences.enumerated().filter { rows.contains($0.offset) }.map(\.element))
                 } label: {
-                    Label(misses.count == 1 ? "Nur dieses nochmal · Just this one again"
-                                            : "Nur diese \(misses.count) nochmal · Just these again",
+                    Label(misses.count == 1 ? String.bi("Nur dieses nochmal · Just this one again")
+                                            : BilingualLabel.choose(both: "Nur diese \(misses.count) nochmal · Just these again",
+                                                                     de: "Nur diese \(misses.count) nochmal", en: "Just these \(misses.count) again"),
                           decorativeSystemImage: "arrow.counterclockwise")
                         .font(.headline)
                         .frame(maxWidth: .infinity)

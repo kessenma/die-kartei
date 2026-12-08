@@ -239,7 +239,7 @@ struct ClassCourseEditorView: View {
                 DatePicker("Next session", selection: $nextSession, in: Calendar.current.startOfDay(for: .now)..., displayedComponents: .date)
             }
         } header: {
-            Text("Wann · When it meets").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Wann · When it meets")).themedSectionHeader()
         } footer: {
             Text(Self.scheduleFooter)
                 .font(.caption2)

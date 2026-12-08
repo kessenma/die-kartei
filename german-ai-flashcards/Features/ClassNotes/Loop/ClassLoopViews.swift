@@ -121,7 +121,7 @@ struct BeforeClassView: View {
                         }
                     }
                 } header: {
-                    Text(prep.isAhead ? "Die nächste Stunde · Next lesson" : "Zuletzt · Last lesson").themedSectionHeader()
+                    Text(prep.isAhead ? String.bi("Die nächste Stunde · Next lesson") : String.bi("Zuletzt · Last lesson")).themedSectionHeader()
                 } footer: {
                     Text(prep.isAhead
                          ? "From the handouts and words you added to the next session's entry."
@@ -161,11 +161,11 @@ struct AfterClassView: View {
                             .disabled(revealed)
                     }
                     if !revealed {
-                        Button("Vergleichen · Compare with your notes") { saveRecall(entry) }
+                        Button(bi: "Vergleichen · Compare with your notes") { saveRecall(entry) }
                             .disabled(recall.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty })
                     }
                 } header: {
-                    Text("Was war heute dran? · Three things").themedSectionHeader()
+                    BiText("Was war heute dran? · Three things").themedSectionHeader()
                 } footer: {
                     Text("From memory first, before looking: recalling is what makes it stick.")
                 }
@@ -183,7 +183,7 @@ struct AfterClassView: View {
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     } header: {
-                        Text("Deine Notizen · What you logged").themedSectionHeader()
+                        BiText("Deine Notizen · What you logged").themedSectionHeader()
                     }
                     .themedListRow()
 
@@ -207,7 +207,7 @@ struct AfterClassView: View {
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     } header: {
-                        Text("Jetzt üben · Practise").themedSectionHeader()
+                        BiText("Jetzt üben · Practise").themedSectionHeader()
                     }
                     .themedListRow()
                 }
@@ -276,7 +276,7 @@ struct SpeakPrepView: View {
             Section {
                 TextField("Topic", text: $topic, axis: .vertical)
             } header: {
-                Text("Thema · Topic").themedSectionHeader()
+                BiText("Thema · Topic").themedSectionHeader()
             } footer: {
                 Text("From the course goal or the last class. Change it to what you want to talk about.")
             }
@@ -286,7 +286,7 @@ struct SpeakPrepView: View {
                 TextEditor(text: $outline)
                     .frame(minHeight: 120)
             } header: {
-                Text("Stichpunkte · Your outline").themedSectionHeader()
+                BiText("Stichpunkte · Your outline").themedSectionHeader()
             } footer: {
                 Text("A few points you want to say, in German or English. Planning what to say is half the practice.")
             }
@@ -301,7 +301,7 @@ struct SpeakPrepView: View {
                 }
                 ForEach(savedPhrases, id: \.self) { Label($0, systemImage: "checkmark") }
             } header: {
-                Text("Redemittel · Phrases").themedSectionHeader()
+                BiText("Redemittel · Phrases").themedSectionHeader()
             } footer: {
                 Text("Each one goes to the course deck.")
             }
@@ -311,7 +311,7 @@ struct SpeakPrepView: View {
                 Button {
                     rehearse()
                 } label: {
-                    Label("Proben mit dem Tutor · Rehearse", systemImage: "bubble.left.and.bubble.right.fill")
+                    Label(bi: "Proben mit dem Tutor · Rehearse", systemImage: "bubble.left.and.bubble.right.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

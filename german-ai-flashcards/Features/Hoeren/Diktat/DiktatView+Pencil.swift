@@ -54,8 +54,8 @@ extension DiktatView {
     func pencilPanel(_ sentence: DiktatSentence, in size: CGSize) -> some View {
         if size.width > 0, size.height > 0 {
             let second = result != nil
-            DiktatPencilPanel(title: second ? "Nochmal schreiben · Write it again"
-                                            : (inkChecking ? "Deine Schrift · Your writing" : "Schreib, was du hörst · Write what you hear"),
+            DiktatPencilPanel(title: second ? String.bi("Nochmal schreiben · Write it again")
+                                            : (inkChecking ? String.bi("Deine Schrift · Your writing") : String.bi("Schreib, was du hörst · Write what you hear")),
                               answer: second ? sentence.text : nil,
                               frameRaw: $padRaw, container: size) {
                 if inkStays {
@@ -113,7 +113,7 @@ extension DiktatView {
                         board.isLocked = true
                         finishSecondInk()
                     } label: {
-                        Text("Fertig · Done").font(.headline)
+                        BiText("Fertig · Done").font(.headline)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(board.strokeCount == 0)
@@ -121,7 +121,7 @@ extension DiktatView {
                     Button {
                         beginInkCheck()
                     } label: {
-                        Text("Aufdecken · Show").font(.headline)
+                        BiText("Aufdecken · Show").font(.headline)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(player.plays == 0)
@@ -136,7 +136,7 @@ extension DiktatView {
                     Button {
                         checkSecond(sentence)
                     } label: {
-                        Text("Vergleichen · Compare").font(.headline)
+                        BiText("Vergleichen · Compare").font(.headline)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(secondTyped.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -144,7 +144,7 @@ extension DiktatView {
                     Button {
                         check(sentence)
                     } label: {
-                        Text("Prüfen · Check").font(.headline)
+                        BiText("Prüfen · Check").font(.headline)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || player.plays == 0)

@@ -126,7 +126,7 @@ struct ZahlenDiktatView: View {
                 .foregroundStyle(.secondary)
 
             if config.playback == .study {
-                Toggle("Langsam · Slow", isOn: $slow)
+                Toggle(BilingualLabel.text("Langsam · Slow"), isOn: $slow)
                     .toggleStyle(.button)
                     .tint(HoerenTile.tint)
                     .font(.caption)
@@ -171,7 +171,7 @@ struct ZahlenDiktatView: View {
             Button {
                 check(item)
             } label: {
-                Text("Prüfen · Check").font(.headline).frame(maxWidth: .infinity)
+                Text(verbatim: BilingualLabel.text("Prüfen · Check")).font(.headline).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(HoerenTile.tint)
@@ -220,7 +220,7 @@ struct ZahlenDiktatView: View {
             Button {
                 next()
             } label: {
-                Text(index + 1 < items.count ? "Weiter · Next" : "Fertig · Finish")
+                Text(index + 1 < items.count ? BilingualLabel.text("Weiter · Next") : BilingualLabel.text("Fertig · Finish"))
                     .font(.headline).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -352,7 +352,7 @@ struct ZahlenSummaryView: View {
                         }
                     }
                 } header: {
-                    Text("Was dich erwischt hat · What caught you").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Was dich erwischt hat · What caught you")).themedSectionHeader()
                 } footer: {
                     Text("German says the units before the tens: vierundzwanzig is four-and-twenty. Saying the number to yourself as you type helps.")
                 }
@@ -376,7 +376,7 @@ struct ZahlenSummaryView: View {
                     }
                 }
             } header: {
-                Text("Alle · All").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Alle · All")).themedSectionHeader()
             }
             .themedListRow()
 
@@ -384,10 +384,10 @@ struct ZahlenSummaryView: View {
                 Button {
                     onAgain()
                 } label: {
-                    Label("Noch eine Runde · Another round", decorativeSystemImage: "arrow.clockwise")
+                    Label(BilingualLabel.text("Noch eine Runde · Another round"), decorativeSystemImage: "arrow.clockwise")
                         .frame(maxWidth: .infinity)
                 }
-                Button("Fertig · Done", action: onDone)
+                Button(BilingualLabel.text("Fertig · Done"), action: onDone)
                     .frame(maxWidth: .infinity)
             }
             .themedListRow()

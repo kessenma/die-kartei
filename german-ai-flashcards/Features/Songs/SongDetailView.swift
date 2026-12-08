@@ -367,7 +367,7 @@ struct SongDetailView: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Wie viel verstehst du? · What you know").themedSectionHeader()
+            BiText("Wie viel verstehst du? · What you know").themedSectionHeader()
         } footer: {
             Text("Counted against every card in your decks and the Wortschatz words you've studied. Words like „und“ and „ich“ and sung sounds like „oh“ are left out; „hab'“ counts as „habe“. Tap a word for its meaning, or the plus to pick it.")
         }
@@ -588,7 +588,7 @@ struct SongDetailView: View {
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Zeile für Zeile · Line by line").themedSectionHeader()
+                BiText("Zeile für Zeile · Line by line").themedSectionHeader()
             } footer: {
                 Text("\(tutor.rawValue) translates each line once; a chorus is done the first time it comes. Try to understand a line yourself first, then look.")
             }
@@ -622,7 +622,7 @@ struct SongDetailView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Frag zum Lied · Ask about the song").themedSectionHeader()
+                BiText("Frag zum Lied · Ask about the song").themedSectionHeader()
             } footer: {
                 if asked.isEmpty {
                     Text("What it's about, who sings to whom, why a line says it that way. The tutor answers from the lyrics.")
@@ -650,7 +650,7 @@ struct SongDetailView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Erklärungen · Lines explained").themedSectionHeader()
+                BiText("Erklärungen · Lines explained").themedSectionHeader()
             }
             .themedListRow()
         }
@@ -711,7 +711,7 @@ struct SongDetailView: View {
                     .accessibilityHint(match.form.explanation)
                 }
             } header: {
-                Text("Umgangssprache · Song German").themedSectionHeader()
+                BiText("Umgangssprache · Song German").themedSectionHeader()
             } footer: {
                 Text("Songs drop letters and run words together the way people speak. Here they are written out; in the lyrics they are dotted, and a double-tap gives the written form.")
             }

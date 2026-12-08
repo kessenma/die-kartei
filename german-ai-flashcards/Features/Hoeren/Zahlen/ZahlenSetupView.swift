@@ -38,7 +38,7 @@ struct ZahlenSetupView: View {
                 }
                 .pickerStyle(.segmented)
             } header: {
-                Text("Niveau · Level").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Niveau · Level")).themedSectionHeader()
             } footer: {
                 Text("Higher levels add bigger numbers, everyday clock times (halb drei), dates and years.")
             }
@@ -71,7 +71,7 @@ struct ZahlenSetupView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Was für Zahlen · Which numbers").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Was für Zahlen · Which numbers")).themedSectionHeader()
             } footer: {
                 Text(picked.isEmpty ? "A mix of every kind at this level. Tap one to practise only that." : "Tap again to remove one. None picked means all of them.")
             }
@@ -88,7 +88,7 @@ struct ZahlenSetupView: View {
                 .pickerStyle(.segmented)
                 Stepper("\(count) numbers", value: $count, in: 5...30, step: 5)
             } header: {
-                Text("Runde · Round").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Runde · Round")).themedSectionHeader()
             } footer: {
                 Text(playback.detail + " You type the digits; how you write them (14:30, 14.30) doesn't matter.")
             }
@@ -100,7 +100,7 @@ struct ZahlenSetupView: View {
                     let items = HoerenNumberGenerator.round(kinds: chosen, level: level, mode: mode, count: count, rng: &rng)
                     running = ZahlenConfig(level: level, kinds: chosen, mode: mode, playback: playback, items: items)
                 } label: {
-                    Label("Los geht's · Start", decorativeSystemImage: "play.fill")
+                    Label(BilingualLabel.text("Los geht's · Start"), decorativeSystemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                         .font(.headline)
                 }

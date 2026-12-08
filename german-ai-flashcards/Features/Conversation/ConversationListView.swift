@@ -41,7 +41,7 @@ struct ConversationListView: View {
                     NavigationLink {
                         PhraseLibraryView(modelManager: modelManager, mlxService: mlxService)
                     } label: {
-                        Label("Phrasen · Phrases", systemImage: "text.quote")
+                        Label(bi: "Phrasen · Phrases", systemImage: "text.quote")
                     }
                 } footer: {
                     Text("Have a German conversation with the on-device AI — out loud, or typed when you'd rather stay quiet. Pick a topic, deck, or scenario, choose a grammar focus, and go: it corrects you as you do.")

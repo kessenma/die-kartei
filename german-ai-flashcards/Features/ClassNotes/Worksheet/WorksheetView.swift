@@ -229,7 +229,7 @@ struct WorksheetView: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Wie sie es bekommt · What she'll get")
+                    BiText("Wie sie es bekommt · What she'll get")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     if let image = session.preview, let part = session.part {
@@ -531,7 +531,7 @@ struct WorksheetPencilFullScreen: View {
 /// The worksheet's own rows in the Pencil tips.
 struct WorksheetTips: View {
     var body: some View {
-        PencilTipRow(symbol: "doc.richtext", title: "Notizrand · Notes margin",
+        PencilTipRow(symbol: "doc.richtext", title: String.bi("Notizrand · Notes margin"),
                      detail: "The gear adds paper on any side of the slide for your own notes and questions. It stays in the app: the PDF you send is her slide with your answers.",
                      accent: ClassNotesTile.tint)
     }
@@ -546,7 +546,7 @@ struct WorksheetNotesSettings: View {
     private var notes: WorksheetNotesMargins { session.plan?.notes ?? WorksheetNotesMargins() }
 
     var body: some View {
-        PencilSettingsRow("Notizrand · Notes margin") {
+        PencilSettingsRow(String.bi("Notizrand · Notes margin")) {
             HStack(spacing: 8) {
                 side("Links", systemImage: "arrow.left", isOn: \.left)
                 side("Rechts", systemImage: "arrow.right", isOn: \.right)

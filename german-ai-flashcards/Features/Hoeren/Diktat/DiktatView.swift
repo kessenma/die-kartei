@@ -270,7 +270,7 @@ struct DiktatView: View {
             Button {
                 check(sentence)
             } label: {
-                Text("Prüfen · Check").font(.headline).frame(maxWidth: .infinity)
+                Text(verbatim: BilingualLabel.text("Prüfen · Check")).font(.headline).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             .tint(HoerenTile.tint)
@@ -299,7 +299,7 @@ struct DiktatView: View {
                 Spacer()
                 if result.isPerfect {
                     // A typo counts as heard, but it isn't spelled perfectly.
-                    Label(result.typos.isEmpty ? "Perfekt" : "Gehört · Heard", decorativeSystemImage: "checkmark.seal.fill")
+                    Label(result.typos.isEmpty ? "Perfekt" : BilingualLabel.text("Gehört · Heard"), decorativeSystemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
                 }
             }
@@ -326,7 +326,7 @@ struct DiktatView: View {
         Button {
             next()
         } label: {
-            Text(index + 1 < sentences.count ? "Weiter · Next" : "Fertig · Finish")
+            Text(index + 1 < sentences.count ? BilingualLabel.text("Weiter · Next") : BilingualLabel.text("Fertig · Finish"))
                 .font(.headline).frame(maxWidth: .infinity)
         }
         .buttonStyle(.borderedProminent)
@@ -348,7 +348,7 @@ struct DiktatView: View {
     /// The sentence to copy from, in the second try's own card, so it's in view while writing.
     private func answerLine(_ sentence: DiktatSentence) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Die Antwort · The answer")
+            Text(verbatim: BilingualLabel.text("Die Antwort · The answer"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Text(sentence.text)
@@ -363,11 +363,11 @@ struct DiktatView: View {
     /// writing panel (its own pad or field, its own undo) and only the outcome shows here.
     private func secondTryCard(_ sentence: DiktatSentence) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Nochmal schreiben · Write it again", decorativeSystemImage: "square.and.pencil")
+            Label(BilingualLabel.text("Nochmal schreiben · Write it again"), decorativeSystemImage: "square.and.pencil")
                 .font(.headline)
             if let second = secondResult {
                 DiktatDiffView(result: second)
-                Label(second.isPerfect ? "Jetzt richtig · Right this time"
+                Label(second.isPerfect ? BilingualLabel.text("Jetzt richtig · Right this time")
                                        : "\(second.rightCount) of \(second.referenceCount) words this time",
                       decorativeSystemImage: second.isPerfect ? "checkmark.circle.fill" : "arrow.uturn.left.circle")
                     .font(.caption)
@@ -390,7 +390,7 @@ struct DiktatView: View {
                 Button {
                     checkSecond(sentence)
                 } label: {
-                    Text("Vergleichen · Compare").frame(maxWidth: .infinity)
+                    Text(verbatim: BilingualLabel.text("Vergleichen · Compare")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .tint(HoerenTile.tint)
@@ -406,7 +406,7 @@ struct DiktatView: View {
     private func selfCheckCard(_ sentence: DiktatSentence) -> some View {
         let words = DiktatScorer.words(sentence.text)
         return VStack(alignment: .leading, spacing: 14) {
-            Text("Vergleichen · Check it yourself")
+            Text(verbatim: BilingualLabel.text("Vergleichen · Check it yourself"))
                 .font(.headline)
             Text("Here is what was said. Tap every word you didn't write, or wrote wrong.")
                 .font(.callout)
@@ -437,7 +437,7 @@ struct DiktatView: View {
             Button {
                 finishInkCheck(sentence)
             } label: {
-                Text(inkMissed.isEmpty ? "Alles richtig · All right" : "Fertig · Done (\(inkMissed.count) missed)")
+                Text(inkMissed.isEmpty ? BilingualLabel.text("Alles richtig · All right") : BilingualLabel.choose(both: "Fertig · Done (\(inkMissed.count) missed)", de: "Fertig (\(inkMissed.count) verpasst)", en: "Done (\(inkMissed.count) missed)"))
                     .font(.headline).frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -818,7 +818,7 @@ struct DiktatLegend: View {
                 line(.red, "Word: \(result.wordMisses.count)", nil)
             }
             if result.count(.typo) > 0 {
-                line(DiktatDiffView.typoColor, "Tippfehler · Typo: \(result.count(.typo))", "One letter off. Counted as heard.")
+                line(DiktatDiffView.typoColor, BilingualLabel.choose(both: "Tippfehler · Typo: \(result.count(.typo))", de: "Tippfehler: \(result.count(.typo))", en: "Typo: \(result.count(.typo))"), "One letter off. Counted as heard.")
             }
             if result.count(.capital) > 0 {
                 line(.blue, "Capital letter: \(result.count(.capital))", "Counted as heard; nouns take a capital.")
@@ -905,7 +905,7 @@ struct DiktatFinishView: View {
                         Button {
                             onAgain()
                         } label: {
-                            Label("Noch eine Runde · Another round", decorativeSystemImage: "arrow.clockwise")
+                            Label(BilingualLabel.text("Noch eine Runde · Another round"), decorativeSystemImage: "arrow.clockwise")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
@@ -914,7 +914,7 @@ struct DiktatFinishView: View {
                         Button {
                             onDone()
                         } label: {
-                            Text("Fertig · Done").frame(maxWidth: .infinity)
+                            Text(verbatim: BilingualLabel.text("Fertig · Done")).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
                         .tint(HoerenTile.tint)
@@ -1018,7 +1018,7 @@ struct DiktatFinishView: View {
 
     private var endingsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Endungen · Endings you missed").font(.headline)
+            Text(verbatim: BilingualLabel.text("Endungen · Endings you missed")).font(.headline)
             ForEach(endingsByFocus, id: \.0?.rawValue) { focus, count in
                 HStack {
                     Text(focus?.germanLabel ?? "Other endings")
@@ -1037,7 +1037,7 @@ struct DiktatFinishView: View {
 
     private var itemsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(isWords ? "Alle Wörter · All words" : "Alle Sätze · All sentences").font(.headline)
+            Text(isWords ? BilingualLabel.text("Alle Wörter · All words") : BilingualLabel.text("Alle Sätze · All sentences")).font(.headline)
             ForEach(results) { item in
                 VStack(alignment: .leading, spacing: 4) {
                     if let d = item.diktat {

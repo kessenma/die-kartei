@@ -89,7 +89,7 @@ struct WorksheetCheckView: View {
                         Text(status).font(.caption).foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Prüfen · Check").themedSectionHeader()
+                    BiText("Prüfen · Check").themedSectionHeader()
                 } footer: {
                     if !tutorAvailable {
                         Text("No tutor is downloaded, so only the teacher's key and the article rules check. Download one under Settings ▸ Model & Downloads.")
@@ -167,7 +167,7 @@ struct WorksheetCheckView: View {
                 .disabled(unsureLeft > 0 || running)
             }
         } header: {
-            Text("Lies ich das richtig? · Confirm what you wrote").themedSectionHeader()
+            BiText("Lies ich das richtig? · Confirm what you wrote").themedSectionHeader()
         } footer: {
             if !readInk, !readings.isEmpty {
                 Text("Read on this device. A reading marked ? needs a look: fix it, pick another, or tap Looks right. Answers you typed in the app aren't read again.")

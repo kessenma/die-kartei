@@ -45,14 +45,14 @@ struct WorksheetRedoView: View {
                             Button {
                                 checking = true
                             } label: {
-                                Label("Prüfen · Check", systemImage: "checkmark.circle")
+                                Label(bi: "Prüfen · Check", systemImage: "checkmark.circle")
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)
                             Button {
                                 finish()
                             } label: {
-                                Text("Fertig · Done").frame(maxWidth: .infinity)
+                                BiText("Fertig · Done").frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.borderedProminent)
                         }

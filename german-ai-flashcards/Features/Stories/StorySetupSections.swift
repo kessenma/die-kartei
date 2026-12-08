@@ -85,7 +85,7 @@ struct StoryStyleLevelSection: View {
 
             Toggle(isOn: $easyReading) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Leicht lesen · Easy reading")
+                    Text(verbatim: BilingualLabel.text("Leicht lesen · Easy reading"))
                     Text("A level below yours, longer, with few new words")
                         .font(.caption).foregroundStyle(.secondary)
                 }

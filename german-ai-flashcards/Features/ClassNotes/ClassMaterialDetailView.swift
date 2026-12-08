@@ -252,7 +252,7 @@ struct ClassMaterialDetailView: View {
             }
             .disabled(course == nil)
         } header: {
-            Text("Hausaufgabe · Homework").themedSectionHeader()
+            BiText("Hausaufgabe · Homework").themedSectionHeader()
         } footer: {
             Text("The teacher gets her own slides back with your answers written in.")
                 .font(.caption2)
@@ -289,7 +289,7 @@ struct ClassMaterialDetailView: View {
                 .padding(.vertical, 2)
             }
         } header: {
-            Text("Vokabeln · Vocab").themedSectionHeader()
+            BiText("Vokabeln · Vocab").themedSectionHeader()
         } footer: {
             if glossaryDeck != nil {
                 Text("\(glossaryFound) of \(glossaryTotal) words from the list appear in this text, underlined with dots. Tap one for the teacher's English; no tutor needed. Inline English prints it right after the word, once per word or every time.")

@@ -61,7 +61,7 @@ struct SongImportView: View {
             .navigationDestination(item: $previewMatch) { match in
                 preview(match)
             }
-            .navigationTitle("Ein Lied · Add a song")
+            .biNavigationTitle("Ein Lied · Add a song")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -122,7 +122,7 @@ struct SongImportView: View {
             }
             .disabled(linkText.trimmingCharacters(in: .whitespaces).isEmpty || busy)
         } header: {
-            Text("Von einem Link · From a link").themedSectionHeader()
+            BiText("Von einem Link · From a link").themedSectionHeader()
         } footer: {
             Text("In Spotify, YouTube, Apple Music or SoundCloud, tap Share ▸ Copy link on the song, then paste it here.")
         }
@@ -143,7 +143,7 @@ struct SongImportView: View {
             }
             .disabled(queryText.trimmingCharacters(in: .whitespaces).isEmpty || busy)
         } header: {
-            Text("Suchen · Search").themedSectionHeader()
+            BiText("Suchen · Search").themedSectionHeader()
         }
         .themedListRow()
     }
@@ -184,7 +184,7 @@ struct SongImportView: View {
                     Text("\(linkKind?.label ?? "Link"): \(reference.title)\(reference.artist.map { " · \($0)" } ?? "")")
                         .themedSectionHeader()
                 } else {
-                    Text("Gefunden · Found").themedSectionHeader()
+                    BiText("Gefunden · Found").themedSectionHeader()
                 }
             } footer: {
                 Text("The best match is first. Open one to check its lyrics before you save it.")

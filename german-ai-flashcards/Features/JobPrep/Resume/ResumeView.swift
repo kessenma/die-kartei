@@ -98,7 +98,7 @@ struct ResumeView: View {
                 Label("From a photo or scan", systemImage: "camera")
             }
         } header: {
-            Text(resume?.fullText.isEmpty == false ? "Neu importieren · Import again" : "Lebenslauf · Your résumé").themedSectionHeader()
+            Text(resume?.fullText.isEmpty == false ? String.bi("Neu importieren · Import again") : String.bi("Lebenslauf · Your résumé")).themedSectionHeader()
         } footer: {
             if let resume, !resume.fullText.isEmpty {
                 Text("\(resume.fullText.count.formatted()) characters kept in full. Importing again replaces it.")
@@ -155,7 +155,7 @@ struct ResumeView: View {
             Button("Split the facts with the tutor") { Task { await splitFacts(resume) } }
                 .disabled(working != nil || !model.isDownloaded)
         } header: {
-            Text("Fakten · Single facts").themedSectionHeader()
+            BiText("Fakten · Single facts").themedSectionHeader()
         } footer: {
             Text("One role, one project, one degree each. Each turn the recruiter gets the one fact that matches the question coming up, so it can ask about it by name.")
         }

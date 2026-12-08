@@ -202,12 +202,12 @@ struct ClassNotesHelpSheet: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("A companion to a class you take elsewhere: a university course, a private tutor, an evening class. The app keeps what the class produced, so the words and grammar you meet in class are the ones you practise here.")
                         .font(.body)
-                    point("person.3.fill", "Kurse · Courses",
+                    point("person.3.fill", BilingualLabel.text("Kurse · Courses"),
                           "One per class you attend. A semester course with dates labels its entries by week; a tutor is a string of sessions with a goal.")
-                    point("square.and.pencil", "Einträge · Entries",
+                    point("square.and.pencil", BilingualLabel.text("Einträge · Entries"),
                           "One per class: the grammar covered, the topics, the new words, your notes, and the homework. Homework stays on the front page until you tick it off.")
                     point("doc.text.viewfinder", "Handouts", Self.handoutsHelp)
-                    point("rectangle.stack.fill", "Kursdeck · Class deck",
+                    point("rectangle.stack.fill", BilingualLabel.text("Kursdeck · Class deck"),
                           "Each course builds one flashcard deck from the words you log and save. Study it here or under Library ▸ Decks.")
                 }
                 .padding()

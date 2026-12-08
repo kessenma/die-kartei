@@ -73,7 +73,7 @@ struct SongListView: View {
         }
         .themedListScreen()
         .searchable(text: $filterText, prompt: "Title or artist")
-        .navigationTitle("Lieder · Songs")
+        .biNavigationTitle("Lieder · Songs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -187,7 +187,7 @@ struct SongsEntryRow: View {
                 .frame(width: 32)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Lieder · Songs").font(.body.weight(.medium)).foregroundStyle(.primary)
+                BiText("Lieder · Songs").font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text("Read a German song's lyrics line by line, and see how much of it you already know.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

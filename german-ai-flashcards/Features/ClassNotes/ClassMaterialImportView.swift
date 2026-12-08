@@ -203,7 +203,7 @@ struct ClassMaterialImportView: View {
                 ActivityRow("From the app", "A short story, a paper or scan, or a vocab sheet you made cards from", "tray.full")
             }
         } header: {
-            Text("Schon in der App · Already here").themedSectionHeader()
+            BiText("Schon in der App · Already here").themedSectionHeader()
         }
         .disabled(isWorking)
     }

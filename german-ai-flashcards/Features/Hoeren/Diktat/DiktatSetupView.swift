@@ -68,7 +68,7 @@ struct DiktatSetupView: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Niveau · Level").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Niveau · Level")).themedSectionHeader()
                 } footer: {
                     Text("\(DiktatSentenceBank.pool(for: level, sources: sources).count) sentences at this level from the sources below.")
                 }
@@ -79,7 +79,7 @@ struct DiktatSetupView: View {
                     sourceToggle(.perfekt, "Perfekt-Sätze", "Real sentences in the past, from Tatoeba")
                     sourceToggle(.kasus, "Kasus-Geschichten", "Sentences from the case stories; their endings carry the case")
                 } header: {
-                    Text("Sätze · Sentences").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Sätze · Sentences")).themedSectionHeader()
                 }
                 .themedListRow()
             }
@@ -87,7 +87,7 @@ struct DiktatSetupView: View {
             if !decks.isEmpty {
                 Section {
                     Picker(selection: deckBinding) {
-                        Text("Keins · None").tag("")
+                        Text(verbatim: BilingualLabel.text("Keins · None")).tag("")
                         ForEach(decks) { d in
                             Text("\(d.name) · \(d.wordCount)").tag(d.id.uuidString)
                         }
@@ -99,7 +99,7 @@ struct DiktatSetupView: View {
                     if deck != nil && DiktatDevice.pencilAvailable {
                         Toggle(isOn: $asTable) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text("Als Tabelle · As a table")
+                                Text(verbatim: BilingualLabel.text("Als Tabelle · As a table"))
                                 Text(asTable ? "Every word a row: hear it, write it, the next one follows. You check them all at the end."
                                              : "One word at a time, checked as you go.")
                                     .font(.caption).foregroundStyle(.secondary)
@@ -108,7 +108,7 @@ struct DiktatSetupView: View {
                         .tint(HoerenTile.tint)
                     }
                 } header: {
-                    Text("Wörter aus einem Deck · Words").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Wörter aus einem Deck · Words")).themedSectionHeader()
                 } footer: {
                     Text(deckFooter)
                 }
@@ -157,7 +157,7 @@ struct DiktatSetupView: View {
                 .pickerStyle(.segmented)
                 Stepper(deck == nil ? "\(count) sentences" : "\(count) words", value: $count, in: countRange)
             } header: {
-                Text("Runde · Round").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Runde · Round")).themedSectionHeader()
             } footer: {
                 Text(playback.detail + (deck == nil ? " Write everything you understand; fill the gaps from what the grammar needs." : ""))
             }
@@ -165,7 +165,7 @@ struct DiktatSetupView: View {
 
             Section {
                 Button(action: start) {
-                    Label("Los geht's · Start", decorativeSystemImage: "play.fill")
+                    Label(BilingualLabel.text("Los geht's · Start"), decorativeSystemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                         .font(.headline)
                 }

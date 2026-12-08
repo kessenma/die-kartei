@@ -121,7 +121,7 @@ struct SongLineSheet: View {
                             }
                         }
                     } header: {
-                        Text("Umgangssprache · Song German").themedSectionHeader()
+                        BiText("Umgangssprache · Song German").themedSectionHeader()
                     }
                     .themedListRow()
                 }
@@ -150,7 +150,7 @@ struct SongLineSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Erklärung · What's going on").themedSectionHeader()
+                    BiText("Erklärung · What's going on").themedSectionHeader()
                 } footer: {
                     if note != nil {
                         Text("Written by \(tutor.rawValue). Tutors can be wrong about songs: if it sounds odd, ask your teacher.")

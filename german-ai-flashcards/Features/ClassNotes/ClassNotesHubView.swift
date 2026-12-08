@@ -360,7 +360,7 @@ struct ClassNotesHubView: View {
                 Label(courses.isEmpty ? "Set up a course first instead" : "Add a course", systemImage: "plus.circle")
             }
         } header: {
-            Text("Kurse · Courses").themedSectionHeader()
+            BiText("Kurse · Courses").themedSectionHeader()
         } footer: {
             if courses.isEmpty {
                 Text("A course is anything with a teacher and a rhythm: a semester at university, a private tutor, a Volkshochschule class. Each keeps its own notes, handouts, and flashcard deck.")
@@ -413,7 +413,7 @@ struct ClassNotesHubView: View {
             }
             .buttonStyle(.plain)
         } header: {
-            Text("Nach dem Unterricht · After class").themedSectionHeader()
+            BiText("Nach dem Unterricht · After class").themedSectionHeader()
         } footer: {
             Text("A handout is filed under today's entry for the course; log the class afterwards to add what was covered.")
                 .font(.caption2)
@@ -456,7 +456,7 @@ struct ClassNotesHubView: View {
                 }
             }
         } header: {
-            Text("Hausaufgaben · Homework").themedSectionHeader()
+            BiText("Hausaufgaben · Homework").themedSectionHeader()
         } footer: {
             Text("Tick it off when it's done; it drops off this list and stays with the entry.")
                 .font(.caption2)
@@ -502,7 +502,7 @@ struct ClassNotesHubView: View {
             }
             .onDelete(perform: deleteWeekEntries)
         } header: {
-            Text("Diese Woche · This week").themedSectionHeader()
+            BiText("Diese Woche · This week").themedSectionHeader()
         } footer: {
             Text("Earlier entries live under each course.")
                 .font(.caption2)
@@ -551,7 +551,7 @@ struct ClassNotesHubView: View {
                 .disabled(deck.cards.isEmpty)
             }
         } header: {
-            Text("Kursdecks · Class decks").themedSectionHeader()
+            BiText("Kursdecks · Class decks").themedSectionHeader()
         } footer: {
             Text("Each course's own word deck, plus decks made from its vocab sheets and handouts. Also under Library ▸ Decks.")
                 .font(.caption2)

@@ -553,7 +553,7 @@ struct StoryDetailView: View {
             Section {
                 compareCard
             } header: {
-                Text("Vergleichen · Compare").themedSectionHeader()
+                BiText("Vergleichen · Compare").themedSectionHeader()
             }
             .themedListRow()
         }

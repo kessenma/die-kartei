@@ -507,7 +507,7 @@ struct HandoutTranslationReaderView: View {
                     }
                 }
             } header: {
-                Text("Übersetzung · Translation").themedSectionHeader()
+                BiText("Übersetzung · Translation").themedSectionHeader()
             } footer: {
                 Text(downloadedTutors.isEmpty
                      ? "Download a tutor in Settings ▸ Model to translate a text. Everything stays on this device."

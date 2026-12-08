@@ -30,7 +30,7 @@ struct TeacherReportView: View {
                     .font(.callout)
                     .frame(minHeight: 360)
             } header: {
-                Text("Bericht · Your report").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Bericht · Your report")).themedSectionHeader()
             } footer: {
                 Text("Built from what the app saw since your last session. Read it, change anything, then share it. Nothing is sent for you.")
             }

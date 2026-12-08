@@ -126,7 +126,7 @@ struct JobPrepHubView: View {
                 JobVocabAnalysisView(modelManager: modelManager, mlxService: mlxService)
             } label: {
                 JobPrepHeroRow(
-                    title: "Häufige Wörter · Word count",
+                    title: String.bi("Häufige Wörter · Word count"),
                     subtitle: "Count the words across several ads. See which ones they share, tick the ones you don't know, add them all to a deck.",
                     systemImage: "chart.bar.doc.horizontal",
                     accent: JobPrepTile.tint,
@@ -137,7 +137,7 @@ struct JobPrepHubView: View {
                 ResumeView(modelManager: modelManager, mlxService: mlxService)
             } label: {
                 JobPrepHeroRow(
-                    title: "Lebenslauf · Your résumé",
+                    title: String.bi("Lebenslauf · Your résumé"),
                     subtitle: "So the recruiter asks about your own career. Stays on this device.",
                     systemImage: "person.text.rectangle",
                     accent: JobPrepTile.tint,

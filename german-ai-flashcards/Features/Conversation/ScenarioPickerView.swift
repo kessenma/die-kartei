@@ -60,7 +60,7 @@ struct ScenarioPickerView: View {
                 row(scenario)
             }
         } header: {
-            Label("\(category.germanTitle) · \(category.englishTitle)", decorativeSystemImage: category.systemImage)
+            Label(BilingualLabel.text(de: category.germanTitle, en: category.englishTitle), decorativeSystemImage: category.systemImage)
                 .themedSectionHeader()
         }
         .themedListRow()

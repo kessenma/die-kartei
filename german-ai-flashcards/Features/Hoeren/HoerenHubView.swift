@@ -44,7 +44,7 @@ struct HoerenHubView: View {
                 } label: {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Hör-Check · Listening check")
+                            BiText("Hör-Check · Listening check")
                             Text("Numbers and a dictation, to see how your ear is doing")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -67,7 +67,7 @@ struct HoerenHubView: View {
                     SongsEntryRow()
                 }
             } header: {
-                Text("Lieder · Songs").themedSectionHeader()
+                BiText("Lieder · Songs").themedSectionHeader()
             } footer: {
                 Text("The songs you listen to anyway: their lyrics, the words you don't know yet, and each line's English.")
             }
@@ -79,7 +79,7 @@ struct HoerenHubView: View {
                         HoerenRoundRow(round: round)
                     }
                 } header: {
-                    Text("Zuletzt · Recent").themedSectionHeader()
+                    BiText("Zuletzt · Recent").themedSectionHeader()
                 }
                 .themedListRow()
             }
@@ -89,7 +89,7 @@ struct HoerenHubView: View {
                     HoerenStatsView()
                 } label: {
                     Label {
-                        Text("Statistik · What you hear well")
+                        BiText("Statistik · What you hear well")
                     } icon: {
                         Image(systemName: "chart.bar").foregroundStyle(HoerenTile.tint)
                     }

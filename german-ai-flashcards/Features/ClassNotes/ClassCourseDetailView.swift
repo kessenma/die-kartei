@@ -279,25 +279,25 @@ struct ClassCourseDetailView: View {
             NavigationLink {
                 BeforeClassView(course: course, modelManager: modelManager, mlxService: mlxService)
             } label: {
-                ActivityRow("Vor der Stunde · Prepare", ClassLoop.sessionLine(course).map { "Next: \($0)" } ?? "The lesson's words and handouts", "sunrise")
+                ActivityRow(String.bi("Vor der Stunde · Prepare"), ClassLoop.sessionLine(course).map { "Next: \($0)" } ?? "The lesson's words and handouts", "sunrise")
             }
             NavigationLink {
                 AfterClassView(course: course, modelManager: modelManager, mlxService: mlxService)
             } label: {
-                ActivityRow("Nach der Stunde · Review", "Three things from memory, then today's words", "moon.stars")
+                ActivityRow(String.bi("Nach der Stunde · Review"), "Three things from memory, then today's words", "moon.stars")
             }
             NavigationLink {
                 SpeakPrepView(course: course, modelManager: modelManager, mlxService: mlxService)
             } label: {
-                ActivityRow("Sprechen vorbereiten · Rehearse", "An outline, then practise it with the tutor", "text.bubble")
+                ActivityRow(String.bi("Sprechen vorbereiten · Rehearse"), "An outline, then practise it with the tutor", "text.bubble")
             }
             NavigationLink {
                 TeacherReportView(course: course)
             } label: {
-                ActivityRow("Bericht für die Lehrerin · Report", "What the app saw since your last session, to send", "doc.text")
+                ActivityRow(String.bi("Bericht für die Lehrerin · Report"), "What the app saw since your last session, to send", "doc.text")
             }
         } header: {
-            Text("Rund um die Stunde · Around a session").themedSectionHeader()
+            BiText("Rund um die Stunde · Around a session").themedSectionHeader()
         }
         .themedListRow()
     }
@@ -310,7 +310,7 @@ struct ClassCourseDetailView: View {
                 }
             }
         } header: {
-            Text("Hausaufgaben · Homework").themedSectionHeader()
+            BiText("Hausaufgaben · Homework").themedSectionHeader()
         }
         .themedListRow()
     }
@@ -321,7 +321,7 @@ struct ClassCourseDetailView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } header: {
-            Text("Einträge · Entries").themedSectionHeader()
+            BiText("Einträge · Entries").themedSectionHeader()
         }
         .themedListRow()
     }

@@ -171,7 +171,7 @@ struct ClassQuestionsSection: View {
                     }
                 }
             } header: {
-                Text("Fragen für die Stunde · Questions").themedSectionHeader()
+                BiText("Fragen für die Stunde · Questions").themedSectionHeader()
             } footer: {
                 Text("Saved with \"Ask my teacher\" from a word, a correction, a drill or a worksheet. Tick one off when she has answered.")
             }

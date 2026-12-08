@@ -43,8 +43,8 @@ nonisolated enum DiktatTableMode: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .tap: "Ich tippe · I tap"
-        case .auto: "Weiter von selbst · Auto"
+        case .tap: BilingualLabel.text("Ich tippe · I tap")
+        case .auto: BilingualLabel.text("Weiter von selbst · Auto")
         }
     }
 }
