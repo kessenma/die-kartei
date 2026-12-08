@@ -387,7 +387,15 @@ struct ContentView: View {
         .sheet(item: $spieleDebug) { open in
             NavigationStack {
                 Group {
-                    if open.startsRound {
+                    if open == .sources {
+                        SourcesView()
+                    } else if open == .room {
+                        ActivityCategoryView(category: .spiele, coordinator: coordinator,
+                                             onGenerationComplete: {})
+                    } else if let kind = open.vocabKind {
+                        // Popper / Runner setup (play rounds launch through the router below).
+                        VocabGameSetupView(kind: kind)
+                    } else if open.startsRound {
                         HangmanPlayView(
                             session: SpieleDebugWords.session(
                                 open,
@@ -743,8 +751,17 @@ struct ContentView: View {
             // The simulator can't drag or run a tutor, so every screen needs a way in that isn't
             // a gesture.
             if let raw = UserDefaults.standard.string(forKey: "spiele.debugOpen") {
-                spieleDebug = SpieleDebugOpen(argument: raw)
-                print("[spiele] open \(raw): \(spieleDebug == nil ? "no such screen" : "ok")")
+                let open = SpieleDebugOpen(argument: raw)
+                print("[spiele] open \(raw): \(open == nil ? "no such screen" : "ok")")
+                if let open, open.vocabKind != nil || open.vocabMode != nil || open == .room {
+                    // Popper / Runner need the picture deck (seeded once, DEBUG only).
+                    print("[spiele] \(SpieleDebugWords.seedVocabDeck(in: modelContext))")
+                }
+                if let open, let session = SpieleDebugWords.vocabSession(open, in: modelContext) {
+                    router.launch(.vocabGame(session))
+                } else {
+                    spieleDebug = open
+                }
             }
 
             // `-schreibblatt.debugVerifyPDF 1` / `-schreibblatt.debugVerifyInk 1`: round trips
@@ -1404,6 +1421,19 @@ struct ContentView: View {
             // Spiele keep their own XP bucket rather than the flashcard one, so playing never
             // inflates the number the Today screen reports as cards reviewed.
             HangmanPlayView(
+                session: session,
+                hapticMode: coordinator.modelManager.hapticFeedbackMode,
+                onFinish: { result in
+                    SpieleScoringService.record(result, in: modelContext)
+                },
+                onDismiss: {
+                    router.dismiss()
+                }
+            )
+
+        case .vocabGame(let session):
+            // Popper and Runner: the Spiele bucket, like Galgenmännchen; never the review schedule.
+            VocabGamePlayView(
                 session: session,
                 hapticMode: coordinator.modelManager.hapticFeedbackMode,
                 onFinish: { result in

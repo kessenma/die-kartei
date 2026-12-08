@@ -238,7 +238,9 @@ final class VocabGamePlayModel {
         ear?.stop()
         voice?.stop()
         let outcomes = popper?.outcomes ?? runner?.outcomes ?? VocabGameOutcomes()
-        let result = outcomes.result(session, durationSeconds: Int(playedSeconds.rounded()))
+        let roundSeconds = Double(session.kind == .runner ? VocabRunnerEngine.roundMilliseconds / 1000
+                                                          : session.options.duration.rawValue)
+        let result = outcomes.result(session, durationSeconds: Int(min(playedSeconds, roundSeconds).rounded()))
         self.result = result
         if score > previousBest { Self.setBest(score, session.kind, mode) }
         onFinish(result)

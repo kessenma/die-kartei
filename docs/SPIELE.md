@@ -9,6 +9,8 @@ from the room, not moved — they keep their homes under Vocabulary and in the G
 | Hangman | Galgenmännchen | Guess a word letter by letter, six misses | shipped |
 | Word search | Wortsuche | Trace deck words out of a letter grid | generator done, UI pending |
 | Fill-in crossword | Einsetz-Kreuzworträtsel | Fit words into an interlocking grid, no clues | generator done, UI pending |
+| Popper | Popper | Picture stickers fly up; tap the asked-for one or say any one's word | built (docs/SPRECHSPIELE.md ▸ A) |
+| Runner | Runner | Say or tap the next picture's word before the runner bumps into it | built (docs/SPRECHSPIELE.md ▸ A) |
 
 ## Why these are standalone activities, not grammar drills
 
@@ -97,6 +99,11 @@ reason; the duplicate `KasusSeededRandom` exists because they weren't.)
   into a round parked in that state. The simulator can neither drag nor run a tutor, so every
   screen needs a way in that isn't a gesture.
 - `-spiele.debugMotif turm|ballon|geruest` — which motif the debug round shows.
+- `-spiele.debugOpen room|sources` — the Spiele room's list; Settings ▸ Sources & Credits.
+- `-spiele.debugOpen popper|runner|popperTap|popperSpeak|runnerTap|runnerSpeak|popperEnd|runnerEnd`,
+  with `-spiele.debugEar auto|denied|unavailable|<word,word>`, `-spiele.debugAutoplay 1`,
+  `-spiele.debugNoCountdown 1`, `-spiele.debugArticle 1` — Popper and Runner; what each does is in
+  docs/SPRECHSPIELE.md ▸ A ▸ Debug launch arguments.
 
 ## The three motifs
 

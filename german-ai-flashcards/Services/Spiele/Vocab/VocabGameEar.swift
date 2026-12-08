@@ -112,7 +112,7 @@ final class CannedVocabGameEar: VocabGameEar {
         init?(argument: String?) {
             guard let raw = argument?.trimmingCharacters(in: .whitespaces), !raw.isEmpty else { return nil }
             switch raw.lowercased() {
-            case "auto":        self = .auto(every: 1.6)
+            case "auto":        self = .auto(every: 2.4)
             case "denied":      self = .denied
             case "unavailable": self = .unavailable
             default:
