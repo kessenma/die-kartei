@@ -51,6 +51,41 @@ import Testing
         #expect(BilingualLabel.title(de: "Hören", en: "Listening", mode: .german).secondary == nil)
     }
 
+    @Test func chooseGivesEachModeItsOwnSpelling() {
+        let both = "Paare · Pairs 12"
+        #expect(BilingualLabel.choose(both: both, de: "Paare 12", en: "Pairs 12", mode: .both) == both)
+        #expect(BilingualLabel.choose(both: both, de: "Paare 12", en: "Pairs 12", mode: .german) == "Paare 12")
+        #expect(BilingualLabel.choose(both: both, de: "Paare 12", en: "Pairs 12", mode: .english) == "Pairs 12")
+    }
+
+    @Test func englishOnItsOwnStartsWithACapital() {
+        // A gloss written lowercase after the German reads as a label on its own.
+        #expect(BilingualLabel.text(de: "Englisch", en: "the English", mode: .english) == "The English")
+        #expect(BilingualLabel.text("Bei null · from zero", mode: .english) == "From zero")
+        // Beide keeps it exactly as written; names keep their own capitals.
+        #expect(BilingualLabel.text(de: "Englisch", en: "the English", mode: .both) == "Englisch · the English")
+        #expect(BilingualLabel.standalone("iCloud") == "iCloud")
+        #expect(BilingualLabel.standalone("a") == "a")
+        #expect(BilingualLabel.standalone("") == "")
+        #expect(BilingualLabel.title(de: "Wo", en: "where it fits", mode: .english).primary == "Where it fits")
+    }
+
+    @Test func sweptPairsStayByteIdenticalInBeide() {
+        // The sweep's promise: Beide renders every literal exactly as before.
+        let literals = ["Zuletzt · Recent", "Lies ich das richtig? · Confirm what you wrote",
+                        "Alle Einträge · All 12", "Neu in 1.4 · New in this version",
+                        "Schreib deinen Aufsatz · Write your essay here.", "Fertig · Done"]
+        for literal in literals {
+            #expect(BilingualLabel.text(literal, mode: .both) == literal)
+        }
+        #expect(BilingualLabel.text("Alle Einträge · All 12", mode: .german) == "Alle Einträge")
+        #expect(BilingualLabel.text("Lies ich das richtig? · Confirm what you wrote", mode: .english)
+                == "Confirm what you wrote")
+        // A German half that itself holds a dot goes through text(de:en:), never the literal split.
+        #expect(BilingualLabel.text(de: "Der · Die · Das üben", en: "Practise the articles", mode: .german)
+                == "Der · Die · Das üben")
+    }
+
     @Test func storedChoiceDefaultsToBoth() {
         let defaults = UserDefaults(suiteName: "LabelLanguageTests")!
         defaults.removePersistentDomain(forName: "LabelLanguageTests")
@@ -262,6 +297,21 @@ import Testing
 
 @MainActor
 @Suite struct HeutePlanTests {
+    @Test func planRowsTakeThePlannersOwnMinutes() {
+        let line = HeutePlan.timedSubtitle("Spaced repetition · ~4 min")
+        #expect(line.subtitle == "Spaced repetition" && line.minutes == 4)
+        #expect(HeutePlan.timedSubtitle("Verbs with prepositions · ~12 min").minutes == 12)
+        // No estimate, or not a number: the line stays and the table's minutes apply.
+        #expect(HeutePlan.timedSubtitle("Covered in class this week").minutes == nil)
+        #expect(HeutePlan.timedSubtitle("Covered in class this week").subtitle == "Covered in class this week")
+        #expect(HeutePlan.timedSubtitle("Goethe · ~x min").minutes == nil)
+        let review = TodayRecommendation(intent: .reviewDueCards, title: "Review 30 due cards",
+                                         subtitle: "Spaced repetition · ~4 min", systemImage: "circle", accent: .blue)
+        let items = HeutePlan.build(recommendations: [review], dayIndex: 0, done: HeuteDoneLog(day: "", entries: []))
+        #expect(items.first?.minutes == 4)
+        #expect(items.first?.subtitle == "Spaced repetition")
+    }
+
     private func rec(_ intent: TodayIntent, _ title: String) -> TodayRecommendation {
         TodayRecommendation(intent: intent, title: title, subtitle: "", systemImage: "circle", accent: .blue)
     }

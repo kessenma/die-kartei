@@ -1,0 +1,108 @@
+# Raw "Deutsch · English" literals left on purpose (scripts/label_pairs_lint.py reads this).
+# One `path|literal` per line, path under german-ai-flashcards/. Reasons per group; docs/NAVIGATION.md
+# ▸ "Not swept (on purpose)" has the summary. Add a line only with a reason that fits a group.
+
+# A. Not a pair: Der · Die · Das (a name), lists of forms, levels or counts, three-part lines.
+Features/Grammar/ArticleGame/ArticleGameSetupView.swift|Der · Die · Das
+Features/Grammar/History/KasusHistoryRows.swift|Der · Die · Das
+Features/Grammar/Hub/GrammarBereichView.swift|Der · Die · Das
+Features/Grammar/Hub/GrammarHubView.swift|Formen · Sinn · Takt, every cell in 3D
+Features/Grammar/Hub/KasusHubRows.swift|Der · Die · Das
+Features/Grammar/Hub/KasusHubRows.swift|Verstehen · What this case is · about 2 min
+Features/Grammar/Shared/GrammarLauncherRow.swift|Formen · Sinn · Takt, every cell in 3D
+Features/Home/ActivityCategoryTile.swift|Galgenmännchen · Card Matching · der · die · das
+Features/Home/ActivityCategoryView.swift|Der · Die · Das
+Features/Navigation/FeatureCatalog.swift|Der · Die · Das
+Features/Settings/CardSettingsView.swift|Der · Die · Das
+Features/Wortschatz/WortschatzHubView.swift|Der · Die · Das
+Features/Wortschatz/WortschatzInfoSheet.swift|Goethe-Zertifikat A1 · A2 · B1
+Features/Wortschatz/WortschatzWordSheet.swift|Der · Die · Das
+Models/Grammar/GrammarDrillFamily.swift|Der · Die · Das
+Models/PyramidLayer.swift|Akkusativ · Dativ · Artikel · Präpositionen, solid
+Services/DayRoundRows.swift|Der · Die · Das
+Services/DayRoundRows.swift|Der · Die · Das · \(topic)
+Services/Grammar/Kasus/KasusService.swift|Akk 11 · Dat 9
+Services/Grammar/Kasus/KasusService.swift|Markieren · Dativ · 6 / 10 · 2 wrong
+Services/Grammar/Kasus/KasusService.swift|Nom 12 · Akk 22 · Dat 18
+Services/Grammar/Kasus/KasusService.swift|Nom 6 · Akk 11 · Dat 9
+Services/Grammar/Kasus/KasusService.swift|Nom 6 · Akk 8 · Dat 8
+
+# B. Static data shown through the helper where it is displayed (KasusMnemonicsView, KasusLessonView,
+#    KasusExplainerView, BridgeQuestion.stageLabels): the literal stays so a `static let` never freezes a mode.
+Models/Grammar/Kasus/BridgeQuestion.swift|Artikel · Article
+Models/Grammar/Kasus/BridgeQuestion.swift|Englisch · English
+Models/Grammar/Kasus/BridgeQuestion.swift|Pronomen · Pronoun
+Models/Grammar/Kasus/KasusExplainer.swift|Grundlagen · Read the sentence
+Models/Grammar/Kasus/KasusExplainer.swift|Unterschiede · Spot the difference
+Models/Grammar/Kasus/KasusExplainer.swift|Weiterdenken · Beyond the shortcuts
+Models/Grammar/Kasus/KasusLesson.swift|Der Mustersatz · The model sentence
+Models/Grammar/Kasus/KasusLesson.swift|Der to-Test · The “to” test
+Models/Grammar/Kasus/KasusLesson.swift|Die Codewörter · The code words
+Models/Grammar/Kasus/KasusLesson.swift|Die Kette · The masculine chain
+Models/Grammar/Kasus/KasusLesson.swift|Die Nomen-Endungen · The noun endings
+Models/Grammar/Kasus/KasusLesson.swift|Nur der wird den · Only der changes
+Models/Grammar/Kasus/KasusLesson.swift|Vier Jobs · Four jobs
+Models/Grammar/Kasus/KasusLesson.swift|Vier Takte · Four beats
+Models/Grammar/Kasus/KasusLesson.swift|Wo oder wohin? · Two-way
+
+# C. Seeds, debug/developer probes, print/PDF output, stored deck names, coach-note data.
+Features/Cards/DeckWordTableView.swift|Woche 3 · Vokabeln
+Features/ClassNotes/ClassEntryDetailView.swift|Kapitel 4 · Wechselpräpositionen
+Features/Settings/DeveloperSettingsView.swift|Kasus · Grammatik
+Features/Settings/InkProbeView.swift|Last: „\(last.word)“ · V off „\(last.visionOff ?? 
+Features/Settings/InkProbeView.swift|PencilKit · Index
+Features/Settings/InkProbeView.swift|PencilKit · Köder gefunden
+Features/Settings/InkProbeView.swift|PencilKit · Text
+Features/Settings/InkProbeView.swift|PencilKit · Wort gefunden
+Features/Settings/InkProbeView.swift|Vision · Korrektur an
+Features/Settings/InkProbeView.swift|Vision · Korrektur aus
+Services/ClassNotesDebugSeeder.swift|Kapitel 1 · Kennenlernen
+Services/ClassNotesDebugSeeder.swift|Kapitel 4 · Wechselpräpositionen
+Services/ClassNotesDebugSeeder.swift|Kapitel 5 · Perfekt
+Services/ClassNotesDebugSeeder.swift|Photo · Redemittel Vorstellungsgespräch
+Services/ClassNotesDebugSeeder.swift|Vokabeltraining · Modul 01
+Services/Grammar/GrammarRoute.swift|Präpositionen hub · Verb-Track
+Services/Hoeren/DiktatCoachNotes.swift|Diktat · Endung (\(focus.germanLabel))
+Services/MacPictureInbox.swift|Die Taube · Mac-Bilder test
+Services/MacPictureInbox.swift|Küche · Mac-Bilder test
+Services/SchreibblattPrint.swift|DEUTSCH · AUS DEM KOPF
+Services/SchreibblattPrint.swift|Die Kartei · Schreibblatt ▸ Abruf
+Services/Schreiben/JournalDeckStore.swift|Schreiben · Nachgeschlagen
+Services/ScreenshotDataSeeder.swift|Goethe A1 · Grundwortschatz
+Services/ScreenshotDataSeeder.swift|Goethe A2 · Aufbauwortschatz
+Services/ScreenshotDataSeeder.swift|Neu dazugelernt · Just added
+Services/Worksheet/WorksheetSamplePDF.swift|ABSCHLUSS · ALLE FÄLLE
+Services/Worksheet/WorksheetSamplePDF.swift|ABSCHLUSS · IM CAFÉ
+Services/Worksheet/WorksheetSamplePDF.swift|AUFBAU · WEGEN UND TROTZ
+Services/Worksheet/WorksheetSamplePDF.swift|Die Kartei · Beispielblatt
+Services/Worksheet/WorksheetSamplePDF.swift|ÜBUNG · BESTIMMTE ARTIKEL
+Services/Worksheet/WorksheetSamplePDF.swift|ÜBUNG · RICHTIGEN ARTIKEL AUSWÄHLEN
+Services/Worksheet/WorksheetSamplePDF.swift|ÜBUNGEN · BEISPIEL
+
+# D. A German word plus a name or level (Goethe, IDS grammis, B1): nothing to translate.
+Features/Grammar/Reference/CaseEndingsView.swift|Genitiv · B1
+Features/Grammar/Topics/KasusExplainerView.swift|Quelle · IDS grammis
+Features/Home/ActivityCategoryView.swift|Wortschatz · Goethe
+Features/Settings/CardSettingsView.swift|Wortschatz · Goethe
+Features/Spiele/Setup/GameSetupView.swift|Goethe · Wortlisten
+Services/PyramidGuide.swift|Next: A2 words · A2 stories
+
+# E. A German label with an English explanation, not a translation: switching would drop the explanation
+#    (repo rule: plain English for explanation). Revisit if Kyle wants the German alone in Deutsch mode.
+Features/Hoeren/Diktat/DiktatTableView.swift|Aufgedeckt · Revealed. 
+Features/Schreibblatt/SchreibblattRecallDock.swift|Aufdecken · Mark each word ✓ or ✗
+Features/Schreibblatt/SchreibblattRecallTable.swift|Gespickt · A peek before writing counts as ✗
+Features/Schreibblatt/SchreibblattRecallTable.swift|Tabelle \(pass) aufgedeckt · Mark each row ✓ or ✗
+Models/Grammar/Kasus/KasusLesson.swift|Quellen · Sources: Einstellungen ▸ About ▸ Sources.
+Models/Grammar/Kasus/KasusLesson.swift|Üben · Practice: Rollen
+
+# F. German · German (both halves are German identity words): no English half to switch to.
+Features/Grammar/Shared/GrammarLauncherRow.swift|Perfekt · Lektion
+Features/Hoeren/Diktat/DiktatTableView.swift|Diktat · Wörter
+Features/Schreibblatt/SchreibblattNextTableButton.swift|Alle Tabellen geschrieben · Fertig
+Features/Schreibblatt/SchreibblattNextTableButton.swift|Tabelle \(pass) geschafft · Weiter
+Features/Schreibblatt/SchreibblattSetupView.swift|Deutsch verdecken · Abruf
+Features/Schreibblatt/SchreibblattSetupView.swift|Schreiben · Teil 1 von \(parts.count)
+Features/Stories/StoryQuizView.swift|Hören · Fragen
+Models/Grammar/Prepositions/Preposition.swift|Wohin? → Akkusativ · Wo? → Dativ
+Services/Grammar/Kasus/KasusPath.swift|Lektion · Verstehen
