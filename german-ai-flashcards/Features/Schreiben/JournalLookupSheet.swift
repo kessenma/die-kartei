@@ -35,13 +35,13 @@ struct JournalLookupSheet: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Wort · Word", text: $word)
+                    TextField(String.bi("Wort · Word"), text: $word)
                         .autocorrectionDisabled()
                         .onSubmit(lookup)
                     Button {
                         lookup()
                     } label: {
-                        Label("Nachschlagen · Look up", systemImage: "character.book.closed")
+                        Label(bi: "Nachschlagen · Look up", systemImage: "character.book.closed")
                     }
                     .disabled(trimmed.isEmpty)
                 } footer: {
@@ -62,12 +62,12 @@ struct JournalLookupSheet: View {
                             savedToDeck = JournalDeckStore.saveWord(german: display(result.article), english: result.english,
                                                                      article: result.article, context: modelContext) || savedToDeck
                         } label: {
-                            Label(savedToDeck ? "Im Deck · In the writing deck" : "In den Deck · Save to the writing deck",
+                            Label(savedToDeck ? String.bi("Im Deck · In the writing deck") : String.bi("In den Deck · Save to the writing deck"),
                                   systemImage: savedToDeck ? "checkmark.circle.fill" : "rectangle.stack.badge.plus")
                         }
                         .disabled(savedToDeck)
                     } header: {
-                        Text("Gefunden · Found").themedSectionHeader()
+                        BiText("Gefunden · Found").themedSectionHeader()
                     } footer: {
                         Text("The writing deck \"\(JournalDeckStore.topic)\" is in your Library like any other deck.")
                             .font(.caption2)
@@ -92,7 +92,7 @@ struct JournalLookupSheet: View {
                             .font(.callout)
                         }
                     } header: {
-                        Text("Bisher nachgeschlagen · Looked up so far").themedSectionHeader()
+                        BiText("Bisher nachgeschlagen · Looked up so far").themedSectionHeader()
                     }
                     .themedListRow()
                 }

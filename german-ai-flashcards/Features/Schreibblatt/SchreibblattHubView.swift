@@ -119,7 +119,7 @@ struct SchreibblattHubView: View {
                 }
             } header: {
                 // Not "Schreiben": that is the journal room's name.
-                Text("Starten · Start").themedSectionHeader()
+                BiText("Starten · Start").themedSectionHeader()
             } footer: {
                 Text("Pick your words, choose how many times to write each one, then write them "
                      + "with the Apple Pencil or print the tables.")

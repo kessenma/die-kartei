@@ -256,25 +256,28 @@ struct SchreibblattPictureMenu: View {
     var body: some View {
         Menu {
             Toggle(isOn: $enabled) {
-                Label("Bilder · Pictures", systemImage: "photo")
+                Label(bi: "Bilder · Pictures", systemImage: "photo")
             }
             if enabled {
                 Picker(selection: $spot) {
-                    ForEach(SchreibblattPictureSpot.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
+                    ForEach(SchreibblattPictureSpot.allCases) { BiText($0.title, $0.english).tag($0) }
                 } label: {
-                    Label { Text("Wo · Where: \(Self.unbroken(spot.title))") } icon: { Image(systemName: "rectangle.lefthalf.inset.filled") }
+                    Label { BiText(both: "Wo · Where: \(Self.unbroken(spot.title))", de: "Wo: \(Self.unbroken(spot.title))",
+                                   en: "Where: \(Self.unbroken(spot.english))") } icon: { Image(systemName: "rectangle.lefthalf.inset.filled") }
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $size) {
                     ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
                 } label: {
-                    Label { Text("Größe · Size: \(Self.unbroken(size.title))") } icon: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                    Label { BiText(both: "Größe · Size: \(Self.unbroken(size.title))", de: "Größe: \(Self.unbroken(size.title))",
+                                   en: "Size: \(Self.unbroken(size.title))") } icon: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $timing) {
-                    ForEach(SchreibblattPictureTiming.allCases) { Text("\($0.title) · \($0.english)").tag($0) }
+                    ForEach(SchreibblattPictureTiming.allCases) { BiText($0.title, $0.english).tag($0) }
                 } label: {
-                    Label { Text("Wann · When: \(Self.unbroken(timing.title))") } icon: { Image(systemName: "clock") }
+                    Label { BiText(both: "Wann · When: \(Self.unbroken(timing.title))", de: "Wann: \(Self.unbroken(timing.title))",
+                                   en: "When: \(Self.unbroken(timing.english))") } icon: { Image(systemName: "clock") }
                 }
                 .pickerStyle(.menu)
             }
@@ -310,13 +313,13 @@ struct SchreibblattPictureGearRows: View {
 
     var body: some View {
         Toggle(isOn: $enabled) {
-            PencilSettingsLabel("Bilder · Pictures",
+            PencilSettingsLabel(String.bi("Bilder · Pictures"),
                                 caption: recall
                                     ? "On an Abruf sheet the prompt shows the picture if the sheet was made with one."
                                     : "A picture of the word you are writing, in the Spickzettel or beside the row.")
         }
         if enabled && !recall {
-            PencilSettingsRow("Wo · Where", caption: spot == .auto
+            PencilSettingsRow(String.bi("Wo · Where"), caption: spot == .auto
                               ? "Beside the row when the paper there has room at this zoom, else in the Spickzettel."
                               : "Am Rand shrinks the picture to fit a narrow margin, and uses the Spickzettel where even a small one has no room.") {
                 Picker("Where", selection: $spot) {
@@ -325,14 +328,14 @@ struct SchreibblattPictureGearRows: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
-            PencilSettingsRow("Größe · Size") {
+            PencilSettingsRow(String.bi("Größe · Size")) {
                 Picker("Size", selection: $size) {
                     ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
-            PencilSettingsRow("Wann · When", caption: timing == .beforeRow
+            PencilSettingsRow(String.bi("Wann · When"), caption: timing == .beforeRow
                               ? "The next word's picture comes once you finish a row and lift the pen."
                               : "The picture comes once you are writing in the row.") {
                 Picker("When", selection: $timing) {

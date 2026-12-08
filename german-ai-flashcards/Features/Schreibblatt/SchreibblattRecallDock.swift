@@ -99,7 +99,7 @@ struct SchreibblattRecallDock: ViewModifier {
 
     private func cover() {
         table = nil
-        board.announce("Verdeckt · Covered", symbol: "eye.slash")
+        board.announce(String.bi("Verdeckt · Covered"), symbol: "eye.slash")
     }
 
     private func mark(_ table: Int, _ row: Int, _ right: Bool?) {

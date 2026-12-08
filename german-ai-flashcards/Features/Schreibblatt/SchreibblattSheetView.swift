@@ -756,13 +756,13 @@ struct SchreibblattFullScreen: View {
 /// The Schreibblatt's own rows in the Pencil tips.
 struct SchreibblattTips: View {
     var body: some View {
-        PencilTipRow(symbol: "doc.richtext", title: "Papier · Paper",
+        PencilTipRow(symbol: "doc.richtext", title: String.bi("Papier · Paper"),
                      detail: "The gear picks white, sepia or dark paper, and Heftlinien (notebook lines) rules it like an exercise book. Printed sheets are always white.",
                      accent: SchreibblattTile.tint)
-        PencilTipRow(symbol: "list.bullet.rectangle", title: "Spickzettel · Crib sheet",
+        PencilTipRow(symbol: "list.bullet.rectangle", title: String.bi("Spickzettel · Crib sheet"),
                      detail: "The words float over the page and mark the row you are writing. Drag it by its title, fold it to the word you are on and the next, or close it; the list button at the top brings it back.",
                      accent: SchreibblattTile.tint)
-        PencilTipRow(symbol: "photo", title: "Bilder · Pictures",
+        PencilTipRow(symbol: "photo", title: String.bi("Bilder · Pictures"),
                      detail: "Turn on Bilder (the picture button on the Spickzettel, or the gear) to see a picture of the word you are writing, in the Spickzettel or beside the row.",
                      accent: SchreibblattTile.tint)
     }
@@ -805,9 +805,9 @@ struct SchreibblattCanvasSettings: View {
 
     var body: some View {
         Toggle(isOn: $cribShown) {
-            PencilSettingsLabel("Spickzettel · Crib sheet", caption: "The words float over the page and follow your pen, so you never scroll up to the Vorlage.")
+            PencilSettingsLabel(String.bi("Spickzettel · Crib sheet"), caption: "The words float over the page and follow your pen, so you never scroll up to the Vorlage.")
         }
-        PencilSettingsRow("Papier · Paper", caption: "White, sepia or dark. Printed sheets are always white.") {
+        PencilSettingsRow(String.bi("Papier · Paper"), caption: "White, sepia or dark. Printed sheets are always white.") {
             Picker("Paper", selection: $paper) {
                 ForEach(SchreibblattPaperStyle.allCases) { Text($0.title).tag($0) }
             }
@@ -818,14 +818,14 @@ struct SchreibblattCanvasSettings: View {
             sheet.notebookLines = lines
             try? modelContext.save()
         })) {
-            PencilSettingsLabel("Heftlinien · Notebook lines", caption: "Ruled like an exercise book, in line with the tables' rows.")
+            PencilSettingsLabel(String.bi("Heftlinien · Notebook lines"), caption: "Ruled like an exercise book, in line with the tables' rows.")
         }
         SchreibblattPictureGearRows(recall: sheet.hideGerman)
         if sheet.arrangement.isSingle {
-            PencilSettingsLabel("Einzeln · One at a time",
+            PencilSettingsLabel(String.bi("Einzeln · One at a time"),
                                 caption: "One table on the screen at a time, fitted whole. Weiter on the dock, or a two-finger swipe, brings the next.")
         } else {
-            PencilSettingsRow("Ansicht · View", caption: "Seitenbreite fits the page's width; Ganze Seite shows a whole page.") {
+            PencilSettingsRow(String.bi("Ansicht · View"), caption: "Seitenbreite fits the page's width; Ganze Seite shows a whole page.") {
                 Picker("View", selection: $fit) {
                     ForEach(SchreibblattFit.allCases) { Text($0.title).tag($0) }
                 }
@@ -833,7 +833,7 @@ struct SchreibblattCanvasSettings: View {
                 .labelsHidden()
             }
             Toggle(isOn: $snap) {
-                PencilSettingsLabel("Einrasten · Snap to tables",
+                PencilSettingsLabel(String.bi("Einrasten · Snap to tables"),
                                     caption: "A scroll comes to rest at the top of a table, not halfway down one. Off while a table is taller than the screen.")
             }
         }

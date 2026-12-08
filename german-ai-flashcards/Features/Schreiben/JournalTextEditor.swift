@@ -21,7 +21,7 @@ import UIKit
 struct JournalTextEditor: View {
     @Binding var text: String
     let controller: ChatComposerController
-    var placeholder: String = "Schreib los · Start writing"
+    var placeholder: String = String.bi("Schreib los · Start writing")
     var accent: Color = SchreibenTile.tint
     /// "Nachschlagen" on the selection's edit menu (iOS).
     var onLookup: ((String) -> Void)? = nil

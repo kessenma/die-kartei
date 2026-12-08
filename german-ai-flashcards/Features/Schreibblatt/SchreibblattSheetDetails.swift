@@ -65,7 +65,7 @@ struct SchreibblattSheetDetails: View {
                         }
                     } else if setIsDone {
                         Button(action: onCelebrate) {
-                            Label("Abschließen · Finish", decorativeSystemImage: "flag.checkered")
+                            Label(BilingualLabel.text("Abschließen · Finish"), decorativeSystemImage: "flag.checkered")
                         }
                     }
                     if canPractice {
@@ -120,7 +120,7 @@ struct SchreibblattSheetDetails: View {
                 Button {
                     uncovered = true
                 } label: {
-                    Label("Aufdecken · Show the German", decorativeSystemImage: "eye")
+                    Label(BilingualLabel.text("Aufdecken · Show the German"), decorativeSystemImage: "eye")
                 }
             }
             ForEach(Array(words.indices), id: \.self) { row in
@@ -140,7 +140,7 @@ struct SchreibblattSheetDetails: View {
                 .accessibilityElement(children: .contain)
             }
         } header: {
-            Text("Abruf · Check yourself").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Abruf · Check yourself")).themedSectionHeader()
         } footer: {
             Text(uncovered
                  ? "Mark each word you wrote right or wrong. A miss puts the word higher in Braucht Übung; your flashcards change only when you practise them as cards."

@@ -36,47 +36,47 @@ struct SchreibblattPictureOptions: View {
     var body: some View {
         Section {
             Toggle(isOn: $enabled) {
-                twoLines("Bilder beim Schreiben · Pictures while writing",
+                twoLines(String.bi("Bilder beim Schreiben · Pictures while writing"),
                          enabled ? "A picture of each word while you write it"
                                  : "Off: no pictures on the sheet")
             }
             if enabled {
                 if hideGerman {
-                    pickerRow("Hinweis · Prompt",
+                    pickerRow(String.bi("Hinweis · Prompt"),
                               cue == .english ? "Each row shows the English to recall from"
                                   : cue == .pictureOnly ? "Each row shows the picture; a word without one keeps its English"
                                   : "Each row shows the picture and the English") {
-                        Picker("Hinweis · Prompt", selection: $cue) {
+                        Picker(bi: "Hinweis · Prompt", selection: $cue) {
                             ForEach(SchreibblattRecallCue.allCases) { Text($0.title).tag($0) }
                         }
                     }
                 } else {
-                    pickerRow("Wo · Where", spotCaption) {
-                        Picker("Wo · Where", selection: $spot) {
+                    pickerRow(String.bi("Wo · Where"), spotCaption) {
+                        Picker(bi: "Wo · Where", selection: $spot) {
                             ForEach(SchreibblattPictureSpot.allCases) { Text($0.title).tag($0) }
                         }
                     }
-                    pickerRow("Größe · Size", "How big the picture is on the screen") {
-                        Picker("Größe · Size", selection: $size) {
+                    pickerRow(String.bi("Größe · Size"), "How big the picture is on the screen") {
+                        Picker(bi: "Größe · Size", selection: $size) {
                             ForEach(SchreibblattPictureSize.allCases) { Text($0.title).tag($0) }
                         }
                     }
-                    pickerRow("Wann · When", timing == .beforeRow
+                    pickerRow(String.bi("Wann · When"), timing == .beforeRow
                               ? "Before the row: the next picture comes when you finish a word and lift the pen"
                               : "While writing: the picture comes with your first stroke in the row") {
-                        Picker("Wann · When", selection: $timing) {
+                        Picker(bi: "Wann · When", selection: $timing) {
                             ForEach(SchreibblattPictureTiming.allCases) { Text($0.title).tag($0) }
                         }
                     }
                     Toggle(isOn: $column) {
-                        twoLines("Bildspalte · Picture column",
+                        twoLines(String.bi("Bildspalte · Picture column"),
                                  "A small picture beside each word in the Vorlage, on the screen and in the PDF. Set when the sheet is made")
                     }
                 }
                 availability
             }
         } header: {
-            Text("Bilder · Pictures").themedSectionHeader()
+            BiText("Bilder · Pictures").themedSectionHeader()
         } footer: {
             if enabled {
                 Text(hideGerman
@@ -90,7 +90,10 @@ struct SchreibblattPictureOptions: View {
             if !running { recount() }
         }
         .confirmationDialog(drawTitle, isPresented: $confirming, titleVisibility: .visible) {
-            Button("Bilder machen · Draw \(summary?.makeableCount ?? 0)") { draw() }
+            Button { draw() } label: {
+                let count = summary?.makeableCount ?? 0
+                BiText(both: "Bilder machen · Draw \(count)", de: "Bilder machen (\(count))", en: "Draw \(count)")
+            }
         } message: {
             Text(drawMessage)
         }
@@ -129,12 +132,12 @@ struct SchreibblattPictureOptions: View {
                     Button {
                         confirming = true
                     } label: {
-                        twoLines("Fehlende Bilder machen · Make missing pictures",
+                        twoLines(String.bi("Fehlende Bilder machen · Make missing pictures"),
                                  "\(summary.makeableCount) card \(summary.makeableCount == 1 ? "picture" : "pictures"), drawn \(PictureEngine.drawnWherePhrase)",
                                  systemImage: "wand.and.stars")
                     }
                 } else {
-                    twoLines("Fehlende Bilder machen · Make missing pictures",
+                    twoLines(String.bi("Fehlende Bilder machen · Make missing pictures"),
                              "Choose a picture source first: Settings ▸ Model (the picture model, or OpenRouter).",
                              systemImage: "wand.and.stars")
                         .foregroundStyle(.secondary)

@@ -86,7 +86,7 @@ struct SchreibblattRecallTable: ViewModifier {
 
     private func cover(_ pass: Int) {
         update { $0.setShown(false, table: pass) }
-        board.announce("Verdeckt · Covered again", symbol: "eye.slash")
+        board.announce(String.bi("Verdeckt · Covered again"), symbol: "eye.slash")
     }
 
     private func peek(_ pass: Int, word: Int) {

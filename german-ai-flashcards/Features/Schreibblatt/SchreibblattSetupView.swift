@@ -167,7 +167,7 @@ struct SchreibblattSetupView: View {
                     }
                     .accessibilityValue(partsSummary)
                 } header: {
-                    Text("Aufteilen · In parts").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Aufteilen · In parts")).themedSectionHeader()
                 } footer: {
                     Text(parts.count > 1
                          ? "Write one part at a time; Schreibblatt keeps your place. Each part you finish "

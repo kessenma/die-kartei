@@ -45,7 +45,7 @@ struct WordClassChip: View {
 
     var body: some View {
         Menu {
-            Section("Wortart · Word class") {
+            Section(BilingualLabel.text("Wortart · Word class")) {
                 ForEach(WordClass.allCases) { option in
                     Button {
                         onPick(option)

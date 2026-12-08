@@ -432,11 +432,11 @@ private struct PencilSettingsPanel<Canvas: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                group("Handballen-Schutz · Wrist guard") {
+                group(String.bi("Handballen-Schutz · Wrist guard")) {
                     Toggle(isOn: $board.wristGuard) {
-                        PencilSettingsLabel("An · On", caption: "Only the Pencil writes; your hand on the glass is ignored.")
+                        PencilSettingsLabel(String.bi("An · On"), caption: "Only the Pencil writes; your hand on the glass is ignored.")
                     }
-                    PencilSettingsRow("Scrollen · Scrolling",
+                    PencilSettingsRow(String.bi("Scrollen · Scrolling"),
                                       caption: board.wristGuard
                                         ? (board.prefs.twoFingerScroll
                                            ? "Two fingers: a hand resting on the glass can never move the page."
@@ -450,7 +450,9 @@ private struct PencilSettingsPanel<Canvas: View>: View {
                         .labelsHidden()
                         .disabled(!board.wristGuard)
                     }
-                    PencilSettingsRow("Pause nach dem Stift · Pause after the Pencil: \(pause)",
+                    PencilSettingsRow(BilingualLabel.choose(both: "Pause nach dem Stift · Pause after the Pencil: \(pause)",
+                                                             de: "Pause nach dem Stift: \(pause)",
+                                                             en: "Pause after the Pencil: \(pause)"),
                                       caption: "How long after the Pencil lifts a finger touch is still taken for your hand.") {
                         Slider(value: $board.prefs.guardPause, in: PencilPrefs.guardPauseRange, step: 0.05) {
                             Text("Pause after the Pencil")
@@ -463,21 +465,21 @@ private struct PencilSettingsPanel<Canvas: View>: View {
                     }
                 }
 
-                group("Stift · Pencil") {
-                    PencilSettingsRow("Drücken · Squeeze", caption: "What squeezing Apple Pencil Pro does.") {
+                group(String.bi("Stift · Pencil")) {
+                    PencilSettingsRow(String.bi("Drücken · Squeeze"), caption: "What squeezing Apple Pencil Pro does.") {
                         Picker("Squeeze", selection: $board.prefs.squeeze) {
-                            ForEach(squeezeActions) { Text("\($0.title) · \($0.english)").tag($0) }
+                            ForEach(squeezeActions) { BiText($0.title, $0.english).tag($0) }
                         }
                         .pickerStyle(.menu)
                         .labelsHidden()
                     }
                     Toggle(isOn: $board.prefs.fingerTaps) {
-                        PencilSettingsLabel("Fingertippen · Finger taps", caption: "Two fingers undo, three redo.")
+                        PencilSettingsLabel(String.bi("Fingertippen · Finger taps"), caption: "Two fingers undo, three redo.")
                     }
                 }
 
-                group("Leiste · Dock") {
-                    PencilSettingsRow("Rand · Edge", caption: "Left, right, top or bottom. Or drag the dock by its handle.") {
+                group(String.bi("Leiste · Dock")) {
+                    PencilSettingsRow(String.bi("Rand · Edge"), caption: "Left, right, top or bottom. Or drag the dock by its handle.") {
                         Picker("Edge", selection: $edge) {
                             ForEach(PencilRailEdge.allCases) { Text($0.title).tag($0) }
                         }
@@ -486,14 +488,14 @@ private struct PencilSettingsPanel<Canvas: View>: View {
                     }
                     if board.pages != nil {
                         Toggle(isOn: $board.prefs.pageButtons) {
-                            PencilSettingsLabel("Zurück und Weiter · Back and next",
+                            PencilSettingsLabel(String.bi("Zurück und Weiter · Back and next"),
                                                 caption: "Arrows on the dock to the previous or next table. Off saves room on a small screen.")
                         }
                     }
                 }
 
                 if Canvas.self != EmptyView.self {
-                    group("Blatt · Sheet") { canvas }
+                    group(String.bi("Blatt · Sheet")) { canvas }
                 }
             }
             .padding(16)
@@ -578,7 +580,7 @@ private struct PencilEraserPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Radierer · Eraser").font(.headline)
+            BiText("Radierer · Eraser").font(.headline)
             HStack(alignment: .bottom, spacing: 12) {
                 ForEach(PencilEraserSize.allCases) { option in
                     Button {
@@ -616,7 +618,7 @@ private struct PencilHighlighterPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Textmarker · Highlighter").font(.headline)
+            BiText("Textmarker · Highlighter").font(.headline)
             HStack(spacing: 10) {
                 ForEach(PencilHighlighter.Shade.allCases) { shade in
                     Button {
@@ -668,7 +670,7 @@ private struct PencilPenPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Stift · Pen").font(.headline)
+            BiText("Stift · Pen").font(.headline)
 
             HStack(spacing: 8) {
                 ForEach(PencilPen.Ink.allCases) { ink in

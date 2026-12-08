@@ -89,14 +89,14 @@ struct JournalEntryView: View {
                     .padding(.top, 8)
             }
 
-            TextField("Titel · Title (optional)", text: $titleDraft)
+            TextField(String.bi("Titel · Title (optional)"), text: $titleDraft)
                 .font(.title3.weight(.semibold))
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
 
             if hasCanvas {
-                Picker("Eingabe · Input", selection: inputBinding) {
+                Picker(bi: "Eingabe · Input", selection: inputBinding) {
                     Label("Tastatur", systemImage: "keyboard").tag(InputMode.keyboard)
                     Label("Stift", systemImage: "pencil.tip").tag(InputMode.pencil)
                 }
@@ -246,7 +246,7 @@ struct JournalEntryView: View {
                 flush()
                 showCheck = true
             } label: {
-                Label("Prüfen · Check",
+                Label(String.bi("Prüfen · Check"),
                       systemImage: entry.hasCheck && !entry.checkIsStale ? "checkmark.seal.fill" : "checkmark.seal")
             }
             .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -254,13 +254,13 @@ struct JournalEntryView: View {
                 Button {
                     lookup = LookupRequest(word: selectedWord())
                 } label: {
-                    Label("Nachschlagen · Look up a word", systemImage: "character.book.closed")
+                    Label(bi: "Nachschlagen · Look up a word", systemImage: "character.book.closed")
                 }
                 Button {
                     flush()
                     showShare = true
                 } label: {
-                    Label("Mit dem Coach teilen · Share with the coach", systemImage: "person.crop.circle.badge.checkmark")
+                    Label(bi: "Mit dem Coach teilen · Share with the coach", systemImage: "person.crop.circle.badge.checkmark")
                 }
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !entry.hasCheck)
                 if hasInk {
@@ -268,18 +268,18 @@ struct JournalEntryView: View {
                         flush()
                         showHandwriting = true
                     } label: {
-                        Label("Handschrift lesen · Read my handwriting", systemImage: "text.viewfinder")
+                        Label(bi: "Handschrift lesen · Read my handwriting", systemImage: "text.viewfinder")
                     }
                     Button(role: .destructive) {
                         confirmClearInk = true
                     } label: {
-                        Label("Handschrift löschen · Clear the handwriting", systemImage: "eraser")
+                        Label(bi: "Handschrift löschen · Clear the handwriting", systemImage: "eraser")
                     }
                 }
                 Button(role: .destructive) {
                     confirmDelete = true
                 } label: {
-                    Label("Löschen · Delete", systemImage: "trash")
+                    Label(bi: "Löschen · Delete", systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -411,7 +411,7 @@ struct JournalPadSettings: View {
     @AppStorage("schreiben.inkLanguageCorrection") private var languageCorrection = false
 
     var body: some View {
-        PencilSettingsRow("Papier · Paper", caption: "White, sepia or dark, for this page.") {
+        PencilSettingsRow(String.bi("Papier · Paper"), caption: "White, sepia or dark, for this page.") {
             Picker("Paper", selection: Binding(
                 get: { PencilPaperStyle(rawValue: entry.inkPaperRaw) ?? .white },
                 set: { entry.inkPaperRaw = $0.rawValue; entry.touch(); try? modelContext.save() }
@@ -427,12 +427,12 @@ struct JournalPadSettings: View {
             entry.touch()
             try? modelContext.save()
         } label: {
-            PencilSettingsLabel("Mehr Platz · More room",
+            PencilSettingsLabel(String.bi("Mehr Platz · More room"),
                                 caption: "Adds half a page below. The page is \(pageDescription) now.")
         }
         .disabled(entry.inkHeight >= JournalInkStore.maxHeight)
         Toggle(isOn: $languageCorrection) {
-            PencilSettingsLabel("Lesehilfe · Dictionary smoothing",
+            PencilSettingsLabel(String.bi("Lesehilfe · Dictionary smoothing"),
                                 caption: "When your handwriting is read, let the reader nudge words toward the dictionary. Off reads exactly what you wrote.")
         }
     }
@@ -446,10 +446,10 @@ struct JournalPadSettings: View {
 /// The room's own rows in the Pencil tips.
 struct JournalPencilTips: View {
     var body: some View {
-        PencilTipRow(symbol: "text.viewfinder", title: "Handschrift lesen · Read my handwriting",
+        PencilTipRow(symbol: "text.viewfinder", title: String.bi("Handschrift lesen · Read my handwriting"),
                      detail: "From the ⋯ menu. Your page is read line by line; you confirm each line before the text goes into the entry and to the tutor.",
                      accent: SchreibenTile.tint)
-        PencilTipRow(symbol: "arrow.down.to.line", title: "Mehr Platz · More room",
+        PencilTipRow(symbol: "arrow.down.to.line", title: String.bi("Mehr Platz · More room"),
                      detail: "The gear adds half a page below when you reach the bottom.",
                      accent: SchreibenTile.tint)
     }

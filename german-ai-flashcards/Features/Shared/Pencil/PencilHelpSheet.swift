@@ -44,36 +44,36 @@ struct PencilHelpSheet<ScreenTips: View>: View {
                     }
 
                     VStack(alignment: .leading, spacing: 16) {
-                        PencilTipRow(symbol: "gearshape", title: "Einstellungen · Settings",
+                        PencilTipRow(symbol: "gearshape", title: BilingualLabel.text("Einstellungen · Settings"),
                                      detail: "The gear on the dock: what a squeeze does, the wrist guard's scrolling and pause, the finger taps, which edge the dock sits on, and the page's paper or notes margin.",
                                      accent: accent)
-                        PencilTipRow(symbol: "applepencil.squeeze", title: "Drücken · Squeeze for the eraser",
+                        PencilTipRow(symbol: "applepencil.squeeze", title: BilingualLabel.text("Drücken · Squeeze for the eraser"),
                                      detail: "On Apple Pencil Pro, a squeeze switches between pen and eraser. In the gear it can instead undo, redo, change the colour or thickness, open the pen picker, or do nothing.",
                                      accent: accent)
                         PencilTipRow(symbol: "hand.tap", title: "Tap with two fingers to undo",
                                      detail: "Three fingers redo. The arrows on the dock do the same.",
                                      accent: accent)
-                        PencilTipRow(symbol: "hand.raised.fill", title: "Handballen-Schutz · Wrist guard",
+                        PencilTipRow(symbol: "hand.raised.fill", title: BilingualLabel.text("Handballen-Schutz · Wrist guard"),
                                      detail: "The hand button on the dock. On: only the Pencil writes, and a hand resting on the glass can't write, scroll or tap. Off: a finger writes too. It turns on by itself the first time you use the Pencil.",
                                      accent: accent)
                         PencilTipRow(symbol: "arrow.up.and.down.and.arrow.left.and.right",
                                      title: "Moving around the page",
                                      detail: "Drag with two fingers to scroll, and pinch to zoom. With the wrist guard on, one finger does nothing, which is what keeps your hand from moving the page (the gear can make it one finger). A two-finger tap still undoes: a tap is two fingers that lift without moving.",
                                      accent: accent)
-                        PencilTipRow(symbol: "pencil.tip", title: "Stifte · Pens, colours and thickness",
+                        PencilTipRow(symbol: "pencil.tip", title: BilingualLabel.text("Stifte · Pens, colours and thickness"),
                                      detail: "Tap the pen on the dock again: Kugelschreiber (ballpoint), Füller (fountain pen), Bleistift (pencil) or Fineliner, in black, blue or red, fine to thick. On dark paper the black pen writes white, and there is yellow too.",
                                      accent: accent)
-                        PencilTipRow(symbol: "eraser", title: "Radierer · Eraser size",
+                        PencilTipRow(symbol: "eraser", title: BilingualLabel.text("Radierer · Eraser size"),
                                      detail: "Tap the eraser on the dock again for small, medium, large or huge.",
                                      accent: accent)
-                        PencilTipRow(symbol: "highlighter", title: "Textmarker · Highlighter",
+                        PencilTipRow(symbol: "highlighter", title: BilingualLabel.text("Textmarker · Highlighter"),
                                      detail: "Next to the pen: see-through marking in yellow, green, pink or blue. Tap it again for its colours and thickness. The check reads your handwriting, never the highlighting.",
                                      accent: accent)
                         screenTips
                         PencilTipRow(symbol: "hand.pinch", title: "Zoom in to write small",
                                      detail: "A long phrase in a short row: pinch in, write, then pinch back out to see the whole page.",
                                      accent: accent)
-                        PencilTipRow(symbol: "arrow.up.and.down.and.arrow.left.and.right", title: "Die Leiste · Move the dock",
+                        PencilTipRow(symbol: "arrow.up.and.down.and.arrow.left.and.right", title: BilingualLabel.text("Die Leiste · Move the dock"),
                                      detail: "Drag the dock by its handle to any edge: upright on the left or right, lying flat along the top or bottom.",
                                      accent: accent)
                     }

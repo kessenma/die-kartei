@@ -33,19 +33,19 @@ struct SchreibenHubView: View {
                 Button {
                     opening = todayEntry ?? JournalEntryStore.make(kind: .tagebuch, level: modelManager.germanLevel, in: modelContext)
                 } label: {
-                    row(todayEntry == nil ? "Heute schreiben · Write today" : "Weiterschreiben · Continue today's page",
+                    row(todayEntry == nil ? String.bi("Heute schreiben · Write today") : String.bi("Weiterschreiben · Continue today's page"),
                         "A few lines about your day or your German, in German, English or both",
                         systemImage: "book.closed")
                 }
                 Button {
                     opening = JournalEntryStore.make(kind: .tagebuch, level: modelManager.germanLevel, in: modelContext)
                 } label: {
-                    row("Neuer Eintrag · New entry", "Another page for today", systemImage: "plus.circle")
+                    row(String.bi("Neuer Eintrag · New entry"), "Another page for today", systemImage: "plus.circle")
                 }
                 Button {
                     pickingPrompt = true
                 } label: {
-                    row("Neuer Aufsatz · New essay", "Write to a prompt, then have the tutor check it sentence by sentence",
+                    row(String.bi("Neuer Aufsatz · New essay"), "Write to a prompt, then have the tutor check it sentence by sentence",
                         systemImage: "doc.text")
                 }
             } header: {
@@ -68,7 +68,7 @@ struct SchreibenHubView: View {
                         for index in offsets { JournalEntryStore.delete(recent[index], in: modelContext) }
                     }
                 } header: {
-                    Text("Zuletzt · Recent").themedSectionHeader()
+                    BiText("Zuletzt · Recent").themedSectionHeader()
                 }
                 .themedListRow()
             }
@@ -77,7 +77,7 @@ struct SchreibenHubView: View {
                 NavigationLink {
                     JournalTimelineView(modelManager: modelManager, mlxService: mlxService)
                 } label: {
-                    Label(entries.isEmpty ? "Alle Einträge · All entries" : "Alle Einträge · All \(entries.count)",
+                    Label(entries.isEmpty ? String.bi("Alle Einträge · All entries") : "Alle Einträge · All \(entries.count)",
                           systemImage: "calendar")
                 }
             } footer: {

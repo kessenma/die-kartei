@@ -143,7 +143,7 @@ struct SchreibblattCheckpointSheet: View {
                             .accessibilityHint("Practice these words as flashcards")
                         }
                     } header: {
-                        Text(checkpoint.practised ? "Nochmal üben · Again" : "Karten üben · Practice")
+                        Text(checkpoint.practised ? BilingualLabel.text("Nochmal üben · Again") : BilingualLabel.text("Karten üben · Practice"))
                             .themedSectionHeader()
                     } footer: {
                         Text(checkpoint.practised && checkpoint.more != nil
@@ -209,14 +209,14 @@ struct SchreibblattCheckpointSheet: View {
             Button {
                 choose(.finish)
             } label: {
-                Label("Abschließen · Finish", decorativeSystemImage: "flag.checkered")
+                Label(BilingualLabel.text("Abschließen · Finish"), decorativeSystemImage: "flag.checkered")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
             .accessibilityHint("Finishes without the flashcards")
         } else {
-            primary("Abschließen · Finish", symbol: "flag.checkered",
+            primary(BilingualLabel.text("Abschließen · Finish"), symbol: "flag.checkered",
                     hint: "Finishes and goes back to your sheets") { choose(.finish) }
         }
     }
@@ -229,7 +229,7 @@ struct SchreibblattCheckpointSheet: View {
             } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Alle dazu · Add all")
+                        Text(verbatim: BilingualLabel.text("Alle dazu · Add all"))
                             .font(.body.weight(.medium))
                             .foregroundStyle(.primary)
                         Text("\(SchreibblattParts.words(more.base.count)) + \(more.others.count) more from \(more.deckLabel)")
@@ -252,7 +252,7 @@ struct SchreibblattCheckpointSheet: View {
                 }
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Karten auswählen · Pick cards")
+                    Text(verbatim: BilingualLabel.text("Karten auswählen · Pick cards"))
                         .font(.body.weight(.medium))
                     Text("Add some of the other \(more.others.count) from \(more.deckLabel)")
                         .font(.caption)
@@ -260,7 +260,7 @@ struct SchreibblattCheckpointSheet: View {
                 }
             }
         } header: {
-            Text("Mehr Karten · Add more cards").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Mehr Karten · Add more cards")).themedSectionHeader()
         } footer: {
             Text("The words you wrote come first, then the cards you add.")
         }

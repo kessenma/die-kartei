@@ -58,7 +58,7 @@ struct JournalPromptPickerView: View {
                     .promptTabPickerStyle()
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
-                    Picker("Niveau · Level", selection: $level) {
+                    Picker(BilingualLabel.text("Niveau · Level"), selection: $level) {
                         ForEach([CEFRLevel.a1, .a2, .b1, .b2]) { Text($0.rawValue).tag($0) }
                     }
                 }
@@ -95,18 +95,18 @@ struct JournalPromptPickerView: View {
                 Button {
                     start(prompt: suggestion, source: suggestionIsCoachPick ? .coach : .bank)
                 } label: {
-                    Label("Schreiben · Write this one", decorativeSystemImage: "square.and.pencil")
+                    Label(BilingualLabel.text("Schreiben · Write this one"), decorativeSystemImage: "square.and.pencil")
                 }
                 Button {
                     suggest()
                 } label: {
-                    Label("Anderer Vorschlag · Another", decorativeSystemImage: "shuffle")
+                    Label(BilingualLabel.text("Anderer Vorschlag · Another"), decorativeSystemImage: "shuffle")
                 }
             } else {
                 Text("No prompts at this level.").foregroundStyle(.secondary)
             }
         } header: {
-            Text("Vorschlag · Suggested").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Vorschlag · Suggested")).themedSectionHeader()
         } footer: {
             if suggestionIsCoachPick, let focus = suggestion?.grammarFocus {
                 Text("Picked for your \(focus.germanLabel): the coach counts it as shaky.")
@@ -202,7 +202,7 @@ struct JournalPromptPickerView: View {
                 Task { await generate() }
             } label: {
                 HStack {
-                    Label("Vorschlag holen · Ask the tutor", decorativeSystemImage: "sparkles")
+                    Label(BilingualLabel.text("Vorschlag holen · Ask the tutor"), decorativeSystemImage: "sparkles")
                     if generating { Spacer(); ProgressView() }
                 }
             }
@@ -212,14 +212,14 @@ struct JournalPromptPickerView: View {
                 Button {
                     start(de: tutorPrompt, en: nil, id: nil, source: .tutor, focus: nil, target: level.essayWordRange)
                 } label: {
-                    Label("Schreiben · Write this one", decorativeSystemImage: "square.and.pencil")
+                    Label(BilingualLabel.text("Schreiben · Write this one"), decorativeSystemImage: "square.and.pencil")
                 }
             }
             if let tutorNote {
                 Text(tutorNote).font(.caption).foregroundStyle(.secondary)
             }
         } header: {
-            Text("Vom Tutor · From the tutor").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Vom Tutor · From the tutor")).themedSectionHeader()
         } footer: {
             Text(tutorAvailable
                  ? "The downloaded tutor writes one prompt on your topic. It is checked to be German, short and a question or an instruction; otherwise a bank prompt stands in."
@@ -258,18 +258,18 @@ struct JournalPromptPickerView: View {
 
     @ViewBuilder private var ownSection: some View {
         Section {
-            TextField("Deine Aufgabe · Your own prompt, in German", text: $ownPrompt, axis: .vertical)
+            TextField(BilingualLabel.text("Deine Aufgabe · Your own prompt, in German"), text: $ownPrompt, axis: .vertical)
                 .lineLimit(2...4)
             Toggle("Ziel \(level.essayWordRange.lowerBound)–\(level.essayWordRange.upperBound) Wörter", isOn: $ownTarget)
             Button {
                 start(de: ownPrompt.trimmingCharacters(in: .whitespacesAndNewlines), en: nil, id: nil, source: .own,
                       focus: nil, target: ownTarget ? level.essayWordRange : nil)
             } label: {
-                Label("Schreiben · Write", decorativeSystemImage: "square.and.pencil")
+                Label(BilingualLabel.text("Schreiben · Write"), decorativeSystemImage: "square.and.pencil")
             }
             .disabled(ownPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
         } header: {
-            Text("Eigenes Thema · Your own").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Eigenes Thema · Your own")).themedSectionHeader()
         } footer: {
             Text("A question from class, a letter you really have to write, anything. The target length is the level's; turn it off for free length.")
                 .font(.caption2)

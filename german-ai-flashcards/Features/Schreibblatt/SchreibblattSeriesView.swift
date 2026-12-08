@@ -64,7 +64,7 @@ struct SchreibblattSeriesView: View {
                         .foregroundStyle(.green)
                 }
             } header: {
-                Text("Fortschritt · Progress").themedSectionHeader()
+                BiText("Fortschritt · Progress").themedSectionHeader()
             }
             .themedListRow()
 
@@ -89,7 +89,7 @@ struct SchreibblattSeriesView: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Karten üben · Practice").themedSectionHeader()
+                    BiText("Karten üben · Practice").themedSectionHeader()
                 } footer: {
                     Text("From the parts you've finished. Only these words go into the flashcards.")
                 }
@@ -105,7 +105,7 @@ struct SchreibblattSeriesView: View {
                     }
                 }
             } header: {
-                Text("Teile · Parts").themedSectionHeader()
+                BiText("Teile · Parts").themedSectionHeader()
             } footer: {
                 Text("Sheets and what you wrote on them stay on this device.")
             }

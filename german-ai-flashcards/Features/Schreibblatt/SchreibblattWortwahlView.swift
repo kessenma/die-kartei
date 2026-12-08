@@ -253,7 +253,7 @@ struct SchreibblattWortwahlView: View {
         return Menu {
             #if os(Android)
             // In a SkipUI Menu a Toggle draws as a full switch: buttons with a tick instead.
-            Button(deckFilter.isEmpty ? "✓ Alle Decks · Every deck" : "Alle Decks · Every deck") {
+            Button((deckFilter.isEmpty ? "✓ " : "") + BilingualLabel.text("Alle Decks · Every deck")) {
                 withAnimation(Motion.snappy(duration: 0.2)) { deckFilter = [] }
             }
             ForEach(deckOptions) { deck in
@@ -266,7 +266,7 @@ struct SchreibblattWortwahlView: View {
                 }
             }
             #else
-            Toggle("Alle Decks · Every deck", isOn: Binding(
+            Toggle(BilingualLabel.text("Alle Decks · Every deck"), isOn: Binding(
                 get: { deckFilter.isEmpty },
                 set: { on in if on { withAnimation(Motion.snappy(duration: 0.2)) { deckFilter = [] } } }
             ))

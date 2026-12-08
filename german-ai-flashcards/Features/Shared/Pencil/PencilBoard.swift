@@ -475,9 +475,9 @@ final class PencilBoard {
         case .eraser:
             toggleEraser()
             switch tool {
-            case .eraser: announce("Radierer · Eraser", symbol: "eraser")
-            case .highlighter: announce("Textmarker · Highlighter", symbol: "highlighter")
-            case .pen: announce("\(pen.ink.title) · \(pen.ink.english)", symbol: pen.ink.systemImage)
+            case .eraser: announce(String.bi("Radierer · Eraser"), symbol: "eraser")
+            case .highlighter: announce(String.bi("Textmarker · Highlighter"), symbol: "highlighter")
+            case .pen: announce(BilingualLabel.text(de: pen.ink.title, en: pen.ink.english), symbol: pen.ink.systemImage)
             }
         case .nextColour:
             // The colour of whatever is in hand: the highlighter's own, or the pen's.
@@ -485,12 +485,12 @@ final class PencilBoard {
                 let shades = PencilHighlighter.Shade.allCases
                 let next = shades[((shades.firstIndex(of: highlighter.shade) ?? -1) + 1) % shades.count]
                 highlighter.shade = next
-                announce("\(next.title) · \(next.english)", symbol: "highlighter")
+                announce(BilingualLabel.text(de: next.title, en: next.english), symbol: "highlighter")
             } else {
                 let shades = PencilPen.Shade.offered(onDark: darkPaper)
                 let next = shades[((shades.firstIndex(of: pen.shade) ?? -1) + 1) % shades.count]
                 pen.shade = next
-                announce("\(next.title(onDark: darkPaper)) · \(next.english(onDark: darkPaper))",
+                announce(BilingualLabel.text(de: next.title(onDark: darkPaper), en: next.english(onDark: darkPaper)),
                          symbol: "paintpalette.fill")
             }
         case .nextWidth:
@@ -498,11 +498,11 @@ final class PencilBoard {
             if tool == .highlighter {
                 let next = weights[((weights.firstIndex(of: highlighter.weight) ?? -1) + 1) % weights.count]
                 highlighter.weight = next
-                announce("\(next.title) · \(next.english)", symbol: "lineweight")
+                announce(BilingualLabel.text(de: next.title, en: next.english), symbol: "lineweight")
             } else {
                 let next = weights[((weights.firstIndex(of: pen.weight) ?? -1) + 1) % weights.count]
                 pen.weight = next
-                announce("\(next.title) · \(next.english)", symbol: "lineweight")
+                announce(BilingualLabel.text(de: next.title, en: next.english), symbol: "lineweight")
             }
         case .penPicker:
             if tool != .pen { tool = .pen }
@@ -512,7 +512,7 @@ final class PencilBoard {
             if pages.canGoOn {
                 turnPage(1)
             } else {
-                announce("Letzte Tabelle · Last table", symbol: "flag.checkered")
+                announce(String.bi("Letzte Tabelle · Last table"), symbol: "flag.checkered")
             }
         case .off:
             break

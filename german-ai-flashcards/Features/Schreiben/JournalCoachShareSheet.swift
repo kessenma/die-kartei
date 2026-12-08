@@ -112,7 +112,7 @@ struct JournalCoachShareSheet: View {
                 }
             }
         } header: {
-            Text("Ausrutscher · Slips").themedSectionHeader()
+            BiText("Ausrutscher · Slips").themedSectionHeader()
         } footer: {
             Text("One-word fixes become slip-ups the coach watches for, each with your sentence, so it can make a fill-in-the-blank card from it.")
                 .font(.caption2)
@@ -137,7 +137,7 @@ struct JournalCoachShareSheet: View {
                     }
                 }
             } header: {
-                Text("Nachgeschlagen · Looked up").themedSectionHeader()
+                BiText("Nachgeschlagen · Looked up").themedSectionHeader()
             } footer: {
                 Text("Words you looked up while writing join the words the coach weaves into conversations.")
                     .font(.caption2)
@@ -197,7 +197,7 @@ struct JournalCoachShareSheet: View {
                 Text(status).font(.caption).foregroundStyle(.secondary)
             }
         } header: {
-            Text("Selbstbericht · In your own words").themedSectionHeader()
+            BiText("Selbstbericht · In your own words").themedSectionHeader()
         } footer: {
             Text("Only what you say about yourself, never what the tutor infers from a mistake. At most \(SelfReportNote.maxLength) characters a note; the coach keeps the \(LearnerProfile.selfReportCap) newest and lets older ones go unless you pin them.")
                 .font(.caption2)

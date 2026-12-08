@@ -40,7 +40,7 @@ struct JournalCheckView: View {
                 }
             }
             .themedListScreen()
-            .navigationTitle("Prüfen · Check")
+            .navigationTitle(BilingualLabel.text("Prüfen · Check"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -70,7 +70,7 @@ struct JournalCheckView: View {
                 Task { await run() }
             } label: {
                 HStack {
-                    Label(entry.hasCheck ? "Noch einmal prüfen · Check again" : "Prüfen · Check my writing",
+                    Label(entry.hasCheck ? BilingualLabel.text("Noch einmal prüfen · Check again") : BilingualLabel.text("Prüfen · Check my writing"),
                           decorativeSystemImage: "checkmark.seal")
                     if runner.phase.isRunning { Spacer(); ProgressView() }
                 }
@@ -114,26 +114,26 @@ struct JournalCheckView: View {
                             .foregroundStyle(SchreibenTile.tint)
                         Text("/ 100").font(.title3).foregroundStyle(.secondary)
                     } else {
-                        Text("Zu kurz · Too short to score")
+                        Text(verbatim: BilingualLabel.text("Zu kurz · Too short to score"))
                             .font(.headline)
                         Text("At least \(WritingScore.minimumChecked) judged sentences are needed.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
-                scoreRow("Sauber · Clean sentences", "\(score.ok) of \(score.checked)")
+                scoreRow(BilingualLabel.text("Sauber · Clean sentences"), "\(score.ok) of \(score.checked)")
                 if score.targetMax > 0 {
-                    scoreRow("Länge · Length", "\(score.words) words · Ziel \(score.targetMin)–\(score.targetMax)")
+                    scoreRow(BilingualLabel.text("Länge · Length"), "\(score.words) words · Ziel \(score.targetMin)–\(score.targetMax)")
                 } else {
-                    scoreRow("Länge · Length", "\(score.words) words")
+                    scoreRow(BilingualLabel.text("Länge · Length"), "\(score.words) words")
                 }
                 if score.unsure > 0 {
-                    scoreRow("Prüfen · Ask your teacher", "\(score.unsure)")
+                    scoreRow(BilingualLabel.text("Prüfen · Ask your teacher"), "\(score.unsure)")
                 }
             }
             categoryChips(check)
         } header: {
-            Text("Bewertung · Score").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Bewertung · Score")).themedSectionHeader()
         } footer: {
             Text("The score is the app's arithmetic: seven tenths how many judged sentences were clean, three tenths how close the length came to the target. The tutor judges sentences; it never grades.")
                 .font(.caption2)
@@ -143,12 +143,12 @@ struct JournalCheckView: View {
 
     private func countsSection(_ check: WritingCheck) -> some View {
         Section {
-            scoreRow("Sauber · Clean sentences", "\(check.okCount) of \(check.okCount + check.fixCount)")
+            scoreRow(BilingualLabel.text("Sauber · Clean sentences"), "\(check.okCount) of \(check.okCount + check.fixCount)")
             if check.skippedCount > 0 { scoreRow("Left alone · not German", "\(check.skippedCount)") }
-            if check.unsureCount > 0 { scoreRow("Prüfen · Ask your teacher", "\(check.unsureCount)") }
+            if check.unsureCount > 0 { scoreRow(BilingualLabel.text("Prüfen · Ask your teacher"), "\(check.unsureCount)") }
             categoryChips(check)
         } header: {
-            Text("Ergebnis · Result").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Ergebnis · Result")).themedSectionHeader()
         }
         .themedListRow()
     }
@@ -202,7 +202,7 @@ struct JournalCheckView: View {
             Text(comment)
                 .font(.body.italic())
         } header: {
-            Text("Kommentar · Comment").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Kommentar · Comment")).themedSectionHeader()
         } footer: {
             Text(fallback ? "The tutor's comment broke the rules (a grade or a number), so this one is the app's." : "The tutor's words.")
                 .font(.caption2)
@@ -218,7 +218,7 @@ struct JournalCheckView: View {
                 sentenceRow(sentence)
             }
         } header: {
-            Text("Sätze · Sentences").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Sätze · Sentences")).themedSectionHeader()
         } footer: {
             if let limit = check.checkedSentenceLimit {
                 Text("The first \(limit) German sentences were checked. Check again for the rest once these are fixed.")
@@ -256,7 +256,7 @@ struct JournalCheckView: View {
                         if sentence.applied {
                             Label("Übernommen", decorativeSystemImage: "checkmark").font(.caption).foregroundStyle(.secondary)
                         } else if !entry.checkIsStale {
-                            Button("Übernehmen · Apply fix") {
+                            Button(BilingualLabel.text("Übernehmen · Apply fix")) {
                                 host.applyFix(sentence)
                             }
                             .font(.caption.weight(.medium))

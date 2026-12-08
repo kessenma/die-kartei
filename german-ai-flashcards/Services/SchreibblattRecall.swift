@@ -248,7 +248,7 @@ nonisolated enum SchreibblattRecall {
 
     /// The checkpoint's heading for an Abruf sheet on its own.
     static func checkpointTitle(practised: Bool) -> String {
-        practised ? "Karten geübt" : "Abruf fertig · Recall done"
+        practised ? "Karten geübt" : BilingualLabel.text("Abruf fertig · Recall done")
     }
 
     /// "5 words, 3 passes, marked by you. Each pass in a new order."

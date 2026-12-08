@@ -46,7 +46,7 @@ struct JournalHandwritingSheet: View {
                         }
                     }
                 } header: {
-                    Text("Lies ich das richtig? · Confirm what you wrote").themedSectionHeader()
+                    BiText("Lies ich das richtig? · Confirm what you wrote").themedSectionHeader()
                 } footer: {
                     Text("Read on this device, line by line. A line marked ? needs a look: fix it, pick another reading, or tap Looks right. \(languageCorrection ? "Dictionary smoothing is on." : "Read as written, without dictionary smoothing.")")
                         .font(.caption2)
@@ -64,7 +64,7 @@ struct JournalHandwritingSheet: View {
                         Button {
                             confirm(check: true)
                         } label: {
-                            Label("Übernehmen und prüfen · Take the text and check it", systemImage: "checkmark.seal")
+                            Label(bi: "Übernehmen und prüfen · Take the text and check it", systemImage: "checkmark.seal")
                         }
                         .disabled(unsureLeft > 0 || reading)
                     } footer: {
@@ -76,11 +76,11 @@ struct JournalHandwritingSheet: View {
                 }
 
                 Section {
-                    Toggle("Lesehilfe · Dictionary smoothing", isOn: $languageCorrection)
+                    Toggle(bi: "Lesehilfe · Dictionary smoothing", isOn: $languageCorrection)
                     Button {
                         Task { await read() }
                     } label: {
-                        Label("Noch einmal lesen · Read again", systemImage: "arrow.clockwise")
+                        Label(bi: "Noch einmal lesen · Read again", systemImage: "arrow.clockwise")
                     }
                     .disabled(reading)
                 } footer: {
@@ -90,7 +90,7 @@ struct JournalHandwritingSheet: View {
                 .themedListRow()
             }
             .themedListScreen()
-            .navigationTitle("Handschrift · Handwriting")
+            .biNavigationTitle("Handschrift · Handwriting")
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -112,7 +112,7 @@ struct JournalHandwritingSheet: View {
         if unsureLeft > 0 {
             return unsureLeft == 1 ? "Look at the unsure line first" : "Look at the \(unsureLeft) unsure lines first"
         }
-        return "Text übernehmen · Take the text"
+        return String.bi("Text übernehmen · Take the text")
     }
 
     // MARK: - Rows
