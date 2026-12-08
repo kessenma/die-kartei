@@ -5,6 +5,8 @@ import SwiftUI
 /// that need no language model and the look-up rows. The der/die/das game, the Kasus drills and
 /// the preposition drill are iOS's own views (linked), launched full screen as iOS launches them.
 struct GrammatikView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     @State var launch: GrammarLaunch?
     // The Kasus path's (KasusPathViews.swift).
     @State var rounds = KasusRounds.shared
@@ -25,8 +27,9 @@ struct GrammatikView: View {
             // The mode picker as the list's first row: a segmented picker above a List draws blank.
             Section {
                 Picker("Grammar mode", selection: $showsProgress) {
-                    Text("Üben").tag(false)
-                    Text("Fortschritt").tag(true)
+                    // As iOS: "Lernen · Statistik", not "Üben · Fortschritt": those name a tab and a screen.
+                    Text("Lernen").tag(false)
+                    Text("Statistik").tag(true)
                 }
                 .pickerStyle(.segmented)
             }
@@ -37,7 +40,7 @@ struct GrammatikView: View {
                 uebenSections
             }
         }
-        .navigationTitle("Grammatik · Grammar")
+        .biNavigationTitle("Grammatik · Grammar")
         .sheet(item: $lessonUnit, onDismiss: launchPendingConcept) { unit in
             lessonSheet(unit)
         }
@@ -93,7 +96,7 @@ struct GrammatikView: View {
             TabelleSetupView(kind: kind)
         } label: {
             GrammarTaskRow(icon: .art(kind.meta.art),
-                           title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                           title: BilingualLabel.text(de: kind.meta.germanTitle, en: kind.meta.englishTitle, mode: labelMode),
                            subtitle: "\(kind.meta.blurb) · about \(kind.meta.minutes) min",
                            done: rounds.progress.drillDone(kind.step, topicKey: KasusUnit.alleFaelle.rawValue),
                            tail: .play)
@@ -125,7 +128,7 @@ struct GrammatikView: View {
         Button {
             showArticleRules = true
         } label: {
-            GrammarShelfRow(title: "Die 18 Regeln · The gender patterns",
+            GrammarShelfRow(title: BilingualLabel.text("Die 18 Regeln · The gender patterns", mode: labelMode),
                             subtitle: "How far each ending can be trusted") {
                 GrammarRowChip(symbol: "list.bullet.rectangle")
             }

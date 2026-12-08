@@ -344,6 +344,8 @@ struct GespraechView: View {
     /// Home ▸ This Week ▸ Weekly recap: a freestyle chat on these weak structures starts at once,
     /// as iOS's recap does (`WeekInReviewSection.startRecap`).
     var recapFocuses: [GrammarFocus]? = nil
+    /// Üben ▸ Stammtisch: the setup starts with Stammtisch on (iOS `opensStammtisch`).
+    var opensStammtisch = false
     /// A chat's own name where iOS gives it one (the recap's „Wochenrückblick“).
     @State var chatTitle: String?
     @State var store = TutorStore.shared
@@ -393,6 +395,7 @@ struct GespraechView: View {
             if session == nil, !prefilled {
                 prefilled = true
                 if fixedInterview || posting != nil { choices.mode = .interview }
+                if opensStammtisch { choices.stammtisch = true }
                 if let posting {
                     jobPostingText = posting.text
                     jobTitleText = posting.title

@@ -126,6 +126,10 @@ extension TutorStore {
 /// Settings ▸ Appearance. iOS picks a theme here; Android has System, Light and Dark for now.
 struct AppearanceSettingsView: View {
     @AppStorage("appearance") var appearance = ""
+    /// Settings ▸ Appearance ▸ Navigation: Neu (rooms) or Klassisch (docs/NAVIGATION.md).
+    @AppStorage(NavLayout.defaultsKey) var layoutRaw = NavLayout.fallback.rawValue
+    /// Settings ▸ Appearance ▸ Beschriftungen · Labels: Beide, Deutsch or English.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
 
     /// The stored values: follow the system, or always light or dark.
     static let options = ["", "light", "dark"]
@@ -141,6 +145,33 @@ struct AppearanceSettingsView: View {
     var body: some View {
         Form {
             SettingsHeader(icon: "paintpalette", title: "Appearance")
+            // As iOS's Appearance: the two navigation switches above the themes.
+            Section {
+                Picker("Navigation", selection: $layoutRaw) {
+                    ForEach(NavLayout.allCases) { layout in
+                        Text(verbatim: layout.pickerLabel).tag(layout.rawValue)
+                    }
+                }
+                .segmentedOrMenuPicker()
+            } header: {
+                Text("Navigation").themedSectionHeader()
+            } footer: {
+                Text("Neu: Heute, Üben, Grammatik, Meins and Settings, with every room one tap from Üben. Klassisch: the old Home, Grammar, Library and Settings.")
+            }
+            .themedListRow()
+            Section {
+                Picker(BilingualLabel.text(de: "Beschriftungen", en: "Labels", mode: labelMode), selection: $labelMode) {
+                    ForEach(LabelLanguage.allCases) { mode in
+                        Text(verbatim: mode.pickerLabel).tag(mode)
+                    }
+                }
+                .segmentedOrMenuPicker()
+            } header: {
+                BiSectionHeader("Beschriftungen", "Labels")
+            } footer: {
+                Text("The language of tabs, headings and room names: both, German only, or English only. The German you are learning stays German.")
+            }
+            .themedListRow()
             Section {
                 ForEach(Self.options, id: \.self) { option in
                     Button {
@@ -203,6 +234,8 @@ struct FeedbackScreen: View {
 /// Settings ▸ Flashcards: iOS's card settings and Wortschatz settings (same keys,
 /// `AnkiSessionRules`, `CardStudyPrefs`, `WortschatzPrefs`), and starting a deck over.
 struct FlashcardsSettingsView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     @AppStorage(WortschatzPrefs.newPerDayKey) var newPerDay = WortschatzPrefs.newPerDayDefault
     @AppStorage(WortschatzPrefs.sessionCapKey) var sessionCap = WortschatzPrefs.sessionCapDefault
     @AppStorage(AnkiSessionRules.flashcardStyleKey) var styleRaw = FlashcardStyle.default.rawValue
@@ -261,7 +294,7 @@ struct FlashcardsSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                Toggle("Schreiben · Write the answer", isOn: $writeFace)
+                Toggle(BilingualLabel.text("Schreiben · Write the answer", mode: labelMode), isOn: $writeFace)
                 Text("Each card asks you to write the German before it turns: from the English, or into its example sentence. The app checks what you type; you still choose the rating.")
                     .font(.caption)
                     .foregroundStyle(.secondary)

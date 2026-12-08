@@ -13,6 +13,8 @@ import GermanVoice
 /// as on iOS. Nothing on screen or in the semantics names the answer before Aufdecken: the
 /// revealed part isn't built until then, and the card reads as `WriteFaceRules.questionLabel`.
 struct WriteAnswerFace: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     let prompt: WriteRecallPrompt
     var accent: Color = Color.accentColor
     /// The text field took or gave up the keyboard.
@@ -35,7 +37,7 @@ struct WriteAnswerFace: View {
                 Button {
                     GermanVoice.shared.speak(WriteFaceRules.spokenAnswer(for: prompt), slow: false)
                 } label: {
-                    Label("Anhören · Listen", decorativeSystemImage: "speaker.wave.2.fill")
+                    Label(BilingualLabel.text("Anhören · Listen", mode: labelMode), decorativeSystemImage: "speaker.wave.2.fill")
                         .font(.subheadline)
                         .foregroundStyle(accent)
                 }
@@ -205,12 +207,12 @@ struct WriteAnswerFace: View {
         HStack(spacing: 12) {
             if !usedHint, !prompt.hint.isEmpty {
                 Button { usedHint = true } label: {
-                    Label("Tipp · Hint", decorativeSystemImage: "lightbulb")
+                    Label(BilingualLabel.text("Tipp · Hint", mode: labelMode), decorativeSystemImage: "lightbulb")
                 }
                 .buttonStyle(.bordered)
             }
             Button { reveal() } label: {
-                Label("Aufdecken · Show", decorativeSystemImage: "eye")
+                Label(BilingualLabel.text("Aufdecken · Show", mode: labelMode), decorativeSystemImage: "eye")
                     .font(.headline)
             }
             .buttonStyle(.borderedProminent)

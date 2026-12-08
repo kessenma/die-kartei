@@ -31,7 +31,7 @@ struct FortschrittView: View {
                         }
                     }
                 } header: {
-                    Text("Der Weg · The Path").themedSectionHeader()
+                    BiSectionHeader("Der Weg · The Path")
                 }
                 .themedListRow()
             }

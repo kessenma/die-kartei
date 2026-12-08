@@ -33,6 +33,8 @@ extension GrammarHistoryEntry {
 }
 
 struct KasusHistoryView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     /// Set by a unit's „Alle anzeigen“: only that topic's rounds, and no pills.
     var topic: GrammarTopic? = nil
 
@@ -98,7 +100,7 @@ struct KasusHistoryView: View {
             if entries.isEmpty {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Noch keine Runden · No rounds yet")
+                        BiText("Noch keine Runden · No rounds yet")
                             .font(.subheadline.weight(.medium))
                         Text(emptyDescription)
                             .font(.caption)
@@ -118,7 +120,7 @@ struct KasusHistoryView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle(topic.map { "Deine Runden · \($0.germanTitle)" } ?? "Verlauf · Your rounds")
+        .navigationTitle(topic.map { "Deine Runden · \($0.germanTitle)" } ?? BilingualLabel.text("Verlauf · Your rounds", mode: labelMode))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -171,7 +173,7 @@ struct KasusHistoryView: View {
         return Section {
             GrammarCaseSummary(rounds: entries.count, answers: asked, firstTry: firstTry, perCase: perCase)
         } header: {
-            Text("Insgesamt · All time")
+            BiText("Insgesamt · All time")
                 .themedSectionHeader()
         } footer: {
             if !perCase.isEmpty {

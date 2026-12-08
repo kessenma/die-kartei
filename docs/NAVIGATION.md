@@ -31,8 +31,8 @@ Decided by the agent (change by message):
 | # | What | Who | Status |
 |---|---|---|---|
 | 1 | iOS/iPad/Mac shell + Heute, Üben, Meins, room template, quick fixes, label setting applied to the navigation | build agent | built, awaiting Kyle |
-| 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | built, awaiting Kyle (branch `nav-labels`) |
-| 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | waiting on 1–2 |
+| 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | built, awaiting Kyle (branch `nav-labels`, merged) |
+| 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | built, awaiting Kyle (branch `nav-android`, merged) |
 | 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | waiting on 3 |
 | 5 | Kyle tries the TestFlight build; remove the classic switch; merge to main | Kyle, then agent | — |
 
@@ -260,6 +260,27 @@ The full list with file paths is `docs/navigation/label_allowlist.txt`. In short
     `SharedDefaults.store` for a moment; many labels now read `LabelLanguage.current`, so a test that
     asserts a Beide string could in theory read English if it ran in that window on another thread. Not
     seen; if it ever flakes, give `LabelLanguage.current` an injectable override instead.
+21. **Android tab labels** are 11 sp instead of Material's 12 sp: at 12 sp "Einstellungen" broke as
+    "Einstellunge / n" on a 411 dp phone (five labels share the bar). Alternative: "Settings" in Beide
+    too, or "Optionen". Kept the German word at 11 sp.
+22. **Android titles** are one line, Material's large top bar: "Heute · Today" in Beide (iOS: "Heute"
+    large with "Today" small under it). Rooms the same ("Hören · Listening").
+23. **Android-only exercises** in the catalog's rooms: Satz prüfen (Sprechen) and Wortsuche (Spiele),
+    which the classic Android Home lists and iOS doesn't have. Kept as Android extras (search finds
+    them); the shared catalog is unchanged.
+24. **Perfekt-Verben on Android** opens Android's haben/sein + Partizip drill (`PerfektView`, the same
+    word list), not iOS's past-tense card deck (`PastTenseLevelView`, not ported).
+25. **Stammtisch on Android** opens the chat setup with Stammtisch switched on (iOS opens the
+    conversation list first).
+26. **Android label helpers**: `DieKarteiAndroid/…/LabelLanguage+Android.swift` mirrors iOS's
+    `LabelLanguage+SwiftUI.swift` API (BiText, BiSectionHeader, BiTitle, .biNavigationTitle,
+    String.bi), so linked iOS views that phase 2 sweeps compile on Android unchanged. Don't add the iOS
+    file to `shared_views.txt` (the names would clash); a helper phase 2 adds there needs its Android
+    twin.
+27. **Android Weiter in Wortschatz**: Android's decks have no paused state (iOS `pausedAt`), so the
+    Wortschatz room shows no Weiter row on Android; the other rooms show their newest item.
+28. **Android Weiter button in dark mode** uses Material's prominent colours (dark text on the light
+    primary blue on the Pixel), softer than iOS's white-on-blue. Force white text, or keep Material's?
 
 ## Android notes (for phase 3)
 
@@ -280,3 +301,51 @@ The full list with file paths is `docs/navigation/label_allowlist.txt`. In short
   Android-only screens' own literal pairs are phase 3's job (`scripts/label_pairs_lint.py` scans only
   `german-ai-flashcards/`). `SettingsPane.title` and `SettingsPane.Group.title` (the German names in
   Deutsch) are shared too; Android's Settings tab can use `group.title` instead of `rawValue`.
+
+### Phase 3 build notes (Android, branch `nav-android`)
+
+- Shell: `DieKarteiAndroid/…/ContentView.swift` picks the rooms bar or the untouched classic four tabs
+  from `nav.layout`; five `.tabItem` + `.tag(NavTab)` tabs (no `Tab`: no badge in SkipFuseUI), labels
+  `NavTab.label(ui.labelLanguage)` at 11 sp, the selected tab in `nav.selectedTab` (a stored room/kind
+  falls back to its bar tab), every tab its own stack popped on a re-tap (`TabResets.roomsTokens`,
+  `RoomsStack`). The download badge and ring stay on the Settings tab.
+- Screens: `HeuteView.swift` (week strip, tutor card, `HeutePlanSection` on the shared `HeutePlan` +
+  `TodayPlanner` fed from Android's stores, Zuletzt cards, Fortschritt row + Lernpyramide),
+  `UebenView.swift` (chips, two tiles a row, Ziele, Grammatik row, a search field over
+  `FeatureSearch` + your things), `MeinsViews.swift` (`MeinsSource` = iOS `MeinsStore` on the
+  `RecordStore` libraries; pins, kinds with counts, Zuletzt, "+" menu), `RoomView.swift` (Starten →
+  Weiter → Deine … → Mehr), `RoomsNavigation.swift` (`AndroidCatalog`, Feature/Room/Kind/Item/Add
+  destinations, tiles, rows, NEU, `startsOnce`), `LabelLanguage+Android.swift` (the label helpers).
+- Settings ▸ Appearance: Navigation (Neu / Klassisch) and Beschriftungen · Labels (Beide / Deutsch /
+  English) above the System/Light/Dark rows. Same keys as iOS.
+- Label setting on Android-only screens: ~75 literal "X · Y" labels (section headers, titles, rows,
+  buttons) now go through BiText / BiSectionHeader / .biNavigationTitle, or
+  `BilingualLabel.text(…, mode: labelMode)` with an `@AppStorage` mode in the view so they redraw.
+  Learning content and data lines ("3 due · 7 new", "der · die · das") are untouched.
+- "+" doors: `SongListView(startsAdding:)`, `JobPrepHubView(startsAdding:)`,
+  `ClassNotesHubView(startsLogging:)`, `SchreibblattHubView(startsAdding:)`,
+  `SchreibenHubView(opensEssayPicker:)`, `GespraechView(opensStammtisch:)`, `LibraryDecksList`
+  without the Library's segments (`OwnDecksView`).
+- No debug launch arguments on Android: reach a state by editing `shared_prefs/defaults.xml`
+  (`nav.layout`, `ui.labelLanguage`, `nav.selectedTab`, `meins.pins`).
+- Checked (2026-12-08): a private emulator (every Üben feature through search, every room and its
+  Mehr rows, the "+" doors, pin + restart, all three label modes, Klassisch ↔ Neu live, no FATAL),
+  then Kyle's Pixel 9a (installed over main's build, Level 1 · Neuling and his chats/song intact; the
+  five tabs, the Hören room, English and back to Beide).
+
+### Android: not ported
+
+- The iPad/Mac sidebar tree (Räume, Ziele, Meins kinds as places): Skip flattens `TabSection`, and
+  Kyle chose a plain bar.
+- `tabViewBottomAccessory` (the deck-pictures pill): unavailable in SkipUI, and deck pictures aren't
+  on Android. The generating "•" badge on Meins: Android doesn't generate decks.
+- Catalog features with no Android screen, hidden in Üben, the rooms and search: Deck erstellen,
+  Aus einem Dokument, Batch, Text oder Link, Foto scannen, Zeichnen. The same three in Meins' "+"
+  (Deck erstellen, Text oder Link, Foto scannen).
+- Meins kinds with no Android store: Texte & Scans, Bildermappe (never counted, so never shown).
+- Heute plan rows Android can't open yet (filtered as on the classic Home, `TodaySection.opens`):
+  review due cards of your own decks, resume a paused deck, build a drill deck, generate a deck, verb
+  review, easy round, class words, worksheet redo, before/after class, Förderplan.
+- Wortschatz room's Weiter (a paused deck): no paused state on Android decks.
+- iOS's `.searchable` and the large-title subtitle: a search field on the page and a one-line title.
+- DEBUG launch arguments (`-nav.debug…`): Android has none.

@@ -63,7 +63,7 @@ extension GrammatikView {
             }
             .buttonStyle(.plain)
         } header: {
-            Text("Weiter · Up next")
+            BiText("Weiter · Up next")
                 .themedSectionHeader()
         }
     }
@@ -79,7 +79,7 @@ extension GrammatikView {
                     launch = .grammarDrill(session)
                 }
             } header: {
-                Text("Dein Verwechslungs-Paar · Your mix-up")
+                BiText("Dein Verwechslungs-Paar · Your mix-up")
                     .themedSectionHeader()
             }
         }
@@ -103,7 +103,7 @@ extension GrammatikView {
                 }
             }
         } header: {
-            Text("Die vier Fälle · The four cases")
+            BiText("Die vier Fälle · The four cases")
                 .themedSectionHeader()
         } footer: {
             Text("Go top to bottom or jump in anywhere. The levels are a guide, not a gate.")
@@ -116,7 +116,7 @@ extension GrammatikView {
             NavigationLink {
                 CaseEndingsView()
             } label: {
-                GrammarShelfRow(title: "Die Endungstabelle · The endings table",
+                GrammarShelfRow(title: BilingualLabel.text("Die Endungstabelle · The endings table", mode: labelMode),
                                 subtitle: "Formen · Sinn · Takt") {
                     GrammarRowChip(symbol: "tablecells")
                 }
@@ -124,13 +124,13 @@ extension GrammatikView {
             NavigationLink {
                 KasusExplainerLibraryView()
             } label: {
-                GrammarShelfRow(title: "Warum dieser Fall? · Why this case?",
+                GrammarShelfRow(title: BilingualLabel.text("Warum dieser Fall? · Why this case?", mode: labelMode),
                                 subtitle: "Explainers, memory aids, the Kasus-Check & rule sheets") {
                     GrammarRowChip(symbol: "text.magnifyingglass")
                 }
             }
         } header: {
-            Text("Nachschlagen · Look it up").themedSectionHeader()
+            BiSectionHeader("Nachschlagen · Look it up")
         }
     }
 }
@@ -141,6 +141,8 @@ extension GrammatikView {
 /// unit's rounds and „Mehr dazu“.
 /// Same name as iOS's, so shared screens that open a unit (the explainers' „Weiterüben“) link here.
 struct KasusUnitView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     let unit: KasusUnit
 
     @Environment(\.appTheme) var appTheme
@@ -256,7 +258,7 @@ struct KasusUnitView: View {
                     Button {
                         showLesson = true
                     } label: {
-                        Label("Lektion · Understand this case", decorativeSystemImage: "lightbulb")
+                        Label(BilingualLabel.text("Lektion · Understand this case", mode: labelMode), decorativeSystemImage: "lightbulb")
                             .font(.subheadline.weight(.medium))
                     }
                     .buttonStyle(.borderless)
@@ -269,7 +271,7 @@ struct KasusUnitView: View {
                     .buttonStyle(.borderless)
                 }
             } label: {
-                Text("Die Regel · The rule")
+                BiText("Die Regel · The rule")
                     .font(.subheadline.weight(.semibold))
             }
         }
@@ -314,13 +316,13 @@ struct KasusUnitView: View {
                     launch = .grammarDrill(drillSession(kind))
                 } label: {
                     GrammarTaskRow(icon: .art(kind.meta.art),
-                                   title: "\(kind.meta.germanTitle) · \(kind.meta.englishTitle)",
+                                   title: BilingualLabel.text(de: kind.meta.germanTitle, en: kind.meta.englishTitle, mode: labelMode),
                                    subtitle: rowDetail(kind))
                 }
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Üben · Practice")
+            BiText("Üben · Practice")
                 .themedSectionHeader()
         } footer: {
             Text("Pick the article that fits the sentence, or in Bau das Wort just its ending. Every miss shows which case it is and why; the Blitzrunde saves the misses for the end.")
@@ -370,12 +372,12 @@ struct KasusUnitView: View {
                 NavigationLink {
                     KasusHistoryView(unit: unit)
                 } label: {
-                    Text(played.count > 3 ? "Alle anzeigen · All \(played.count)" : "Alle anzeigen · Show all")
+                    Text(played.count > 3 ? BilingualLabel.text(de: "Alle anzeigen", en: "All \(played.count)", mode: labelMode) : BilingualLabel.text("Alle anzeigen · Show all", mode: labelMode))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.tint)
                 }
             } header: {
-                Text("Deine Runden · Your rounds")
+                BiText("Deine Runden · Your rounds")
                     .themedSectionHeader()
             }
         }

@@ -19,7 +19,10 @@ bigger picture.
 - **DieKartei**: the Android screens. It uses the core through `@testable import` so the iOS
   app's internal types stay internal.
 
-Today the tab bar matches iOS: Home, Grammar, Library, Settings.
+The tab bar matches iOS's rooms layout (docs/NAVIGATION.md ▸ Phase 3 build notes): Heute · Üben ·
+Grammatik · Meins · Einstellungen, labels in Beide / Deutsch / English (`ui.labelLanguage`), each skill
+a room (Starten → Weiter → Deine … → Mehr). Settings ▸ Appearance ▸ Navigation ▸ Klassisch brings back
+the old four tabs (Home, Grammar, Library, Settings) until the branch merges:
 - Home: what's due today, then Vocabulary, Grammar, Hören and Spiele.
 - Library: the three Goethe decks with their progress.
 - Settings: Appearance, Voice (sample + Android's voice settings), Your Level, Flashcards (new

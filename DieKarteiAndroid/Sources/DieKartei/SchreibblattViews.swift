@@ -7,6 +7,8 @@ import SwiftUI
 /// ones. A set of parts is one row that opens its parts. Sheets stay on this phone, as on iOS.
 /// The deck chips and the filter strip of iOS's rows aren't here yet.
 struct SchreibblattHubView: View {
+    /// Meins ▸ + ▸ Schreibblatt: Neues Blatt starts once the hub is on screen.
+    var startsAdding = false
     @State var shelf = SchreibblattShelf.shared
     @State var flow = SchreibblattFlow.shared
     /// A swipe on a set with writing on it, waiting for a yes.
@@ -26,7 +28,8 @@ struct SchreibblattHubView: View {
                     Label("Neues Blatt", decorativeSystemImage: "plus.circle.fill")
                 }
             } header: {
-                Text("Schreiben").themedSectionHeader()
+                // As iOS: the hub's first section is Starten (Schreiben names the room).
+                BiSectionHeader("Starten", "Start")
             } footer: {
                 Text("Pick your words, choose how many times to write each one, then share the tables as a PDF and write them out on paper.")
             }
@@ -73,6 +76,7 @@ struct SchreibblattHubView: View {
         .themedListScreen()
         .navigationTitle(SchreibblattTile.title)
         .onAppear { shelf.reload() }
+        .startsOnce(startsAdding) { flow.picking = true }
         .alert(Text("Delete every part?"), isPresented: Binding(get: { !pendingDelete.isEmpty },
                                                                 set: { if !$0 { pendingDelete = [] } })) {
             Button("Delete \(pendingDelete.reduce(0) { $0 + $1.sheets.count }) sheets", role: .destructive) {
@@ -250,7 +254,7 @@ struct SchreibblattSeriesView: View {
                         .foregroundStyle(.green)
                 }
             } header: {
-                Text("Fortschritt · Progress").themedSectionHeader()
+                BiSectionHeader("Fortschritt · Progress")
             }
             .themedListRow()
 
@@ -278,7 +282,7 @@ struct SchreibblattSeriesView: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Karten üben · Practice").themedSectionHeader()
+                    BiSectionHeader("Karten üben · Practice")
                 } footer: {
                     Text("From the parts you've finished. Only these words go into the flashcards.")
                 }
@@ -304,7 +308,7 @@ struct SchreibblattSeriesView: View {
                     }
                 }
             } header: {
-                Text("Teile · Parts").themedSectionHeader()
+                BiSectionHeader("Teile · Parts")
             } footer: {
                 Text("Sheets stay on this phone.")
             }

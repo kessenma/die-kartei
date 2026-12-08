@@ -12,6 +12,8 @@ import SwiftUI
 // MARK: - List (iOS SongListView)
 
 struct SongListView: View {
+    /// Meins ▸ + ▸ Lied hinzufügen: the add sheet comes up once the list is on screen (iOS `startsAdding`).
+    var startsAdding = false
     @State var library = SongLibrary.shared
     @State var showImport = false
     @State var openedSong: UUID?
@@ -95,7 +97,7 @@ struct SongListView: View {
             }
         }
         .themedListScreen()
-        .navigationTitle("Lieder · Songs")
+        .biNavigationTitle("Lieder · Songs")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -129,6 +131,7 @@ struct SongListView: View {
             }
         }
         .onAppear { library.reload() }
+        .startsOnce(startsAdding) { showImport = true }
     }
 }
 
@@ -183,7 +186,7 @@ struct SongsEntryRow: View {
                 .frame(width: 32)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Lieder · Songs").font(.body.weight(.medium)).foregroundStyle(.primary)
+                BiText("Lieder · Songs").font(.body.weight(.medium)).foregroundStyle(.primary)
                 Text("Read a German song's lyrics line by line, and see how much of it you already know.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -237,7 +240,7 @@ struct SongImportView: View {
             .navigationDestination(isPresented: Binding(get: { previewMatch != nil }, set: { if !$0 { previewMatch = nil } })) {
                 if let previewMatch { preview(previewMatch) }
             }
-            .navigationTitle("Ein Lied · Add a song")
+            .biNavigationTitle("Ein Lied · Add a song")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -304,7 +307,7 @@ struct SongImportView: View {
             }
             .disabled(linkText.trimmingCharacters(in: .whitespaces).isEmpty || busy)
         } header: {
-            Text("Von einem Link · From a link").themedSectionHeader()
+            BiSectionHeader("Von einem Link · From a link")
         } footer: {
             Text("In Spotify, YouTube, Apple Music or SoundCloud, tap Share ▸ Copy link on the song, then paste it here.")
         }
@@ -325,7 +328,7 @@ struct SongImportView: View {
             }
             .disabled(queryText.trimmingCharacters(in: .whitespaces).isEmpty || busy)
         } header: {
-            Text("Suchen · Search").themedSectionHeader()
+            BiSectionHeader("Suchen · Search")
         }
         .themedListRow()
     }
@@ -366,7 +369,7 @@ struct SongImportView: View {
                     Text("\(linkKind?.label ?? "Link"): \(reference.title)\(reference.artist.map { " · \($0)" } ?? "")")
                         .themedSectionHeader()
                 } else {
-                    Text("Gefunden · Found").themedSectionHeader()
+                    BiSectionHeader("Gefunden · Found")
                 }
             } footer: {
                 Text("The best match is first. Open one to check its lyrics before you save it.")
@@ -958,7 +961,7 @@ struct SongDetailView: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Wie viel verstehst du? · What you know").themedSectionHeader()
+            BiSectionHeader("Wie viel verstehst du? · What you know")
         } footer: {
             Text("Counted against every card in your decks and the Wortschatz words you've studied. Words like „und“ and „ich“ and sung sounds like „oh“ are left out; „hab'“ counts as „habe“. Tap a word for its meaning, or the plus to pick it.")
         }
@@ -1184,7 +1187,7 @@ struct SongDetailView: View {
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Zeile für Zeile · Line by line").themedSectionHeader()
+                BiSectionHeader("Zeile für Zeile · Line by line")
             } footer: {
                 Text("\(tutor?.displayName ?? "The tutor") translates each line once; a chorus is done the first time it comes. Try to understand a line yourself first, then look.")
             }
@@ -1212,7 +1215,7 @@ struct SongDetailView: View {
                     }
                 }
             } header: {
-                Text("Umgangssprache · Song German").themedSectionHeader()
+                BiSectionHeader("Umgangssprache · Song German")
             } footer: {
                 Text("Songs drop letters and run words together the way people speak. Here they are written out; in the lyrics they are underlined, and a double-tap gives the written form.")
             }
@@ -1318,7 +1321,7 @@ struct SongDetailView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Frag zum Lied · Ask about the song").themedSectionHeader()
+                BiSectionHeader("Frag zum Lied · Ask about the song")
             } footer: {
                 if asked.isEmpty {
                     Text("What it's about, who sings to whom, why a line says it that way. The tutor answers from the lyrics.")
@@ -1348,7 +1351,7 @@ struct SongDetailView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Erklärungen · Lines explained").themedSectionHeader()
+                BiSectionHeader("Erklärungen · Lines explained")
             }
             .themedListRow()
         }
@@ -1689,7 +1692,7 @@ struct SongLineSheet: View {
                             }
                         }
                     } header: {
-                        Text("Umgangssprache · Song German").themedSectionHeader()
+                        BiSectionHeader("Umgangssprache · Song German")
                     }
                     .themedListRow()
                 }
@@ -1718,7 +1721,7 @@ struct SongLineSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Erklärung · What's going on").themedSectionHeader()
+                    BiSectionHeader("Erklärung · What's going on")
                 } footer: {
                     if note != nil {
                         Text("Written by \(tutor?.displayName ?? "the tutor"). Tutors can be wrong about songs: if it sounds odd, ask your teacher.")
@@ -1835,6 +1838,8 @@ struct SongPassageRef: Identifiable {
 
 /// A few lines explained together. Explains them on appear when they haven't been before.
 struct SongPassageSheet: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     let songID: UUID
     let lines: [String]
     let translator: SongLineTranslator
@@ -1861,7 +1866,7 @@ struct SongPassageSheet: View {
                         }
                     }
                 } header: {
-                    Text("\(lines.count) Zeilen · Lines").themedSectionHeader()
+                    Text(verbatim: "\(lines.count) " + BilingualLabel.text(de: "Zeilen", en: "Lines", mode: labelMode)).themedSectionHeader()
                 }
                 .themedListRow()
 
@@ -1895,7 +1900,7 @@ struct SongPassageSheet: View {
                         Text(message).font(.caption).foregroundStyle(.orange)
                     }
                 } header: {
-                    Text("Erklärung · What's going on").themedSectionHeader()
+                    BiSectionHeader("Erklärung · What's going on")
                 } footer: {
                     Text(note == nil
                          ? "What the lines say together, the spoken forms in them, and one thing worth noticing."
@@ -1963,7 +1968,7 @@ struct SongAskSheet: View {
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("Deine Frage · Your question").themedSectionHeader()
+                    BiSectionHeader("Deine Frage · Your question")
                 } footer: {
                     Text("The tutor reads the lyrics and answers from them. It knows nothing about the band beyond what it was trained on, so it may be wrong about facts.")
                         .font(.caption2)
@@ -1982,7 +1987,7 @@ struct SongAskSheet: View {
                             }
                         }
                     } header: {
-                        Text("Zum Beispiel · For example").themedSectionHeader()
+                        BiSectionHeader("Zum Beispiel · For example")
                     }
                     .themedListRow()
                 }
@@ -2014,7 +2019,7 @@ struct SongAskSheet: View {
                             .padding(.vertical, 2)
                         }
                     } header: {
-                        Text("Gefragt · Asked before").themedSectionHeader()
+                        BiSectionHeader("Gefragt · Asked before")
                     } footer: {
                         Text("Kept with the song. Ask the same question again for a new answer.")
                             .font(.caption2)

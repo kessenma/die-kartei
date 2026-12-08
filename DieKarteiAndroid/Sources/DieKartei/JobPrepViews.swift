@@ -12,6 +12,10 @@ import SwiftUI
 // MARK: - Hub (iOS JobPrepHubView)
 
 struct JobPrepHubView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
+    /// Meins ▸ + ▸ Stellenanzeige: the paste sheet comes up once the hub is on screen.
+    var startsAdding = false
     @State var library = JobPrepLibrary.shared
     @State var history = ChatHistory.shared
     @State var showPaste = false
@@ -37,6 +41,7 @@ struct JobPrepHubView: View {
         .themedListScreen()
         .navigationTitle("Job prep")
         .navigationBarTitleDisplayMode(.inline)
+        .startsOnce(startsAdding) { showPaste = true }
         .onAppear {
             library.reload()
             history.reload()
@@ -82,14 +87,14 @@ struct JobPrepHubView: View {
             NavigationLink {
                 JobVocabAnalysisView()
             } label: {
-                JobPrepHeroRow(title: "Häufige Wörter · Word count",
+                JobPrepHeroRow(title: BilingualLabel.text("Häufige Wörter · Word count", mode: labelMode),
                                subtitle: "Count the words across several ads. See which ones they share, tick the ones you don't know, add them all to a deck.",
                                systemImage: "chart.bar.doc.horizontal", accent: JobPrepTile.tint, showsChevron: false)
             }
             NavigationLink {
                 ResumeView()
             } label: {
-                JobPrepHeroRow(title: "Lebenslauf · Your résumé",
+                JobPrepHeroRow(title: BilingualLabel.text("Lebenslauf · Your résumé", mode: labelMode),
                                subtitle: "So the recruiter asks about your own career. Stays on this device.",
                                systemImage: "person.text.rectangle", accent: JobPrepTile.tint, showsChevron: false)
             }
@@ -1316,6 +1321,8 @@ struct JobPostingMultiPicker: View {
 // MARK: - Lebenslauf (iOS ResumeView)
 
 struct ResumeView: View {
+    /// The label language (Settings ▸ Appearance ▸ Labels): read here so the labels redraw when it changes.
+    @AppStorage(LabelLanguage.defaultsKey) var labelMode: LabelLanguage = LabelLanguage.fallback
     @State var library = JobPrepLibrary.shared
     @State var store = TutorStore.shared
     @State var pasting = false
@@ -1361,7 +1368,7 @@ struct ResumeView: View {
             }
             Button { pasting = true } label: { Label("Paste the text", decorativeSystemImage: "doc.on.clipboard") }
         } header: {
-            Text(resume?.fullText.isEmpty == false ? "Neu importieren · Import again" : "Lebenslauf · Your résumé").themedSectionHeader()
+            Text(resume?.fullText.isEmpty == false ? BilingualLabel.text("Neu importieren · Import again", mode: labelMode) : BilingualLabel.text("Lebenslauf · Your résumé", mode: labelMode)).themedSectionHeader()
         } footer: {
             if let resume, !resume.fullText.isEmpty {
                 Text("\(resume.fullText.count.formatted()) characters kept in full. Importing again replaces it. PDFs and photos aren't on this phone yet.")
@@ -1425,7 +1432,7 @@ struct ResumeView: View {
             Button("Split the facts with the tutor") { Task { await splitFacts() } }
                 .disabled(working != nil || !tutorReady)
         } header: {
-            Text("Fakten · Single facts").themedSectionHeader()
+            BiSectionHeader("Fakten · Single facts")
         } footer: {
             Text("One role, one project, one degree each. Each turn the recruiter gets the one fact that matches the question coming up, so it can ask about it by name.")
                 .font(.caption2)
