@@ -58,14 +58,20 @@ struct MeinsView: View {
                     NavigationLink {
                         KindDestination(kind: entry.kind)
                     } label: {
-                        LabeledContent {
-                            Text("\(entry.count)").monospacedDigit()
-                        } label: {
+                        // An HStack, not LabeledContent: a two-language name that wraps would
+                        // push the count under it.
+                        HStack {
                             Label {
                                 BiText(entry.kind.german, entry.kind.english)
+                                    .lineLimit(2)
                             } icon: {
                                 Image(systemName: entry.kind.systemImage)
                             }
+                            Spacer(minLength: 8)
+                            Text("\(entry.count)")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
                         }
                     }
                 }
@@ -202,6 +208,7 @@ struct MeinsItemRow: View {
     @Environment(ActivityRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
     @Environment(\.navServices) private var services
+    @AppStorage(LabelLanguage.defaultsKey) private var mode: LabelLanguage = LabelLanguage.fallback
 
     var body: some View {
         Group {
@@ -239,7 +246,8 @@ struct MeinsItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).lineLimit(1)
                 HStack(spacing: 4) {
-                    BiText(item.ref.kind.german, item.ref.kind.english)
+                    // One word: the kind is a tag here, and the date needs the room.
+                    Text(verbatim: BilingualLabel.single(de: item.ref.kind.german, en: item.ref.kind.english, mode: mode))
                     Text(verbatim: "·")
                     Text(item.date, format: .relative(presentation: .named))
                 }

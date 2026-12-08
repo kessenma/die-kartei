@@ -30,7 +30,7 @@ Decided by the agent (change by message):
 
 | # | What | Who | Status |
 |---|---|---|---|
-| 1 | iOS/iPad/Mac shell + Heute, Üben, Meins, room template, quick fixes, label setting applied to the navigation | build agent | in progress |
+| 1 | iOS/iPad/Mac shell + Heute, Üben, Meins, room template, quick fixes, label setting applied to the navigation | build agent | built, awaiting Kyle |
 | 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | waiting on 1 |
 | 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | waiting on 1–2 |
 | 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | waiting on 3 |
@@ -66,8 +66,128 @@ Decided by the agent (change by message):
 
 ## Settings keys and debug arguments
 
-(filled in by the build agents)
+| Key | Values (default first) | Where |
+|---|---|---|
+| `nav.layout` | `rooms` (Neu) · `classic` (Klassisch) | Settings ▸ Appearance ▸ Navigation. `NavLayout` |
+| `ui.labelLanguage` | `both` (Beide) · `german` (Deutsch) · `english` | Settings ▸ Appearance ▸ Beschriftungen · Labels. `LabelLanguage` |
+| `nav.selectedTab` | `heute` · `ueben` · `grammatik` · `meins` · `settings` · `room:<room>` · `kind:<kind>` | the rooms layout's tab, remembered across launches (`NavTab.rawValue`) |
+| `meins.pins` | `kind:uuid` lines, newest first, max 12 | Meins ▸ long-press ▸ Anheften. On this device only, not synced |
+| `nav.newTags.seen` | comma-separated feature ids | a NEU tag goes once its feature has been opened (`NewTags`) |
+| `heute.done` | JSON: today's day stamp + checked rows | Heute ▸ Dein Plan. A row is checked when started from the plan; the log resets each day (`HeuteDoneLog`) |
+
+DEBUG launch arguments (rooms layout; launch once with `-screenshots.debugFill 1` on a fresh sim for
+demo data, then wait ~3 s for the streak celebration):
+
+| Argument | Opens |
+|---|---|
+| `-nav.debugTab heute\|ueben\|grammatik\|meins\|settings` | that tab (also a room name such as `hoeren`, or `kind:decks`; on iPhone these fall back to their tab) |
+| `-nav.debugRoom hoeren\|sprechen\|lesen\|schreiben\|wortschatz\|spiele\|deutschkurs\|beruf` | Üben with that room pushed (use with `-nav.debugTab ueben`) |
+| `-nav.debugUebenSection <room>` | Üben scrolled to that section |
+| `-nav.debugSearch <text>` | Üben searching for the text (`dictation`, `homework`) |
+| `-nav.debugPlusMenu 1` | Meins with its "+" choices up (as a sheet; a Menu can't be opened by code) |
+| `-nav.debugPin 1` | Meins with its two newest items pinned |
+| `-nav.debugSettings appearance` | Settings ▸ Appearance (the two switches) |
+| `-nav.layout classic`, `-ui.labelLanguage english\|german` | the settings themselves, for one launch |
+| `-classNotes.debugSeed 1 -classNotes.intro.seen 1` | demo courses with open homework, past the Deutschkurs intro (for the Deutschkurs room) |
+
+### Phase 1 build notes
+
+- Shell: `App/RoomsShell.swift` (TabView + Tab + TabSection + `.sidebarAdaptable`). ContentView picks
+  it or the untouched classic `tabShell` from `nav.layout`. Regular width (iPad, Mac tab-bar style)
+  shows the tree (Räume, Ziele, Meins kinds); compact width (iPhone, iPad split view) builds only the
+  five tabs, so there is never a "More" tab. The iPad sidebar is opened once per launch
+  (`SidebarOpener`, a UIKit hook on the tab bar controller). Re-tapping any tab pops it to its root;
+  switching tabs keeps each tab's stack (`NavTab.popsToRootOnReselect`).
+- Old NavBar behaviours: generating pulse → `•` badge on Meins (where the deck lands); tutor download →
+  an `NN%` badge on Settings; `DeckPicturesPill` → `.tabViewBottomAccessory(isEnabled:)`; Pencil drawing
+  mode → `.hidesNavBar()` also applies `.toolbar(.hidden, for: .tabBar)` inside the rooms shell
+  (`shellTabKey` environment); the ActivityRouter cover, SettingsRouter deep links (new route
+  `.appearance`) and the celebration overlay hang off ContentView as before.
+- Mac: the sidebar style keeps `MacSidebarShell` (lower risk than moving the Mac onto TabView) with a
+  rooms tree when `nav.layout` is `rooms` (`MacRoomsSidebar`): Heute, Üben, Grammatik; Üben ▸ the six
+  skills; Ziele ▸ Deutschkurs, Beruf; Meins ▸ kinds; Settings stays the ⌘, window. Go menu: ⌘1–⌘4 the
+  tabs, ⌘5–⌘9 the first five skills. The classic Mac sidebar now has Schreibblatt and Zeichnen and one
+  key per place (⌘1–⌘9, ⌘0 Library; `NavShortcuts`). The Mac's tab-bar style shows `RoomsShell`.
+- Screens (`Features/Navigation/`): `HeuteView`, `UebenView` (+ search), `MeinsView` ("+" menu, pins,
+  `.kartei` import), `RoomView` (skill rooms: Starten → Weiter → Deine … → Mehr), `FeatureDestination`
+  (feature id / room / kind / item / "+" choice → the existing screen), `NavigationSupport` (NavServices
+  environment, NEU tag, tiles, `startsOnce`), `MeinsStore` (SwiftData counts and feed).
+- Pure, shared with Android (`DieKarteiCore/core_files.txt`): `LabelLanguage.swift`,
+  `NavigationModel.swift`, `FeatureCatalog.swift`, `HeutePlan.swift`. Tests:
+  `german-ai-flashcardsTests/Navigation/NavigationRedesignTests.swift` (8 suites, 38 tests).
+- Heute's plan reuses `TodaySection` (new style `.heute`): the planner and every launcher are
+  unchanged; `HeutePlan` caps it to 4 rows (3 recommendations + the rotating skill, clamped 3–5) and
+  keeps checked rows for the day. Rotation by day of year: Hören, Lieder, Schreiben, Sprechen, Lesen,
+  Spiele, Schreibblatt, skipping a skill the plan already covers (a chat covers Sprechen).
+- Deutschkurs and Beruf keep their hubs: Deutschkurs puts open homework first (its hero), then a new
+  Wiederholen · Review section for worksheets due again; Beruf was already in room order.
+- Quick fixes, both layouts: Hör-Check row in Hören; Stammtisch (opens the setup with Stammtisch on),
+  Satz verbessern (Coach's Notes), Aufsatz prüfen (opens the prompts), Lieder and Perfekt-Verben as
+  Üben tiles; Perfekt-Verben also in Grammatik ▸ Verben ▸ Mehr dazu; Lesefortschritt in Lesen ▸ Mehr;
+  Förderplan in Fortschritt while a plan runs; `.kartei` import in Meins "+". Gamification off hides the
+  level card, XP and badges only: classic Home shows a plain Fortschritt row, and Fortschritt keeps
+  Der Weg's Gespräche row and Dein Weg. Dead ends: empty chats get a New Conversation button (Library
+  too), empty Class Handouts open Deutschkurs, Worum geht's? without stories opens Geschichten. One
+  name per thing: Phrasen, Gespräche, Deck erstellen, Geschichten, Texte & Links, Foto scannen,
+  Karten-Paare, Perfekt-Verben; Grammatik's segments are Lernen · Statistik (not Üben · Fortschritt);
+  the Schreibblatt hub's first section is Starten (not Schreiben). This Week and the Monatsbericht show
+  in Fortschritt in the rooms layout.
+
+### Label language: how phase 2 applies it
+
+The API is documented at the top of `Features/Navigation/LabelLanguage.swift`. Mechanically:
+`Text("Zuletzt · Recent")` → `BiText("Zuletzt · Recent")`; a section header
+`Text("A · B").themedSectionHeader()` → `BiSectionHeader("A", "B")`; `.navigationTitle("A · B")` →
+`.biNavigationTitle("A", "B")`; a big screen title → `BiTitle("A", "B")` (German large, English small
+in Beide); a tight single word (tab, chip, tile) → `BilingualLabel.single(de:en:mode:)`; outside a view
+body → `String.bi("A", "B")`. Android calls `BilingualLabel` with `LabelLanguage.current`. Never pass
+learning content (a word, a sentence, a story title) through it. Applied in phase 1 to: tab labels,
+the iPad/Mac sidebar, Heute/Üben/Meins headings, room titles and sections, Üben tiles and chips, Meins
+kinds, the "+" menu, Settings ▸ Appearance's two new rows, and the renamed list titles.
 
 ## Open questions
 
 (numbered; agents append here instead of asking in chat)
+
+1. **iPad sidebar order.** SwiftUI lists the five tabs first (Heute, Üben, Grammatik, Meins,
+   Einstellungen), then the sections (Räume, Ziele, Meins kinds), so Settings sits in the top group
+   rather than at the bottom as in board p4. Moving every tab into sections would fix the order but
+   gives one-item sections. Kept the system order.
+2. **Search tab.** `Tab(role: .search)` was not added (not verified on the iPhone sim that 5 tabs +
+   search shows no "More"); search lives in Üben's `.searchable`.
+3. **Done checks.** A plan row is checked when the learner starts it from the plan (and stays checked
+   for the day), not when the exercise is finished. A "finished" signal per intent is possible later.
+4. **Plan length.** Capped at 4 (3 recommendations + the skill slot). 5 is one argument away
+   (`HeutePlan.build(cap:)`).
+5. **Pins** are kept on the device (`meins.pins`), not synced; syncing needs a record and a codec.
+6. **Grammatik segments** renamed Üben · Fortschritt → Lernen · Statistik, so "Üben" names only the tab
+   and "Fortschritt" only the progress screen. OK, or other words?
+7. **Generating pulse** is now a system badge "•" on Meins (red, not the old orange pulse), and the tutor
+   download an "NN%" badge on Settings. The picture pill is the bottom accessory; its own capsule now
+   sits inside the accessory's (not seen yet while a picture run was going).
+8. **Weiter in a room** is the newest thing of that room's kinds (a paused deck in Wortschatz), not a
+   saved position inside a story or song.
+9. **Tab on launch.** The rooms layout reopens the last tab (as Android does) rather than always Heute.
+10. **The tutor card** on Heute is the existing `ModelUpgradeNudge` at full size; a smaller variant
+    would change a shared nudge.
+11. **Quick fixes in Klassisch.** The doors, renames and dead-end buttons apply to both layouts; only
+    the shell switch separates them. The classic shell code is unchanged.
+12. **Not swept yet (phase 2):** headings inside existing screens are still literal ("Your Streak" on
+    Heute's week strip, the Hören and Deutschkurs hub sections, Settings rows).
+13. **iPhone sim used** was an iPhone 11 Pro (375 pt wide, the only one free); the layouts fit there, so
+    the 6.9" phones have more room, but App Store captures (phase 4) need a Pro Max.
+
+## Android notes (for phase 3)
+
+- Shared and ready (`DieKarteiCore`): `LabelLanguage` + `BilingualLabel`; `NavLayout`, `NavTab` (labels
+  per mode, the re-tap rule, raw values for `nav.selectedTab`), `NavRoom`, `MeinsKind.visible(counts:)`,
+  `MeinsAddAction`, `MeinsItemRef`/`MeinsFeedItem`/`MeinsPins`/`MeinsFeed`, `NavShortcuts`;
+  `FeatureCatalog`/`FeatureSearch`/`NewTags`; `HeutePlan`/`HeuteSkill`/`HeuteDoneLog` (on top of the
+  shared `TodayPlanner`). Settings keys are the iOS ones, read through `SharedDefaults`.
+- iOS-only: `RoomsShell` (TabSection tree, `.sidebarAdaptable`, `SidebarOpener`,
+  `tabViewBottomAccessory`), every view in `Features/Navigation/` (`HeuteView`, `UebenView`, `MeinsView`,
+  `RoomView`, `FeatureDestination`, `NavigationSupport`, `LabelLanguage+SwiftUI`) and `MeinsStore`
+  (SwiftData; Android needs the same counts and feed from its own stores).
+- Android shell: a plain five-tab bar (Skip flattens `TabSection`; no sidebar, no bottom accessory),
+  labels from `NavTab.label(LabelLanguage.current)`, a feature id → Android screen map like
+  `FeatureDestination`. `MenuTab` stays for the classic layout.

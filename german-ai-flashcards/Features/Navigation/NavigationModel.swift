@@ -153,7 +153,7 @@ nonisolated enum MeinsKind: String, CaseIterable, Identifiable, Hashable, Sendab
         case .tagebuch: "Journal"
         case .schreibblaetter: "Writing sheets"
         case .bildermappe: "Drawings"
-        case .handouts: "Class handouts"
+        case .handouts: "Handouts"
         case .stellenanzeigen: "Job ads"
         }
     }
