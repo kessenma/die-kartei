@@ -72,9 +72,9 @@ nonisolated enum PaintByNumberDifficulty: String, Codable, CaseIterable, Identif
 
     var title: String {
         switch self {
-        case .leicht: "Leicht · Easy"
-        case .mittel: "Mittel · Medium"
-        case .schwer: "Schwer · Hard"
+        case .leicht: String.bi("Leicht · Easy")
+        case .mittel: String.bi("Mittel · Medium")
+        case .schwer: String.bi("Schwer · Hard")
         }
     }
 

@@ -25,7 +25,7 @@ struct ZeichnenHubView: View {
                 NavigationLink {
                     QuickDrawSetupView()
                 } label: {
-                    row("Schnellskizze · Quick Draw", "Sketch n words against the clock, from memory or from a picture",
+                    row(String.bi("Schnellskizze · Quick Draw"), "Sketch n words against the clock, from memory or from a picture",
                         systemImage: "timer")
                 }
                 NavigationLink {
@@ -34,7 +34,7 @@ struct ZeichnenHubView: View {
                                     reference: WordArtLibrary.reference(forKey: word.key, in: modelContext))
                     }
                 } label: {
-                    row("Atelier · Studio", "Take your time: trace a picture, more brushes, halftone finishes",
+                    row(String.bi("Atelier · Studio"), "Take your time: trace a picture, more brushes, halftone finishes",
                         systemImage: "paintbrush.pointed")
                 }
                 NavigationLink {
@@ -42,7 +42,7 @@ struct ZeichnenHubView: View {
                         PaintByNumberStartView(word: word.word, preselected: nil)
                     }
                 } label: {
-                    row("Malen nach Zahlen · Paint by number", "A calm one: fill the numbered regions, learn the colours",
+                    row(String.bi("Malen nach Zahlen · Paint by number"), "A calm one: fill the numbered regions, learn the colours",
                         systemImage: "paintpalette")
                 }
             } header: {
@@ -67,7 +67,7 @@ struct ZeichnenHubView: View {
                         }
                     }
                 } header: {
-                    Text("Weitermalen · Continue").themedSectionHeader()
+                    BiText("Weitermalen · Continue").themedSectionHeader()
                 }
                 .themedListRow()
             }
@@ -98,10 +98,10 @@ struct ZeichnenHubView: View {
                         WordArtGalleryView(word: word)
                     }
                 } label: {
-                    Label("Alle Wörter · All words", systemImage: "photo.on.rectangle.angled")
+                    Label(bi: "Alle Wörter · All words", systemImage: "photo.on.rectangle.angled")
                 }
             } header: {
-                Text("Bildermappe · Picture folders").themedSectionHeader()
+                BiText("Bildermappe · Picture folders").themedSectionHeader()
             } footer: {
                 Text(footer)
             }

@@ -86,8 +86,8 @@ nonisolated enum QuickDrawMode: String, CaseIterable, Codable, Sendable, Identif
 
     var title: String {
         switch self {
-        case .recall: "Aus dem Kopf · Recall"
-        case .copy:   "Abzeichnen · Copy"
+        case .recall: String.bi("Aus dem Kopf · Recall")
+        case .copy:   String.bi("Abzeichnen · Copy")
         }
     }
 

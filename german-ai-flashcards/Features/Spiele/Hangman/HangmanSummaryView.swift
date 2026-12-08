@@ -31,7 +31,7 @@ struct HangmanSummaryView: View {
                         stat("\(clean)", clean == 1 ? "ohne Fehler" : "ohne Fehler")
                     }
                 } header: {
-                    Text("Ergebnis · Results").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Ergebnis · Results")).themedSectionHeader()
                 } footer: {
                     if let toppedUp = session.topUpNote {
                         Text(toppedUp).font(.caption2)
@@ -66,7 +66,7 @@ struct HangmanSummaryView: View {
                         .padding(.vertical, 2)
                     }
                 } header: {
-                    Text("Wörter · Words").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Wörter · Words")).themedSectionHeader()
                 } footer: {
                     Text("A filled dot is a word you got with no misses and no hint.")
                         .font(.caption2)

@@ -123,7 +123,7 @@ struct ZeichnenWordPicker<Destination: View>: View {
         }
         .themedListScreen()
         .navigationTitle(title)
-        .searchable(text: $search, prompt: "Wort suchen · Search")
+        .searchable(text: $search, prompt: String.bi("Wort suchen · Search"))
         .onAppear(perform: load)
     }
 

@@ -76,7 +76,7 @@ struct HangmanPlayView: View {
 
             VStack(spacing: 10) {
                 if state.isOver {
-                    Button(isLastWord ? "Ergebnis · Results" : "Weiter · Next") { advance() }
+                    Button(isLastWord ? BilingualLabel.text("Ergebnis · Results") : BilingualLabel.text("Weiter · Next")) { advance() }
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                 } else {

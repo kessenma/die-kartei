@@ -46,7 +46,7 @@ struct HangmanSetupView: View {
             }
 
             if canHint {
-                Toggle("Tipp vom Tutor · Tutor hint", isOn: $wantsHint)
+                Toggle(BilingualLabel.text("Tipp vom Tutor · Tutor hint"), isOn: $wantsHint)
                 Text("Asks the tutor for a clue in German. It never contains the word itself.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)

@@ -59,7 +59,7 @@ struct QuickDrawSetEditor: View {
                     }
                 }
             } header: {
-                Text("Wörter · Words").themedSectionHeader()
+                BiText("Wörter · Words").themedSectionHeader()
             }
             .themedListRow()
         }

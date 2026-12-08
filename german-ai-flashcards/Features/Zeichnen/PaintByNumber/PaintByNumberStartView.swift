@@ -34,7 +34,7 @@ struct PaintByNumberStartView: View {
 
                 if !begun.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Weitermalen · Continue").themedSectionHeader()
+                        BiText("Weitermalen · Continue").themedSectionHeader()
                         ForEach(begun) { piece in
                             Button {
                                 playing = piece
@@ -56,7 +56,7 @@ struct PaintByNumberStartView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Vorlage · Picture").themedSectionHeader()
+                    BiText("Vorlage · Picture").themedSectionHeader()
                     if sources.isEmpty {
                         Text("This word has no picture to paint yet.")
                             .foregroundStyle(.secondary)
@@ -81,7 +81,7 @@ struct PaintByNumberStartView: View {
                 .themedCard()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Wie fein · How fine").themedSectionHeader()
+                    BiText("Wie fein · How fine").themedSectionHeader()
                     Picker("Difficulty", selection: $difficulty) {
                         ForEach(PaintByNumberDifficulty.allCases) { Text($0.title).tag($0) }
                     }
@@ -97,7 +97,7 @@ struct PaintByNumberStartView: View {
                 } label: {
                     HStack {
                         if making { ProgressView().padding(.trailing, 6) }
-                        Text(making ? "Wird nummeriert…" : "Malen · Paint")
+                        Text(making ? "Wird nummeriert…" : String.bi("Malen · Paint"))
                     }
                     .frame(maxWidth: .infinity)
                     .font(.headline)

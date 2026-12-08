@@ -140,7 +140,7 @@ enum PyramidCoachAreas {
 
         return PyramidCoachArea(
             id: "wortschatz", systemImage: "text.book.closed", tint: .blue,
-            title: "Wortschatz · Vocabulary",
+            title: BilingualLabel.text("Wortschatz · Vocabulary"),
             checkChip: chip, verdictText: text, verdict: verdict,
             route: tricky > 0 ? .trickyPairs : .none
         )
@@ -182,7 +182,7 @@ enum PyramidCoachAreas {
         }
         return PyramidCoachArea(
             id: "faelle", systemImage: "arrow.triangle.branch", tint: .orange,
-            title: "Fälle & Präpositionen · Cases",
+            title: BilingualLabel.text("Fälle & Präpositionen · Cases"),
             checkChip: chip, verdictText: text, verdict: verdict,
             route: route
         )
@@ -217,7 +217,7 @@ enum PyramidCoachAreas {
 
         return PyramidCoachArea(
             id: "strukturen", systemImage: "checklist", tint: .indigo,
-            title: "Strukturen · Grammar structures",
+            title: BilingualLabel.text("Strukturen · Grammar structures"),
             checkChip: chip, verdictText: text, verdict: verdict,
             route: route
         )
@@ -228,7 +228,7 @@ enum PyramidCoachAreas {
         guard slips > 0 else { return nil }
         return PyramidCoachArea(
             id: "ausrutscher", systemImage: "bandage", tint: .pink,
-            title: "Ausrutscher · Slip-ups",
+            title: BilingualLabel.text("Ausrutscher · Slip-ups"),
             checkChip: nil,
             verdictText: "Watching \(slips) recurring slip\(slips == 1 ? "" : "s")",
             verdict: .watching,

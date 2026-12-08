@@ -21,11 +21,11 @@ nonisolated enum ZeichnenHalftone: String, CaseIterable, Identifiable, Sendable 
 
     var title: String {
         switch self {
-        case .none: "Ohne · None"
-        case .dots: "Raster · Dots"
-        case .color: "Farbraster · Colour dots"
-        case .lines: "Linien · Lines"
-        case .hatched: "Schraffur · Hatching"
+        case .none: String.bi("Ohne · None")
+        case .dots: String.bi("Raster · Dots")
+        case .color: String.bi("Farbraster · Colour dots")
+        case .lines: String.bi("Linien · Lines")
+        case .hatched: String.bi("Schraffur · Hatching")
         }
     }
 

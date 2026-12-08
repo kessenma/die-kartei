@@ -35,7 +35,7 @@ struct WortschatzHeroSection: View {
                 onLearnMore: onLearnMore
             )
         } header: {
-            Text("Fällig heute · Due today").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Fällig heute · Due today")).themedSectionHeader()
         } footer: {
             Text("Reviews come first, then up to \(newPerDay) new words a day. Every rating is saved as you go, so stopping early is fine.")
                 .font(.caption2)
@@ -100,7 +100,7 @@ struct WortschatzTodaySection: View {
             }
         } header: {
             HStack {
-                Text("Heute · Today").themedSectionHeader()
+                Text(verbatim: BilingualLabel.text("Heute · Today")).themedSectionHeader()
                 Spacer()
                 Text("\(today.right) right · \(today.missed) missed" + (today.met > 0 ? " · \(today.met) new" : ""))
                     .font(.caption)
@@ -200,7 +200,7 @@ struct WortschatzKarteikastenSection: View {
             KarteikastenChart(buckets: buckets)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 4, trailing: 16))
         } header: {
-            Text("Der Karteikasten · Your word box").themedSectionHeader()
+            Text(verbatim: BilingualLabel.text("Der Karteikasten · Your word box")).themedSectionHeader()
         } footer: {
             Text(style == .leitner
                  ? "Each bar is a box. Right moves a word up a box, wrong sends it back to Box 1. Known: \(known) of \(total) in scope."

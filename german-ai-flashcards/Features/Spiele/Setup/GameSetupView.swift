@@ -48,7 +48,7 @@ struct GameSetupView<Options: View>: View {
             Section {
                 options()
             } header: {
-                Text("Einstellungen · Options").themedSectionHeader()
+                BiText("Einstellungen · Options").themedSectionHeader()
             }
             .themedListRow()
 
@@ -56,7 +56,7 @@ struct GameSetupView<Options: View>: View {
                               footer: "Works before you have built a single deck.", choose: choose)
 
             if !deckRows.isEmpty {
-                GameSourceSection(rows: deckRows, header: "Deine Stapel · Your decks", choose: choose)
+                GameSourceSection(rows: deckRows, header: String.bi("Deine Stapel · Your decks"), choose: choose)
             }
             if !courseRows.isEmpty {
                 GameSourceSection(rows: courseRows, header: "Deutschkurs", choose: choose)

@@ -199,20 +199,20 @@ struct WortschatzHubView: View {
             }
 
             Button(action: launchPreview) {
-                ActivityRow("Vorschau · Preview", "Flip through \(min(sessionCap, summary.total)) words, nothing is scored", "rectangle.on.rectangle")
+                ActivityRow(String.bi("Vorschau · Preview"), "Flip through \(min(sessionCap, summary.total)) words, nothing is scored", "rectangle.on.rectangle")
             }
             .buttonStyle(.plain)
 
             NavigationLink {
                 PastTenseLevelView(level: pastTenseLevel, onStartStudy: launchPastTense)
             } label: {
-                ActivityRow("Perfekt-Verben · Past tense verbs", "sein or haben, participles, separable prefixes", "clock.arrow.circlepath")
+                ActivityRow(String.bi("Perfekt-Verben · Past tense verbs"), "sein or haben, participles, separable prefixes", "clock.arrow.circlepath")
             }
 
             NavigationLink {
                 MatchingDeckPickerView(modelManager: coordinator.modelManager)
             } label: {
-                ActivityRow("Karten-Paare · Card matching", "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
+                ActivityRow(String.bi("Karten-Paare · Card matching"), "Fast form ↔ meaning warm-up", "square.grid.2x2.fill")
             }
 
             NavigationLink {

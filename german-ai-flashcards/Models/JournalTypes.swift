@@ -34,7 +34,7 @@ enum JournalKind: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    var title: String { "\(germanLabel) · \(englishLabel)" }
+    var title: String { BilingualLabel.text(de: germanLabel, en: englishLabel) }
 
     var systemImage: String {
         switch self {

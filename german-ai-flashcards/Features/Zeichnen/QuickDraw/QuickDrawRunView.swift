@@ -143,14 +143,14 @@ struct QuickDrawRunView: View {
     private var reveal: some View {
         VStack(spacing: 20) {
             HStack(alignment: .top, spacing: 16) {
-                revealTile(title: "Deine Skizze · Yours") {
+                revealTile(title: String.bi("Deine Skizze · Yours")) {
                     if let ink = session.revealInk, let cg = ZeichnenRender.image(ink: ink, dark: false, pixels: 600) {
                         Image(decorative: cg, scale: 1).resizable().scaledToFit()
                     } else {
                         Text("Blank page").foregroundStyle(.secondary)
                     }
                 }
-                revealTile(title: "Das Bild · The picture") {
+                revealTile(title: String.bi("Das Bild · The picture")) {
                     if let referenceImage {
                         Image(uiImage: referenceImage).resizable().scaledToFit()
                     } else {

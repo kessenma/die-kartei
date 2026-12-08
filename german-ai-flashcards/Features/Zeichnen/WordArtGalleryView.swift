@@ -114,7 +114,7 @@ struct WordArtGalleryView: View {
 
     private var generateCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Neues Bild · New picture").themedSectionHeader()
+            BiText("Neues Bild · New picture").themedSectionHeader()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(WordArtStyle.allCases) { option in
@@ -170,16 +170,16 @@ struct WordArtGalleryView: View {
 
     private var drawCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Selbst zeichnen · Draw it yourself").themedSectionHeader()
+            BiText("Selbst zeichnen · Draw it yourself").themedSectionHeader()
             NavigationLink {
                 AtelierView(word: word.word, reference: reference)
             } label: {
-                Label("Im Atelier zeichnen · Studio", systemImage: "paintbrush.pointed")
+                Label(bi: "Im Atelier zeichnen · Studio", systemImage: "paintbrush.pointed")
             }
             NavigationLink {
                 PaintByNumberStartView(word: word.word, preselected: paintSource)
             } label: {
-                Label("Malen nach Zahlen · Paint by number", systemImage: "paintpalette")
+                Label(bi: "Malen nach Zahlen · Paint by number", systemImage: "paintpalette")
             }
         }
         .padding(14)

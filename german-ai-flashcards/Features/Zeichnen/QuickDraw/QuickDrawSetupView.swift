@@ -91,7 +91,7 @@ struct QuickDrawSetupView: View {
                 .pickerStyle(.segmented)
                 sourceDetail
             } header: {
-                Text("Welche Wörter · Which words").themedSectionHeader()
+                BiText("Welche Wörter · Which words").themedSectionHeader()
             }
             .themedListRow()
 
@@ -106,7 +106,7 @@ struct QuickDrawSetupView: View {
                     ForEach(QuickDrawMode.allCases) { Text($0.title).tag($0.rawValue) }
                 }
             } header: {
-                Text("Runde · Round").themedSectionHeader()
+                BiText("Runde · Round").themedSectionHeader()
             } footer: {
                 Text("\(mode.blurb) About \(max(1, (count * seconds + 59) / 60)) min.")
             }
@@ -132,7 +132,7 @@ struct QuickDrawSetupView: View {
                 Button {
                     start()
                 } label: {
-                    Label("Los · Start", systemImage: "play.fill")
+                    Label(bi: "Los · Start", systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                         .font(.headline)
                 }
@@ -228,7 +228,7 @@ struct QuickDrawSetupView: View {
             Button {
                 creatingSet = true
             } label: {
-                Label("Neues Set · New set", systemImage: "plus.circle")
+                Label(bi: "Neues Set · New set", systemImage: "plus.circle")
             }
         }
     }

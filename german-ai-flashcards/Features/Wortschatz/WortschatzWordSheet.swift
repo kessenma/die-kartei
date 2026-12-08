@@ -134,7 +134,7 @@ struct WortschatzWordSheet: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("Im Karteikasten · In the box").themedSectionHeader()
+            BiText("Im Karteikasten · In the box").themedSectionHeader()
         } footer: {
             Text("A word counts as known after three weeks of spacing or three correct reviews in a row, the same rule the Lernpyramide uses.")
                 .font(.caption2)
@@ -165,7 +165,7 @@ struct WortschatzWordSheet: View {
                 )
             }
         } header: {
-            Text("Spiele · Games").themedSectionHeader()
+            BiText("Spiele · Games").themedSectionHeader()
         }
         .themedListRow()
     }

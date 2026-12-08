@@ -98,7 +98,7 @@ struct AtelierView: View {
                             brush.ink = ink
                             brush.width = ink.startWidth
                         } label: {
-                            Label("\(ink.title) · \(ink.english)", systemImage: ink.systemImage)
+                            Label(BilingualLabel.text(de: ink.title, en: ink.english), systemImage: ink.systemImage)
                         }
                     }
                 } label: {
@@ -158,8 +158,8 @@ struct AtelierView: View {
 
     @ViewBuilder
     private var canvasSettings: some View {
-        Toggle("Schwarzes Blatt · Black paper", isOn: $dark)
-        Toggle("Vorlage zeigen · Show reference", isOn: $showReference)
+        Toggle(bi: "Schwarzes Blatt · Black paper", isOn: $dark)
+        Toggle(bi: "Vorlage zeigen · Show reference", isOn: $showReference)
             .disabled(referenceImage == nil)
         if showReference, referenceImage != nil {
             VStack(alignment: .leading) {
@@ -167,7 +167,7 @@ struct AtelierView: View {
                 Slider(value: $referenceOpacity, in: 0.05...1)
             }
         }
-        Button("Andere Vorlage · Other reference…") { pickingReference = true }
+        Button(bi: "Andere Vorlage · Other reference…") { pickingReference = true }
     }
 
     // MARK: - Save

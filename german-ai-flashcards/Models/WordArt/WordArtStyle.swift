@@ -26,16 +26,16 @@ nonisolated enum WordArtStyle: String, CaseIterable, Identifiable, Codable, Send
     /// German identity word · English, like the app's headings.
     var label: String {
         switch self {
-        case .skizze:     "Skizze · Sketch"
-        case .kontur:     "Kontur · Contour"
+        case .skizze:     BilingualLabel.text("Skizze · Sketch")
+        case .kontur:     BilingualLabel.text("Kontur · Contour")
         case .anime:      "Anime"
-        case .volkskunst: "Volkskunst · Folklore"
+        case .volkskunst: BilingualLabel.text("Volkskunst · Folklore")
         case .bauhaus:    "Bauhaus"
-        case .grimm:      "Märchenstich · Fairy-tale engraving"
-        case .kaiserlich: "Kaiserlich · Imperial grandeur"
-        case .illusion:   "Illusion · Illusionistic"
-        case .theater:    "Theater · Theatrical"
-        case .malvorlage: "Malvorlage · Paint by number"
+        case .grimm:      BilingualLabel.text("Märchenstich · Fairy-tale engraving")
+        case .kaiserlich: BilingualLabel.text("Kaiserlich · Imperial grandeur")
+        case .illusion:   BilingualLabel.text("Illusion · Illusionistic")
+        case .theater:    BilingualLabel.text("Theater · Theatrical")
+        case .malvorlage: BilingualLabel.text("Malvorlage · Paint by number")
         }
     }
 

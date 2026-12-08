@@ -33,9 +33,9 @@ enum PyramidGuide {
     /// A friendly sense of where the build stands — German flavor, English gloss.
     static func completionCaption(_ layers: [PyramidLayerState]) -> String {
         let done = layers.filter(\.isComplete).count
-        if done == layers.count { return "Vollendet! · Complete — stark!" }
+        if done == layers.count { return BilingualLabel.text("Vollendet! · Complete — stark!") }
         if done > 0 { return "\(done) of \(layers.count) layers complete" }
-        return "Der Grundstein ist gelegt · The foundation stone is laid"
+        return BilingualLabel.text("Der Grundstein ist gelegt · The foundation stone is laid")
     }
 
     /// Whether the placement estimate shows on the pyramid at all (the blueprint sentence).

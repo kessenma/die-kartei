@@ -27,7 +27,7 @@ struct WhatsNewRelease: Decodable, Identifiable {
     var isUnreleased: Bool { version == Self.unreleasedVersion }
 
     var displayTitle: String {
-        isUnreleased ? "In Arbeit · In progress" : "Version \(version)"
+        isUnreleased ? BilingualLabel.text("In Arbeit · In progress") : "Version \(version)"
     }
 
     /// "5 Sep 2026" from the stamped date, or nil.

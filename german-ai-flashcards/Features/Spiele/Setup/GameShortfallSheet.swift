@@ -50,7 +50,7 @@ struct GameShortfallSheet: View {
                     }
                     .padding(.vertical, 2)
                 } header: {
-                    Text("Zu wenige Wörter · Not enough words").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Zu wenige Wörter · Not enough words")).themedSectionHeader()
                 }
                 .themedListRow()
 
@@ -68,7 +68,7 @@ struct GameShortfallSheet: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    Text("Auffüllen · Top up").themedSectionHeader()
+                    Text(verbatim: BilingualLabel.text("Auffüllen · Top up")).themedSectionHeader()
                 } footer: {
                     Text("Borrowed words are marked in the round's summary, so you can tell them from your own.")
                         .font(.caption2)
@@ -88,7 +88,7 @@ struct GameShortfallSheet: View {
                             .buttonStyle(.plain)
                         }
                     } header: {
-                        Text("Mit einem Stapel · With another deck").themedSectionHeader()
+                        Text(verbatim: BilingualLabel.text("Mit einem Stapel · With another deck")).themedSectionHeader()
                     }
                     .themedListRow()
                 }

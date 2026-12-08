@@ -89,7 +89,7 @@ nonisolated enum BilingualLabel {
         case .german:
             return de
         case .english:
-            return english.isEmpty ? de : english
+            return english.isEmpty ? de : standalone(english)
         case .both:
             if english.isEmpty || english.caseInsensitiveCompare(de) == .orderedSame { return de }
             return de + separator + english
@@ -115,11 +115,19 @@ nonisolated enum BilingualLabel {
         case .german:
             return (de, nil)
         case .english:
-            return (english.isEmpty ? de : english, nil)
+            return (english.isEmpty ? de : standalone(english), nil)
         case .both:
             if english.isEmpty || english.caseInsensitiveCompare(de) == .orderedSame { return (de, nil) }
             return (de, english)
         }
+    }
+
+    /// An English half shown on its own starts with a capital: "the English" → "The English" (a
+    /// gloss written lowercase after the German). Names like "iCloud" keep theirs.
+    static func standalone(_ english: String) -> String {
+        let chars = Array(english)
+        guard chars.count > 1, chars[0].isLowercase, !chars[1].isUppercase else { return english }
+        return chars[0].uppercased() + String(chars.dropFirst())
     }
 
     /// `text(_:mode:)` in the stored mode (`LabelLanguage.current`). For code outside a view body
