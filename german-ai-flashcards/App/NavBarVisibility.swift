@@ -20,15 +20,25 @@ import SwiftUI
 @MainActor
 @Observable
 final class NavBarVisibility {
-    private var holds: [UUID: MenuTab] = [:]
+    /// Keyed by the tab's raw value, so the classic `MenuTab`s and the rooms layout's `NavTab`s
+    /// share one book.
+    private var holds: [UUID: String] = [:]
 
     /// The bar is held down on `tab`.
     func isHidden(on tab: MenuTab) -> Bool {
-        holds.values.contains(tab)
+        isHidden(onKey: tab.rawValue)
+    }
+
+    func isHidden(onKey key: String) -> Bool {
+        holds.values.contains(key)
     }
 
     func hold(_ id: UUID, on tab: MenuTab) {
-        holds[id] = tab
+        hold(id, onKey: tab.rawValue)
+    }
+
+    func hold(_ id: UUID, onKey key: String) {
+        holds[id] = key
     }
 
     func release(_ id: UUID) {
@@ -42,6 +52,8 @@ extension EnvironmentValues {
     @Entry var navBarVisibility: NavBarVisibility?
     /// The tab a view lives on, set by the shell on each tab's root.
     @Entry var shellTab: MenuTab?
+    /// The rooms layout's tab a view lives on (`NavTab.rawValue`), set by `RoomsShell`.
+    @Entry var shellTabKey: String?
 }
 
 extension View {
@@ -54,10 +66,15 @@ extension View {
 private struct HidesNavBar: ViewModifier {
     @Environment(\.navBarVisibility) private var visibility
     @Environment(\.shellTab) private var tab
+    @Environment(\.shellTabKey) private var tabKey
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
         content
+            #if os(iOS)
+            // The rooms layout's system tab bar (RoomsShell): hidden while this screen is on top.
+            .toolbar(tabKey != nil ? .hidden : .automatic, for: .tabBar)
+            #endif
             .onAppear {
                 guard let visibility, let tab else { return }
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { visibility.hold(id, on: tab) }

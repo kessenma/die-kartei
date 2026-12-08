@@ -18,6 +18,8 @@ struct PaperListView: View {
 
     @State private var showImporter = false
     @State private var showURLImport = false
+    /// Opened from Meins ▸ + ▸ Text oder Link: the link sheet comes up at once.
+    var startsAdding = false
     @State private var importError: String?
     /// A long PDF's text layer is read off the main actor, so the list says so instead of freezing.
     @State private var isReadingPDF = false
@@ -119,6 +121,7 @@ struct PaperListView: View {
                 }
             }
         }
+        .startsOnce(startsAdding) { showURLImport = true }
         .sheet(isPresented: $showURLImport) {
             URLImportView(accent: modelManager.selectedPaperModel.theme.accent) { title, text, url in
                 // Defer so the URL sheet finishes dismissing before the next sheet/dialog appears.

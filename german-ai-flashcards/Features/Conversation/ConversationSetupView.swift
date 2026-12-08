@@ -21,6 +21,8 @@ struct ConversationSetupView: View {
     var initialCapture: JobPostingCapture? = nil
     var initialSnapshotFile: String? = nil
     var jobPostingID: UUID? = nil
+    /// Opened from Üben ▸ Stammtisch: a free conversation with Stammtisch already on.
+    var startsStammtisch = false
 
     @Query(sort: \SavedDeck.createdAt, order: .reverse) private var allDecks: [SavedDeck]
     @Query private var allPhrases: [LearnedPhrase]
@@ -505,6 +507,10 @@ struct ConversationSetupView: View {
             // Set here rather than trusting `.onChange(of: mode)` to fire for a value assigned
             // during the first appearance.
             formality = ConversationSetupChoices.formality(afterSwitchingTo: fixedMode, was: formality)
+        }
+        if startsStammtisch {
+            mode = .freestyle
+            stammtisch = true
         }
         if let initialCapture {
             apply(initialCapture)

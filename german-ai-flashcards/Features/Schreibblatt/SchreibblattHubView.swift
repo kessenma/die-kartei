@@ -43,6 +43,8 @@ struct SchreibblattHubView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var picking = false
+    /// Opened from Meins ▸ + ▸ Schreibblatt: straight to the word picker.
+    var startsAdding = false
     /// Deck titles by id, read on appear. A deck deleted since keeps its sheets, untitled here.
     @State private var deckTitles: [UUID: String] = [:]
     /// Only sheets with words from this deck; nil shows them all.
@@ -182,6 +184,7 @@ struct SchreibblattHubView: View {
         } message: {
             Text("This set's sheets go together, with everything written on them.")
         }
+        .startsOnce(startsAdding) { picking = true }
         .navigationDestination(isPresented: $picking) {
             // Finishing a sheet made from here leaves Wörter wählen and its setup screen too.
             SchreibblattWortwahlView()

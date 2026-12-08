@@ -19,6 +19,24 @@ enum TodayStyle {
     /// One big "up next" pick, with the rest of the plan as smaller rows below. Used by the
     /// Home hub's "For You" mode, where the app decides the next exercise for the learner.
     case hero
+    /// Heute's „Dein Plan“ (rooms layout): 3–5 rows with minutes and a check, one rotating
+    /// skill slot, one Weiter button (`HeutePlan`). Pushes go through `onOpen`, so the screen
+    /// that owns the stack presents them.
+    case heute
+}
+
+/// Where a Heute plan row leads, handed to the screen that owns the navigation stack.
+struct HeuteRoute: Hashable, Identifiable {
+    enum Target {
+        case intent(TodayIntent)
+        case skill(HeuteSkill)
+    }
+
+    let id: String
+    let target: Target
+
+    static func == (a: HeuteRoute, b: HeuteRoute) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 struct TodaySection: View {
@@ -26,8 +44,13 @@ struct TodaySection: View {
     /// Forwarded to the "Generate flashcards" recommendation (mirrors the hub's own wiring).
     var onGenerationComplete: () -> Void
     var style: TodayStyle = .plan
+    /// `.heute` only: a row that pushes a screen.
+    var onOpen: ((HeuteRoute) -> Void)? = nil
 
     @Environment(ActivityRouter.self) private var router
+    /// `.heute` only: today's checked rows (`HeuteDoneLog`).
+    @AppStorage(HeuteDoneLog.defaultsKey) private var heuteDoneRaw = ""
+    @AppStorage(LabelLanguage.defaultsKey) private var labelMode: LabelLanguage = LabelLanguage.fallback
     @Environment(\.modelContext) private var modelContext
 
     private var deckStore: DeckStore { DeckStore(modelContext: modelContext) }
@@ -82,6 +105,102 @@ struct TodaySection: View {
                 }
                 .themedListRow()
             }
+
+        case .heute:
+            heuteSection
+        }
+    }
+
+    // MARK: - Heute
+
+    private var heuteDone: HeuteDoneLog {
+        HeuteDoneLog.decode(heuteDoneRaw, today: HeuteDoneLog.dayStamp(.now))
+    }
+
+    private var heuteItems: [HeutePlanItem] {
+        HeutePlan.build(recommendations: recommendations, dayIndex: dayIndex, done: heuteDone)
+    }
+
+    private var heuteSection: some View {
+        let items = heuteItems
+        let next = HeutePlan.next(items)
+        return Section {
+            ForEach(items) { item in
+                Button { start(item) } label: { HeutePlanRow(item: item) }
+                    .buttonStyle(.plain)
+                    .disabled(item.isDone && item.source == .done)
+            }
+            if let next {
+                Button { start(next) } label: {
+                    Text(verbatim: "\(BilingualLabel.single(de: "Weiter", en: "Continue", mode: labelMode)): \(next.title)")
+                        .font(.headline)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+            } else {
+                Label { BiText("Alles erledigt für heute", "All done for today") } icon: {
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
+                }
+            }
+        } header: {
+            HStack(alignment: .firstTextBaseline) {
+                BiText("Dein Plan", "Your plan").themedSectionHeader()
+                Text(verbatim: "· \(HeutePlan.minutesLeft(items)) min")
+                    .themedSectionHeader()
+                Spacer()
+            }
+            .textCase(nil)
+            .sheet(item: $lessonFocus) { focus in
+                GrammarLessonSheet(focus: focus)
+            }
+        }
+        .themedListRow()
+    }
+
+    /// Starts a plan row and checks it off for today.
+    private func start(_ item: HeutePlanItem) {
+        heuteDoneRaw = heuteDone.marking(item).encoded()
+        switch item.source {
+        case .done:
+            break
+        case .skill(let skill):
+            onOpen?(HeuteRoute(id: item.id, target: .skill(skill)))
+        case .recommendation(let intent):
+            if Self.pushes(intent) {
+                onOpen?(HeuteRoute(id: item.id, target: .intent(intent)))
+            } else {
+                perform(intent)
+            }
+        }
+    }
+
+    /// The intents that open a screen; the rest launch an activity or a lesson sheet.
+    static func pushes(_ intent: TodayIntent) -> Bool {
+        switch intent {
+        case .grammar(let focus):
+            if case .prepositionHub = GrammarRoute(focus) { return true }
+            return false
+        case .chat, .buildDrillDeck, .generateDeck, .verbReview, .hoerCheck, .foerderplan,
+             .beforeClass, .afterClass, .worksheetRedo, .write:
+            return true
+        case .reviewDueCards, .resumePausedDeck, .wortschatz, .easyRound, .classWords:
+            return false
+        }
+    }
+
+    private func perform(_ intent: TodayIntent) {
+        switch intent {
+        case .reviewDueCards: launchReview()
+        case .grammar(let focus): launchGrammar(focus)
+        case .resumePausedDeck: launchResume()
+        case .wortschatz: launchWortschatz()
+        case .easyRound: launchEasyRound()
+        case .classWords: launchClassWords()
+        default: break
         }
     }
 

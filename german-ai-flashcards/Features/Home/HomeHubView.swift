@@ -86,6 +86,16 @@ struct HomeHubView: View {
             }
             if coordinator.modelManager.gamificationEnabled {
                 LevelCardSection(coordinator: coordinator)
+            } else {
+                // Gamification off hides the level card, not the screens behind it.
+                Section {
+                    NavigationLink {
+                        FortschrittView(coordinator: coordinator)
+                    } label: {
+                        Label("Fortschritt · Progress", systemImage: "chart.line.uptrend.xyaxis")
+                    }
+                }
+                .themedListRow()
             }
             StreakCalendarSection(compact: homeLayout.compactStreak)
             WeekInReviewSection(coordinator: coordinator)

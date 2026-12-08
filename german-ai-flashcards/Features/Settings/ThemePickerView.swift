@@ -6,6 +6,8 @@ import SwiftUI
 /// persists and every screen reading `\.appTheme` restyles at once. Mirrors `CardStyleCard`.
 struct ThemePickerView: View {
     @AppStorage(AppTheme.defaultsKey) private var appTheme: AppTheme = .klar
+    @AppStorage(NavLayout.defaultsKey) private var navLayout: NavLayout = NavLayout.fallback
+    @AppStorage(LabelLanguage.defaultsKey) private var labelLanguage: LabelLanguage = LabelLanguage.fallback
     @State private var graphicsMode: LightweightGraphics.Mode = LightweightGraphics.mode
     #if os(macOS)
     @AppStorage(MacNavigationStyle.defaultsKey) private var navigationStyle: MacNavigationStyle = .sidebar
@@ -20,6 +22,11 @@ struct ThemePickerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 SettingsHeader(icon: "paintpalette", title: "Appearance")
+
+                // On top while both layouts exist: the switch back has to be easy to find.
+                layoutSection
+
+                labelsSection
 
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(AppTheme.allCases) { theme in
@@ -74,6 +81,51 @@ struct ThemePickerView: View {
                 .padding(.horizontal, 4)
         }
         .padding(.top, 4)
+    }
+
+    /// Beschriftungen · Labels: the language of the app's labels. The German you learn never
+    /// changes with it.
+    private var labelsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // The picker under its label: three choices beside a two-language label don't fit a
+            // phone's width without breaking the word.
+            Label { BiText("Beschriftungen", "Labels") } icon: { Image(systemName: "character.bubble") }
+                .font(.subheadline)
+                .padding(.horizontal, 4)
+            Picker("Labels", selection: $labelLanguage) {
+                ForEach(LabelLanguage.allCases) { Text($0.pickerLabel).tag($0) }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+
+            Text("The language of tabs, headings and room names: both, German only, or English only. The German you are learning stays German.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+        }
+        .padding(.top, 4)
+    }
+
+    /// Navigation: the new layout (Heute, Üben, Grammatik, Meins, Settings) or the classic four
+    /// tabs, until Kyle has tried the new one.
+    private var layoutSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Navigation", systemImage: "square.grid.2x2")
+                .font(.subheadline)
+                .padding(.horizontal, 4)
+            Picker("Navigation", selection: $navLayout) {
+                ForEach(NavLayout.allCases) { Text($0.pickerLabel).tag($0) }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+
+            Text("Neu: Heute, Üben, Grammatik, Meins and Settings, with every room one tap from Üben. Klassisch: the old Home, Grammar, Library and Settings.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+        }
+        .padding(.top, 4)
+        .id("navigationLayout")
     }
 
     #if os(macOS)

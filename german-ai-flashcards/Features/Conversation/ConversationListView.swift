@@ -8,6 +8,8 @@ struct ConversationListView: View {
     /// When false (embedded as the Library's "Chats" section), the create-actions header and the
     /// "+" toolbar are hidden so this reads as a pure browse/resume list of saved conversations.
     var showsCreateActions: Bool = true
+    /// Opened from Üben ▸ Stammtisch: the setup sheet comes up at once with Stammtisch on.
+    var opensStammtisch = false
 
     @Query(sort: \ChatConversation.updatedAt, order: .reverse) private var conversations: [ChatConversation]
     @Query private var decks: [SavedDeck]
@@ -55,11 +57,16 @@ struct ConversationListView: View {
 
             if conversations.isEmpty {
                 Section {
-                    ContentUnavailableView(
-                        "No conversations yet",
-                        systemImage: "bubble.left.and.text.bubble.right",
-                        description: Text("Tap “New Conversation” to start talking — or typing.")
-                    )
+                    // A button of its own: embedded in the Library the create actions above are
+                    // hidden, and "tap New Conversation" pointed at nothing.
+                    ContentUnavailableView {
+                        Label("No conversations yet", systemImage: "bubble.left.and.text.bubble.right")
+                    } description: {
+                        Text("Talk with the tutor out loud, or type when you'd rather stay quiet.")
+                    } actions: {
+                        Button("New Conversation") { showSetup = true }
+                            .buttonStyle(.borderedProminent)
+                    }
                 }
                 .themedListRow()
             } else if visibleConversations.isEmpty {
@@ -126,6 +133,7 @@ struct ConversationListView: View {
                 }
             }
         }
+        .startsOnce(opensStammtisch) { showSetup = true }
         .sheet(isPresented: $showSetup) {
             ConversationSetupView(
                 modelManager: modelManager,
@@ -133,11 +141,13 @@ struct ConversationListView: View {
                 onResume: { convo in
                     showSetup = false
                     resume(convo)
-                }
-            ) { config in
-                showSetup = false
-                startNewChat(with: config)
-            }
+                },
+                onStart: { config in
+                    showSetup = false
+                    startNewChat(with: config)
+                },
+                startsStammtisch: opensStammtisch
+            )
         }
         .fullScreenCover(item: $activeChat) { chat in
             ConversationView(

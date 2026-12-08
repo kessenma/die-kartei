@@ -21,6 +21,18 @@ struct MacSidebarShell: View {
     @Environment(MacNavigator.self) private var navigator
     @Environment(\.openSettings) private var openSettings
     @AppStorage("mac.sidebarCompact") private var compact = false
+    /// Settings ▸ Appearance ▸ Navigation: the rooms tree (Neu) or the classic places.
+    @AppStorage(NavLayout.defaultsKey) private var navLayout: NavLayout = NavLayout.fallback
+    @AppStorage(LabelLanguage.defaultsKey) private var labelLanguage: LabelLanguage = LabelLanguage.fallback
+    @Environment(\.modelContext) private var modelContext
+    @State private var kinds: [MeinsKind] = []
+
+    private var rooms: Bool { navLayout == .rooms }
+
+    private var services: NavServices {
+        NavServices(coordinator: coordinator, onGenerationComplete: onGenerationComplete,
+                    select: { tab in navigator.go(to: tab) })
+    }
 
     var body: some View {
         NavigationSplitView(columnVisibility: Binding(
@@ -36,8 +48,15 @@ struct MacSidebarShell: View {
                     rail
                     Divider()
                 }
-                destinationView(navigator.selection)
-                    .id("\(navigator.selection.rawValue)-\(navigator.resetToken(for: navigator.selection))")
+                Group {
+                    if rooms {
+                        roomsDestination(navigator.roomsSelection)
+                            .id("\(navigator.roomsSelection.rawValue)-\(navigator.resetToken(for: navigator.roomsSelection))")
+                    } else {
+                        destinationView(navigator.selection)
+                            .id("\(navigator.selection.rawValue)-\(navigator.resetToken(for: navigator.selection))")
+                    }
+                }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     // The app-wide ground behind every place, so switching never flashes it.
                     .themedScreen()
@@ -72,7 +91,57 @@ struct MacSidebarShell: View {
 
     // MARK: - Sidebar
 
+    @ViewBuilder
     private var sidebar: some View {
+        if rooms {
+            roomsSidebar
+        } else {
+            classicSidebar
+        }
+    }
+
+    /// The rooms layout's tree, the iPad sidebar's: Heute, Üben, Grammatik; the skill rooms; the
+    /// goals; Meins and its kinds. Settings is the window behind the footer button (⌘,).
+    private var roomsSidebar: some View {
+        List(selection: Binding(
+            get: { navigator.roomsSelection },
+            set: { if let tab = $0 { navigator.go(to: tab) } }
+        )) {
+            ForEach(MacRoomsSidebar.Section.allCases, id: \.self) { section in
+                Section {
+                    ForEach(MacRoomsSidebar.places(section, kinds: kinds), id: \.self) { tab in
+                        Label(tab.label(labelLanguage), systemImage: tab.systemImage)
+                            .tag(tab)
+                            .simultaneousGesture(TapGesture().onEnded {
+                                if navigator.roomsSelection == tab { navigator.go(to: tab) }
+                            })
+                    }
+                } header: {
+                    if let title = section.title { BiText(title.de, title.en) }
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer(compact: false) }
+        .onAppear { kinds = MeinsKind.visible(counts: MeinsStore.counts(in: modelContext)).map(\.kind) }
+    }
+
+    @ViewBuilder
+    private func roomsDestination(_ tab: NavTab) -> some View {
+        NavigationStack {
+            switch tab {
+            case .heute: HeuteView()
+            case .ueben: UebenView()
+            case .grammatik: GrammarHubView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
+            case .meins: MeinsView()
+            case .settings: EmptyView()
+            case .room(let room): RoomDestination(room: room)
+            case .kind(let kind): KindDestination(kind: kind)
+            }
+        }
+        .environment(\.navServices, services)
+    }
+
+    private var classicSidebar: some View {
         List(selection: Binding(
             get: { navigator.selection },
             set: { if let destination = $0 { navigator.go(to: destination) } }
@@ -99,12 +168,23 @@ struct MacSidebarShell: View {
     /// Compact mode: the same places as icons in a 64 pt column, names as tooltips.
     private var rail: some View {
         VStack(spacing: 4) {
-            ForEach(MacDestination.Section.allCases, id: \.self) { section in
-                ForEach(section.destinations) { destination in
-                    railButton(destination)
+            if rooms {
+                ForEach(MacRoomsSidebar.Section.allCases, id: \.self) { section in
+                    ForEach(MacRoomsSidebar.places(section, kinds: []), id: \.self) { tab in
+                        roomsRailButton(tab)
+                    }
+                    if section != MacRoomsSidebar.Section.allCases.last {
+                        Divider().frame(width: 28).padding(.vertical, 6)
+                    }
                 }
-                if section != MacDestination.Section.allCases.last {
-                    Divider().frame(width: 28).padding(.vertical, 6)
+            } else {
+                ForEach(MacDestination.Section.allCases, id: \.self) { section in
+                    ForEach(section.destinations) { destination in
+                        railButton(destination)
+                    }
+                    if section != MacDestination.Section.allCases.last {
+                        Divider().frame(width: 28).padding(.vertical, 6)
+                    }
                 }
             }
             Spacer(minLength: 8)
@@ -113,6 +193,27 @@ struct MacSidebarShell: View {
         .padding(.top, 10)
         .frame(width: 64)
         .background(SidebarMaterial())
+    }
+
+    private func roomsRailButton(_ tab: NavTab) -> some View {
+        let selected = navigator.roomsSelection == tab
+        let title = tab.label(labelLanguage)
+        return Button {
+            navigator.go(to: tab)
+        } label: {
+            Image(systemName: tab.systemImage)
+                .font(.title3)
+                .frame(width: 44, height: 34)
+                .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .background(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(selected ? AnyShapeStyle(.tint.opacity(0.2)) : AnyShapeStyle(.clear))
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(title)
+        .accessibilityLabel(title)
     }
 
     private func railButton(_ destination: MacDestination) -> some View {
@@ -220,6 +321,10 @@ struct MacSidebarShell: View {
             NavigationStack {
                 HoerenHubView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
             }
+        case .schreibblatt:
+            NavigationStack { SchreibblattHubView() }
+        case .zeichnen:
+            NavigationStack { ZeichnenHubView() }
         default:
             if let category = destination.category {
                 NavigationStack {

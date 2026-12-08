@@ -26,6 +26,7 @@ extension SettingsPane {
         case .sync: self = .sync
         case .voice: self = .voice
         case .help: self = .help
+        case .appearance: self = .appearance
         }
     }
 

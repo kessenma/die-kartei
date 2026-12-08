@@ -18,6 +18,8 @@ struct SchreibenHubView: View {
 
     @State private var opening: JournalEntry?
     @State private var pickingPrompt = false
+    /// Opened from Üben ▸ Aufsatz prüfen: the essay prompts come up at once.
+    var opensEssayPicker = false
 
     private var recent: [JournalEntry] { Array(entries.prefix(5)) }
     private var todayEntry: JournalEntry? {
@@ -88,6 +90,7 @@ struct SchreibenHubView: View {
         .navigationDestination(item: $opening) { entry in
             JournalEntryView(entry: entry, modelManager: modelManager, mlxService: mlxService)
         }
+        .startsOnce(opensEssayPicker) { pickingPrompt = true }
         .sheet(isPresented: $pickingPrompt) {
             JournalPromptPickerView(modelManager: modelManager, mlxService: mlxService, context: modelContext) { entry in
                 opening = entry

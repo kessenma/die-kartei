@@ -38,6 +38,21 @@ struct HoerenHubView: View {
                 } label: {
                     HoerenExerciseRow(kind: .gist)
                 }
+                // The four-weekly check had only Up Next as its door.
+                NavigationLink {
+                    HoerenCheckView(modelManager: modelManager)
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Hör-Check · Listening check")
+                            Text("Numbers and a dictation, to see how your ear is doing")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "checkmark.seal").foregroundStyle(HoerenTile.tint)
+                    }
+                }
             } header: {
                 Text("Hören").themedSectionHeader()
             } footer: {
@@ -100,8 +115,16 @@ struct HoerenStoryPickerView: View {
     var body: some View {
         List {
             if stories.isEmpty {
-                ContentUnavailableView("No stories yet", systemImage: "book.pages",
-                                       description: Text("Make a story in Stories first. A Dialog or a News report works best for listening."))
+                ContentUnavailableView {
+                    Label("No stories yet", systemImage: "book.pages")
+                } description: {
+                    Text("Make a story first. A Dialog or a News report works best for listening.")
+                } actions: {
+                    NavigationLink("Make a story") {
+                        StoryListView(modelManager: modelManager, mlxService: mlxService)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
             } else {
                 Section {
                     ForEach(stories) { story in

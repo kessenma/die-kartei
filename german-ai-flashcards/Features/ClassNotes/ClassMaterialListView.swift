@@ -16,7 +16,12 @@ struct ClassMaterialListView: View {
                     ContentUnavailableView {
                         Label("No handouts yet", systemImage: "graduationcap")
                     } description: {
-                        Text("Add one from Home ▸ Deutschkurs, under the class it was given in.")
+                        Text("Handouts are added in Deutschkurs, under the class they were given in.")
+                    } actions: {
+                        NavigationLink("Open Deutschkurs") {
+                            ClassNotesHubView(modelManager: modelManager, mlxService: mlxService)
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
                 }
                 .themedListRow()

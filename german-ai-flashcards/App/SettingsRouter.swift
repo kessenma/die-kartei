@@ -18,6 +18,9 @@ enum SettingsRoute: Hashable {
     case voice
     /// Settings ▸ About ▸ Help & Docs (`-help.debugOpen 1`).
     case help
+    /// Settings ▸ App ▸ Appearance: the navigation and label-language switches
+    /// (`-nav.debugSettings appearance`).
+    case appearance
 }
 
 /// Lets any screen ask to be taken to a Settings destination.

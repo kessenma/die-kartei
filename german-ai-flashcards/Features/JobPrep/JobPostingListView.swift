@@ -11,6 +11,8 @@ struct JobPostingListView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var showImport = false
+    /// Opened from Meins ▸ + ▸ Stellenanzeige: the import sheet comes up at once.
+    var startsAdding = false
     @State private var openedPosting: JobPosting?
 
     var body: some View {
@@ -59,6 +61,7 @@ struct JobPostingListView: View {
         .navigationDestination(item: $openedPosting) { posting in
             JobPostingDetailView(posting: posting, modelManager: modelManager, mlxService: mlxService)
         }
+        .startsOnce(startsAdding) { showImport = true }
         .sheet(isPresented: $showImport) {
             JobPostingImportView(modelManager: modelManager, mlxService: mlxService) { posting in
                 DispatchQueue.main.async { openedPosting = posting }

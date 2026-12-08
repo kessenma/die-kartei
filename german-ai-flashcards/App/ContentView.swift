@@ -33,6 +33,11 @@ private struct PendingIllustration: Identifiable {
 
 struct ContentView: View {
     @State private var selectedTab: MenuTab = .home
+    /// Rooms (new, default) or the classic four tabs: Settings ▸ Appearance ▸ Navigation.
+    @AppStorage(NavLayout.defaultsKey) private var navLayout: NavLayout = NavLayout.fallback
+    /// The rooms layout's tab, remembered across launches (Android remembers its tab too).
+    @AppStorage("nav.selectedTab") private var roomsTabRaw = NavTab.heute.rawValue
+    @State private var roomsResetTokens: [NavTab: Int] = [:]
     @State private var visitedTabs: Set<MenuTab> = [.home]
     @Bindable var coordinator: GenerationCoordinator
 
@@ -515,6 +520,18 @@ struct ContentView: View {
         .environment(settingsRouter)
         .task {
             #if DEBUG
+            // `-nav.debugTab heute|ueben|grammatik|meins|settings|<room>|kind:<kind>`: the rooms
+            // layout opens on that tab (docs/NAVIGATION.md ▸ debug arguments).
+            if let raw = UserDefaults.standard.string(forKey: "nav.debugTab"), let tab = NavTab(rawValue: raw) {
+                roomsTabRaw = tab.rawValue
+            }
+            // `-nav.debugSettings appearance`: Settings ▸ Appearance, where the two switches are.
+            if UserDefaults.standard.string(forKey: "nav.debugSettings") == "appearance" {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1))
+                    settingsRouter.route = .appearance
+                }
+            }
             // `-onboarding.resetWizard 1` clears every first-launch flag plus the stored estimate,
             // so a relaunch lands straight in the wizard — the sim can't be tapped through a reset
             // any other way.
@@ -980,12 +997,31 @@ struct ContentView: View {
         #if os(macOS)
         if navigationStyle == .sidebar {
             MacSidebarShell(coordinator: coordinator, onGenerationComplete: handleGenerationComplete)
+        } else if navLayout == .rooms {
+            roomsShell
         } else {
             tabShell
         }
         #else
-        tabShell
+        if navLayout == .rooms {
+            roomsShell
+        } else {
+            tabShell
+        }
         #endif
+    }
+
+    private var roomsTab: Binding<NavTab> {
+        Binding(get: { NavTab(rawValue: roomsTabRaw) ?? .heute },
+                set: { roomsTabRaw = $0.rawValue })
+    }
+
+    /// The rooms layout (RoomsShell.swift). The classic `tabShell` below is unchanged.
+    private var roomsShell: some View {
+        RoomsShell(coordinator: coordinator, onGenerationComplete: handleGenerationComplete,
+                   selection: roomsTab, settingsRoute: $settingsRouter.route,
+                   resetTokens: $roomsResetTokens)
+            .environment(\.navBarVisibility, navBarVisibility)
     }
 
     private var tabShell: some View {
@@ -1224,6 +1260,10 @@ struct ContentView: View {
         }
         #endif
         guard settingsRouter.route != nil else { return }
+        if navLayout == .rooms {
+            roomsTabRaw = NavTab.settings.rawValue
+            return
+        }
         visitedTabs.insert(.settings)
         selectedTab = .settings
     }

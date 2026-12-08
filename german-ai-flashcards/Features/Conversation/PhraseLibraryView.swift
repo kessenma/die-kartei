@@ -18,6 +18,8 @@ struct PhraseLibraryView: View {
     @Environment(\.appTheme) private var appTheme
 
     @State private var showingAdd = false
+    /// Opened from Meins ▸ + ▸ Phrase: the add sheet comes up at once.
+    var startsAdding = false
     @State private var editing: LearnedPhrase?
     /// Candidate phrases to turn into flashcards (all, or a single swiped row). Non-nil drives the sheet.
     @State private var deckCandidates: DeckCandidates?
@@ -102,6 +104,7 @@ struct PhraseLibraryView: View {
         .overlay(alignment: .bottomTrailing) {
             addButton
         }
+        .startsOnce(startsAdding) { showingAdd = true }
         .sheet(isPresented: $showingAdd) {
             AddEditPhraseSheet(
                 modelManager: modelManager,

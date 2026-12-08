@@ -17,6 +17,7 @@ struct FortschrittView: View {
     @Bindable var coordinator: GenerationCoordinator
 
     @Environment(\.appTheme) private var theme
+    @Environment(\.modelContext) private var modelContext
 
     @Query private var studyDays: [StudyDay]
     @Query private var profiles: [LearnerProfile]
@@ -50,17 +51,36 @@ struct FortschrittView: View {
 
     var body: some View {
         List {
-            levelSection
+            // Gamification off hides the decorations (level, XP, badges), never the screen:
+            // the path, the chats' quality and the week below stay.
+            if coordinator.modelManager.gamificationEnabled {
+                levelSection
+            }
 
-            if coordinator.modelManager.gamificationBadgesEnabled {
+            if coordinator.modelManager.gamificationEnabled && coordinator.modelManager.gamificationBadgesEnabled {
                 badgeSection
             }
 
-            if coordinator.modelManager.gamificationPyramidEnabled {
-                pyramidSection
-            }
+            pyramidSection
 
             journeySection
+
+            if let plan = FoerderplanService.current(in: modelContext), !plan.isFinished {
+                Section {
+                    NavigationLink {
+                        FoerderplanView(modelManager: coordinator.modelManager)
+                    } label: {
+                        Label { BiText("Förderplan", "Your plan") } icon: { Image(systemName: "list.number") }
+                    }
+                }
+                .themedListRow()
+            }
+
+            // Moved here from Home in the rooms layout: Heute keeps to what to do now.
+            if NavLayout.current == .rooms {
+                WeekInReviewSection(coordinator: coordinator)
+                MonthlyNoteSection()
+            }
         }
         .navigationTitle("Fortschritt")
         .navigationBarTitleDisplayMode(.inline)
@@ -82,24 +102,29 @@ struct FortschrittView: View {
 
     // MARK: - Pyramid teaser
 
+    @ViewBuilder
     private var pyramidSection: some View {
-        Section {
-            NavigationLink {
-                PyramidView(coordinator: coordinator)
-            } label: {
-                PyramidTeaserLabel(layers: pyramidLayers)
-            }
-            if !conversations.isEmpty {
+        if coordinator.modelManager.gamificationPyramidEnabled || !conversations.isEmpty {
+            Section {
+                if coordinator.modelManager.gamificationPyramidEnabled {
+                    NavigationLink {
+                        PyramidView(coordinator: coordinator)
+                    } label: {
+                        PyramidTeaserLabel(layers: pyramidLayers)
+                    }
+                }
+                if !conversations.isEmpty {
                 NavigationLink {
                     ConversationQualityView()
                 } label: {
                     ConversationQualityTeaserLabel()
                 }
             }
-        } header: {
-            Text("Der Weg · The Path").themedSectionHeader()
+            } header: {
+                Text("Der Weg · The Path").themedSectionHeader()
+            }
+            .themedListRow()
         }
-        .themedListRow()
     }
 
     // MARK: - Journey

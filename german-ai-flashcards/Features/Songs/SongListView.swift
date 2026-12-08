@@ -16,6 +16,8 @@ struct SongListView: View {
     /// `-songs.debugOpen import`: open the add sheet with this link in it.
     var debugImportLink: String? = nil
     #endif
+    /// Opened from Meins ▸ + ▸ Lied hinzufügen: the add sheet comes up at once.
+    var startsAdding = false
 
     @Query(sort: \Song.updatedAt, order: .reverse) private var songs: [Song]
     @Environment(\.modelContext) private var modelContext
@@ -103,6 +105,7 @@ struct SongListView: View {
             SongDetailView(song: song, modelManager: modelManager, mlxService: mlxService,
                            startTranslating: translateOnOpen)
         }
+        .startsOnce(startsAdding) { showImport = true }
         .sheet(isPresented: $showImport) {
             SongImportView(modelManager: modelManager, mlxService: mlxService, initialLink: importLink) { song, translate in
                 translateOnOpen = translate

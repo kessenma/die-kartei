@@ -22,7 +22,12 @@ struct UnifiedLibraryView: View {
         var id: String { rawValue }
     }
 
+    /// One section on its own, pushed from Meins (the rooms layout): no segment picker and no
+    /// stack of its own, the title is the section's.
+    var only: Segment? = nil
+
     @State private var segment: Segment = .decks
+    private var shownSegment: Segment { only ?? segment }
     @Query(sort: \SavedDeck.createdAt, order: .reverse) private var decks: [SavedDeck]
     @Environment(ActivityRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
@@ -45,9 +50,16 @@ struct UnifiedLibraryView: View {
     private var mixableDecks: [SavedDeck] { browsableDecks.filter { !$0.cards.isEmpty } }
 
     var body: some View {
-        NavigationStack {
+        if only != nil {
+            content
+        } else {
+            NavigationStack { content }
+        }
+    }
+
+    private var content: some View {
             Group {
-                switch segment {
+                switch shownSegment {
                 case .decks:
                     decksList
                 case .chats:
@@ -60,14 +72,17 @@ struct UnifiedLibraryView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Picker("Section", selection: $segment) {
-                        ForEach(Segment.allCases) { Text($0.rawValue).tag($0) }
+                if only == nil {
+                    ToolbarItem(placement: .principal) {
+                        Picker("Section", selection: $segment) {
+                            ForEach(Segment.allCases) { Text($0.rawValue).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 340)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 340)
                 }
             }
+            .modifier(OnlyTitle(only: only))
             .sheet(isPresented: $showingDeckMix, onDismiss: launchPendingMix) {
                 DeckMixPickerSheet(decks: mixableDecks) { pendingMix = $0 }
             }
@@ -90,7 +105,6 @@ struct UnifiedLibraryView: View {
             } message: { deck in
                 Text("\(deck.topic) shows on the course's page under Deutschkurs. A deck is on one course at a time.")
             }
-        }
     }
 
     // MARK: - Decks
@@ -285,6 +299,19 @@ struct UnifiedLibraryView: View {
         .themedListScreen(plain: true)
     }
 
+}
+
+/// The title a lone section takes when Meins pushes it.
+private struct OnlyTitle: ViewModifier {
+    let only: UnifiedLibraryView.Segment?
+
+    func body(content: Content) -> some View {
+        if only == .decks {
+            content.biNavigationTitle("Decks", nil)
+        } else {
+            content
+        }
+    }
 }
 
 // MARK: - Deck row components (moved from the retired SavedDecksView)

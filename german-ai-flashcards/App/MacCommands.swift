@@ -9,6 +9,8 @@ struct MacCommands: Commands {
 
     @AppStorage(MacNavigationStyle.defaultsKey) private var navigationStyle: MacNavigationStyle = .sidebar
     @AppStorage("mac.sidebarCompact") private var compactSidebar = false
+    @AppStorage(NavLayout.defaultsKey) private var navLayout: NavLayout = NavLayout.fallback
+    @AppStorage(LabelLanguage.defaultsKey) private var labelLanguage: LabelLanguage = LabelLanguage.fallback
     @AppStorage(MacReadingTextSize.defaultsKey) private var readingSize = MacReadingTextSize.defaultStep
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openURL) private var openURL
@@ -46,22 +48,35 @@ struct MacCommands: Commands {
             Button("Smaller Text") { readingSize = MacReadingTextSize.clamped(readingSize - 1) }
                 .keyboardShortcut("-")
                 .disabled(readingSize <= 0)
-            // No ⌘0: that goes to Library in the Go menu.
+            // No ⌘0: that goes to Library in the Go menu (classic layout).
             Button("Default Text Size") { readingSize = MacReadingTextSize.defaultStep }
                 .disabled(readingSize == MacReadingTextSize.defaultStep)
             Divider()
         }
 
         CommandMenu("Go") {
-            ForEach(MacDestination.Section.allCases, id: \.self) { section in
-                ForEach(section.destinations) { destination in
-                    Button(destination.title) {
-                        navigationStyle = .sidebar
-                        navigator.go(to: destination)
+            if navLayout == .rooms {
+                ForEach(MacRoomsSidebar.Section.allCases, id: \.self) { section in
+                    ForEach(MacRoomsSidebar.places(section, kinds: []), id: \.self) { tab in
+                        Button(tab.label(labelLanguage)) {
+                            navigationStyle = .sidebar
+                            navigator.go(to: tab)
+                        }
+                        .keyboardShortcut(MacRoomsSidebar.shortcut(for: tab).map { KeyboardShortcut($0) })
                     }
-                    .keyboardShortcut(destination.shortcut)
+                    if section != MacRoomsSidebar.Section.allCases.last { Divider() }
                 }
-                if section != MacDestination.Section.allCases.last { Divider() }
+            } else {
+                ForEach(MacDestination.Section.allCases, id: \.self) { section in
+                    ForEach(section.destinations) { destination in
+                        Button(destination.title) {
+                            navigationStyle = .sidebar
+                            navigator.go(to: destination)
+                        }
+                        .keyboardShortcut(destination.shortcut.map { KeyboardShortcut($0) })
+                    }
+                    if section != MacDestination.Section.allCases.last { Divider() }
+                }
             }
         }
 

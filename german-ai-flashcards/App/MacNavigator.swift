@@ -17,6 +17,8 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
     case schreiben
     /// The Hören room: a Home wide tile on iOS, a practice item here.
     case hoeren
+    /// Schreibblatt and Zeichnen: Home wide tiles on iOS, missing here until the nav redesign.
+    case schreibblatt, zeichnen
     case deutschkurs, jobPrep
     case library
 
@@ -39,7 +41,8 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
     var section: Section {
         switch self {
         case .home: .start
-        case .vocabulary, .grammar, .reading, .speaking, .listening, .spiele, .batch, .schreiben, .hoeren: .practice
+        case .vocabulary, .grammar, .reading, .speaking, .listening, .spiele, .batch, .schreiben, .hoeren,
+             .schreibblatt, .zeichnen: .practice
         case .deutschkurs, .jobPrep: .goals
         case .library: .collection
         }
@@ -55,7 +58,7 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
         case .listening: .listening
         case .spiele: .spiele
         case .batch: .batch
-        case .home, .schreiben, .hoeren, .deutschkurs, .jobPrep, .library: nil
+        case .home, .schreiben, .hoeren, .schreibblatt, .zeichnen, .deutschkurs, .jobPrep, .library: nil
         }
     }
 
@@ -64,6 +67,8 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
         case .home: "Home"
         case .schreiben: SchreibenTile.title
         case .hoeren: HoerenTile.title
+        case .schreibblatt: "Schreibblatt"
+        case .zeichnen: "Zeichnen"
         case .deutschkurs: "Deutschkurs"
         case .jobPrep: "Job Prep"
         case .library: "Library"
@@ -76,6 +81,8 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
         case .home: "house"
         case .schreiben: SchreibenTile.systemImage
         case .hoeren: HoerenTile.systemImage
+        case .schreibblatt: "pencil.and.list.clipboard"
+        case .zeichnen: "paintbrush.pointed"
         case .deutschkurs: "graduationcap"
         case .jobPrep: "briefcase"
         case .library: "brain.head.profile"
@@ -83,10 +90,48 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// ⌘1 … ⌘9, then ⌘0, in sidebar order.
-    var shortcut: KeyEquivalent {
-        let index = MacDestination.allCases.firstIndex(of: self) ?? 0
-        return KeyEquivalent(Character(index < 9 ? "\(index + 1)" : "0"))
+    /// ⌘1 … ⌘9 in sidebar order, ⌘0 for Library (as the docs say), none for the rest: one key
+    /// per place (`NavShortcuts`; it used to give ⌘0 to four places).
+    var shortcut: KeyEquivalent? {
+        let all = MacDestination.allCases
+        let keys = NavShortcuts.keys(count: all.count, zeroIndex: all.firstIndex(of: .library))
+        guard let index = all.firstIndex(of: self), let key = keys[index] else { return nil }
+        return KeyEquivalent(key)
+    }
+}
+
+/// The rooms layout's sidebar on the Mac (Settings ▸ Appearance ▸ Navigation ▸ Neu): the same
+/// tree as the iPad's, Settings stays its own window.
+enum MacRoomsSidebar {
+    enum Section: CaseIterable {
+        case start, rooms, goals, library
+
+        var title: (de: String, en: String)? {
+            switch self {
+            case .start: nil
+            case .rooms: ("Üben", "Practice")
+            case .goals: ("Ziele", "Goals")
+            case .library: ("Meins", "Library")
+            }
+        }
+    }
+
+    /// The places of a section; the library's kinds are the ones with something in them.
+    static func places(_ section: Section, kinds: [MeinsKind]) -> [NavTab] {
+        switch section {
+        case .start: [.heute, .ueben, .grammatik]
+        case .rooms: NavRoom.skills.map { .room($0) }
+        case .goals: NavRoom.goals.map { .room($0) }
+        case .library: [.meins] + kinds.map { .kind($0) }
+        }
+    }
+
+    /// The Go menu's keys: the four tabs first (⌘1–⌘4), then the skill rooms (⌘5–⌘9).
+    static func shortcut(for tab: NavTab) -> KeyEquivalent? {
+        let order: [NavTab] = [.heute, .ueben, .grammatik, .meins] + NavRoom.skills.map { .room($0) }
+        let keys = NavShortcuts.keys(count: order.count)
+        guard let index = order.firstIndex(of: tab), let key = keys[index] else { return nil }
+        return KeyEquivalent(key)
     }
 }
 
@@ -94,6 +139,19 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
 @MainActor @Observable
 final class MacNavigator {
     var selection: MacDestination = .home
+    /// The rooms layout's place.
+    var roomsSelection: NavTab = .heute
+    private(set) var roomsResetTokens: [NavTab: Int] = [:]
+
+    func go(to tab: NavTab) {
+        if roomsSelection == tab {
+            roomsResetTokens[tab, default: 0] += 1
+        } else {
+            roomsSelection = tab
+        }
+    }
+
+    func resetToken(for tab: NavTab) -> Int { roomsResetTokens[tab, default: 0] }
     /// Bumped when the current destination is chosen again: its stack pops back to its root.
     private(set) var resetTokens: [MacDestination: Int] = [:]
     /// File ▸ Import Deck… (⌘O).

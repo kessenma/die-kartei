@@ -17,10 +17,15 @@ struct ClassNotesHubView: View {
     /// Open the intro as soon as the hub appears, whatever the seen flag says (the debug screen,
     /// or any future "Try it" link).
     var presentsIntro = false
+    /// Opened from Meins ▸ + ▸ Unterricht eintragen: the entry editor comes up at once.
+    var startsLogging = false
 
     @Query(sort: \ClassCourse.sortOrder) private var allCourses: [ClassCourse]
     @Query(sort: \ClassEntry.date, order: .reverse) private var allEntries: [ClassEntry]
     @Query(sort: \SavedDeck.createdAt, order: .reverse) private var decks: [SavedDeck]
+    /// Worksheets her review plan brings back (docs/WORKSHEETS.md ▸ Wiederholen): their door here,
+    /// not only in Up Next.
+    @Query(filter: #Predicate<ClassMaterial> { $0.worksheetData != nil }) private var worksheets: [ClassMaterial]
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appTheme) private var appTheme
@@ -85,8 +90,19 @@ struct ClassNotesHubView: View {
         ClassNotesGuide.items(kind: guideKind, materials: ClassNotesGuide.Material.parse(guideMaterialsRaw))
     }
 
+    private var redoDue: [ClassMaterial] {
+        worksheets.filter { WorksheetReviewPlan.dueStep(sentAt: $0.worksheet?.sentAt, redone: $0.redoDates) != nil }
+    }
+
     var body: some View {
         List {
+            // The open homework is the room's hero: the thing to do next, above everything else.
+            if !openHomework.isEmpty {
+                homeworkSection
+            }
+            if !redoDue.isEmpty {
+                redoSection
+            }
             if guideVisible {
                 ClassNotesGuideSection(
                     items: guideItems,
@@ -99,9 +115,6 @@ struct ClassNotesHubView: View {
             coursesSection
             if !courses.isEmpty {
                 practiceSection
-            }
-            if !openHomework.isEmpty {
-                homeworkSection
             }
             if !thisWeek.isEmpty {
                 weekSection
@@ -141,6 +154,7 @@ struct ClassNotesHubView: View {
                 .accessibilityLabel("Log a class")
             }
         }
+        .startsOnce(startsLogging) { showEntryEditor = true }
         .navigationDestination(item: $openedEntry) { entry in
             ClassEntryDetailView(entry: entry, modelManager: modelManager, mlxService: mlxService)
         }
@@ -446,6 +460,31 @@ struct ClassNotesHubView: View {
         } footer: {
             Text("Tick it off when it's done; it drops off this list and stays with the entry.")
                 .font(.caption2)
+        }
+        .themedListRow()
+    }
+
+    /// Worksheets to do again, answers hidden: the review plan's day-after and week-after.
+    private var redoSection: some View {
+        Section {
+            ForEach(redoDue) { material in
+                NavigationLink {
+                    WorksheetRedoView(material: material, modelManager: modelManager, mlxService: mlxService)
+                } label: {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(material.title.isEmpty ? "Übung" : material.title)
+                            Text("Once more, answers hidden")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "arrow.counterclockwise")
+                    }
+                }
+            }
+        } header: {
+            BiSectionHeader("Wiederholen", "Review")
         }
         .themedListRow()
     }
