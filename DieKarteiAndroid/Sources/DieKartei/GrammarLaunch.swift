@@ -17,6 +17,8 @@ enum GrammarLaunch: Identifiable {
     case kasusStory(KasusSession)
     /// A Galgenmännchen round (iOS's `HangmanPlayView`), started from its setup screen.
     case hangman(HangmanSession)
+    /// A Popper or Runner round (iOS's `VocabGamePlayView`), started from its setup screen.
+    case vocabGame(VocabGameSession)
 
     /// As iOS's `Activity.id`.
     var id: String {
@@ -28,6 +30,7 @@ enum GrammarLaunch: Identifiable {
         case .grammarDrill(let session): "grammarDrill-\(session.id.uuidString)"
         case .kasusStory(let session): "kasusStory-\(session.id.uuidString)"
         case .hangman(let session): "hangman-\(session.id.uuidString)"
+        case .vocabGame(let session): "vocabGame-\(session.id.uuidString)"
         }
     }
 
@@ -146,6 +149,12 @@ struct GrammarLaunchCover: View {
         case .hangman(let session):
             // The day's games time and the missed words, as iOS's SpieleScoringService.
             HangmanPlayView(session: session, hapticMode: haptics, onFinish: { result in
+                SpieleScoring.record(result)
+            }, onDismiss: dismiss)
+        case .vocabGame(let session):
+            // Popper and Runner: the day's games time and the missed words, as iOS's
+            // SpieleScoringService; never the review schedule.
+            VocabGamePlayView(session: session, hapticMode: haptics, onFinish: { result in
                 SpieleScoring.record(result)
             }, onDismiss: dismiss)
         }

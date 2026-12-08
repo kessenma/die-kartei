@@ -165,6 +165,9 @@ Features/Spiele/Hangman/HangmanSummaryView.swift
 Features/Spiele/Setup/GameSetupSections.swift
 Features/Spiele/Setup/GameShortfallSheet.swift
 Features/Spiele/Setup/SourcePickerRow.swift
+Features/Spiele/Vocab/VocabGamePlayView.swift
+Features/Spiele/Vocab/VocabGameSetupView.swift
+Features/Spiele/Vocab/VocabGameSummaryView.swift
 Features/Stories/CEFRLevelChip.swift
 Features/Stories/GeneratingStoryAnimations.swift
 Features/Stories/GeneratingStoryView.swift

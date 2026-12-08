@@ -1,8 +1,8 @@
 @testable import DieKarteiCore
 import SwiftUI
 
-/// The Spiele room, as iOS's (`ActivityCategoryView`, `.spiele`): Galgenmännchen through iOS's
-/// setup and play screens (linked), Card Matching and Der · Die · Das. Android keeps its
+/// The Spiele room, as iOS's (`ActivityCategoryView`, `.spiele`): Galgenmännchen, Popper and Runner
+/// through iOS's setup and play screens (linked), Card Matching and Der · Die · Das. Android keeps its
 /// Wortsuche too (iOS has the generator but no screen yet), with its own Goethe level.
 struct SpieleView: View {
     @AppStorage("level") var levelRaw = GoetheLevel.a1.rawValue
@@ -14,6 +14,16 @@ struct SpieleView: View {
                     HangmanSetupView(modelManager: LearnerSettings.shared)
                 } label: {
                     ActivityRow("Galgenmännchen", "Guess the word letter by letter", "figure.stand")
+                }
+                NavigationLink {
+                    VocabGameSetupView(kind: .popper)
+                } label: {
+                    ActivityRow("Popper", SpielKind.popper.blurb, SpielKind.popper.symbol)
+                }
+                NavigationLink {
+                    VocabGameSetupView(kind: .runner)
+                } label: {
+                    ActivityRow("Runner", SpielKind.runner.blurb, SpielKind.runner.symbol)
                 }
             }
             // As iOS's Spiele room: Matching and Der · Die · Das keep their homes under Vocabulary

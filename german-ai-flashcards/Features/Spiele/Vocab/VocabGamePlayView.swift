@@ -150,6 +150,7 @@ struct VocabGamePlayView: View {
                     ForEach(0..<VocabPopperEngine.initialLives, id: \.self) { index in
                         Image(systemName: "heart.fill")
                             .font(.caption)
+                            .accessibilityHidden(true)
                             .foregroundStyle(index < model.lives ? Color.red : Color.secondary.opacity(0.3))
                     }
                 }
