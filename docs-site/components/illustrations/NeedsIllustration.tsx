@@ -6,7 +6,7 @@ import { DER } from './shared';
 // The badge colours (components/tags.tsx), in the order the squares are laid out.
 const GROUPS: { tag: TagId; label: string; color: string; ring?: boolean }[] = [
   { tag: 'no-ai', label: 'No AI', color: '#2e9e5b' },
-  { tag: 'apple-ai', label: 'Apple Intelligence or tutor', color: DER },
+  { tag: 'ai-model', label: 'AI model', color: DER },
   { tag: 'apple-only', label: 'Apple Intelligence only', color: DER, ring: true },
   { tag: 'tutor', label: 'German tutor', color: '#d9a21b' },
   { tag: 'pictures', label: 'Pictures', color: '#d64545' },

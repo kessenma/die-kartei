@@ -4,6 +4,7 @@ import {
   BrainOff,
   CloudUpload,
   Construction,
+  Cpu,
   FileUp,
   Image as ImageIcon,
   Laptop,
@@ -30,7 +31,7 @@ const GROUP_STYLE: Record<TagGroup, string> = {
 // Needs use the app's palette: das green, der blue, plural gold, die red.
 const NEEDS_STYLE: Record<string, string> = {
   'no-ai': 'bg-[#2e9e5b]/12 text-[#1f7a43] dark:bg-[#3fbf72]/15 dark:text-[#6fd99a]',
-  'apple-ai': 'bg-fd-primary/12 text-[#1652b8] dark:bg-fd-primary/20 dark:text-[#8ab4ff]',
+  'ai-model': 'bg-fd-primary/12 text-[#1652b8] dark:bg-fd-primary/20 dark:text-[#8ab4ff]',
   'apple-only': 'bg-fd-primary/12 text-[#1652b8] dark:bg-fd-primary/20 dark:text-[#8ab4ff]',
   tutor: 'bg-[#d9a21b]/15 text-[#8a6100] dark:bg-[#e8b53a]/15 dark:text-[#f0c867]',
   pictures: 'bg-[#d64545]/10 text-[#a62b2b] dark:bg-[#ef6b6b]/15 dark:text-[#f59a9a]',
@@ -39,7 +40,7 @@ const NEEDS_STYLE: Record<string, string> = {
 // Icons for needs, device and other tags (ICONS.md). Skills and levels stay text.
 export const TAG_ICON: Partial<Record<TagId, LucideIcon>> = {
   'no-ai': BrainOff,
-  'apple-ai': Sparkles,
+  'ai-model': Cpu,
   'apple-only': Sparkles,
   tutor: Brain,
   pictures: ImageIcon,

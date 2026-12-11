@@ -4,12 +4,12 @@
  * import from client components.
  *
  * Rules (also in CLAUDE.md):
- * - Every tagged section has at most one of `no-ai`, `apple-ai`, `apple-only`, `tutor`: the least
- *   it needs. A section that runs on Apple Intelligence or a tutor is `apple-ai`; one that only
+ * - Every tagged section has at most one of `no-ai`, `ai-model`, `apple-only`, `tutor`: the least
+ *   it needs. A section that runs on a tutor or Apple Intelligence is `ai-model`; one that only
  *   Apple Intelligence can run (the keyboard, the Mac's Schreibhilfe) is `apple-only`.
  * - The badge has to say the need by itself: the page text doesn't repeat it.
  * - `pictures` when it needs a picture source (a picture model, your Mac or OpenRouter). It goes
- *   alone, or with `apple-ai`/`tutor` when it needs both, never with `no-ai`.
+ *   alone, or with `ai-model`/`tutor` when it needs both, never with `no-ai`.
  * - Device tags only when a section isn't on iPhone, iPad and Mac. No device tag = all three.
  * - Level: the fixed levels of built-in content (`a1 a2 b1`), or `your-level` for content made
  *   at the level you set (A1–C1). No level tag = not tied to a level (settings, tools).
@@ -22,7 +22,7 @@ export type TagDef = { group: TagGroup; label: string; title: string };
 export const TAGS = {
   // Braucht · Needs
   'no-ai': { group: 'needs', label: 'No AI', title: 'Works with no AI model, offline' },
-  'apple-ai': { group: 'needs', label: 'Apple Intelligence or tutor', title: 'Needs Apple Intelligence or a German tutor' },
+  'ai-model': { group: 'needs', label: 'AI model', title: 'Needs an AI model: the German tutor, or Apple Intelligence to try it first' },
   'apple-only': { group: 'needs', label: 'Apple Intelligence only', title: 'Needs Apple Intelligence; the German tutor is not used here' },
   tutor: { group: 'needs', label: 'German tutor', title: 'Needs a German tutor (a one-time download)' },
   pictures: { group: 'needs', label: 'Pictures', title: 'Needs a picture model, your Mac, or your own OpenRouter account' },
@@ -62,7 +62,7 @@ export const GROUP_LABEL: Record<TagGroup, string> = {
 };
 
 export const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1'] as const;
-export const NEEDS_RANK: Partial<Record<TagId, number>> = { 'no-ai': 0, 'apple-ai': 1, 'apple-only': 1, tutor: 2 };
+export const NEEDS_RANK: Partial<Record<TagId, number>> = { 'no-ai': 0, 'ai-model': 1, 'apple-only': 1, tutor: 2 };
 
 export function isTag(id: string): id is TagId {
   return Object.prototype.hasOwnProperty.call(TAGS, id);

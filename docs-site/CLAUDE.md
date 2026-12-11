@@ -94,10 +94,10 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
   `start.mdx`) gets `<Tags of="…" />` on the line after the heading, blank line between. The page
   header and the Finden page (`finden.mdx`, `<TagFinder />`) are built from them. `npm run tags`
   checks them (`-- --list` prints all).
-  - **Needs:** one of `no-ai`, `apple-ai` (Apple Intelligence or a German tutor), `apple-only`
+  - **Needs:** one of `no-ai`, `ai-model` (label "AI model": a German tutor, or Apple Intelligence), `apple-only`
     (only Apple Intelligence can run it: the keyboard, the Mac's Schreibhilfe), `tutor` (a
     German tutor only): the least the section needs to work. `pictures` when it needs a picture
-    source (picture model, your Mac, OpenRouter): alone, or with `apple-ai`/`tutor`, never with
+    source (picture model, your Mac, OpenRouter): alone, or with `ai-model`/`tutor`, never with
     `no-ai`. A section that's mostly no-AI with one optional AI extra stays `no-ai` (say the extra
     in the text).
   - **Skill, any:** `lesen hoeren sprechen schreiben wortschatz grammatik`.
@@ -111,13 +111,17 @@ docker build -f docs-site/Dockerfile -t kartei-docs .   # from the repo root
     `wip` (not finished; say so in the text too).
   - Verify each tag in code, like any other claim.
 - **Voice**: short and humble. No hype, no dates on plans, no "beta" or "free for now".
+- **The German tutor first, Apple Intelligence second.** Apple Intelligence is how you try the app
+  before downloading a tutor, not a feature to sell: weaker at German, and not on every device.
+  Where both work, name the tutor first ("the German tutor or Apple Intelligence"); the badge is
+  "AI model", not either name.
 - **One home per fact; other pages link to it.** Runs on your device / no account: one sentence on
   the home page, the detail on Das Modell. iCloud and "no server of ours": Einstellungen ▸ iCloud
   Sync. Picture sources, speed and prices: Das Modell ▸ Bilder (`/modelle/#bilder--pictures`).
   A feature page says where data goes only when it differs from that default: something that
   doesn't sync, or something sent to a service (tag `leaves`). No "on the device" asides.
 - **The badges say what a section needs; the text doesn't say it again.** No "needs no AI",
-  "works with Apple Intelligence or the tutor", "needs the German tutor" or "on iPad" sentence
+  "works with the tutor or Apple Intelligence", "needs the German tutor" or "on iPad" sentence
   when the section's tag already says it, and no page intro that sums up its sections' needs (the
   page header shows the combined badges). Write a need only when the badge can't carry it: one
   extra in a section that needs more than its tag (a tutor button in a no-AI section), a

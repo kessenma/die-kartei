@@ -11,7 +11,7 @@ type Have = 'any' | 'none' | 'apple' | 'tutor';
 const HAVE: { id: Have; label: string; rank: number; tag?: TagId }[] = [
   { id: 'any', label: 'Anything', rank: 9 },
   { id: 'none', label: 'No AI', rank: 0, tag: 'no-ai' },
-  { id: 'apple', label: 'Apple Intelligence', rank: 1, tag: 'apple-ai' },
+  { id: 'apple', label: 'Apple Intelligence', rank: 1, tag: 'apple-only' },
   { id: 'tutor', label: 'A German tutor', rank: 2, tag: 'tutor' },
 ];
 
@@ -66,7 +66,7 @@ export function TagFinderClient({ rows }: { rows: FinderRow[] }) {
     if (!tag || !isTag(tag)) return;
     const g = TAGS[tag].group;
     if (tag === 'no-ai') setHave('none');
-    else if (tag === 'apple-ai' || tag === 'apple-only') setHave('apple');
+    else if (tag === 'ai-model' || tag === 'apple-only') setHave('apple');
     else if (tag === 'tutor') setHave('tutor');
     else if (g === 'skill') setSkills([tag]);
     else if (g === 'level' && tag !== 'your-level') setLevel(tag);

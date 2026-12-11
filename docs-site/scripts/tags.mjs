@@ -4,7 +4,7 @@
 //   npm run tags            # problems + counts
 //   npm run tags -- --list  # every section and its tags
 //
-// Rules (lib/tags.ts): ids must exist; one needs tag (no-ai | apple-ai | apple-only | tutor) and/or pictures;
+// Rules (lib/tags.ts): ids must exist; one needs tag (no-ai | ai-model | apple-only | tutor) and/or pictures;
 // every ## section of a feature page (features/**, start.mdx) has a <Tags> line.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -15,7 +15,7 @@ const src = readFileSync(join(root, 'lib/tags.ts'), 'utf8');
 const block = src.slice(src.indexOf('export const TAGS'), src.indexOf('} satisfies'));
 const ids = [...block.matchAll(/^\s+'?([a-z0-9-]+)'?: \{ group: '(\w+)'/gm)].map((m) => [m[1], m[2]]);
 const group = Object.fromEntries(ids);
-const NEEDS = ['no-ai', 'apple-ai', 'apple-only', 'tutor'];
+const NEEDS = ['no-ai', 'ai-model', 'apple-only', 'tutor'];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
