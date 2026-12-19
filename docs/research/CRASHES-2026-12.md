@@ -24,6 +24,18 @@ Code references are to `~/ws/die-kartei` **main @ 20829f1e** unless a branch is 
   screen that auto-loads the tutor right after a memory kill sends the app back into the same
   kill. The app already has the signals needed to prevent this (see Group C).
 
+## Status (fixes)
+
+| Group | Status | Where |
+|---|---|---|
+| A · `0xdead10cc` | **Fixed on `nav-followups`** (needs a device check) | `BackgroundWork` around the background save + sync push, the reminders refresh and the downloader's commits |
+| B · jetsam | Open: needs Kyle's Speicher export or a paired device | — |
+| C · restore + preload loop | **Fixed on `nav-followups`** (checked on the sim with `simctl terminate`) | `NavRestore.launchPlan` + `LaunchSession` |
+| D · mic-less sim abort | **Fixed on `nav-followups`** (main's `start(onFinal:)`; the ai-verstanden `start(recordingTo:)` path is on that branch) | `SpeechRecognitionService` |
+| E · Android background kills | No fix needed | — |
+
+Details: docs/NAVIGATION.md ▸ Crash fixes (nav-followups).
+
 ## Crashes found, per source
 
 | Source | Reached? | Die Kartei crashes (6 wk) | Notes |
@@ -109,6 +121,14 @@ at or after `.background`:
 
 **Touches restore-last-screen or model loading?** Model loading indirectly: the downloader commit
 path. Not the restore code. `nav-redesign` did **not** change any of these files.
+
+**Fixed on `nav-followups`.** `Services/BackgroundWork.swift` (`begin(name) → Token`, `run`; the
+token ends once, by `end()` or the expiration handler; no-op on the Mac and in tests) around: the
+`.background` scene phase (memory release, `SyncManager.appWillResignActive`, and the reminders'
+refresh, now awaited inside the task), `appWillResignActive` itself (save skipped when
+`!hasChanges`), `PracticeReminderService.refresh`, the downloader's two `cache.storeFile` commits
+and `BackgroundModelDownloadSession.append(temporaryFile:)`. Tests: `BackgroundWorkTests` with a
+fake scheduler (pairing, expiry, no-op, overlap). The device check above is still owed.
 
 ---
 
@@ -202,6 +222,19 @@ and show the note, and the second relaunch should restore normally.
 `App/ContentView.swift`, `App/RoomsShell.swift` (added by nav-redesign),
 `Services/MLXGenerationService.swift` (unchanged).
 
+**Fixed on `nav-followups`.** The rule is `NavRestore.launchPlan(enabled:lastRestoreUnsettled:previous:)`
+in the core's `NavRestore.swift` (beside the 8-s guard it extends), with `PreviousSessionEnd`
+(`closedWhileInUse`, `interruptedLoad`) and `NavLaunchPlan` (trail or tab root, drop the trail,
+preload this session). After a bad end: the tab's root once, no preload for the session
+(`TutorPreloadRule.State.sessionAllows`), the interrupted-load note as before.
+`MemoryDiagnostics.previousSessionClosedInUse` is set in `beginSession()` (appState "active", not
+ended cleanly, version unchanged). `LaunchSession.start()` runs `beginSession()` +
+`takeInterruptedLoad()` once per process, called by ContentView's launch task, the shell's restore
+and the preload, so the restore never reads them before they're set. Tests: the rule table in
+`NavFollowupsTests` and the core's `NavLaunchPlanTests`. Sim check: a story restored after a
+normal end; after `simctl terminate` in front, Üben's root with `preload false`; the launch after
+restores again.
+
 ---
 
 ## Group D: simulator-only, AVAudioEngine input RPC timeout (dev artifact)
@@ -224,6 +257,11 @@ helps a real device with no input route. **Verify:** run the Verstanden read-alo
 simulator; it should show the unavailable state, not abort.
 
 **Touches restore or model loading?** No. nav-redesign didn't change it.
+
+**Fixed on `nav-followups`** (main's `start(onFinal:)`): `isInputAvailable` checked after the
+session is activated and before `inputNode`; `teardownAudio` touches `inputNode` only after a tap
+was installed (`cancel()` runs on every screen exit). The `start(recordingTo:onFinal:)` path on
+ai-verstanden / on-device-ai needs the same guard when that branch lands.
 
 ---
 

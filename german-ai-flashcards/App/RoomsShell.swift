@@ -219,10 +219,13 @@ struct RoomsShell: View {
 
     /// Open question 9: the app reopens on the last tab; this pushes that tab's last screens
     /// again (`NavRestore`): rooms, lists, a reader at its spot. Never twice in a row after a
-    /// launch that went down before the restore settled.
+    /// launch that went down before the restore settled, and never right after a session that
+    /// was killed on screen or mid tutor load (`NavRestore.launchPlan`, CRASHES-2026-12.md ▸ C).
     private func restoreLastScreen() {
         guard !didRestore else { return }
         didRestore = true
+        // The last session's end is read here at the latest, never after the restore.
+        LaunchSession.start()
         let defaults = UserDefaults.standard
         let unsettled = defaults.bool(forKey: NavRestore.pendingKey)
         defaults.removeObject(forKey: NavRestore.pendingKey)
@@ -232,8 +235,13 @@ struct RoomsShell: View {
         let debugArgs = ["nav.debugTab", "nav.debugRoom", "nav.debugSearch", "nav.debugSettings", "nav.debugPlusMenu"]
         if debugArgs.contains(where: { defaults.object(forKey: $0) != nil }) { return }
         #endif
-        guard NavRestore.shouldRestore(enabled: enabled, lastRestoreUnsettled: unsettled) else {
-            if unsettled { NavTrailStore.set([], for: selection) }
+        let plan = NavRestore.launchPlan(enabled: enabled, lastRestoreUnsettled: unsettled,
+                                         previous: LaunchSession.previous)
+        #if DEBUG
+        print("[restore] launch plan: \(plan.screens), drops trail \(plan.dropsTrail), preload \(plan.preloadsTutor)")
+        #endif
+        guard plan.screens == .lastTrail else {
+            if plan.dropsTrail { NavTrailStore.set([], for: selection) }
             return
         }
         let steps = NavRestore.restorable(NavTrailStore.trail(for: selection)) {

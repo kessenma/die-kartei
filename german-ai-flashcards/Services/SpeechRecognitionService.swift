@@ -36,6 +36,8 @@ final class SpeechRecognitionService {
     // was swapped out by `restart()` / `appendPunctuation(_:)` carry a stale value and
     // are ignored, so their cancellation error can't tear down the live session.
     private var recognitionGeneration = 0
+    /// A tap is on the input node (see `teardownAudio`).
+    private var tapInstalled = false
 
     // On-device recognition resets `formattedString` after each pause/utterance, so the whole
     // spoken turn is accumulated in `SpeechTranscript` (shared with Android).
@@ -108,6 +110,17 @@ final class SpeechRecognitionService {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
             try session.setActive(true, options: .notifyOthersOnDeactivation)
+            #if os(iOS)
+            // No input route (a simulator on a Mac without a microphone, a device with none):
+            // touching `audioEngine.inputNode` then can abort inside CoreAudio (an RPC timeout
+            // in `AURemoteIO::Initialize`, CRASHES-2026-12.md ▸ D). Say so instead.
+            guard session.isInputAvailable else {
+                try? session.setActive(false, options: .notifyOthersOnDeactivation)
+                self.onFinal = nil
+                availability = .unavailable("No microphone is available right now.")
+                return
+            }
+            #endif
 
             try startRecognitionTask(with: recognizer)
             isRecording = true
@@ -139,6 +152,7 @@ final class SpeechRecognitionService {
             let rms = Self.rms(of: buffer)
             Task { @MainActor in self?.level = rms }
         }
+        tapInstalled = true
 
         if !audioEngine.isRunning {
             audioEngine.prepare()
@@ -245,7 +259,12 @@ final class SpeechRecognitionService {
         if audioEngine.isRunning {
             audioEngine.stop()
         }
-        audioEngine.inputNode.removeTap(onBus: 0)
+        // Only when a tap was installed: `inputNode` itself builds the input unit, which is
+        // what aborts without an input route (`cancel()` runs on every screen exit).
+        if tapInstalled {
+            audioEngine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

@@ -136,11 +136,12 @@ private struct TutorPreload: ViewModifier {
                 isGenerating: service.isGenerating,
                 picturesBusy: StoryImageService.shared.isBusy,
                 fitsBudget: !MemoryBudget.isOverBudget(model) || MemorySaver.allowsOversizedModels,
-                isSystemModel: model == .appleIntelligence
+                isSystemModel: model == .appleIntelligence,
+                sessionAllows: LaunchSession.preloadsTutor
             )
             let go = TutorPreloadRule.shouldPreload(state)
             #if DEBUG
-            print("[preload] \(model.rawValue): \(go ? "loading" : "skip") (on disk \(state.isOnDisk), loaded \(state.isLoaded), busy \(state.isLoading || state.isGenerating || state.picturesBusy), fits \(state.fitsBudget))")
+            print("[preload] \(model.rawValue): \(go ? "loading" : "skip") (on disk \(state.isOnDisk), loaded \(state.isLoaded), busy \(state.isLoading || state.isGenerating || state.picturesBusy), fits \(state.fitsBudget), session \(state.sessionAllows))")
             #endif
             guard go else { return }
             // Not tied to the screen: leaving mid-load must not cancel a load halfway.

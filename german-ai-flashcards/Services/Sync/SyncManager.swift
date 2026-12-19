@@ -160,10 +160,16 @@ final class SyncManager {
     private var lastActivationSync: Date?
     #endif
 
-    /// Background: make sure the latest edits are queued before the app is suspended.
+    /// Background: make sure the latest edits are queued before the app is suspended. Inside a
+    /// background task, and the save skipped when nothing changed: both shorten the time the
+    /// store's lock is held around suspension (`0xdead10cc`, docs/research/CRASHES-2026-12.md ▸ A).
     func appWillResignActive() {
-        try? container?.mainContext.save()
-        coordinator?.pushLocalChanges()
+        BackgroundWork.run("sync.resignActive") {
+            if container?.mainContext.hasChanges == true {
+                try? container?.mainContext.save()
+            }
+            coordinator?.pushLocalChanges()
+        }
     }
 
     func syncNow() async { await coordinator?.syncNow() }

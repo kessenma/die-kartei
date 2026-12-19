@@ -9,8 +9,12 @@ import SwiftData
 /// moves every reminder forward, so an active learner never actually sees one.
 enum PracticeReminderService {
     /// Re-derive the reminder ladder from the learner's current settings and last-practice date.
+    /// Runs inside a background task: it fetches from the store, often right as the app leaves
+    /// the foreground (`0xdead10cc`, docs/research/CRASHES-2026-12.md ▸ A).
     @MainActor
     static func refresh(context: ModelContext, modelManager: any ReminderHost) async {
+        let work = BackgroundWork.begin("reminders.refresh")
+        defer { work.end() }
         await reschedule(
             lastActivity: latestActivityDate(in: context),
             enabled: modelManager.practiceRemindersEnabled,

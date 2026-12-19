@@ -225,11 +225,18 @@ enum MemoryDiagnostics {
 
     private static var marker: SessionMarker?
 
+    /// How the previous session ended, read by `beginSession()` before it opens this one: killed
+    /// while on screen ("Closed while in use": a memory kill or a crash; an app or iOS update
+    /// doesn't count). The launch restore reads it through `LaunchSession` (open question 9,
+    /// CRASHES-2026-12.md ▸ C).
+    private(set) static var previousSessionClosedInUse = false
+
     /// At launch: turn a still-open marker from last time into a log line, then open this
-    /// session's. The launch slot in `ContentView` calls this once, beside `takeInterruptedLoad`.
+    /// session's. Called once, through `LaunchSession.start()`, beside `takeInterruptedLoad`.
     static func beginSession() {
         if let previous = readMarker(), !previous.endedCleanly {
             reportUncleanExit(previous)
+            previousSessionClosedInUse = previous.appState == "active" && !versionChanged(since: previous)
         }
         marker = SessionMarker(
             launchedAt: Date(),
@@ -246,9 +253,12 @@ enum MemoryDiagnostics {
         verboseDidChange()
     }
 
+    private static func versionChanged(since previous: SessionMarker) -> Bool {
+        previous.appVersion != DeviceInfo.appVersion || previous.osVersion != DeviceInfo.osVersionNumber
+    }
+
     private static func reportUncleanExit(_ previous: SessionMarker) {
-        let versionChanged = previous.appVersion != DeviceInfo.appVersion
-            || previous.osVersion != DeviceInfo.osVersionNumber
+        let versionChanged = Self.versionChanged(since: previous)
         let reading = previous.lastReading ?? MemoryReading.now()
         let last = previous.lastReading.map { "Last seen with \($0.footprintMB) MB used and \($0.availableMB) MB free" }
 

@@ -974,16 +974,9 @@ struct ContentView: View {
             // happens to be loading.
             MemoryPressureMonitor.shared.startMonitoring()
 
-            // Was the last session closed by iOS, a crash, or the app switcher? The marker it
-            // left behind says, and lands in the memory log (Settings ▸ Speicher) with the last
-            // reading and the screen that was open.
-            MemoryDiagnostics.beginSession()
-
-            // A load still marked in-flight means the app went away mid-load last time — on a
-            // device that's tight for the model, that's iOS reclaiming it. Say so once.
-            if let interrupted = MLXGenerationService.takeInterruptedLoad() {
-                MemoryPressureMonitor.shared.noteInterruptedLoad(of: interrupted)
-            }
+            // How the last session ended (the memory log's session marker, a tutor load the app
+            // died in): read once, here or by the rooms shell's restore, whichever is first.
+            LaunchSession.start()
 
             // A retired model build still in the cache outranks the first-launch intro: those are
             // the learner's gigabytes, and after a retrain ordinary use quietly starts a fresh

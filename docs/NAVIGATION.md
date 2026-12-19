@@ -110,6 +110,7 @@ Standing rule from 23–27: **no platform-only features**. iOS/iPad/Mac and Andr
 | `nav.resumePoints` | JSON list of `ResumePoint` (key, offset, fraction, index, updatedAt), newest first, max 40 | where each story / text / song / Schreibblatt sheet was left; a room's Weiter. This device only |
 | `nav.restorePaths` | JSON `{tab: [step]}` (`room:hoeren`, `feature:diktat`, `kind:lieder`, `item:geschichten:<uuid>`) | each tab's trail of restorable screens (`NavTrailTracker`) |
 | `nav.restorePending` | Bool | set while a launch restore hasn't settled (8 s); found set at launch = no restore that once |
+| (no key) previous session's end | read once per launch (`LaunchSession`): "Closed while in use" from the memory log's session marker, or a tutor load the app died in | the launch after such an end opens the tab's root and loads no tutor ahead that session (`NavRestore.launchPlan`) |
 | `nav.restoreScreens` | `true` · `false` | Settings ▸ Appearance ▸ Reopen where you left off |
 | `tutor.preloadOnScreens` | `true` · `false` | Settings ▸ Appearance ▸ Load the tutor ahead (`TutorPreloadRule`) |
 | `nav.newTags.seen` | comma-separated feature ids | a NEU tag goes once its feature has been opened (`NewTags`) |
@@ -133,6 +134,7 @@ demo data, then wait ~3 s for the streak celebration):
 | `-nav.debugResume <points>` | records a resume point that far down the room's newest reader (with `-nav.debugTab ueben -nav.debugRoom lesen`), so the Weiter row shows "Weiter bei 50 %" |
 | `-nav.debugOpenWeiter 1` | the pushed room's Weiter row opens by itself, at its spot |
 | `-nav.restorePending 1` | the launch acts as if the last restore never settled: the tab opens at its root (crash guard) |
+| `-nav.debugClosedInUse 1` | the launch acts as if the last session was killed on screen: the tab's root, no tutor preload this session (logs `[launch]` / `[restore] launch plan`). Real path on the sim: `simctl terminate` while the app is in front; leave to another app first for a normal end |
 | `-nav.restoreScreens 0`, `-tutor.preloadOnScreens 0` | the two switches, off for one launch. Any `-nav.debug…` screenshot argument skips the launch restore on its own |
 
 ### Phase 1 build notes
@@ -322,12 +324,57 @@ Branch `nav-followups` off `nav-redesign` (W1 in Kyle's answers above).
 - Not on Android yet (standing rule: owed, see question 33): pins stay on the device, no resume
   points, no screen restore, no preload. The new core files compile there.
 
+### Crash fixes (nav-followups, from docs/research/CRASHES-2026-12.md)
+
+- **C · No restore + preload loop after a memory kill.** The 8-s guard only catches a restore that
+  dies at once; a memory kill on a tutor screen can come minutes later. `NavRestore.launchPlan`
+  (core, pure) takes the restore switch, the 8-s flag and the previous session's end
+  (`PreviousSessionEnd`: closed while in use, a tutor load the app died in) and returns what to
+  open (the saved trail or the tab's root), whether to drop the trail, and whether screens may
+  preload the tutor this session. After a bad end: the tab's root once, the trail dropped, no
+  preload for the whole session (`TutorPreloadRule.State.sessionAllows`); the existing
+  interrupted-load note still shows (`MemoryPressureMonitor.noteInterruptedLoad`). The next launch
+  restores as usual. An app/iOS update or a kill in the background doesn't count.
+  `MemoryDiagnostics.previousSessionClosedInUse` is set in `beginSession()` from the marker it
+  reads (appState "active", not ended cleanly, same version). Order: `LaunchSession.start()`
+  (`Services/LaunchSession.swift`) runs `beginSession()` + `takeInterruptedLoad()` once per
+  process; ContentView's launch task, the rooms shell's `restoreLastScreen` and the preload all
+  call it, so the restore can't read the diagnostics before they're set (SwiftUI gives no order
+  between the shell's `onAppear` and ContentView's `.task`). Checked on the sim (iPhone): story
+  open → app to Settings → terminate → relaunch = `launch plan: lastTrail`, the story at its spot;
+  story open → `simctl terminate` in front → relaunch = `closed in use true`, `launch plan: tabRoot
+  … preload false`, Üben's root; the launch after = `lastTrail` again.
+- **A · `0xdead10cc` (suspended holding a file lock, iPad).** `Services/BackgroundWork.swift`:
+  `BackgroundWork.begin(name) → Token` / `run(name) { }` wrap `beginBackgroundTask` /
+  `endBackgroundTask` (thread-safe; `UIApplication.shared` captured at launch by `install()` in
+  the app delegate). A token ends exactly once, by `end()` or by the expiration handler. No-op on
+  the Mac and in tests (no scheduler). Used by: the `.background` scene phase (memory release, the
+  sync save + push, and the practice reminders' refresh, now awaited inside the task instead of a
+  loose Task); `SyncManager.appWillResignActive` (also skips `save()` when nothing changed);
+  `PracticeReminderService.refresh`; the model downloader's commits (`cache.storeFile` of a cached
+  blob and of a finished partial, under swift-huggingface's flock) and the background session's
+  `append(temporaryFile:)` (delegate callbacks, sweep).
+- **D · mic-less simulator abort.** `SpeechRecognitionService.start` checks
+  `AVAudioSession.isInputAvailable` (iOS) after activating the session and before
+  `audioEngine.inputNode`; without input it shows "No microphone is available right now.".
+  `teardownAudio` touches `inputNode` only when a tap was installed (`cancel()` runs on every
+  screen exit).
+- Tests: `NavFollowupsTests` ▸ launch plan (clean → trail + preload; killed in use / interrupted
+  load → root, trail dropped, no preload; 8-s guard; switch off; one bad end costs one launch),
+  `sessionAllows` in the preload rule; `BackgroundWorkTests` (begin/end paired, expiry ends once,
+  no scheduler / no time = no-op, overlapping tasks); core `NavLaunchPlanTests`.
+- Needs a device: a real memory kill with E4B on the iPad (the relaunch should open the room's
+  root with the note, the next one restore), and the background-task fix (start a model download
+  or edit a deck, Home, lock a minute, reopen: no cold launch, no new "Closed in the background"
+  row in Settings ▸ Speicher; `asc testflight crashes list` shows no new `0xdead10cc`).
+
 ## Open questions
 
 (numbered; agents append here instead of asking in chat)
 
 Answer on your phone: https://questions.diekartei.app/b/nav-redesign (the ids match; 12 and 13 are
-left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App Store captures).
+left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App Store captures;
+29–38 added from nav-followups, with sim shots).
 
 1. **iPad sidebar order.** SwiftUI lists the five tabs first (Heute, Üben, Grammatik, Meins,
    Einstellungen), then the sections (Räume, Ziele, Meins kinds), so Settings sits in the top group
@@ -424,7 +471,13 @@ left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App St
     Weiter spot on the iPhone. Sync them like the pins?
 37. **Not checked on the simulator** (idb taps fail): the back button out of a restored screen, the
     iPad's floating tab bar with the sidebar folded, and the Schreibblatt scrolling back. Worth a look
-    on the iPad.
+    on the iPad. Seen since on the iPad Pro 13 sim (Settings ▸ Appearance shot): with the sidebar
+    folded, the bar at the top lists the section names (Heute · Today, Üben · Practice, Ziele · Goals
+    …), not the five tabs.
+38. **After a crash: the tab's root once** (crash fix C above): after a session that was killed while
+    on screen or died mid tutor load, the next launch opens the tab's first screen and loads no tutor
+    ahead that session; the launch after reopens as usual. Keep, ask "Reopen where you were?"
+    instead, or always reopen?
 
 ## Android notes (for phase 3)
 

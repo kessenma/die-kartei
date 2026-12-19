@@ -136,6 +136,9 @@ actor ResumableModelDownloader {
             if let blob = cache.cachedBlobPath(repo: repo, kind: .model, etag: meta.etag) {
                 let blobSize = (try? blob.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init)
                 if expectedSize == nil || blobSize == expectedSize {
+                    // storeFile holds a flock on the cache: finish it before any suspension.
+                    let work = BackgroundWork.begin("download.link")
+                    defer { work.end() }
                     try await cache.storeFile(
                         at: blob, repo: repo, kind: .model,
                         revision: pin.commitHash, filename: entry.path, etag: meta.etag
@@ -167,11 +170,18 @@ actor ResumableModelDownloader {
             }
 
             let partial = partialURL(repoID: repoID, path: entry.path, etag: meta.etag)
-            try await cache.storeFile(
-                at: partial, repo: repo, kind: .model,
-                revision: pin.commitHash, filename: entry.path, etag: meta.etag
-            )
-            try? FileManager.default.removeItem(at: partial)
+            // The commit: storeFile copies the blob under swift-huggingface's `FileLock` (flock).
+            // A suspension mid-copy with the lock held is a `0xdead10cc` kill
+            // (docs/research/CRASHES-2026-12.md ▸ A), so it runs in a background task.
+            do {
+                let work = BackgroundWork.begin("download.commit")
+                defer { work.end() }
+                try await cache.storeFile(
+                    at: partial, repo: repo, kind: .model,
+                    revision: pin.commitHash, filename: entry.path, etag: meta.etag
+                )
+                try? FileManager.default.removeItem(at: partial)
+            }
             await emit(entry.path, expectedSize ?? 0, force: true)
         }
 
@@ -729,6 +739,10 @@ nonisolated final class BackgroundModelDownloadSession: NSObject, URLSessionDown
     /// whole settle step for orphaned payloads (relaunch replay, sweep), where no live response
     /// is around to header-check — the size check is what guards integrity there.
     private func append(temporaryFile temp: URL, per spec: TransferSpec) throws {
+        // Often runs when the background session wakes the app, or as it leaves: keep the
+        // background time until the partial is written and closed (CRASHES-2026-12.md ▸ A).
+        let work = BackgroundWork.begin("download.append")
+        defer { work.end() }
         defer { try? FileManager.default.removeItem(at: temp) }
         let readHandle = try FileHandle(forReadingFrom: temp)
         defer { try? readHandle.close() }

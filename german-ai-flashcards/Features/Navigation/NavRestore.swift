@@ -8,7 +8,9 @@
 //  pushes it again at launch. Mid-exercise screens (covers, sheets, a chat) never join the
 //  trail, so a relaunch lands on the screen they were opened from. A thing that's gone cuts the
 //  trail there; a launch after a restore that didn't survive skips restoring once, so a screen
-//  that crashes can't trap the app in a crash loop. Plus the rule for loading the tutor in the
+//  that crashes can't trap the app in a crash loop, and so does a launch after a session that was
+//  killed on screen or mid tutor load (`launchPlan`, which also holds the tutor preload back for
+//  that session). Plus the rule for loading the tutor in the
 //  background when a screen's next step needs it. Foundation-only, shared with Android.
 //
 
@@ -98,8 +100,51 @@ nonisolated enum NavRestore {
     /// settled: the app went down on (or soon after) the restored screen, so this once the tab
     /// opens at its root.
     static func shouldRestore(enabled: Bool, lastRestoreUnsettled: Bool) -> Bool {
-        enabled && !lastRestoreUnsettled
+        launchPlan(enabled: enabled, lastRestoreUnsettled: lastRestoreUnsettled, previous: .clean).screens == .lastTrail
     }
+
+    /// What this launch reopens, and whether screens may load the tutor ahead this session
+    /// (CRASHES-2026-12.md ▸ C). The 8-s guard above catches a restore that dies at once; a
+    /// memory kill on a tutor screen can come minutes later. So when the last session was
+    /// killed while on screen, or died mid tutor load, this launch opens the tab's root (never
+    /// the deep trail) and loads nothing ahead: restoring that screen and loading its tutor at
+    /// once would walk straight back into the same kill. The next launch restores as usual.
+    static func launchPlan(enabled: Bool, lastRestoreUnsettled: Bool, previous: PreviousSessionEnd) -> NavLaunchPlan {
+        let troubled = previous.closedWhileInUse || previous.interruptedLoad
+        let deep = enabled && !lastRestoreUnsettled && !troubled
+        return NavLaunchPlan(
+            screens: deep ? .lastTrail : .tabRoot,
+            dropsTrail: lastRestoreUnsettled || troubled,
+            preloadsTutor: !troubled
+        )
+    }
+}
+
+/// How the previous session ended, as the launch's diagnostics read it
+/// (`MemoryDiagnostics.beginSession`, `MLXGenerationService.takeInterruptedLoad`).
+nonisolated struct PreviousSessionEnd: Equatable, Sendable {
+    /// Killed while on screen ("Closed while in use": a memory kill or a crash). Not set for a
+    /// kill in the background, a swipe from the app switcher, or an app / iOS update.
+    var closedWhileInUse: Bool
+    /// A tutor load was still running when the app went.
+    var interruptedLoad: Bool
+
+    static let clean = PreviousSessionEnd(closedWhileInUse: false, interruptedLoad: false)
+}
+
+/// The launch's decision (`NavRestore.launchPlan`).
+nonisolated struct NavLaunchPlan: Equatable, Sendable {
+    enum Screens: Equatable, Sendable {
+        /// The selected tab's saved trail (rooms, lists, a reader at its spot).
+        case lastTrail
+        /// The selected tab's first screen.
+        case tabRoot
+    }
+    var screens: Screens
+    /// Forget the selected tab's saved trail (it ended badly).
+    var dropsTrail: Bool
+    /// Screens may load their tutor ahead (`TutorPreloadRule`) this session.
+    var preloadsTutor: Bool
 }
 
 /// Every tab's trail as screens come and go. A restored path needs one exception: the tab's
@@ -164,10 +209,13 @@ nonisolated enum TutorPreloadRule {
         var fitsBudget: Bool
         /// Apple Intelligence has nothing to load.
         var isSystemModel: Bool
+        /// This session's launch allows loading ahead: not after a session that was killed on
+        /// screen or mid load (`NavLaunchPlan.preloadsTutor`).
+        var sessionAllows: Bool = true
     }
 
     static func shouldPreload(_ s: State) -> Bool {
-        s.enabled && s.isOnDisk && !s.isLoaded && !s.isLoading && !s.isGenerating && !s.picturesBusy
-            && s.fitsBudget && !s.isSystemModel
+        s.enabled && s.sessionAllows && s.isOnDisk && !s.isLoaded && !s.isLoading && !s.isGenerating
+            && !s.picturesBusy && s.fitsBudget && !s.isSystemModel
     }
 }

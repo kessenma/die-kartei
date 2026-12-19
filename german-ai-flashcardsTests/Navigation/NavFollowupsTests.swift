@@ -302,5 +302,135 @@ import Testing
         #expect(!TutorPreloadRule.shouldPreload(s))
         s = ready; s.isSystemModel = true
         #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.sessionAllows = false     // after a kill on screen / mid load
+        #expect(!TutorPreloadRule.shouldPreload(s))
+    }
+
+    // MARK: Launch plan after a bad end (CRASHES-2026-12.md ▸ C)
+
+    @Test func aCleanEndRestoresTheTrailAndPreloads() {
+        let plan = NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: false, previous: .clean)
+        #expect(plan == NavLaunchPlan(screens: .lastTrail, dropsTrail: false, preloadsTutor: true))
+    }
+
+    @Test func aKillWhileInUseOpensTheTabRootWithoutPreload() {
+        // A memory kill on a tutor screen, minutes after the 8-s guard settled.
+        let previous = PreviousSessionEnd(closedWhileInUse: true, interruptedLoad: false)
+        let plan = NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: false, previous: previous)
+        #expect(plan == NavLaunchPlan(screens: .tabRoot, dropsTrail: true, preloadsTutor: false))
+    }
+
+    @Test func anInterruptedLoadOpensTheTabRootWithoutPreload() {
+        let previous = PreviousSessionEnd(closedWhileInUse: false, interruptedLoad: true)
+        let plan = NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: false, previous: previous)
+        #expect(plan.screens == .tabRoot)
+        #expect(plan.dropsTrail)
+        #expect(!plan.preloadsTutor)
+        let both = PreviousSessionEnd(closedWhileInUse: true, interruptedLoad: true)
+        #expect(NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: false, previous: both).screens == .tabRoot)
+    }
+
+    @Test func theEightSecondGuardStillWorksAfterACleanEnd() {
+        let plan = NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: true, previous: .clean)
+        #expect(plan == NavLaunchPlan(screens: .tabRoot, dropsTrail: true, preloadsTutor: true))
+    }
+
+    @Test func switchedOffKeepsTheTrailAndStillSkipsPreloadAfterAKill() {
+        // Off: never a deep restore, the trail kept for when it's switched back on.
+        #expect(NavRestore.launchPlan(enabled: false, lastRestoreUnsettled: false, previous: .clean)
+                == NavLaunchPlan(screens: .tabRoot, dropsTrail: false, preloadsTutor: true))
+        // The preload decision doesn't depend on the restore switch.
+        let killed = PreviousSessionEnd(closedWhileInUse: true, interruptedLoad: false)
+        #expect(!NavRestore.launchPlan(enabled: false, lastRestoreUnsettled: false, previous: killed).preloadsTutor)
+    }
+
+    @Test func oneBadEndCostsOneLaunch() {
+        // The launch after the kill opened the root and ended cleanly: the next one restores.
+        let killed = PreviousSessionEnd(closedWhileInUse: true, interruptedLoad: false)
+        #expect(NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: false, previous: killed).screens == .tabRoot)
+        #expect(NavRestore.launchPlan(enabled: true, lastRestoreUnsettled: false, previous: .clean).screens == .lastTrail)
+    }
+}
+
+// MARK: - Background work (CRASHES-2026-12.md ▸ A)
+
+/// Records begin/end; `expire()` plays the system's time running out.
+nonisolated private final class FakeBackgroundTasks: BackgroundTaskScheduling, @unchecked Sendable {
+    private let lock = NSLock()
+    private var nextID = 1
+    private(set) var begun: [Int] = []
+    private(set) var ended: [Int] = []
+    private var expirations: [Int: @Sendable () -> Void] = [:]
+    var available = true
+
+    func begin(name: String, onExpire: @escaping @Sendable () -> Void) -> Int? {
+        lock.lock(); defer { lock.unlock() }
+        guard available else { return nil }
+        let id = nextID
+        nextID += 1
+        begun.append(id)
+        expirations[id] = onExpire
+        return id
+    }
+
+    func end(_ id: Int) {
+        lock.lock(); defer { lock.unlock() }
+        ended.append(id)
+    }
+
+    func expire(_ id: Int) {
+        lock.lock()
+        let handler = expirations[id]
+        lock.unlock()
+        handler?()
+    }
+}
+
+@MainActor
+struct BackgroundWorkTests {
+    @Test func beginAndEndArePaired() {
+        let fake = FakeBackgroundTasks()
+        let token = BackgroundWork.begin("save", scheduler: fake)
+        #expect(fake.begun == [1])
+        #expect(fake.ended.isEmpty)
+        token.end()
+        #expect(fake.ended == [1])
+        // A second end is a no-op.
+        token.end()
+        #expect(fake.ended == [1])
+    }
+
+    @Test func expiryEndsTheTaskOnceEvenIfTheWorkEndsLater() {
+        let fake = FakeBackgroundTasks()
+        let token = BackgroundWork.begin("download.commit", scheduler: fake)
+        fake.expire(1)
+        #expect(fake.ended == [1])
+        #expect(token.isEnded)
+        token.end()                       // the work finishing afterwards
+        #expect(fake.ended == [1])
+    }
+
+    @Test func noSchedulerOrNoTimeIsANoOp() {
+        // The Mac (and unit tests): no scheduler installed.
+        let none = BackgroundWork.begin("save", scheduler: nil)
+        none.end()
+        #expect(none.isEnded)
+        // iOS with no background time left: nothing to end.
+        let fake = FakeBackgroundTasks()
+        fake.available = false
+        let token = BackgroundWork.begin("save", scheduler: fake)
+        token.end()
+        #expect(fake.begun.isEmpty)
+        #expect(fake.ended.isEmpty)
+    }
+
+    @Test func overlappingTasksEndTheirOwnIDs() {
+        let fake = FakeBackgroundTasks()
+        let outer = BackgroundWork.begin("app.background", scheduler: fake)
+        let inner = BackgroundWork.begin("sync.resignActive", scheduler: fake)
+        inner.end()
+        outer.end()
+        #expect(fake.begun == [1, 2])
+        #expect(fake.ended == [2, 1])
     }
 }

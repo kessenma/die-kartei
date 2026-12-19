@@ -18,6 +18,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        // Background time for lock-holding work (saves, the model downloader's commit): first,
+        // because the download session below can replay a finished segment at once.
+        BackgroundWork.install()
         // Recreate the background download session on every launch: transfers that finished
         // or failed while the app was gone deliver their callbacks now and get settled into
         // their partial files, not only once a download screen happens to start one.
@@ -199,21 +202,36 @@ struct german_ai_flashcardsApp: App {
                     // enough to lose the open conversation's in-flight turn. Shed the model on the
                     // devices that have no room to spare for it; the screen that was using it
                     // reloads it on return (see `MLXGenerationService.releaseMemory(reason:)`).
+                    //
+                    // iCloud Sync: queue the latest edits before suspension (a store save + the
+                    // sync engine's state write); on return, send and fetch (CloudKit pushes can
+                    // be late or dropped). A Mac app is rarely `.background`; switching to another
+                    // app makes it `.inactive`.
+                    //
+                    // Keep practice reminders anchored to the real last-practice date: re-derive the
+                    // ladder whenever the app enters or leaves the foreground. Leaving captures any
+                    // practice done this session; entering picks up permission or settings changes.
+                    //
+                    // All of it inside one background task, the reminders awaited rather than left
+                    // running: a store lock still held when iOS suspends the app gets it killed
+                    // (`0xdead10cc`, docs/research/CRASHES-2026-12.md ▸ A).
                     if phase == .background {
+                        let work = BackgroundWork.begin("app.background")
                         coordinator.mlxService.releaseMemory(reason: .background)
+                        SyncManager.shared.appWillResignActive()
+                        Task { @MainActor in
+                            await PracticeReminderService.refresh(
+                                context: container.mainContext,
+                                modelManager: modelManager
+                            )
+                            work.end()
+                        }
                     }
-                    // iCloud Sync: queue the latest edits before suspension; on return, send and
-                    // fetch (CloudKit pushes can be late or dropped). A Mac app is rarely
-                    // `.background`; switching to another app makes it `.inactive`.
-                    if phase == .background { SyncManager.shared.appWillResignActive() }
                     #if os(macOS)
                     if phase == .inactive { SyncManager.shared.appWillResignActive() }
                     #endif
                     if phase == .active { Task { await SyncManager.shared.appBecameActive() } }
-                    // Keep practice reminders anchored to the real last-practice date: re-derive the
-                    // ladder whenever the app enters or leaves the foreground. Leaving captures any
-                    // practice done this session; entering picks up permission or settings changes.
-                    if phase == .active || phase == .background {
+                    if phase == .active {
                         Task { @MainActor in
                             await PracticeReminderService.refresh(
                                 context: container.mainContext,
