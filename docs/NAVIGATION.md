@@ -210,6 +210,9 @@ The full list with file paths is `docs/navigation/label_allowlist.txt`. In short
 
 (numbered; agents append here instead of asking in chat)
 
+Answer on your phone: https://questions.diekartei.app/b/nav-redesign (the ids match; 12 and 13 are
+left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App Store captures).
+
 1. **iPad sidebar order.** SwiftUI lists the five tabs first (Heute, Üben, Grammatik, Meins,
    Einstellungen), then the sections (Räume, Ziele, Meins kinds), so Settings sits in the top group
    rather than at the bottom as in board p4. Moving every tab into sections would fix the order but
