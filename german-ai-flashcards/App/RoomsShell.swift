@@ -4,8 +4,9 @@
 //
 //  The rooms layout's window (docs/NAVIGATION.md): a system TabView with five tabs, Heute · Üben ·
 //  Grammatik · Meins · Settings. With `.sidebarAdaptable` the same tabs become a sidebar on iPad
-//  (and the Mac's tab-bar style), where the rooms sit under Üben and Ziele and the kinds under
-//  Meins; the iPhone's bar shows only the five. Settings ▸ Appearance ▸ Navigation ▸ Klassisch
+//  (and the Mac's tab-bar style), every place in a section (`NavSidebarSection`): the rooms under
+//  Üben and Ziele, the kinds under Meins, Settings last; the iPhone's bar shows only the five. The
+//  selected tab's last screens are pushed again at launch (`NavRestore`, open question 9). Settings ▸ Appearance ▸ Navigation ▸ Klassisch
 //  brings back the old four-tab shell (ContentView.tabShell), which is untouched.
 //
 //  What the old custom NavBar did, here: the generating pulse is a badge on Meins (where the deck

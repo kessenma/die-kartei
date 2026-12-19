@@ -30,21 +30,21 @@ Decided by the agent (change by message):
 
 From https://questions.diekartei.app/b/nav-redesign (all 26 answered). "Default" = the app already does it; changes are listed with the follow-up that takes them.
 
-- **1. Settings in the sidebar's top group**: Tabs into sections (Settings last, one-item sections) → **W1**
+- **1. Settings in the sidebar's top group**: Tabs into sections (Settings last, one-item sections) → **W1** — **built** (nav-followups)
 - **2. Search stays inside Üben**: default — Search inside Üben (current default)
 - **3. Plan tick when started, not finished**: default — Tick when started (current default)
 - **4. Four rows in the plan**: default — 4 rows (current default) *Note:* I am fine with having 4 rows, but I want to enhance the goal selection for users in this app. For example, I am using and creating this app to prepare for German IT job interviews, and one of the exercises I am over indexing on is vocab. I am especially finding the iPad exercises with writing German IT vocab words with my Apple Pencil helpful to reinforce learning this vocab. the grammar exercises are important to me too, but I am a bit more ok with not focusing on them as much. but I want to setup this app to have a richer "goal" selection. maybe could have something in the onboarding to help identify the users goals, but some other goals I could see from people using this app are: learning basic from a beginner standpoint, trying to learn German for a specific industry (like me with IT), trying to learn basic German for traveling and ordering food from markets, restaurants, coffeeshops, etc, preparing for a formal exam (Goethe, etc), practicing German "for fun", learning German as a second or third language. and any other potential goals you can think of, but depending what a user selects for their goal this goal section should reflect that. Should also be able to adjust your goal after you pick one. → **goals research**
-- **5. Pins stay on this device**: Sync pins through iCloud (more work) → **W1**
+- **5. Pins stay on this device**: Sync pins through iCloud (more work) → **W1** — **built** (nav-followups)
 - **6. Segments: Lernen · Statistik**: default — Lernen · Statistik (current default)
 - **7. Badges on Meins and Settings**: default — Fine as is (current default)
-- **8. Weiter = newest item, not a saved spot**: Resume the exact spot (line, page): more work *Note:* I know it is more work, but makes the app seem higher quality. → **W1**
-- **9. App opens on the last tab**: default — Last tab used (current default) *Note:* yeah this would be a good upgrade. then also if you're on a page that needs a model it loads the model in the background as you're going too. I've had the app crash on me a bit, so it would be nice to have it open where I left off instead of the homepage. → **W1 (+ crash research)**
+- **8. Weiter = newest item, not a saved spot**: Resume the exact spot (line, page): more work *Note:* I know it is more work, but makes the app seem higher quality. → **W1** — **built** (nav-followups)
+- **9. App opens on the last tab**: default — Last tab used (current default) *Note:* yeah this would be a good upgrade. then also if you're on a page that needs a model it loads the model in the background as you're going too. I've had the app crash on me a bit, so it would be nice to have it open where I left off instead of the homepage. → **W1 (+ crash research)** — **built** (nav-followups; crash research separate)
 - **10. Tutor card is a one-line row**: default — Fine as is (current default)
 - **11. Quick fixes also in Klassisch**: default — Fine as is (current default)
 - **14. German word for the streak**: default — Deine Serie (current default) *Note:* I think I had some spike at some point to look into changing the subtitles across the app to be in German, in English, or both (how it is now), but.. I am not sure how far along I go with that and that is a bit uplift too.
 - **15. Settings rows in Beide**: default — English rows in Beide (current default)
 - **16. Translate English-only labels?**: Do a translation pass → **later (translation pass)**
-- **17. Some labels switch on next redraw**: Full refresh on change (tabs go back to their start) → **W1**
+- **17. Some labels switch on next redraw**: Full refresh on change (tabs go back to their start) → **W1** — **built** (nav-followups)
 - **18. German-only values in English mode**: default — Fine as is (current default)
 - **19. What stays unswept**: default — Fine as is (current default)
 - **20. A test could read the wrong mode**: default — Fine as is (current default)
@@ -67,6 +67,7 @@ Standing rule from 23–27: **no platform-only features**. iOS/iPad/Mac and Andr
 | 2 | Label setting swept through the rest of the app (~820 literal "X · Y" strings in ~210 files) | build agent | built, awaiting Kyle (branch `nav-labels`, merged) |
 | 3 | Android: same tabs and screens (plain bottom bar, no sidebar), emulator + Pixel | build agent | built, awaiting Kyle (branch `nav-android`, merged) |
 | 4 | Docs site: every shot and path that shows Home/Library/All Activities/For You; App Store raw captures (iPhone 6.9", iPad 13", Mac) | agent + Kyle (Affinity) | docs done on branch; App Store raws in ~/ws/kartei-appstore-raw/2026-12-nav (Kyle: Affinity; iPad portrait only, no Mac) |
+| W1 | Follow-ups from Kyle's answers: sidebar sections (1), pins sync (5), Weiter at the exact spot (8), reopen the last screen + tutor preload (9), full refresh on a label change (17) | build agent | built, awaiting Kyle (branch `nav-followups`) |
 | 5 | Kyle tries the TestFlight build; remove the classic switch; merge to main | Kyle, then agent | — |
 
 ## Target structure
@@ -104,7 +105,13 @@ Standing rule from 23–27: **no platform-only features**. iOS/iPad/Mac and Andr
 | `nav.layout` | `rooms` (Neu) · `classic` (Klassisch) | Settings ▸ Appearance ▸ Navigation. `NavLayout` |
 | `ui.labelLanguage` | `both` (Beide) · `german` (Deutsch) · `english` | Settings ▸ Appearance ▸ Beschriftungen · Labels. `LabelLanguage` |
 | `nav.selectedTab` | `heute` · `ueben` · `grammatik` · `meins` · `settings` · `room:<room>` · `kind:<kind>` | the rooms layout's tab, remembered across launches (`NavTab.rawValue`) |
-| `meins.pins` | `kind:uuid` lines, newest first, max 12 | Meins ▸ long-press ▸ Anheften. On this device only, not synced |
+| `meins.pins` | `kind:uuid` lines, newest first, max 12 | Meins ▸ long-press ▸ Anheften. Synced through iCloud on iOS/Mac (`MeinsPinsSyncDocument`); on Android this device only |
+| `meins.pins.meta` | JSON: `setAt` + `pinnedAt` per key | what the pin sync merges by (`MeinsPins.Meta`), written with every pin change (`MeinsPinsStore`) |
+| `nav.resumePoints` | JSON list of `ResumePoint` (key, offset, fraction, index, updatedAt), newest first, max 40 | where each story / text / song / Schreibblatt sheet was left; a room's Weiter. This device only |
+| `nav.restorePaths` | JSON `{tab: [step]}` (`room:hoeren`, `feature:diktat`, `kind:lieder`, `item:geschichten:<uuid>`) | each tab's trail of restorable screens (`NavTrailTracker`) |
+| `nav.restorePending` | Bool | set while a launch restore hasn't settled (8 s); found set at launch = no restore that once |
+| `nav.restoreScreens` | `true` · `false` | Settings ▸ Appearance ▸ Reopen where you left off |
+| `tutor.preloadOnScreens` | `true` · `false` | Settings ▸ Appearance ▸ Load the tutor ahead (`TutorPreloadRule`) |
 | `nav.newTags.seen` | comma-separated feature ids | a NEU tag goes once its feature has been opened (`NewTags`) |
 | `heute.done` | JSON: today's day stamp + checked rows | Heute ▸ Dein Plan. A row is checked when started from the plan; the log resets each day (`HeuteDoneLog`) |
 
@@ -122,6 +129,11 @@ demo data, then wait ~3 s for the streak celebration):
 | `-nav.debugSettings appearance` | Settings ▸ Appearance (the two switches) |
 | `-nav.layout classic`, `-ui.labelLanguage english\|german` | the settings themselves, for one launch |
 | `-classNotes.debugSeed 1 -classNotes.intro.seen 1` | demo courses with open homework, past the Deutschkurs intro (for the Deutschkurs room) |
+| `-nav.debugLabelSwitch english\|german\|both` | ~3 s after launch, switches the label language as the picker would (writes the real key): the full refresh, back on Appearance when launched with `-nav.debugTab settings -nav.debugSettings appearance` |
+| `-nav.debugResume <points>` | records a resume point that far down the room's newest reader (with `-nav.debugTab ueben -nav.debugRoom lesen`), so the Weiter row shows "Weiter bei 50 %" |
+| `-nav.debugOpenWeiter 1` | the pushed room's Weiter row opens by itself, at its spot |
+| `-nav.restorePending 1` | the launch acts as if the last restore never settled: the tab opens at its root (crash guard) |
+| `-nav.restoreScreens 0`, `-tutor.preloadOnScreens 0` | the two switches, off for one launch. Any `-nav.debug…` screenshot argument skips the launch restore on its own |
 
 ### Phase 1 build notes
 
@@ -239,6 +251,77 @@ The full list with file paths is `docs/navigation/label_allowlist.txt`. In short
 - **English-only labels** (no German half today, e.g. "Start Review", "Card settings…", most Settings
   screens below the root) stay English in Deutsch mode: see open question 16.
 
+### Follow-ups (nav-followups)
+
+Branch `nav-followups` off `nav-redesign` (W1 in Kyle's answers above).
+
+- **17 · Full refresh on a label change.** `ContentView.shell` is keyed on `ui.labelLanguage`
+  (`.id(labelLanguage)`): every tab rebuilds at its first screen, so no label built as a String
+  keeps the old language. Sheets, covers and overlays hang off ContentView above the shell and
+  stay. A learner on the Settings tab lands back on Settings ▸ Appearance (`labelRefresh`, the
+  `.appearance` route after 0.35 s); the Mac's sidebar style keeps Settings in its own window,
+  which isn't rebuilt.
+- **1 · Sidebar sections.** `NavSidebarSection` (core, pure) is the order: Heute · Today ▸ Heute;
+  Üben · Practice ▸ Üben + the six skill rooms; Ziele ▸ Deutschkurs, Beruf; Grammatik ▸ Grammatik;
+  Meins · Library ▸ Meins + its kinds with counts; Einstellungen ▸ Einstellungen (last). At
+  regular width `RoomsShell` builds only sections (loose tabs would be listed above them); the
+  five tabs keep `.automatic` visibility for the floating bar, rooms and kinds are hidden there.
+  Compact width (iPhone, split view) builds the plain five tabs. The Mac's rooms sidebar, its
+  icon rail and the Go menu take the same sections without Settings (`MacRoomsSidebar.sections`).
+- **5 · Pins sync.** A sync document, `MeinsPinsSyncDocument` (kind `MeinsPins`,
+  `Services/Sync/SyncDocuments.swift`; merge row in ICLOUD_SYNC.md): `pins` keyed by item →
+  pinned-at (keyed three-way merge: pins from every device are kept, an unpin is honoured),
+  `order` + `setAt` as one group (the newest change's order). `MeinsPins.resolve` (core) puts pins
+  the winning order doesn't know first, newest first, cap 12. `MeinsPinsStore` writes
+  `meins.pins` and `meins.pins.meta` together; pins from before this build travel with the
+  oldest dates. Meins' footer says pins follow you with iCloud Sync on.
+- **8 · Weiter at the exact spot.** `ResumePoint` (core, Foundation-only, `core_files.txt`):
+  offset, share of the page, optional unit index, when it was left; `ResumePoints.weiter` picks the
+  room's thing left most recently that still exists. Screens record on the way out and when the
+  app leaves the foreground, and scroll back when opened with `\.resumeTarget`
+  (`ResumeSupport.swift`): `.resumableScroll` on the story, text and song readers' Lists (the
+  List's `UIScrollView` is found by frame, `ScrollViewLocator`: SwiftUI's `ScrollPosition` does
+  not move a List; restore waits for the page to be long enough, else the same share after 1.6 s),
+  `.pencilResume` on the Schreibblatt canvas (sheet space, `PencilBoard.sheetHeight`, refreshed
+  every 4 s while writing). Weiter targets:
+
+  | Room | Weiter opens | Status |
+  |---|---|---|
+  | Wortschatz | the paused deck at its card (`pausedAt`, existing); caption "Pausiert bei Karte 12" | done (caption new) |
+  | Lesen | the story or text left last, at its spot ("Weiter bei 40 %") | done, checked on the sim |
+  | Hören | the song left last, at its spot | done (same modifier; no song in the sim's demo data) |
+  | Schreiben | the Schreibblatt sheet left last at its spot on the page (iPad canvas); else the newest journal entry (the editor, no scroll spot) | done, not checked (needs an iPad with a written sheet) |
+  | Sprechen | the newest chat itself, at its newest message (`ConversationListView(opensConversation:)`) | done |
+  | Spiele | — (rounds aren't saved mid-game) | not done |
+  | Deutschkurs, Beruf | their own hubs, unchanged | not done |
+
+  Meins rows for a Schreibblatt sheet or a chat now open that sheet / chat (was: the kind's list).
+- **9 · Reopen where you left off.** Screens safe to rebuild mark themselves
+  (`.navRestoreStep`): `RoomDestination`, `FeatureDestination`, `KindDestination`, and the story,
+  song and text readers; tab roots `.navRestoreRoot()`. `NavTrailTracker` (core) keeps each tab's
+  trail (push, pop back to a step, the sidebar's own room/kind tabs are roots, depth ≤ 5; the root
+  that appears once under a restored path is ignored) in `nav.restorePaths`. At launch `RoomsShell`
+  pushes the selected tab's trail by value (`NavigationStack(path:)` + `RestoreDestination`; all
+  other pushes stay view-based links on top). A reader opens at its resume point. A gone thing
+  cuts the trail there (`NavRestore.restorable`); covers, chats, Schreibblatt sheets and decks'
+  players never join it, so a relaunch opens the list they came from. Crash guard:
+  `nav.restorePending` is set while a restore is unproven (8 s); a launch that finds it set opens
+  the tab's root that once. Checked on the sim: Lesen ▸ story at 900 pt → terminate → relaunch
+  opens Üben ▸ Lesen ▸ the story at the same spot; `-nav.restorePending 1` opens Üben's root.
+- **9 · Tutor preload.** `.preloadsTutor(model, service:)` on the story, text and song readers
+  (their own tutor) and the chat list (the chat tutor): after 1.2 s on the screen it calls
+  `loadModel` when `TutorPreloadRule` allows (switch on, on disk: never a download, not loaded or
+  loading, nothing generating, no pictures in memory, fits the live budget, not Apple
+  Intelligence). `loadModel` keeps its one-heavy-resident guards (docs/MEMORY.md). On the sim it
+  logs `[preload] … skip (on disk false …)`: MLX doesn't run there; needs a device.
+- Settings ▸ Appearance gets two switches under Navigation: Dort weitermachen · Reopen where you
+  left off, Tutor vorladen · Load the tutor ahead (both on).
+- Tests (`german-ai-flashcardsTests/Navigation/NavFollowupsTests.swift`): `NavSidebarSectionTests`,
+  `MeinsPinsSyncTests` (merges through `SyncMerge` with the document's spec), `ResumePointTests`,
+  `NavRestoreTests` (steps, trail, fallback, crash guard, the root under a restore, preload rule).
+- Not on Android yet (standing rule: owed, see question 33): pins stay on the device, no resume
+  points, no screen restore, no preload. The new core files compile there.
+
 ## Open questions
 
 (numbered; agents append here instead of asking in chat)
@@ -249,22 +332,23 @@ left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App St
 1. **iPad sidebar order.** SwiftUI lists the five tabs first (Heute, Üben, Grammatik, Meins,
    Einstellungen), then the sections (Räume, Ziele, Meins kinds), so Settings sits in the top group
    rather than at the bottom as in board p4. Moving every tab into sections would fix the order but
-   gives one-item sections. Kept the system order.
+   gives one-item sections. Kept the system order. **Built (nav-followups): every tab in a section,
+   Settings last.**
 2. **Search tab.** `Tab(role: .search)` was not added (not verified on the iPhone sim that 5 tabs +
    search shows no "More"); search lives in Üben's `.searchable`.
 3. **Done checks.** A plan row is checked when the learner starts it from the plan (and stays checked
    for the day), not when the exercise is finished. A "finished" signal per intent is possible later.
 4. **Plan length.** Capped at 4 (3 recommendations + the skill slot). 5 is one argument away
    (`HeutePlan.build(cap:)`).
-5. **Pins** are kept on the device (`meins.pins`), not synced; syncing needs a record and a codec.
+5. **Pins** are kept on the device (`meins.pins`), not synced; syncing needs a record and a codec. **Built (nav-followups): synced through iCloud on iOS/Mac.**
 6. **Grammatik segments** renamed Üben · Fortschritt → Lernen · Statistik, so "Üben" names only the tab
    and "Fortschritt" only the progress screen. OK, or other words?
 7. **Generating pulse** is now a system badge "•" on Meins (red, not the old orange pulse), and the tutor
    download an "NN%" badge on Settings. The picture pill is the bottom accessory; its own capsule now
    sits inside the accessory's (not seen yet while a picture run was going).
 8. **Weiter in a room** is the newest thing of that room's kinds (a paused deck in Wortschatz), not a
-   saved position inside a story or song.
-9. **Tab on launch.** The rooms layout reopens the last tab (as Android does) rather than always Heute.
+   saved position inside a story or song. **Built (nav-followups): the exact spot (resume points).**
+9. **Tab on launch.** The rooms layout reopens the last tab (as Android does) rather than always Heute. **Built (nav-followups): the last screen inside it too, plus the tutor preload.**
 10. **The tutor card** on Heute is the existing `ModelUpgradeNudge` at full size; a smaller variant
     would change a shared nudge.
 11. **Quick fixes in Klassisch.** The doors, renames and dead-end buttons apply to both layouts; only
@@ -286,7 +370,7 @@ left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App St
     Labels built as Strings (`String.bi`, `BilingualLabel.text`: custom row components, alerts, the
     views Android shares) take the new mode the next time their screen redraws, so a screen kept in
     another tab can show the old language until then. A root `.id(mode)` would refresh everything but
-    pops every tab to its root. Leave as is?
+    pops every tab to its root. Leave as is? **Built (nav-followups): full refresh, back on Settings ▸ Appearance.**
 18. **German-only values in English mode.** Segment and picker values that only exist in German (Alle /
     Phrasen / Neue Wörter on the card options, whose footer names them in German; the Schreibblatt
     picture size) stay German in English mode.
@@ -317,6 +401,30 @@ left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App St
     Wortschatz room shows no Weiter row on Android; the other rooms show their newest item.
 28. **Android Weiter button in dark mode** uses Material's prominent colours (dark text on the light
     primary blue on the Pixel), softer than iOS's white-on-blue. Force white text, or keep Material's?
+29. **One-item sidebar sections** (nav-followups) repeat the place's name: "Heute · Today" over
+    Heute, "Grammatik · Grammar" over Grammatik, "Einstellungen · Settings" over Einstellungen. Keep, or
+    other headers for those (e.g. Start / Lernen / App)?
+30. **Weiter in Spiele, Deutschkurs and Beruf** has no exact spot: game rounds aren't saved mid-game,
+    and the two goal rooms keep their own hubs. Save a game in progress, or fine?
+31. **Chats and journal entries** resume as a whole: Weiter opens the newest chat at its newest
+    message and the newest journal entry in its editor, not a scroll position. OK?
+32. **Mac:** readers record their spot, but scrolling back is only built on iOS/iPad (the Mac's List
+    isn't moved by SwiftUI's `ScrollPosition`; it needs the same AppKit lookup), and the Mac's sidebar
+    style doesn't reopen the last screen (only the rooms tab-bar style does). Do the Mac next?
+33. **Android parity** (standing rule, no platform-only features): pins sync, resume points, the
+    screen restore and the tutor preload are iOS/Mac only so far; the pure parts are in the core
+    already. Schedule with the next Android pass?
+34. **What a relaunch reopens:** rooms, lists and the story / song / text readers. A deck's player,
+    a Schreibblatt sheet, a chat and other exercises reopen on the list they were started from (and
+    the Wortschatz Weiter still resumes a paused deck). Should a Schreibblatt sheet reopen too?
+35. **Preload switches tutors** when a screen's tutor differs from the loaded one (a story's tutor
+    vs the chat tutor): the loaded one is replaced, never stacked. Only preload when no tutor is
+    loaded, or as built?
+36. **Resume points stay on the device** (not synced): reading a story on the iPad doesn't move its
+    Weiter spot on the iPhone. Sync them like the pins?
+37. **Not checked on the simulator** (idb taps fail): the back button out of a restored screen, the
+    iPad's floating tab bar with the sidebar folded, and the Schreibblatt scrolling back. Worth a look
+    on the iPad.
 
 ## Android notes (for phase 3)
 
@@ -385,3 +493,7 @@ left off the board: 12 is done, see 19, and 13 is stale since the Pro Max App St
 - Wortschatz room's Weiter (a paused deck): no paused state on Android decks.
 - iOS's `.searchable` and the large-title subtitle: a search field on the page and a one-line title.
 - DEBUG launch arguments (`-nav.debug…`): Android has none.
+- nav-followups: Meins pins stay on the device (no sync document on Android), no resume points
+  (Weiter opens the newest item), no reopening of the last screen and no tutor preload. The core
+  parts (`MeinsPins.resolve`, `ResumePoint`, `NavRestore`, `NavTrailTracker`, `TutorPreloadRule`)
+  build for Android already. Question 33.

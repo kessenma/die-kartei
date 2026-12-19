@@ -101,8 +101,9 @@ struct MacSidebarShell: View {
         }
     }
 
-    /// The rooms layout's tree, the iPad sidebar's: Heute, Üben, Grammatik; the skill rooms; the
-    /// goals; Meins and its kinds. Settings is the window behind the footer button (⌘,).
+    /// The rooms layout's tree, the iPad sidebar's sections (`NavSidebarSection`): Heute; Üben and
+    /// the skill rooms; the goals; Grammatik; Meins and its kinds. Settings is the window behind the
+    /// footer button (⌘,).
     private var roomsSidebar: some View {
         List(selection: Binding(
             get: { navigator.roomsSelection },
