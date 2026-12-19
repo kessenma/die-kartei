@@ -734,6 +734,13 @@ final class PencilBoard {
         canvas.flatMap(PencilScroll.visibleSheetRect(of:))
     }
 
+    /// The whole paper's height in sheet space (the content at zoom 1); nil with no canvas.
+    /// With `visibleSheetRect`, what a resume point stores (docs/NAVIGATION.md ▸ Follow-ups).
+    var sheetHeight: CGFloat? {
+        guard let canvas, canvas.zoomScale > 0 else { return nil }
+        return canvas.contentSize.height / canvas.zoomScale
+    }
+
     /// Where the paper is on screen now, read when asked like `visibleSheetRect` (not observed,
     /// and without `tracksViewport`): what places the Spickzettel by default.
     var currentViewport: Viewport? {
@@ -793,6 +800,7 @@ final class PencilBoard {
     func redo() {}
     func clear() {}
     var visibleSheetRect: CGRect? { nil }
+    var sheetHeight: CGFloat? { nil }
     var currentViewport: Viewport? { nil }
     func reveal(sheetRect rect: CGRect, padding: CGFloat = 20, centred: Bool = false, animated: Bool = true) {}
     func inkBounds(in rect: CGRect) -> [CGRect] { [] }

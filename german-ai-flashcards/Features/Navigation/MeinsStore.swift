@@ -119,7 +119,40 @@ enum MeinsStore {
             return first(FetchDescriptor<JobPosting>(predicate: #Predicate { $0.id == id }), in: context) as? T
         case is SavedDeck.Type:
             return first(FetchDescriptor<SavedDeck>(predicate: #Predicate { $0.id == id }), in: context) as? T
+        case is SchreibblattSheet.Type:
+            return first(FetchDescriptor<SchreibblattSheet>(predicate: #Predicate { $0.id == id }), in: context) as? T
+        case is ChatConversation.Type:
+            return first(FetchDescriptor<ChatConversation>(predicate: #Predicate { $0.id == id }), in: context) as? T
         default:
+            return nil
+        }
+    }
+
+    /// One saved thing as a feed row (title and date), or nil when it's gone: what a room's
+    /// Weiter row shows for a resume point (docs/NAVIGATION.md ▸ Follow-ups).
+    static func feedItem(for ref: MeinsItemRef, in context: ModelContext) -> MeinsFeedItem? {
+        guard let id = UUID(uuidString: ref.id) else { return nil }
+        switch ref.kind {
+        case .geschichten:
+            return object(StudyStory.self, id: id, in: context).map { item(.geschichten, $0.id, $0.title, $0.createdAt) }
+        case .lieder:
+            return object(Song.self, id: id, in: context).map { item(.lieder, $0.id, $0.title, $0.updatedAt) }
+        case .texte:
+            return object(StudyPaper.self, id: id, in: context).map { item(.texte, $0.id, $0.title, $0.createdAt) }
+        case .tagebuch:
+            return object(JournalEntry.self, id: id, in: context).map { item(.tagebuch, $0.id, journalTitle($0), $0.updatedAt) }
+        case .schreibblaetter:
+            return object(SchreibblattSheet.self, id: id, in: context)
+                .map { item(.schreibblaetter, $0.id, $0.title.isEmpty ? "Schreibblatt" : $0.title, $0.updatedAt) }
+        case .gespraeche:
+            return object(ChatConversation.self, id: id, in: context).map { item(.gespraeche, $0.id, $0.title, $0.updatedAt) }
+        case .handouts:
+            return object(ClassMaterial.self, id: id, in: context).map { item(.handouts, $0.id, $0.title.isEmpty ? "Handout" : $0.title, $0.createdAt) }
+        case .stellenanzeigen:
+            return object(JobPosting.self, id: id, in: context).map { item(.stellenanzeigen, $0.id, $0.title, $0.updatedAt) }
+        case .decks:
+            return object(SavedDeck.self, id: id, in: context).map { item(.decks, $0.id, $0.topic, $0.createdAt) }
+        case .phrasen, .bildermappe:
             return nil
         }
     }

@@ -106,6 +106,8 @@ struct StoryDetailView: View {
             lookupSection
             questionSection
         }
+        // Where the learner is in the story: a room's Weiter opens it there again.
+        .resumableScroll(key: MeinsItemRef(kind: .geschichten, id: story.id.uuidString).key)
         // Innermost so it wins over `.themedListScreen()`'s own tint: Klar keeps the story model's
         // brand accent (pixel-identical to the old `.tint(theme.accent)`); the identity themes take
         // their own accent.

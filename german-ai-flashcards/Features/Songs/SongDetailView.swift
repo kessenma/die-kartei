@@ -94,6 +94,8 @@ struct SongDetailView: View {
             lookupSection
             deckSection
         }
+        // Where the learner is in the song: a room's Weiter opens it there again.
+        .resumableScroll(key: MeinsItemRef(kind: .lieder, id: song.id.uuidString).key)
         .themedListScreen()
         .tint(accent)
         .safeAreaInset(edge: .bottom) {

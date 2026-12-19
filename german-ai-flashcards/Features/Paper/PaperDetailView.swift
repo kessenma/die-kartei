@@ -153,6 +153,8 @@ struct PaperDetailView: View {
                 .themedListRow()
             }
         }
+        // Where the learner is in the text: a room's Weiter opens it there again.
+        .resumableScroll(key: MeinsItemRef(kind: .texte, id: paper.id.uuidString).key)
         .themedListScreen()
         .navigationTitle(paper.title)
         .tint(theme.accent)

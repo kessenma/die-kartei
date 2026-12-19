@@ -3,7 +3,8 @@
 //  german-ai-flashcardsTests
 //
 //  The navigation follow-ups' pure parts (docs/NAVIGATION.md ▸ Follow-ups): the iPad sidebar's
-//  sections (open question 1) and the Meins pins' iCloud merge (open question 5).
+//  sections (open question 1), the Meins pins' iCloud merge (open question 5) and the resume
+//  points behind a room's Weiter (open question 8).
 //
 
 import Foundation
@@ -127,5 +128,74 @@ import Testing
         #expect(MeinsPins.Meta.decode(unpinned.encoded) == unpinned)
         // Pins from before sync: the oldest dates, so anything made since wins.
         #expect(MeinsPins.bootstrapMeta(for: [a, b]) == MeinsPins.Meta(setAt: 1, pinnedAt: [a: 1, b: 1]))
+    }
+}
+
+@MainActor
+@Suite struct ResumePointTests {
+    private let t0 = Date(timeIntervalSinceReferenceDate: 1_000)
+
+    @Test func fromAScrollViewsNumbers() {
+        let point = ResumePoint.at(key: "lieder:A", offset: 500, contentHeight: 2_000, viewportHeight: 1_000, now: t0)
+        #expect(point.offset == 500)
+        #expect(point.fraction == 0.5)
+        // Nothing to scroll: the top, never a division by zero.
+        let short = ResumePoint.at(key: "lieder:A", offset: 0, contentHeight: 300, viewportHeight: 800, now: t0)
+        #expect(short.fraction == 0)
+        // Clamped into range.
+        #expect(ResumePoint(key: "k", offset: -5, fraction: 1.4, updatedAt: t0).offset == 0)
+        #expect(ResumePoint(key: "k", offset: -5, fraction: 1.4, updatedAt: t0).fraction == 1)
+    }
+
+    @Test func restoresTheSameOffsetOrTheSameShare() {
+        let point = ResumePoint(key: "k", offset: 900, fraction: 0.5, updatedAt: t0)
+        // Long enough: the very spot.
+        #expect(point.fits(contentHeight: 2_651, viewportHeight: 675))
+        #expect(point.restoreOffset(contentHeight: 2_651, viewportHeight: 675) == 900)
+        // Shorter now (no pictures yet, another text size): the same share of what can scroll.
+        #expect(!point.fits(contentHeight: 1_200, viewportHeight: 600))
+        #expect(point.restoreOffset(contentHeight: 1_200, viewportHeight: 600) == 300)
+        // Nothing to scroll.
+        #expect(point.restoreOffset(contentHeight: 500, viewportHeight: 600) == 0)
+    }
+
+    @Test func captions() {
+        #expect(ResumePoint(key: "k", offset: 10, fraction: 0, updatedAt: t0).caption().de == "am Anfang")
+        #expect(ResumePoint(key: "k", offset: 900, fraction: 0.4, updatedAt: t0).caption().de == "bei 40 %")
+        #expect(ResumePoint(key: "k", offset: 900, fraction: 0.4, updatedAt: t0).caption().en == "at 40%")
+        #expect(ResumePoint(key: "k", offset: 900, fraction: 0.995, updatedAt: t0).caption().en == "at the end")
+        #expect(ResumePoint(key: "k", offset: 900, fraction: 0.001, updatedAt: t0).caption().en == "at 1%")
+        let card = ResumePoint(key: "k", offset: 0, fraction: 0, index: 11, updatedAt: t0)
+        #expect(card.caption(unit: ("Karte", "card")).de == "Karte 12")
+    }
+
+    @Test func recordingReplacesAndCaps() {
+        var points: [ResumePoint] = []
+        for i in 0..<(ResumePoints.limit + 5) {
+            points = ResumePoints.recording(ResumePoint(key: "lieder:\(i)", offset: 1, fraction: 0,
+                                                        updatedAt: t0.addingTimeInterval(Double(i))), in: points)
+        }
+        #expect(points.count == ResumePoints.limit)
+        #expect(points.first?.key == "lieder:\(ResumePoints.limit + 4)")
+        points = ResumePoints.recording(ResumePoint(key: "lieder:44", offset: 77, fraction: 0.1, updatedAt: t0), in: points)
+        #expect(points.filter { $0.key == "lieder:44" }.count == 1)
+        #expect(ResumePoints.point(for: "lieder:44", in: points)?.offset == 77)
+        #expect(ResumePoints.decode(ResumePoints.encode(points)) == points)
+        #expect(ResumePoints.decode(nil).isEmpty)
+    }
+
+    @Test func weiterTakesTheNewestSpotOfTheRoomThatStillExists() {
+        let points = [
+            ResumePoint(key: "lieder:old", offset: 10, fraction: 0, updatedAt: t0),
+            ResumePoint(key: "geschichten:gone", offset: 10, fraction: 0, updatedAt: t0.addingTimeInterval(30)),
+            ResumePoint(key: "geschichten:story", offset: 10, fraction: 0, updatedAt: t0.addingTimeInterval(20)),
+            ResumePoint(key: "texte:paper", offset: 10, fraction: 0, updatedAt: t0.addingTimeInterval(10)),
+        ]
+        let exists: (MeinsItemRef) -> Bool = { $0.id != "gone" }
+        // Lesen: stories and texts; the newest is gone, so the next one.
+        #expect(ResumePoints.weiter(kinds: [.geschichten, .texte], in: points, exists: exists)?.key == "geschichten:story")
+        #expect(ResumePoints.weiter(kinds: [.lieder], in: points, exists: exists)?.key == "lieder:old")
+        // A room nothing was left in: no Weiter spot (the room shows its newest thing instead).
+        #expect(ResumePoints.weiter(kinds: [.schreibblaetter], in: points, exists: exists) == nil)
     }
 }

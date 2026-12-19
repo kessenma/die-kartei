@@ -10,6 +10,8 @@ struct ConversationListView: View {
     var showsCreateActions: Bool = true
     /// Opened from Üben ▸ Stammtisch: the setup sheet comes up at once with Stammtisch on.
     var opensStammtisch = false
+    /// Opened to resume a chat (a room's Weiter, Meins): that chat comes up at once.
+    var opensConversation: UUID? = nil
 
     @Query(sort: \ChatConversation.updatedAt, order: .reverse) private var conversations: [ChatConversation]
     @Query private var decks: [SavedDeck]
@@ -134,6 +136,9 @@ struct ConversationListView: View {
             }
         }
         .startsOnce(opensStammtisch) { showSetup = true }
+        .startsOnce(opensConversation != nil) {
+            if let convo = conversations.first(where: { $0.id == opensConversation }) { resume(convo) }
+        }
         .sheet(isPresented: $showSetup) {
             ConversationSetupView(
                 modelManager: modelManager,

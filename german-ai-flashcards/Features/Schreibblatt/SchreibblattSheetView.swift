@@ -123,6 +123,8 @@ private struct SchreibblattSheetPage: View {
 
     var body: some View {
         content
+            // Where on the sheet the learner is: a room's Weiter opens it there again.
+            .pencilResume(key: MeinsItemRef(kind: .schreibblaetter, id: sheet.id.uuidString).key, pencil: pencil)
             .navigationTitle(sheet.title)
             #if os(iOS)
             // Inline: a large title collapses as the canvas first scrolls, which grows the page

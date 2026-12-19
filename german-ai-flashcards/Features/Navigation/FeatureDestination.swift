@@ -201,7 +201,16 @@ struct MeinsItemDestination: View {
             if let material: ClassMaterial = fetch(uuid) { ClassMaterialDetailView(material: material, modelManager: mm, mlxService: mlx) }
         case .stellenanzeigen:
             if let posting: JobPosting = fetch(uuid) { JobPostingDetailView(posting: posting, modelManager: mm, mlxService: mlx) }
-        case .decks, .gespraeche, .phrasen, .schreibblaetter, .bildermappe:
+        case .schreibblaetter:
+            if let sheet: SchreibblattSheet = fetch(uuid) {
+                SchreibblattSheetView(sheet: sheet)
+            } else {
+                KindDestination(kind: .schreibblaetter)
+            }
+        case .gespraeche:
+            // A chat is a full-screen cover over its list: the list opens it (at its newest message).
+            ConversationListView(modelManager: mm, mlxService: mlx, opensConversation: uuid)
+        case .decks, .phrasen, .bildermappe:
             KindDestination(kind: ref.kind)
         }
     }
