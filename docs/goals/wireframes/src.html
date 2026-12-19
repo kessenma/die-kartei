@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Die Kartei · goals wireframes</title>
+<!--
+  Low-fi wireframes for GOALS.md. CSS copied from docs/navigation/wireframes/wireframes.html (nav-redesign).
+  #g1 … #g6 shows one board at 1320×1080 (render.sh). Blue = main action. Green tag = goal-driven row. Yellow dots = notes.
+  Built from src.html by build.py (inserts the base CSS).
+-->
+<style>
+/*BASECSS*/
+/* goals additions */
+.tabs .bar{justify-content:space-between;padding:0 8px}
+.tabs .tab{padding:5px 6px;font-size:10px}
+.prog{display:flex;gap:5px;margin:6px 0 12px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--g2)}.prog i.on{background:var(--blue)}
+.q{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.15;margin:0 0 4px}
+.qs{font-size:13px;color:#666;margin:0 0 12px;line-height:1.3}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gt{background:var(--g1);border-radius:13px;padding:9px 10px;height:84px;display:flex;flex-direction:column;gap:3px;border:2px solid transparent}
+.gt .ic{width:24px;height:24px;border-radius:7px;background:var(--g3);flex:none}
+.gt b{font-size:14px;line-height:1.1}
+.gt s{text-decoration:none;font-size:11.5px;color:var(--g4);line-height:1.15}
+.gt.on{border-color:var(--blue);background:#e8f0ff}.gt.on .ic{background:var(--blue)}
+.cta{position:absolute;left:16px;right:16px;bottom:26px;text-align:center}
+.cta .btn{display:block;margin:0 0 8px}
+.cta .skip{font-size:14px;color:var(--blue)}
+.ck2{width:22px;height:22px;border-radius:50%;border:2px solid var(--g3);flex:none}
+.ck2.on{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 4px #fff}
+.tick{color:var(--blue);font-weight:800}
+.chipw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.chip.b{background:#e8f0ff;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.seg.s3 span{font-size:12px;padding:5px 0}
+.lbl2{font-size:12px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.4px;margin:12px 2px 6px}
+.field{background:var(--g1);border-radius:11px;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between}
+.field s{text-decoration:none;color:var(--g4);font-size:13px}
+.info{background:var(--yelbg);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.35;color:#5a4a00;margin-top:10px}
+.sw{width:42px;height:25px;border-radius:13px;background:var(--g3);position:relative;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff}
+.sw.on{background:var(--green)}.sw.on:after{left:19px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#e7f6ea;color:#16632c;font-size:13px;font-weight:700;border-radius:14px;padding:5px 11px;margin:0 0 10px}
+.pill i{width:14px;height:14px;border-radius:50%;border:2.5px solid #2fa84f;display:block;box-sizing:border-box}
+.gtag{font-size:10px;font-weight:800;color:#16632c;background:#dff3e4;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.cd{background:#e8f0ff;border:1.5px solid #bcd3ff;border-radius:14px;padding:10px 12px;display:flex;gap:12px;align-items:center;margin-bottom:4px}
+.cd .n{font-size:30px;font-weight:800;color:var(--blue);line-height:1}
+.cd .n small{display:block;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.cd .t{font-size:12.5px;color:#444;line-height:1.3}
+.wk{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12.5px}
+.wk div{display:flex;align-items:center;gap:6px}
+.wk b{font-weight:600;width:84px;flex:none}
+.wk i{flex:1;height:7px;border-radius:4px;background:var(--g2);position:relative;overflow:hidden;display:block}
+.wk i u{position:absolute;left:0;top:0;bottom:0;background:#9cc0ff;display:block}
+.wk em{font-style:normal;color:var(--g4);font-size:11.5px;width:24px;text-align:right}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mods div{background:var(--g1);border-radius:10px;padding:6px;font-size:11.5px;font-weight:700;text-align:center}
+.mods div i{display:block;height:5px;border-radius:3px;background:var(--g2);margin-top:5px;position:relative;overflow:hidden}
+.mods div i u{position:absolute;left:0;top:0;bottom:0;background:var(--blue);display:block}
+.mods div.weak{background:#fff1d6}.mods div.weak i u{background:#f0a000}
+.em{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--g2);font-size:14px}
+.em:last-child{border-bottom:0}
+.em .seg{margin:0;width:182px}
+.em .seg span{font-size:11.5px;padding:4px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:5px;vertical-align:1px}
+.tile .dot{position:absolute;right:9px;top:9px;margin:0}
+.strip{background:#eef8f0;border:1.5px solid #bfe5c8;border-radius:16px;padding:10px}
+.strip .hd{font-size:12px;font-weight:800;color:#16632c;text-transform:uppercase;letter-spacing:.4px;margin:0 2px 8px;display:flex;justify-content:space-between}
+.strip .hd b{text-transform:none;letter-spacing:0;font-weight:600;color:#16632c}
+.strip .tile{background:#fff;height:64px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:4;padding:8px 16px 30px;box-shadow:0 -6px 30px rgba(0,0,0,.2)}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--g3);margin:0 auto 10px}
+.sheet h3{margin:0 0 2px;font-size:19px}
+.tbl{border-collapse:collapse;font-size:12.5px;width:100%}
+.tbl th,.tbl td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--g2)}
+.tbl th{font-size:11px;color:var(--g4);font-weight:700;text-transform:uppercase}
+.tbl td:first-child,.tbl th:first-child{text-align:left;font-weight:600;white-space:nowrap}
+.w{display:inline-flex;gap:2px}.w i{width:8px;height:8px;border-radius:50%;background:var(--g2);display:block}.w i.f{background:var(--blue)}
+.rowsrc{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
+.rowsrc .num{width:34px;flex:none;border-radius:10px;background:var(--ink);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.rowsrc .bx{flex:1;background:#fff;border:1.5px solid var(--g2);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.35}
+.rowsrc .bx b{font-size:14px}
+.rowsrc.g .bx{border-color:#bfe5c8;background:#f3fbf5}
+.strength{display:flex;gap:16px}
+.strength .col{width:auto;flex:1}
+.mini{background:#fff;border:1.5px solid var(--g2);border-radius:14px;padding:10px}
+.mini h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.mini .ri{min-height:36px;padding:6px 10px;font-size:13.5px}
+.mini .list{background:var(--g1)}
+.cyc{display:flex;gap:4px}.cyc span{flex:1;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--g2)}
+.cyc .w4{background:#9cc0ff}.cyc .h{background:#bfe5c8}.cyc .s{background:#ffd8a8}.cyc .l{background:#e3d3ff}.cyc .o{background:var(--g2)}
+</style></head>
+<body>
+
+<!-- ============ G1 · GOAL PICKER ============ -->
+<section class="page" id="g1">
+  <div class="ph"><h1>1 · Dein Ziel: the picker in onboarding</h1><span class="tag rec">new step 2 of 5</span></div>
+  <p class="idea">One new step after Willkommen. One tap picks the main goal. The next screen asks only what that goal needs (which field, which exam). Every screen has “Später”. The level stays the existing placement step.</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Wofür lernst du? · eight goals, one screen</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="q">Wofür lernst du Deutsch?</div>
+        <div class="qs">Pick one. It shapes your daily plan. You can change it any time. <span class="mk">1</span></div>
+        <div class="gg">
+          <div class="gt"><span class="ic"></span><b>Von Null an</b><s>The basics, step by step</s></div>
+          <div class="gt on"><span class="ic"></span><b>Für den Beruf</b><s>Words and talk for your field</s></div>
+          <div class="gt"><span class="ic"></span><b>Reisen &amp; Alltag</b><s>Café, market, train, hotel</s></div>
+          <div class="gt"><span class="ic"></span><b>Prüfung</b><s>Goethe, telc, DTZ, TestDaF …</s></div>
+          <div class="gt"><span class="ic"></span><b>Leben in Deutschland</b><s>Amt, Wohnung, Arzt</s></div>
+          <div class="gt"><span class="ic"></span><b>Studium</b><s>Lectures and papers</s></div>
+          <div class="gt"><span class="ic"></span><b>Familie &amp; Freunde</b><s>Talk with your people</s></div>
+          <div class="gt"><span class="ic"></span><b>Aus Spaß</b><s>Songs, stories, games</s></div>
+        </div>
+        <div class="cta"><span class="btn">Weiter</span><span class="skip">Später</span></div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Eight main goals fit one screen. “I'm in a course”, “German isn't my first foreign language” and “brushing up” are switches on the next screen, since they combine with any goal.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Für den Beruf ▸ which field, what for</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="q">Welcher Bereich?</div>
+        <div class="qs">Your field's words come first in your plan. <span class="mk">2</span></div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">IT &amp; Software</span><span class="tick">✓</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Pflege &amp; Gesundheit</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Technik &amp; Ingenieurwesen</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Gastronomie &amp; Hotel</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Büro &amp; Wirtschaft</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Anderer<s>e.g. “SAP Basis”</s></span><span class="chev">›</span></div>
+        </div>
+        <div class="lbl2">Wofür genau?</div>
+        <div class="chipw"><span class="chip b">Bewerbung &amp; Interview</span><span class="chip b">Im Job</span><span class="chip">E-Mails</span><span class="chip">Meetings</span></div>
+        <div class="cta"><span class="btn">Weiter</span><span class="skip">Später</span></div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">2</span><span>Only Beruf and Prüfung get this screen; the others go straight to Zeit (board 2). IT + Bewerbung is Kyle's setup.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Prüfung ▸ which exam, level, date</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="q">Welche Prüfung?</div>
+        <div class="qs">Your plan trains the parts this exam tests.</div>
+        <div class="chipw"><span class="chip b">Goethe</span><span class="chip">telc</span><span class="chip">ÖSD</span><span class="chip">DTZ</span><span class="chip">TestDaF</span><span class="chip">DSH</span><span class="chip">Pflege</span></div>
+        <div class="lbl2">Niveau</div>
+        <div class="seg"><span>A1</span><span>A2</span><span class="on">B1</span><span>B2</span><span>C1</span></div>
+        <div class="lbl2">Prüfungstermin <span class="mk">3</span></div>
+        <div class="field">14. März 2027 <s>in 85 Tagen</s></div>
+        <div class="ri" style="padding:10px 2px;font-size:14px;border:0"><span class="t">Noch kein Termin</span><span class="sw"></span></div>
+        <div class="info">Goethe B1: four modules (Lesen, Hören, Schreiben, Sprechen), each passed on its own at 60 of 100. Your plan trains your weakest one most.</div>
+        <div class="cta"><span class="btn">Weiter</span><span class="skip">Später</span></div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">3</span><span>The date is optional. With one, Heute shows a countdown; in the last 14 days row 2 turns into timed exam-style tasks.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ G2 · TIME + EXTRAS ============ -->
+<section class="page" id="g2">
+  <div class="ph"><h1>2 · Zeit, extras, and a preview</h1><span class="tag">still step 3 of 5</span></div>
+  <p class="idea">The minutes are today's Tagesziel options (5–30), so this writes the existing setting. Extras are optional. The last screen shows the plan the goal makes before the tutor offer and the placement check (steps 4–5, unchanged).</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Wie viel Zeit am Tag?</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="q">Wie viel Zeit am Tag?</div>
+        <div class="qs">Your plan stays 4 rows. More minutes make the rows longer. <span class="mk">1</span></div>
+        <div class="list">
+          <div class="ri"><span class="ck2"></span><span class="t">5 min<s>Locker · a quick review</s></span></div>
+          <div class="ri"><span class="ck2"></span><span class="t">10 min<s>Normal</s></span></div>
+          <div class="ri"><span class="ck2"></span><span class="t">15 min<s>Regelmäßig</s></span></div>
+          <div class="ri"><span class="ck2 on"></span><span class="t">20 min<s>Ernsthaft · e.g. 10 words by hand</s></span></div>
+          <div class="ri"><span class="ck2"></span><span class="t">30 min<s>Intensiv · exam weeks</s></span></div>
+        </div>
+        <div class="cta"><span class="btn">Weiter</span><span class="skip">Später</span></div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Same five values as Settings ▸ Gamification ▸ Tagesziel (`dailyGoalMinutes`). No second copy.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Auch interessant? · optional extras</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="q">Was noch?</div>
+        <div class="qs">All optional. Up to three extras get a bit more room. <span class="mk">2</span></div>
+        <div class="chipw"><span class="chip b">Wortschatz</span><span class="chip b">Handschrift</span><span class="chip">Grammatik</span><span class="chip">Hören</span><span class="chip">Sprechen</span><span class="chip">Lieder</span><span class="chip">Geschichten</span><span class="chip">Spiele</span></div>
+        <div class="lbl2">Über dich <span class="mk">3</span></div>
+        <div class="list">
+          <div class="ri"><span class="t">Ich bin in einem Deutschkurs<s>Homework and class words come first</s></span><span class="sw"></span></div>
+          <div class="ri"><span class="t">Deutsch ist nicht meine erste Fremdsprache<s>Faster pace, false friends</s></span><span class="sw on"></span></div>
+          <div class="ri" style="min-height:0;padding-top:4px"><span class="chipw" style="margin:0"><span class="chip b">Englisch</span><span class="chip">Niederländisch</span><span class="chip">Spanisch</span><span class="chip">+</span></span></div>
+          <div class="ri"><span class="t">Ich frische auf<s>Had German before: suggests the check</s></span><span class="sw"></span></div>
+        </div>
+        <div class="cta"><span class="btn">Weiter</span><span class="skip">Überspringen</span></div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">2</span><span>Handschrift = the Schreibblatt: Pencil on iPad, the paper sheet on iPhone, Mac and Android. Same row on every device.</span></li>
+        <li><span class="mk n">3</span><span>Kyle's “second or third language” lives here as a switch, so it combines with any goal.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">So sieht dein Tag aus · preview</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="q">So sieht dein Tag aus</div>
+        <div class="qs">Beruf · IT · Bewerbung · 20 min</div>
+        <div class="list plan">
+          <div class="ri"><span class="ck"></span><span class="t">Karten wiederholen<s>Whatever is due</s></span><span class="min">5 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Schreibblatt: IT-Wörter <span class="gtag">ZIEL</span><s>10 words by hand</s></span><span class="min">8 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Nächster Schritt<s>Grammatik about twice a week, else a chat</s></span><span class="min">4 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Stellenanzeige oder Interview <span class="gtag">ZIEL</span><s>Skill slot, picked by your goal</s></span><span class="min">6 min</span></div>
+        </div>
+        <div class="box" style="margin-top:12px;font-size:13px;line-height:1.4"><b>Start here</b><br>Make a deck from a job ad, or add the IT-Grundwortschatz pack. <span class="mk">4</span></div>
+        <div class="cta"><span class="btn">Passt so</span><span class="skip">Ändern geht jederzeit: Einstellungen ▸ Dein Ziel</span></div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">4</span><span>One starter offer per goal. The pack is phase 2; phase 1 offers “deck from a job ad” and AI topic decks, which ship today.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ G3 · HEUTE × 3 GOALS ============ -->
+<section class="page" id="g3">
+  <div class="ph"><h1>3 · Heute for three goals</h1><span class="tag">same 4 rows, different mix</span></div>
+  <p class="idea">Row 1 is always what's due (no goal delays spaced repetition). Rows 2–3 come from the goal (green ZIEL tag). Row 4 is the skill slot, now weighted by the goal instead of one-a-day in turn. The goal pill opens the change sheet (board 4).</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">IT job interview (Kyle) · iPad or phone</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt" style="justify-content:space-between">Heute <small>🔥 41</small></div>
+        <span class="pill"><i></i>Ziel: Beruf · IT ›</span>
+        <div class="week"><span>Mo<i class="d"></i></span><span>Di<i class="d"></i></span><span>Mi<i class="d"></i></span><span>Do<i class="d"></i></span><span>Fr<i class="d"></i></span><span>Sa<i class="t"></i></span><span>So<i></i></span></div>
+        <div class="sec">Dein Plan · 24 min</div>
+        <div class="list plan">
+          <div class="ri"><span class="ck done"></span><span class="t">Karten wiederholen<s>IT-Bewerbung · 14 fällig</s></span><span class="min">6 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Schreibblatt: 10 IT-Wörter <span class="gtag">ZIEL</span><s>Pencil · from your deck</s></span><span class="min">8 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Akkusativ · Schnellrunde<s>Grammatik · on about 2 days a week</s></span><span class="min">4 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Stellenanzeige lesen <span class="gtag">ZIEL</span><s>Lesen slot · DevOps ad, 6 new words</s></span><span class="min">6 min</span></div>
+        </div>
+        <span class="btn" style="width:100%;text-align:center">Weiter: Schreibblatt</span>
+        <div class="sec">Diese Woche <span class="mk">1</span></div>
+        <div class="wk">
+          <div><b>Wortschatz</b><i><u style="width:80%"></u></i><em>4/5</em></div>
+          <div><b>Handschrift</b><i><u style="width:66%"></u></i><em>2/3</em></div>
+          <div><b>Sprechen</b><i><u style="width:50%"></u></i><em>1/2</em></div>
+          <div><b>Grammatik</b><i><u style="width:50%"></u></i><em>1/2</em></div>
+        </div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Weekly counts (phase 2): the goal's mix from minutes × weights. Counts, not XP.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Reisen &amp; Alltag · 15 min</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt" style="justify-content:space-between">Heute <small>🔥 6</small></div>
+        <span class="pill"><i></i>Ziel: Reisen ›</span>
+        <div class="week"><span>Mo<i class="d"></i></span><span>Di<i></i></span><span>Mi<i class="d"></i></span><span>Do<i class="d"></i></span><span>Fr<i class="d"></i></span><span>Sa<i class="t"></i></span><span>So<i></i></span></div>
+        <div class="sec">Dein Plan · 15 min</div>
+        <div class="list plan">
+          <div class="ri"><span class="ck"></span><span class="t">Karten wiederholen<s>6 fällig</s></span><span class="min">3 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Phrasen: Im Café <span class="gtag">ZIEL</span><s>12 phrases · hear and say</s></span><span class="min">4 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Gespräch: Bäckerei <span class="gtag">ZIEL</span><s>Role-play · order three things</s></span><span class="min">5 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Zahlen-Diktat: Preise<s>Hören · heard once</s></span><span class="min">3 min</span></div>
+        </div>
+        <span class="btn" style="width:100%;text-align:center">Weiter: Karten</span>
+        <div class="sec">Diese Woche</div>
+        <div class="wk">
+          <div><b>Sprechen</b><i><u style="width:50%"></u></i><em>2/4</em></div>
+          <div><b>Phrasen</b><i><u style="width:60%"></u></i><em>3/5</em></div>
+          <div><b>Hören</b><i><u style="width:33%"></u></i><em>1/3</em></div>
+          <div><b>Wortschatz</b><i><u style="width:50%"></u></i><em>1/2</em></div>
+        </div>
+        <div class="box" style="margin-top:10px;font-size:12.5px;color:#555">Ohne Tutor: phrase packs and Zahlen work offline; the chat row falls back to Apple Intelligence or swaps for a phrase round. <span class="mk">2</span></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">2</span><span>Anchors that can't run on this device (no tutor, no deck yet) fall back to the next one in the goal's list.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Prüfung · Goethe B1, date set</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt" style="justify-content:space-between">Heute <small>🔥 19</small></div>
+        <span class="pill"><i></i>Ziel: Goethe B1 · 14. März ›</span>
+        <div class="cd"><div class="n">85<small>Tage</small></div><div class="t">Schreiben is your weakest module (58/100 in practice). It gets the most rows this week. <span class="mk">3</span></div></div>
+        <div class="mods"><div>Lesen<i><u style="width:72%"></u></i></div><div>Hören<i><u style="width:66%"></u></i></div><div class="weak">Schreiben<i><u style="width:58%"></u></i></div><div>Sprechen<i><u style="width:64%"></u></i></div></div>
+        <div class="sec">Dein Plan · 30 min</div>
+        <div class="list plan">
+          <div class="ri"><span class="ck"></span><span class="t">Goethe-Wörter B1<s>18 fällig</s></span><span class="min">6 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Schreiben · Teil 2 <span class="gtag">ZIEL</span><s>Forum post, ~80 words, marked like the exam</s></span><span class="min">12 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Hören · Teil 1 <span class="gtag">ZIEL</span><s>5 short texts, richtig/falsch</s></span><span class="min">6 min</span></div>
+          <div class="ri"><span class="ck"></span><span class="t">Sprechen · gemeinsam planen<s>Teil 1 with the tutor</s></span><span class="min">6 min</span></div>
+        </div>
+        <span class="btn" style="width:100%;text-align:center">Weiter: Goethe-Wörter</span>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab on"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">3</span><span>Module scores need exam-format tasks (phase 3). In phase 1 the countdown shows, and rows use Aufsatz prüfen, Hören and scenarios.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ G4 · CHANGE YOUR GOAL ============ -->
+<section class="page" id="g4">
+  <div class="ph"><h1>4 · Change your goal: Settings ▸ Dein Ziel, and from Heute</h1></div>
+  <p class="idea">Settings gets a “Dein Ziel” row next to Your Level. The goal screen holds everything onboarding asked, plus more or less of each skill and how strongly the goal steers. On Heute the goal pill opens a short sheet. Changing keeps every deck, chat and streak.</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Einstellungen: goal next to level</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Einstellungen</div>
+        <div class="sec">Du · You <span class="mk">1</span></div>
+        <div class="list">
+          <div class="ri"><span class="ic" style="background:var(--green)"></span><span class="t">Dein Ziel · Your goal<s>Beruf · IT · Bewerbung</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Dein Niveau · Your level<s>B1 · from your check</s></span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Tagesziel · Daily goal</span><span class="cnt">20 min</span><span class="chev">›</span></div>
+        </div>
+        <div class="sec">App</div>
+        <div class="list">
+          <div class="ri"><span class="ic"></span><span class="t">Darstellung · Appearance</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Karteikarten · Flashcards</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Gespräch · Conversation</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Geschichten · Stories</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Gamification</span><span class="chev">›</span></div>
+          <div class="ri"><span class="ic"></span><span class="t">Modell &amp; Downloads</span><span class="chev">›</span></div>
+        </div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab on"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Tagesziel moves up from Gamification (same key). Gamification keeps the switches for badges and celebrations.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Dein Ziel: everything in one place</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tb"><span class="b">‹ Einstellungen</span><span></span></div>
+        <div class="tt" style="font-size:28px">Dein Ziel</div>
+        <div class="list">
+          <div class="ri"><span class="t">Hauptziel</span><span class="cnt">Für den Beruf</span><span class="chev">›</span></div>
+          <div class="ri"><span class="t">Bereich · Wofür</span><span class="cnt">IT · Bewerbung, Im Job</span><span class="chev">›</span></div>
+          <div class="ri"><span class="t">Prüfung</span><span class="cnt" style="color:var(--blue)">+ Termin</span></div>
+        </div>
+        <div class="sec">Mehr oder weniger davon <span class="mk">2</span></div>
+        <div class="list">
+          <div class="em">Wortschatz<span class="seg s3"><span>Weniger</span><span>Normal</span><span class="on">Mehr</span></span></div>
+          <div class="em">Handschrift<span class="seg s3"><span>Weniger</span><span>Normal</span><span class="on">Mehr</span></span></div>
+          <div class="em">Grammatik<span class="seg s3"><span class="on">Weniger</span><span>Normal</span><span>Mehr</span></span></div>
+          <div class="em">Sprechen<span class="seg s3"><span>Weniger</span><span class="on">Normal</span><span>Mehr</span></span></div>
+          <div class="em">Hören<span class="seg s3"><span>Weniger</span><span class="on">Normal</span><span>Mehr</span></span></div>
+        </div>
+        <div class="sec">Wie stark lenkt dein Ziel? <span class="mk">3</span></div>
+        <div class="seg"><span>Leicht</span><span class="on">Ausgewogen</span><span>Stark</span></div>
+        <div style="font-size:12px;color:var(--g4);margin:0 2px">Changing your goal keeps every deck, chat and streak.</div>
+      </div></div>
+      <ol class="notes">
+        <li><span class="mk n">2</span><span>The goal sets the starting mix; these say “more/less”. Kyle: vocab and handwriting up, grammar down.</span></li>
+        <li><span class="mk n">3</span><span>Leicht = only the skill slot follows the goal. Ausgewogen = rows 2–4. Stark = grammar and chats only when weighted in. Board 6.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Heute ▸ goal pill ▸ quick switch</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Heute</div>
+        <span class="pill"><i></i>Ziel: Beruf · IT ›</span>
+        <div class="list plan"><div class="ri"><span class="ck done"></span><span class="t">Karten wiederholen</span></div><div class="ri"><span class="ck"></span><span class="t">Schreibblatt</span></div></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>Dein Ziel</h3>
+        <div style="font-size:13px;color:var(--g4);margin-bottom:10px">Your plan follows it from tomorrow, or now. <span class="mk">4</span></div>
+        <div class="list">
+          <div class="ri"><span class="ck2 on"></span><span class="t">Für den Beruf<s>IT · Bewerbung</s></span></div>
+          <div class="ri"><span class="ck2"></span><span class="t">Prüfung</span></div>
+          <div class="ri"><span class="ck2"></span><span class="t">Reisen &amp; Alltag<s>Zuletzt: Mai 2026</s></span></div>
+          <div class="ri"><span class="ck2"></span><span class="t">Andere Ziele …</span><span class="chev">›</span></div>
+        </div>
+        <div class="ri" style="padding:10px 2px;border:0"><span class="t">Plan jetzt neu machen</span><span class="sw on"></span></div>
+        <span class="btn g" style="display:block;text-align:center;margin-top:0">Mehr Einstellungen ›</span>
+      </div>
+      <div class="tabs"><div class="bar"><div class="tab on"><i></i>Heute</div><div class="tab"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">4</span><span>Past goals stay in a short list (“Zuletzt”), so going back is one tap. Existing users first see a one-time Heute card “Neu: Wofür lernst du?” instead of the wizard.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ G5 · ÜBEN WITH GOAL ============ -->
+<section class="page" id="g5">
+  <div class="ph"><h1>5 · Üben with goal highlights</h1><span class="tag">nothing hidden</span></div>
+  <p class="idea">A “Für dein Ziel” strip on top, sections reordered by the goal's weights, and a small green dot on tiles that serve the goal. Every section, every tile and search stay where they are.</p>
+  <div class="cols">
+    <div class="col">
+      <p class="cap">Beruf · IT</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Üben</div>
+        <div class="search">Suchen</div>
+        <div class="strip">
+          <div class="hd">Für dein Ziel · IT <b>Ändern</b></div>
+          <div class="grid2">
+            <div class="tile">Schreibblatt<s>10 IT-Wörter</s></div>
+            <div class="tile">Stellenanzeigen<s>3 gespeichert</s></div>
+            <div class="tile">Vorstellungsgespräch<s>with your ad</s></div>
+            <div class="tile">IT-Wortschatz<s>~300 words <span class="new">PAKET</span></s></div>
+          </div>
+        </div>
+        <div class="sec">Wortschatz · Vocabulary <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:56px">Karten<span class="dot"></span><s>14 decks</s></div><div class="tile" style="height:56px">Deck erstellen<span class="dot"></span></div></div>
+        <div class="sec">Schreiben · Writing <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:56px">Schreibblatt<span class="dot"></span></div><div class="tile" style="height:56px">Aufsatz prüfen</div></div>
+        <div class="sec">Sprechen · Lesen · Hören … <span class="mk">1</span></div>
+        <div class="fade"></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">1</span><span>Order follows the weights: Wortschatz, Schreiben (handwriting), Sprechen, Lesen … Beruf moves up from “Ziele” into the strip.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Reisen &amp; Alltag</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Üben</div>
+        <div class="search">Suchen</div>
+        <div class="strip">
+          <div class="hd">Für dein Ziel · Reisen <b>Ändern</b></div>
+          <div class="grid2">
+            <div class="tile">Unterwegs<s>Café, Markt <span class="new">PAKET</span></s></div>
+            <div class="tile">Rollenspiele<s>Café, Bäckerei, Hotel</s></div>
+            <div class="tile">Zahlen<s>Preise, Uhrzeit</s></div>
+            <div class="tile">Phrasen<s>heard in the wild</s></div>
+          </div>
+        </div>
+        <div class="sec">Sprechen · Speaking <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:56px">Gespräch<span class="dot"></span></div><div class="tile" style="height:56px">Stammtisch</div></div>
+        <div class="sec">Hören · Listening <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:56px">Zahlen-Diktat<span class="dot"></span></div><div class="tile" style="height:56px">Diktat</div></div>
+        <div class="sec">Wortschatz · Lesen … <span class="mk">2</span></div>
+        <div class="fade"></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">2</span><span>Role-plays already exist (23 scenarios). The phrase pack is new content (phase 2); until then the tile opens the AI topic decks “Ordering in a restaurant”, “Coffee shop vocabulary”.</span></li>
+      </ol>
+    </div>
+    <div class="col">
+      <p class="cap">Prüfung · Goethe B1</p>
+      <div class="phone"><div class="sb">9:41<i></i></div><div class="scr">
+        <div class="tt">Üben</div>
+        <div class="search">Suchen</div>
+        <div class="strip">
+          <div class="hd">Prüfungstraining · Goethe B1 <b>85 Tage</b></div>
+          <div class="grid2">
+            <div class="tile">Lesen<s>5 Teile · 65 min</s></div>
+            <div class="tile">Hören<s>4 Teile · 40 min</s></div>
+            <div class="tile" style="background:#fff1d6">Schreiben<s>3 Teile · weakest</s></div>
+            <div class="tile">Sprechen<s>3 Teile · with tutor</s></div>
+          </div>
+        </div>
+        <div class="sec">Wortschatz · Vocabulary <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:56px">Goethe-Wörter<span class="dot"></span><s>B1 box</s></div><div class="tile" style="height:56px">Karten</div></div>
+        <div class="sec">Schreiben · Writing <b>Alle ›</b></div>
+        <div class="grid2"><div class="tile" style="height:56px">Aufsatz prüfen<span class="dot"></span></div><div class="tile" style="height:56px">Tagebuch</div></div>
+        <div class="sec">Hören · Sprechen · Lesen … <span class="mk">3</span></div>
+        <div class="fade"></div>
+      </div>
+      <div class="btmfade"></div><div class="tabs"><div class="bar"><div class="tab"><i></i>Heute</div><div class="tab on"><i></i>Üben</div><div class="tab"><i></i>Grammatik</div><div class="tab"><i></i>Meins</div><div class="tab"><i></i>Einstellungen</div></div></div></div>
+      <ol class="notes">
+        <li><span class="mk n">3</span><span>Module tiles are phase 3 (our own tasks in the exam's format, never copied Modellsätze). Phase 1 shows the strip with today's closest features.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ G6 · HOW THE PLAN IS BUILT ============ -->
+<section class="page" id="g6">
+  <div class="ph"><h1>6 · How strongly a goal steers the plan</h1></div>
+  <p class="idea">Same four rows, built in this order. “Strength” decides how many rows listen to the goal. Below: Kyle's Saturday under each strength, and the preset weights per goal (the per-skill Mehr/Weniger moves them ±1).</p>
+  <div class="cols">
+    <div style="width:470px">
+      <p class="cap">Where each row comes from</p>
+      <div class="rowsrc"><div class="num">1</div><div class="bx"><b>What's due</b><br>Resume · class · worksheet redo · due cards · Goethe box. Never moved by a goal.</div></div>
+      <div class="rowsrc g"><div class="num">2</div><div class="bx"><b>Für dein Ziel</b><br>One anchor a day from the goal's list (IT: Schreibblatt, job ad, interview, IT deck). Falls back if it can't run here.</div></div>
+      <div class="rowsrc g"><div class="num">3</div><div class="bx"><b>Planner's next, re-ranked</b><br>Today's Up Next (grammar weak spot, journal, chat…) sorted by the goal's weights; low-weight ones come on about 2 days a week.</div></div>
+      <div class="rowsrc g"><div class="num">4</div><div class="bx"><b>Skill slot, weighted</b><br>A short cycle where each skill shows up as often as its weight; the goal picks what it opens (Lesen → a job ad). Today: one-a-day in turn.</div></div>
+      <p class="cap" style="margin-top:14px">Preset weights (0–3)</p>
+      <table class="tbl">
+        <tr><th>Goal</th><th>Wort</th><th>Hand</th><th>Gram</th><th>Hören</th><th>Spr</th><th>Lesen</th><th>Schr</th><th>Spaß</th></tr>
+        <tr><td>Von Null an</td><td>3</td><td>1</td><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>Beruf · IT</td><td>3</td><td>2</td><td>1</td><td>1</td><td>2</td><td>2</td><td>1</td><td>0</td></tr>
+        <tr><td>Reisen</td><td>2</td><td>0</td><td>1</td><td>2</td><td>3</td><td>1</td><td>0</td><td>1</td></tr>
+        <tr><td>Prüfung · Goethe</td><td>2</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td><td>2</td><td>0</td></tr>
+        <tr><td>Leben in D</td><td>2</td><td>0</td><td>1</td><td>2</td><td>3</td><td>2</td><td>2</td><td>0</td></tr>
+        <tr><td>Studium</td><td>2</td><td>0</td><td>2</td><td>3</td><td>1</td><td>3</td><td>2</td><td>0</td></tr>
+        <tr><td>Familie</td><td>1</td><td>0</td><td>1</td><td>3</td><td>3</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>Aus Spaß</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>3</td></tr>
+      </table>
+    </div>
+    <div style="width:740px">
+      <p class="cap">Kyle's plan (Beruf · IT, vocab + handwriting up, grammar down) by strength</p>
+      <div class="strength">
+        <div class="col mini"><h4>Leicht</h4>
+          <div class="list plan">
+            <div class="ri"><span class="ck"></span><span class="t">Karten wiederholen<s>14 fällig</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Akkusativ<s>planner</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Gespräch<s>planner</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Schreibblatt <span class="gtag">ZIEL</span><s>weighted slot</s></span></div>
+          </div>
+          <div style="font-size:12px;color:#555;margin-top:8px;line-height:1.35">Close to today. Goal shows up about 1 row in 4.</div>
+        </div>
+        <div class="col mini" style="border-color:#bfe5c8"><h4>Ausgewogen <span class="tag rec" style="font-size:11px">recommended</span></h4>
+          <div class="list plan">
+            <div class="ri"><span class="ck"></span><span class="t">Karten wiederholen<s>14 fällig</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Schreibblatt <span class="gtag">ZIEL</span><s>10 IT-Wörter</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Akkusativ<s>planner · ~2 days a week</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Stellenanzeige <span class="gtag">ZIEL</span><s>Lesen slot</s></span></div>
+          </div>
+          <div style="font-size:12px;color:#555;margin-top:8px;line-height:1.35">Goal leads, other skills still come round.</div>
+        </div>
+        <div class="col mini"><h4>Stark</h4>
+          <div class="list plan">
+            <div class="ri"><span class="ck"></span><span class="t">Karten wiederholen<s>14 fällig</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Schreibblatt <span class="gtag">ZIEL</span><s>10 IT-Wörter</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Interview <span class="gtag">ZIEL</span><s>your DevOps ad</s></span></div>
+            <div class="ri"><span class="ck"></span><span class="t">Neue IT-Wörter <span class="gtag">ZIEL</span><s>slot</s></span></div>
+          </div>
+          <div style="font-size:12px;color:#555;margin-top:8px;line-height:1.35">All goal. Grammar only from Coach's Notes slips.</div>
+        </div>
+      </div>
+      <div class="info" style="margin-top:14px;font-size:13px">No goal (skipped onboarding) = today's plan, byte for byte. The pure rules live in the shared core (`GoalPlan`, `HeutePlan.build(goal:)`), so iPhone, iPad, Mac and Android build the same plan.</div>
+      <p class="cap" style="margin-top:16px">Kyle's skill-slot cycle (13 days, after Mehr/Weniger)</p>
+      <div class="cyc">
+        <span class="w4">Wort</span><span class="h">Hand</span><span class="w4">Wort</span><span class="s">Spr</span><span class="l">Lesen</span><span class="h">Hand</span><span class="w4">Wort</span><span class="l">Lesen</span><span class="s">Spr</span><span class="h">Hand</span><span class="w4">Wort</span><span class="o">Hören</span><span class="o">Schr</span>
+      </div>
+      <div style="font-size:12.5px;color:#555;margin-top:8px;line-height:1.4">Weights: Wortschatz 3+1, Handschrift 2+1, Sprechen 2, Lesen 2, Hören 1, Schreiben 1, Grammatik 1−1 = 0 (grammar then only comes through row 3). Same day → same pick on every device (pure rule, day index).</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  function show(){
+    var h=location.hash.slice(1), el=h&&document.getElementById(h);
+    document.body.classList.toggle('one',!!el);
+    document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('on',p===el)});
+  }
+  window.addEventListener('hashchange',show); show();
+})();
+</script>
+</body></html>

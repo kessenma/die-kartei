@@ -1,0 +1,114 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  body { margin:0; width:900px; height:1030px; background:#eef0f4; font-family:-apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .page { display:none; padding:24px 30px; }
+  .page.on { display:block; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:#555; font-size:14px; margin-bottom:16px; }
+  .row { display:flex; gap:40px; justify-content:center; }
+  .phone { width:390px; height:800px; background:#fff; border-radius:38px; border:10px solid #222; box-sizing:border-box; overflow:hidden; position:relative; }
+  .bar { height:44px; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:16px; border-bottom:1px solid #e3e3e3; position:relative; }
+  .bar .back { position:absolute; left:12px; color:#2f6fde; font-weight:400; }
+  .bar .tr { position:absolute; right:14px; color:#2f6fde; font-weight:400; font-size:15px; }
+  .sec { font-size:12px; color:#777; text-transform:uppercase; letter-spacing:.04em; margin:14px 16px 6px; }
+  .card { background:#f6f7f9; border-radius:12px; margin:0 12px 8px; padding:12px 14px; font-size:15px; }
+  .seg { display:flex; background:#e6e8ec; border-radius:9px; padding:2px; margin:0 12px 8px; }
+  .seg div { flex:1; text-align:center; font-size:13px; padding:6px 0; border-radius:7px; color:#333; }
+  .seg .sel { background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.15); font-weight:600; }
+  .btn { background:#2f6fde; color:#fff; text-align:center; border-radius:12px; padding:12px; margin:8px 12px; font-weight:600; font-size:16px; }
+  .btn.ghost { background:#e9eefb; color:#2f6fde; }
+  .verb { display:flex; justify-content:space-between; padding:9px 16px; border-bottom:1px solid #eee; font-size:15px; }
+  .verb small { color:#777; }
+  .tag { font-size:11px; border-radius:6px; padding:1px 6px; margin-left:4px; background:#efe7ff; color:#6740b8; }
+  .tag.s { background:#e3f1ff; color:#1f5fa8; }
+  .big { font-size:34px; text-align:center; margin-top:60px; }
+  .gloss { text-align:center; color:#777; margin-bottom:40px; }
+  .two { display:flex; gap:12px; margin:0 16px; }
+  .two div { flex:1; text-align:center; padding:16px 0; border-radius:12px; font-size:18px; border:2px solid #d6d9df; }
+  .two .pick { background:#dbe8ff; border-color:#2f6fde; font-weight:600; }
+  .answer { text-align:center; font-size:22px; margin:26px 0 4px; }
+  .ex { text-align:center; color:#666; font-size:13px; margin:0 20px; }
+  .note { position:absolute; background:#fff3a8; border:1px solid #e0c64a; border-radius:8px; padding:8px 10px; font-size:12.5px; width:190px; box-shadow:0 2px 6px rgba(0,0,0,.12); color:#3a3100; }
+  .field { border:1px solid #cfd3da; border-radius:12px; margin:6px 12px; padding:12px; min-height:60px; font-size:16px; display:flex; justify-content:space-between; }
+  .mic { width:34px; height:34px; border-radius:17px; background:#2f6fde; color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .del { background:#ffe3d6; text-decoration:line-through; padding:0 2px; border-radius:3px; }
+  .ins { background:#dbe8ff; padding:0 2px; border-radius:3px; }
+  .chips { display:flex; gap:8px; margin:6px 12px; flex-wrap:wrap; }
+  .chips div { background:#e9eefb; color:#2f6fde; padding:7px 11px; border-radius:16px; font-size:13px; }
+  .hist { padding:8px 16px; border-bottom:1px solid #eee; font-size:14px; }
+  .tab { position:absolute; bottom:0; left:0; right:0; height:56px; border-top:1px solid #ddd; display:flex; justify-content:space-around; align-items:center; font-size:11px; color:#888; background:#fafafa; }
+  .tab .on { color:#2f6fde; font-weight:600; }
+</style></head>
+<body>
+
+<div class="page" id="p1">
+  <h1>Perfekt-Verben on both: one screen, two ways to practise (D1)</h1>
+  <div class="sub">Wireframe, not built. Left: the screen (iOS's list + an Üben section). Right: Schnellrunde, Android's haben/sein drill grown up.</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span class="back">‹ Wortschatz</span>Perfekt-Verben<span class="tr">📖</span></div>
+      <div class="sec">Üben · Practise</div>
+      <div class="seg"><div>Karten</div><div class="sel">Schnellrunde</div></div>
+      <div class="seg"><div class="sel">Alle</div><div>sein</div><div>haben</div><div>trennbar</div><div>unregelm.</div></div>
+      <div class="card">Wie viele? &nbsp; <b>20</b> &nbsp;·&nbsp; A1 (your Wortschatz level)</div>
+      <div class="btn">Schnellrunde starten · 20 Verben</div>
+      <div class="sec">Die Verben · 86</div>
+      <div class="card" style="padding:6px 12px;color:#999">🔍 Verben oder Bedeutung suchen</div>
+      <div class="verb"><span>gehen <small>to go</small></span><span>ist gegangen<span class="tag s">sein</span><span class="tag">unreg.</span></span></div>
+      <div class="verb"><span>machen <small>to make</small></span><span>hat gemacht</span></div>
+      <div class="verb"><span>aufstehen <small>to get up</small></span><span>ist aufgestanden<span class="tag s">sein</span></span></div>
+      <div class="verb"><span>essen <small>to eat</small></span><span>hat gegessen<span class="tag">unreg.</span></span></div>
+      <div class="verb"><span>fahren <small>to drive</small></span><span>ist gefahren<span class="tag s">sein</span></span></div>
+      <div class="verb"><span>kaufen <small>to buy</small></span><span>hat gekauft</span></div>
+      <div class="tab"><span>Heute</span><span class="on">Üben</span><span>Grammatik</span><span>Meins</span><span>Einstellungen</span></div>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="back">✕</span>Schnellrunde · 7 / 20</div>
+      <div class="big">aufstehen</div>
+      <div class="gloss">to get up</div>
+      <div class="two"><div>haben</div><div class="pick">sein</div></div>
+      <div class="answer">er <b>ist</b> aufgestanden</div>
+      <div class="ex">Ich bin heute um sechs aufgestanden.</div>
+      <div class="btn ghost" style="margin-top:30px">Weiter</div>
+      <div class="ex" style="margin-top:30px">Right answers move on by themselves. Misses wait, and show the rule from the guide.</div>
+    </div>
+  </div>
+  <div class="note" style="left:70px; top:700px;">Karten = iOS's flashcards (Default, Anki, Leitner) on the filtered verbs. Same deck on both apps.</div>
+  <div class="note" style="left:540px; top:640px;">Colours from the drills' palette, not green/red. A summary lists the misses at the end.</div>
+</div>
+
+<div class="page" id="p2">
+  <h1>Satz prüfen on iOS, Mac and Android (D2)</h1>
+  <div class="sub">Wireframe, not built. Sprechen room ▸ Starten. Say or type one sentence; the tutor checks it.</div>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"><span class="back">‹ Sprechen</span>Satz prüfen</div>
+      <div class="sec">Dein Satz · Your sentence</div>
+      <div class="field"><span>Gestern ich bin ins Kino gegangen mit mein Freund.</span><span class="mic">🎤</span></div>
+      <div class="btn">Prüfen · Check</div>
+      <div class="sec">Vorhin · Earlier</div>
+      <div class="hist">Ich habe Hunger. &nbsp;✓ richtig</div>
+      <div class="hist">Wir fahren nach Berlin morgen. &nbsp;→ 1 Änderung</div>
+      <div class="tab"><span>Heute</span><span class="on">Üben</span><span>Grammatik</span><span>Meins</span><span>Einstellungen</span></div>
+    </div>
+    <div class="phone">
+      <div class="bar"><span class="back">‹ Sprechen</span>Satz prüfen</div>
+      <div class="sec">Dein Satz</div>
+      <div class="card"><span class="del">Gestern ich bin</span> <span class="ins">Gestern bin ich</span> ins Kino gegangen mit <span class="del">mein</span> <span class="ins">meinem</span> Freund.</div>
+      <div class="sec">Besser · Better</div>
+      <div class="card"><b>Gestern bin ich mit meinem Freund ins Kino gegangen.</b></div>
+      <div class="card" style="font-size:14px;color:#444">Verb second: after „Gestern“ the verb comes next. „mit“ takes the dative: meinem.</div>
+      <div class="chips"><div>🔊 Hören</div><div>🐢 Langsam</div><div>+ Coach's Notes</div><div>+ Phrase</div></div>
+      <div class="btn ghost">Noch ein Satz</div>
+    </div>
+  </div>
+  <div class="note" style="left:70px; top:520px;">Today on Android: typed only, one result line. iOS and Mac have nothing like it.</div>
+  <div class="note" style="left:540px; top:640px;">„+ Coach's Notes“ turns the slip into a Satz verbessern gap, as chats do.</div>
+</div>
+
+<script>
+  const id = (location.hash || '#p1').slice(1);
+  document.getElementById(id).classList.add('on');
+</script>
+</body></html>
