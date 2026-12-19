@@ -26,6 +26,39 @@ Decided by the agent (change by message):
 - **Heute's plan** = today's Up Next intents (`TodayView` logic) capped at 3–5, plus one rotating
   skill slot. No new generator.
 
+## Kyle's answers to the open questions (2026-12-19, phone board)
+
+From https://questions.diekartei.app/b/nav-redesign (all 26 answered). "Default" = the app already does it; changes are listed with the follow-up that takes them.
+
+- **1. Settings in the sidebar's top group**: Tabs into sections (Settings last, one-item sections) → **W1**
+- **2. Search stays inside Üben**: default — Search inside Üben (current default)
+- **3. Plan tick when started, not finished**: default — Tick when started (current default)
+- **4. Four rows in the plan**: default — 4 rows (current default) *Note:* I am fine with having 4 rows, but I want to enhance the goal selection for users in this app. For example, I am using and creating this app to prepare for German IT job interviews, and one of the exercises I am over indexing on is vocab. I am especially finding the iPad exercises with writing German IT vocab words with my Apple Pencil helpful to reinforce learning this vocab. the grammar exercises are important to me too, but I am a bit more ok with not focusing on them as much. but I want to setup this app to have a richer "goal" selection. maybe could have something in the onboarding to help identify the users goals, but some other goals I could see from people using this app are: learning basic from a beginner standpoint, trying to learn German for a specific industry (like me with IT), trying to learn basic German for traveling and ordering food from markets, restaurants, coffeeshops, etc, preparing for a formal exam (Goethe, etc), practicing German "for fun", learning German as a second or third language. and any other potential goals you can think of, but depending what a user selects for their goal this goal section should reflect that. Should also be able to adjust your goal after you pick one. → **goals research**
+- **5. Pins stay on this device**: Sync pins through iCloud (more work) → **W1**
+- **6. Segments: Lernen · Statistik**: default — Lernen · Statistik (current default)
+- **7. Badges on Meins and Settings**: default — Fine as is (current default)
+- **8. Weiter = newest item, not a saved spot**: Resume the exact spot (line, page): more work *Note:* I know it is more work, but makes the app seem higher quality. → **W1**
+- **9. App opens on the last tab**: default — Last tab used (current default) *Note:* yeah this would be a good upgrade. then also if you're on a page that needs a model it loads the model in the background as you're going too. I've had the app crash on me a bit, so it would be nice to have it open where I left off instead of the homepage. → **W1 (+ crash research)**
+- **10. Tutor card is a one-line row**: default — Fine as is (current default)
+- **11. Quick fixes also in Klassisch**: default — Fine as is (current default)
+- **14. German word for the streak**: default — Deine Serie (current default) *Note:* I think I had some spike at some point to look into changing the subtitles across the app to be in German, in English, or both (how it is now), but.. I am not sure how far along I go with that and that is a bit uplift too.
+- **15. Settings rows in Beide**: default — English rows in Beide (current default)
+- **16. Translate English-only labels?**: Do a translation pass → **later (translation pass)**
+- **17. Some labels switch on next redraw**: Full refresh on change (tabs go back to their start) → **W1**
+- **18. German-only values in English mode**: default — Fine as is (current default)
+- **19. What stays unswept**: default — Fine as is (current default)
+- **20. A test could read the wrong mode**: default — Fine as is (current default)
+- **21. Android tab labels at 11 sp**: default — 11 sp, keep Einstellungen (current default)
+- **22. Android titles on one line**: default — Fine as is (current default)
+- **23. Android-only exercises stay**: I'd like to bring these to iOS + MacOS too. there should be no android / iOS only features. → **parity**
+- **24. Perfekt-Verben on Android**: same answer as above. there should be no platform specific features. → **parity**
+- **25. Stammtisch on Android**: I want the platforms to match in their UX. whichever one has a better UX you can bring to both. → **parity**
+- **26. Android label helpers (dev note)**: default — Fine as is (current default) *Note:* I am a bit confused at this question, but like I said above I want both platforms to match
+- **27. No Weiter in Wortschatz on Android**: want iOS and android to match so if we have to bring this over we can. → **parity**
+- **28. Weiter button colours in dark mode**: default — Keep Material's colours (current default) *Note:* I'm fine with themes being slightly different on each device.
+
+Standing rule from 23–27: **no platform-only features**. iOS/iPad/Mac and Android get the same features and the same UX (bring the better flow to both); only theme details may differ per platform.
+
 ## Phases
 
 | # | What | Who | Status |
