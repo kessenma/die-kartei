@@ -351,6 +351,8 @@ latency at the pause, and German with his accent (C1).
 Numbered, one line each, with today's behaviour and the choice. Prefix: A games, B conversation,
 C Parakeet, D credits (A1, B2 …). Answered ones move to the decisions list above.
 
+Answer on your phone: https://questions.diekartei.app/b/sprechspiele (the ids match).
+
 - **A1** Cards without a picture: now they fly as their English meaning on a coloured tile, and
   *Nur mit Bild* (off) leaves them out. Keep, or play pictured cards only by default?
 - **A2** Popper Tap with *Mit Artikel* on: nothing is picked with an article there, so the prompt
