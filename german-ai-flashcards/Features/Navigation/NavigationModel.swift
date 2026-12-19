@@ -285,6 +285,58 @@ nonisolated enum NavTab: Hashable, Sendable {
     var popsToRootOnArrival: Bool { false }
 }
 
+// MARK: - iPad / Mac sidebar
+
+/// The sidebar's groups, top to bottom (Kyle, open question 1: every tab in a section, Settings
+/// last, one-item sections are fine). SwiftUI lists loose tabs above all sections, so a tab
+/// outside a section would jump to the top: every place sits in one of these. The iPhone bar
+/// and Android keep the five tabs and never see this.
+nonisolated enum NavSidebarSection: String, CaseIterable, Identifiable, Sendable {
+    case heute, ueben, ziele, grammatik, meins, settings
+
+    var id: String { rawValue }
+
+    var german: String {
+        switch self {
+        case .heute: "Heute"
+        case .ueben: "Üben"
+        case .ziele: "Ziele"
+        case .grammatik: "Grammatik"
+        case .meins: "Meins"
+        case .settings: "Einstellungen"
+        }
+    }
+
+    var english: String {
+        switch self {
+        case .heute: "Today"
+        case .ueben: "Practice"
+        case .ziele: "Goals"
+        case .grammatik: "Grammar"
+        case .meins: "Library"
+        case .settings: "Settings"
+        }
+    }
+
+    /// The places in the section: Üben leads its skill rooms, Meins its kinds (only the kinds
+    /// with something in them). The Mac keeps Settings in its own window (⌘,), so it asks
+    /// without it.
+    static func sections(kinds: [MeinsKind], includesSettings: Bool = true) -> [(section: NavSidebarSection, places: [NavTab])] {
+        allCases.compactMap { section in
+            let places: [NavTab]
+            switch section {
+            case .heute: places = [.heute]
+            case .ueben: places = [.ueben] + NavRoom.skills.map { .room($0) }
+            case .ziele: places = NavRoom.goals.map { .room($0) }
+            case .grammatik: places = [.grammatik]
+            case .meins: places = [.meins] + kinds.map { .kind($0) }
+            case .settings: places = includesSettings ? [.settings] : []
+            }
+            return places.isEmpty ? nil : (section, places)
+        }
+    }
+}
+
 // MARK: - Mac Go menu
 
 nonisolated enum NavShortcuts {

@@ -108,7 +108,7 @@ struct MacSidebarShell: View {
             get: { navigator.roomsSelection },
             set: { if let tab = $0 { navigator.go(to: tab) } }
         )) {
-            ForEach(MacRoomsSidebar.Section.allCases, id: \.self) { section in
+            ForEach(MacRoomsSidebar.sections, id: \.self) { section in
                 Section {
                     ForEach(MacRoomsSidebar.places(section, kinds: kinds), id: \.self) { tab in
                         Label(tab.label(labelLanguage), systemImage: tab.systemImage)
@@ -118,7 +118,7 @@ struct MacSidebarShell: View {
                             })
                     }
                 } header: {
-                    if let title = section.title { BiText(title.de, title.en) }
+                    BiText(section.german, section.english)
                 }
             }
         }
@@ -170,11 +170,11 @@ struct MacSidebarShell: View {
     private var rail: some View {
         VStack(spacing: 4) {
             if rooms {
-                ForEach(MacRoomsSidebar.Section.allCases, id: \.self) { section in
+                ForEach(MacRoomsSidebar.sections, id: \.self) { section in
                     ForEach(MacRoomsSidebar.places(section, kinds: []), id: \.self) { tab in
                         roomsRailButton(tab)
                     }
-                    if section != MacRoomsSidebar.Section.allCases.last {
+                    if section != MacRoomsSidebar.sections.last {
                         Divider().frame(width: 28).padding(.vertical, 6)
                     }
                 }

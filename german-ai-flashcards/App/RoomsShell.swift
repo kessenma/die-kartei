@@ -69,74 +69,34 @@ struct RoomsShell: View {
 
     var body: some View {
         TabView(selection: tabSelection) {
-            Tab(value: NavTab.heute) {
-                stack(.heute) { HeuteView() }
-            } label: { tabLabel(.heute) }
-
-            Tab(value: NavTab.ueben) {
-                stack(.ueben) { uebenRoot }
-            } label: { tabLabel(.ueben) }
-
             if showsTree {
-            TabSection {
-                ForEach(NavRoom.skills) { room in
-                    Tab(value: NavTab.room(room)) {
-                        stack(.room(room)) { RoomDestination(room: room) }
-                    } label: { tabLabel(.room(room)) }
-                    .defaultVisibility(.hidden, for: .tabBar)
+                // iPad / Mac tab-bar style: every place in a section, Settings last (open
+                // question 1). Loose tabs would be listed above every section.
+                ForEach(NavSidebarSection.sections(kinds: MeinsKind.visible(counts: kindCounts).map(\.kind)),
+                        id: \.section) { entry in
+                    TabSection {
+                        ForEach(entry.places, id: \.self) { place in
+                            Tab(value: place) {
+                                placeContent(place)
+                            } label: { tabLabel(place) }
+                            .badge(badge(for: place))
+                            // The floating tab bar (sidebar folded) keeps the five tabs only.
+                            .defaultVisibility(NavTab.barTabs.contains(place) ? .automatic : .hidden, for: .tabBar)
+                        }
+                    } header: {
+                        BiText(entry.section.german, entry.section.english)
+                    }
                 }
-            } header: {
-                BiText("Räume", "Rooms")
             }
-            .defaultVisibility(.hidden, for: .tabBar)
-
-            TabSection {
-                ForEach(NavRoom.goals) { room in
-                    Tab(value: NavTab.room(room)) {
-                        stack(.room(room)) { RoomDestination(room: room) }
-                    } label: { tabLabel(.room(room)) }
-                    .defaultVisibility(.hidden, for: .tabBar)
+            if !showsTree {
+                // iPhone and split view: the five tabs, nothing else (no "More").
+                ForEach(NavTab.barTabs, id: \.self) { place in
+                    Tab(value: place) {
+                        placeContent(place)
+                    } label: { tabLabel(place) }
+                    .badge(badge(for: place))
                 }
-            } header: {
-                BiText("Ziele", "Goals")
             }
-            .defaultVisibility(.hidden, for: .tabBar)
-            }
-
-            Tab(value: NavTab.grammatik) {
-                // GrammarHubView starts at a bare List; the stack is supplied here.
-                stack(.grammatik) {
-                    GrammarHubView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
-                }
-            } label: { tabLabel(.grammatik) }
-
-            Tab(value: NavTab.meins) {
-                stack(.meins) { meinsRoot }
-            } label: { tabLabel(.meins) }
-            .badge(isGenerating ? Text(verbatim: "•") : nil)
-
-            if showsTree {
-            TabSection {
-                ForEach(MeinsKind.visible(counts: kindCounts), id: \.kind) { entry in
-                    Tab(value: NavTab.kind(entry.kind)) {
-                        stack(.kind(entry.kind)) { KindDestination(kind: entry.kind) }
-                    } label: { tabLabel(.kind(entry.kind)) }
-                    .badge(entry.count)
-                    .defaultVisibility(.hidden, for: .tabBar)
-                }
-            } header: {
-                BiText("Meins", "Library")
-            }
-            .defaultVisibility(.hidden, for: .tabBar)
-            }
-
-            Tab(value: NavTab.settings) {
-                SettingsView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService,
-                             resetToken: resetTokens[.settings, default: 0], route: $settingsRoute)
-                    .environment(\.shellTabKey, NavTab.settings.rawValue)
-                    .environment(\.navServices, services)
-            } label: { tabLabel(.settings) }
-            .badge(downloadBadge)
         }
         .tabViewStyle(.sidebarAdaptable)
         #if os(iOS)
@@ -148,6 +108,44 @@ struct RoomsShell: View {
         // tab it belongs to.
         .onChange(of: showsTree, initial: true) { _, tree in
             if !tree, selection != selection.barTab { selection = selection.barTab }
+        }
+    }
+
+    // MARK: - Places
+
+    /// What a place shows: each tab and sidebar place has its own stack (Settings brings its own).
+    @ViewBuilder
+    private func placeContent(_ place: NavTab) -> some View {
+        switch place {
+        case .heute:
+            stack(.heute) { HeuteView() }
+        case .ueben:
+            stack(.ueben) { uebenRoot }
+        case .grammatik:
+            // GrammarHubView starts at a bare List; the stack is supplied here.
+            stack(.grammatik) {
+                GrammarHubView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService)
+            }
+        case .meins:
+            stack(.meins) { meinsRoot }
+        case .settings:
+            SettingsView(modelManager: coordinator.modelManager, mlxService: coordinator.mlxService,
+                         resetToken: resetTokens[.settings, default: 0], route: $settingsRoute)
+                .environment(\.shellTabKey, NavTab.settings.rawValue)
+                .environment(\.navServices, services)
+        case .room(let room):
+            stack(place) { RoomDestination(room: room) }
+        case .kind(let kind):
+            stack(place) { KindDestination(kind: kind) }
+        }
+    }
+
+    private func badge(for place: NavTab) -> Text? {
+        switch place {
+        case .meins: isGenerating ? Text(verbatim: "•") : nil
+        case .settings: downloadBadge
+        case .kind(let kind): (kindCounts[kind] ?? 0) > 0 ? Text(verbatim: "\(kindCounts[kind] ?? 0)") : nil
+        default: nil
         }
     }
 

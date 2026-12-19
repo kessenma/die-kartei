@@ -103,27 +103,18 @@ enum MacDestination: String, CaseIterable, Identifiable, Hashable {
 /// The rooms layout's sidebar on the Mac (Settings ▸ Appearance ▸ Navigation ▸ Neu): the same
 /// tree as the iPad's, Settings stays its own window.
 enum MacRoomsSidebar {
-    enum Section: CaseIterable {
-        case start, rooms, goals, library
+    /// The iPad sidebar's sections (`NavSidebarSection`, open question 1), without Settings:
+    /// on the Mac that is its own window (⌘,).
+    typealias Section = NavSidebarSection
 
-        var title: (de: String, en: String)? {
-            switch self {
-            case .start: nil
-            case .rooms: ("Üben", "Practice")
-            case .goals: ("Ziele", "Goals")
-            case .library: ("Meins", "Library")
-            }
-        }
+    static var sections: [Section] {
+        NavSidebarSection.sections(kinds: [], includesSettings: false).map(\.section)
     }
 
     /// The places of a section; the library's kinds are the ones with something in them.
     static func places(_ section: Section, kinds: [MeinsKind]) -> [NavTab] {
-        switch section {
-        case .start: [.heute, .ueben, .grammatik]
-        case .rooms: NavRoom.skills.map { .room($0) }
-        case .goals: NavRoom.goals.map { .room($0) }
-        case .library: [.meins] + kinds.map { .kind($0) }
-        }
+        NavSidebarSection.sections(kinds: kinds, includesSettings: false)
+            .first { $0.section == section }?.places ?? []
     }
 
     /// The Go menu's keys: the four tabs first (⌘1–⌘4), then the skill rooms (⌘5–⌘9).

@@ -56,7 +56,7 @@ struct MacCommands: Commands {
 
         CommandMenu("Go") {
             if navLayout == .rooms {
-                ForEach(MacRoomsSidebar.Section.allCases, id: \.self) { section in
+                ForEach(MacRoomsSidebar.sections, id: \.self) { section in
                     ForEach(MacRoomsSidebar.places(section, kinds: []), id: \.self) { tab in
                         Button(tab.label(labelLanguage)) {
                             navigationStyle = .sidebar
@@ -64,7 +64,7 @@ struct MacCommands: Commands {
                         }
                         .keyboardShortcut(MacRoomsSidebar.shortcut(for: tab).map { KeyboardShortcut($0) })
                     }
-                    if section != MacRoomsSidebar.Section.allCases.last { Divider() }
+                    if section != MacRoomsSidebar.sections.last { Divider() }
                 }
             } else {
                 ForEach(MacDestination.Section.allCases, id: \.self) { section in
