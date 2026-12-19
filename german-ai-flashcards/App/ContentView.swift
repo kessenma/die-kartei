@@ -38,6 +38,10 @@ struct ContentView: View {
     /// The rooms layout's tab, remembered across launches (Android remembers its tab too).
     @AppStorage("nav.selectedTab") private var roomsTabRaw = NavTab.heute.rawValue
     @State private var roomsResetTokens: [NavTab: Int] = [:]
+    /// Settings ▸ Appearance ▸ Labels. The whole shell is keyed on it (Kyle, open question 17:
+    /// "Full refresh on change"): every tab rebuilds at its first screen, so no label built as a
+    /// String keeps the old language. `labelRefresh` puts the learner back on Appearance.
+    @AppStorage(LabelLanguage.defaultsKey) private var labelLanguage: LabelLanguage = LabelLanguage.fallback
     @State private var visitedTabs: Set<MenuTab> = [.home]
     @Bindable var coordinator: GenerationCoordinator
 
@@ -532,6 +536,16 @@ struct ContentView: View {
                     settingsRouter.route = .appearance
                 }
             }
+            // `-nav.debugLabelSwitch english|german|both`: ~3 s after launch, switch the label
+            // language as the picker would, to see the full refresh (open question 17). The
+            // argument domain would shadow the stored value, so it's written under the real key.
+            if let raw = UserDefaults.standard.string(forKey: "nav.debugLabelSwitch"),
+               let target = LabelLanguage(rawValue: raw) {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(3))
+                    labelLanguage = target
+                }
+            }
             // `-onboarding.resetWizard 1` clears every first-launch flag plus the stored estimate,
             // so a relaunch lands straight in the wizard — the sim can't be tapped through a reset
             // any other way.
@@ -992,8 +1006,30 @@ struct ContentView: View {
 
     /// The window's layout: on the Mac, the sidebar or (by choice) the iPhone's tab bar; on iPhone
     /// and iPad, always the tab bar. Every sheet, cover and overlay above hangs off whichever shows.
-    @ViewBuilder
     private var shell: some View {
+        shellContent
+            .id(labelLanguage)
+            .onChange(of: labelLanguage) { labelRefresh() }
+    }
+
+    /// After the label language changed (the shell was just rebuilt, every tab at its root): the
+    /// learner was on Settings ▸ Appearance, where the switch is, so open it again. The Mac's
+    /// sidebar keeps Settings in its own window, which isn't rebuilt.
+    private func labelRefresh() {
+        #if os(macOS)
+        if navigationStyle == .sidebar { return }
+        #endif
+        let onSettings = navLayout == .rooms ? roomsTab.wrappedValue == .settings : selectedTab == .settings
+        guard onSettings else { return }
+        Task { @MainActor in
+            // Let the rebuilt Settings stack appear before pushing onto it.
+            try? await Task.sleep(for: .seconds(0.35))
+            settingsRouter.route = .appearance
+        }
+    }
+
+    @ViewBuilder
+    private var shellContent: some View {
         #if os(macOS)
         if navigationStyle == .sidebar {
             MacSidebarShell(coordinator: coordinator, onGenerationComplete: handleGenerationComplete)
