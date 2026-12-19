@@ -96,6 +96,8 @@ struct SongDetailView: View {
         }
         // Where the learner is in the song: a room's Weiter opens it there again.
         .resumableScroll(key: MeinsItemRef(kind: .lieder, id: song.id.uuidString).key)
+        .navRestoreStep(.item(MeinsItemRef(kind: .lieder, id: song.id.uuidString)))
+        .preloadsTutor(tutor, service: mlxService)
         .themedListScreen()
         .tint(accent)
         .safeAreaInset(edge: .bottom) {

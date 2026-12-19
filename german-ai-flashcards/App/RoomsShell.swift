@@ -38,6 +38,10 @@ struct RoomsShell: View {
     @AppStorage(LabelLanguage.defaultsKey) private var mode: LabelLanguage = LabelLanguage.fallback
     @State private var kindCounts: [MeinsKind: Int] = [:]
     @State private var pictures = DeckIllustrationService.shared
+    /// Screens pushed by value: only the launch restore uses these (open question 9); every
+    /// other push in the rooms layout is a view-based NavigationLink on top of them.
+    @State private var paths: [NavTab: [NavRestoreStep]] = [:]
+    @State private var didRestore = false
 
     private var services: NavServices {
         NavServices(coordinator: coordinator, onGenerationComplete: onGenerationComplete,
@@ -103,7 +107,12 @@ struct RoomsShell: View {
         .tabViewBottomAccessory(isEnabled: picturesPillShows) { DeckPicturesPill() }
         #endif
         .onAppear(perform: refreshKinds)
+        .onAppear(perform: restoreLastScreen)
         .onChange(of: selection) { refreshKinds() }
+        // A re-tap (or a deep link) rebuilt the tab's stack at its root: the restored path goes too.
+        .onChange(of: resetTokens) { old, new in
+            for (tab, token) in new where old[tab] != token { paths[tab] = nil }
+        }
         // A room or kind chosen in the sidebar has no tab of its own on a compact bar: show the
         // tab it belongs to.
         .onChange(of: showsTree, initial: true) { _, tree in
@@ -171,8 +180,10 @@ struct RoomsShell: View {
 
     /// A tab's own navigation stack, re-identified by its reset token (a re-tap pops it).
     private func stack<Root: View>(_ tab: NavTab, @ViewBuilder root: () -> Root) -> some View {
-        NavigationStack {
+        NavigationStack(path: Binding(get: { paths[tab] ?? [] }, set: { paths[tab] = $0 })) {
             root()
+                .navRestoreRoot()
+                .navigationDestination(for: NavRestoreStep.self) { RestoreDestination(step: $0) }
         }
         #if os(iOS)
         .background(SidebarOpener(enabled: showsTree).frame(width: 0, height: 0))
@@ -203,6 +214,39 @@ struct RoomsShell: View {
 
     private func select(_ tab: NavTab) {
         selection = tab
+    }
+
+    /// Open question 9: the app reopens on the last tab; this pushes that tab's last screens
+    /// again (`NavRestore`): rooms, lists, a reader at its spot. Never twice in a row after a
+    /// launch that went down before the restore settled.
+    private func restoreLastScreen() {
+        guard !didRestore else { return }
+        didRestore = true
+        let defaults = UserDefaults.standard
+        let unsettled = defaults.bool(forKey: NavRestore.pendingKey)
+        defaults.removeObject(forKey: NavRestore.pendingKey)
+        let enabled = defaults.object(forKey: NavRestore.enabledKey) as? Bool ?? true
+        #if DEBUG
+        // Screenshot arguments set their own screens; a restored trail would cover them.
+        let debugArgs = ["nav.debugTab", "nav.debugRoom", "nav.debugSearch", "nav.debugSettings", "nav.debugPlusMenu"]
+        if debugArgs.contains(where: { defaults.object(forKey: $0) != nil }) { return }
+        #endif
+        guard NavRestore.shouldRestore(enabled: enabled, lastRestoreUnsettled: unsettled) else {
+            if unsettled { NavTrailStore.set([], for: selection) }
+            return
+        }
+        let steps = NavRestore.restorable(NavTrailStore.trail(for: selection)) {
+            NavTrailStore.exists($0, in: modelContext)
+        }
+        NavTrailStore.beginRestore(steps, on: selection)
+        guard !steps.isEmpty else { return }
+        paths[selection] = steps
+        // Unproven until the app has stayed up a while on it.
+        defaults.set(true, forKey: NavRestore.pendingKey)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(NavRestore.settleSeconds))
+            UserDefaults.standard.removeObject(forKey: NavRestore.pendingKey)
+        }
     }
 
     private func refreshKinds() {

@@ -8,6 +8,8 @@ struct ThemePickerView: View {
     @AppStorage(AppTheme.defaultsKey) private var appTheme: AppTheme = .klar
     @AppStorage(NavLayout.defaultsKey) private var navLayout: NavLayout = NavLayout.fallback
     @AppStorage(LabelLanguage.defaultsKey) private var labelLanguage: LabelLanguage = LabelLanguage.fallback
+    @AppStorage(NavRestore.enabledKey) private var restoreScreens = true
+    @AppStorage(TutorPreloadRule.enabledKey) private var preloadTutor = true
     @State private var graphicsMode: LightweightGraphics.Mode = LightweightGraphics.mode
     #if os(macOS)
     @AppStorage(MacNavigationStyle.defaultsKey) private var navigationStyle: MacNavigationStyle = .sidebar
@@ -120,6 +122,26 @@ struct ThemePickerView: View {
             .pickerStyle(.segmented)
 
             Text("Neu: Heute, Üben, Grammatik, Meins and Settings, with every room one tap from Üben. Klassisch: the old Home, Grammar, Library and Settings.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+
+            // Open question 9: reopen the last screen, and load the tutor ahead where it's needed.
+            Toggle(isOn: $restoreScreens) {
+                Label { BiText("Dort weitermachen", "Reopen where you left off") } icon: { Image(systemName: "arrow.uturn.forward") }
+                    .font(.subheadline)
+            }
+            .padding(.horizontal, 4)
+            Text("At launch the last tab opens on the screen you were on: a room, a list, or a story, song or text at the spot you left. An exercise you were in starts again from its list.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+            Toggle(isOn: $preloadTutor) {
+                Label { BiText("Tutor vorladen", "Load the tutor ahead") } icon: { Image(systemName: "cpu") }
+                    .font(.subheadline)
+            }
+            .padding(.horizontal, 4)
+            Text("On a story, song or text and on the chat list, the tutor loads in the background while you look, if it is downloaded and fits in memory.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)

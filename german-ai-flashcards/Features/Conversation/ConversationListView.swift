@@ -136,6 +136,8 @@ struct ConversationListView: View {
             }
         }
         .startsOnce(opensStammtisch) { showSetup = true }
+        // The next step here is a chat: the chat tutor loads while the learner picks.
+        .preloadsTutor(modelManager.selectedChatModel, service: mlxService)
         .startsOnce(opensConversation != nil) {
             if let convo = conversations.first(where: { $0.id == opensConversation }) { resume(convo) }
         }

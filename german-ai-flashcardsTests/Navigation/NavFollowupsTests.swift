@@ -4,7 +4,8 @@
 //
 //  The navigation follow-ups' pure parts (docs/NAVIGATION.md ▸ Follow-ups): the iPad sidebar's
 //  sections (open question 1), the Meins pins' iCloud merge (open question 5) and the resume
-//  points behind a room's Weiter (open question 8).
+//  points behind a room's Weiter (open question 8), and reopening the last screen with the
+//  background tutor preload (open question 9).
 //
 
 import Foundation
@@ -197,5 +198,109 @@ import Testing
         #expect(ResumePoints.weiter(kinds: [.lieder], in: points, exists: exists)?.key == "lieder:old")
         // A room nothing was left in: no Weiter spot (the room shows its newest thing instead).
         #expect(ResumePoints.weiter(kinds: [.schreibblaetter], in: points, exists: exists) == nil)
+    }
+}
+
+@MainActor
+@Suite struct NavRestoreTests {
+    private let story = NavRestoreStep.item(MeinsItemRef(kind: .geschichten, id: "S"))
+    private let song = NavRestoreStep.item(MeinsItemRef(kind: .lieder, id: "L"))
+
+    @Test func stepsRoundTripTheirRawValues() {
+        let steps: [NavRestoreStep] = [.room(.hoeren), .feature("diktat"), .kind(.lieder), story]
+        for step in steps {
+            #expect(NavRestoreStep(rawValue: step.rawValue) == step)
+        }
+        #expect(story.rawValue == "item:geschichten:S")
+        #expect(NavRestoreStep(rawValue: "room:nowhere") == nil)
+        #expect(NavRestoreStep(rawValue: "feature:") == nil)
+        #expect(NavRestoreStep(rawValue: "item:nokind:1") == nil)
+        #expect(NavRestoreStep(rawValue: "garbage") == nil)
+        let stored: [String: [NavRestoreStep]] = ["ueben": steps]
+        #expect(NavRestore.decode(NavRestore.encode(stored)) == stored)
+        #expect(NavRestore.decode(nil).isEmpty)
+    }
+
+    @Test func theTrailFollowsPushesAndPops() {
+        var trail: [NavRestoreStep] = []
+        trail = NavRestore.trail(trail, appearing: .room(.lesen), on: .ueben)
+        trail = NavRestore.trail(trail, appearing: .feature("geschichten"), on: .ueben)
+        trail = NavRestore.trail(trail, appearing: story, on: .ueben)
+        #expect(trail == [.room(.lesen), .feature("geschichten"), story])
+        // Back to the list, then another thing.
+        trail = NavRestore.trail(trail, appearing: .feature("geschichten"), on: .ueben)
+        #expect(trail == [.room(.lesen), .feature("geschichten")])
+        trail = NavRestore.trail(trail, appearing: song, on: .ueben)
+        #expect(trail == [.room(.lesen), .feature("geschichten"), song])
+        // A room chosen in the iPad sidebar is its own tab's root, not a push.
+        #expect(NavRestore.trail([story], appearing: .room(.hoeren), on: .room(.hoeren)).isEmpty)
+        #expect(NavRestore.trail([], appearing: .kind(.lieder), on: .kind(.lieder)).isEmpty)
+        // Deep trails keep their top.
+        var deep: [NavRestoreStep] = []
+        for i in 0..<9 { deep = NavRestore.trail(deep, appearing: .feature("f\(i)"), on: .ueben) }
+        #expect(deep.count == NavRestore.maxDepth)
+        #expect(deep.last == .feature("f8"))
+    }
+
+    @Test func aGoneThingCutsTheTrailThere() {
+        let trail: [NavRestoreStep] = [.room(.lesen), .feature("geschichten"), story]
+        #expect(NavRestore.restorable(trail) { _ in true } == trail)
+        // The story was deleted (maybe on another device): the list it came from.
+        #expect(NavRestore.restorable(trail) { $0 != story } == [.room(.lesen), .feature("geschichten")])
+        // A feature this build doesn't have: the room.
+        #expect(NavRestore.restorable(trail) { $0 != .feature("geschichten") } == [.room(.lesen)])
+        // Nothing left: the tab's root.
+        #expect(NavRestore.restorable([story]) { _ in false }.isEmpty)
+    }
+
+    @Test func noRestoreRightAfterOneThatDidNotSettle() {
+        #expect(NavRestore.shouldRestore(enabled: true, lastRestoreUnsettled: false))
+        #expect(!NavRestore.shouldRestore(enabled: true, lastRestoreUnsettled: true))
+        #expect(!NavRestore.shouldRestore(enabled: false, lastRestoreUnsettled: false))
+    }
+
+    @Test func theRootUnderARestoredPathDoesNotEmptyIt() {
+        var tracker = NavTrailTracker()
+        let restored: [NavRestoreStep] = [.room(.lesen), story]
+        tracker.beginRestore(restored, on: .ueben)
+        // The root appears once under the pushed screens: ignored.
+        let changed = tracker.appeared(nil, on: .ueben)
+        #expect(!changed)
+        #expect(tracker.trail(for: .ueben) == restored)
+        // The restored top shows: the trail is the restored one.
+        tracker.appeared(story, on: .ueben)
+        #expect(tracker.trail(for: .ueben) == restored)
+        // From then on as usual: back to the room, back to the root.
+        tracker.appeared(.room(.lesen), on: .ueben)
+        #expect(tracker.trail(for: .ueben) == [.room(.lesen)])
+        tracker.appeared(nil, on: .ueben)
+        #expect(tracker.trail(for: .ueben).isEmpty)
+        // Other tabs are their own.
+        tracker.appeared(song, on: .heute)
+        #expect(tracker.trail(for: .heute) == [song])
+        #expect(tracker.trail(for: .ueben).isEmpty)
+    }
+
+    @Test func tutorPreloadOnlyWhenItIsSafe() {
+        let ready = TutorPreloadRule.State(enabled: true, isOnDisk: true, isLoaded: false, isLoading: false,
+                                           isGenerating: false, picturesBusy: false, fitsBudget: true,
+                                           isSystemModel: false)
+        #expect(TutorPreloadRule.shouldPreload(ready))
+        var s = ready; s.enabled = false
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.isOnDisk = false          // never a background download
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.isLoaded = true
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.isLoading = true
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.isGenerating = true       // one heavy resident (docs/MEMORY.md)
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.picturesBusy = true
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.fitsBudget = false
+        #expect(!TutorPreloadRule.shouldPreload(s))
+        s = ready; s.isSystemModel = true
+        #expect(!TutorPreloadRule.shouldPreload(s))
     }
 }

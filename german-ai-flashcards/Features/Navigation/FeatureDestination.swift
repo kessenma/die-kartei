@@ -22,6 +22,7 @@ struct FeatureDestination: View {
     var body: some View {
         if let services {
             destination(services)
+                .navRestoreStep(.feature(featureID))
         } else {
             ContentUnavailableView("Not available here", systemImage: "questionmark.square.dashed")
         }
@@ -71,6 +72,7 @@ struct RoomDestination: View {
     @Environment(\.navServices) private var services
 
     var body: some View {
+        Group {
         if let services {
             switch room {
             case .deutschkurs:
@@ -81,6 +83,8 @@ struct RoomDestination: View {
                 RoomView(room: room)
             }
         }
+        }
+        .navRestoreStep(.room(room))
     }
 }
 
@@ -90,6 +94,7 @@ struct KindDestination: View {
     @Environment(\.navServices) private var services
 
     var body: some View {
+        Group {
         if let s = services {
             let mm = s.modelManager
             let mlx = s.mlxService
@@ -107,6 +112,8 @@ struct KindDestination: View {
             case .stellenanzeigen: JobPostingListView(modelManager: mm, mlxService: mlx)
             }
         }
+        }
+        .navRestoreStep(.kind(kind))
     }
 }
 

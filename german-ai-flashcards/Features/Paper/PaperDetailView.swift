@@ -155,6 +155,8 @@ struct PaperDetailView: View {
         }
         // Where the learner is in the text: a room's Weiter opens it there again.
         .resumableScroll(key: MeinsItemRef(kind: .texte, id: paper.id.uuidString).key)
+        .navRestoreStep(.item(MeinsItemRef(kind: .texte, id: paper.id.uuidString)))
+        .preloadsTutor(followUpModel, service: mlxService)
         .themedListScreen()
         .navigationTitle(paper.title)
         .tint(theme.accent)
