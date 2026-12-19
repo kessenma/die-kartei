@@ -10,6 +10,39 @@
 import Foundation
 import SwiftData
 
+// MARK: - Pins
+
+/// Writes Meins' pins and the dates sync merges by (`MeinsPins.Meta`). Every pin change goes
+/// through here so the two keys never disagree.
+@MainActor
+enum MeinsPinsStore {
+    private static var defaults: UserDefaults { .standard }
+
+    static var keys: [String] { MeinsPins.decode(defaults.string(forKey: MeinsPins.defaultsKey) ?? "") }
+
+    static var meta: MeinsPins.Meta? { MeinsPins.Meta.decode(defaults.data(forKey: MeinsPins.metaKey)) }
+
+    /// Pins or unpins `key`, now.
+    static func toggle(_ key: String, now: Date = .now) {
+        set(MeinsPins.toggled(keys, key), now: now)
+    }
+
+    /// A new pin list chosen on this device (the debug pin too).
+    static func set(_ newKeys: [String], now: Date = .now) {
+        let meta = MeinsPins.meta(after: newKeys, previous: meta, now: now)
+        defaults.set(MeinsPins.encode(newKeys), forKey: MeinsPins.defaultsKey)
+        defaults.set(meta.encoded, forKey: MeinsPins.metaKey)
+    }
+
+    /// A merged copy from iCloud: the list as `MeinsPins.resolve` orders it, dates kept.
+    static func applySynced(order: [String], pinnedAt: [String: Double], setAt: Double) {
+        let resolved = MeinsPins.resolve(order: order, pinnedAt: pinnedAt)
+        let kept = pinnedAt.filter { resolved.contains($0.key) }
+        defaults.set(MeinsPins.encode(resolved), forKey: MeinsPins.defaultsKey)
+        defaults.set(MeinsPins.Meta(setAt: setAt, pinnedAt: kept).encoded, forKey: MeinsPins.metaKey)
+    }
+}
+
 @MainActor
 enum MeinsStore {
     /// How many of each kind the learner has.

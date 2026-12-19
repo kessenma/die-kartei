@@ -43,6 +43,7 @@ enum SyncDocuments {
         JourneySyncDocument(),
         PlacementAttemptsSyncDocument(),
         VoicesSyncDocument(),
+        MeinsPinsSyncDocument(),
         FileSyncDocument(),
         DeviceSyncDocument(),
     ]
@@ -361,6 +362,44 @@ struct VoicesSyncDocument: SyncDocumentKind {
         }
         // After the setters above: their didSet stamps "now", and the choice was made then.
         defaults.set(setAt, forKey: MLXModelManager.voicesSetAtKey)
+    }
+}
+
+// MARK: - Meins pins (UserDefaults)
+
+/// Meins' pinned items (docs/NAVIGATION.md, open question 5). `pins` is keyed by item
+/// (`kind:uuid` → when it was pinned), so pins from both devices are kept and an unpin on one
+/// removes it on the other (the keyed three-way merge); `order` and `setAt` travel as one group,
+/// so the newest change's order wins. `MeinsPins.resolve` turns the merged copy into the list.
+struct MeinsPinsSyncDocument: SyncDocumentKind {
+    static let name = SyncRecordName(kind: "MeinsPins", id: SyncNameUUID.make("meins-pins"))
+
+    let spec = SyncKindSpec(
+        kind: "MeinsPins",
+        rules: ["pins": .keyed(item: .lww)],
+        groups: [SyncFieldGroup(fields: ["order", "setAt"], orderBy: ["setAt"])]
+    )
+
+    func localRecords() -> [(name: SyncRecordName, known: SyncPayload)] {
+        let keys = MeinsPinsStore.keys
+        // Never pinned travels as absent, so a fresh install can't replace a real list.
+        guard let meta = MeinsPinsStore.meta ?? (keys.isEmpty ? nil : MeinsPins.bootstrapMeta(for: keys)) else {
+            return [(Self.name, SyncFields().payload)]
+        }
+        var pins: [String: SyncJSON] = [:]
+        for key in keys { pins[key] = .object(["at": SyncJSON.number(meta.pinnedAt[key] ?? 1)]) }
+        var f = SyncFields()
+        f.set("pins", json: .object(pins))
+        f.set("order", keys)
+        f.set("setAt", Date(timeIntervalSinceReferenceDate: meta.setAt))
+        return [(Self.name, f.payload)]
+    }
+
+    func apply(_ flat: SyncPayload, name: SyncRecordName) {
+        guard let setAt = flat.date("setAt") else { return }
+        let pinnedAt = (flat["pins"]?.objectValue ?? [:]).compactMapValues { $0["at"]?.doubleValue ?? 1 }
+        MeinsPinsStore.applySynced(order: flat.strings("order") ?? [], pinnedAt: pinnedAt,
+                                   setAt: setAt.timeIntervalSinceReferenceDate)
     }
 }
 

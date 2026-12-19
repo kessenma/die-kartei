@@ -444,9 +444,14 @@ nonisolated struct MeinsFeedItem: Identifiable, Hashable, Sendable {
     var id: String { ref.key }
 }
 
-/// Pinned items: stored on this device (UserDefaults `meins.pins`, newest pin first), not synced.
+/// Pinned items: UserDefaults `meins.pins` (newest pin first). On iOS/Mac they travel through
+/// iCloud (`MeinsPinsSyncDocument`, docs/ICLOUD_SYNC.md): pins from every device are kept (a
+/// union), an unpin is honoured, and the order is the newest change's. Android keeps its pins
+/// on the device for now.
 nonisolated enum MeinsPins {
     static let defaultsKey = "meins.pins"
+    /// When each pin was made and when the list last changed (JSON `Meta`): what sync merges by.
+    static let metaKey = "meins.pins.meta"
     /// More than a screenful of pins is a second list, not a shortcut.
     static let limit = 12
 
@@ -468,6 +473,48 @@ nonisolated enum MeinsPins {
     static func pinned(_ items: [MeinsFeedItem], keys: [String]) -> [MeinsFeedItem] {
         let byKey = Dictionary(items.map { ($0.ref.key, $0) }, uniquingKeysWith: { first, _ in first })
         return keys.compactMap { byKey[$0] }
+    }
+
+    // MARK: Sync
+
+    /// What sync needs besides the list: when each pin was made (seconds since the reference
+    /// date) and when the list last changed.
+    nonisolated struct Meta: Codable, Equatable, Sendable {
+        var setAt: Double
+        var pinnedAt: [String: Double]
+
+        static func decode(_ data: Data?) -> Meta? {
+            data.flatMap { try? JSONDecoder().decode(Meta.self, from: $0) }
+        }
+
+        var encoded: Data? { try? JSONEncoder().encode(self) }
+    }
+
+    /// The meta after a toggle at `now`: a new pin gets its date, an unpinned key loses it.
+    static func meta(after keys: [String], previous: Meta?, now: Date) -> Meta {
+        let t = now.timeIntervalSinceReferenceDate
+        var pinnedAt: [String: Double] = [:]
+        for key in keys { pinnedAt[key] = previous?.pinnedAt[key] ?? t }
+        return Meta(setAt: t, pinnedAt: pinnedAt)
+    }
+
+    /// The meta for pins made before sync knew about them: the oldest possible dates, so any pin
+    /// or order made since on another device wins over them.
+    static func bootstrapMeta(for keys: [String]) -> Meta {
+        Meta(setAt: 1, pinnedAt: Dictionary(keys.map { ($0, 1.0) }, uniquingKeysWith: { first, _ in first }))
+    }
+
+    /// The list after a merge: every pinned key (`pinnedAt`, the union the merge kept), in the
+    /// order of the newest change (`order`); pins that list doesn't know (made on another device
+    /// meanwhile) go first, newest first. Capped at `limit`, dropping the end.
+    static func resolve(order: [String], pinnedAt: [String: Double]) -> [String] {
+        let valid = Set(pinnedAt.keys.filter { MeinsItemRef(key: $0) != nil })
+        let known = Set(order)
+        let fresh = valid.filter { !known.contains($0) }
+            .sorted { (pinnedAt[$0] ?? 0, $1) > (pinnedAt[$1] ?? 0, $0) }
+        var seen = Set<String>()
+        let ordered = order.filter { valid.contains($0) && seen.insert($0).inserted }
+        return Array((fresh + ordered).prefix(limit))
     }
 }
 

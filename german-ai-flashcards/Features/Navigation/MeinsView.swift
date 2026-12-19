@@ -89,7 +89,7 @@ struct MeinsView: View {
                 } header: {
                     BiSectionHeader("Zuletzt", "Recent")
                 } footer: {
-                    Text("Touch and hold an item to pin it to the top. Pins stay on this device.")
+                    Text("Touch and hold an item to pin it to the top. With iCloud Sync on, pins follow you to your other devices.")
                         .font(.caption2)
                 }
                 .themedListRow()
@@ -169,13 +169,13 @@ struct MeinsView: View {
         #if DEBUG
         // `-nav.debugPin 1`: pin the two newest items, for the screenshot.
         if UserDefaults.standard.bool(forKey: "nav.debugPin"), pins.isEmpty {
-            pinsRaw = MeinsPins.encode(feed.prefix(2).map(\.ref.key))
+            MeinsPinsStore.set(feed.prefix(2).map(\.ref.key))
         }
         #endif
     }
 
     private func togglePin(_ item: MeinsFeedItem) {
-        withAnimation { pinsRaw = MeinsPins.encode(MeinsPins.toggled(pins, item.ref.key)) }
+        withAnimation { MeinsPinsStore.toggle(item.ref.key) }
     }
 }
 

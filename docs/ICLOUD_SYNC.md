@@ -112,6 +112,7 @@ CloudKitSyncTransport = CKSyncEngine (zone "Kartei", one record type "KarteiItem
 | WordDrawingStat | one record per `WordArtKey`; quick/studio/painted/recall counts are counters; last-drawn dates max |
 | QuickDrawSet | plain LWW (a merged word list would bring back removed words) |
 | Voices (UserDefaults) | the pronunciation voice and the four dialogue voices as one group, the later `voices.setAt` wins (see below) |
+| Meins pins (UserDefaults `meins.pins` + `meins.pins.meta`) | `pins` keyed by item (`kind:uuid` → pinned at): pins from every device are kept, an unpin removes it everywhere (keyed three-way); `order` + `setAt` one group, the newest change's order wins; `MeinsPins.resolve` puts pins the winning order doesn't know first and caps at 12. iOS/Mac only: Android keeps its pins on the device |
 
 ### Voices
 

@@ -1,0 +1,131 @@
+//
+//  NavFollowupsTests.swift
+//  german-ai-flashcardsTests
+//
+//  The navigation follow-ups' pure parts (docs/NAVIGATION.md ▸ Follow-ups): the iPad sidebar's
+//  sections (open question 1) and the Meins pins' iCloud merge (open question 5).
+//
+
+import Foundation
+import Testing
+@testable import Die_Kartei
+
+@MainActor
+@Suite struct NavSidebarSectionTests {
+    @Test func everyTabSitsInASectionWithSettingsLast() {
+        let sections = NavSidebarSection.sections(kinds: [.decks, .lieder])
+        #expect(sections.map(\.section) == [.heute, .ueben, .ziele, .grammatik, .meins, .settings])
+        #expect(sections.last?.places == [.settings])
+        // Each of the five bar tabs exactly once, so none is left loose above the sections.
+        let places = sections.flatMap(\.places)
+        for tab in NavTab.barTabs {
+            #expect(places.filter { $0 == tab }.count == 1)
+        }
+    }
+
+    @Test func oneItemSectionsAndTheirChildren() {
+        let sections = NavSidebarSection.sections(kinds: [.decks, .lieder])
+        let byName = Dictionary(uniqueKeysWithValues: sections.map { ($0.section, $0.places) })
+        #expect(byName[.heute] == [.heute])
+        #expect(byName[.grammatik] == [.grammatik])
+        #expect(byName[.ueben] == [.ueben] + NavRoom.skills.map { NavTab.room($0) })
+        #expect(byName[.ziele] == [.room(.deutschkurs), .room(.beruf)])
+        #expect(byName[.meins] == [.meins, .kind(.decks), .kind(.lieder)])
+    }
+
+    @Test func theMacLeavesSettingsOut() {
+        let sections = NavSidebarSection.sections(kinds: [], includesSettings: false)
+        #expect(!sections.contains { $0.section == .settings })
+        #expect(sections.last?.section == .meins)
+        #if os(macOS)
+        #expect(MacRoomsSidebar.sections == [.heute, .ueben, .ziele, .grammatik, .meins])
+        #expect(MacRoomsSidebar.places(.meins, kinds: [.decks]) == [.meins, .kind(.decks)])
+        #endif
+    }
+}
+
+@MainActor
+@Suite struct MeinsPinsSyncTests {
+    private let a = "lieder:A"
+    private let b = "decks:B"
+    private let c = "geschichten:C"
+
+    private let spec = MeinsPinsSyncDocument().spec
+
+    /// A device's payload, as `MeinsPinsSyncDocument.localRecords` writes it.
+    private func payload(_ keys: [String], at pinnedAt: [String: Double] = [:], setAt: Double) -> SyncPayload {
+        var pins: [String: SyncJSON] = [:]
+        for key in keys { pins[key] = .object(["at": SyncJSON.number(pinnedAt[key] ?? 1)]) }
+        var f = SyncFields()
+        f.set("pins", json: .object(pins))
+        f.set("order", keys)
+        f.set("setAt", Date(timeIntervalSinceReferenceDate: setAt))
+        return f.payload
+    }
+
+    /// What a device shows after applying the merged copy.
+    private func resolved(_ merged: SyncPayload) -> [String] {
+        let pinnedAt = (merged["pins"]?.objectValue ?? [:]).compactMapValues { $0["at"]?.doubleValue }
+        return MeinsPins.resolve(order: merged.strings("order") ?? [], pinnedAt: pinnedAt)
+    }
+
+    @Test func pinsFromBothDevicesAreKept() {
+        let ancestor = payload([a], at: [a: 5], setAt: 5)
+        let local = payload([b, a], at: [a: 5, b: 10], setAt: 10)
+        let remote = payload([c, a], at: [a: 5, c: 20], setAt: 20)
+        let merged = SyncMerge.merge(ancestor: ancestor, local: local, remote: remote, spec: spec)
+        // The union; the newest change's order (remote's), with the pin it doesn't know first.
+        #expect(Set(resolved(merged)) == [a, b, c])
+        #expect(resolved(merged) == [b, c, a])
+        // Both sides land on the same list.
+        let other = SyncMerge.merge(ancestor: ancestor, local: remote, remote: local, spec: spec)
+        #expect(resolved(other) == resolved(merged))
+    }
+
+    @Test func anUnpinOnOneDeviceIsHonoured() {
+        let ancestor = payload([a, b], at: [a: 5, b: 6], setAt: 6)
+        let local = payload([a], at: [a: 5], setAt: 10)       // b unpinned here
+        let remote = payload([a, b], at: [a: 5, b: 6], setAt: 6) // untouched there
+        let merged = SyncMerge.merge(ancestor: ancestor, local: local, remote: remote, spec: spec)
+        #expect(resolved(merged) == [a])
+    }
+
+    @Test func theNewestReorderWins() {
+        let ancestor = payload([a, b, c], at: [a: 1, b: 2, c: 3], setAt: 3)
+        let older = payload([b, a, c], at: [a: 1, b: 2, c: 3], setAt: 10)
+        let newer = payload([c, b, a], at: [a: 1, b: 2, c: 3], setAt: 20)
+        #expect(resolved(SyncMerge.merge(ancestor: ancestor, local: older, remote: newer, spec: spec)) == [c, b, a])
+        #expect(resolved(SyncMerge.merge(ancestor: ancestor, local: newer, remote: older, spec: spec)) == [c, b, a])
+    }
+
+    @Test func firstSyncWithNoCommonCopyIsAUnion() {
+        let local = payload([a], at: [a: 3], setAt: 3)
+        let remote = payload([b], at: [b: 4], setAt: 4)
+        let merged = SyncMerge.merge(ancestor: nil, local: local, remote: remote, spec: spec)
+        #expect(resolved(merged) == [a, b])
+    }
+
+    @Test func resolveCapsAndDropsBadKeys() {
+        let keys = (0..<14).map { "decks:\($0)" }
+        let pinnedAt = Dictionary(uniqueKeysWithValues: keys.enumerated().map { ($1, Double($0)) })
+        let list = MeinsPins.resolve(order: keys, pinnedAt: pinnedAt)
+        #expect(list.count == MeinsPins.limit)
+        #expect(list == Array(keys.prefix(MeinsPins.limit)))
+        #expect(MeinsPins.resolve(order: ["nonsense"], pinnedAt: ["nonsense": 1, a: 2]) == [a])
+        // An order entry that is no longer pinned is dropped; no duplicates.
+        #expect(MeinsPins.resolve(order: [a, b, a], pinnedAt: [a: 1]) == [a])
+    }
+
+    @Test func metaKeepsPinDatesAndStampsTheChange() {
+        let start = MeinsPins.meta(after: [a], previous: nil, now: Date(timeIntervalSinceReferenceDate: 100))
+        #expect(start.pinnedAt == [a: 100])
+        let later = MeinsPins.meta(after: [b, a], previous: start, now: Date(timeIntervalSinceReferenceDate: 200))
+        #expect(later.pinnedAt == [a: 100, b: 200])
+        #expect(later.setAt == 200)
+        let unpinned = MeinsPins.meta(after: [b], previous: later, now: Date(timeIntervalSinceReferenceDate: 300))
+        #expect(unpinned.pinnedAt == [b: 200])
+        #expect(MeinsPins.Meta.decode(unpinned.encoded) == unpinned)
+        // Pins from before sync: the oldest dates, so anything made since wins.
+        #expect(MeinsPins.bootstrapMeta(for: [a, b]) == MeinsPins.Meta(setAt: 1, pinnedAt: [a: 1, b: 1]))
+    }
+}
