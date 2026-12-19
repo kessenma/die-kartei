@@ -29,6 +29,8 @@ The first pair list for docs/NOMEN_VERB.md (Phase 0). Built 2026-12-01 by
 
 ## For Kyle — questions (answer here or in chat, all at once)
 
+Answer on your phone: https://questions.diekartei.app/b/nomen-verb (the ids match).
+
 1. **The read.** In `review.csv`, put ✓ or ✗ in `reads_right` for each row (a note on any ✗).
    All 105 take about half an hour; if that's too much, every B2 row plus any B1 row with an ℹ️
    line in `review.md`. Your teacher's eye on a dozen B2 rows would be worth more than mine.
