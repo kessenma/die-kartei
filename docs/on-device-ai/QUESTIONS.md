@@ -1,5 +1,7 @@
 # On-device AI build: questions for Kyle
 
+Answer on your phone: https://questions.diekartei.app/b/on-device-ai (the ids match).
+
 All four features are on branch `on-device-ai`. Answer in one go, like `S1 keep, V3 …, L2 put back Kirche/Kirsche`.
 Where you say nothing, what the app does now stays. Each question says what was assumed.
 
